@@ -1,0 +1,3216 @@
+{
+  "note": "Ogledni primjeri, isti u ductura/Institution_server i ductura/Institution_front_web_chrome (DAN-1678).",
+  "cases": [
+    {
+      "name": "sve vrste izvora i ponovljen navod",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000001-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prvo ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "12-13"
+              },
+              {
+                "type": "text",
+                "text": " pa ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "5"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "id": "00000002-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Zatim ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " te ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "article",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Łukasz",
+                "given": "Jan"
+              },
+              {
+                "kind": "person",
+                "family": "Žarić",
+                "given": "Iva"
+              }
+            ],
+            "year": 2019,
+            "title": "Ogledni članak",
+            "journal": "Ogledni časopis",
+            "volume": "7",
+            "issue": "2",
+            "pages": "10-24"
+          },
+          {
+            "id": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "chapter",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Alfić",
+                "given": "Bo"
+              },
+              {
+                "kind": "person",
+                "family": "Betić",
+                "given": "Vid"
+              },
+              {
+                "kind": "person",
+                "family": "Gamić",
+                "given": "Ema"
+              }
+            ],
+            "year": 2018,
+            "title": "Ogledno poglavlje",
+            "editors": [
+              {
+                "kind": "person",
+                "family": "Šahin",
+                "given": "Lea"
+              }
+            ],
+            "bookTitle": "Ogledni zbornik",
+            "place": "Split",
+            "publisher": "Ogledna naklada",
+            "pages": "5-9"
+          },
+          {
+            "id": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "web",
+            "authors": [
+              {
+                "kind": "organization",
+                "name": "Ogledna ustanova",
+                "acronym": "OU"
+              }
+            ],
+            "year": 2021,
+            "title": "Ogledna stranica",
+            "url": "https://example.org/ogled",
+            "accessed": "2026-01-02"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Łukasz i Žarić, 2019: 12–13)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020: 5)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(OU, 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić, 2019)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledno poglavlje. U: Lea Šahin (ur.) Ogledni zbornik. Split: Ogledna naklada: 5–9.",
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Łukasz i Žarić, 2019, str. 12–13)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020, str. 5)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(OU, 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić, 2019)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018). Ogledno poglavlje. U: Lea Šahin (ur.) Ogledni zbornik. Split: Ogledna naklada: 5–9.",
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021). Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Łukasz i Žarić 2019, 12–13)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020, 5)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, Betić i Gamić 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(OU 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić 2019)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018). Ogledno poglavlje. U: Lea Šahin (ur.) Ogledni zbornik. Split: Ogledna naklada: 5–9.",
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021). Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1, str. 12–13]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[2, str. 5]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            },
+            {
+              "text": "[4]",
+              "footnote": false
+            },
+            {
+              "text": "[1]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] J. Łukasz and I. Žarić, \"Ogledni članak,\" Ogledni časopis, vol. 7, no. 2, pp. 10–24, 2019.",
+            "[2] A. Çelik, Ogledna knjiga. Zagreb: Ogledna naklada, 2020.",
+            "[3] B. Alfić, V. Betić, and E. Gamić, \"Ogledno poglavlje,\" in Ogledni zbornik, L. Šahin, Ed. Split: Ogledna naklada, 2018, pp. 5–9.",
+            "[4] Ogledna ustanova, \"Ogledna stranica,\" 2021. [Online]. Available: https://example.org/ogled. Accessed: Jan. 2, 2026."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1, str. 12–13)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(2, str. 5)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            },
+            {
+              "text": "(4)",
+              "footnote": false
+            },
+            {
+              "text": "(1)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "2. Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "3. Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledno poglavlje. U: Lea Šahin (ur.) Ogledni zbornik. Split: Ogledna naklada: 5–9.",
+            "4. OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24, str. 12–13.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Ibid., str. 5.",
+              "footnote": true
+            },
+            {
+              "text": "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledno poglavlje. U: Lea Šahin (ur.) Ogledni zbornik. Split: Ogledna naklada: 5–9.",
+              "footnote": true
+            },
+            {
+              "text": "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.).",
+              "footnote": true
+            },
+            {
+              "text": "Łukasz i Žarić, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledno poglavlje. U: Lea Šahin (ur.) Ogledni zbornik. Split: Ogledna naklada: 5–9.",
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "dva rada istog autora iz iste godine",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000003-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Tvrdnja ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000006-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "3"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Prva iste godine",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000006-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Druga iste godine",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Horvat, 2020a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2020b: 3)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2020a) Druga iste godine. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2020b) Prva iste godine. Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Horvat, 2020a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2020b, str. 3)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2020a). Druga iste godine. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2020b). Prva iste godine. Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Horvat 2020a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2020b, 3)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2020a). Druga iste godine. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2020b). Prva iste godine. Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2, str. 3]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Horvat, Druga iste godine. Zagreb: Ogledna naklada, 2020.",
+            "[2] A. Horvat, Prva iste godine. Zagreb: Ogledna naklada, 2020."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2, str. 3)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Horvat, Ana (2020) Druga iste godine. Zagreb: Ogledna naklada.",
+            "2. Horvat, Ana (2020) Prva iste godine. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Horvat, Ana (2020) Druga iste godine. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ana (2020) Prva iste godine. Zagreb: Ogledna naklada, str. 3.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2020) Druga iste godine. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2020) Prva iste godine. Zagreb: Ogledna naklada."
+          ]
+        }
+      }
+    },
+    {
+      "name": "dodirni navodi, tri zaredom",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000004-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Vidi ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "11"
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "article",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Łukasz",
+                "given": "Jan"
+              },
+              {
+                "kind": "person",
+                "family": "Žarić",
+                "given": "Iva"
+              }
+            ],
+            "year": 2019,
+            "title": "Ogledni članak",
+            "journal": "Ogledni časopis",
+            "volume": "7",
+            "issue": "2",
+            "pages": "10-24"
+          },
+          {
+            "id": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "web",
+            "authors": [
+              {
+                "kind": "organization",
+                "name": "Ogledna ustanova",
+                "acronym": "OU"
+              }
+            ],
+            "year": 2021,
+            "title": "Ogledna stranica",
+            "url": "https://example.org/ogled",
+            "accessed": "2026-01-02"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Çelik, 2020",
+              "footnote": false
+            },
+            {
+              "text": "; Łukasz i Žarić, 2019: 11",
+              "footnote": false
+            },
+            {
+              "text": "; OU, 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Çelik, 2020",
+              "footnote": false
+            },
+            {
+              "text": "; Łukasz i Žarić, 2019, str. 11",
+              "footnote": false
+            },
+            {
+              "text": "; OU, 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021). Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Çelik 2020",
+              "footnote": false
+            },
+            {
+              "text": "; Łukasz i Žarić 2019, 11",
+              "footnote": false
+            },
+            {
+              "text": "; OU 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021). Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2, str. 11]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            },
+            {
+              "text": "[1]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Çelik, Ogledna knjiga. Zagreb: Ogledna naklada, 2020.",
+            "[2] J. Łukasz and I. Žarić, \"Ogledni članak,\" Ogledni časopis, vol. 7, no. 2, pp. 10–24, 2019.",
+            "[3] Ogledna ustanova, \"Ogledna stranica,\" 2021. [Online]. Available: https://example.org/ogled. Accessed: Jan. 2, 2026."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1",
+              "footnote": false
+            },
+            {
+              "text": "; 2, str. 11",
+              "footnote": false
+            },
+            {
+              "text": "; 3)",
+              "footnote": false
+            },
+            {
+              "text": "(1)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "2. Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "3. OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24, str. 11.",
+              "footnote": true
+            },
+            {
+              "text": "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.).",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "navod prema drugom izvoru",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000005-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Vidi ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "9",
+                "via": "Bell, 1973"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "10"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Bell, 1973, cit. prema Çelik, 2020: 9)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020: 10)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Bell, 1973, cit. prema Çelik, 2020, str. 9)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020, str. 10)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Bell, 1973, cit. prema Çelik 2020, 9)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020, 10)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[Bell, 1973, cit. prema 1, str. 9]",
+              "footnote": false
+            },
+            {
+              "text": "[1, str. 10]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Çelik, Ogledna knjiga. Zagreb: Ogledna naklada, 2020."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(Bell, 1973, cit. prema 1, str. 9)",
+              "footnote": false
+            },
+            {
+              "text": "(1, str. 10)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Bell, 1973, cit. prema: Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada, str. 9.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, nav. dj., str. 10.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        }
+      }
+    },
+    {
+      "name": "izvor nije u popisu",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000006-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Vidi ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000009-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(izvor nije u popisu)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(izvor nije u popisu)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(izvor nije u popisu)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "(izvor nije u popisu)",
+              "footnote": false
+            },
+            {
+              "text": "[1]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Çelik, Ogledna knjiga. Zagreb: Ogledna naklada, 2020."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(izvor nije u popisu)",
+              "footnote": false
+            },
+            {
+              "text": "(1)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Izvor nije u popisu.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        }
+      }
+    },
+    {
+      "name": "navod unutar fusnote",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000007-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Tekst",
+                "marks": []
+              },
+              {
+                "type": "footnote",
+                "text": "Usporedi i dalje.",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Usporedi ",
+                    "marks": []
+                  },
+                  {
+                    "type": "citation",
+                    "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "locator": "12"
+                  },
+                  {
+                    "type": "text",
+                    "text": "i dalje.",
+                    "marks": []
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " te ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "footnote",
+                "text": "Obična bilješka."
+              },
+              {
+                "type": "text",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "article",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Łukasz",
+                "given": "Jan"
+              },
+              {
+                "kind": "person",
+                "family": "Žarić",
+                "given": "Iva"
+              }
+            ],
+            "year": 2019,
+            "title": "Ogledni članak",
+            "journal": "Ogledni časopis",
+            "volume": "7",
+            "issue": "2",
+            "pages": "10-24"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Łukasz i Žarić, 2019: 12)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić, 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Łukasz i Žarić, 2019, str. 12)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić, 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Łukasz i Žarić 2019, 12)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1, str. 12]",
+              "footnote": false
+            },
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] J. Łukasz and I. Žarić, \"Ogledni članak,\" Ogledni časopis, vol. 7, no. 2, pp. 10–24, 2019.",
+            "[2] A. Çelik, Ogledna knjiga. Zagreb: Ogledna naklada, 2020."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1, str. 12)",
+              "footnote": false
+            },
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "2. Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24, str. 12",
+              "footnote": false
+            },
+            {
+              "text": "Łukasz i Žarić, nav. dj.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24."
+          ]
+        }
+      }
+    },
+    {
+      "name": "okvir i popis ispred odlomka",
+      "document": {
+        "schemaVersion": 5,
+        "nodes": [
+          {
+            "type": "box",
+            "id": "00000008-1111-4111-8111-111111111111",
+            "kind": "definition",
+            "children": [
+              {
+                "type": "paragraph",
+                "id": "00000009-1111-4111-8111-111111111111",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Pojam ",
+                    "marks": []
+                  },
+                  {
+                    "type": "citation",
+                    "sourceId": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "0000000a-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              }
+            ]
+          },
+          {
+            "type": "bulletItem",
+            "id": "0000000b-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              }
+            ]
+          },
+          {
+            "type": "quote",
+            "id": "0000000c-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Citat ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "article",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Łukasz",
+                "given": "Jan"
+              },
+              {
+                "kind": "person",
+                "family": "Žarić",
+                "given": "Iva"
+              }
+            ],
+            "year": 2019,
+            "title": "Ogledni članak",
+            "journal": "Ogledni časopis",
+            "volume": "7",
+            "issue": "2",
+            "pages": "10-24"
+          },
+          {
+            "id": "00000004-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "web",
+            "authors": [
+              {
+                "kind": "organization",
+                "name": "Ogledna ustanova",
+                "acronym": "OU"
+              }
+            ],
+            "year": 2021,
+            "title": "Ogledna stranica",
+            "url": "https://example.org/ogled",
+            "accessed": "2026-01-02"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(OU, 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić, 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(OU, 2021)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(OU, 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić, 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(OU, 2021)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021). Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(OU 2021)",
+              "footnote": false
+            },
+            {
+              "text": "(Łukasz i Žarić 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(OU 2021)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019). Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021). Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            },
+            {
+              "text": "[1]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] Ogledna ustanova, \"Ogledna stranica,\" 2021. [Online]. Available: https://example.org/ogled. Accessed: Jan. 2, 2026.",
+            "[2] J. Łukasz and I. Žarić, \"Ogledni članak,\" Ogledni časopis, vol. 7, no. 2, pp. 10–24, 2019.",
+            "[3] A. Çelik, Ogledna knjiga. Zagreb: Ogledna naklada, 2020."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            },
+            {
+              "text": "(1)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)",
+            "2. Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "3. Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.).",
+              "footnote": true
+            },
+            {
+              "text": "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "OU, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Łukasz, Jan i Žarić, Iva (2019) Ogledni članak. Ogledni časopis 7/2: 10–24.",
+            "OU (Ogledna ustanova) (2021) Ogledna stranica. https://example.org/ogled (pristupljeno 2. 1. 2026.)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "rad bez navoda",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "0000000d-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Nema navoda.",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [],
+          "entries": []
+        },
+        "apa": {
+          "citations": [],
+          "entries": []
+        },
+        "chicago": {
+          "citations": [],
+          "entries": []
+        },
+        "ieee": {
+          "citations": [],
+          "entries": []
+        },
+        "vancouver": {
+          "citations": [],
+          "entries": []
+        },
+        "fusnote": {
+          "citations": [],
+          "entries": []
+        }
+      }
+    },
+    {
+      "name": "nav. dj.: dva djela istog autora, treće tuđe",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000014-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Tvrdnje ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "46"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "47"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "3"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2015,
+            "title": "Prvo ogledno djelo",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2018,
+            "title": "Kamo ide ogled?",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Çelik",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "title": "Ogledna knjiga",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Horvat, 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2015: 46)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2015: 47)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018: 3)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2015) Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2018) Kamo ide ogled? Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Horvat, 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2015, str. 46)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2015, str. 47)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018, str. 3)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik, 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2015). Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2018). Kamo ide ogled? Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Horvat 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2015, 46)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2015, 47)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2018, 3)",
+              "footnote": false
+            },
+            {
+              "text": "(Çelik 2020)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020). Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2015). Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2018). Kamo ide ogled? Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            },
+            {
+              "text": "[1, str. 46]",
+              "footnote": false
+            },
+            {
+              "text": "[1, str. 47]",
+              "footnote": false
+            },
+            {
+              "text": "[2, str. 3]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Horvat, Prvo ogledno djelo. Zagreb: Ogledna naklada, 2015.",
+            "[2] A. Horvat, Kamo ide ogled?. Zagreb: Ogledna naklada, 2018.",
+            "[3] A. Çelik, Ogledna knjiga. Zagreb: Ogledna naklada, 2020."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            },
+            {
+              "text": "(1, str. 46)",
+              "footnote": false
+            },
+            {
+              "text": "(1, str. 47)",
+              "footnote": false
+            },
+            {
+              "text": "(2, str. 3)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Horvat, Ana (2015) Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+            "2. Horvat, Ana (2018) Kamo ide ogled? Zagreb: Ogledna naklada.",
+            "3. Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Horvat, Ana (2015) Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ana (2018) Kamo ide ogled? Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Prvo ogledno djelo, nav. dj., str. 46.",
+              "footnote": true
+            },
+            {
+              "text": "Ibid., str. 47.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Kamo ide ogled? nav. dj., str. 3.",
+              "footnote": true
+            },
+            {
+              "text": "Çelik, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Çelik, Ana (2020) Ogledna knjiga. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2015) Prvo ogledno djelo. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2018) Kamo ide ogled? Zagreb: Ogledna naklada."
+          ]
+        }
+      }
+    },
+    {
+      "name": "nav. dj.: dva autora istog prezimena",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000015-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Tvrdnje ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "5"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2015,
+            "title": "Ogledi.",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ivo"
+              }
+            ],
+            "year": 2018,
+            "title": "Drugi ogledi",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Horvat, 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2015: 5)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2015) Ogledi. Zagreb: Ogledna naklada.",
+            "Horvat, Ivo (2018) Drugi ogledi. Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Horvat, 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2015, str. 5)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2018)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2015). Ogledi. Zagreb: Ogledna naklada.",
+            "Horvat, Ivo (2018). Drugi ogledi. Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Horvat 2015)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2015, 5)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2018)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2015). Ogledi. Zagreb: Ogledna naklada.",
+            "Horvat, Ivo (2018). Drugi ogledi. Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[1, str. 5]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Horvat, Ogledi.. Zagreb: Ogledna naklada, 2015.",
+            "[2] I. Horvat, Drugi ogledi. Zagreb: Ogledna naklada, 2018."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(1, str. 5)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Horvat, Ana (2015) Ogledi. Zagreb: Ogledna naklada.",
+            "2. Horvat, Ivo (2018) Drugi ogledi. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Horvat, Ana (2015) Ogledi. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ivo (2018) Drugi ogledi. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ogledi, nav. dj., str. 5.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Drugi ogledi, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2015) Ogledi. Zagreb: Ogledna naklada.",
+            "Horvat, Ivo (2018) Drugi ogledi. Zagreb: Ogledna naklada."
+          ]
+        }
+      }
+    },
+    {
+      "name": "nav. dj.: dvije skupine autora koje se jednako ispisuju",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000016-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Tvrdnje ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Alfić",
+                "given": "Bo"
+              },
+              {
+                "kind": "person",
+                "family": "Betić",
+                "given": "Vid"
+              },
+              {
+                "kind": "person",
+                "family": "Gamić",
+                "given": "Ema"
+              }
+            ],
+            "year": 2018,
+            "title": "Ogledi prve skupine",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Alfić",
+                "given": "Bo"
+              },
+              {
+                "kind": "person",
+                "family": "Žarić",
+                "given": "Iva"
+              },
+              {
+                "kind": "person",
+                "family": "Łukasz",
+                "given": "Jan"
+              }
+            ],
+            "year": 2019,
+            "title": "Ogledi druge skupine",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Alfić",
+                "given": "Bo"
+              }
+            ],
+            "year": 2017,
+            "title": "Ogled jednog autora",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Alfić i sur., 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, 2017)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, 2017)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Alfić, Bo (2017) Ogled jednog autora. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledi prve skupine. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Žarić, Iva i Łukasz, Jan (2019) Ogledi druge skupine. Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Alfić i sur., 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, 2017)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić i sur., 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, 2017)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Alfić, Bo (2017). Ogled jednog autora. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018). Ogledi prve skupine. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Žarić, Iva i Łukasz, Jan (2019). Ogledi druge skupine. Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Alfić, Betić i Gamić 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, Žarić i Łukasz 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić 2017)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, Betić i Gamić 2018)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić, Žarić i Łukasz 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Alfić 2017)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Alfić, Bo (2017). Ogled jednog autora. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018). Ogledi prve skupine. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Žarić, Iva i Łukasz, Jan (2019). Ogledi druge skupine. Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            },
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] B. Alfić, V. Betić, and E. Gamić, Ogledi prve skupine. Zagreb: Ogledna naklada, 2018.",
+            "[2] B. Alfić, I. Žarić, and J. Łukasz, Ogledi druge skupine. Zagreb: Ogledna naklada, 2019.",
+            "[3] B. Alfić, Ogled jednog autora. Zagreb: Ogledna naklada, 2017."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            },
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledi prve skupine. Zagreb: Ogledna naklada.",
+            "2. Alfić, Bo, Žarić, Iva i Łukasz, Jan (2019) Ogledi druge skupine. Zagreb: Ogledna naklada.",
+            "3. Alfić, Bo (2017) Ogled jednog autora. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledi prve skupine. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Alfić, Bo, Žarić, Iva i Łukasz, Jan (2019) Ogledi druge skupine. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Alfić, Bo (2017) Ogled jednog autora. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Alfić i sur., Ogledi prve skupine, nav. dj.",
+              "footnote": true
+            },
+            {
+              "text": "Alfić i sur., Ogledi druge skupine, nav. dj.",
+              "footnote": true
+            },
+            {
+              "text": "Alfić, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Alfić, Bo (2017) Ogled jednog autora. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Betić, Vid i Gamić, Ema (2018) Ogledi prve skupine. Zagreb: Ogledna naklada.",
+            "Alfić, Bo, Žarić, Iva i Łukasz, Jan (2019) Ogledi druge skupine. Zagreb: Ogledna naklada."
+          ]
+        }
+      }
+    },
+    {
+      "name": "nav. dj.: jednak autor i naslov",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000017-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Tvrdnje ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "locator": "9"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2010,
+            "title": "Ogledne osnove",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2016,
+            "title": "Ogledne osnove",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2019,
+            "title": "Ogledni dodatak",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Horvat, 2010)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2016)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010: 9)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2016)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2019)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2016) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2019) Ogledni dodatak. Zagreb: Ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Horvat, 2010)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2016)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010, str. 9)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2016)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2019)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010). Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2016). Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2019). Ogledni dodatak. Zagreb: Ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Horvat 2010)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2016)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2019)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2010, 9)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2016)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2019)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010). Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2016). Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2019). Ogledni dodatak. Zagreb: Ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            },
+            {
+              "text": "[1, str. 9]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[3]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Horvat, Ogledne osnove. Zagreb: Ogledna naklada, 2010.",
+            "[2] A. Horvat, Ogledne osnove. Zagreb: Ogledna naklada, 2016.",
+            "[3] A. Horvat, Ogledni dodatak. Zagreb: Ogledna naklada, 2019."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            },
+            {
+              "text": "(1, str. 9)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(3)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "2. Horvat, Ana (2016) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "3. Horvat, Ana (2019) Ogledni dodatak. Zagreb: Ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ana (2016) Ogledne osnove. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ana (2019) Ogledni dodatak. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ogledne osnove, 2010., nav. dj., str. 9.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ogledne osnove, 2016., nav. dj.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ogledni dodatak, nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2016) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2019) Ogledni dodatak. Zagreb: Ogledna naklada."
+          ]
+        }
+      }
+    },
+    {
+      "name": "nav. dj.: jednak autor, naslov i godina",
+      "document": {
+        "schemaVersion": 4,
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "00000018-1111-4111-8111-111111111111",
+            "children": [
+              {
+                "type": "text",
+                "text": "Tvrdnje ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": " i ",
+                "marks": []
+              },
+              {
+                "type": "citation",
+                "sourceId": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+              },
+              {
+                "type": "text",
+                "text": ".",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "00000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2010,
+            "title": "Ogledne osnove",
+            "place": "Zagreb",
+            "publisher": "Ogledna naklada"
+          },
+          {
+            "id": "00000002-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ana"
+              }
+            ],
+            "year": 2010,
+            "title": "Ogledne osnove",
+            "place": "Zagreb",
+            "publisher": "Druga ogledna naklada"
+          }
+        ]
+      },
+      "expected": {
+        "fpzg": {
+          "citations": [
+            {
+              "text": "(Horvat, 2010a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010b)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010b)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010a) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2010b) Ogledne osnove. Zagreb: Druga ogledna naklada."
+          ]
+        },
+        "apa": {
+          "citations": [
+            {
+              "text": "(Horvat, 2010a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010b)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat, 2010b)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010a). Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2010b). Ogledne osnove. Zagreb: Druga ogledna naklada."
+          ]
+        },
+        "chicago": {
+          "citations": [
+            {
+              "text": "(Horvat 2010a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2010b)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2010a)",
+              "footnote": false
+            },
+            {
+              "text": "(Horvat 2010b)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010a). Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2010b). Ogledne osnove. Zagreb: Druga ogledna naklada."
+          ]
+        },
+        "ieee": {
+          "citations": [
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            },
+            {
+              "text": "[1]",
+              "footnote": false
+            },
+            {
+              "text": "[2]",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "[1] A. Horvat, Ogledne osnove. Zagreb: Ogledna naklada, 2010.",
+            "[2] A. Horvat, Ogledne osnove. Zagreb: Druga ogledna naklada, 2010."
+          ]
+        },
+        "vancouver": {
+          "citations": [
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            },
+            {
+              "text": "(1)",
+              "footnote": false
+            },
+            {
+              "text": "(2)",
+              "footnote": false
+            }
+          ],
+          "entries": [
+            "1. Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "2. Horvat, Ana (2010) Ogledne osnove. Zagreb: Druga ogledna naklada."
+          ]
+        },
+        "fusnote": {
+          "citations": [
+            {
+              "text": "Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ana (2010) Ogledne osnove. Zagreb: Druga ogledna naklada.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ogledne osnove, 2010., nav. dj.",
+              "footnote": true
+            },
+            {
+              "text": "Horvat, Ogledne osnove, 2010., nav. dj.",
+              "footnote": true
+            }
+          ],
+          "entries": [
+            "Horvat, Ana (2010) Ogledne osnove. Zagreb: Ogledna naklada.",
+            "Horvat, Ana (2010) Ogledne osnove. Zagreb: Druga ogledna naklada."
+          ]
+        }
+      }
+    }
+  ]
+}

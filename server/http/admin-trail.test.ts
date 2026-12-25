@@ -221,6 +221,28 @@ describe("withAdminTrail", () => {
     });
   });
 
+  it.each(["institution.admin-ai-record.put", "institution.admin-ai-record-check.post"] as const)(
+    "FAK-10-SRV: records %s as change_institution_settings",
+    async (id) => {
+      const { call, records } = await serve({ id, status: 200 });
+      expect((await call(COOKIE)).status).toBe(200);
+      expect(records()[0]).toMatchObject({
+        fields: { action: "change_institution_settings", outcome: "succeeded" },
+      });
+    },
+  );
+
+  it("RITAM-ROK-SRV: records the rhythm switch of a unit as change_institution_settings", async () => {
+    const { call, records } = await serve({
+      id: "institution.admin-rhythm-unit.put",
+      status: 200,
+    });
+    expect((await call(COOKIE)).status).toBe(200);
+    expect(records()[0]).toMatchObject({
+      fields: { action: "change_institution_settings", outcome: "succeeded" },
+    });
+  });
+
   it("FAK-15-SRV: records the unit of a course as manage_courses_and_members", async () => {
     const { call, records } = await serve({
       id: "institution.admin-course-unit.put",

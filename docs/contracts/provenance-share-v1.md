@@ -25,7 +25,7 @@ Izvori:
   - `docs/contracts/document-schema-v4.md`: oznake `paste` i `imported`, „tekst je kasnije mijenjan” kao izvedena vrijednost, `textBlocksOf`;
   - `docs/contracts/declaration-v1.md`: oblik ugovora, `teacherView` i pravilo 5;
   - `server/contracts/routes/student.ts` i `teacher.ts`: oblik ruta, `course_teacher`, isti 404 za tuđe, nepoznato i neispravno;
-  - `scripts/forbidden-terms/terms.ts`: rječnik zabranjenih izraza.
+  - `packages/forbidden-terms/terms.ts`: rječnik zabranjenih izraza.
 
 Gdje ugovor provodi izvor tehničkim izborom, piše „izbor ugovora”. Vrijednost koju izvor ne određuje ugovor ne izmišlja kao konačnu: predložena vrijednost stoji uz oznaku [OC6-n].
 
@@ -393,7 +393,7 @@ Prvi kodni PR piše ove testove prije koda. Svaki test mora pasti kad se pravilo
 - **Ustav v1.6 C-6 (c) i U-4.** Odluka od 21. 11. (c.7054441152) drži U-4 isključenim do nakon pilota, a D-268 O6 i M9.6 drže oznaku isključenom do M9.6-P04. Kasnije istog dana vlasnik je doslovno potvrdio C-6 v1.6, a orkestrator (P-C) stavlja (c) u ovaj val. Ugovor slijedi C-6 v1.6, ali se kod za (c) ne spaja dok vlasnik ne potvrdi da C-6 zamjenjuje U-4 i O6 ([OC6-7]).
 - **D-57 „karta podrijetla bez zbroja”** i izlazni kriterij M7. Udio iz (a) je zbroj. Ugovor ga drži kao zaseban prikaz i ne dira kartu podrijetla, ali D-57 i kriterij M7 treba uskladiti s C-6 (a) ([OC6-7]).
 - **Declaration-v1, `teacherView`** kaže „nema zbroja, broja ni udjela prenesenog teksta”. To ostaje: udio se ne ubacuje u prikaz izjave, nego ima svoju rutu.
-- **Rječnik** (Ductus `docs/PRODUCT.md` §5, `scripts/forbidden-terms/terms.ts`) zabranjuje „dokaz autorstva”, a P-B traži napomenu „nije dokaz autorstva” ([OC6-1]). Usklađuje se kroz Q-18; ovaj PR ne mijenja Ductusove dokumente ni skener.
+- **Rječnik** (Ductus `docs/PRODUCT.md` §5, `packages/forbidden-terms/terms.ts`) zabranjuje „dokaz autorstva”, a P-B traži napomenu „nije dokaz autorstva” ([OC6-1]). Usklađuje se kroz Q-18; ovaj PR ne mijenja Ductusove dokumente ni skener.
 - **Oznaka „C-6” u planu.** U `docs/plan/PLAN-MIGRACIJE.md` „✓ C-6” je pitanje o `/provjera`, a ne članak Ustava. Ovaj ugovor uvijek piše „Ustav v1.6 C-6”.
 
 ## Otvorena pitanja

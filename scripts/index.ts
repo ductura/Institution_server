@@ -12,12 +12,12 @@ export {
 } from "./generate-contracts.ts";
 export { toPosix } from "./posix-path.ts";
 export {
-  buildForProfile,
-  buildPackage,
-  draftEntries,
-  findSource,
-  linkedId,
-  sha256Of,
-  status as lektaStatus,
-} from "./lekta-izvadak.ts";
-export { buildNaslovnica, inRange, readTemplates } from "./lekta-naslovnice.ts";
+  assertNotOlder,
+  catalogOf,
+  readTar,
+  ruleReport,
+  verifyRelease,
+  type ReleaseAssets,
+  type ReleaseManifest,
+} from "./lekta-izdanje.ts";
+export { pastRelease, rulesFingerprint } from "./lekta-povijest.ts";

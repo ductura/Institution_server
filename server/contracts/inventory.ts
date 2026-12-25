@@ -1144,6 +1144,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
   },
+  // ORIG-UPIS (attack plan Ductus#2106, OU-1a): the shares of origin from the ranges of a revision; Ductus has no such route.
+  "app/api/works/[documentId]/origin-shares/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2106",
+  },
   "app/api/works/[documentId]/origin-changes/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
@@ -1772,6 +1777,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7379913976",
   },
+  // HR-1 (D-340; ductura/.github docs/plan/HRCAK-PRETRAGA.md): search of Ductura's own list of Hrcak articles; Ductus has no such route.
+  "app/api/sources/hrcak/search/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2085",
+  },
   // SRV-9B (✓ C-6): Ductus has no public check of a receipt.
   "app/api/public/verification/route.ts": {
     methods: ["POST"],
@@ -1821,6 +1831,16 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/export/odt/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7843751534",
+  },
+  // LEKTA-IZVOZ-VERZIJE (DAN-1677, attack plan Ductus#2089): the exact saved text of a version; Ductus has no such route.
+  "app/api/works/[documentId]/export/text/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2089:issuecomment-8040350697",
+  },
+  // LEKTA-IZVOZ-VERZIJE (DAN-1677, attack plan Ductus#2089, addition 2): whether the rules of a version are known; Ductus has no such route.
+  "app/api/works/[documentId]/export/rules/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8041038377",
   },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
@@ -2938,6 +2958,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2080",
   },
+  // RITAM-ROK-SRV: an administrator switches the rhythm of typing per faculty (unit).
+  "app/api/institution/admin/input-rhythm/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  // FAK-10-SRV: an administrator publishes what each faculty (unit) writes about AI.
+  "app/api/institution/admin/ai-records/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2086",
+  },
+  "app/api/institution/admin/ai-records/check/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2086",
+  },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
     methods: ["GET"],
@@ -3272,6 +3306,8 @@ export const CONTRACT_ONLY: readonly string[] = [
   "student.work-profile.get",
   "student.work-profile.patch",
   "teacher.work-profile.get",
+  // HR-1: the handler follows with HR-4, switched off until the DPIA is done.
+  "sources.hrcak-search.post",
 ];
 
 /**

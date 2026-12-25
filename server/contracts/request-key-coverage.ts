@@ -147,6 +147,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "projection.process-summary-details.post",
       "public.verification.post",
       "public.verification-code.post",
+      "sources.hrcak-search.post",
       "sources.lookup.post",
       "sources.lookup-url.post",
       "sources.search.post",
@@ -327,6 +328,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
   [
     "adds to the teacher's own list without a notice and the author removes the surplus in one step; the course's other teachers see it until then when it is shared",
     ["teacher.comment-bank.post", "teacher.feedback-snippets.post"],
+  ],
+  [
+    "says again that the same version was compared with its source; only the last time is shown, and it is true",
+    ["institution.admin-ai-record-check.post"],
   ],
   [
     "a count or a log of a run that no person's record depends on",

@@ -100,7 +100,7 @@ SELECT is((SELECT count(*) FROM audit.input_rhythm_switch_event
 SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[5, 6]) $$), 'false', 'nothing is recorded');
 SELECT is((SELECT count(*) FROM evidence.input_rhythm), 1::bigint, 'and no row was added');
 SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM app.input_rhythm_read('doc-a') $$), '0', 'nothing is read');
-SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_delete('doc-a') $$), '1', 'Ana still deletes what was recorded');
+SELECT is((SELECT count(*) FROM evidence.input_rhythm), 1::bigint, 'what was recorded is kept while it is off');
 SELECT is(pg_temp.ask('vesna', format($$ SELECT enabled FROM app.input_rhythm_switch(%L, true) $$, pg_temp.id('z1'))), 'true', 'the teacher switches it on');
 SELECT is(pg_temp.ask('vesna', format($$ SELECT enabled FROM app.input_rhythm_switch_read(%L) $$, pg_temp.id('z1'))), 'true', 'and reads it on');
 SELECT is((SELECT string_agg(enabled::text, ',' ORDER BY enabled) FROM audit.input_rhythm_switch_event),

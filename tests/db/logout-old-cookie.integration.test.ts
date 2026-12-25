@@ -107,6 +107,8 @@ import {
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
   createWorkExportOdtRouteFor,
+  createWorkExportTextRouteFor,
+  createWorkExportRulesRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -254,6 +256,8 @@ import {
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
+  createRhythmUnitRoutesFor,
+  createAiRecordRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -397,6 +401,31 @@ function rubricCriterion() {
   const level = { label: "Dobro", descriptor: "Izmišljeni opis." };
   return { id: "tema", title: "Izmišljena tema", levels: [level, level, level] };
 }
+
+/** FAK-10-SRV: a record of a faculty that does not exist. */
+const AI_RECORD = {
+  documents: [
+    {
+      name: "Smjernice Fakulteta Alfa (test)",
+      body: null,
+      dated: null,
+      url: "https://alfa.example.invalid/smjernice.pdf",
+    },
+  ],
+  items: [
+    {
+      topic: "declaration",
+      applies: "all",
+      force: "required",
+      quote: false,
+      level: null,
+      heading: null,
+      text: "Student navodi alat i svrhu.",
+      document: 0,
+      place: "t. 4",
+    },
+  ],
+};
 
 const SESSION_ROUTES = {
   // F4-PM2-R08-SRV: a live session that is no student or holder of the work gets 404.
@@ -1404,6 +1433,20 @@ const SESSION_ROUTES = {
   "work.export-odt.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/odt`,
+    body: () => undefined,
+    live: 404,
+  },
+  // LEKTA-IZVOZ-VERZIJE: the saved text of a work it may not read is 404, as a missing work.
+  "work.export-text.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/text`,
+    body: () => undefined,
+    live: 404,
+  },
+  // LEKTA-IZVOZ-VERZIJE: the rules of a work it may not read are 404, as a missing work.
+  "work.export-rules.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/rules`,
     body: () => undefined,
     live: 404,
   },
@@ -2968,6 +3011,13 @@ const SESSION_ROUTES = {
   "work.origin-composition-second.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/origin-composition/v2",
+    body: () => undefined,
+    live: 404,
+  },
+  // ORIG-UPIS: the shares from the recorded ranges.
+  "work.origin-shares.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/origin-shares",
     body: () => undefined,
     live: 404,
   },
@@ -5552,6 +5602,37 @@ const SESSION_ROUTES = {
     body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
+  // FAK-10-SRV: a live session without a confirmed administrator role gets 403.
+  "institution.admin-ai-records.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/ai-records",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-ai-record.put": {
+    method: "PUT",
+    path: "/api/v1/institution/admin/ai-records",
+    body: () => ({ unitId: "alfa-test", expectedVersion: 0, ...AI_RECORD }),
+    live: 403,
+  },
+  "institution.admin-ai-record-check.post": {
+    path: "/api/v1/institution/admin/ai-records/check",
+    body: () => ({ unitId: "alfa-test", version: 1 }),
+    live: 403,
+  },
+  // RITAM-ROK-SRV: a live session without a confirmed administrator role gets 403.
+  "institution.admin-rhythm-units.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/input-rhythm",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-rhythm-unit.put": {
+    method: "PUT",
+    path: "/api/v1/institution/admin/input-rhythm",
+    body: () => ({ unitId: null, enabled: false }),
+    live: 403,
+  },
   // FAK-15-SRV: a live session without a confirmed administrator role gets 403.
   "institution.admin-course-units.get": {
     method: "GET",
@@ -6404,6 +6485,8 @@ const FACTORIES = [
   "createWorkVersionsSecondRouteFor",
   "createWorkExportRouteFor",
   "createWorkExportOdtRouteFor",
+  "createWorkExportTextRouteFor",
+  "createWorkExportRulesRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
@@ -6548,6 +6631,8 @@ const FACTORIES = [
   "createCourseCopyRouteFor",
   "createCourseOpeningRoutesFor",
   "createCourseUnitRoutesFor",
+  "createRhythmUnitRoutesFor",
+  "createAiRecordRoutesFor",
   "createYearOpeningRoutesFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
@@ -6763,6 +6848,8 @@ const MOUNTED = [
   createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
+  createWorkExportTextRouteFor(databases.main),
+  createWorkExportRulesRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
@@ -6928,6 +7015,8 @@ const MOUNTED = [
   createCourseCopyRouteFor(databases.main),
   ...createCourseOpeningRoutesFor(databases.main),
   ...createCourseUnitRoutesFor(databases.main),
+  ...createRhythmUnitRoutesFor(databases.main),
+  ...createAiRecordRoutesFor(databases.main),
   ...createYearOpeningRoutesFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),

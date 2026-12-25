@@ -860,7 +860,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   }),
   define({
     key: "lekta.profile",
-    reader: readBy("server/database/settings/text-check-config.ts"),
+    reader: readBy("db/main/migrations/20261227830000_work_rules_readers.sql"),
     levels: ["institution"],
     kind: "enum",
     default: "fpzg-opci-akademski-rad",

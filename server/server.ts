@@ -115,6 +115,8 @@ import {
   createWorkVersionsSecondRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
+  createWorkExportTextRouteFor,
+  createWorkExportRulesRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -230,6 +232,8 @@ import {
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
+  createRhythmUnitRoutesFor,
+  createAiRecordRoutesFor,
   createYearOpeningRoutesFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
@@ -887,6 +891,10 @@ async function main(): Promise<void> {
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
+      // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
+      createWorkExportTextRouteFor(databases.main),
+      // LEKTA-IZVOZ-VERZIJE: whether the rules of a version are known, for the reason of a refused export.
+      createWorkExportRulesRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.
@@ -1208,6 +1216,10 @@ async function main(): Promise<void> {
       ...createCourseOpeningRoutesFor(databases.main),
       // FAK-15-SRV: the administrator reads and sets which faculty (unit) runs a course.
       ...createCourseUnitRoutesFor(databases.main),
+      // RITAM-ROK-SRV: the administrator switches the rhythm of typing per faculty (unit).
+      ...createRhythmUnitRoutesFor(databases.main),
+      // FAK-10-SRV: the administrator publishes what each faculty (unit) writes about AI.
+      ...createAiRecordRoutesFor(databases.main),
       // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of an academic year.
       ...createYearOpeningRoutesFor(databases.main),
       // SRV-1109: the Merlin roster of an assignment and its CSV, for its teacher.

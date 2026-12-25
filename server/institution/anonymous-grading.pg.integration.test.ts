@@ -202,6 +202,13 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     );
     const shownWorks = await worksOf(VESNA, Z1);
     expect(shownWorks.status === "read" ? names(shownWorks.students) : null).toContain("Ana|Šimić");
+    // The text of the submission comes with its minute and its citation style (DAN-1678).
+    const anaWork =
+      shownWorks.status === "read" ? shownWorks.students.find((s) => s.studentId === ANA) : null;
+    expect(anaWork?.work).toMatchObject({
+      submitted: true,
+      submission: { requestedMinute: expect.any(String), citationStyle: "fpzg" },
+    });
     expect(await workHeader.get(VESNA, "doc-a")).toMatchObject({
       status: "ok",
       work: { studentName: "Ana Šimić" },

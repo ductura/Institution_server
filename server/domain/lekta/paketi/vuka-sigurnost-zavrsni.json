@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-sigurnost-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuka/drafts/vuka-sigurnost-zavrsni.json",
-      "sha256": "3c9e886ecad54e7a4a59fb228086060ef1f80c6350c96a70beaa79e4c5e10212"
+      "sha256": "762738c525c8ae0d47545b2beab9e60e5a7e52ccb590ae947c08c1d170ddd1a4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
@@ -27,7 +27,10 @@
       "id": "vuka-sigurnost-zavrsni--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Arial", "Times New Roman"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
@@ -45,7 +48,9 @@
       "id": "vuka-sigurnost-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
@@ -101,7 +106,9 @@
       "id": "vuka-sigurnost-zavrsni--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline rada (predgovor)",
-      "vrijednost": ["predgovor"],
+      "vrijednost": [
+        "predgovor"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
@@ -116,6 +123,165 @@
       "sourceId": "vuka-sigurnost-upute-2026",
       "sourcePage": "PDF str. 10",
       "scored": true
+    },
+    {
+      "id": "vuka-sigurnost-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Raspon margina uspravne stranice",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "minimum": true,
+        "maximum": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "margins"
+      },
+      "ruleId": "vuka-sigurnost-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Raspon margina uspravne stranice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "svih rubova papira odmaknuti za 2,5-3,0 cm",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vuka-sigurnost-zavrsni--heading-rules-maxlevel",
+      "podrucje": "structure",
+      "opis": "Najveća dubina naslova",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "heading-rules"
+      },
+      "ruleId": "vuka-sigurnost-zavrsni--heading-rules-maxlevel",
+      "checkId": "heading-rules",
+      "label": "Najveća dubina naslova",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "raščlanjivanje unutar jedne glave ne bi trebalo prelaziti četiri razine",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vuka-sigurnost-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "vuka-sigurnost-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tablice se u radu označavaju isključivo tekstom iznad tablice",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vuka-sigurnost-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "vuka-sigurnost-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "slike se u radu označavaju isključivo tekstom ispod slike",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vuka-sigurnost-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu i sliku u uglatoj zagradi",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "element-sources"
+      },
+      "ruleId": "vuka-sigurnost-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu i sliku u uglatoj zagradi",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "dok je u uglatoj zagradi naznačen izvor tablice",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vuka-sigurnost-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "access-date"
+      },
+      "ruleId": "vuka-sigurnost-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "web stranica (Autor: Naziv članka, Internet stranica, pristupljeno, dd.mm.gg.)",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vuka-sigurnost-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak i ključne riječi na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "lokator": "abstract-length"
+      },
+      "ruleId": "vuka-sigurnost-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak i ključne riječi na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Nakon predgovora na zasebnoj strani piše se sažetak rada i ključne riječi na hrvatskom i engleskom jeziku.",
+      "sourceId": "vuka-sigurnost-upute-2026",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

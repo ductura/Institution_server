@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "iv",
   "profil": "iv-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/iv/drafts/iv-diplomski.json",
-      "sha256": "da53623a3c2433abda7ad46216fd26ba715adfc0291a9693243bfa136b7b8a19"
+      "sha256": "e989417230a0d6b4049a1ffc5e38a2fcb6984283187a93d62d7e5873226f37f2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
@@ -32,7 +32,9 @@
       "id": "iv-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Arial"],
+      "vrijednost": [
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
@@ -52,7 +54,9 @@
       "id": "iv-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
@@ -141,37 +145,60 @@
         {
           "key": "toc",
           "label": "sadržaj",
-          "terms": ["sadrzaj", "contents", "table of contents"]
+          "terms": [
+            "sadrzaj",
+            "contents",
+            "table of contents"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zakljucak", "conclusion"]
+          "terms": [
+            "zakljucak",
+            "conclusion"
+          ]
         },
         {
           "key": "refs",
           "label": "popis literature",
-          "terms": ["popis literature", "literatura", "bibliografija", "references"]
+          "terms": [
+            "popis literature",
+            "literatura",
+            "bibliografija",
+            "references"
+          ]
         },
         {
           "key": "abstract",
           "label": "sažetak",
-          "terms": ["sazetak"]
+          "terms": [
+            "sazetak"
+          ]
         },
         {
           "key": "summary",
           "label": "summary",
-          "terms": ["summary", "abstract"]
+          "terms": [
+            "summary",
+            "abstract"
+          ]
         },
         {
           "key": "keywords",
           "label": "ključne riječi / keywords",
-          "terms": ["kljucne rijeci", "keywords"]
+          "terms": [
+            "kljucne rijeci",
+            "keywords"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -248,6 +275,118 @@
       "sourceId": "iv-naslovnica-2025",
       "sourcePage": "word/document.xml → w:sectPr/w:pgSz w:w=\"11906\" w:h=\"16838\" (A4)",
       "scored": false
+    },
+    {
+      "id": "iv-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "justify"
+      },
+      "ruleId": "iv-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje teksta: obostrano (justify).",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "iv-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Opseg sažetka i summaryja",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 6 Sadržaj po poglavljima, Sažetak i Summary (str. 4)"
+      },
+      "ruleId": "iv-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Opseg sažetka i summaryja",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg: 200–250 riječi.",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 6 Sadržaj po poglavljima, Sažetak i Summary (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 6 Sadržaj po poglavljima, Sažetak i Summary (str. 4)"
+      },
+      "ruleId": "iv-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Nakon sažetka navodi se 3 do 5 ključnih riječi",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 6 Sadržaj po poglavljima, Sažetak i Summary (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 4 Tablice, slike i grafikoni (str. 3)"
+      },
+      "ruleId": "iv-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tablice iznad centrirano, a slike ispod centrirano (font 10 pt)",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 4 Tablice, slike i grafikoni (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "iv-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzetog prikaza",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/iv/iv-pravilnik-2025.pdf",
+        "lokator": "t. 4 Tablice, slike i grafikoni (str. 3)"
+      },
+      "ruleId": "iv-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzetog prikaza",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako je tablica, grafikon ili slika preuzeta iz drugih izvora, potrebno je navesti izvor ispod prikaza (font 10 pt).",
+      "sourceId": "iv-pravilnik-2025",
+      "sourcePage": "t. 4 Tablice, slike i grafikoni (str. 3)",
+      "scored": true
     }
   ]
 }

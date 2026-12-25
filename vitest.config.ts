@@ -21,8 +21,17 @@ const DATABASE = "tests/db/**/*.integration.test.ts";
 // `pnpm test:integration:pg`, run in CI by `pnpm test:database`.
 const PG = `${DIRS}/**/*.pg.integration.test.ts`;
 
+// Node 24 can abort a whole test process (SIGTRAP or SIGSEGV) when V8 frees a
+// compiled wasm import wrapper twice: https://github.com/nodejs/node/issues/66366.
+// Test processes start threads from TypeScript, which Node strips with wasm, so
+// they run without V8's wasm code collection. Remove the flag once .nvmrc names
+// a Node version with the V8 fix.
+const TEST_NODE_FLAGS = ["--no-wasm-code-gc"];
+
 export default defineConfig({
   test: {
+    // Every inline project inherits the flags.
+    execArgv: TEST_NODE_FLAGS,
     // Inline projects inherit these exact legacy file exclusions.
     exclude: [...configDefaults.exclude, ...DUCTUS_LEGACY_DATABASE],
     projects: [

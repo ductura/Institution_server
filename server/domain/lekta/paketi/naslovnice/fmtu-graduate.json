@@ -1,13 +1,13 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fmtu-graduate",
   "fakultet": "fmtu",
   "razina": "graduate",
   "vrstaRada": "diplomski",
-  "naziv": "Fakultet za menadzment u turizmu i ugostiteljstvu, Opatija: diplomski rad",
+  "naziv": "Fakultet za menadžment u turizmu i ugostiteljstvu, Opatija: diplomski rad",
   "status": "potvrdeno",
   "porijeklo": "official",
   "sourceUrl": "https://fthm.uniri.hr/wp-content/uploads/2025/11/5-Upute-za-diplomski-rad-2025-1.pdf",
@@ -18,14 +18,14 @@
       "required": true,
       "elementProvenance": "official-rules",
       "group": 0,
-      "label": "Naziv i sjediste sveucilista"
+      "label": "Naziv i sjedište sveučilišta"
     },
     {
       "role": "faculty",
       "required": true,
       "elementProvenance": "official-rules",
       "group": 0,
-      "label": "Naziv i sjediste fakulteta"
+      "label": "Naziv i sjedište fakulteta"
     },
     {
       "role": "study",
@@ -75,13 +75,13 @@
       "required": true,
       "elementProvenance": "official-rules",
       "group": 5,
-      "label": "Mjesto sjedista fakulteta, mjesec i godina izrade rada"
+      "label": "Mjesto sjedišta fakulteta, mjesec i godina izrade rada"
     }
   ],
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
     },
     {
       "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",

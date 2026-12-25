@@ -7,8 +7,10 @@
 // the shares of origin-routes. The real rules are
 // app.origin_thresholds_put and app.work_origin_threshold_status.
 // NF-ORIG-SEDMA-VRSTA: the second version (...-second.*) knows unknown_input;
-// the first never lists or compares it and compares with the six shares, where
-// unknown_input is counted as pasted_unknown.
+// the first never lists or compares it. D-343, D-345: unknown_input and typed
+// hold no threshold (422 for the administrator, after the role; removing one is
+// 204), so none is ever kept here, and both versions compare with the shares of
+// the seven.
 import {
   FAKE_ORIGIN_KINDS_WITH_UNKNOWN,
   FAKE_ORIGIN_SHARES,
@@ -30,6 +32,8 @@ const isAdmin = (account: Account | null): boolean =>
   account?.roles.includes("institution_admin") ?? false;
 const SEVEN: readonly FakeOriginKind[] = FAKE_ORIGIN_KINDS_WITH_UNKNOWN;
 const SIX: readonly Six[] = FAKE_ORIGIN_SHARES.map((share) => share.kind);
+
+const WITHOUT_THRESHOLD: ReadonlySet<FakeOriginKind> = new Set(["typed", "unknown_input"]);
 
 function kindIn<Kind extends FakeOriginKind>(
   kinds: readonly Kind[],
@@ -63,7 +67,9 @@ function putOf(
   if (account === null) return { error: "unauthorized" as const };
   if (!isAdmin(account)) return { error: "forbidden" as const };
   const origin = kindIn(kinds, value);
-  if (origin === undefined) return { error: "invalid_input" as const };
+  if (origin === undefined || WITHOUT_THRESHOLD.has(origin)) {
+    return { error: "invalid_input" as const };
+  }
   const next: Threshold = {
     origin,
     thresholdPercent: body.thresholdPercent,
@@ -110,7 +116,7 @@ function compareOf<Kind extends FakeOriginKind>(
   if (work === undefined || readerOf(state, work, account) === null) {
     return { error: "not_found" as const };
   }
-  const shares = fakeOriginShares(state, work.documentId, kinds.length === SIX.length);
+  const shares = fakeOriginShares(state, work.documentId, false);
   const comparison = (kept.get(state) ?? [])
     .filter((threshold): threshold is Threshold<Kind> =>
       kinds.some((kind) => kind === threshold.origin),

@@ -183,7 +183,7 @@ const STARTS: ReadonlyMap<string, Start> = new Map<string, Start>([
 ] as [string, Start][]);
 
 /** The session that holds a segment: sessions are unions of segment spans. */
-function sessionOf(sessions: readonly SessionSpan[], segment: EvidenceSegment): number {
+export function sessionOf(sessions: readonly SessionSpan[], segment: EvidenceSegment): number {
   const start = Date.parse(segment.observedStartedAt);
   const end = Date.parse(segment.observedEndedAt);
   return sessions.findIndex(

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fdmz",
   "profil": "fdmz-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fdmz/drafts/fdmz-diplomski.json",
-      "sha256": "144b982c69ec2946f83f6722ebabd64f44fe19e2968f78860064d5e170290d72"
+      "sha256": "32d20cf67b36e7b8e428d25601c35c81964e63ac8321487c7b1c3a6f28070bd2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "fdmz-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
@@ -47,7 +49,9 @@
       "id": "fdmz-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
@@ -146,6 +150,172 @@
       "quote": "Diplomski rad tiska se na papiru standardne velicine (A4, 210x297 mm) sa slobodnim rubnicima od 2,5 cm, s proredom 1,5. Za ispis ostaloga teksta (ostatka rada) treba rabiti pismo velicine 12 tipografskih tocaka vrste Times New Roman. Tekst mora biti obostrano poravnat, osim referenci koje treba poravnati s lijeve strane.",
       "sourceId": "fdmz-upute-2025",
       "sourcePage": "Odjeljak 3 \"Tehnicko oblikovanje rada\", str. 12",
+      "scored": true
+    },
+    {
+      "id": "fdmz-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 20 stranica)",
+      "vrijednost": {
+        "min": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "Oblikovanje rada (pismo i tekst)"
+      },
+      "ruleId": "fdmz-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 20 stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad treba imati najmanje 20 računalno ispisanih stranica",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "Oblikovanje rada (pismo i tekst)",
+      "scored": true
+    },
+    {
+      "id": "fdmz-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 250 riječi (hrvatski), do 350 (engleski)",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 350,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "2.7. Sažetak (Summary)"
+      },
+      "ruleId": "fdmz-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 250 riječi (hrvatski), do 350 (engleski)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Duljina sažetka na hrvatskome jeziku ne smije prelaziti 250 riječi.",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "2.7. Sažetak (Summary)",
+      "scored": true
+    },
+    {
+      "id": "fdmz-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 7)",
+      "vrijednost": {
+        "min": 3,
+        "max": 7
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "2.7. Sažetak (Summary)"
+      },
+      "ruleId": "fdmz-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 7)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "navodi se niz od tri do sedam ključnih riječi napisanih na hrvatskome jeziku",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "2.7. Sažetak (Summary)",
+      "scored": true
+    },
+    {
+      "id": "fdmz-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi istraživačkog rada",
+      "vrijednost": [
+        "Uvod",
+        "Cilj",
+        "Materijal i metode",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Sažetak",
+        "Summary",
+        "Literatura",
+        "Životopis",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "1. Opće upute (obvezni dijelovi rada)"
+      },
+      "ruleId": "fdmz-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi istraživačkog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Znanstveni ili stručni istraživački rad ima sljedeće obvezne dijelove (redoslijedom kako je navedeno):",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "1. Opće upute (obvezni dijelovi rada)",
+      "scored": false
+    },
+    {
+      "id": "fdmz-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Opis tablice iznad, opis slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "2.11. Tablice, grafikoni, slike"
+      },
+      "ruleId": "fdmz-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Opis tablice iznad, opis slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opisi tablica nalaze se uvijek iznad tijela tablice, a opisi slika ispod tijela slika.",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "2.11. Tablice, grafikoni, slike",
+      "scored": true
+    },
+    {
+      "id": "fdmz-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor u opisu tablice ili slike iz drugih izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "2.11. Tablice, grafikoni, slike"
+      },
+      "ruleId": "fdmz-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor u opisu tablice ili slike iz drugih izvora",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U opisu tablica i slika iz drugih izvora koje se koriste u radu, a uz pribavljeno dopuštenje, obvezno se navodi izvor.",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "2.11. Tablice, grafikoni, slike",
+      "scored": true
+    },
+    {
+      "id": "fdmz-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (vankuverski)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "2.8. Literatura (reference)"
+      },
+      "ruleId": "fdmz-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (vankuverski)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se obvezno navodi vankuverskim stilom",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "2.8. Literatura (reference)",
       "scored": true
     }
   ]

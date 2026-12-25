@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pravri",
   "profil": "pravri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravri/drafts/pravri-diplomski.json",
-      "sha256": "08b0adaf563f2796a80423efe2f391c8708f1cca08824c335580328a19ab2245"
+      "sha256": "5fa949ea6b56c9354569400b391a800a2644b57e737b66b8acbe743bba68fbb0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
@@ -92,7 +92,9 @@
       "id": "pravri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
@@ -126,6 +128,51 @@
       "quote": "Format papira: A4 (21,0 cm × 29,7 cm) Margine (praznine od tekstualnog sloga do ruba papira): 2,5 cm sa svih strana (gore, dolje, lijevo, desno) Prored teksta: 1,5 redak Vrsta slova: Times New Roman Veličina slova: 12 (tipografskih točaka).",
       "sourceId": "pravri-upute-radovi-2023",
       "sourcePage": "poglavlje 2.1 Normativ stranice (str. 7)",
+      "scored": true
+    },
+    {
+      "id": "pravri-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do pola kartice teksta",
+      "vrijednost": {
+        "hrMaxChars": 900
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "1.2. Dijelovi studentskoga rada"
+      },
+      "ruleId": "pravri-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do pola kartice teksta",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak - ne bi trebao prelaziti pola kartice teksta",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "1.2. Dijelovi studentskoga rada",
+      "scored": false
+    },
+    {
+      "id": "pravri-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "1.2. Dijelovi studentskoga rada"
+      },
+      "ruleId": "pravri-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi (3 do 5 riječi)",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "1.2. Dijelovi studentskoga rada",
       "scored": true
     }
   ]

@@ -9,10 +9,15 @@ on:
 permissions:
   contents: read
 # CI-BRZINA: a newer push to a pull request or to the migration base cancels
-# the older run (its result is stale and it holds org runners); a push to
-# main never, each main run has its own group.
+# the older run (its result is stale and it holds org runners). A push to main
+# never cancels a running one: main has one group, so one run works and only
+# the newest push waits; the commits between them are tested by that newest
+# run. The two checks that compare a push with the commit before it run for
+# every push to main in migrations-main.yml, which no newer push skips. Nothing
+# releases or deploys from the ci-ok of a single main commit
+# (scripts/ci/README.md).
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}
 # DAN-867: every run step is bash -eo pipefail (scripts/ci/shell.ts); without
 # it GitHub runs bash -e {0}, and a failed command in a pipe passes.
@@ -27,8 +32,12 @@ jobs:
   scope:
     name: Opseg CI-ja
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
-      profile: ${{ steps.classify.outputs.profile }}
+      profile: ${{ steps.tested.outputs.profile || steps.classify.outputs.profile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,6 +65,29 @@ jobs:
             git fetch --no-tags --depth=1 origin "$PR_HEAD"
             node scripts/ci/scope.ts >> "$GITHUB_OUTPUT"
           fi
+      # CI-ISTI-SADRZAJ: a merge to main often has the very tree its pull
+      # request just passed on. Then the profile is tested: the test legs and
+      # the database job are not run again. Leg provjere (the ledger, Squawk,
+      # the images, the SBOM) and the property tests (new seeds) always run. A
+      # re-run by hand runs everything.
+      - name: Isti sadržaj već ispitan u PR-u
+        id: tested
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -f scripts/ci/tested.ts ] && [ ! -L scripts/ci/tested.ts ]; then
+            node scripts/ci/tested.ts >> "$GITHUB_OUTPUT"
+          fi
+
+  # Never runs and takes no runner: naming the workflow makes GitHub record the
+  # commit this run tests (scripts/ci/tested.ts). Not a job ci-ok waits for.
+  record:
+    if: false
+    permissions: {}
+    uses: ./.github/workflows/tested-commit.yml
 
   checks:
     name: Provjere i testovi (${{ matrix.leg }})
@@ -82,7 +114,7 @@ jobs:
       # always runs before a merge. A push has no draft state: every leg.
       fail-fast: false
       matrix:
-        leg: ${{ fromJSON(needs.scope.outputs.profile == 'docs' && '["dokumenti"]' || github.event.pull_request.draft && '["provjere"]' || '["provjere", "svojstveni", "1/4", "2/4", "3/4", "4/4"]') }}
+        leg: ${{ fromJSON(needs.scope.outputs.profile == 'docs' && '["dokumenti"]' || needs.scope.outputs.profile == 'tested' && '["provjere", "svojstveni"]' || github.event.pull_request.draft && '["provjere"]' || '["provjere", "svojstveni", "1/4", "2/4", "3/4", "4/4"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -195,6 +227,12 @@ jobs:
       - name: Zaštita od lomljenja ugovora
         if: github.event_name == 'pull_request' && matrix.leg == 'provjere'
         run: pnpm contracts:breaking --merge-parent
+      # The web refuses a field it does not know, which the step above allows.
+      # Its comparison runs here from the web's public main, with no secret and
+      # no write access (scripts/ci/web-contract.ts); only a new break fails.
+      - name: Web prihvaća ugovor
+        if: github.event_name == 'pull_request' && matrix.leg == 'provjere'
+        run: node scripts/ci/web-contract.ts
       # DAN-893: the image of the web process (infra/web), built and started as a
       # deployment would, with an invented database URL on an .invalid host. In
       # checks, not a job of its own: ci-ok runs from main and refuses an

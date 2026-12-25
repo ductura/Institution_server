@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-geologija-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf-geologija-seminarski.json",
-      "sha256": "126dcadffb4a515d30516bb137df9d7508e8515b9e72f5fa76adb68f2676eb90"
+      "sha256": "28965cc375acfc5790c7e09af73a8482614daa9e7415d8fd1ccc7e73fdb51b19"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "pmf-geologija-seminarski--font",
       "podrucje": "format",
       "opis": "Obitelj fonta",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
@@ -47,7 +49,9 @@
       "id": "pmf-geologija-seminarski--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
@@ -121,6 +125,50 @@
       "quote": "Stranice do Uvoda se numeriraju rimskim brojevima, no na prvu stranicu i stranicu sa zahvalama (ako je imate) ne pišete broj stranice, pa Temeljna dokumentacijska kartica ima numeraciju II odnosno III.",
       "sourceId": "pmf-geol-seminar-iii-2024",
       "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-seminarski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "lokator": "Temeljna dokumentacijska kartica, Sažetak"
+      },
+      "ruleId": "pmf-geologija-seminarski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporuka, do 200 riječi.",
+      "sourceId": "pmf-geol-seminar-iii-2024",
+      "sourcePage": "Temeljna dokumentacijska kartica, Sažetak",
+      "scored": false
+    },
+    {
+      "id": "pmf-geologija-seminarski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "lokator": "Temeljna dokumentacijska kartica, Ključne riječi"
+      },
+      "ruleId": "pmf-geologija-seminarski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi: do šest riječi, redoslijed prema važnosti ovisno o temi rada",
+      "sourceId": "pmf-geol-seminar-iii-2024",
+      "sourcePage": "Temeljna dokumentacijska kartica, Ključne riječi",
       "scored": true
     }
   ]

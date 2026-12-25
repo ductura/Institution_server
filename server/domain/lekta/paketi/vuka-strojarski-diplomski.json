@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-strojarski-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuka/drafts/vuka-strojarski-diplomski.json",
-      "sha256": "c45acc6389608045f0421ab4bba26f3ac962e23d34d9b5c79ec5cd5414bb018b"
+      "sha256": "5ce4c8d1a8de3b93ed58e8449e9060fb46650b6e6313566f7c6415d5797d3b79"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
@@ -52,7 +52,10 @@
       "id": "vuka-strojarski-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Arial", "Times New Roman"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
@@ -72,7 +75,9 @@
       "id": "vuka-strojarski-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
@@ -229,6 +234,168 @@
       "sourceId": "vuka-strojarski-upute-2025",
       "sourcePage": "PDF str. 7",
       "scored": true
+    },
+    {
+      "id": "vuka-strojarski-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuka-strojarski-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ispod kojeg se navodi 3-5 keywords",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak i Summary",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuka-strojarski-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak i Summary",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "SUMMARY: kratki sadržaj i naslov rada (prijevod) na engleskom jeziku",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "vuka-strojarski-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice se također centriraju i opisuju brojem i tekstom iznad tablice.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "vuka-strojarski-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Slike moraju biti jasne, te se centriraju i opisuju brojem i tekstom ispod slike.",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Broj literaturnog izvora uz tekst, tablicu i sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "vuka-strojarski-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Broj literaturnog izvora uz tekst, tablicu i sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U radu se kod navođenja teksta, tablica ili slika iz određenih literaturnih izvora, u uglatoj zagradi obavezno navodi broj literaturnog izvora",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "vuka-strojarski-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa (slike i tablice s interneta)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "vuka-strojarski-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa (slike i tablice s interneta)",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "u popisu slika i tablica treba navesti poveznicu i naznačiti datum pristupa",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 8",
+      "scored": false
+    },
+    {
+      "id": "vuka-strojarski-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni prednji dijelovi rada",
+      "vrijednost": [
+        "obrazac sa zadatkom",
+        "izjava",
+        "sazetak",
+        "summary",
+        "sadrzaj",
+        "popis slika",
+        "popis tablica",
+        "popis oznaka"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-strojarski-upute-2025.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "vuka-strojarski-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni prednji dijelovi rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "POGLAVLJA: nakon naslovnica, stranice idu kako slijedi:",
+      "sourceId": "vuka-strojarski-upute-2025",
+      "sourcePage": "PDF str. 2",
+      "scored": false
     }
   ]
 }

@@ -547,6 +547,7 @@ export {
   readAssignmentSubmissionCitationStyles,
   readAssignmentSubmittedCitationStyle,
   readFacultyFormat,
+  readSubmittedFacultyFormat,
   readPersonalSettings,
   readSettingsValues,
   readTextCheckConfig,
@@ -560,8 +561,6 @@ export {
   type SubmissionCitationStylesOutcome,
   type PersonalSettingWrite,
   type FacultyFormat,
-  type LektaPackage,
-  type LektaPackageOf,
   type RateLimitSettingsReader,
   type TextCheckConfig,
 } from "./settings/index.ts";
@@ -804,6 +803,22 @@ export {
   type CourseUnitsResult,
 } from "./course-units/index.ts";
 export {
+  type AiRecord,
+  type AiRecordChange,
+  type AiRecordCheck,
+  type AiRecords,
+  type AiRecordsResult,
+  type AiRecordUnit,
+  createAiRecords,
+} from "./ai-records/index.ts";
+export {
+  createRhythmUnits,
+  type RhythmUnit,
+  type RhythmUnitChange,
+  type RhythmUnits,
+  type RhythmUnitsResult,
+} from "./rhythm-units/index.ts";
+export {
   createSubmittedWorksReader,
   type SubmittedWorkSource,
   type SubmittedWorksOutcome,
@@ -829,10 +844,14 @@ export {
 } from "./work-versions/index.ts";
 export {
   createWorkExportFormatReader,
+  createWorkExportRulesStateReader,
   createWorkExportReader,
-  NO_EXPORT_FORMAT,
+  readWorkExport,
+  type WorkExportFormat,
   type WorkExportFormatReader,
   type WorkExportReader,
+  type WorkExportRulesState,
+  type WorkExportRulesStateReader,
   type WorkExportSource,
 } from "./work-export/index.ts";
 export {
@@ -2236,6 +2255,17 @@ export {
   type InstitutionUsersSearchQuery,
   type InstitutionUsersSearchResult,
 } from "./institution-users/index.ts";
+// LEKTA-PRAVILA-PRI-PREDAJI: the Lekta rules by profile and release, for the HTTP adapter (http may
+// not import domain).
+export {
+  LEKTA_CATALOG,
+  LEKTA_FIRST_RELEASE,
+  LEKTA_RELEASE,
+  lektaRulesFrom,
+  type LektaCatalog,
+  type LektaPackage,
+  type LektaRulesOf,
+} from "../domain/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
   ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,

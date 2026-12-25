@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-elektro-diplomski",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-elektro-diplomski.json",
-      "sha256": "21f9270bf3fc8bf1659f8c6334e7f54b5b52b104603b1e0d8bc20ed4f51f6287"
+      "sha256": "296ed9916add961822da68a42f5aecf2cd5105e6b5af128b74327d01c75052ab"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unidu/unidu-elektro-upute-diplomski-eir.pdf",
       "sha256": "91854cfd56fbb7c5e27ef1f8ce828c7682b4317eaaeadba2012d71b01ec2f70c",
       "sourceId": "unidu-elektro-upute-diplomski-eir"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+      "sha256": "b92cf07e281f7aea71cfdcb93b5b9b44d755fd61143ea5f64a8d489cf5b3f203",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024"
     }
   ],
   "pravila": [
@@ -43,6 +48,83 @@
       "quote": "Opsega je od najmanje 50 stranica i formata sukladno uobicajenim standardima publikacija.",
       "sourceId": "unidu-elektro-upute-diplomski-eir",
       "sourcePage": "Tocka o opsegu rada",
+      "scored": true
+    },
+    {
+      "id": "unidu-elektro-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Dubina razrade naslova (do 4. razine)",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 8, Napomene uz poglavlje 1 Uvod"
+      },
+      "ruleId": "unidu-elektro-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Dubina razrade naslova (do 4. razine)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Razradu sadržaja poglavlja na 5. i dublje razine ne treba koristiti!",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 8, Napomene uz poglavlje 1 Uvod",
+      "scored": true
+    },
+    {
+      "id": "unidu-elektro-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (IEEE)",
+      "vrijednost": "ieee",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 9, odjeljak 2.1.1 Citiranje i referenciranje"
+      },
+      "ruleId": "unidu-elektro-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (IEEE)",
+      "category": "citation",
+      "quote": "Na kraju rada u poglavlju s popisom literature trebaju se navesti svi citirani izvori prema redosljedu citiranja u tekstu rada, korištenjem pravila IEEE sustava referenciranja [1].",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 9, odjeljak 2.1.1 Citiranje i referenciranje",
+      "scored": false
+    },
+    {
+      "id": "unidu-elektro-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Sazetak na hrvatskom i engleskom",
+      "vrijednost": [
+        {
+          "key": "abstractHr",
+          "label": "Sažetak",
+          "terms": [
+            "Sažetak"
+          ]
+        },
+        {
+          "key": "abstractEn",
+          "label": "Sažetak na engleskom jeziku",
+          "terms": [
+            "Abstract",
+            "Summary"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 3, odjeljak Sazetak"
+      },
+      "ruleId": "unidu-elektro-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Sazetak na hrvatskom i engleskom",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Kod izrade završnih i diplomskih radova potrebno je izraditi i sažetak rada na hrvatskome i engleskom jeziku.",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 3, odjeljak Sazetak",
       "scored": true
     }
   ]

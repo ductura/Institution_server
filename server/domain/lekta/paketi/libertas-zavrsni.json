@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "libertas",
   "profil": "libertas-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/libertas/drafts/libertas-zavrsni.json",
-      "sha256": "c0bdfddd22b57812ea4c4d739b0e7b3e3bc9638392906131c086c593aab20263"
+      "sha256": "1779d493947afc536e4f415dcb2887753da07636b1e237d7fdfd9dddd16aa955"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
@@ -47,7 +47,9 @@
       "id": "libertas-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
@@ -102,6 +104,121 @@
       "sourceId": "libertas-pravilnik-zavrsni-2024",
       "sourcePage": "clanak o oblikovanju zavrsnog rada",
       "scored": true
+    },
+    {
+      "id": "libertas-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 30,
+        "max": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "Članak 7."
+      },
+      "ruleId": "libertas-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporuča se opseg od 30 do 60 stranica.",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "Članak 7.",
+      "scored": false
+    },
+    {
+      "id": "libertas-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Sastojci završnog rada",
+      "vrijednost": [
+        "Naslovna strana",
+        "Sadržaj",
+        "Uvod",
+        "Obrada teme",
+        "Zaključak",
+        "Literatura",
+        "Popis tablica, slika i grafikona"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "Članak 7."
+      },
+      "ruleId": "libertas-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Sastojci završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sastojci završnog rada su:",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "Članak 7.",
+      "scored": true
+    },
+    {
+      "id": "libertas-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice, slike i grafikona iznad prikaza",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "Članak 7."
+      },
+      "ruleId": "libertas-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice, slike i grafikona iznad prikaza",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice, slike i grafikoni moraju iznad prikaza imati odgovarajući naslov i biti numerirane, a ispod prikaza navedeni izvori.",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "Članak 7.",
+      "scored": true
+    },
+    {
+      "id": "libertas-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod tablice, slike i grafikona",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "Članak 7."
+      },
+      "ruleId": "libertas-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod tablice, slike i grafikona",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice, slike i grafikoni moraju iznad prikaza imati odgovarajući naslov i biti numerirane, a ispod prikaza navedeni izvori.",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "Članak 7.",
+      "scored": true
+    },
+    {
+      "id": "libertas-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja literature",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "Članak 7."
+      },
+      "ruleId": "libertas-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja literature",
+      "category": "citation",
+      "quote": "Prijedlog citiranja literature je \"Harvardski stil\" citiranja bibliografije",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "Članak 7.",
+      "scored": false
     }
   ]
 }

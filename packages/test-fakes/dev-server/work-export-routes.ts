@@ -23,6 +23,7 @@ import {
   renderSheetCsv,
   renderSheetXlsx,
   renderSlidesPptx,
+  renderWorkText,
   slidesBodyKind,
   XLSX_TYPE,
 } from "../../../server/downloads/index.ts";
@@ -31,6 +32,8 @@ import { readerOf } from "./state.ts";
 
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** The fake has no setting of a faculty, so every work has the style of one without a setting. */
+const CITATIONS = { kind: "styled", style: "fpzg" } as const;
 
 export const WORK_EXPORT_HANDLERS: Handlers = {
   "work.export.get": ({ state, account, params, query }) => {
@@ -53,8 +56,13 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       pageSetup: A4_PAGE,
       cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
       expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
+      citations: CITATIONS,
     });
-    const model = buildExportModel(snapshot.document as CanonicalDocumentV4, merlinHr.exportLabels);
+    const model = buildExportModel(
+      snapshot.document as CanonicalDocumentV4,
+      merlinHr.exportLabels,
+      CITATIONS,
+    );
     return {
       status: 200,
       headers: {
@@ -118,6 +126,42 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       body: new Blob([xlsx.bytes], { type: XLSX_TYPE }),
     };
   },
+  // LEKTA-IZVOZ-VERZIJE: the fake keeps no submission without a record, so the rules are known.
+  "work.export-rules.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    if (Object.keys(query).some((key) => key !== "versionId")) return { error: "invalid_input" };
+    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
+    if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
+    return { status: 200, body: { rules: "in_force" } };
+  },
+  // LEKTA-IZVOZ-VERZIJE: the exact text of the current revision, without the faculty's formatting.
+  // As the other ZIP files, the fake answers the headers without the bytes.
+  "work.export-text.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    if (Object.keys(query).some((key) => key !== "versionId")) return { error: "invalid_input" };
+    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
+    if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
+    const { textSha256 } = renderWorkText(
+      Buffer.from(work.document, "base64").toString("utf8"),
+      merlinHr.exportLabels,
+      merlinHr.savedText,
+    );
+    return {
+      status: 200,
+      headers: {
+        "content-type": "application/zip",
+        "cache-control": "private, no-store",
+        "content-disposition": 'attachment; filename="rad-tekst.zip"',
+        "x-text-sha256": textSha256,
+      },
+    };
+  },
   // IZVOZ-ODT-SRV: the ODT of the same version, from the same snapshot as the DOCX.
   "work.export-odt.get": ({ state, account, params, query }) => {
     if (account === null) return { error: "unauthorized" };
@@ -139,8 +183,13 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       pageSetup: A4_PAGE,
       cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
       expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
+      citations: CITATIONS,
     });
-    const model = buildExportModel(snapshot.document as CanonicalDocumentV4, merlinHr.exportLabels);
+    const model = buildExportModel(
+      snapshot.document as CanonicalDocumentV4,
+      merlinHr.exportLabels,
+      CITATIONS,
+    );
     return {
       status: 200,
       headers: {

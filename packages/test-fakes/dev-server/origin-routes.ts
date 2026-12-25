@@ -19,6 +19,9 @@
 // state. work.origin-composition-second.get answers the seven kinds; the six
 // of work.origin-composition.get count unknown_input as pasted_unknown, as
 // app.origin_composition_of does.
+// ORIG-UPIS: work.origin-shares.get answers the shares of the same ranges. The
+// invented ranges cover their revision whole; for recorded ones the fake holds no
+// text, so the length is unknown_length, as on the server without the text.
 import { randomUUID } from "node:crypto";
 
 import { requestKeyOf } from "./request-key.ts";
@@ -228,6 +231,48 @@ export const ORIGIN_HANDLERS: Handlers = {
         revision: FAKE_ORIGIN_SEGMENTS_REVISION,
         segments: FAKE_ORIGIN_SEGMENTS.map((segment) => ({ ...segment })),
         lektaEdits: [],
+      },
+    };
+  },
+  "work.origin-shares.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null) {
+      return { error: "not_found" };
+    }
+    const asked = query.revision === undefined ? null : Number(query.revision);
+    if (asked !== null && !Number.isSafeInteger(asked)) return { error: "invalid_input" };
+    const recorded = (RECORDED.get(state) ?? [])
+      .filter((r) => r.documentId === work.documentId && (asked === null || r.revision <= asked))
+      .sort((a, b) => b.revision - a.revision)[0];
+    const invented = asked === null || asked >= FAKE_ORIGIN_SEGMENTS_REVISION;
+    const revision = recorded?.revision ?? (invented ? FAKE_ORIGIN_SEGMENTS_REVISION : null);
+    const shownRevision = asked ?? revision ?? 0;
+    const segments: readonly Segment[] =
+      recorded?.segments ?? (invented ? FAKE_ORIGIN_SEGMENTS : []);
+    const totals = new Map(FAKE_ORIGIN_KINDS_WITH_UNKNOWN.map((kind) => [kind, 0]));
+    for (const { start, end, kind, unknownInput } of segments) {
+      const counted = unknownInput ? "unknown_input" : kind;
+      totals.set(counted, totals.get(counted)! + end - start);
+    }
+    const basisCharacters = [...totals.values()].reduce((sum, count) => sum + count, 0);
+    const known = recorded === undefined ? "complete" : "unknown_length";
+    return {
+      status: 200,
+      body: {
+        shownRevision,
+        revision,
+        state: revision === null ? "none" : revision < shownRevision ? "older_revision" : known,
+        basisCharacters,
+        textCharacters:
+          recorded === undefined && revision === shownRevision ? basisCharacters : null,
+        parts: [...totals].map(([kind, characters]) => ({
+          kind,
+          percent:
+            basisCharacters === 0 ? 0 : Math.round((1000 * characters) / basisCharacters) / 10,
+          characters,
+        })),
+        comparedWithSignedRecord: false,
       },
     };
   },

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-sociologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-sociologija-diplomski.json",
-      "sha256": "82f602ddfce816fbc32d5cc1cf088718a83d9d97861434728bc8a773d0e83852"
+      "sha256": "82583b833ba35f18f8d1c9cea83c75565374152222002cf436805af951fc6683"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
@@ -27,7 +27,9 @@
       "id": "ffzg-sociologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
@@ -237,7 +239,10 @@
       "podrucje": "structure",
       "opis": "Prilozi prije sažetaka (poželjna struktura)",
       "vrijednost": {
-        "order": ["appendices", "summary-hr"],
+        "order": [
+          "appendices",
+          "summary-hr"
+        ],
         "labels": {
           "appendices": "Prilozi",
           "summary-hr": "Sažetak"
@@ -282,6 +287,31 @@
       "sourceId": "ffzg-socio-diplomski-2014",
       "sourcePage": "str. 7-8, odjeljak UPUTE ZA IZRADU TABLIČNIH I GRAFIČKIH PRIKAZA",
       "scored": false
+    },
+    {
+      "id": "ffzg-sociologija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi: naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "lokator": "str. 7 (Tablice) i str. 8 (Grafički prikazi), odjeljak UPUTE ZA IZRADU TABLIČNIH I GRAFIČKIH PRIKAZA"
+      },
+      "ruleId": "ffzg-sociologija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi: naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice nalazi se iznad tablice.",
+      "sourceId": "ffzg-socio-diplomski-2014",
+      "sourcePage": "str. 7 (Tablice) i str. 8 (Grafički prikazi), odjeljak UPUTE ZA IZRADU TABLIČNIH I GRAFIČKIH PRIKAZA",
+      "scored": true
     }
   ]
 }

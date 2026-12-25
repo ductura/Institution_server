@@ -6,6 +6,6 @@ export {
   foldText,
   type ForbiddenTerm,
   type Language,
-} from "./terms.ts";
+} from "@ductura/forbidden-terms";
 export { shownText, unreadableCharacters } from "./characters.ts";
 export { scanLocales, type Finding, type ScanError, type ScanResult } from "./scan.ts";

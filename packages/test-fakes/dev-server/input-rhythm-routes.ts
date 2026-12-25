@@ -1,6 +1,5 @@
 // The rhythm of typing on the dev fake server (PIL-P1-RITAM-SRV, P-1 rule 4):
-// the student who owns the work records bursts of gaps in milliseconds and
-// deletes them; the owner and the readers of the work (readerOf) read the
+// the student who owns the work records bursts of gaps in milliseconds; the owner and the readers of the work (readerOf) read the
 // bursts and the state of the switch; only the teacher of the assignment's
 // course switches it. While it is off nothing is recorded and nothing is read.
 // The real rule is app.input_rhythm_* (20261213100300, 20261213110100). The
@@ -8,9 +7,12 @@
 // PIL-P1-RITAM-PREDMET-SRV (20261214120000): a teacher of the course also
 // switches the course; the assignment's switch, if set, overrides it; the
 // teacher of the assignment clears it to give the course back.
+// RITAM-ROK-SRV (20261227496000): a faculty the administrator switched off
+// (rhythm-unit-routes.ts) holds above both switches, which are kept.
 import { randomUUID } from "node:crypto";
 
 import { requestKeyOf } from "./request-key.ts";
+import { rhythmOffSince } from "./rhythm-unit-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, teachesCourse, type Account, type State } from "./state.ts";
 
@@ -18,7 +20,9 @@ type Burst = { id: string; gapsMs: number[]; recordedAt: string; documentId: str
 const BURSTS = new WeakMap<object, Burst[]>();
 type Switch = {
   enabled: boolean;
-  source: "assignment" | "course" | "default";
+  /** Absent, with offByFaculty in its place, while the faculty has it switched off. */
+  source?: "assignment" | "course" | "default";
+  offByFaculty?: true;
   changedBy: { role: "teacher" | "mentor"; name: string | null } | null;
   changedAt: string | null;
 };
@@ -31,11 +35,25 @@ const switchesOf = (state: State): Map<string, Switch> => {
   SWITCHES.set(state, map);
   return map;
 };
-const courseSwitchOf = (state: State, courseId: string | undefined): Switch =>
+/** The faculty's off, if it holds for the course, else the switch below it. */
+function underFaculty(state: State, courseId: string | undefined, below: () => Switch): Switch {
+  const changedAt = rhythmOffSince(state, courseId);
+  return changedAt === null
+    ? below()
+    : { enabled: false, offByFaculty: true, changedBy: null, changedAt };
+}
+const courseLevelOf = (state: State, courseId: string | undefined): Switch =>
   switchesOf(state).get(`course:${courseId}`) ?? DEFAULT;
-const switchOf = (state: State, assignmentId: string): Switch =>
-  switchesOf(state).get(assignmentId) ??
-  courseSwitchOf(state, state.assignments.find((a) => a.id === assignmentId)?.courseId);
+const courseSwitchOf = (state: State, courseId: string | undefined): Switch =>
+  underFaculty(state, courseId, () => courseLevelOf(state, courseId));
+function switchOf(state: State, assignmentId: string): Switch {
+  const courseId = state.assignments.find((a) => a.id === assignmentId)?.courseId;
+  return underFaculty(
+    state,
+    courseId,
+    () => switchesOf(state).get(assignmentId) ?? courseLevelOf(state, courseId),
+  );
+}
 
 function taughtCourse(state: State, account: Account | null, courseId: string): string | null {
   const course = state.courses.find((c) => c.id === courseId);
@@ -104,14 +122,10 @@ export const INPUT_RHYTHM_HANDLERS: Handlers = {
           .map(({ documentId: _work, ...burst }) => burst);
     return { status: 200, body: { bursts } };
   },
-  "work.input-rhythm.delete": ({ state, account, params }) => {
+  "work.input-rhythm.delete": ({ account }) => {
     if (account === null) return { error: "unauthorized" };
-    const work = workOf(state, account, params.documentId, true);
-    if (work === null) return { error: "not_found" };
-    const list = BURSTS.get(state) ?? [];
-    const kept = list.filter((b) => b.documentId !== work.documentId);
-    BURSTS.set(state, kept);
-    return { status: 200, body: { deleted: list.length - kept.length } };
+    // D-338: the rhythm goes with the work; the student does not delete it, nor does anyone else.
+    return { error: "not_found" };
   },
   "work.input-rhythm-setting.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -136,7 +150,7 @@ export const INPUT_RHYTHM_HANDLERS: Handlers = {
       changedAt: now.toISOString(),
     };
     switchesOf(state).set(assignmentId, next);
-    return { status: 200, body: next };
+    return { status: 200, body: switchOf(state, assignmentId) };
   },
   "teacher.input-rhythm.delete": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -162,6 +176,6 @@ export const INPUT_RHYTHM_HANDLERS: Handlers = {
       changedAt: now.toISOString(),
     };
     switchesOf(state).set(`course:${courseId}`, next);
-    return { status: 200, body: next };
+    return { status: 200, body: courseSwitchOf(state, courseId) };
   },
 };

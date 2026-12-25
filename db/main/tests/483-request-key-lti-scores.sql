@@ -36,9 +36,10 @@ INSERT INTO ref VALUES ('z1b', '00000000-0000-4000-8000-0000000004b3');
 INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
   SELECT pg_temp.id('z1b'), course_id, institution_id, current_version, created_by
     FROM institution.assignment WHERE id = pg_temp.id('z1');
+-- In order: a version whose predecessor is not there yet is refused.
 INSERT INTO institution.assignment_version
   SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
-    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
+    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1') ORDER BY v.version_no;
 SET CONSTRAINTS ALL IMMEDIATE;
 
 -- Z1 is linked on two platforms, Z1b on one. Both platforms know Ana, only the first one knows Dora.

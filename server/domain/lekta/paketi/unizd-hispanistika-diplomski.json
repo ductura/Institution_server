@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-hispanistika-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-hispanistika-diplomski.json",
-      "sha256": "704598a8ab9515192f1ebbf0e1dd87c5419cd2a22cbb40e08b846f0b4f80032b"
+      "sha256": "445c422657629483e70eebd460c8a125b0ef797f94250ed9d60b145e1aea6ad3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-hispanistika-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-hispanistika-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
@@ -127,6 +131,95 @@
       "sourceId": "unizd-hispanistika-upute-2022",
       "sourcePage": "2.1.1. Uredjenje teksta",
       "scored": true
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg rada (40 kartica)",
+      "vrijednost": {
+        "min": 72000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "Odjeljak 1, članak 11."
+      },
+      "ruleId": "unizd-hispanistika-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Najmanji opseg rada (40 kartica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg diplomskog rada iznosi minimalno 40 kartica teksta (kartica = 1800 znakova s razmacima;",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "Odjeljak 1, članak 11.",
+      "scored": false
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "URL i datum pristupa elektronickom izdanju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "Odjeljak 2.1.1 Bibliografija"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "URL i datum pristupa elektronickom izdanju",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za sva elektronička izdanja potrebno je navesti URL i datum posljednjeg pristupa domeni.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "Odjeljak 2.1.1 Bibliografija",
+      "scored": true
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "Odjeljak 2.2 Navođenje u tekstu, Citati"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Bibliografsku referencu navesti nakon citata (Prezime autora godina: broj stranice), prije točke.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "Odjeljak 2.2 Navođenje u tekstu, Citati",
+      "scored": true
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Struktura diplomskog rada",
+      "vrijednost": [
+        "Sadržaj (automatski, TOC)",
+        "Uvod",
+        "Teorijski okvir i metodologija",
+        "Razrada teme",
+        "Zaključak",
+        "Bibliografija"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "Odjeljak 2.1 Struktura diplomskog rada"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Struktura diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Diplomski rad treba imati automatski sadržaj (Table of Contents, TOC), uvod, teorijski okvir i metodologiju, razradu teme, zaključak, bibliografiju i, prema potrebi, priloge.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "Odjeljak 2.1 Struktura diplomskog rada",
+      "scored": false
     }
   ]
 }

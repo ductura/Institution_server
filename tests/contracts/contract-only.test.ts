@@ -92,6 +92,8 @@ import {
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
+  createRhythmUnitRoutesFor,
+  createAiRecordRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -510,6 +512,10 @@ const ARH_A3: readonly string[] = [
   "teacher.work-profile.get",
 ];
 
+// HR-1 (D-340, Ductus#2085): the search of Hrcak, frozen the same way; the
+// handler follows with HR-4.
+const HR_1: readonly string[] = ["sources.hrcak-search.post"];
+
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
   ...[...DAN_803, ...DAN_806, ...DAN_840, ...DAN_903, ...DAN_904],
@@ -518,6 +524,7 @@ const FROZEN: readonly string[] = [
   ...SRV_27,
   ...DAN_843,
   ...ARH_A3,
+  ...HR_1,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be
@@ -1159,6 +1166,22 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createCourseUnitRoutesFor(databases.main)",
     ids: ["institution.admin-course-units.get", "institution.admin-course-unit.put"],
     routes: () => createCourseUnitRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // RITAM-ROK-SRV: the administrator switches the rhythm of typing per faculty (unit).
+    call: "...createRhythmUnitRoutesFor(databases.main)",
+    ids: ["institution.admin-rhythm-units.get", "institution.admin-rhythm-unit.put"],
+    routes: () => createRhythmUnitRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // FAK-10-SRV: the administrator publishes what each faculty (unit) writes about AI.
+    call: "...createAiRecordRoutesFor(databases.main)",
+    ids: [
+      "institution.admin-ai-records.get",
+      "institution.admin-ai-record.put",
+      "institution.admin-ai-record-check.post",
+    ],
+    routes: () => createAiRecordRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of a year.
@@ -2190,6 +2213,11 @@ describe("routes the entry point mounts itself", () => {
       "institution.admin-course-handover.post",
       "institution.admin-course-units.get",
       "institution.admin-course-unit.put",
+      "institution.admin-rhythm-units.get",
+      "institution.admin-rhythm-unit.put",
+      "institution.admin-ai-records.get",
+      "institution.admin-ai-record.put",
+      "institution.admin-ai-record-check.post",
       "institution.admin-year-opening-preview.post",
       "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",

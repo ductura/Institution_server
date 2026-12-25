@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "rrif",
   "profil": "rrif-specijalisticki-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rrif/drafts/rrif-specijalisticki-seminarski.json",
-      "sha256": "604625d3131b5534c78a3387ad99cf22cbc5777a64ebbc57f64083353a62977d"
+      "sha256": "4f2d9a66863360a9b0a5b2635d4c482d1f6cd0e4e3bcf7b02be3ac516ba0a759"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
@@ -27,7 +27,9 @@
       "id": "rrif-specijalisticki-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
@@ -47,7 +49,9 @@
       "id": "rrif-specijalisticki-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
@@ -107,7 +111,9 @@
       "id": "rrif-specijalisticki-seminarski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina slova fusnote",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
@@ -186,6 +192,132 @@
       "quote": "te je potrebno koristiti automatsku izradu sadržaja (kazala).",
       "sourceId": "rrif-upute-seminarski-2017-09",
       "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Harvardski stil citiranja",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "odjeljak 2.1. O citiranju"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Harvardski stil citiranja",
+      "category": "citation",
+      "quote": "Za potrebe pisanja studentskih radova na RRiF VŠ koristi se Harvardski sistem citiranja bibliografije ili Harvardski stil.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "odjeljak 2.1. O citiranju",
+      "scored": false
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz bibliografsku fusnotu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "odjeljak 2.2. Citiranje u tekstu (fusnote)"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz bibliografsku fusnotu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U bibliografskim fusnotama se navode puni bibliografski podatci te broj stranice s koje je navod preuzet",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "odjeljak 2.2. Citiranje u tekstu (fusnote)",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Sadržaj do tri razine",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "odjeljak 1.2. b) Sadržaj"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Sadržaj do tri razine",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj treba biti razrađen do najviše tri razine.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "odjeljak 1.2. b) Sadržaj",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Broj i naziv iznad tablice, slike i grafikona",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "odjeljak 1.5.6. Tablice, slike, grafikoni"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Broj i naziv iznad tablice, slike i grafikona",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naziv navode se iznad tablice, slike ili grafikona.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "odjeljak 1.5.6. Tablice, slike, grafikoni",
+      "scored": true
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod tablice, slike i grafikona",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "odjeljak 1.5.6. Tablice, slike, grafikoni"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod tablice, slike i grafikona",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Izvor se navodi ispod tablice veličinom slova 10.",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "odjeljak 1.5.6. Tablice, slike, grafikoni",
+      "scored": false
+    },
+    {
+      "id": "rrif-specijalisticki-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "lokator": "odjeljak 2.3.8. Citiranje izvora s interneta"
+      },
+      "ruleId": "rrif-specijalisticki-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "(pristupljeno datum posjeta stranici)",
+      "sourceId": "rrif-upute-seminarski-2017-09",
+      "sourcePage": "odjeljak 2.3.8. Citiranje izvora s interneta",
       "scored": true
     }
   ]

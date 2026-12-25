@@ -3,13 +3,15 @@
 // of the title page of the own work, whether or not the assignment uses a work template. The
 // database answers the values and the Lekta profile that applies to the work
 // (app.read_assignment_title_page); whether the title page is required comes from the Lekta
-// package of that profile here. The caller comes only from the session.
+// package of that profile here, for a submitted work as it was at its submission
+// (LEKTA-PRAVILA-PRI-PREDAJI: a title page never becomes required afterwards). The caller comes only from the session.
 //
 // Refusals are outcomes, never thrown: ZD401 unauthorized, ZD403 not_found (one answer for
 // every refusal, C-23), ZD422 invalid_input. Anything else is thrown, also a row outside the
 // expected shape.
-import { lektaPackageOf } from "../../domain/index.ts";
+import { lektaRulesOf, type LektaRules, type LektaRulesOf } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { readSubmittedRules, rulesInForce, type SubmittedRules } from "../settings/index.ts";
 
 export const TITLE_PAGE_WORK_TYPES = [
   "short_paper",
@@ -67,14 +69,13 @@ const REQUIRED_SECTIONS = "required-sections";
 const TITLE_PAGE_PREFIX = "naslov";
 
 /**
- * Whether the Lekta package of the profile requires a title page: a confirmed rule of the
+ * Whether these Lekta rules require a title page: a confirmed rule of the
  * required sections whose list names one ("naslovnica", "naslovna stranica", "naslovni list").
- * No profile, no package, no such rule or an unconfirmed one: false.
+ * No rules, no such rule or an unconfirmed one: false.
  */
-export function titlePageRequiredBy(profileId: string | null): boolean {
-  const lektaPackage = lektaPackageOf(profileId);
-  if (lektaPackage === null) return false;
-  return lektaPackage.pravila.some(
+export function titlePageRequiredBy(rules: Pick<LektaRules, "pravila"> | null): boolean {
+  if (rules === null) return false;
+  return rules.pravila.some(
     (rule) =>
       rule.status === "potvrdeno" &&
       (rule.checkId === REQUIRED_SECTIONS || rule.id.endsWith(`--${REQUIRED_SECTIONS}`)) &&
@@ -102,7 +103,11 @@ const textOrNull = (value: unknown): value is string | null =>
 const isWorkType = (value: unknown): value is TitlePageWorkType =>
   typeof value === "string" && (TITLE_PAGE_WORK_TYPES as readonly string[]).includes(value);
 
-function pageOf(row: TitlePageRow): AssignmentTitlePage {
+function pageOf(
+  row: TitlePageRow,
+  submitted: SubmittedRules | null,
+  rulesOf: LektaRulesOf,
+): AssignmentTitlePage {
   const { university, faculty, workType, mentor, author, year, profileId } = row;
   if (
     !textOrNull(university) ||
@@ -119,11 +124,16 @@ function pageOf(row: TitlePageRow): AssignmentTitlePage {
   }
   return {
     titlePageValues: { university, faculty, workType, mentor, author, place: null, year },
-    titlePageRequired: titlePageRequiredBy(profileId),
+    titlePageRequired: titlePageRequiredBy(
+      rulesInForce(submitted, profileId, rulesOf)?.rules ?? null,
+    ),
   };
 }
 
-export function createAssignmentTitlePage(withActor: WithActor) {
+export function createAssignmentTitlePage(
+  withActor: WithActor,
+  rulesOf: LektaRulesOf = lektaRulesOf,
+) {
   return {
     /** The student of the assignment reads the values of the title page of the own work. */
     async read(token: string, assignmentId: string): Promise<AssignmentTitlePageReadResult> {
@@ -140,7 +150,8 @@ export function createAssignmentTitlePage(withActor: WithActor) {
           if (rows.length !== 1 || row === undefined) {
             throw new Error("invalid assignment title page");
           }
-          return { status: "found", page: pageOf(row) };
+          const submitted = await readSubmittedRules(tx, assignmentId);
+          return { status: "found", page: pageOf(row, submitted, rulesOf) };
         });
       } catch (error) {
         const refusal = REFUSALS.get(codeOf(error));

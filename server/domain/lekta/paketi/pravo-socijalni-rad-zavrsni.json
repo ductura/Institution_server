@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-socijalni-rad-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
-      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+      "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "pravo-socijalni-rad-zavrsni--font",
       "podrucje": "format",
       "opis": "Font glavnog teksta",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
@@ -46,7 +48,9 @@
       "id": "pravo-socijalni-rad-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina fonta glavnog teksta",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
@@ -131,47 +135,68 @@
         {
           "key": "declaration",
           "label": "izjava o izvornosti",
-          "terms": ["izjava o izvornosti"]
+          "terms": [
+            "izjava o izvornosti"
+          ]
         },
         {
           "key": "toc",
           "label": "sadržaj",
-          "terms": ["sadržaj", "contents"]
+          "terms": [
+            "sadržaj",
+            "contents"
+          ]
         },
         {
           "key": "abstractHr",
           "label": "sažetak na hrvatskom",
-          "terms": ["sažetak"]
+          "terms": [
+            "sažetak"
+          ]
         },
         {
           "key": "abstractEn",
           "label": "abstract na engleskom",
-          "terms": ["abstract"]
+          "terms": [
+            "abstract"
+          ]
         },
         {
           "key": "keywordsHr",
           "label": "ključne riječi",
-          "terms": ["ključne riječi"]
+          "terms": [
+            "ključne riječi"
+          ]
         },
         {
           "key": "keywordsEn",
           "label": "keywords",
-          "terms": ["keywords", "key words"]
+          "terms": [
+            "keywords",
+            "key words"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "refs",
           "label": "literatura",
-          "terms": ["literatura", "references"]
+          "terms": [
+            "literatura",
+            "references"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -305,6 +330,90 @@
       "quote": "Ukupna duljina zavrsnog rada treba biti u rasponu izmedju 20 i 30 stranica teksta.",
       "sourceId": "pravo-scsr-upute-zavrsni-2024",
       "sourcePage": "str. 2, Opce napomene"
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200,
+        "bilingual": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "Treća stranica rada (naslov, sažetak, ključne riječi)"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "quote": "Sažetak treba biti opsega do 200 riječi.",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "Treća stranica rada (naslov, sažetak, ključne riječi)",
+      "scored": false
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "Upute za oblikovanje tablica i slika"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "quote": "Naslov tablice i slike stavlja se iznad njih.",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "Upute za oblikovanje tablica i slika",
+      "scored": false
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice ili slike",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "Upute za oblikovanje tablica i slika"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice ili slike",
+      "category": "format",
+      "quote": "Ako je tablica ili slika preuzeta iz literature, potrebno je ispod nje navesti točan izvor",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "Upute za oblikovanje tablica i slika",
+      "scored": false
+    },
+    {
+      "id": "pravo-socijalni-rad-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "lokator": "Navođenje literature, mrežni izvori"
+      },
+      "ruleId": "pravo-socijalni-rad-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "quote": "kraj takvog izvora na kraju navodi i naslov mrežne stranice i datum pristupa",
+      "sourceId": "pravo-scsr-upute-zavrsni-2024",
+      "sourcePage": "Navođenje literature, mrežni izvori",
+      "scored": false
     }
   ]
 }

@@ -1,11 +1,23 @@
-import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
 import { DATABASES } from "../db/index.ts";
 import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
 import { jobsFor, POSTGRES_MAJOR } from "./index.ts";
+import { LEFT_OUT, RECORD } from "./tested.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const CI = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
@@ -26,8 +38,10 @@ const TEST_LEGS = ["1/4", "2/4", "3/4", "4/4"];
 const DOCS_LEG = "dokumenti";
 // CI-NACRT-BRZO: a draft pull request runs one leg, provjere, and its ci-ok is always red.
 const DRAFT_LEGS = [STATIC_LEG];
+// CI-ISTI-SADRZAJ: a push to main with the tree its pull request passed on leaves out the test legs.
+const TESTED_LEGS = [STATIC_LEG, PROPERTY_LEG];
 const FULL_LEGS = [STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS];
-const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || github.event.pull_request.draft && '${JSON.stringify(DRAFT_LEGS)}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
+const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || needs.scope.outputs.profile == 'tested' && '${JSON.stringify(TESTED_LEGS).replaceAll(",", ", ")}' || github.event.pull_request.draft && '${JSON.stringify(DRAFT_LEGS)}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
 // pnpm test:database as its two vitest runs, each with the files the time-based plan
@@ -44,21 +58,287 @@ function job(name: string): string {
 }
 
 // CI-BRZINA: a newer push to a pull request or the migration base cancels the
-// older run; a push to main never (its group is the run id).
-const CONCURRENCY = (prefix: string) =>
-  `\nconcurrency:\n  group: ${prefix}-\${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}\n`;
+// older run; a push to main never. The runs of ci.yml on main share one group
+// (one runs, only the newest waits); each main run of verapdf.yml has its own.
+const CI_GROUP = "ci-${{ github.ref }}";
+const VERAPDF_GROUP =
+  "verapdf-${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}";
+const CONCURRENCY = (group: string) =>
+  `\nconcurrency:\n  group: ${group}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}\n`;
 
 describe("concurrency", () => {
-  it("cancels older pull request and migration base runs, never main", () => {
+  it("cancels older pull request and migration base runs, never a running one on main", () => {
     const verapdf = readFileSync(resolve(ROOT, ".github/workflows/verapdf.yml"), "utf8");
-    for (const [prefix, text] of [
-      ["ci", CI],
-      ["verapdf", verapdf],
+    for (const [group, text] of [
+      [CI_GROUP, CI],
+      [VERAPDF_GROUP, verapdf],
     ] as const) {
-      expect(text).toContain(CONCURRENCY(prefix));
+      expect(text).toContain(CONCURRENCY(group));
       expect([...text.matchAll(/^concurrency:/gm)]).toHaveLength(1);
       expect(text).not.toMatch(/cancel-in-progress:.*refs\/heads\/main/);
     }
+  });
+});
+
+// CI-MAIN-JEDAN: ci.yml skips a push to main that a newer one overtakes. The checks that compare
+// a push with an earlier commit must not be skipped, so they have a workflow of their own.
+describe("migrations-main.yml", () => {
+  type Step = {
+    name?: string;
+    id?: string;
+    uses?: string;
+    if?: string;
+    run?: string;
+    env?: Record<string, string>;
+  };
+  const source = readFileSync(resolve(ROOT, ".github/workflows/migrations-main.yml"), "utf8");
+  const workflow = parse(source) as {
+    on: unknown;
+    permissions: unknown;
+    defaults: unknown;
+    jobs: Record<string, { if?: string; needs?: string; steps: Step[] }>;
+  };
+  const commands = workflow.jobs["migrations"]!.steps.filter((step) => step.run !== undefined);
+  const LEDGER_STEP = "Knjiga migracija (D-91)";
+  const [baseStep, ledger, , history] = commands as [Step, Step, Step, Step];
+
+  it("runs for every push to main: no path filter, no condition, no group", () => {
+    expect(workflow.on).toEqual({ push: { branches: ["main"] } });
+    expect(source).not.toMatch(/^\s*(?:concurrency|if|continue-on-error|paths(?:-ignore)?):/m);
+    expect(Object.keys(workflow.jobs)).toEqual(["migrations"]);
+    expect(workflow.jobs["migrations"]!.needs).toBeUndefined();
+    expect(source).toContain("persist-credentials: false");
+  });
+
+  it("reads the code and the list of runs, and writes nothing", () => {
+    expect(workflow.permissions).toEqual({ contents: "read", actions: "read" });
+    expect([...source.matchAll(/permissions:/g)]).toHaveLength(1);
+    expect(source).not.toMatch(/secrets\.|gh api [^\n]*(?:-X|--method|-f |-F )/);
+    expect([...source.matchAll(/github\.token/g)]).toHaveLength(1);
+  });
+
+  it("runs every command of ci.yml that compares with the commit before the push, unchanged", () => {
+    const ci = parse(CI) as { jobs: Record<string, { steps?: Step[] }>; defaults: unknown };
+    const comparing = Object.values(ci.jobs)
+      .flatMap((entry) => entry.steps ?? [])
+      .filter((step) => JSON.stringify(step).includes("github.event.before"))
+      .map(({ if: _leg, ...step }) => ({
+        ...step,
+        env: Object.fromEntries(
+          Object.entries(step.env ?? {}).map(([name, value]) => [
+            name,
+            value.replace("github.event.before", "steps.base.outputs.sha"),
+          ]),
+        ),
+      }));
+    expect(comparing.map((step) => step.name)).toEqual([
+      LEDGER_STEP,
+      "Squawk lint novih migracija",
+    ]);
+    expect(baseStep.id).toBe("base");
+    expect(commands.slice(1, 3)).toEqual(comparing);
+    expect(commands).toHaveLength(4);
+    expect(Object.entries(history.env!)).toEqual([["BASE", "${{ steps.base.outputs.sha }}"]]);
+    expect(workflow.defaults).toEqual(ci.defaults);
+    for (const { uses } of workflow.jobs["migrations"]!.steps) {
+      if (uses !== undefined) expect(CI).toContain(uses);
+    }
+  });
+
+  // Quick merges to main; the two steps run as GitHub runs them, over a real repository. Only the
+  // list of runs is a stand-in for `gh`, and it goes through the step's own filter.
+  describe("a bad migration merged to main", () => {
+    const FIRST = "20261001000000_a.sql";
+    const NEWEST = "20261003000000_c.sql";
+    const LATE = "20261002000000_b.sql";
+    const GOOD = "create table a ();\n";
+    type Files = Readonly<Record<string, string | null>>;
+    // What B merges, how a later commit repairs it, and the error in between.
+    const cases: readonly (readonly [string, Files, Files, RegExp])[] = [
+      [
+        "a changed accepted migration, repaired by restoring it",
+        { [FIRST]: "create table a (x int);\n" },
+        { [FIRST]: GOOD },
+        /was changed/,
+      ],
+      [
+        "a migration below the newest, repaired by a new number",
+        { [LATE]: "b\n" },
+        { [LATE]: null, "20261005000000_b.sql": "b\n" },
+        /is not above/,
+      ],
+    ];
+    let dir = "";
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+    const merge = (files: Files) => {
+      for (const [name, body] of Object.entries(files)) {
+        const file = join(dir, "db/main/migrations", name);
+        if (body === null) rmSync(file);
+        else writeFileSync(file, body);
+      }
+      execFileSync("node", ["scripts/db/migrations-ledger.ts", "--write"], { cwd: dir });
+      git("add", "db");
+      git("commit", "-q", "-m", "x");
+      return git("rev-parse", "HEAD");
+    };
+    const bash = (step: Step, env: Readonly<Record<string, string>>) =>
+      spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run!], {
+        cwd: dir,
+        encoding: "utf8",
+        env: Object.fromEntries([
+          ...Object.entries(process.env),
+          ["PATH", `${join(dir, "bin")}:${process.env["PATH"]}`],
+          ...Object.entries(env),
+        ]) as NodeJS.ProcessEnv,
+      });
+    /** The base for the push `before`..`head`, when the runs of `passed` (newest first) succeeded. */
+    const baseOf = (head: string, before: string, passed: readonly string[]) => {
+      git("checkout", "-q", "--detach", head);
+      const output = join(dir, "output");
+      writeFileSync(output, "");
+      const runs = `{"workflow_runs":[${passed.map((sha) => `{"head_sha":"${sha}"}`).join(",")}]}`;
+      const result = bash(
+        baseStep,
+        Object.fromEntries([
+          ["REPO", "o/r"],
+          ["HEAD_SHA", head],
+          ["PUSH_BEFORE", before],
+          ["RUNS", runs],
+          ["GITHUB_OUTPUT", output],
+        ]),
+      );
+      expect(result.status, result.stderr).toBe(0);
+      return readFileSync(output, "utf8").replace(/^sha=(.*)\n$/, "$1");
+    };
+    /** The first of the two ledger steps that fails, or the last one. */
+    const check = (head: string, before: string, passed: readonly string[]) => {
+      const base = baseOf(head, before, passed);
+      const first = bash(
+        ledger,
+        Object.fromEntries([
+          ["PUSH_BEFORE", base],
+          ["EVENT_NAME", "push"],
+          ["PR_BASE", ""],
+        ]),
+      );
+      return first.status === 0 ? bash(history, Object.fromEntries([["BASE", base]])) : first;
+    };
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), "migrations-main-"));
+      git("init", "-q");
+      git("config", "user.email", "ci@example.test");
+      git("config", "user.name", "CI");
+      git("config", "commit.gpgsign", "false");
+      git("remote", "add", "origin", dir);
+      cpSync(resolve(ROOT, "scripts/db"), join(dir, "scripts/db"), { recursive: true });
+      for (const { migrationsDir } of DATABASES) {
+        mkdirSync(join(dir, migrationsDir), { recursive: true });
+      }
+      mkdirSync(join(dir, "bin"));
+      const gh =
+        '#!/usr/bin/env bash\n[ "$3" = --jq ] && [ -n "$RUNS" ] && jq -r "$4" <<< "$RUNS"\n';
+      writeFileSync(join(dir, "bin/gh"), gh, { mode: 0o755 });
+    });
+    afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+    // B is absent from the list whether it failed, was cancelled or never ran ([skip ci]).
+    it.each(cases)(
+      "%s: red from B until the repair",
+      (_name, bad, repair, error) => {
+        const start = merge({ [FIRST]: GOOD });
+        const a = merge({ [NEWEST]: "c\n" });
+        const b = merge(bad);
+        const c = merge({ "20261004000000_d.sql": "d\n" });
+        const repaired = merge(repair);
+        const next = merge({ "20261006000000_e.sql": "e\n" });
+        const passed = [a, start];
+        expect(check(a, start, [start]).status).toBe(0);
+        for (const [head, before] of [
+          [b, a],
+          [c, b],
+        ] as const) {
+          const result = check(head, before, passed);
+          expect(result.status).toBe(1);
+          expect(result.stderr).toMatch(error);
+        }
+        expect(check(repaired, c, passed).status).toBe(0);
+        expect(check(next, repaired, [repaired, ...passed]).status).toBe(0);
+      },
+      60_000,
+    );
+
+    // Review of #1995: B is good, but its run is late, cancelled or never started, so C is
+    // compared with A. Without the history step all three are green, and stay hidden.
+    it.each([
+      ["adds a lower number", { [LATE]: "b\n" }, /is not above/, { [LATE]: null }],
+      ["changes", { [NEWEST]: "x\n" }, /was changed/, { [NEWEST]: "c\n" }],
+      ["removes", { [NEWEST]: null }, /was removed/, { [NEWEST]: "c\n" }],
+    ] as const)(
+      "a push that %s a migration of a push without a success: red until the repair",
+      (_name, second, error, repair) => {
+        const a = merge({ [FIRST]: GOOD });
+        const b = merge({ [NEWEST]: "c\n" });
+        const c = merge(second);
+        const d = merge({ "20261004000000_d.sql": "d\n" });
+        const repaired = merge(repair);
+        expect(check(b, a, [a]).status).toBe(0);
+        for (const [head, before] of [
+          [c, b],
+          [d, c],
+        ] as const) {
+          const result = check(head, before, [a]);
+          expect(result.status).toBe(1);
+          expect(result.stderr).toMatch(error);
+        }
+        expect(check(repaired, d, [a]).status).toBe(0);
+        // The success of B, seen late, changes nothing.
+        expect(check(c, b, [b, a]).status).toBe(1);
+      },
+      60_000,
+    );
+
+    it("stays red for a push that touches no migration", () => {
+      const a = merge({ [FIRST]: GOOD });
+      const b = merge({ [NEWEST]: "c\n" });
+      const c = merge({ [LATE]: "b\n" });
+      git("commit", "-q", "--allow-empty", "-m", "docs");
+      expect(check(git("rev-parse", "HEAD"), c, [a]).status).toBe(1);
+      git("checkout", "-q", "--detach", b);
+      git("commit", "-q", "--allow-empty", "-m", "docs");
+      expect(check(git("rev-parse", "HEAD"), b, [a]).status).toBe(0);
+    }, 60_000);
+
+    it("takes the newest success that is an ancestor, never itself or a later commit", () => {
+      const a = merge({ [FIRST]: GOOD });
+      const b = merge({ [NEWEST]: "c\n" });
+      const c = merge({ "20261004000000_d.sql": "d\n" });
+      const d = merge({ "20261005000000_e.sql": "e\n" });
+      git("checkout", "-q", "--detach", a);
+      const aside = merge({ "20261006000000_f.sql": "f\n" });
+      const unknown = "f".repeat(40);
+      expect(baseOf(c, b, [b, a])).toBe(b);
+      expect(baseOf(c, b, [d, c, aside, unknown, a])).toBe(a);
+      // The first run, and a list without any ancestor: the commit before the push.
+      expect(baseOf(c, b, [])).toBe(b);
+      expect(baseOf(c, b, [d, aside])).toBe(b);
+    }, 60_000);
+
+    it("is red when the runs cannot be read or the list holds no commit", () => {
+      const head = merge({ [FIRST]: GOOD });
+      const env = (runs: string) =>
+        Object.fromEntries([
+          ["REPO", "o/r"],
+          ["HEAD_SHA", head],
+          ["PUSH_BEFORE", head],
+          ["RUNS", runs],
+          ["GITHUB_OUTPUT", join(dir, "output")],
+        ]);
+      for (const runs of ["", "not json", '{"workflow_runs":[{"head_sha":"--all"}]}']) {
+        expect(bash(baseStep, env(runs)).status, runs).not.toBe(0);
+      }
+    });
   });
 });
 
@@ -222,11 +502,46 @@ describe("verapdf.yml", () => {
 });
 
 describe("ci.yml", () => {
-  it("has exactly the jobs ci-ok knows, plus ci-ok", () => {
+  it("has exactly the jobs ci-ok knows, plus ci-ok and the record that never runs", () => {
     const jobs = [...CI.split("\njobs:\n")[1]!.matchAll(/^ {2}([a-z][a-z0-9-]*):$/gm)].map(
       (match) => match[1],
     );
-    expect(jobs).toEqual([...ALL_JOBS, "ci-ok"]);
+    expect(jobs).toEqual(["scope", "record", ...jobsFor("full"), "ci-ok"]);
+    expect((parse(CI) as { jobs: Record<string, unknown> }).jobs["record"]).toEqual({
+      if: false,
+      permissions: {},
+      uses: `./${RECORD}`,
+    });
+    expect(existsSync(resolve(ROOT, RECORD))).toBe(true);
+  });
+
+  describe("a push to main with the tree its pull request passed on", () => {
+    type Step = { id?: string; if?: string; run?: string; env?: Record<string, string> };
+    const scope = (
+      parse(CI) as { jobs: Record<string, { outputs?: Record<string, string>; steps: Step[] }> }
+    ).jobs["scope"]!;
+    const step = scope.steps.find((entry) => entry.id === "tested")!;
+
+    it("is asked about only there, and only on the first attempt", () => {
+      expect(step.if).toBe(
+        "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1",
+      );
+      expect(step.env?.["SHA"]).toBe("${{ github.sha }}");
+      expect(step.run).toContain('node scripts/ci/tested.ts >> "$GITHUB_OUTPUT"');
+      expect(scope.outputs).toEqual({
+        profile: "${{ steps.tested.outputs.profile || steps.classify.outputs.profile }}",
+      });
+    });
+
+    it("leaves out exactly the test legs and the database job, by the names GitHub shows", () => {
+      const legs = FULL_LEGS.filter((leg) => !TESTED_LEGS.includes(leg));
+      const shards = LEGS["database"]!.split(", ");
+      expect(LEFT_OUT).toEqual([
+        ...legs.map((leg) => `Provjere i testovi (${leg})`),
+        ...shards.map((shard) => `PostgreSQL i pgTAP (${shard}/${shards.length})`),
+      ]);
+      expect(jobsFor("tested")).toEqual(["checks"]);
+    });
   });
 
   it("uses no runner context in expressions (not available in job env)", () => {
@@ -236,12 +551,17 @@ describe("ci.yml", () => {
   it("pins every action to a full commit SHA", () => {
     const uses = [...CI.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((match) => match[1]);
     expect(uses.length).toBeGreaterThan(0);
-    for (const action of uses) expect(action).toMatch(/^[a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}$/);
+    for (const action of uses.filter((name) => name !== `./${RECORD}`))
+      expect(action).toMatch(/^[a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}$/);
   });
 
   it("reads only, and never runs on pull_request_target", () => {
     expect(CI).not.toMatch(/pull_request_target|workflow_run|write-all|: write\b/);
-    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(1);
+    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(3);
+    expect(job("scope")).toContain(
+      "\n    permissions:\n      contents: read\n      actions: read\n      pull-requests: read\n    outputs:",
+    );
+    expect(job("record")).toContain("\n    permissions: {}\n");
     expect(CI).toMatch(/^permissions:\n {2}contents: read\n(?! )/m);
     expect([...CI.matchAll(/persist-credentials: false/g)]).toHaveLength(4);
   });
@@ -603,23 +923,28 @@ describe("ci.yml", () => {
   it("only the docs profile gives the docs leg, only a draft the quick leg", () => {
     const expression = /\n {8}leg: \$\{\{ fromJSON\((.+)\) \}\}\n/.exec(job("checks"))?.[1];
     expect(expression).toBeDefined();
-    const [, docsArray, draftArray, fullArray] =
-      /^needs\.scope\.outputs\.profile == 'docs' && '(\[[^']*\])' \|\| github\.event\.pull_request\.draft && '(\[[^']*\])' \|\| '(\[[^']*\])'$/.exec(
+    const [, docsArray, testedArray, draftArray, fullArray] =
+      /^needs\.scope\.outputs\.profile == 'docs' && '(\[[^']*\])' \|\| needs\.scope\.outputs\.profile == 'tested' && '(\[[^']*\])' \|\| github\.event\.pull_request\.draft && '(\[[^']*\])' \|\| '(\[[^']*\])'$/.exec(
         expression!,
       ) ?? [];
     expect(JSON.parse(docsArray!)).toEqual([DOCS_LEG]);
+    expect(JSON.parse(testedArray!)).toEqual(TESTED_LEGS);
     expect(JSON.parse(draftArray!)).toEqual(DRAFT_LEGS);
     expect(JSON.parse(fullArray!)).toEqual(FULL_LEGS);
     const legs = (profile: string, draft: boolean | null = false) =>
       JSON.parse(
-        (profile === "docs" && docsArray) || (draft && draftArray) || fullArray!,
+        (profile === "docs" && docsArray) ||
+          (profile === "tested" && testedArray) ||
+          (draft && draftArray) ||
+          fullArray!,
       ) as string[];
-    for (const profile of ["full", "", "Docs", "docs ", "unknown"]) {
+    for (const profile of ["full", "", "Docs", "docs ", "Tested", "unknown"]) {
       expect(legs(profile), profile).toEqual(FULL_LEGS);
       expect(legs(profile, null), profile).toEqual(FULL_LEGS);
       expect(legs(profile, true), profile).toEqual(DRAFT_LEGS);
     }
     expect(legs("docs")).toEqual([DOCS_LEG]);
+    expect(legs("tested", null)).toEqual(TESTED_LEGS);
     expect(legs("docs", true)).toEqual([DOCS_LEG]);
   });
 

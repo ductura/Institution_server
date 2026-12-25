@@ -1,8 +1,12 @@
 import {
   createWorkExportFormatReader,
+  type WorkExportFormatReader,
   namesWithheld,
+  readWorkExport,
   withWork,
-  type FacultyFormat,
+  type ActorTransaction,
+  type ResolvedWorkId,
+  type WorkExportFormat,
   type WithActor,
 } from "../../database/index.ts";
 
@@ -35,17 +39,25 @@ FROM actor LEFT JOIN LATERAL (
   FROM allowed CROSS JOIN LATERAL collaboration.read_live_state(allowed."documentId", NULL) live
 ) source ON true`;
 
+// LEKTA-PDF-NASTAVNIK (DAN-1683, attack plan Ductus#2096): the teacher of the assignment. The
+// function names the assignment of the work, writes nothing and refuses with ZD403, so a work of
+// another assignment is refused before its text is read and leaves no row in the access log.
+const TEACHER_SQL = `SELECT w.assignment_id::text AS "assignmentId", w.is_owner AS "isOwner", v.title
+FROM app.origin_work_access($1, false) w
+LEFT JOIN institution.assignment a ON a.id = w.assignment_id
+LEFT JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version`;
+
 export type PdfSource =
-  | {
+  | ({
       status: "found";
       kind: "saved" | "submitted";
-      hash: string;
+      /** Left out for a stored version, whose text comes straight from the database. */
+      hash?: string;
       body: string;
       title: string;
       institution: string;
       student: string;
-      faculty?: FacultyFormat | null;
-    }
+    } & WorkExportFormat)
   | { status: "unauthorized" | "not_found" | "unavailable" };
 
 export type ReadPdfSource = (
@@ -54,37 +66,69 @@ export type ReadPdfSource = (
   document: string,
 ) => Promise<PdfSource>;
 
-export function readPdfSource(withActor: WithActor): ReadPdfSource {
-  const readFormat = createWorkExportFormatReader(withActor);
+type Found = Omit<Extract<PdfSource, { status: "found" }>, keyof WorkExportFormat>;
+
+/**
+ * The work for the teacher of the assignment: the text, the circle and the access log row of
+ * app.read_work_export, as for the Word file. The name is never on the pages, as in Word. The
+ * owner stays on the path of the student, whatever that path answered.
+ */
+async function readForTeacher(
+  tx: ActorTransaction,
+  assignment: string,
+  id: ResolvedWorkId,
+  institution: string,
+): Promise<Found | Exclude<PdfSource, { status: "found" }>> {
+  const { rows } = await tx.query<Record<string, unknown>>(TEACHER_SQL, [id]);
+  const row = rows[0];
+  if (rows.length !== 1 || row === undefined) return { status: "unavailable" };
+  if (row.isOwner !== false || row.assignmentId !== assignment.toLowerCase())
+    return { status: "not_found" };
+  const source = await readWorkExport(tx, id, null);
+  if (source.status === "not_found") return { status: "not_found" };
+  if (source.status !== "found" || (typeof row.title !== "string" && row.title !== null))
+    return { status: "unavailable" };
+  const { kind, body } = source;
+  return { status: "found", kind, body, title: row.title ?? "", institution, student: "" };
+}
+
+export function readPdfSource(
+  withActor: WithActor,
+  readFormat: WorkExportFormatReader = createWorkExportFormatReader(withActor),
+): ReadPdfSource {
   return async (token, assignment, document) => {
     try {
-      const { rows, withheld } = await withWork(withActor, token, document, async (tx, { id }) => ({
-        rows: (await tx.query<Record<string, unknown>>(READ_SQL, [assignment, id])).rows,
-        withheld: await namesWithheld(tx, assignment),
-      }));
-      const row = rows[0];
-      if (rows.length !== 1 || row === undefined) return { status: "unavailable" };
-      if (row.outcome === null || row.outcome === "empty") return { status: "not_found" };
-      if (
-        (row.outcome !== "state" && row.outcome !== "submitted") ||
-        typeof row.institution !== "string" ||
-        typeof row.title !== "string" ||
-        (typeof row.student !== "string" && row.student !== null) ||
-        typeof row.hash !== "string" ||
-        typeof row.body !== "string"
-      )
-        return { status: "unavailable" };
-      return {
-        status: "found",
-        faculty: await readFormat(token, document),
-        kind: row.outcome === "submitted" ? "submitted" : "saved",
-        hash: row.hash,
-        body: row.body,
-        title: row.title,
-        institution: row.institution,
-        // No name on the pages while the assignment withholds the names.
-        student: withheld ? "" : (row.student ?? ""),
-      };
+      const formatOf = await readFormat(token, document, null);
+      const source = await withWork(withActor, token, document, async (tx, { id }) => {
+        const { rows } = await tx.query<Record<string, unknown>>(READ_SQL, [assignment, id]);
+        const row = rows[0];
+        if (rows.length !== 1 || row === undefined) return { status: "unavailable" as const };
+        if (row.outcome === "empty") return { status: "not_found" as const };
+        if (row.outcome === null)
+          return typeof row.institution === "string"
+            ? readForTeacher(tx, assignment, id, row.institution)
+            : { status: "unavailable" as const };
+        if (
+          (row.outcome !== "state" && row.outcome !== "submitted") ||
+          typeof row.institution !== "string" ||
+          typeof row.title !== "string" ||
+          (typeof row.student !== "string" && row.student !== null) ||
+          typeof row.hash !== "string" ||
+          typeof row.body !== "string"
+        )
+          return { status: "unavailable" as const };
+        return {
+          status: "found" as const,
+          kind: row.outcome === "submitted" ? ("submitted" as const) : ("saved" as const),
+          hash: row.hash,
+          body: row.body,
+          title: row.title,
+          institution: row.institution,
+          // No name on the pages while the assignment withholds the names.
+          student: (await namesWithheld(tx, assignment)) ? "" : (row.student ?? ""),
+        };
+      });
+      return source.status === "found" ? { ...source, ...(await formatOf(source.kind)) } : source;
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : undefined;
       if (code === "ZD401") return { status: "unauthorized" };

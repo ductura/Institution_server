@@ -49,6 +49,7 @@ export function createWorkPdfRoute(
       try {
         const snapshot = await freezePdfSource({
           ...source,
+          citations: { kind: "styled", style: source.citationStyle },
           expiresAt: new Date(Date.now() + DAY_MS).toISOString(),
           cover: {
             institution: source.institution,

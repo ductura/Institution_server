@@ -17,7 +17,6 @@ import {
   createWorkAttachments,
   createWorkExportFormatReader,
   createWorkExportReader,
-  NO_EXPORT_FORMAT,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -77,7 +76,7 @@ function askedOf(url: string | undefined): Asked {
 
 export function createWorkExportRoute(
   read: WorkExportReader,
-  format: WorkExportFormatReader = NO_EXPORT_FORMAT,
+  format: WorkExportFormatReader,
   images?: ScopedImageLoader,
 ): Route {
   return {
@@ -92,6 +91,8 @@ export function createWorkExportRoute(
       const asked = askedOf(request.url);
       if (asked === "invalid") return sendProblem(response, 422, "invalid_input");
       try {
+        // The submission the export follows is noted before the text and checked after it.
+        const formatOf = await format(token, documentId, asked.revision);
         const source = await read(token, documentId, asked.revision);
         if (source.status !== "found") {
           if (source.status === "unauthenticated")
@@ -102,7 +103,8 @@ export function createWorkExportRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const pageSetup = pageSetupOf(await format(token, documentId), "word");
+        const { faculty, citationStyle } = await formatOf(source.kind);
+        const pageSetup = pageSetupOf(faculty, "word");
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,
@@ -110,6 +112,7 @@ export function createWorkExportRoute(
             savedAt: source.savedAt,
             labels: merlinHr.exportLabels,
             pageSetup,
+            citations: { kind: "styled", style: citationStyle },
           },
           images?.(token, documentId),
         );
@@ -168,6 +171,10 @@ export {
 
 /** NF-S-IZVOZ-SVE-SRV: the words of the DOCX, for the worker's package of all of a person's works. */
 export const WORK_DOCX_LABELS = merlinHr.exportLabels;
+/** DAN-1678: said in that package of a work whose files leave its citations out. */
+export const CITATIONS_NOT_PRINTED_NOTICE = merlinHr.citationsNotPrinted;
 
 // IZVOZ-ODT-SRV: the ODT of a saved version of a work.
 export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";
+export { createWorkExportRulesRoute, createWorkExportRulesRouteFor } from "./rules.ts";
+export { createWorkExportTextRoute, createWorkExportTextRouteFor } from "./text.ts";

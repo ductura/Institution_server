@@ -71,9 +71,9 @@ SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(kind || '=' || characters || '
 -- 5. The comparison carries X and Y, and the word follows from them.
 SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('assistant_inserted', 20, 'hard') $$), 'true', 'Iva sets a hard threshold');
 SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('imported_file', 11.1, 'hard') $$), 'true', 'a hard one at the share itself');
-SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('typed', 50, 'soft') $$), 'true', 'and a soft one under the typed share');
+SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('pasted_known', 0.1, 'soft') $$), 'true', 'and a soft one under the share of explained pastes');
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(kind || '=' || status || '/' || measured_percent || '/' || threshold_percent, ',') FROM app.work_origin_threshold_status('doc-a') $$),
-  'typed=for_review/66.4/50.0,assistant_inserted=exceeded/22.1/20.0,imported_file=in_line/11.1/11.1',
+  'assistant_inserted=exceeded/22.1/20.0,imported_file=in_line/11.1/11.1,pasted_known=for_review/0.2/0.1',
   'X and Y beside each word; X equal to Y is in line');
 SELECT is(pg_temp.ask('ana', $$
     SELECT count(*) FROM app.work_origin_threshold_status('doc-a') s

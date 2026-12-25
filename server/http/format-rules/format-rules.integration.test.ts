@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { LektaPackage, WithActor } from "../../database/index.ts";
+import {
+  LEKTA_FIRST_RELEASE,
+  type LektaPackage,
+  type LektaRulesOf,
+  type WithActor,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createFormatRulesRoutesFor } from "./index.ts";
@@ -29,16 +34,16 @@ afterEach(async () => {
 type Answer = {
   requirements: object[] | Error;
   template: object[] | Error;
-  /** settings.read_institution_values() rows (SRV-LEKTA-VEZA); none stored by default. */
-  settings?: object[] | Error;
+  /** app.my_work_rules rows (FAK-3-SRV): the profile the work follows; none by default. */
+  followed?: object[] | Error;
   /** The Lekta catalogue; the bundled one by default. */
-  packageOf?: (profileId: string | null) => LektaPackage | null;
-  /** institution.work_rules_choice_of rows (SRV-PRAVILA-FAKULTETA); unit by default. */
-  choice?: object[] | Error;
+  packageOf?: LektaRulesOf;
   /** app.my_citation_style rows (ARH-E5); only the second version of the route reads them. */
   style?: object[] | Error;
   /** app.my_submitted_citation_style rows (D-332); only the third version reads them. */
   submittedStyle?: object[] | Error;
+  /** app.my_submitted_rules rows (LEKTA-PRAVILA-PRI-PREDAJI); a work in progress by default. */
+  submittedRules?: object[] | Error;
   /** app.my_submission_citation_styles rows (D-332); only the submission styles route reads them. */
   submissionStyles?: object[] | Error;
 };
@@ -47,23 +52,23 @@ type Answer = {
 async function serve(answer: Answer) {
   await running?.close();
   const query = vi.fn(async (sql: string) => {
-    const rows = sql.includes("my_assignment_requirements")
-      ? answer.requirements
-      : sql.includes("app.my_submission_citation_styles")
-        ? (answer.submissionStyles ?? new Error("the format rules never read this list"))
-        : sql.includes("app.my_citation_style")
-          ? (answer.style ?? new Error("the first version never reads the style"))
-          : sql.includes("app.my_submitted_citation_style")
-            ? (answer.submittedStyle ??
-              new Error("only the third version reads the style of the work"))
-            : sql.includes("assignment_institution_config")
-              ? []
-              : sql.includes("work_rules_choice_of")
-                ? (answer.choice ?? [{ mode: "unit", profileId: null }])
+    const rows = sql.includes("app.my_submitted_rules")
+      ? (answer.submittedRules ?? [])
+      : sql.includes("my_assignment_requirements")
+        ? answer.requirements
+        : sql.includes("app.my_submission_citation_styles")
+          ? (answer.submissionStyles ?? new Error("the format rules never read this list"))
+          : sql.includes("app.my_citation_style")
+            ? (answer.style ?? new Error("the first version never reads the style"))
+            : sql.includes("app.my_submitted_citation_style")
+              ? (answer.submittedStyle ??
+                new Error("only the third version reads the style of the work"))
+              : sql.includes("assignment_institution_config")
+                ? []
                 : sql.includes("student_workspace")
                   ? [{}]
-                  : sql.includes("read_institution_values")
-                    ? (answer.settings ?? [])
+                  : sql.includes("app.my_work_rules")
+                    ? (answer.followed ?? [])
                     : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
@@ -135,7 +140,7 @@ it("keeps the open ends of the word range null and has no sections without a tem
 // SRV-LEKTA-VEZA: the rules package of the institution's Lekta profile. The package is
 // invented and passed as the catalogue, so a new extract of a real package changes nothing here;
 // the stored profile is a real id because only those pass the settings catalogue.
-const profile = (value: unknown) => [{ key: "lekta.profile", value }];
+const profile = (profileId: unknown) => [{ profileId }];
 const PROFILE = "agr-diplomski";
 const izvor = { datoteka: "izmisljeni-izvor.json", lokator: "odjeljak 1" };
 const rule = (checkId: string, vrijednost: unknown, status: "potvrdeno" | "nepotvrdeno") => ({
@@ -170,7 +175,7 @@ it("fills font, size and spacing from the verified rules of the institution's pa
   const { send } = await serve({
     requirements: RANGE,
     template: [FROZEN_ROW],
-    settings: profile(PROFILE),
+    followed: profile(PROFILE),
     packageOf: INVENTED_CATALOG,
   });
   const response = await send(PATH);
@@ -206,7 +211,7 @@ it("serves the bundled catalogue by default", async () => {
   const { send } = await serve({
     requirements: RANGE,
     template: [],
-    settings: profile("efzg-zavrsni"),
+    followed: profile("efzg-zavrsni"),
   });
   const body = (await (await send(PATH)).json()) as { facultyRules?: { profileId: string } };
   expect(body.facultyRules?.profileId).toBe("efzg-zavrsni");
@@ -219,11 +224,11 @@ it.each([
   ["no profile is set", [], undefined],
   ["the profile has no package", profile(PROFILE), NO_PACKAGES],
   ["the stored profile is not in the catalogue", profile("izmisljeni-profil"), undefined],
-])("keeps the answer as before when %s", async (_name, settings, packageOf) => {
+])("keeps the answer as before when %s", async (_name, followed, packageOf) => {
   const { send } = await serve({
     requirements: RANGE,
     template: [FROZEN_ROW],
-    settings,
+    followed,
     ...(packageOf === undefined ? {} : { packageOf }),
   });
   const body = (await (await send(PATH)).json()) as Record<string, unknown>;
@@ -231,26 +236,13 @@ it.each([
   expect(body).not.toHaveProperty("facultyRules");
 });
 
-// SRV-PRAVILA-FAKULTETA: the student's choice for the work decides whose package applies.
-it("follows the student's choice of another faculty's profile", async () => {
-  const { send } = await serve({
-    requirements: RANGE,
-    template: [],
-    settings: profile("efzg-zavrsni"),
-    choice: [{ mode: "other", profileId: PROFILE }],
-    packageOf: INVENTED_CATALOG,
-  });
-  const body = (await (await send(PATH)).json()) as Record<string, unknown>;
-  expect(body).toMatchObject({ font: "Izmisljeni Font", size: 11 });
-  expect((body.facultyRules as { profileId: string }).profileId).toBe(PROFILE);
-});
-
-it("has no faculty rules when the student writes freely, though the institution has a package", async () => {
+// Whose package applies (the student's choice, the institution, the faculty of the course) is the
+// database's decision; format-rules.pg.integration.test.ts follows it through the real one.
+it("has no faculty rules when the work follows none, though its template stands", async () => {
   const { send } = await serve({
     requirements: RANGE,
     template: [FROZEN_ROW],
-    settings: profile(PROFILE),
-    choice: [{ mode: "free", profileId: null }],
+    followed: profile(null),
     packageOf: INVENTED_CATALOG,
   });
   const body = (await (await send(PATH)).json()) as Record<string, unknown>;
@@ -258,36 +250,11 @@ it("has no faculty rules when the student writes freely, though the institution 
   expect(body).not.toHaveProperty("facultyRules");
 });
 
-it("keeps the institution's package when the read of the choice is refused", async () => {
-  const { send } = await serve({
-    requirements: RANGE,
-    template: [],
-    settings: profile(PROFILE),
-    choice: failure("ZD403"),
-    packageOf: INVENTED_CATALOG,
-  });
-  const body = (await (await send(PATH)).json()) as { facultyRules?: { profileId: string } };
-  expect(body.facultyRules?.profileId).toBe(PROFILE);
-});
-
-it("answers 503 when the read of the choice fails otherwise, without its detail", async () => {
-  const { send } = await serve({
-    requirements: RANGE,
-    template: [],
-    settings: profile(PROFILE),
-    choice: new Error("secret detail"),
-    packageOf: INVENTED_CATALOG,
-  });
-  const response = await send(PATH);
-  expect(response.status).toBe(503);
-  expect(await response.text()).not.toContain("secret detail");
-});
-
 it("answers 503 when the profile read fails, without its detail", async () => {
   const { send } = await serve({
     requirements: RANGE,
     template: [],
-    settings: new Error("secret detail"),
+    followed: new Error("secret detail"),
   });
   const response = await send(PATH);
   expect(response.status).toBe(503);
@@ -298,7 +265,7 @@ it("answers a foreign assignment of an institution with a package as 404, readin
   const { send, query } = await serve({
     requirements: NOT_ENROLLED,
     template: [FROZEN_ROW],
-    settings: profile(PROFILE),
+    followed: profile(PROFILE),
     packageOf: INVENTED_CATALOG,
   });
   const response = await send(PATH);
@@ -418,6 +385,57 @@ describe.each([
     expect((await send(`/student/assignments/nije-uuid/format-rules/${version}`)).status).toBe(404);
     expect((await send(LATER, {})).status).toBe(401);
     expect(query).not.toHaveBeenCalled();
+  });
+});
+
+// LEKTA-PRAVILA-PRI-PREDAJI: v3 alone gives a submitted work the rules of its submission.
+describe("the faculty's rules of a submitted work", () => {
+  const OLDER: LektaPackage = { ...INVENTED, packageVersion: "3.0.0" };
+  const rulesOf: LektaRulesOf = (id, release) => {
+    if (release === undefined) return INVENTED_CATALOG(id);
+    if (release !== "aaaaaaaaaaaa" && release !== LEKTA_FIRST_RELEASE)
+      throw new Error("secret detail");
+    return id === PROFILE ? OLDER : null;
+  };
+  const ask = async (version: string, submittedRules: object[], followed = profile(PROFILE)) => {
+    const { send } = await serve({
+      requirements: RANGE,
+      template: [FROZEN_ROW],
+      followed,
+      packageOf: rulesOf,
+      style: [{ style: "apa" }],
+      submittedStyle: [{ style: "apa" }],
+      submittedRules,
+    });
+    const response = await send(`${PATH}${version}`);
+    const body = (await response.json()) as { facultyRules?: { packageVersion: string } };
+    return [response.status, body.facultyRules?.packageVersion];
+  };
+  const recorded = [{ release: "aaaaaaaaaaaa", profileId: PROFILE }];
+
+  it("keeps the recorded release and profile in v3 and names the rules of now before it", async () => {
+    expect(await ask("/v3", recorded)).toEqual([200, "3.0.0"]);
+    expect(await ask("/v3", recorded, profile("drugi-profil"))).toEqual([200, "3.0.0"]);
+    expect(await ask("/v3", [])).toEqual([200, "3.2.1"]);
+    for (const version of ["", "/v2"]) expect(await ask(version, recorded)).toEqual([200, "3.2.1"]);
+  });
+
+  it("keeps the first release when the click named none, and no rules where none held", async () => {
+    expect(await ask("/v3", [{ release: null, profileId: PROFILE }])).toEqual([200, "3.0.0"]);
+    for (const release of [null, "aaaaaaaaaaaa"])
+      expect(await ask("/v3", [{ release, profileId: null }])).toEqual([200, undefined]);
+  });
+
+  // FAK-3-SRV (attack plan Ductus#2098, 9.19): a server of before recorded its release with a
+  // profile that this release did not have yet.
+  it("shows no rules for a profile the recorded release did not have", async () => {
+    const recordedLater = [{ release: "aaaaaaaaaaaa", profileId: "drugi-profil" }];
+    expect(await ask("/v3", recordedLater, profile(PROFILE))).toEqual([200, undefined]);
+  });
+
+  it("is 503 for a release the server never had, never other rules", async () => {
+    const unknown = [{ release: "ffffffffffff", profileId: PROFILE }];
+    expect(await ask("/v3", unknown)).toEqual([503, undefined]);
   });
 });
 

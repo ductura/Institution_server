@@ -76,6 +76,7 @@ import {
   settingsRoutes,
   sourceLookupPost,
   sourceLookupUrlPost,
+  hrcakSearchPost,
   sourceSearchPost,
   citationCheckRoutes,
   studentRoutes,
@@ -95,6 +96,8 @@ import {
   courseCopyRoutes,
   courseOpeningRoutes,
   courseUnitRoutes,
+  rhythmUnitRoutes,
+  aiRecordRoutes,
   merlinRosterRoutes,
   rosterImportRoutes,
   isvuCoursesGet,
@@ -171,6 +174,8 @@ import {
   versionsRoutes,
   workExportDocxRoutes,
   workExportOdtRoutes,
+  workExportTextRoutes,
+  workExportRulesRoutes,
   workExportSheetCsvRoutes,
   workExportSheetXlsxRoutes,
   workExportSlidesRoutes,
@@ -1065,6 +1070,14 @@ export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export { adminCourseUnitPut, adminCourseUnitsGet, CourseUnitInput } from "./routes/index.ts";
+export { adminRhythmUnitPut, adminRhythmUnitsGet, RhythmUnitInput } from "./routes/index.ts";
+export {
+  adminAiRecordCheckPost,
+  adminAiRecordPut,
+  adminAiRecordsGet,
+  AiRecordCheckInput,
+  AiRecordInput,
+} from "./routes/index.ts";
 export {
   adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
@@ -1320,6 +1333,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseCopyRoutes,
   ...courseOpeningRoutes,
   ...courseUnitRoutes,
+  ...rhythmUnitRoutes,
+  ...aiRecordRoutes,
   ...merlinRosterRoutes,
   ...rosterImportRoutes,
   ...isvuSourceRoutes,
@@ -1371,11 +1386,14 @@ export const ROUTES: readonly RouteContract[] = [
   sourceLookupPost,
   sourceLookupUrlPost,
   sourceSearchPost,
+  hrcakSearchPost,
   ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
   ...workExportOdtRoutes,
+  ...workExportTextRoutes,
+  ...workExportRulesRoutes,
   ...workExportSheetCsvRoutes,
   ...workExportSheetXlsxRoutes,
   ...workExportSlidesRoutes,

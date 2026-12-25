@@ -91,7 +91,6 @@ describe("input rhythm port", () => {
     ["XX000", "unavailable"],
   ])("maps %s to %s", async (code, status) => {
     const { port: rhythm } = port(sqlError(code));
-    expect(await rhythm.remove(TOKEN, "izmisljeni-rad-0001")).toEqual({ status });
     expect(await rhythm.setEnabled(TOKEN, ID, false)).toEqual({ status });
     expect(await rhythm.readEnabled(TOKEN, ID)).toEqual({ status });
     expect(await rhythm.state(TOKEN, "izmisljeni-rad-0001")).toEqual({ status });
@@ -138,8 +137,20 @@ describe("input rhythm port", () => {
       changedAt: null,
     });
     expect(state.seen[0]!.values).toEqual(["izmisljeni-rad-0001"]);
+    // D-338: the faculty has it switched off; when, and not which administrator.
+    expect(await port([row(null, null, at, "faculty")]).port.state(TOKEN, "x")).toEqual({
+      status: "ok",
+      enabled: false,
+      source: "faculty",
+      changedBy: null,
+      changedAt: at.toISOString(),
+    });
     for (const bad of [
       { ...row(null, null, null, "default"), enabled: "da" },
+      { ...row(null, null, at, "faculty"), enabled: true },
+      row(null, null, null, "faculty"),
+      row("teacher", null, at, "faculty"),
+      row(null, "Iva Primjer", at, "faculty"),
       row(null, null, null),
       row(null, null, null, "default"),
       row("teacher", null, at, "default"),
@@ -188,12 +199,10 @@ describe("input rhythm port", () => {
     expect(source).not.toMatch(/app\.input_rhythm_set\(/);
   });
 
-  it("deletes on request and counts what went", async () => {
-    const { port: rhythm } = port([{ deleted: 3 }]);
-    expect(await rhythm.remove(TOKEN, "izmisljeni-rad-0001")).toEqual({
-      status: "ok",
-      deleted: 3,
-    });
+  it("holds no deletion: the rhythm goes with the work (D-338)", () => {
+    const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/app\.input_rhythm_(delete|remove)\(/);
+    expect(Object.keys(port([]).port)).not.toContain("remove");
   });
 });
 

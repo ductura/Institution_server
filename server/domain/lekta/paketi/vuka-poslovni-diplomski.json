@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-poslovni-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuka/drafts/vuka-poslovni-diplomski.json",
-      "sha256": "ff4ecf83deb90093739aa0902a943a85cd5998cdb60649d2a81a69bc82a64f8c"
+      "sha256": "2006f9b9e3e5bd3f4cb03e75e80651dff9972bbdd4835298e7daeb11ab0fb457"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
@@ -27,7 +27,9 @@
       "id": "vuka-poslovni-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
@@ -67,7 +69,9 @@
       "id": "vuka-poslovni-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Veličina slova u bilješkama",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
@@ -120,6 +124,127 @@
       "sourceId": "vuka-poslovni-upute",
       "sourcePage": "odjeljak o oblikovanju (seminarski/zavrsni radovi)",
       "scored": true
+    },
+    {
+      "id": "vuka-poslovni-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 15, odjeljak 3.3.1 Tablice"
+      },
+      "ruleId": "vuka-poslovni-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov se piše iznad tablice uobičajeno štampanim ili podebljanim pisanim slovima.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 15, odjeljak 3.3.1 Tablice",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa grafikona i ostalih prikaza",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 16, odjeljak 3.3.2 Grafikoni"
+      },
+      "ruleId": "vuka-poslovni-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa grafikona i ostalih prikaza",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naslov se piše iznad grafikona štampanim ili podebljanim pisanim slovima",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 16, odjeljak 3.3.2 Grafikoni",
+      "scored": false
+    },
+    {
+      "id": "vuka-poslovni-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka uz tablicu i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 15, odjeljak 3.3.1 Tablice"
+      },
+      "ruleId": "vuka-poslovni-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka uz tablicu i grafikon",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ispod tablice mora se navesti izvor podataka sa svim bitnim elementima.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 15, odjeljak 3.3.1 Tablice",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 40, odjeljak 3.5.7 Literatura"
+      },
+      "ruleId": "vuka-poslovni-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "navesti naziv institucije čiji se podaci preuzimaju, zatim URL adresu te datum pristupa",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 40, odjeljak 3.5.7 Literatura",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Bitni elementi rada",
+      "vrijednost": [
+        "naslov",
+        "ime i prezime autora",
+        "naziv visokog ucilista",
+        "sadrzaj",
+        "sazetak",
+        "prijevod sazetka na engleski jezik",
+        "uvod",
+        "razrada teme",
+        "slucajevi iz prakse",
+        "zakljucak",
+        "literatura",
+        "popisi ilustracija",
+        "prilozi"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 20, odjeljak 3.4"
+      },
+      "ruleId": "vuka-poslovni-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Bitni elementi rada",
+      "category": "structure",
+      "quote": "Bitni elementi završnog/diplomskog rada su: naslov, ime i prezime autora, naziv visokog učilišta, sadržaj, sažetak, prijevod sažetka na engleski",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 20, odjeljak 3.4",
+      "scored": false
     }
   ]
 }

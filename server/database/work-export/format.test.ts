@@ -1,10 +1,10 @@
-// ED-PAPIR-WORD-SRV: the reader of the faculty's rules of an export. One statement under the
-// caller's token; the profile of a found row becomes the package's format; no profile, an
+// ED-PAPIR-WORD-SRV: the reader of the faculty's rules of an export. The submission
+// before and after the text, under the caller's token; the profile of a found row becomes the package's format; no profile, an
 // unknown package or not_found is null; a row it cannot vouch for throws. Every value is invented.
 import { describe, expect, it, vi } from "vitest";
 
 import { withRefs } from "../../../test-support/work-ref/index.ts";
-import type { LektaPackage } from "../../domain/index.ts";
+import { LEKTA_FIRST_RELEASE, type LektaPackage } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 import { createWorkExportFormatReader } from "./format.ts";
 
@@ -21,19 +21,72 @@ const PACKAGE = {
   ],
 } as unknown as LektaPackage;
 
-function reader(rows: Record<string, unknown>[], known: string | null = "demo-profil") {
-  const query = vi.fn(async (_sql: string, _values?: readonly unknown[]) => ({
-    rows,
-    rowCount: rows.length,
-  }));
+type Row = Record<string, unknown>;
+const NONE: Row = {
+  outcome: "none",
+  submissionId: null,
+  source: null,
+  release: null,
+  profileId: null,
+};
+const held = (over: Row = {}): Row => ({
+  outcome: "submitted",
+  submissionId: "s1",
+  source: "click",
+  release: "aaaaaaaaaaaa",
+  profileId: "demo-profil",
+  ...over,
+});
+
+/**
+ * The answers about the citation style: a teacher has rows of OF_WORK_SUBMISSIONS, a student has
+ * none and is asked for by the assignment of the own work.
+ */
+const TEACHER: Record<string, Row[]> = {
+  "app.work_submission_citation_styles": [
+    { assignmentId: "a1", submissionId: "s1", style: "apa" },
+    { assignmentId: "a1", submissionId: "s2", style: "ieee" },
+  ],
+  "app.work_citation_style": [{ style: "vancouver" }],
+};
+const STUDENT: Record<string, Row[]> = {
+  "app.work_submission_citation_styles": [],
+  "evidence.document": [{ assignmentId: "a1" }],
+  "app.my_submission_citation_styles": TEACHER["app.work_submission_citation_styles"]!,
+  "app.my_citation_style": [{ style: "vancouver" }],
+};
+const styleOf = (styles: Record<string, Row[]>, sql: string): Row[] | undefined =>
+  Object.entries(styles).find(([name]) => new RegExp(`${name}\\b`, "u").test(sql))?.[1];
+
+/** `followed`: what app.work_export_rules answers before the text and, when it differs, after it. */
+function reader(
+  rows: Row[],
+  known: string | null = "demo-profil",
+  followed: readonly [Row[], Row[]?] = [[NONE]],
+  styles: Record<string, Row[]> = TEACHER,
+) {
+  let asked = 0;
+  const query = vi.fn(async (sql: string, _values?: readonly unknown[]) => {
+    const answer = sql.includes("app.work_export_rules(")
+      ? ((asked++ === 0 ? undefined : followed[1]) ?? followed[0])
+      : sql.includes("app.work_export_format(")
+        ? rows
+        : styleOf(styles, sql);
+    if (answer === undefined) throw new Error(`not expected: ${sql}`);
+    return { rows: answer, rowCount: answer.length };
+  });
   const tokens: string[] = [];
   const withActor = (async (token: string, run: (tx: { query: typeof query }) => unknown) => {
     tokens.push(token);
     return run({ query });
   }) as unknown as WithActor;
-  const packageOf = vi.fn((id: string) => (id === known ? PACKAGE : null));
+  const packageOf = vi.fn((id: string | null, _release?: string) =>
+    id === known ? PACKAGE : null,
+  );
+  const format = createWorkExportFormatReader(withRefs(withActor), packageOf);
   return {
-    read: createWorkExportFormatReader(withRefs(withActor), packageOf),
+    read: async (text: "saved" | "submitted" = "saved", revision: number | null = null) =>
+      (await format("t", "doc-a", revision))(text),
     query,
     tokens,
     packageOf,
@@ -41,15 +94,83 @@ function reader(rows: Record<string, unknown>[], known: string | null = "demo-pr
 }
 
 describe("createWorkExportFormatReader", () => {
-  it("asks once under the caller's token and returns the format of the work's profile", async () => {
-    const r = reader([{ outcome: "found", mode: "unit", profileId: "demo-profil" }]);
-    const format = await r.read("t", "doc-a");
-    expect(r.tokens).toEqual(["t"]);
-    expect(r.query).toHaveBeenCalledExactlyOnceWith(
-      'SELECT outcome, mode, profile_id AS "profileId" FROM app.work_export_format($1)',
-      ["doc-a"],
+  const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
+
+  it("asks under the caller's token before and after the text and returns the format of the work's profile", async () => {
+    const r = reader(now);
+    const format = await r.read("saved", 7);
+    expect(r.tokens).toEqual(["t", "t"]);
+    expect(r.query.mock.calls.map(([sql, values]) => [/app\.\w+/u.exec(sql)?.[0], values])).toEqual(
+      [
+        ["app.work_export_rules", ["doc-a", 7]],
+        ["app.work_export_rules", ["doc-a", 7]],
+        ["app.work_export_format", ["doc-a"]],
+        ["app.work_submission_citation_styles", ["doc-a"]],
+        ["app.work_citation_style", ["doc-a"]],
+      ],
     );
-    expect(format).toMatchObject({ profileId: "demo-profil", packageVersion: "7" });
+    expect(r.packageOf.mock.calls).toEqual([["demo-profil"]]);
+    expect(format).toMatchObject({
+      faculty: { profileId: "demo-profil", packageVersion: "7" },
+      citationStyle: "vancouver",
+    });
+  });
+
+  // LEKTA-PRAVILA-PRI-PREDAJI: the submission decides, whatever the work would follow now.
+  it.each([
+    ["the recorded release and profile", held(), "aaaaaaaaaaaa"],
+    ["the first release when none was named", held({ release: null }), LEKTA_FIRST_RELEASE],
+    ["the rules found when the record began", held({ source: "found" }), "aaaaaaaaaaaa"],
+  ])("reads %s of a submitted version", async (_, row, asked) => {
+    const other = [{ outcome: "found", mode: "unit", profileId: "drugi" }];
+    const r = reader(other, "demo-profil", [[row]]);
+    expect((await r.read()).faculty).toMatchObject({ profileId: "demo-profil" });
+    expect(r.packageOf.mock.calls).toEqual([["demo-profil", asked]]);
+  });
+
+  it("is null for a version submitted without rules, and never the rules of now without a record", async () => {
+    expect(
+      (await reader(now, "demo-profil", [[held({ profileId: null })]]).read()).faculty,
+    ).toBeNull();
+    const none = held({ source: null, release: null, profileId: null });
+    await expect(reader(now, "demo-profil", [[none]]).read()).rejects.toThrow("not recorded");
+  });
+
+  it.each([
+    ["submitted between", [NONE], [held()]],
+    ["withdrawn between", [held()], [NONE]],
+    ["submitted again between", [held()], [held({ submissionId: "s2" })]],
+  ])("throws when the work was %s the two reads", async (_, first, second) => {
+    await expect(reader(now, "demo-profil", [first, second]).read()).rejects.toThrow("meanwhile");
+  });
+
+  it("throws for the text of a submission that no longer holds, submitted and withdrawn between", async () => {
+    await expect(reader(now).read("submitted")).rejects.toThrow("meanwhile");
+    expect((await reader(now, "demo-profil", [[held()]]).read("submitted")).faculty).not.toBeNull();
+  });
+
+  it.each([
+    ["no row", []],
+    ["two rows", [held(), held()]],
+    ["an unknown outcome", [held({ outcome: "maybe" })]],
+    ["no submission", [held({ submissionId: null })]],
+    ["an unknown source", [held({ source: "guess" })]],
+    ["a release that is not text", [held({ release: 7 })]],
+    ["an empty profile", [held({ profileId: "" })]],
+  ])("throws for a record with %s", async (_, rows) => {
+    await expect(reader(now, "demo-profil", [rows]).read()).rejects.toThrow(
+      "work export rules: row",
+    );
+  });
+
+  it("leaves a missing session to the reader of the text, and hides no other failure", async () => {
+    const failing = (code: string) =>
+      createWorkExportFormatReader((async () => {
+        throw Object.assign(new Error("db"), { code });
+      }) as unknown as WithActor);
+    const format = await failing("ZD401")("t", "doc-a", null);
+    await expect(format("saved")).rejects.toMatchObject({ code: "ZD401" });
+    await expect(failing("57P01")("t", "doc-a", null)).rejects.toMatchObject({ code: "57P01" });
   });
 
   it.each([
@@ -58,7 +179,7 @@ describe("createWorkExportFormatReader", () => {
     ["not_found", { outcome: "not_found", mode: null, profileId: null }],
     ["a profile without a package", { outcome: "found", mode: "other", profileId: "nema" }],
   ])("is null for %s", async (_, row) => {
-    expect(await reader([row]).read("t", "doc-a")).toBeNull();
+    expect((await reader([row]).read()).faculty).toBeNull();
   });
 
   it.each([
@@ -77,6 +198,84 @@ describe("createWorkExportFormatReader", () => {
     ["a profile that is not text", [{ outcome: "found", mode: "other", profileId: 7 }]],
     ["not_found with a mode", [{ outcome: "not_found", mode: "unit", profileId: null }]],
   ])("throws for %s", async (_, rows) => {
-    await expect(reader(rows).read("t", "doc-a")).rejects.toThrow(/work export format/);
+    await expect(reader(rows).read()).rejects.toThrow(/work export format/);
+  });
+});
+
+// LEKTA-IZVOZ-STIL (DAN-1678, attack plan Ductus#2090, condition 1 and scenarios 12 to 15).
+describe("the citation style of an export", () => {
+  const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
+  const styleWith = async (
+    followed: Row,
+    styles: Record<string, Row[]>,
+    text: "saved" | "submitted" = "saved",
+  ) => (await reader(now, "demo-profil", [[followed]], styles).read(text)).citationStyle;
+
+  it.each([
+    ["the teacher", TEACHER],
+    ["the student", STUDENT],
+  ])("is the one of the submission the rules come from for %s, a saved text too", async (_, by) => {
+    for (const text of ["saved", "submitted"] as const) {
+      expect(await styleWith(held(), by, text)).toBe("apa");
+      expect(await styleWith(held({ submissionId: "s2" }), by, text)).toBe("ieee");
+    }
+    expect(await styleWith(NONE, by)).toBe("vancouver");
+  });
+
+  it("finds the assignment of a team's document its other member exports", async () => {
+    const member = {
+      ...STUDENT,
+      "evidence.document": [],
+      "app.team_document_record": [{ assignmentId: "a1" }],
+    };
+    expect(await styleWith(held(), member)).toBe("apa");
+    const r = reader(now, "demo-profil", [[held()]], member);
+    await r.read();
+    expect(r.query.mock.calls.at(-1)).toEqual([
+      expect.stringContaining("app.my_submission_citation_styles("),
+      ["a1"],
+    ]);
+  });
+
+  it("is FPZG only for a style this server does not know", async () => {
+    const newer = { ...TEACHER, "app.work_citation_style": [{ style: "novi-stil" }] };
+    expect(await styleWith(NONE, newer)).toBe("fpzg");
+  });
+
+  it.each([
+    ["a submission without its style", held({ submissionId: "s3" }), TEACHER],
+    ["a student's submission without its style", held({ submissionId: "s3" }), STUDENT],
+    ["no style of now", NONE, { ...TEACHER, "app.work_citation_style": [{ style: null }] }],
+    ["no row of now", NONE, { ...STUDENT, "app.my_citation_style": [] }],
+    [
+      "a style that is not text",
+      held(),
+      { ...TEACHER, "app.work_submission_citation_styles": [{ submissionId: "s1", style: 7 }] },
+    ],
+    [
+      "a work of no assignment",
+      held(),
+      { ...STUDENT, "evidence.document": [], "app.team_document_record": [] },
+    ],
+  ])("throws for %s, and never prints another one", async (_, followed, styles) => {
+    await expect(styleWith(followed, styles)).rejects.toThrow(/style/u);
+  });
+
+  it("turns a refusal into a failure, so that a route does not answer 404 for it", async () => {
+    let refused = false;
+    const withActor = (async (_token: string, run: (tx: { query: unknown }) => unknown) =>
+      run({
+        query: async (sql: string) => {
+          if (sql.includes("app.work_export_rules(")) return { rows: [NONE] };
+          if (sql.includes("app.work_export_format(")) return { rows: now };
+          refused = true;
+          throw Object.assign(new Error("forbidden"), { code: "ZD403" });
+        },
+      })) as unknown as WithActor;
+    const format = await createWorkExportFormatReader(withRefs(withActor))("t", "doc-a", null);
+    const error: unknown = await format("saved").catch((thrown: unknown) => thrown);
+    expect(refused).toBe(true);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toHaveProperty("code");
   });
 });

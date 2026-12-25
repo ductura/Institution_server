@@ -814,6 +814,48 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.admin-ai-record-check.post:body": (() => {
+  const local0 = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['unitId'] === 'string') &&
+      value['unitId'].length <= 120 &&
+      value['unitId'].length >= 1 &&
+      local0.test(value['unitId']) &&
+      (typeof value['version'] === 'number' && Number.isInteger(value['version'])) &&
+      value['version'] <= 2147483647 &&
+      value['version'] >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "institution.admin-ai-record.put:body": (() => {
+  const local0 = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  const local1 = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+  const local2 = /^https:\/\/[!-;=?-~]+$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['unitId'] === 'string') &&
+      value['unitId'].length <= 120 &&
+      value['unitId'].length >= 1 &&
+      local0.test(value['unitId']) &&
+      (typeof value['expectedVersion'] === 'number' && Number.isInteger(value['expectedVersion'])) &&
+      value['expectedVersion'] <= 2147483646 &&
+      value['expectedVersion'] >= 0 &&
+      Array.isArray(value['documents']) &&
+      value['documents'].length <= 5 &&
+      value['documents'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['name'] === 'string') && value['name'].length <= 300 && value['name'].length >= 1 && (((typeof value['body'] === 'string') && value['body'].length <= 200 && value['body'].length >= 1) || ((value['body'] === null))) && (((typeof value['dated'] === 'string') && local1.test(value['dated'])) || ((value['dated'] === null))) && (typeof value['url'] === 'string') && value['url'].length <= 2048 && local2.test(value['url']) && Object.getOwnPropertyNames(value).length === 4))) { return false }; return true; })(value['documents']) &&
+      Array.isArray(value['items']) &&
+      value['items'].length <= 100 &&
+      value['items'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['topic'] === 'level')) || ((value['topic'] === 'allowed')) || ((value['topic'] === 'not_allowed')) || ((value['topic'] === 'default')) || ((value['topic'] === 'declaration')) || ((value['topic'] === 'approval')) || ((value['topic'] === 'precedence')) || ((value['topic'] === 'personal_data')) || ((value['topic'] === 'accessibility')) || ((value['topic'] === 'earlier_works')) || ((value['topic'] === 'other'))) && (((value['applies'] === 'all')) || ((value['applies'] === 'course')) || ((value['applies'] === 'assessment')) || ((value['applies'] === 'thesis'))) && (((value['force'] === 'required')) || ((value['force'] === 'recommended'))) && (typeof value['quote'] === 'boolean') && (((typeof value['level'] === 'number' && Number.isInteger(value['level'])) && value['level'] <= 9 && value['level'] >= 0) || ((value['level'] === null))) && (((typeof value['heading'] === 'string') && value['heading'].length <= 200 && value['heading'].length >= 1) || ((value['heading'] === null))) && (typeof value['text'] === 'string') && value['text'].length <= 2000 && value['text'].length >= 1 && (typeof value['document'] === 'number' && Number.isInteger(value['document'])) && value['document'] <= 4 && value['document'] >= 0 && (typeof value['place'] === 'string') && value['place'].length <= 100 && value['place'].length >= 1 && Object.getOwnPropertyNames(value).length === 9))) { return false }; return true; })(value['items']) &&
+      Object.getOwnPropertyNames(value).length === 4
+    )
+  }
+  })(),
   "institution.admin-appointment.post:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -941,6 +983,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['groups'].length <= 20 &&
       ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && value.length <= 80 && value.length >= 1 && local4.test(value)))) { return false }; return true; })(value['groups']) &&
       Object.getOwnPropertyNames(value).every(key => ['name', 'academicYear', 'aiPolicy', 'aiLevelKey', 'holderId', 'groups'].includes(key))
+    )
+  }
+  })(),
+  "institution.admin-rhythm-unit.put:body": (() => {
+  const local0 = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['unitId'] === 'string') && value['unitId'].length <= 120 && value['unitId'].length >= 1 && local0.test(value['unitId'])) || ((value['unitId'] === null))) &&
+      (typeof value['enabled'] === 'boolean') &&
+      Object.getOwnPropertyNames(value).length === 2
     )
   }
   })(),
@@ -4240,6 +4293,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "sources.hrcak-search.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['query'] === 'string') &&
+      value['query'].length <= 300 &&
+      value['query'].length >= 3 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "sources.lookup-url.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -9359,7 +9421,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['expectedSubmissionId'] !== undefined ? ((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) : true) &&
       (value['expectedNoSubmission'] !== undefined ? ((value['expectedNoSubmission'] === true)) : true) &&
       (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission', 'requestKey'].includes(key))
+      (value['rubricVersion'] !== undefined ? ((typeof value['rubricVersion'] === 'number' && Number.isInteger(value['rubricVersion'])) && value['rubricVersion'] <= 2147483647 && value['rubricVersion'] >= 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission', 'requestKey', 'rubricVersion'].includes(key))
     )
   }
   })(),
@@ -10724,6 +10787,27 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.export-rules.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.export-rules.get:query": (() => {
+  const local0 = /^[1-9][0-9]{0,15}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local0.test(value['versionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['versionId'].includes(key))
+    )
+  }
+  })(),
   "work.export-sheet-csv.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -10785,6 +10869,27 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (((value['format'] === 'pptx')) || ((value['format'] === 'pdf'))) &&
       (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local0.test(value['versionId'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['format', 'versionId'].includes(key))
+    )
+  }
+  })(),
+  "work.export-text.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.export-text.get:query": (() => {
+  const local0 = /^[1-9][0-9]{0,15}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local0.test(value['versionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['versionId'].includes(key))
     )
   }
   })(),
@@ -11783,6 +11888,27 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local0.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 9999999 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 1 && (((value['kind'] === 'typed')) || ((value['kind'] === 'assistant_inserted')) || ((value['kind'] === 'assistant_match')) || ((value['kind'] === 'imported_file')) || ((value['kind'] === 'pasted_known')) || ((value['kind'] === 'pasted_unknown'))) && (value['segmentRef'] !== undefined ? ((typeof value['segmentRef'] === 'string') && local1.test(value['segmentRef'])) : true) && (value['unknownInput'] !== undefined ? ((value['unknownInput'] === true)) : true) && (value['changeId'] !== undefined ? ((typeof value['changeId'] === 'string') && local2.test(value['changeId'])) : true) && Object.getOwnPropertyNames(value).every(key => ['blockId', 'start', 'end', 'kind', 'segmentRef', 'unknownInput', 'changeId'].includes(key))))) { return false }; return true; })(value['segments']) &&
       (value['lektaEdits'] !== undefined ? (Array.isArray(value['lektaEdits']) && value['lektaEdits'].length <= 10000 && ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local3.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 10000000 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 0 && (typeof value['before'] === 'string') && value['before'].length <= 2000 && Object.getOwnPropertyNames(value).length === 4))) { return false }; return true; })(value['lektaEdits'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['revision', 'segments', 'lektaEdits'].includes(key))
+    )
+  }
+  })(),
+  "work.origin-shares.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.origin-shares.get:query": (() => {
+  const local0 = /^(?:0|[1-9][0-9]{0,15})$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['revision'] !== undefined ? ((typeof value['revision'] === 'string') && local0.test(value['revision'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['revision'].includes(key))
     )
   }
   })(),

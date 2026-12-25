@@ -270,7 +270,12 @@ it("keeps criteria out of every other student-facing and export contract", () =>
         // KONZ-CITANJE-SRV: the action log names the event `criteria_changed`
         // (a code of its closed list of actions, KONZ-NASTAVA-SRV), never a
         // criterion; only that exact code is left out of the search.
-        JSON.stringify([route.responses, route.request]).replaceAll('"criteria_changed"', ""),
+        // FAK-10-SRV: a faculty's rule about AI may apply to exams ("assessment" of its closed list),
+        // which is no assessment of anybody.
+        JSON.stringify([route.responses, route.request])
+          .replaceAll('"criteria_changed"', "")
+          .replaceAll('{"type":"string","const":"assessment"}', "")
+          .replaceAll('{"const":"assessment","type":"string"}', ""),
       ),
     )
     .map((route) => route.id);

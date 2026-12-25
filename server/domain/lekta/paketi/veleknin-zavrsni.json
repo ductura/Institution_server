@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "veleknin",
   "profil": "veleknin-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/veleknin/drafts/veleknin-zavrsni.json",
-      "sha256": "3674ad3429fa4843ce1fb19dcb22336ad779918135238431c6b518b451ec3c99"
+      "sha256": "6f5d5677033779077cb0459cf942d22b2ff498a37156875b6b2698fb4cab7076"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/veleknin/veleknin.pdf",
@@ -72,7 +72,9 @@
       "id": "veleknin-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/veleknin/veleknin.pdf",
@@ -188,6 +190,97 @@
       "quote": "Student tijekom istraživanja i pisanja treba koristiti najmanje 15 literaturnih izvora.",
       "sourceId": "veleknin-upute-zavrsni-2020",
       "sourcePage": "Upute, 6.2 Popis literature",
+      "scored": true
+    },
+    {
+      "id": "veleknin-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin.pdf",
+        "lokator": "4.6. Sažetak"
+      },
+      "ruleId": "veleknin-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Poželjan opseg sažetka je do 200 riječi.",
+      "sourceId": "veleknin-upute-zavrsni-2020",
+      "sourcePage": "4.6. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "veleknin-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin.pdf",
+        "lokator": "4.6. Sažetak"
+      },
+      "ruleId": "veleknin-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka treba navesti 3 – 5 ključnih riječi.",
+      "sourceId": "veleknin-upute-zavrsni-2020",
+      "sourcePage": "4.6. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "veleknin-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin.pdf",
+        "lokator": "3. Opće upute za oblikovanje"
+      },
+      "ruleId": "veleknin-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad tablice, poravnato uz lijevi rub teksta. Naslov slike ili grafa piše se ispod slike ili grafa, centrirano na stranici.",
+      "sourceId": "veleknin-upute-zavrsni-2020",
+      "sourcePage": "3. Opće upute za oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "veleknin-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu, sliku ili graf",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin.pdf",
+        "lokator": "3. Opće upute za oblikovanje"
+      },
+      "ruleId": "veleknin-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu, sliku ili graf",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako su tablica, slika ili graf preuzeti iz drugog izvora potrebno je navesti Izvor:",
+      "sourceId": "veleknin-upute-zavrsni-2020",
+      "sourcePage": "3. Opće upute za oblikovanje",
       "scored": true
     }
   ]

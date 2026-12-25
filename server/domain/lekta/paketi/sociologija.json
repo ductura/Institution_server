@@ -1,13 +1,13 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "sociologija",
   "izvori": [
     {
       "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
-      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+      "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
       "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
@@ -20,7 +20,9 @@
       "id": "sociologija--font",
       "podrucje": "format",
       "opis": "Font glavnog teksta",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
@@ -39,7 +41,9 @@
       "id": "sociologija--font-size",
       "podrucje": "format",
       "opis": "Velicina fonta glavnog teksta",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
@@ -81,27 +85,43 @@
         {
           "key": "toc",
           "label": "kratak sadržaj",
-          "terms": ["sadržaj", "kratak sadržaj"]
+          "terms": [
+            "sadržaj",
+            "kratak sadržaj"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "body",
           "label": "razrada rada po poglavljima",
-          "terms": ["razrada", "sredisnji dio", "poglavlje", "glava", "chapter"]
+          "terms": [
+            "razrada",
+            "sredisnji dio",
+            "poglavlje",
+            "glava",
+            "chapter"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "refs",
           "label": "popis literature",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",

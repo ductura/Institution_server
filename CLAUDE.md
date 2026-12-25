@@ -56,7 +56,7 @@ Pravila po putanjama su u [.claude/rules/](.claude/rules/) i podsjetnik su, ne n
 `scanLocales` u `scripts/forbidden-terms/scan.ts` čita svaki tekst u `locales/**` i provjerava ga rječnikom zabranjenih izraza obaju jezika (Ductus `docs/PRODUCT.md` §5) i provjerom nečitljivih znakova; u `en` ne smije biti hrvatskog teksta. Pokreće ga `scripts/forbidden-terms/scan.test.ts` u `pnpm test` (CI „Provjere i testovi”, korak „Unit testovi”). Opis je u [scripts/forbidden-terms/README.md](scripts/forbidden-terms/README.md).
 
 - Izraz s popisa ne smije se pojaviti u sučelju.
-- Rječnik (`terms.ts`), iznimke (`EXCEPTIONS`, `SAME_IN_BOTH`) i popis datoteka u `locales/` mijenjaju se samo u `scripts/forbidden-terms/`, uz test.
+- Rječnik (`terms.ts`) mijenja se samo u `packages/forbidden-terms/`, a iznimke (`EXCEPTIONS`, `SAME_IN_BOTH`) i popis datoteka u `locales/` samo u `scripts/forbidden-terms/`, uz test.
 - Tekst izvan `locales/` i ne-kataloge skener ne čita; njih i dalje provjerava review.
 - Poznata granica: katalog se obilazi kao živi JS objekt, pa egzotični oblici (getter, Proxy) nisu zatvoreni do DAN-774.
 

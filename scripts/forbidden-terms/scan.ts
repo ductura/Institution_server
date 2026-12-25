@@ -8,7 +8,7 @@ import path from "node:path";
 import ts from "typescript";
 
 import { shownText, unreadableCharacters } from "./characters.ts";
-import { findForbiddenTerms, foldText, type ForbiddenTerm } from "./terms.ts";
+import { findForbiddenTerms, foldText, type ForbiddenTerm } from "@ductura/forbidden-terms";
 
 /** `table` is the export of a `.ts` catalogue that holds it. */
 type Catalogue = Readonly<{ lang: "hr" | "en"; table?: string }>;

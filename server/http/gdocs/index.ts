@@ -23,6 +23,7 @@ import {
 } from "../../contracts/index.ts";
 import {
   createActorReader,
+  createWorkExportFormatReader,
   createWorkExportReader,
   GDOCS_ENABLED,
   GDOCS_UPLOAD_URL,
@@ -33,9 +34,10 @@ import {
   type ActorReader,
   type GdocsUploadOutcome,
   type WithActor,
+  type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
-import { renderWorkDocx } from "../../downloads/index.ts";
+import { pageSetupOf, renderWorkDocx } from "../../downloads/index.ts";
 import {
   cloudDriveConfigOf,
   createCloudDrive,
@@ -87,6 +89,8 @@ export type GdocsDeps = {
   readonly drive: Pick<CloudDrive, "enabled" | "authorizationUrl">;
   readonly store: CloudSessionStore;
   readonly read: WorkExportReader;
+  /** The rules and the citation style of the work, as for its Word export (DAN-1678). */
+  readonly format: WorkExportFormatReader;
   readonly upload: GdocsUpload;
   /** APP_ORIGIN: the redirect URI is built from it; without it the feature is off. */
   readonly appOrigin: string | null;
@@ -299,16 +303,21 @@ export function createGdocsRoutes(deps: GdocsDeps): Route[] {
       const accessToken = deps.store.token(sessionKey, GOOGLE, now());
       if (accessToken === undefined) return sendProblem(response, 409, "cloud_not_connected");
       try {
+        // The submission the export follows is noted before the text and checked after it.
+        const formatOf = await deps.format(scope.token, documentId, revision);
         const source = await deps.read(scope.token, documentId, revision);
         if (source.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (source.status === "not_found") return sendProblem(response, 404, "not_found");
         if (source.status === "invalid_input") return sendProblem(response, 422, "invalid_input");
         if (source.status !== "found") return sendProblem(response, 503, "unavailable");
+        const { faculty, citationStyle } = await formatOf(source.kind);
         const docx = renderWorkDocx({
           body: source.body,
           revision: source.revision,
           savedAt: source.savedAt,
           labels: MERLIN_LABELS.exportLabels,
+          pageSetup: pageSetupOf(faculty, "word"),
+          citations: { kind: "styled", style: citationStyle },
         });
         if (docx.status === "unreadable") return sendProblem(response, 503, "unavailable");
         if (docx.bytes.byteLength > MAX_GDOCS_UPLOAD_BYTES)
@@ -365,6 +374,7 @@ export function createGdocsRoutesFor(
     drive: createCloudDrive(cloudDriveConfigOf(env), options.fetch),
     store: options.store,
     read: createWorkExportReader(main.withActor),
+    format: createWorkExportFormatReader(main.withActor),
     upload: createGdocsUpload(options.fetch),
     appOrigin: options.appOrigin,
   });

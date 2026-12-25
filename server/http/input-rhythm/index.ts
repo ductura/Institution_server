@@ -119,9 +119,10 @@ async function bodyOf(
   return { ok: true, value: json.value };
 }
 
+// While the faculty has it switched off (D-338) the state names offByFaculty in place of a source.
 const switchOf = (ok: Record<string, unknown>) => ({
   enabled: ok.enabled,
-  source: ok.source,
+  ...(ok.source === "faculty" ? { offByFaculty: true } : { source: ok.source }),
   changedBy: ok.changedBy,
   changedAt: ok.changedAt,
 });
@@ -163,8 +164,11 @@ export function createInputRhythmRoutes(rhythm: InputRhythm): Route[] {
         if (token === undefined) return refuse(response, 401, "unauthorized");
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const result = await rhythm.remove(token, documentId);
-        answer(response, REMOVE, result, (ok) => ({ deleted: ok.deleted }), 404);
+        // D-338: the student does not delete the rhythm; it goes with the work. The route stays in the
+        // contract for older clients and refuses the owner as anyone else, with the 404 it has.
+        const access = await rhythm.state(token, documentId);
+        if (access.status === "ok") return sendProblem(response, 404, "not_found");
+        answer(response, REMOVE, access, () => null, 404);
       },
     },
     {

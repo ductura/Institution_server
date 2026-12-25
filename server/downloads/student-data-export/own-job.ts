@@ -91,9 +91,10 @@ async function prepare(
     deps.exports.ownReads(exportId),
   ]);
   if (read.status !== "ok" || own.status !== "ok") return "own_contents_unavailable";
-  // The self read decides which submissions are the person's (a team's shared
-  // document left behind is not, C-23); the clerk's read gives their texts and
-  // receipts, and must have every one of them.
+  // The self read gives the document of each submission, the clerk's read its
+  // text and receipt. Both follow one rule (a team's submission is the
+  // person's only if made while they were a member, C-23), and the clerk's read
+  // must have every submission of the self read.
   const documents = new Map(own.reads.submissionDocuments.map((d) => [d.submissionId, d]));
   const submissions: OwnWorksSubmission[] = [];
   for (const submission of read.contents.submissions) {

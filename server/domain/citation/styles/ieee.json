@@ -1,0 +1,120 @@
+{
+  "faculty": "ieee",
+  "style": "numeric",
+  "version": "2026-12-18.1",
+  "provenance": {
+    "decision": "Val 20, WEB-V20-STIL-IEEE-VANCOUVER: numerički stil za hrvatsko sučelje; zaseban katalog stilova uz config/faculties/fpzg/citation.json; CIT-IEEE-PROVJERA: vlastiti oblik retka popisa (inicijal ispred prezimena, godina na kraju)",
+    "source": "IEEE stil citiranja (numerički, uglate zagrade)",
+    "note": "Oblik retka popisa implementiran je vlastitim riječima prema javnom IEEE Reference Guideu (IEEE Author Center), bez prepisivanja CSL datoteka. Vodič u ovoj sesiji nije dohvaćen niti pročitan, pa je verified ostao false do provjere s nositeljem stila. Oznake vol., no., pp., Ed., [Online]. Available i Accessed te engleske kratice mjeseci dio su stila i ne prevode se; hrvatske oznake vrijede samo za oznaku u tekstu.",
+    "verified": false
+  },
+  "numeric": {
+    "open": "[",
+    "close": "]",
+    "listMarker": "bracket",
+    "pageLabel": "str. ",
+    "pageSeparator": ", "
+  },
+  "inText": {
+    "open": "[",
+    "close": "]",
+    "authorYearSeparator": ", ",
+    "pageSeparator": ", ",
+    "twoAuthorsJoiner": " i ",
+    "maxNamedAuthors": 2,
+    "manyAuthorsSuffix": " i sur."
+  },
+  "bibliography": {
+    "authorJoiner": " i ",
+    "periodAfterYear": false,
+    "editorLabel": "ur.",
+    "inLabel": "U:",
+    "accessedLabel": "pristupljeno",
+    "hangingIndentCm": 1.25
+  },
+  "rangeDash": "–",
+  "rules": [
+    {
+      "id": "in-text",
+      "status": "explicit",
+      "rule": "Broj izvora u uglatim zagradama, npr. [1]; uz stranicu [1, str. 12–14]",
+      "examples": [
+        "[1]",
+        "[2, str. 12–14]"
+      ],
+      "source": "IEEE stil citiranja (numerički, uglate zagrade)"
+    },
+    {
+      "id": "numbering",
+      "status": "explicit",
+      "rule": "Brojevi se dodjeljuju po prvom navodu u tekstu; isti izvor zadržava isti broj pri ponovnom navođenju",
+      "source": "IEEE stil citiranja (numerički, uglate zagrade)"
+    },
+    {
+      "id": "list-order",
+      "status": "explicit",
+      "rule": "Popis je poredan po redu prvog navođenja, ne abecedno; svaki redak počinje brojem u uglatim zagradama",
+      "examples": [
+        "[1] A. Horvat, Primjer knjige. Zagreb: Ogledna naklada, 2020."
+      ],
+      "source": "IEEE stil citiranja (numerički, uglate zagrade)"
+    },
+    {
+      "id": "page-label",
+      "status": "derived",
+      "rule": "Stranica uz broj: oznaka „str.“ i en crtica za raspon",
+      "source": "Prilagodba hrvatskom sučelju; za potvrdu"
+    },
+    {
+      "id": "entry-person",
+      "status": "explicit",
+      "rule": "Autor se piše inicijalom (inicijalima) ispred prezimena; do šest autora navode se svi (dva s „and”, tri i više sa zarezom prije „and”), od sedam nadalje prvi uz „et al.”",
+      "examples": [
+        "A. Horvat and I. M. Kovač"
+      ],
+      "source": "IEEE Reference Guide (IEEE Author Center); za potvrdu"
+    },
+    {
+      "id": "entry-article",
+      "status": "explicit",
+      "rule": "Članak: naslov u navodnicima, časopis, vol., no., pp., godina na kraju",
+      "examples": [
+        "[2] A. Horvat and I. M. Kovač, \"Primjer članka,\" Ogledni časopis, vol. 7, no. 2, pp. 10–24, 2019."
+      ],
+      "source": "IEEE Reference Guide (IEEE Author Center); za potvrdu"
+    },
+    {
+      "id": "entry-book",
+      "status": "explicit",
+      "rule": "Knjiga: naslov, mjesto: nakladnik, godina",
+      "examples": [
+        "[1] A. Horvat, Primjer knjige. Zagreb: Ogledna naklada, 2020."
+      ],
+      "source": "IEEE Reference Guide (IEEE Author Center); za potvrdu"
+    },
+    {
+      "id": "entry-chapter",
+      "status": "explicit",
+      "rule": "Poglavlje: naslov u navodnicima, „in” naslov knjige, urednici s Ed./Eds., mjesto: nakladnik, godina, pp.",
+      "examples": [
+        "[3] A. Horvat, \"Primjer poglavlja,\" in Primjer zbornika, M. Babić, Ed. Split: Ogledna naklada, 2021, pp. 31–45."
+      ],
+      "source": "IEEE Reference Guide (IEEE Author Center); za potvrdu"
+    },
+    {
+      "id": "entry-web",
+      "status": "explicit",
+      "rule": "Mrežni izvor: naslov u navodnicima, godina, [Online]. Available: adresa, Accessed: mjesec dan, godina",
+      "examples": [
+        "[4] Ogledni institut, \"Primjer mrežnog izvora,\" 2022. [Online]. Available: https://primjer.example/izvor. Accessed: Dec. 5, 2026."
+      ],
+      "source": "IEEE Reference Guide (IEEE Author Center); za potvrdu"
+    },
+    {
+      "id": "range-dash",
+      "status": "explicit",
+      "rule": "En crtica (–) za raspone stranica",
+      "source": "Usklađeno s config/faculties/fpzg/citation.json"
+    }
+  ]
+}

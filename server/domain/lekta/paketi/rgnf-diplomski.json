@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rgnf/drafts/rgnf-diplomski.json",
-      "sha256": "b9a8b76b625e988266932e106ff533ccf4ac6a0dc47c591132fc415a90d87b4f"
+      "sha256": "5620a6e5555afc14ef565942f9988bbfe16be6d4762864d025c8932f34699a3d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
@@ -27,7 +27,9 @@
       "id": "rgnf-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
@@ -152,7 +154,14 @@
       "id": "rgnf-diplomski--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline rada",
-      "vrijednost": ["naslovnica", "sazetak", "sadrzaj", "uvod", "razrada", "popis literature"],
+      "vrijednost": [
+        "naslovnica",
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "razrada",
+        "popis literature"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
@@ -165,6 +174,116 @@
       "quote": "Na kraju rada obavezan je popis literature. Stavke popisa moraju odgovarati citatima iz teksta rada (sve što se nalazi u popisu literature mora imati referencu u tekstu i obratno).",
       "sourceId": "rgnf-predlozak-2022",
       "sourcePage": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
+    },
+    {
+      "id": "rgnf-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 2500 znakova",
+      "vrijednost": {
+        "hrMaxChars": 2500
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "Predložak, Kartica sažetka"
+      },
+      "ruleId": "rgnf-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 2500 znakova",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Najviše 2500 znakova ubrajajući i razmake.",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "Predložak, Kartica sažetka",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "Predložak, 2.2. Umetanje slika u tekst"
+      },
+      "ruleId": "rgnf-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Slike moraju biti numerirane brojčanom oznakom ispod slike, za kojom slijedi naziv",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "Predložak, 2.2. Umetanje slika u tekst",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz doslovni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "Predložak, 4.1. Citiranje u tekstu"
+      },
+      "ruleId": "rgnf-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz doslovni citat",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "iza navoda slijedi broj stranice s koje je navod preuzet",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "Predložak, 4.1. Citiranje u tekstu",
+      "scored": false
+    },
+    {
+      "id": "rgnf-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "Predložak, 4.2. Popis literature"
+      },
+      "ruleId": "rgnf-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "uz ostalo sadrže i URL adresu stranice te datum pristupa",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "Predložak, 4.2. Popis literature",
+      "scored": false
+    },
+    {
+      "id": "rgnf-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "Predložak, 2.3. Umetanje tablica u tekst"
+      },
+      "ruleId": "rgnf-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "kod numeriranja tablica oznaka se postavlja iznad tablice",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "Predložak, 2.3. Umetanje tablica u tekst",
+      "scored": true
     }
   ]
 }

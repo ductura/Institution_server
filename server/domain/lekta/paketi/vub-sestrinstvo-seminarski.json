@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-sestrinstvo-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vub/drafts/vub-sestrinstvo-seminarski.json",
-      "sha256": "186c9c83aa07ba7241261600cbfbb248c1eb0e2462ef714142412e4cc01bdd9b"
+      "sha256": "6e81efcd964f61568dff7ecda9a7f42be0ad3c3aeba0c7b67e5aa21e7ae2ffc3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
@@ -47,7 +47,9 @@
       "id": "vub-sestrinstvo-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
@@ -67,7 +69,9 @@
       "id": "vub-sestrinstvo-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
@@ -184,6 +188,136 @@
       "quote": "Literatura se navodi Vancouverskim stilom citiranja",
       "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
       "sourcePage": "4. Citiranje i navodjenje literature",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora literature",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "3. Struktura seminarskog rada, točka 8. Literatura"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora literature",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Svi seminarski radovi moraju imati minimalno 10 referencija iz kvalitetne akademske literature",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "3. Struktura seminarskog rada, točka 8. Literatura",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "3. Struktura seminarskog rada, točka 10. Sažetak"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak nije Zaključak i ne smije biti predug (od 100 do najviše 300 riječi).",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "3. Struktura seminarskog rada, točka 10. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "3. Struktura seminarskog rada, točka 10. Sažetak"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi navode se ispod sažetka (3 do 5 riječi koje najbolje opisuju vaš rad).",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "3. Struktura seminarskog rada, točka 10. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, Tablice i slike"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "numerička oznaka i opis slike pišu se neposredno ispod slike (slika se potpisuje), a oznaka i opis tablice iznad tablice (tablica se natpisuje)",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, Tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, Citiranje i navođenje literature"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za internetske izvore u seminarskom radu potrebno je navesti tip medija (online, elektronička knjiga ili brošura, elektronički časopis itd.), poveznicu i datum zadnjeg pristupa",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, Citiranje i navođenje literature",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz sliku preuzetu iz literature",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "4. Obrada teksta, Tablice i slike"
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz sliku preuzetu iz literature",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko je slika preuzeta iz literature, iza opisa je potrebno pozvati se na izvor na isti način kako se poziva i na izvor u tekstu",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "4. Obrada teksta, Tablice i slike",
       "scored": true
     }
   ]

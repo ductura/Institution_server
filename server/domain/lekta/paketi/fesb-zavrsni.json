@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fesb",
   "profil": "fesb-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fesb/drafts/fesb-zavrsni.json",
-      "sha256": "9ae1ca627af44b9c513b1fd6e23c25bae4bb5dd904555c459cf75fc7a4821454"
+      "sha256": "c5b94834b4bae429402ee83ed41555da36a0f8c87b170266c3ac5704c0bc9552"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
@@ -27,7 +27,9 @@
       "id": "fesb-zavrsni--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
@@ -45,7 +47,9 @@
       "id": "fesb-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
@@ -183,6 +187,146 @@
       "quote": "Poglavlja moraju biti numerirana i svakom poglavlju treba pridijeliti odgovarajući naslov. Naslov poglavlja piše se velikim slovima veličine 14 pt. bold.",
       "sourceId": "fesb-upute-zavrsni-2017",
       "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "fesb-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Struktura završnog rada",
+      "vrijednost": [
+        "Uvod",
+        "Zaključak",
+        "Literatura",
+        "Sažetak",
+        "Ključne riječi",
+        "Summary",
+        "Keywords"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
+        "lokator": "odjeljak STRUKTURA ZAVRŠNOG RADA (.doc bez stranica)"
+      },
+      "ruleId": "fesb-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Struktura završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Završni rad je potrebno podijeliti na poglavlja sa sljedećom strukturom:",
+      "sourceId": "fesb-upute-zavrsni-2017",
+      "sourcePage": "odjeljak STRUKTURA ZAVRŠNOG RADA (.doc bez stranica)",
+      "scored": false
+    },
+    {
+      "id": "fesb-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
+        "lokator": "odjeljak STRUKTURA ZAVRŠNOG RADA (.doc bez stranica)"
+      },
+      "ruleId": "fesb-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "do 5 riječi koje će olakšati pretraživanje rada u bibliografskim bazama",
+      "sourceId": "fesb-upute-zavrsni-2017",
+      "sourcePage": "odjeljak STRUKTURA ZAVRŠNOG RADA (.doc bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "fesb-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak i sažetak na engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
+        "lokator": "odjeljak STRUKTURA ZAVRŠNOG RADA (.doc bez stranica)"
+      },
+      "ruleId": "fesb-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak i sažetak na engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetak na engleskom jeziku",
+      "sourceId": "fesb-upute-zavrsni-2017",
+      "sourcePage": "odjeljak STRUKTURA ZAVRŠNOG RADA (.doc bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "fesb-zavrsni--element-caption-table",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
+        "lokator": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Tablice"
+      },
+      "ruleId": "fesb-zavrsni--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice dolazi iznad nje.",
+      "sourceId": "fesb-upute-zavrsni-2017",
+      "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Tablice",
+      "scored": true
+    },
+    {
+      "id": "fesb-zavrsni--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Naslov slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
+        "lokator": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike"
+      },
+      "ruleId": "fesb-zavrsni--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Naslov slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov slike dolazi ispod nje i svaka slika mora biti numerirana.",
+      "sourceId": "fesb-upute-zavrsni-2017",
+      "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike",
+      "scored": true
+    },
+    {
+      "id": "fesb-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzetu sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-zavrsni-2017.doc",
+        "lokator": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike"
+      },
+      "ruleId": "fesb-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzetu sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako se slika preuzima iz literature, na kraju naziva potrebno je navesti referencu odakle je slika preuzeta",
+      "sourceId": "fesb-upute-zavrsni-2017",
+      "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike",
       "scored": true
     }
   ]

@@ -33,7 +33,7 @@ INSERT INTO institution.assignment (id, course_id, institution_id, current_versi
     FROM institution.assignment WHERE id = pg_temp.id('z1');
 INSERT INTO institution.assignment_version
   SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
-    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
+    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1') ORDER BY v.version_no;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES
   ('project-a', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana')),

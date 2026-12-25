@@ -8,7 +8,7 @@ Snimka se provjerava prema vrsti rada (`verifyWorkSnapshot`). Slajdovi nose `doc
 
 ## Tko ga zove
 
-`server/server.ts` montira detalj za vlasnika rada i aktivnog mentora. Mentor može otvoriti predaju i verzije koje je student poslao kao odgovor na zahtjev za doradom.
+`server/server.ts` montira detalj za vlasnika rada, svakog sadašnjeg člana tima zajedničkog dokumenta (D-342; isti odgovor kao nositelju) i aktivnog mentora. Mentor može otvoriti predaju i verzije koje je student poslao kao odgovor na zahtjev za doradom.
 
 ## Koje podatke dira
 

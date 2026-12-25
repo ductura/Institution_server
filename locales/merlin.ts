@@ -30,5 +30,38 @@ export const merlinHr = {
       remark: "Napomena",
       proof: "Dokaz",
     },
+    // The words the sheet of the editor shows around a citation (DAN-1678).
+    citations: {
+      citedAfter: "cit. prema",
+      missingSource: "(izvor nije u popisu)",
+      missingSourceNote: "Izvor nije u popisu.",
+      ibid: "Ibid.",
+      workCited: "nav. dj.",
+      pages: "str.",
+    },
+    // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
+    notes: "Bilješke",
+    // The list of literature at the end of an export. A work whose last heading is one of
+    // `ownHeadings` already has the title, so the list goes under it.
+    literature: {
+      heading: "Literatura",
+      ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
+    },
+  },
+  // In the readme of a person's package of all their works, until it knows the style (DAN-1679).
+  citationsNotPrinted:
+    "U Wordu i PDF-u ovog rada nisu ispisani navodi ni popis literature. Točan sadržaj je u JSON datoteci u istoj mapi.",
+  // LEKTA-IZVOZ-VERZIJE: the words of rad.txt, the readable copy next to the exact rad.json.
+  savedText: {
+    exact: "Točan zapis teksta je datoteka rad.json. Ovo je njegov čitljiv prikaz.",
+    formatting:
+      "Oblikovanje nije sačuvano. Slike nisu priložene, tablice su ispisane red po red, a formule zapisom LaTeX.",
+    references:
+      "Broj u uglatim zagradama upućuje na popis izvora na kraju, bez obzira na stil navođenja rada.",
+    notText: "Ovaj se rad ne može prikazati kao tekst. Cijeli je sadržaj u datoteci rad.json.",
+    note: "bilješka",
+    notes: "Bilješke",
+    sources: "Navedeni izvori",
+    imageLeftOut: "slika nije priložena",
   },
 } as const;

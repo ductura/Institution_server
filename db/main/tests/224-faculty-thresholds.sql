@@ -59,19 +59,19 @@ SELECT matches(pg_temp.ask(a.name, $$ SELECT count(*) FROM app.origin_thresholds
 FROM (VALUES ('vesna'), ('ana'), ('nina')) AS a (name);
 SELECT matches(pg_temp.ask(t.name, $$ SELECT count(*) FROM app.origin_thresholds_read() $$), '^ZD401', 'session ' || t.name || ' is not signed in')
 FROM (VALUES ('anon'), ('expired'), ('closed'), ('unknown')) AS t (name);
-SELECT matches(pg_temp.ask('anon', $$ SELECT app.origin_threshold_put('typed', 10, 'soft') $$), '^ZD401', 'no session writes nothing');
+SELECT matches(pg_temp.ask('anon', $$ SELECT app.origin_threshold_put('imported_file', 10, 'soft') $$), '^ZD401', 'no session writes nothing');
 SELECT is((SELECT count(*) FROM institution.origin_threshold), 0::bigint, 'and nothing was written');
 
 -- 4. Input: the closed list of kinds, 0 to 100, hard or soft, no null.
 SELECT matches(pg_temp.ask('iva', v.statement), '^ZD422', v.what)
 FROM (VALUES
   ('a kind outside the list', $$ SELECT app.origin_threshold_put('dictated', 10, 'soft') $$),
-  ('a negative threshold', $$ SELECT app.origin_threshold_put('typed', -1, 'soft') $$),
-  ('a threshold above 100', $$ SELECT app.origin_threshold_put('typed', 100.1, 'soft') $$),
-  ('a strictness outside the list', $$ SELECT app.origin_threshold_put('typed', 10, 'firm') $$),
+  ('a negative threshold', $$ SELECT app.origin_threshold_put('imported_file', -1, 'soft') $$),
+  ('a threshold above 100', $$ SELECT app.origin_threshold_put('imported_file', 100.1, 'soft') $$),
+  ('a strictness outside the list', $$ SELECT app.origin_threshold_put('imported_file', 10, 'firm') $$),
   ('a null kind', $$ SELECT app.origin_threshold_put(NULL, 10, 'soft') $$),
-  ('a null threshold', $$ SELECT app.origin_threshold_put('typed', NULL, 'soft') $$),
-  ('a null strictness', $$ SELECT app.origin_threshold_put('typed', 10, NULL) $$),
+  ('a null threshold', $$ SELECT app.origin_threshold_put('imported_file', NULL, 'soft') $$),
+  ('a null strictness', $$ SELECT app.origin_threshold_put('imported_file', 10, NULL) $$),
   ('clearing a kind outside the list', $$ SELECT app.origin_threshold_clear('dictated') $$),
   ('clearing a null kind', $$ SELECT app.origin_threshold_clear(NULL) $$)
 ) AS v (what, statement);
@@ -100,9 +100,9 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(kind || '=' || status, ',') 
 -- A soft threshold exceeded is for review; a share equal to the threshold is in line.
 SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('pasted_unknown', 5, 'soft') $$), 'true', 'Iva lowers the soft threshold');
 SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('assistant_inserted', 20, 'hard') $$), 'true', 'raises the hard one to the share itself');
-SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('typed', 60, 'hard') $$), 'true', 'and adds one for the typed text');
+SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_put('imported_file', 10, 'hard') $$), 'true', 'and adds one for imported text');
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(kind || '=' || status, ',') FROM app.work_origin_threshold_status('doc-a') $$),
-  'typed=in_line,assistant_inserted=in_line,pasted_unknown=for_review',
+  'assistant_inserted=in_line,imported_file=in_line,pasted_unknown=for_review',
   'equal to the threshold is in line; above a soft one is for review');
 SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM app.work_origin_threshold_status('doc-a') WHERE status NOT IN ('in_line', 'for_review', 'exceeded') $$),
   '0', 'only the three words are ever answered');
@@ -121,9 +121,9 @@ SELECT is(pg_temp.ask('tomo', $$ SELECT count(*) FROM app.work_origin_threshold_
 
 -- 8. The trail: one event per change, with the administrator; append-only.
 SELECT is((SELECT string_agg(action || ':' || kind, ',' ORDER BY kind, action) FROM audit.origin_threshold_event WHERE actor_id = pg_temp.id('iva')),
-  'set:assistant_inserted,set:assistant_inserted,set:pasted_unknown,set:pasted_unknown,set:typed', 'the trail names what was set');
-SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_clear('typed') $$), 'true', 'clearing a kind that has a threshold');
-SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_clear('typed') $$), 'false', 'clearing it again changes nothing');
+  'set:assistant_inserted,set:assistant_inserted,set:imported_file,set:pasted_unknown,set:pasted_unknown', 'the trail names what was set');
+SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_clear('imported_file') $$), 'true', 'clearing a kind that has a threshold');
+SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_clear('imported_file') $$), 'false', 'clearing it again changes nothing');
 SELECT is((SELECT count(*) FROM audit.origin_threshold_event WHERE action = 'cleared' AND threshold_percent IS NULL AND strictness IS NULL), 1::bigint,
   'a cleared kind is recorded without a value, once');
 SELECT is(pg_temp.ask('iva', $$ SELECT app.origin_threshold_clear('pasted_unknown') $$), 'true', 'Iva clears another');

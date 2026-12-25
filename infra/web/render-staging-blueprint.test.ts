@@ -52,13 +52,19 @@ describe("render.staging.yaml", () => {
   it("is the production stage of infra/web/Dockerfile from main, never deployed by a push", () => {
     expect(staging.services.map((s) => s.name)).toEqual([SERVER, FAKE_OIDC, BACKUP]);
     const { branch, autoDeployTrigger, name, envVars, ...image } = service;
-    const { name: productionName, envVars: productionVars, ...productionImage } = productionWeb;
+    const {
+      name: productionName,
+      envVars: productionVars,
+      autoDeployTrigger: productionTrigger,
+      ...productionImage
+    } = productionWeb;
     // The same image, region and health check as production; no dockerTarget,
     // so the test-server stage never reaches Render (D-09).
     expect(image).toEqual(productionImage);
     expect(Object.keys(service)).not.toContain("dockerTarget");
     expect(branch).toBe(BRANCH);
     expect(autoDeployTrigger).toBe("off");
+    expect(productionTrigger).toBe("off");
     expect(name).not.toBe(productionName);
     expect(envVars.length).toBeGreaterThan(productionVars.length - 1);
   });

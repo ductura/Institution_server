@@ -1,0 +1,69 @@
+// LEKTA-PRAVILA-PRI-PREDAJI (DAN-1671; attack plan Ductus#2082, 4): a submitted work keeps its page
+// only while the same rules give the same page. The hash covers the page of every profile of the
+// first release, as the exports lay it out. When it changes, works already submitted change too:
+// that needs a decision, not a new hash.
+import { createHash } from "node:crypto";
+
+import { expect, it } from "vitest";
+
+import {
+  facultyFormatOf,
+  LEKTA_CATALOG,
+  LEKTA_FIRST_RELEASE,
+  LEKTA_HISTORY,
+  lektaRulesOf,
+} from "../../../server/domain/index.ts";
+import { pageSetupOf } from "../../../server/downloads/index.ts";
+
+const pages = (id: string) => {
+  const rules = lektaRulesOf(id, LEKTA_FIRST_RELEASE);
+  if (rules === null) return null;
+  const format = facultyFormatOf(id, rules);
+  return { general: pageSetupOf(format), word: pageSetupOf(format, "word") };
+};
+
+it("lays out every profile of the first release as it did when works were submitted", () => {
+  const ids = [
+    ...new Set([
+      ...Object.keys(LEKTA_CATALOG),
+      ...LEKTA_HISTORY.flatMap((entry) => Object.keys(entry.profiles)),
+    ]),
+  ].sort();
+  const all = ids.flatMap((id) => {
+    const page = pages(id);
+    return page === null ? [] : [[id, page]];
+  });
+  expect(all).toHaveLength(479);
+  expect(pages("fpzg-politologija-diplomski")).toMatchInlineSnapshot(`
+    {
+      "general": {
+        "heightTwips": 16838,
+        "marginTwips": 1418,
+        "text": {
+          "font": "Times New Roman",
+          "halfPoints": 24,
+          "line": 360,
+        },
+        "widthTwips": 11906,
+      },
+      "word": {
+        "heightTwips": 16838,
+        "layout": {
+          "numberPosition": "center",
+          "numberStart": "intro",
+          "romanFront": true,
+        },
+        "marginTwips": 1418,
+        "text": {
+          "font": "Times New Roman",
+          "halfPoints": 24,
+          "line": 360,
+        },
+        "widthTwips": 11906,
+      },
+    }
+  `);
+  expect(createHash("sha256").update(JSON.stringify(all)).digest("hex")).toMatchInlineSnapshot(
+    `"b381e1ca947a8912fada86378bd13c561661e2f0470a8fb71b14e49acc7b8050"`,
+  );
+});

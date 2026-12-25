@@ -91,10 +91,11 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // F4S-08: the commit reads the owner's own current document; only the
     // owner's session passes the commit context, and an owner's read is not logged.
     // SRV-MOJI-ZADACI-NAPREDAK: the word count reads only the documents
-    // app.student_own_work_heads names, the caller's own works; only the
+    // app.student_own_work_heads names, the caller's own works or the document
+    // their present team shares; only the
     // number leaves the server.
     // SRV-TEMPO-PISANJA-RUTA: the writing pace reads only the checkpoints
-    // app.student_own_work_pace_points names, of the caller's own work; only
+    // app.student_own_work_pace_points names, of the same works; only
     // word counts leave the server.
     callers: [
       "server/database/commit-history.ts",
@@ -117,6 +118,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/365-replay-restores.sql",
+    callers: ["server/database/replay-restores/index.ts"],
+  },
+  {
+    // VR-2b: the same marks for the process summary details; no replay was opened.
+    fn: "app.read_process_summary_restores",
+    returns: "summary",
+    surfaces: ["process_summary"],
+    proof: "db/main/tests/509-process-summary-restores.sql",
     callers: ["server/database/replay-restores/index.ts"],
   },
   {
@@ -164,6 +173,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
       "server/database/repository-package/index.ts",
       // SRV-PREDANO-7: the teacher's read of a submitted version; the RPC writes the replay row.
       "server/database/teacher-submission-version/index.ts",
+      // DAN-1683: also the teacher's PDF, through readWorkExport; the same row as the Word file.
       "server/database/work-export/work-export.ts",
     ],
   },
@@ -225,7 +235,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "app.read_own_reconstruction_checkpoint",
     why: "owner_only",
-    note: "the owner's own earlier text in the time machine",
+    note: "the owner's own earlier text in the time machine; for a shared document every present member of the team reads it as the holder does",
     callers: ["server/http/time-machine/store.ts"],
   },
   {
@@ -267,7 +277,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "institution.student_writing_pace",
     why: "owner_only",
-    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints; SRV-STU-PLAN reads only the word range, the deadline and today from it",
+    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor, or the document the caller's present team shares); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints; SRV-STU-PLAN reads only the word range, the deadline and today from it",
     callers: [
       "server/database/student-task-plan/index.ts",
       "server/database/writing-pace/index.ts",
@@ -326,13 +336,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "app.team_document_record",
     why: "no_content",
     note: "the revision, the member and the minute of each segment of a team's document; never the text of a segment",
-    callers: ["server/database/work-team/index.ts"],
+    callers: ["server/database/settings/citation-style.ts", "server/database/work-team/index.ts"],
   },
   // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the saved text the Lekta changes are checked against (20261225290000).
   {
     fn: "app.work_lekta_revision_texts",
     why: "owner_only",
-    note: "only the student owner of the work (app.origin_work_access owner only, ZD403 for the teacher and everyone else) reads the text of their own revision and the one before, for the server's check of their Lekta changes; the text never leaves the server",
+    note: "only the student owner of the work and a present member of the team that shares it (ZD403 for the teacher and everyone else) read the text of a revision and the one before, for the server's check of their Lekta changes; the text never leaves the server",
     callers: ["server/database/origin-kind/index.ts"],
   },
   {
@@ -436,6 +446,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "no_content",
     note: "PRAVO-IZVOZ-USTANOVA: the constant list of the source tables of an institution's exit with their data class, never a row",
     callers: ["server/database/institution-exit/index.ts"],
+  },
+  // LEKTA-IZVOZ-VERZIJE: whether the rules of an exported version are known (DAN-1677).
+  {
+    fn: "app.work_export_rules_state",
+    why: "no_content",
+    note: "asks app.work_export_rows only whether the version may be exported; the answer is one of four words (in_force, found, not_recorded, not_found), never text, a profile or a time",
+    callers: ["server/database/work-export/state.ts"],
   },
   {
     fn: "app.operator_institution_exit_rows",
