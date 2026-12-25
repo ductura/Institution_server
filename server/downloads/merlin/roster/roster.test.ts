@@ -199,6 +199,14 @@ describe("buildMerlinRoster", () => {
     }
   });
 
+  it("fails on a text that is not a document, and names the reason", async () => {
+    const first = STUDENTS[0]!;
+    const broken = { ...first, work: { ...first.work!, body: '{"schemaVersion":5,"nodes":[{}]}' } };
+    await expect(
+      buildMerlinRoster(SUBMISSIONS, [broken, ...STUDENTS.slice(1)], MERLIN_EXPORT_LABELS, false),
+    ).rejects.toThrow("submitted document invalid");
+  });
+
   it("carries a work in document v5, with its struck text, instead of refusing the list", async () => {
     const v5 = canonicalizeJcs({
       schemaVersion: 5,

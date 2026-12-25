@@ -1,7 +1,8 @@
 // V5-IZVOZ: a work in document v5 in the two files of the Merlin package. What stands where is
 // read back from the PDF. Every text is invented.
+import { PDFPage } from "@cantoo/pdf-lib";
 import { getDocumentProxy } from "unpdf";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { merlinHr } from "../../../../locales/index.ts";
 import type { VersionedDocument } from "../../../domain/index.ts";
@@ -119,6 +120,50 @@ describe("the PDF of a v5 work", () => {
     expect(strokes).toBeGreaterThanOrEqual(lines.length - 2);
     expect(lines.at(-1)!.text).toBe("U okviru desno");
     expect(lines.at(-1)!.to).toBeCloseTo(RIGHT, 0);
+  });
+
+  it("draws the line at the middle of small letters, from the first struck letter to the last", async () => {
+    const drawn: { from: number; to: number; y: number }[] = [];
+    const spy = vi.spyOn(PDFPage.prototype, "drawLine").mockImplementation(({ start, end }) => {
+      drawn.push({ from: start.x, to: end.x, y: start.y });
+    });
+    try {
+      await files(
+        work([
+          paragraph(1, [text("Ostaje "), text("ovo se briše", ["strike"])]),
+          paragraph(2, [text(LONG, ["strike"])], { align: "justify" }),
+        ]),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+    const plain = await files(
+      work([
+        paragraph(1, [text("Ostaje "), text("ovo se briše")]),
+        paragraph(2, [text(LONG)], { align: "justify" }),
+      ]),
+    );
+    const first = await (await getDocumentProxy(Uint8Array.from(plain.pdf))).getPage(1);
+    const baselines = [
+      ...new Set(
+        (await first.getTextContent()).items.flatMap((item) =>
+          "transform" in item && item.str.trim() !== "" ? [item.transform[5] as number] : [],
+        ),
+      ),
+    ];
+    expect(drawn).toHaveLength(baselines.length);
+    // 11 points: small letters are about 6 points tall.
+    drawn.forEach(({ y }, i) => {
+      expect(y - baselines[i]!).toBeGreaterThan(2);
+      expect(y - baselines[i]!).toBeLessThan(4);
+    });
+    const { lines } = await page(plain.pdf);
+    expect(drawn[0]!.from).toBeGreaterThan(LEFT + 30);
+    expect(drawn[0]!.to).toBeCloseTo(lines[0]!.to, 0);
+    for (const line of drawn.slice(1, -1)) {
+      expect(line.from).toBeCloseTo(LEFT, 0);
+      expect(line.to).toBeCloseTo(RIGHT, 0);
+    }
   });
 
   it("keeps a justified work about as small as the same work without it", async () => {
