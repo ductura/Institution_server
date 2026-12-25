@@ -1,3 +1,4 @@
+import { orderedReads } from "../domain/index.ts";
 import {
   bindPayloadReader,
   type InstitutionEvidencePayloadReader,
@@ -77,13 +78,16 @@ export async function readProcessSummary(
 
   const storage = bindPayloadReader(deps.payloads, source.institutionId);
   const payloads: Uint8Array[] = [];
-  for (const segmentHash of source.segmentHashes) {
+  const { evidencePackageId, segmentHashes } = source;
+  const take = orderedReads({
+    to: segmentHashes.length,
+    read: (index) =>
+      storage.readImmutable({ evidencePackageId, segmentHash: segmentHashes[index] as string }),
+  });
+  for (const index of segmentHashes.keys()) {
     let read;
     try {
-      read = await storage.readImmutable({
-        evidencePackageId: source.evidencePackageId,
-        segmentHash,
-      });
+      read = await take(index);
     } catch {
       return unavailable("payload_unavailable");
     }
