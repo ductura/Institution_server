@@ -40,9 +40,9 @@ import {
   type NightlyChainReader,
   type NightlyReceiptMismatch,
   type NightlyWorksReader,
-  orderedReads,
 } from "../../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
+import { createStoredSegments } from "./stored-segments.ts";
 
 /** How far before the checked day the list looks for segments whose receipt may be signed on it. */
 export const SIGNING_LOOKBACK_MS = 86_400_000;
@@ -67,29 +67,12 @@ export type NightlyChainReaderDeps = {
   readonly now?: () => number;
 };
 
-/** A segment hash nothing is stored under: asking for it shows whether the storage answers. */
-const NO_SEGMENT_HASH = "0".repeat(64);
-/** After a storage did not answer, its works are not asked of it again for this long. */
-export const STORAGE_RECHECK_MS = 60_000;
-
 type StartingDocument = NonNullable<NightlyChain["initialDocument"]>["document"];
-
-/**
- * The storage's answers about one object: it is there, but not as recorded, or
- * the request for it is refused before it is sent. Every other `unavailable`
- * may be an outage.
- */
-const OBJECT_FAULTS: ReadonlySet<string> = new Set([
-  "storage_object_corrupt",
-  "storage_object_too_large",
-  "storage_get_encoded",
-  "storage_request_invalid",
-]);
 
 const unavailable = (reason: string): NightlyChainRead => ({ status: "unavailable", reason });
 
 /** The starting document, boxed; a text that is no JSON stays a text, for the check to refuse. */
-function initialDocumentOf(text: string | null): NightlyChain["initialDocument"] {
+export function initialDocumentOf(text: string | null): NightlyChain["initialDocument"] {
   if (text === null) return null;
   try {
     return { document: JSON.parse(text) as StartingDocument };
@@ -99,7 +82,7 @@ function initialDocumentOf(text: string | null): NightlyChain["initialDocument"]
 }
 
 /** The field binding a receipt elsewhere than to the package asked for and the worker's domain. */
-function bindingOf(
+export function bindingOf(
   receipt: unknown,
   evidencePackageId: string,
   evidenceDomainId: string,
@@ -118,30 +101,11 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
   readonly listWorks: NightlyWorksReader;
   readonly readChain: NightlyChainReader;
 } {
-  const maxBytes = deps.maxBytes ?? MAX_NIGHTLY_CHAIN_BYTES;
-  const now = deps.now ?? Date.now;
-  /** The institutions whose storage did not answer, with the time it is asked again. */
-  const silentUntil = new Map<string, number>();
-
-  /** The reason of an object not read: the object's own when the storage answers for another. */
-  const storageFailure = async (
-    institutionId: string,
-    evidencePackageId: string,
-  ): Promise<NightlyChainRead> => {
-    try {
-      const probe = await deps.payloads.readImmutable({
-        institutionId,
-        evidencePackageId,
-        segmentHash: NO_SEGMENT_HASH,
-      });
-      if (probe?.status === "not_found" || probe?.status === "found")
-        return unavailable("storage_unavailable");
-    } catch {
-      // No answer, as below.
-    }
-    silentUntil.set(institutionId, now() + STORAGE_RECHECK_MS);
-    return unavailable("storage_not_answering");
-  };
+  const readStored = createStoredSegments({
+    payloads: deps.payloads,
+    maxBytes: deps.maxBytes ?? MAX_NIGHTLY_CHAIN_BYTES,
+    now: deps.now ?? Date.now,
+  });
 
   const listWorks: NightlyWorksReader = async (from, to, after, limit) => {
     // No time of signing is recorded for a receipt, so "took a segment or had a receipt
@@ -190,42 +154,12 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
           ? { segmentHash: chain.headSegmentHash, segmentCount: chain.segments.length }
           : { segmentHash: last.segmentHash, segmentCount: confirmed.length };
 
-    if (confirmed.length > 0 && now() < (silentUntil.get(chain.institutionId) ?? 0))
-      return unavailable("storage_not_answering");
-    const segments: Uint8Array[] = [];
-    let total = 0;
-    const hashes = confirmed.map((segment) => segment.segmentHash);
-    const take = orderedReads({
-      to: hashes.length,
-      read: (index) =>
-        deps.payloads.readImmutable({
-          institutionId: chain.institutionId,
-          evidencePackageId,
-          segmentHash: hashes[index] as string,
-        }),
-    });
-    for (const index of hashes.keys()) {
-      if (signal.aborted) return unavailable("aborted");
-      let stored: Awaited<ReturnType<InstitutionEvidencePayloadReader["readImmutable"]>>;
-      try {
-        stored = await take(index);
-      } catch {
-        return storageFailure(chain.institutionId, evidencePackageId);
-      }
-      if (stored?.status === "not_found") {
-        // The institution's storage holds no object under the recorded hash: a break of this work.
-        segments.push(new Uint8Array(0));
-        continue;
-      }
-      if (stored?.status !== "found")
-        return OBJECT_FAULTS.has(stored?.reason)
-          ? unavailable("storage_object_invalid")
-          : storageFailure(chain.institutionId, evidencePackageId);
-      if (!(stored.bytes instanceof Uint8Array)) return unavailable("storage_object_invalid");
-      total += stored.bytes.byteLength;
-      if (total > maxBytes) return unavailable("too_large");
-      segments.push(stored.bytes);
-    }
+    const stored = await readStored(
+      { institutionId: chain.institutionId, evidencePackageId },
+      confirmed.map((segment) => segment.segmentHash),
+      signal,
+    );
+    if (stored.status !== "read") return stored;
 
     let keys: NightlyKeysRead;
     try {
@@ -238,7 +172,7 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
     return {
       status: "found",
       chain: {
-        segments,
+        segments: stored.segments,
         receipts: confirmed.map((segment) => segment.receipt),
         head,
         // Nothing confirmed is nothing to replay: the starting document is not handed over, so a

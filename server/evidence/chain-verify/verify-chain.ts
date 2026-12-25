@@ -44,12 +44,14 @@ import {
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V5_JCS,
   SHEET_STEP_FORMAT_V1,
+  sha256OfJcs,
   sheetRevisionZeroDocument,
   SLIDE_STEP_FORMAT_V1,
   SLIDES_REVISION_ZERO_JCS,
   canonicalizeJcs,
   assertEvidenceChainHeadV2,
   sameEvidenceChainHeadV2,
+  verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainLinkV2,
   verifySignedEvidenceReceiptV2,
   type EvidenceChainHeadV2,
@@ -134,6 +136,53 @@ export type ChainPartsSource = Omit<ChainSource, "segments"> & {
   readonly parts: AsyncIterable<readonly Uint8Array[]> | Iterable<readonly Uint8Array[]>;
 };
 
+/**
+ * Where a part that is checked on its own starts: what an earlier check left
+ * behind. Nothing here is taken on trust: the segment and its receipt are
+ * checked again, and the document must be the one the segment ends with.
+ */
+export type ChainPartStart = {
+  /** How many segments come before the part. */
+  readonly position: number;
+  /** The stored bytes of the last of them. */
+  readonly segment: Uint8Array;
+  /** The hash its record names. */
+  readonly segmentHash: string;
+  /** Its receipt as parsed JSON. */
+  readonly receipt: unknown;
+  /** The saved canonical document at `position`. */
+  readonly document: string;
+};
+
+/**
+ * One part of a chain, checked on its own. The head and the receipts are those
+ * of the part alone; `start` is null for the part at the start of the chain,
+ * the only one that reads the starting document.
+ */
+export type ChainPartSource = Omit<ChainSource, "head" | "receipt"> & {
+  readonly start: ChainPartStart | null;
+  /** The hash the record names for the last segment of the part; null when it has none. */
+  readonly endSegmentHash: string | null;
+  /** Receipt `index` (0-based, in the part) as parsed JSON. */
+  readonly receipt: ChainSource["receipt"];
+};
+
+export type ChainPartResult =
+  | {
+      ok: true;
+      summary: ChainVerifySummary;
+      /** The canonical document the part ends with: the start of the next one. */
+      document: string;
+      /** The payload digest of the last receipt; null for a part without segments. */
+      lastReceiptDigest: string | null;
+    }
+  | {
+      ok: false;
+      /** `start_document_invalid`: the saved document does not fit; it says nothing about the chain. */
+      problem: ChainVerifyProblem | ChainReadProblem | "start_document_invalid";
+      at: ChainBreak | null;
+    };
+
 export type ChainVerifySummary = {
   segments: number;
   headSegmentHash: string | null;
@@ -169,7 +218,12 @@ export function receiptBindingMismatch(
 }
 
 /** What a receipt leaves to the one after it. */
-type PreviousReceipt = { hash: string; receiptId: string; packageId: string; domainId: string };
+type PreviousReceipt = {
+  hash: string | null;
+  receiptId: string | null;
+  packageId: string;
+  domainId: string;
+};
 
 /** The receipt fields that must repeat the segment they confirm, in this order. */
 function receiptSegmentMismatch(
@@ -517,31 +571,23 @@ async function checkReplay(
   return null;
 }
 
-/**
- * Checks one work's chain: segments, receipts, replay. Never throws for input
- * it is given. With `source.expected`, every receipt must name that package
- * and domain; without it, the first receipt sets them for the rest. A receipt
- * is checked in full unless the caller brings `verifyReceipt`: only the nightly
- * job does (../receipt-run), the offline check never.
- *
- * The answer is the one of a single pass, wherever the parts are cut. A break
- * in the links between segments ends the check; after any other break the
- * later parts are checked only for the steps before it.
- */
-export async function verifyEvidenceChainInParts(
+const emptySeam = (): ChainSeam => ({
+  position: null,
+  receipt: null,
+  replay: null,
+  finding: null,
+  keyIds: [],
+  digests: new Map(),
+});
+
+/** Checks the parts from `seam` on; what it finds and where it ends stays in `seam`. */
+async function checkParts(
   source: ChainPartsSource,
+  seam: ChainSeam,
   replayers: ChainStepReplayers,
-  verifyReceipt: typeof verifySignedEvidenceReceiptV2 = verifySignedEvidenceReceiptV2,
-): Promise<ChainVerifyResult> {
+  verifyReceipt: typeof verifySignedEvidenceReceiptV2,
+): Promise<void> {
   assertEvidenceChainHeadV2(source.head);
-  const seam: ChainSeam = {
-    position: null,
-    receipt: null,
-    replay: null,
-    finding: null,
-    keyIds: [],
-    digests: new Map(),
-  };
   // Both counts are known before the first part, so no receipt is read in vain.
   if (source.segmentCount !== (source.head?.segmentCount ?? 0)) {
     seam.finding = finding(ChainStep.head, "head_mismatch", {});
@@ -568,20 +614,41 @@ export async function verifyEvidenceChainInParts(
   if (seam.position === null && seam.finding === null) await check([]);
   // Fewer segments than the source said it holds.
   checkHead(source, seam);
+}
 
+const summaryOf = (seam: ChainSeam): ChainVerifySummary => ({
+  segments: seam.position?.segmentCount ?? 0,
+  headSegmentHash: seam.position?.segmentHash ?? null,
+  receipts: seam.keyIds.length,
+  receiptKeyIds: seam.keyIds,
+  transactionFormat: seam.replay!.format,
+  finalDocumentSha256: seam.replay!.sha256,
+});
+
+/**
+ * Checks one work's chain: segments, receipts, replay. Never throws for input
+ * it is given. With `source.expected`, every receipt must name that package
+ * and domain; without it, the first receipt sets them for the rest. A receipt
+ * is checked in full unless the caller brings `verifyReceipt`: only the nightly
+ * job does (../receipt-run), the offline check never.
+ *
+ * The answer is the one of a single pass, wherever the parts are cut. A break
+ * in the links between segments ends the check; after any other break the
+ * later parts are checked only for the steps before it.
+ */
+export async function verifyEvidenceChainInParts(
+  source: ChainPartsSource,
+  replayers: ChainStepReplayers,
+  verifyReceipt: typeof verifySignedEvidenceReceiptV2 = verifySignedEvidenceReceiptV2,
+): Promise<ChainVerifyResult> {
+  const seam = emptySeam();
+  await checkParts(source, seam, replayers, verifyReceipt);
   if (seam.finding !== null) {
     return { ok: false, problem: seam.finding.problem, at: seam.finding.at };
   }
   return {
     ok: true,
-    summary: {
-      segments: seam.position?.segmentCount ?? 0,
-      headSegmentHash: seam.position?.segmentHash ?? null,
-      receipts: seam.keyIds.length,
-      receiptKeyIds: seam.keyIds,
-      transactionFormat: seam.replay!.format,
-      finalDocumentSha256: seam.replay!.sha256,
-    },
+    summary: summaryOf(seam),
     digests: seam.digests,
   };
 }
@@ -597,4 +664,121 @@ export function verifyEvidenceChainSource(
     replayers,
     verifyReceipt,
   );
+}
+
+/**
+ * The seam before a part, rebuilt from what is stored: the segment it follows,
+ * its receipt and the saved document. Its own predecessors were checked with
+ * the part it ends, so its links back are taken as it states them.
+ */
+async function seamAt(
+  source: ChainPartsSource,
+  start: ChainPartStart,
+  replayers: ChainStepReplayers,
+  verifyReceipt: typeof verifySignedEvidenceReceiptV2,
+): Promise<ChainSeam | "start_document_invalid"> {
+  const seam = emptySeam();
+  const at = { segment: start.position };
+  const payload = await verifyCanonicalEvidencePayloadV2(start.segment);
+  if (!payload.ok) {
+    seam.finding = finding(
+      ChainStep.links,
+      payload.reason === "too_large" ? "too_large" : "invalid_segment",
+      at,
+    );
+    return seam;
+  }
+  const { segment, sha256 } = payload;
+  if (sha256 !== start.segmentHash) {
+    // The next segment names the one that was there, as a single pass finds.
+    seam.finding = finding(ChainStep.links, "predecessor_mismatch", {
+      segment: start.position + 1,
+    });
+    return seam;
+  }
+  seam.position = {
+    segmentHash: sha256,
+    segmentCount: start.position,
+    documentId: segment.documentId,
+    sequenceTo: segment.sequenceTo,
+    finalDocumentHash: segment.finalDocumentHash,
+  };
+  if (isSignedEvidenceReceiptV2(start.receipt)) {
+    const stated = start.receipt.payload;
+    seam.receipt = {
+      hash: stated.predecessorSegmentHash,
+      receiptId: stated.previousReceiptId,
+      packageId: stated.evidencePackageId,
+      domainId: stated.evidenceDomainId,
+    };
+  }
+  seam.finding = await checkReceipts(
+    { ...source, receipt: async () => ({ ok: true, value: start.receipt }) },
+    seam,
+    start.position - 1,
+    [payload],
+    verifyReceipt,
+  );
+  if (seam.finding !== null) return seam;
+  // The receipt before the part is not one of the part's own.
+  seam.keyIds.length = 0;
+  seam.digests.clear();
+
+  const saved = await savedDocument(start.document);
+  if (saved === null || saved.sha256 !== segment.finalDocumentHash) return "start_document_invalid";
+  const format = segment.captureContext.transactionFormat;
+  const chosen = replayerFor(replayers, format, documentVersionOf(undefined, saved.document));
+  if (chosen === null) {
+    seam.finding = finding(ChainStep.replay, "unsupported_format", at);
+    return seam;
+  }
+  seam.replay = { chosen, format, canonical: start.document, sha256: saved.sha256 };
+  return seam;
+}
+
+async function savedDocument(
+  text: string,
+): Promise<{ document: JcsJsonValue; sha256: string } | null> {
+  try {
+    const document = JSON.parse(text) as JcsJsonValue;
+    const fingerprint = await sha256OfJcs(document);
+    return fingerprint.ok ? { document, sha256: fingerprint.value } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Checks one part of a chain on its own, after an earlier check of the parts
+ * before it. Together the parts give the answer of a single pass; a break is
+ * named by its place in the whole chain. With `source.expected`, as above.
+ */
+export async function verifyEvidenceChainPart(
+  source: ChainPartSource,
+  replayers: ChainStepReplayers,
+  verifyReceipt: typeof verifySignedEvidenceReceiptV2 = verifySignedEvidenceReceiptV2,
+): Promise<ChainPartResult> {
+  const { start, segments, endSegmentHash } = source;
+  const before = start?.position ?? 0;
+  const segmentCount = before + segments.length;
+  const whole: ChainPartsSource = {
+    ...source,
+    parts: [segments],
+    segmentCount,
+    receiptCount: before + source.receiptCount,
+    head: endSegmentHash === null ? null : { segmentHash: endSegmentHash, segmentCount },
+    receipt: (index) => source.receipt(index - before),
+  };
+  const seam = start === null ? emptySeam() : await seamAt(whole, start, replayers, verifyReceipt);
+  if (seam === "start_document_invalid") return { ok: false, problem: seam, at: null };
+  if (seam.finding === null) await checkParts(whole, seam, replayers, verifyReceipt);
+  if (seam.finding !== null) {
+    return { ok: false, problem: seam.finding.problem, at: seam.finding.at };
+  }
+  return {
+    ok: true,
+    summary: summaryOf(seam),
+    document: seam.replay!.canonical,
+    lastReceiptDigest: [...seam.digests.values()].at(-1) ?? null,
+  };
 }

@@ -12,3 +12,20 @@ export {
   type WorkerSignedChainRead,
   type WorkerSignedSegment,
 } from "./worker-nightly-chain.ts";
+// IP-17: the same chain read and recorded one part at a time (migration 20261227930000).
+export {
+  createWorkerChainPartStore,
+  MAX_NEXT_PARTS_PER_READ,
+  MAX_PART_BYTES,
+  MAX_PART_SEGMENTS,
+  type WorkerChainPart,
+  type WorkerChainPartRead,
+  type WorkerChainPartRecord,
+  type WorkerChainPartSegment,
+  type WorkerChainPartStore,
+  type WorkerNextPart,
+  type WorkerNextPartsRead,
+  type WorkerPartFrom,
+  type WorkerPartRecordResult,
+  type WorkerPartStartResult,
+} from "./worker-chain-parts.ts";

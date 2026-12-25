@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11983);
+SELECT plan(11995);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2892,7 +2892,11 @@ SELECT is(pg_temp.ask_as(c.role, 'anon', c.sql), c.result,
   format('SRV-DNEVNIK-WORKER-PRAVA: %s reads %s: %s', c.role, c.fn, c.result))
 FROM (VALUES
   ('worker_packages_with_segments_between', 'SELECT count(*)::text FROM app.worker_packages_with_segments_between(''00000000-0000-4000-8000-0000000001ff''::uuid, ''2026-12-12T00:00:00Z''::timestamptz, ''2026-12-13T00:00:00Z''::timestamptz, NULL, 10)'),
-  ('worker_package_signed_chain', 'SELECT count(*)::text FROM app.worker_package_signed_chain(''00000000-0000-4000-8000-0000000001ff''::uuid, ''pkg-matrix'')')
+  ('worker_package_signed_chain', 'SELECT count(*)::text FROM app.worker_package_signed_chain(''00000000-0000-4000-8000-0000000001ff''::uuid, ''pkg-matrix'')'),
+  -- IP-17: the check of the writing record by parts (510-chain-part-check.sql).
+  ('worker_packages_next_chain_part', 'SELECT count(*)::text FROM app.worker_packages_next_chain_part(''00000000-0000-4000-8000-0000000001ff''::uuid, 1, 10, 1024, '''', 10)'),
+  ('worker_package_chain_part', 'SELECT count(*)::text FROM app.worker_package_chain_part(''00000000-0000-4000-8000-0000000001ff''::uuid, ''pkg-matrix'', 0, NULL, 10, 1024)'),
+  ('worker_record_chain_part', 'SELECT count(*)::text FROM app.worker_record_chain_part(''00000000-0000-4000-8000-0000000001ff''::uuid, ''pkg-matrix'', 1, ''verified'', 0, NULL, 1, 1, repeat(''a'', 64), repeat(''a'', 64), repeat(''a'', 64), ARRAY[''key'']) AS r (outcome) WHERE r.outcome <> ''not_found''')
 ) AS f (fn, sql)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', '42501: permission denied for function ' || f.fn),
