@@ -46,6 +46,7 @@ INSERT INTO read_path (label, call) VALUES
   ('read_replay_resolutions', $$app.read_replay_resolutions('doc-a')$$),
   ('read_replay_restores', $$app.read_replay_restores('doc-a')$$),
   ('read_replay_sessions', $$app.read_replay_sessions('doc-a')$$),
+  ('read_replay_authors', $$app.read_replay_authors('doc-a')$$),
   ('read_replay_suggestions', $$app.read_replay_suggestions('doc-a')$$),
   ('read_work_versions', $$app.read_work_versions('doc-a', NULL)$$),
   ('read_shown_versions', $$app.read_shown_versions('doc-a', false, pg_temp.sha('prvi'))$$),
