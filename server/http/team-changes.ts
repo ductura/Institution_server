@@ -26,6 +26,7 @@ import {
 import { REPLAY_MAX_BYTES, REPLAY_PROTOCOLS, REPLAY_TIMEOUT_MS } from "./evidence-replay.ts";
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
+import { type TeamChangesGate, TeamChangesGateError } from "./team-changes-gate.ts";
 
 const ID = "evidence.team-changes.post";
 const found = ROUTES.find((route) => route.id === ID);
@@ -38,6 +39,8 @@ const REVISION = /^(?:0|[1-9][0-9]{0,15})$/;
 export type TeamChangesRouteOptions = {
   readonly actorReader: ActorReader;
   readonly withActor: WithActor;
+  /** The places of these reads in the database pool, one gate for the whole server. */
+  readonly gate: TeamChangesGate;
   /** Storage of every institution, already bounded for all pages of this server together. */
   readonly payloads: InstitutionEvidencePayloadReader;
   /** For tests: a shorter body deadline. */
@@ -125,11 +128,14 @@ export function createTeamChangesRoute(options: TeamChangesRouteOptions): Route 
         if (body === null) return refuse(refusal(422, "invalid"));
         // An id no document can have gets the answer of a document of others.
         if (!isReplayDocumentId(body.documentId)) return refuse(refusal(404, "not_found"));
+        // The only database work of the request, the session included, waits for its place.
+        const withActor: WithActor = (token, fn) =>
+          options.gate.run(gone.signal, () => options.withActor(token, fn));
         let result: TeamChangesResult;
         try {
           result = await readTeamChangesPage(
             {
-              source: sessionTeamDocumentChanges(options.withActor, read.token),
+              source: sessionTeamDocumentChanges(withActor, read.token),
               payloads: options.payloads,
             },
             body,
@@ -139,8 +145,13 @@ export function createTeamChangesRoute(options: TeamChangesRouteOptions): Route 
             reportUnavailable(requestIdOf(response), result.reason);
           }
         } catch (error) {
-          // Only the class of the error: never its message, the request or a token.
-          reportServerError("route", error, requestIdOf(response), contract.id);
+          if (error instanceof TeamChangesGateError) {
+            if (error.reason === "left") return;
+            reportUnavailable(requestIdOf(response), "database_busy");
+          } else {
+            // Only the class of the error: never its message, the request or a token.
+            reportServerError("route", error, requestIdOf(response), contract.id);
+          }
           result = { status: "unavailable", reason: "changes_unavailable" };
         }
         const answer = teamChangesAnswer(result);

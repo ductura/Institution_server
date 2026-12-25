@@ -431,6 +431,7 @@ export {
   teamChangesAnswer,
   type TeamChangesRouteOptions,
 } from "./team-changes.ts";
+export { TEAM_CHANGES_PLACES, TEAM_CHANGES_WAIT_MS } from "./team-changes-gate.ts";
 export {
   parseClosedObject,
   readEvidenceBody,

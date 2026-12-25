@@ -82,14 +82,24 @@ SELECT matches(pg_temp.since('dora', f, l), '^ZD422:', concat_ws(' ', 'no revisi
 SELECT matches(pg_temp.since(who, f), '^ZD401:', who || ' has no session, revision ' || f) FROM unnest(ARRAY['0', '-1', '99']) AS r (f), unnest(ARRAY['anon', 'expired', 'closed']) AS w (who);
 
 -- Everyone else gets one answer, whatever revision they ask from.
-SELECT is(pg_temp.since(who, n), (SELECT line FROM hidden), who || ' finds nothing from ' || n)
-  FROM unnest(ARRAY['boris', 'iva', 'vesna']) AS w (who), unnest(ARRAY['0', '2', '4', '5']) AS r (n);
+INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type, started_at, ended_at)
+VALUES (gen_random_uuid(), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('ana'), 'master_thesis', now() - interval '30 days', NULL);
+SELECT is(pg_temp.since(who, n), (SELECT line FROM hidden), what || ' finds nothing from ' || n)
+  FROM (VALUES
+    ('boris', 'a member of another team'),
+    ('iva', 'an administrator of the institution'),
+    ('vesna', 'the teacher of the course'),
+    ('marko', 'the holder''s mentor'),
+    ('tomo', 'a student of another institution'),
+    ('petra', 'a teacher of another institution'),
+    ('lea', 'an administrator of another institution')
+  ) AS w (who, what), unnest(ARRAY['0', '2', '4', '5']) AS r (n);
 SELECT is(pg_temp.since('dora', '0', '9', d), (SELECT line FROM hidden), 'an id that is none')
   FROM unnest(ARRAY['', ' doc-a', 'doc-a ', E'doc-a\n', repeat('d', 257), 'DOC-A', 'pkg-a']) AS i (d);
 
 -- Leaving, coming back, and teams switched off.
 SELECT is(pg_temp.team('dora', 'leave'), 'ok', 'Dora leaves the team');
-SELECT is(pg_temp.since('dora', n), (SELECT line FROM hidden), 'a former member finds nothing from ' || n)
+SELECT is(pg_temp.since('dora', n), (SELECT line FROM hidden), 'a member who left finds nothing from ' || n)
   FROM unnest(ARRAY['0', '4', '5']) AS r (n);
 SELECT is(pg_temp.since('ana', '3'), 'found pkg-a 4 4 3 4:4:104:Do', 'what they wrote keeps their name');
 SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora joins again');
@@ -130,6 +140,12 @@ SELECT is(pg_temp.damaged(d, f), 'unavailable - none', what)
     ('the revision is ahead of the changes', $$UPDATE evidence.document SET current_revision = 5 WHERE id = 'doc-a'$$, '0'),
     ('a second record', $$INSERT INTO evidence.package SELECT (jsonb_populate_record(p, '{"id": "pkg-z"}')).* FROM evidence.package p WHERE id = 'pkg-a'$$, '0')
   ) AS v (what, d, f);
+-- Once the document is erased there is nothing to tell apart from one that never was.
+SELECT is(pg_temp.damaged($$
+    DELETE FROM evidence.segment_author; DELETE FROM evidence.receipt; DELETE FROM evidence.segment;
+    DELETE FROM evidence.package; DELETE FROM evidence.team_document; DELETE FROM evidence.document_revision;
+    DELETE FROM evidence.document$$, f), (SELECT line FROM hidden), 'an erased document is not found from ' || f)
+  FROM unnest(ARRAY['0', '4', '5']) AS r (f);
 SELECT is(pg_temp.since('dora', '4'), 'found pkg-a 4 4 4 none', 'the record is whole again');
 
 -- A submission that stands ends the list and its authors at the submitted revision, here 3.
@@ -152,6 +168,23 @@ SELECT is(pg_temp.since('dora', '4'), 'ahead pkg-a 3 3 - none', 'a device that h
 SELECT is((SELECT r.head_segment_hash FROM app.process_summary_record('doc-a') r), repeat('3', 64), 'the replay ends at the same change');
 SELECT is(pg_temp.damaged($$DELETE FROM evidence.receipt WHERE segment_id = 'seg-3'$$, '0'), 'unavailable - none', 'no receipt names the submitted revision');
 SELECT is(pg_temp.damaged($$UPDATE evidence.submission SET revision = 9$$, '0'), 'unavailable - none', 'the submitted revision is not there');
+SELECT is(pg_temp.damaged($$UPDATE evidence.submission SET revision = 1$$, '0'), 'found pkg-a 1 1 - 1:1:101:An', 'a submission from before the sharing ends at the holder''s change');
+SELECT is(pg_temp.damaged($$
+    WITH r AS (
+      INSERT INTO evidence.submission_request
+      SELECT (jsonb_populate_record(q, jsonb_build_object('id', gen_random_uuid(), 'attempt', q.attempt + 1, 'revision', 2))).*
+        FROM evidence.submission_request q WHERE q.document_id = 'doc-a'
+      RETURNING id)
+    INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
+      revision, artifact_hash, requested_at, due_at, recorded_at, request_due_at)
+    SELECT r.id, s.institution_id, s.principal_id, s.assignment_id, s.assignment_version,
+           2, s.artifact_hash, s.requested_at, s.due_at, s.recorded_at, s.request_due_at
+      FROM evidence.submission s, r$$, '0'),
+  'found pkg-a 2 2 - 1:1:101:An,2:2:102:Do', 'of two standing submissions the earlier revision ends it');
+SELECT is(pg_temp.damaged($$
+    INSERT INTO evidence.submission_return (submission_id, institution_id, principal_id, assignment_id, document_id, returned_by, comment)
+    SELECT s.id, s.institution_id, s.principal_id, s.assignment_id, 'doc-a', gen_random_uuid(), 'Probna napomena' FROM evidence.submission s$$, '3'),
+  'found pkg-a 4 4 3 4:4:104:Do', 'a submission returned for revision ends nothing');
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.signing_key
   (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)

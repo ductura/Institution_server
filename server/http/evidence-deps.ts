@@ -46,6 +46,7 @@ import type { Databases } from "./databases.ts";
 import { createEvidenceCommitRoute } from "./evidence-commit.ts";
 import { createEvidenceReplayRoute } from "./evidence-replay.ts";
 import type { Route } from "./router.ts";
+import { createTeamChangesGate } from "./team-changes-gate.ts";
 import { createTeamChangesRoute } from "./team-changes.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -239,7 +240,8 @@ export function createEvidenceReplayRouteFor(
 
 /**
  * IP-6: the changes of a team's shared document over the main database and this
- * process's storage. Called once per server: its reads share one bound.
+ * process's storage. Called once per server: its storage reads share one bound,
+ * and its database reads one gate that no other route enters.
  */
 export function createTeamChangesRouteFor(
   main: Databases["main"],
@@ -248,6 +250,7 @@ export function createTeamChangesRouteFor(
   return createTeamChangesRoute({
     actorReader: main.actorReader,
     withActor: main.withActor,
+    gate: createTeamChangesGate(),
     payloads: boundedPayloadReads(deps.payloads),
   });
 }

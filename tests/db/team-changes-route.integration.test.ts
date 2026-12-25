@@ -14,6 +14,7 @@ import {
   createWebAuthnCredentials,
   createWithActor,
   createWorkOpener,
+  POOLS,
   totpAuth,
 } from "../../server/database/index.ts";
 import {
@@ -38,7 +39,10 @@ import {
   createLayers,
   type Running,
   startServer,
+  TEAM_CHANGES_PLACES,
+  TEAM_CHANGES_WAIT_MS,
 } from "../../server/http/index.ts";
+import { deferred } from "../../test-support/deferred/index.ts";
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 // IP-6: the changes of a team's shared document through a real server over real
@@ -121,17 +125,20 @@ const asV4 = (template: GoldenSegment): GoldenSegment => ({
 const onZero = (event: Record<string, unknown>) =>
   "touchedNodeIds" in event ? { ...event, touchedNodeIds: [zero.nodes[0]!.id] } : event;
 const thirdGolden = chain.segments[1]!.segment.events[0]!;
+const atStart = {
+  ...thirdGolden,
+  steps: (thirdGolden.steps as Record<string, unknown>[]).map((step) => ({
+    ...step,
+    from: 1,
+    to: 1,
+  })),
+};
+// The fourth is saved only while the reading queue is full.
 const events = [
   onZero(chain.segments[0]!.segment.events[0]!),
   onZero(chain.segments[0]!.segment.events[1]!),
-  {
-    ...thirdGolden,
-    steps: (thirdGolden.steps as Record<string, unknown>[]).map((step) => ({
-      ...step,
-      from: 1,
-      to: 1,
-    })),
-  },
+  atStart,
+  atStart,
 ];
 const states: string[] = [];
 events.reduce<ReturnType<typeof replayer.load>>(
@@ -146,6 +153,10 @@ events.reduce<ReturnType<typeof replayer.load>>(
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 let app: pg.Pool;
 let server: Running;
+// While set, every read of the changes keeps the connection it took from the real pool.
+let hold: Promise<void> | null = null;
+let holding = 0;
+let mostHolding = 0;
 
 beforeAll(async () => {
   const role = await admin.query<{ ddl: string }>(
@@ -267,7 +278,7 @@ beforeAll(async () => {
   const url = new URL(ADMIN_URL);
   url.username = login;
   url.password = password;
-  app = new pg.Pool({ connectionString: url.href, max: 4 });
+  app = new pg.Pool({ connectionString: url.href, max: POOLS.main.max });
   const withActor = createWithActor(app);
   const main = {
     withActor,
@@ -278,6 +289,17 @@ beforeAll(async () => {
     // IDE-2FA-SRV: the TOTP port is lazy and these routes never call it.
     totp: { ...totpAuth, status: createSecondFactorStatusReader(withActor) },
   };
+  const holdingActor: typeof withActor = (token, work) =>
+    withActor(token, async (tx) => {
+      holding += 1;
+      mostHolding = Math.max(mostHolding, holding);
+      try {
+        await hold;
+        return await work(tx);
+      } finally {
+        holding -= 1;
+      }
+    });
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -286,7 +308,7 @@ beforeAll(async () => {
     routes: [
       createEvidenceOpenRoute(main),
       createEvidenceCommitRouteFor(main, { signer, payloads }),
-      createTeamChangesRouteFor(main, { payloads }),
+      createTeamChangesRouteFor({ ...main, withActor: holdingActor }, { payloads }),
     ],
   });
 });
@@ -368,6 +390,44 @@ describe("evidence/team-changes through a real server over real PostgreSQL", () 
   const written: string[] = [];
   const authors = [holder, member, holder];
   let documentId = "";
+  let profile = "";
+  let zeroHash = "";
+
+  /** Saves the event at this index as the next revision, through the commit route. */
+  const save = async (index: number, author: Person): Promise<Answer> => {
+    const document = states[index]!;
+    const before = index === 0 ? zeroHash : sha256(states[index - 1]!);
+    const after = sha256(document);
+    const sequence = index + 1;
+    const segment = canonicalizeJcs({
+      ...asV4(chain.segments[0]!.segment),
+      documentId,
+      sessionId: `sesija-${suffix}-${index % 2}`,
+      segmentId: `segment-${suffix}-${sequence}`,
+      sequenceFrom: sequence,
+      sequenceTo: sequence,
+      initialDocumentHash: before,
+      finalDocumentHash: after,
+      predecessorSegmentHash: index === 0 ? null : sha256(written[index - 1]!),
+      evidenceProfileId: profile,
+      events: [
+        { ...events[index], sequence, beforeDocumentHash: before, afterDocumentHash: after },
+      ],
+    } as unknown as JcsJsonValue);
+    const answer = await post(
+      "/api/v1/evidence/commit",
+      {
+        documentId,
+        clientTransactionId: `tx-${suffix}-${sequence}`,
+        baseRevision: index,
+        segments: [Buffer.from(segment, "utf8").toString("base64")],
+        document: Buffer.from(document, "utf8").toString("base64"),
+      },
+      author.token,
+    );
+    if (answer.status === 200) written.push(segment);
+    return answer;
+  };
 
   beforeAll(async () => {
     const opened: Opened[] = [];
@@ -383,40 +443,11 @@ describe("evidence/team-changes through a real server over real PostgreSQL", () 
     const [work] = opened as [Opened, ...Opened[]];
     expect(new Set(opened.map((one) => one.documentId))).toEqual(new Set([work.documentId]));
     documentId = work.documentId;
-    let before = work.documentHash;
+    profile = work.evidenceProfileId;
+    zeroHash = work.documentHash;
     for (const [index, author] of authors.entries()) {
-      const document = states[index]!;
-      const after = sha256(document);
-      const sequence = index + 1;
-      const segment = canonicalizeJcs({
-        ...asV4(chain.segments[0]!.segment),
-        documentId,
-        sessionId: `sesija-${suffix}-${index % 2}`,
-        segmentId: `segment-${suffix}-${sequence}`,
-        sequenceFrom: sequence,
-        sequenceTo: sequence,
-        initialDocumentHash: before,
-        finalDocumentHash: after,
-        predecessorSegmentHash: index === 0 ? null : sha256(written[index - 1]!),
-        evidenceProfileId: work.evidenceProfileId,
-        events: [
-          { ...events[index], sequence, beforeDocumentHash: before, afterDocumentHash: after },
-        ],
-      } as unknown as JcsJsonValue);
-      const committed = await post(
-        "/api/v1/evidence/commit",
-        {
-          documentId,
-          clientTransactionId: `tx-${suffix}-${sequence}`,
-          baseRevision: index,
-          segments: [Buffer.from(segment, "utf8").toString("base64")],
-          document: Buffer.from(document, "utf8").toString("base64"),
-        },
-        author.token,
-      );
+      const committed = await save(index, author);
       expect(committed.status, committed.text).toBe(200);
-      written.push(segment);
-      before = after;
     }
   }, 60_000);
 
@@ -511,4 +542,47 @@ describe("evidence/team-changes through a real server over real PostgreSQL", () 
     expect(storageReads).toBe(reads);
     expect((await changes(documentId, 0, member.token)).status).toBe(200);
   });
+
+  it("saving and opening go on while every reading place is taken and more reads wait", async () => {
+    const release = deferred<void>();
+    hold = release.promise;
+    mostHolding = 0;
+    const waiting = 12;
+    try {
+      const reads = Array.from({ length: TEAM_CHANGES_PLACES + waiting }, () =>
+        changes(documentId, 0, member.token),
+      );
+      await expect.poll(() => holding).toBe(TEAM_CHANGES_PLACES);
+      const saved = await save(3, member);
+      expect(saved.status, saved.text).toBe(200);
+      const opened = await post(
+        "/api/v1/evidence/open",
+        { assignmentId: assignment, start: true },
+        holder.token,
+      );
+      expect(opened.status, opened.text).toBe(200);
+      expect(holding).toBe(TEAM_CHANGES_PLACES);
+      // The rest gave up waiting without a query; those that had a place still answer.
+      const refused = await Promise.all(
+        reads.map((one) =>
+          Promise.race([
+            one.then(({ status }) => status),
+            new Promise<null>((resolve) => setTimeout(resolve, TEAM_CHANGES_WAIT_MS + 1_500, null)),
+          ]),
+        ),
+      );
+      expect(refused.filter((status) => status === 503)).toHaveLength(waiting);
+      expect(refused.filter((status) => status === null)).toHaveLength(TEAM_CHANGES_PLACES);
+      expect(mostHolding).toBe(TEAM_CHANGES_PLACES);
+      release.resolve();
+      const answered = (await Promise.all(reads)).filter(({ status }) => status === 200);
+      expect(answered).toHaveLength(TEAM_CHANGES_PLACES);
+    } finally {
+      release.resolve();
+      hold = null;
+    }
+    const after = await changes(documentId, 3, member.token);
+    expect(after.status).toBe(200);
+    expect(after.body.changes).toHaveLength(1);
+  }, 20_000);
 });

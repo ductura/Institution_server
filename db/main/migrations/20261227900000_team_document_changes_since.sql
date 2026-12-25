@@ -27,6 +27,7 @@ DECLARE
   v_package text;
   v_packages bigint;
   v_submitted bigint;
+  v_segment text;
   v_first_shared bigint;
   v_from_sequence bigint := 0;
   v_to_sequence bigint := 0;
@@ -59,7 +60,9 @@ BEGIN
   END IF;
 
   -- A submission that stands ends the record where the replay ends it (app.process_summary_record): at
-  -- the last change whose receipt names the submitted revision. A withdrawn one ends nothing.
+  -- the last change whose receipt names the submitted revision. A withdrawn one ends nothing. A shared
+  -- change is found by the revision of its author's row and only its own receipt is read; all receipts
+  -- of the record are searched only for a change from before the sharing, which has no such row.
   SELECT pg_catalog.min(s.revision) INTO v_submitted
     FROM evidence.submission s
     JOIN evidence.submission_request r ON r.id = s.submission_request_id AND r.institution_id = s.institution_id
@@ -67,14 +70,27 @@ BEGIN
      AND NOT evidence.submission_withdrawn(s.id);
   IF v_submitted <> v_head THEN
     v_head := v_submitted;
-    SELECT s.segment_hash INTO v_head_hash
-      FROM evidence.segment s
-      JOIN evidence.receipt r ON r.segment_id = s.id AND r.evidence_package_id = s.evidence_package_id
-                             AND r.institution_id = s.institution_id
-     WHERE s.evidence_package_id = v_package AND s.institution_id = v_institution
+    SELECT s.id, s.segment_hash INTO v_segment, v_head_hash
+      FROM evidence.segment_author a
+      JOIN evidence.segment s ON s.id = a.segment_id AND s.evidence_package_id = a.evidence_package_id
+                             AND s.institution_id = a.institution_id
+     WHERE a.document_id = p_document_id AND a.institution_id = v_institution AND a.revision = v_submitted
+       AND a.evidence_package_id = v_package;
+    -- Asked on its own, so that no plan opens the receipt of every change to find this one.
+    PERFORM FROM evidence.receipt r
+     WHERE r.segment_id = v_segment AND r.evidence_package_id = v_package AND r.institution_id = v_institution
        AND pg_catalog.jsonb_typeof(r.receipt_payload::jsonb -> 'revision') = 'number'
-       AND (r.receipt_payload::jsonb ->> 'revision')::numeric = v_submitted
-     ORDER BY s.sequence_from DESC LIMIT 1;
+       AND (r.receipt_payload::jsonb ->> 'revision')::numeric = v_submitted;
+    IF NOT FOUND THEN
+      SELECT s.segment_hash INTO v_head_hash
+        FROM evidence.segment s
+        JOIN evidence.receipt r ON r.segment_id = s.id AND r.evidence_package_id = s.evidence_package_id
+                               AND r.institution_id = s.institution_id
+       WHERE s.evidence_package_id = v_package AND s.institution_id = v_institution
+         AND pg_catalog.jsonb_typeof(r.receipt_payload::jsonb -> 'revision') = 'number'
+         AND (r.receipt_payload::jsonb ->> 'revision')::numeric = v_submitted
+       ORDER BY s.sequence_from DESC LIMIT 1;
+    END IF;
     IF NOT FOUND THEN
       RETURN QUERY SELECT 'unavailable'::text, v_institution, NULL::text, NULL::bigint, NULL::text, NULL::text, NULL::bigint, NULL::text, NULL::integer, NULL::uuid;
       RETURN;

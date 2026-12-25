@@ -10,6 +10,7 @@ import { connect, type Socket } from "node:net";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { deferred } from "../../test-support/deferred/index.ts";
 import type { ActorReader, ActorTransaction, WithActor } from "../database/index.ts";
 import { withRefs } from "../../test-support/work-ref/index.ts";
 import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
@@ -17,6 +18,7 @@ import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { type Running, startServer } from "./start.ts";
+import { createTeamChangesGate } from "./team-changes-gate.ts";
 import { createTeamChangesRoute } from "./team-changes.ts";
 
 type Vector = {
@@ -54,6 +56,11 @@ const LISTED: Listed = {
 let records: Record<string, Listed[] | "unavailable" | Error> = {};
 const queries: { text: string; values: readonly unknown[] | undefined; token: unknown }[] = [];
 
+const WAIT_MS = 200;
+// A query on this document stays on its connection until the test lets it go.
+const SLOW = "dokument-izmisljeni-spori-1";
+let slow = deferred<void>();
+
 // The rows of app.team_document_changes_since. Only server/database names the
 // columns in code, so they are built from pairs here.
 function rowsOf(id: string, from: number, limit: number): Record<string, unknown>[] {
@@ -83,6 +90,7 @@ const withActor = (async (token, fn) => {
   const tx: ActorTransaction = {
     async query(text, values) {
       queries.push({ text, values, token });
+      if (values?.[0] === SLOW) await slow.promise;
       const rows = rowsOf(String(values?.[0]), Number(values?.[1]), Number(values?.[2]));
       return { rows: rows as never[], rowCount: rows.length };
     },
@@ -164,6 +172,8 @@ beforeAll(async () => {
       createTeamChangesRoute({
         actorReader: actors,
         withActor: withRefs(withActor),
+        // One place and a short wait, so a test can fill the gate with one request.
+        gate: createTeamChangesGate(1, WAIT_MS),
         payloads: store,
         timeoutMs: 300,
       }),
@@ -355,5 +365,92 @@ describe("failures are whole and never look like nothing new", () => {
       socket?.destroy();
       reads.mockImplementation((input) => original.call(store, input));
     }
+  });
+
+  // The gate: what a request that finds no place gets, and what it costs.
+  const slowRequest = () =>
+    request(FIRST.request.headers, JSON.stringify({ documentId: SLOW, fromRevision: "0" }));
+  const asked = () => queries.map((query) => query.values?.[0]);
+
+  it("a request without a place waits a bounded time, then 503 to come back, and no query", async () => {
+    slow = deferred<void>();
+    const holding = send(slowRequest());
+    try {
+      await vi.waitFor(() => expect(asked()).toEqual([SLOW]));
+      let answer: Answer | undefined;
+      const start = performance.now();
+      const lines = await stderrDuring(async () => {
+        answer = await ask(DOC);
+      });
+      expect(performance.now() - start).toBeGreaterThanOrEqual(WAIT_MS - 5);
+      expect(answer?.status).toBe(503);
+      expect(answer?.head["retry-after"]).toBe("5");
+      expect(JSON.parse(answer!.body)).toEqual({ status: "unavailable", stage: "context" });
+      expect(lines.map((line) => JSON.parse(line) as unknown)).toEqual([
+        {
+          event: "team_changes_unavailable",
+          reason: "database_busy",
+          requestId: answer?.head["x-request-id"],
+        },
+      ]);
+      expect(asked()).toEqual([SLOW]);
+    } finally {
+      slow.resolve();
+    }
+    expect((await holding).status).toBe(404);
+    expect((await ask(DOC)).status).toBe(200);
+  });
+
+  it("a request that leaves while it waits never reaches the database and writes no line", async () => {
+    slow = deferred<void>();
+    const holding = send(slowRequest());
+    const lines = await stderrDuring(async () => {
+      try {
+        await vi.waitFor(() => expect(asked()).toEqual([SLOW]));
+        const socket = connect(server.port, "127.0.0.1");
+        socket.on("error", () => {});
+        await new Promise((resolve) => {
+          socket.write(
+            request(FIRST.request.headers, JSON.stringify({ documentId: DOC, fromRevision: "0" })),
+            resolve,
+          );
+        });
+        await new Promise((resolve) => setTimeout(resolve, WAIT_MS / 4));
+        socket.destroy();
+        await new Promise((resolve) => setTimeout(resolve, WAIT_MS / 4));
+      } finally {
+        slow.resolve();
+      }
+      await holding;
+      // The place went to nobody: the next request has it.
+      expect((await ask(DOC, "1")).status).toBe(200);
+    });
+    expect(queries.map((query) => query.values?.slice(0, 2).map(String))).toEqual([
+      [SLOW, "0"],
+      [DOC, "1"],
+    ]);
+    expect(lines).toEqual([]);
+  });
+
+  it("a failed query and a client that left while its query ran give the place back", async () => {
+    records["dokument-izmisljeni-greska-1"] = new Error("connection lost");
+    for (let round = 0; round < 2; round++) {
+      await stderrDuring(async () => {
+        expect((await ask("dokument-izmisljeni-greska-1")).status).toBe(503);
+      });
+      expect((await ask(DOC)).status).toBe(200);
+    }
+    queries.length = 0;
+    slow = deferred<void>();
+    const socket = connect(server.port, "127.0.0.1");
+    try {
+      socket.on("error", () => {});
+      socket.write(slowRequest());
+      await vi.waitFor(() => expect(asked()).toEqual([SLOW]));
+      socket.destroy();
+    } finally {
+      slow.resolve();
+    }
+    expect((await ask(DOC)).status).toBe(200);
   });
 });
