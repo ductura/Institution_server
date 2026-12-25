@@ -1,9 +1,9 @@
 // SRV-STU-PLAN (stu-plan-srv): the port of institution.student_task_plan() and
 // institution.set_student_task_plan() (20261225100000), the caller's own plan of steps for one
-// assignment, and of the deadline and word range behind the automatic plan (the same row as the
-// writing pace, institution.student_writing_pace). One withActor transaction per call. Who asks
+// assignment, and of the deadline and word range behind the automatic plan
+// (institution.student_task_plan_basis, 20261227970000). One withActor transaction per call. Who asks
 // comes only from the session token; the database keeps the plan to its owner (forced RLS) and to
-// an open student of the assignment's course.
+// the student of the work: open in the assignment's course, or in its active mentorship.
 //
 // A row is checked whole: one the port cannot vouch for makes the call unavailable. No row is
 // not_found: a teacher, another course, another institution and an unknown assignment are the same.
@@ -62,9 +62,9 @@ const READ_SQL = `SELECT p.steps AS "steps", p.state_version::text AS "stateVers
   FROM institution.student_task_plan($1) p`;
 const WRITE_SQL = `SELECT w.status AS "status", w.steps AS "steps", w.state_version::text AS "stateVersion"
   FROM institution.set_student_task_plan($1, $2::bigint, $3::jsonb) w`;
-const PACE_SQL = `SELECT w.word_min AS "wordMin", w.word_max AS "wordMax", w.due_at AS "dueAt",
+const BASIS_SQL = `SELECT w.word_min AS "wordMin", w.word_max AS "wordMax", w.due_at AS "dueAt",
   to_char(w.today, 'YYYY-MM-DD') AS "today"
-  FROM institution.student_writing_pace($1) w`;
+  FROM institution.student_task_plan_basis($1) w`;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const VERSION = /^(0|[1-9]\d{0,18})$/u;
@@ -187,7 +187,7 @@ export function createStudentTaskPlanPort(withActor: WithActor): StudentTaskPlan
       if (wordGoal !== null && goalOf(wordGoal) === undefined) return { status: "unavailable" };
       try {
         return await withActor(token, async (tx): Promise<TaskPlanSuggestionRead> => {
-          const { rows } = await tx.query<Record<string, unknown>>(PACE_SQL, [assignmentId]);
+          const { rows } = await tx.query<Record<string, unknown>>(BASIS_SQL, [assignmentId]);
           if (rows.length === 0) return { status: "not_found" };
           const row = rows.length === 1 ? rows[0]! : null;
           const { wordMin, wordMax, dueAt, today } = row ?? {};

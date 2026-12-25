@@ -194,7 +194,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.list_notifications*2 institution.list_mentor_change_notifications institution.list_mentor_substitute_notifications
     institution.list_mentorship_notifications institution.list_retention_warning_notifications institution.list_rubric_change_notifications
     institution.request_deadline_change institution.request_deadline_extension*2 institution.withdraw_deadline_request
-    institution.withdraw_deadline_extension_request institution.set_student_task_plan institution.student_task_plan
+    institution.withdraw_deadline_extension_request institution.set_student_task_plan institution.student_task_plan institution.student_task_plan_basis
     institution.student_archive institution.student_assignment_differs_from_faculty_rule institution.student_assignment_progress
     institution.student_assignments institution.student_deadline_extension_requests institution.student_deadline_extension_requests_v2
     institution.student_deadline_history institution.student_deadline_requests institution.student_faculty_exam_terms_v2

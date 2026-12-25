@@ -7,7 +7,7 @@ SRV-STU-PLAN (stu-plan-srv; nalog orkestratora Ductus#2074, c.7859272411). Plan 
 - `GET /api/v1/student/assignments/{assignmentId}/plan` (`student.assignment-plan.get`): plan i njegova verzija.
 - `PUT /api/v1/student/assignments/{assignmentId}/plan` (`student.assignment-plan.put`): zamjena cijelog plana, samo na verziji koju je uređaj zadnju pročitao.
 - `GET /api/v1/student/assignments/{assignmentId}/plan/suggestion?wordGoal=N` (`student.assignment-plan-suggestion.get`): automatski plan unatrag od roka; ništa ne piše.
-- Odgovori: 200; 401 bez žive sesije; 403 na čitanju kad je `Sec-Fetch-Site` poslan, a nije točno `same-origin` (na PUT-u ga daje sloj izvora); 404 za nastavnika, studenta drugog kolegija, drugu ustanovu, nepoznat i neispravan `assignmentId` (isti odgovor); 409 `conflict` na PUT-u kad plan više nije na `expectedStateVersion` (ništa se ne piše, uređaj plan čita ponovno); 422 `invalid_input` za oblik izvan ugovora; 503.
+- Odgovori: 200; 401 bez žive sesije; 403 na čitanju kad je `Sec-Fetch-Site` poslan, a nije točno `same-origin` (na PUT-u ga daje sloj izvora); 404 za nastavnika, mentora i njegovu zamjenu, drugog studenta, studenta drugog kolegija, završeno članstvo ili mentorstvo, drugu ustanovu, nepoznat i neispravan `assignmentId` (isti odgovor); 409 `conflict` na PUT-u kad plan više nije na `expectedStateVersion` (ništa se ne piše, uređaj plan čita ponovno); 422 `invalid_input` za oblik izvan ugovora; 503.
 
 ## Plan
 
@@ -38,8 +38,8 @@ Prijedlog je pomagalo za čitanje i planiranje, ne dokaz ni ocjena: ne blokira p
 
 ## Pristup i podaci
 
-- Pristup iz odnosa (C-23): samo otvoreno studentsko članstvo kolegija zadatka (predikat kao `institution.student_assignments()`); tablica ima forsirani RLS po sesiji. Pozivatelja i ustanovu daje sesija, nikad zahtjev. Zadaci mentorstva (bez kolegija) nisu u ovom koraku.
-- Baza: `institution.student_task_plan` te `institution.student_task_plan(uuid)` i `institution.set_student_task_plan(uuid, bigint, jsonb)` (migracija `20261225100000_student_task_plan.sql`); pgTAP `db/main/tests/359-student-task-plan.sql`. Rok, današnji dan i raspon dolaze iz `institution.student_writing_pace(uuid)`.
+- Pristup iz odnosa (C-23): samo student tog rada (`institution.work_relation`): otvoreno studentsko članstvo kolegija zadatka ili aktivno mentorstvo tog studenta (rad bez kolegija). Upis odnos provjerava još jednom nakon čekanja, pa odnos koji je u međuvremenu završio ne zapisuje ništa. Istek uloge mentora ne zatvara studentov plan. Tablica ima forsirani RLS po sesiji. Pozivatelja i ustanovu daje sesija, nikad zahtjev. Novo mentorstvo je novi zadatak s vlastitim, praznim planom.
+- Baza: `institution.student_task_plan` te `institution.student_task_plan(uuid)` i `institution.set_student_task_plan(uuid, bigint, jsonb)` (migracije `20261225100000_student_task_plan.sql` i `20261227970000_task_plan_mentored_work.sql`); pgTAP `db/main/tests/359-student-task-plan.sql` i `510-task-plan-mentored-work.sql`. Rok, današnji dan i raspon dolaze iz `institution.student_task_plan_basis(uuid)`.
 - Domena: `server/domain/task-plan` (`suggestPlanBackwards`).
 - Osobni podaci: tekst koraka koji student sam upiše; ne ulazi u dokaze, predaju, ocjenu ni izvoz za nastavnika.
 

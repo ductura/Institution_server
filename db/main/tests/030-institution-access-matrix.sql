@@ -951,6 +951,8 @@ SELECT bag_eq(
     -- SRV-STU-PLAN: the caller's own plan of steps for one assignment, and its write (359).
     'student_task_plan(p_assignment_id uuid) definer app',
     'set_student_task_plan(p_assignment_id uuid, p_expected_version bigint, p_steps jsonb) definer app',
+    -- PLAN-MENTORSTVO: the word range and the deadline the automatic plan is worked out from (510).
+    'student_task_plan_basis(p_assignment_id uuid) definer app',
     'is_task_plan_day(p_day text)',
     'is_task_plan_steps(p_value jsonb)',
     -- F4-STU-R08-SRV: whether the caller's assignment differs from its bound faculty rule version.
@@ -6783,6 +6785,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.student_writing_pace(uuid)'),
   -- SRV-STU-PLAN: every role, relation and institution cell is in 359-student-task-plan.sql.
   ('institution.student_task_plan(uuid)'), ('institution.set_student_task_plan(uuid,bigint,jsonb)'),
+  -- PLAN-MENTORSTVO: every role, relation and institution cell is in 510-task-plan-mentored-work.sql.
+  ('institution.student_task_plan_basis(uuid)'),
   -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.
   ('institution.actor_reads_faculty_rules_as_student()'), ('institution.student_faculty_rule_versions()'),
   -- SRV-ED-ROK-FAKULTETA: every role, relation and institution cell is in 315-faculty-exam-term.sql.
