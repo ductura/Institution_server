@@ -6,6 +6,7 @@ import { EDIT_STEP_FORMAT_V1 } from "../../domain/document/edit-step.ts";
 import type { EvidenceStepReplayerV2 } from "../../domain/forensics/evidence-replay-v2.ts";
 import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
 
+import { blockwiseDigest } from "./edit-steps-digest.ts";
 import {
   editStepsV1Canonical,
   loadEditStepsV1Document,
@@ -34,6 +35,13 @@ export function removedRangeSha256(document: PmNode, from: number, to: number): 
   return sha256Hex(removedRangeCanonical(document, from, to));
 }
 
+const digestV1 = blockwiseDigest<PmNode>({
+  toCanonical: editStepsV1Canonical,
+  documentOf: (document) => document,
+  withDocument: (_document, next) => next,
+  bare: (document) => document,
+});
+
 /** Replayer of `ductus-edit-steps-v1` for `replayEvidenceSegmentsV2`. */
 export function createEditStepsV1Replayer(): EvidenceStepReplayerV2<PmNode> {
   return {
@@ -51,5 +59,6 @@ export function createEditStepsV1Replayer(): EvidenceStepReplayerV2<PmNode> {
       }
     },
     toCanonical: editStepsV1Canonical,
+    digest: digestV1,
   };
 }
