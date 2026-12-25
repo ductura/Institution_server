@@ -372,6 +372,13 @@ export type Operations = {
     success: { status: 200; body: { "replayFormat": "ductus-evidence-replay-v1"; "segmentCount": number; "head": { "segmentHash": string; "segmentCount": number } | null; "from": number; "next": number | null; "startDocument": string | null; "segments": (string)[]; "resumeDocuments": { [key: string]: string }; "resolutions"?: { [key: string]: { "kind": "keep_local"; "conflictBaseRevision": number } }; "restores"?: { [key: string]: { "kind": "restore"; "revision": number; "restoredFromRevision": number } }; "sessions"?: ({ "number": number; "firstIndex": number; "lastIndex": number; "startedAt": string; "endedAt": string })[]; "suggestions"?: { [key: string]: { "kind": "accepted_suggestion"; "suggestionId": string; "authorRole": "teacher"; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "beforeRevision": number } } }; headers: {  } };
     errorCode: "forbidden" | "upgrade_required" | "unsupported_media_type" | "unauthenticated" | "too_large" | "timeout" | "bad_request" | "invalid" | "not_found" | "record_changed" | "unavailable";
   };
+  "evidence.team-changes.post": {
+    params: undefined;
+    query: undefined;
+    body: { "documentId": string; "fromRevision": string };
+    success: { status: 200; body: { "format": "ductura.team-changes.v1"; "notice": "not_authorship_evidence"; "headRevision": number; "headSegmentHash": string | null; "baseSegmentHash": string | null; "changes": ({ "revision": number; "segmentHash": string; "segment": string; "author": { "givenName": string; "familyName": string } })[]; "hasMore": boolean }; headers: {  } };
+    errorCode: "forbidden" | "upgrade_required" | "unsupported_media_type" | "unauthenticated" | "too_large" | "timeout" | "bad_request" | "invalid" | "not_found" | "record_changed" | "unavailable";
+  };
   "gdocs.connect.post": {
     params: undefined;
     query: undefined;
@@ -5234,7 +5241,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "reviewedRevision": number | null; "reviewedAt"?: string | null; "currentRevision": number; "fromRevision": number | null; "toRevision": number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "table"; "rows": ((string)[])[]; "header": boolean; "stripes": boolean; "landscape": boolean; "title"?: string; "source"?: string; "headerFill"?: string; "columnWidths"?: (number)[]; "cellFills"?: ({ "color": string; "column": number; "row": number })[]; "merges"?: ({ "column": number; "columnSpan": number; "row": number; "rowSpan": number })[]; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "codeBlock"; "text": string; "language"?: string; "caption"?: string; "change": "unchanged" | "removed" | "added"; "blockId"?: string })[]; "moves": ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
+    success: { status: 200; body: { "reviewedRevision": number | null; "reviewedAt"?: string | null; "currentRevision": number; "fromRevision": number | null; "toRevision": number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "table"; "rows": ((string)[])[]; "header": boolean; "stripes": boolean; "landscape": boolean; "title"?: string; "source"?: string; "headerFill"?: string; "columnWidths"?: (number)[]; "widthPercent"?: number; "align"?: "center" | "right"; "rowHeights"?: (number)[]; "columnAligns"?: ("left" | "center" | "right")[]; "cellFills"?: ({ "color": string; "column": number; "row": number })[]; "merges"?: ({ "column": number; "columnSpan": number; "row": number; "rowSpan": number })[]; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "codeBlock"; "text": string; "language"?: string; "caption"?: string; "change": "unchanged" | "removed" | "added"; "blockId"?: string })[]; "moves": ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "work.changes-since-review.get": {
@@ -5908,6 +5915,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "comparison": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "state": "in_line" | "for_review" | "exceeded"; "measuredPercent"?: number; "thresholdPercent"?: number })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.page-shape.get": {
+    params: { "documentId": string };
+    query: { "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: { "page": { "font": string; "size": number; "spacing": number; "margins": { "top": number; "right": number; "bottom": number; "left": number }; "numberStart": "intro" | "all" | "body"; "numberPosition": "center" | "right"; "romanFront": boolean } | null }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "work.plan.get": {
     params: { "documentId": string };

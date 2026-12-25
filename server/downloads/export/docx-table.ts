@@ -9,7 +9,7 @@ import { numberedText } from "./docx-fields.ts";
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
 
-const STRIPE_FILL = "#f2f2f2";
+export const STRIPE_FILL = "#f2f2f2";
 const EMU_PER_TWIP = 635;
 
 const cellPara = (text: string, bold: boolean, keepNext: boolean): string =>

@@ -3,9 +3,11 @@
 export {
   chainStepReplayers,
   receiptBindingMismatch,
+  verifyEvidenceChainInParts,
   verifyEvidenceChainSource,
   type ChainBreak,
   type ChainExpected,
+  type ChainPartsSource,
   type ChainRead,
   type ChainReadProblem,
   type ChainSource,

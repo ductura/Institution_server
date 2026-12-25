@@ -60,6 +60,7 @@ import type {
   ReplaySuggestionReader,
 } from "../database/index.ts";
 import {
+  orderedReads,
   canonicalizeJcs,
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
@@ -398,20 +399,13 @@ export async function readReplayPage(
   // when read one by one: a read past the end of the page is never awaited.
   const first = from > 0 ? from - 1 : from;
   const last = Math.min(hashes.length, from + MAX_REPLAY_PAGE_SEGMENTS);
-  const reads = new Map<number, Promise<ReplayRecord | ReplayUnavailableReason>>();
-  let started = first;
-  function take(index: number): Promise<ReplayRecord | ReplayUnavailableReason> {
-    while (started < last && started < index + REPLAY_PAYLOAD_READ_LIMIT) {
-      const pending = read(started);
-      // A read left behind by a failure or the end of the page rejects unseen.
-      pending.catch(() => undefined);
-      reads.set(started, pending);
-      started++;
-    }
-    const pending = reads.get(index) as Promise<ReplayRecord | ReplayUnavailableReason>;
-    reads.delete(index);
-    return pending;
-  }
+  const take = orderedReads({
+    from: first,
+    to: last,
+    limit: REPLAY_PAYLOAD_READ_LIMIT,
+    firstAlone: false,
+    read,
+  });
 
   let previous: ReplayRecord | null = null;
   if (from > 0) {

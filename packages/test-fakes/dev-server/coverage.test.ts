@@ -100,6 +100,8 @@ type Step = Sent & { readonly path: string; readonly as?: AccountKey };
 /** POST-SRV-MOJE-SESIJE: an invented second session of the student. */
 const SECOND_SESSION = newLink();
 type Scenario = {
+  /** Changes the invented records before the first step. */
+  readonly seed?: (state: State) => void;
   readonly before?: readonly Step[];
   readonly prepare?: (state: State) => void;
   readonly request: Step;
@@ -2000,6 +2002,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       headers: EVIDENCE,
       body: { documentId: IDS.document, from: 0 },
+    },
+  },
+  "evidence.team-changes.post": {
+    // The mode changes only before the first acknowledgment.
+    seed: (state) => state.assignments.find((a) => a.id === IDS.assignment)?.acknowledged.clear(),
+    before: [
+      { ...TEAMS_ON_STEP, body: { ...TEAMS_ON, documentMode: "shared_document" } },
+      TEAM_CREATE_STEP,
+    ],
+    request: {
+      path: "/api/v1/evidence/team-changes",
+      as: "student",
+      headers: EVIDENCE,
+      body: { documentId: `${FAKE_TEAM_ID.slice(0, -4)}d000`, fromRevision: "0" },
     },
   },
   "institution.assignment.get": { request: { path: A, as: "nastavnik" } },
@@ -4573,6 +4589,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.export-rules.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export/rules`, as: "nastavnik" },
+  },
+  // REPRO-OBLIK-LISTA: the same invented work on the usual page.
+  "work.page-shape.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: { path: `/api/v1/works/${IDS.document}/page-shape`, as: "nastavnik" },
   },
   // SRV-V14-SHEET-CSV: the work holds an invented spreadsheet, so the CSV is an answer, not a 404.
   "work.export-sheet-csv.get": {
@@ -7333,6 +7354,7 @@ describe("dev fake server covers the whole contract", () => {
   it.each(ROUTES)("%s answers (not 501) and the answer fits the contract", async (route) => {
     const state = createState();
     const scenario = SCENARIOS[route];
+    scenario.seed?.(state);
     for (const step of scenario.before ?? [])
       expect((await run(state, step)).status).toBeLessThan(300);
     scenario.prepare?.(state);

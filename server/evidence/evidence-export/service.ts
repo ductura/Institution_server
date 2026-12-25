@@ -6,6 +6,7 @@
 // from the request. Every failure is whole: no partial export ever leaves.
 import type { EvidenceExportReader } from "../../database/index.ts";
 import {
+  orderedReads,
   digestEvidenceReceiptPayloadV2,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V2_SHA256,
@@ -101,12 +102,19 @@ export async function readEvidenceExport(
 
   const segments: Uint8Array[] = [];
   let total = 0;
-  for (const { segmentHash } of confirmed) {
-    const stored = await deps.payloads.readImmutable({
-      institutionId: source.institutionId,
-      evidencePackageId: source.evidencePackageId,
-      segmentHash,
-    });
+  const hashes = confirmed.map((segment) => segment.segmentHash);
+  const { institutionId, evidencePackageId } = source;
+  const take = orderedReads({
+    to: hashes.length,
+    read: (index) =>
+      deps.payloads.readImmutable({
+        institutionId,
+        evidencePackageId,
+        segmentHash: hashes[index] as string,
+      }),
+  });
+  for (const index of hashes.keys()) {
+    const stored = await take(index);
     if (stored.status !== "found") return unavailable(`storage_${stored.status}`);
     total += stored.bytes.byteLength;
     if (total > MAX_EVIDENCE_EXPORT_BYTES) return unavailable("too_large");

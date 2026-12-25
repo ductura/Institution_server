@@ -47,7 +47,9 @@ const DUE_SQL =
   " FROM app.worker_packages_due_checkpoints($1::uuid, $2::integer, $3::text, $4::integer)";
 const CHAIN_SQL =
   'SELECT chain_position::text AS "position", segment_hash AS "segmentHash",' +
-  ' head_segment_hash AS "headSegmentHash", initial_document AS "initialDocument"' +
+  ' head_segment_hash AS "headSegmentHash",' +
+  // The text belongs to the chain, not to a segment: only the first row carries it.
+  ' CASE WHEN chain_position = 1 THEN initial_document END AS "initialDocument"' +
   " FROM app.worker_package_chain($1::uuid, $2::text)";
 
 export const MAX_DUE_PACKAGES_PER_READ = 500;
@@ -153,14 +155,13 @@ export function createWorkerEvidenceChainSource(options: {
           !isHash(row.segmentHash) ||
           !isHash(row.headSegmentHash) ||
           (row.initialDocument !== null && typeof row.initialDocument !== "string") ||
-          // The same on every row of one read: two snapshots are no chain.
-          (index > 0 &&
-            (row.headSegmentHash !== headSegmentHash || row.initialDocument !== initialDocument))
+          // One head on every row and one text on the first: two snapshots are no chain.
+          (index > 0 && (row.headSegmentHash !== headSegmentHash || row.initialDocument !== null))
         ) {
           return unavailable("invalid_row");
         }
         headSegmentHash = row.headSegmentHash;
-        initialDocument = row.initialDocument;
+        if (index === 0) initialDocument = row.initialDocument;
         segmentHashes.push(row.segmentHash);
       }
       if (segmentHashes.at(-1) !== headSegmentHash) return unavailable("invalid_row");

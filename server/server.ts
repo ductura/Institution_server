@@ -117,6 +117,7 @@ import {
   createWorkExportRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
+  createWorkPageShapeRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -317,6 +318,7 @@ import {
   createTotpRoutesFor,
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
+  createTeamChangesRouteFor,
   createSubmissionRouteFor,
   submissionTimeStampingFor,
   createDeclarationRequiredRoutesFor,
@@ -885,6 +887,7 @@ async function main(): Promise<void> {
       createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
       // DAN-818: one replay page, read from the same storage as commit writes.
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
+      createTeamChangesRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.
       createWorkVersionsRouteFor(databases.main),
       createWorkVersionsSecondRouteFor(databases.main),
@@ -895,6 +898,8 @@ async function main(): Promise<void> {
       createWorkExportTextRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: whether the rules of a version are known, for the reason of a refused export.
       createWorkExportRulesRouteFor(databases.main),
+      // REPRO-OBLIK-LISTA: the page of the export for the sheet of the replay, the same readers.
+      createWorkPageShapeRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.

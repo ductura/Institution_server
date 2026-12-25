@@ -151,3 +151,22 @@ export function pageSetupOf(
     },
   };
 }
+
+const twoDecimals = (value: number) => Math.round(value * 100) / 100;
+
+/** The same page in the units of the web's sheet (work.page-shape.get): cm, points, lines. */
+export function pageShapeOf(profile: FacultyFormat) {
+  const { margins, marginTwips, text, layout } = pageSetupOf(profile, "preview");
+  if (text === undefined || layout === undefined) throw new Error("page shape: no text or layout");
+  const cm = (side: keyof Sides) =>
+    twoDecimals((margins === undefined ? marginTwips : margins[side]) / TWIPS_PER_CM);
+  return {
+    font: text.font,
+    size: text.halfPoints / 2,
+    spacing: twoDecimals(text.line / 240),
+    margins: { top: cm("top"), right: cm("right"), bottom: cm("bottom"), left: cm("left") },
+    numberStart: layout.numberStart,
+    numberPosition: layout.numberPosition,
+    romanFront: layout.romanFront,
+  };
+}

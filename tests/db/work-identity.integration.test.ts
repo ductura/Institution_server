@@ -335,6 +335,7 @@ const ANSWER_THE_LABEL = [
   "work.origin-shares.get",
   "work.origin-thresholds-second.get",
   "work.origin-thresholds.get",
+  "work.page-shape.get",
   "work.prep.get",
   "work.reading-notes.get",
   "work.report-exclusions.get",

@@ -398,6 +398,7 @@ export {
 export {
   createEvidenceCommitRouteFor,
   createEvidenceReplayRouteFor,
+  createTeamChangesRouteFor,
   evidenceIngestDependencies,
   type EvidenceIngestDependencies,
   REFUSING_SIGNER,
@@ -424,6 +425,13 @@ export {
   replayAnswer,
   type EvidenceReplayOptions,
 } from "./evidence-replay.ts";
+export {
+  createTeamChangesRoute,
+  parseTeamChangesRequest,
+  teamChangesAnswer,
+  type TeamChangesRouteOptions,
+} from "./team-changes.ts";
+export { TEAM_CHANGES_PLACES, TEAM_CHANGES_WAIT_MS } from "./team-changes-gate.ts";
 export {
   parseClosedObject,
   readEvidenceBody,
@@ -800,6 +808,8 @@ export {
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,
   createWorkExportTextRouteFor,
+  createWorkPageShapeRoute,
+  createWorkPageShapeRouteFor,
 } from "./work-export/index.ts";
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {

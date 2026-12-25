@@ -32,6 +32,7 @@ import {
   type JcsJsonValue,
   type MarkV5,
   type RichSchemaVersion,
+  TABLE_LOOK_FIELDS,
 } from "../../domain/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
@@ -42,7 +43,7 @@ import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-st
  * docs/contracts/document-schema-v4.md §9 and §11, "replay v4"), and of
  * `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2; docs/contracts/
  * document-schema-v5.md §9), which is v4 with the schema of v5: a paragraph
- * also has `align` and `indent`, a table `columnWidths`, an image `alt`,
+ * also has `align` and `indent`, a table `columnWidths` and its look, an image `alt`,
  * `wrap` and `chartSource` (ED-POB-64-SRV-2), and `strike` is a mark. Each
  * version reads only its own format and its own documents. Shared by
  * any driver like the v1 to v3 rules: no Node module is imported here; the
@@ -108,8 +109,15 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.7), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"image" | "table", readonly string[]>> = {
   image: ["alt", "chartSource", "wrap"],
-  table: ["columnWidths"],
+  table: ["columnWidths", ...TABLE_LOOK_FIELDS],
 };
+
+/** The added fields as clients got them: those of one group came into a schema together, all or none. */
+const ADDED_TOGETHER: readonly (readonly ["image" | "table", readonly string[]])[] = [
+  ...ADDED_ATOM_FIELDS_V5.image.map((field) => ["image", [field]] as const),
+  ["table", ["columnWidths"]],
+  ["table", TABLE_LOOK_FIELDS],
+];
 
 const schemas = new Map<RichSchemaVersion, Schema>();
 
@@ -333,11 +341,12 @@ export function editStepJsonV4(pmJson: unknown): unknown {
  * (v5 §11.1). ProseMirror writes every attribute its schema knows, so a
  * range with a table or an image signed by a client whose schema lacks some
  * of the added atom fields has no such key where this schema writes `null`:
- * none of the four in the first v5 clients, `alt` alone in the browser's.
+ * none of them in the first v5 clients, `alt` alone in the browser's, and
+ * no look of the table before TABLICA-POLJA-V5.
  *
- * One schema wrote the whole range, so a field is left out of every atom or
- * of none, and only while it is `null` on all of them: a value the document
- * holds is never dropped from the claim. That gives at most 2^4 forms, each
+ * One schema wrote the whole range, so a group of fields (`ADDED_TOGETHER`) is
+ * left out of every atom or of none, and only while it is `null` on all of them: a value the document
+ * holds is never dropped from the claim. That gives at most 2^5 forms, each
  * the same content. A v4 range has none of these keys and gives no form.
  */
 export function* olderRemovedRangeForms(canonical: string): Generator<string, void, void> {
@@ -346,22 +355,25 @@ export function* olderRemovedRangeForms(canonical: string): Generator<string, vo
   const { content } = range;
   if (!Array.isArray(content)) return;
   // The atoms are blocks of the top level (a box holds only paragraphs).
-  const held = Object.entries(ADDED_ATOM_FIELDS_V5).flatMap(([type, fields]) =>
-    fields.map((field) => ({
-      field,
-      attrs: content.flatMap((node) =>
-        node.type === type && node.attrs && Object.hasOwn(node.attrs, field) ? [node.attrs] : [],
-      ),
-    })),
-  );
+  const held = ADDED_TOGETHER.map(([type, fields]) => ({
+    fields,
+    attrs: content.flatMap((node) =>
+      node.type === type && node.attrs && fields.every((field) => Object.hasOwn(node.attrs!, field))
+        ? [node.attrs]
+        : [],
+    ),
+  }));
   const absent = held.filter(
-    ({ field, attrs }) => attrs.length > 0 && attrs.every((own) => own[field] === null),
+    ({ fields, attrs }) =>
+      attrs.length > 0 && attrs.every((own) => fields.every((field) => own[field] === null)),
   );
   for (let form = 1; form < 2 ** absent.length; form += 1) {
-    absent.forEach(({ field, attrs }, i) => {
+    absent.forEach(({ fields, attrs }, i) => {
       for (const own of attrs) {
-        if (form & (1 << i)) delete own[field];
-        else own[field] = null;
+        for (const field of fields) {
+          if (form & (1 << i)) delete own[field];
+          else own[field] = null;
+        }
       }
     });
     yield jcs(range);

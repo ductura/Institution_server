@@ -6,6 +6,7 @@ import { loadAuthConfig } from "./config.ts";
 import {
   accountIssuer,
   createOidcClient,
+  DISCOVERY_TIMEOUT_ATTEMPTS,
   isProviderUnavailable,
   limitedFetch,
   newLoginChecks,
@@ -281,23 +282,43 @@ describe("createOidcClient", () => {
     await expect(oidc.verify(url, checks)).resolves.toMatchObject({ issuer: ISSUER });
   });
 
-  it.each([
-    [
-      "a discovery answering 503",
-      { endpointStatus: { path: "/.well-known/openid-configuration", status: 503 } },
-    ],
-    [
-      "a discovery that times out",
-      {
-        reject: {
-          path: "/.well-known/openid-configuration",
-          error: new DOMException("timed out", "TimeoutError"),
-        },
-      },
-    ],
-  ])("reports %s as unavailable", async (ignoredName, next) => {
-    idp.state.next = next;
+  it("reports a discovery answering 503 as unavailable, without retrying", async () => {
+    idp.state.next = {
+      endpointStatus: { path: "/.well-known/openid-configuration", status: 503 },
+    };
     await refused(oidc.authorizationUrl(newLoginChecks()), true);
+    expect(idp.requests.filter((p) => p === "/.well-known/openid-configuration")).toHaveLength(1);
+  });
+
+  it("retries a discovery that times out, so a waking provider is reached", async () => {
+    let attempts = 0;
+    const waking = ((url: string | URL | Request, options?: RequestInit) => {
+      if (String(url).includes("/.well-known/openid-configuration")) {
+        attempts += 1;
+        if (attempts === 1) {
+          return Promise.reject(new DOMException("timed out", "TimeoutError"));
+        }
+      }
+      return idp.fetch(url as never, options as never);
+    }) as typeof fetch;
+    const client = createOidcClient(config, waking);
+    const url = await client.authorizationUrl(newLoginChecks());
+    expect(url.origin + url.pathname).toBe(`${ISSUER}/auth`);
+    expect(attempts).toBe(2);
+  });
+
+  it("reports a discovery that keeps timing out as unavailable", async () => {
+    let attempts = 0;
+    const sleeping = ((url: string | URL | Request, options?: RequestInit) => {
+      if (String(url).includes("/.well-known/openid-configuration")) {
+        attempts += 1;
+        return Promise.reject(new DOMException("timed out", "TimeoutError"));
+      }
+      return idp.fetch(url as never, options as never);
+    }) as typeof fetch;
+    const client = createOidcClient(config, sleeping);
+    await refused(client.authorizationUrl(newLoginChecks()), true);
+    expect(attempts).toBe(DISCOVERY_TIMEOUT_ATTEMPTS);
   });
 
   it("refuses a provider whose discovery names another issuer, and not as unavailable", async () => {
