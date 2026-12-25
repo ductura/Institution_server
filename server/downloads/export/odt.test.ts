@@ -326,7 +326,7 @@ describe("table (contract v4 §5.1)", () => {
 
   it("has the lines of every row and column where the faculty says nothing of them", () => {
     const content = contentOf(docOf(table(1)));
-    expect(content).toContain('fo:border="0.5pt solid #808080"');
+    expect(content).toContain('fo:border="0.5pt solid #000000"');
     expect(content).not.toMatch(/fo:border-/u);
   });
 

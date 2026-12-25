@@ -42,11 +42,9 @@ function gridOf(b: TableBlock, columns: number, textWidthTwips: number): number[
   });
 }
 
-const line = (color: string) => (side: string) =>
-  `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="${color}"/>`;
-const gridLine = line("808080");
-/** TABLICA-WORD-SRV: above, under the heading row and below (table-lines.ts). */
-const ruleLine = line("000000");
+/** TABLICA-WORD-SRV: every line is as strong as the text, as on the student's sheet. */
+const line = (side: string): string =>
+  `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
 
 /** Table: caption above, columns, merged areas, fills and stripes, the lines, source below. */
 export function tableXml(
@@ -87,9 +85,7 @@ export function tableXml(
           (b.columnWidths ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>` : "") +
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
-          (isHeader && lines === "three"
-            ? `<w:tcBorders>${ruleLine("bottom")}</w:tcBorders>`
-            : "") +
+          (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
         cells.push(`<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader)}</w:tc>`);
@@ -98,13 +94,13 @@ export function tableXml(
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
-  const borders =
+  const sides =
     lines === "three"
-      ? ["top", "bottom"].map(ruleLine)
-      : ["top", "left", "bottom", "right", "insideH", "insideV"].map(gridLine);
+      ? ["top", "bottom"]
+      : ["top", "left", "bottom", "right", "insideH", "insideV"];
   return (
     captionPara(b.caption, b.seq, b.anchor) +
-    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${borders.join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
+    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${sides.map(line).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
     (b.source ? sourcePara(b.source) : "<w:p></w:p>")
   );
 }
