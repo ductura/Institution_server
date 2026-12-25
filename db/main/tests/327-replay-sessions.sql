@@ -79,8 +79,13 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'r-3',
 SELECT is(pg_temp.sessions(a.name), 'b:capture-session-a,c:capture-session-b,9:capture-session-a',
   a.name || ' reads every segment with its session, in chain order')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
-SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(DISTINCT (s.accepted_at = pg_catalog.to_char(
-      pg_catalog.date_trunc('minute', pg_catalog.now()) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))::text, ',')
+-- The commit reads clock_timestamp() and now() is the start of this transaction, so the test
+-- may cross a full minute: the minute lies from that of now() to that of the read. The next
+-- test holds it to the stored minute of its own segment.
+SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(DISTINCT (
+      s.accepted_at ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d:00\.000Z$'
+      AND s.accepted_at::timestamptz BETWEEN pg_catalog.date_trunc('minute', pg_catalog.now())
+                                         AND pg_catalog.clock_timestamp())::text, ',')
     FROM app.read_replay_sessions('doc-a') s $$),
   'true', a.name || ' reads the whole UTC minute the server accepted each segment in, as a receipt''s acceptedAt')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);

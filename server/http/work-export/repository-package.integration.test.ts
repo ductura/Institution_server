@@ -4,12 +4,14 @@
 // thesis, the cookie and the id, the statements in order and every refusal as
 // the contract's. Every person and value is invented.
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import { Value } from "@sinclair/typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../../contracts/index.ts";
 import { createRepositoryPackageReader, type WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createRepositoryPackageRoute } from "./repository-package.ts";
 
@@ -94,7 +96,7 @@ async function serve(
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
     routes: [
       createRepositoryPackageRoute(
-        createRepositoryPackageReader(withActor),
+        createRepositoryPackageReader(withRefs(withActor)),
         convert ?? undefined,
         verify,
       ),
@@ -112,7 +114,24 @@ const problem = async (response: Response) => [
   ((await response.json()) as { error?: unknown }).error,
 ];
 const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
-const full = [DEFENDED, OWNER, TOPIC, COMMITTEE, EXPORT];
+const SUBMISSION = "00000000-0000-4000-8000-0000000000d1";
+/** The submission of the text, then its style as the student who submitted it reads it. */
+const styled = (style: string | null): Answer[] => [
+  [
+    {
+      outcome: "submitted",
+      submissionId: SUBMISSION,
+      source: "click",
+      release: null,
+      profileId: null,
+    },
+  ],
+  [],
+  [{ assignmentId: "00000000-0000-4000-8000-0000000000a1" }],
+  [{ submissionId: SUBMISSION, style }],
+];
+const STYLE = styled("fpzg");
+const full = [DEFENDED, OWNER, TOPIC, COMMITTEE, EXPORT, ...STYLE];
 
 it("answers the package of a defended thesis and it matches the contract", async () => {
   const { url, spy } = await serve(full);
@@ -156,13 +175,43 @@ it("answers the package of a defended thesis and it matches the contract", async
   expect(body.gaps).toEqual(["keywords", "language", "licence", "pdfa"]);
   // The text of the submitted revision and nothing about who wrote it.
   expect(JSON.stringify(body)).not.toMatch(/author|autor|provenance|podrijetlo/iu);
-  expect(spy.mock.calls.map((call) => call[1])).toEqual([
-    [DOCUMENT],
-    [DOCUMENT],
-    [DOCUMENT],
-    [DOCUMENT],
-    [DOCUMENT],
-  ]);
+  expect(spy.mock.calls.slice(0, 5).map((call) => call[1])).toEqual(
+    Array.from({ length: 5 }, () => [DOCUMENT]),
+  );
+  // The style is asked for the submission of the very revision that is printed.
+  expect(spy.mock.calls[5]![0]).toContain("app.work_export_rules");
+  expect(spy.mock.calls[5]![1]).toEqual([DOCUMENT, 3]);
+});
+
+it("prints the citations in the style of the submission, and is 503 without one", async () => {
+  const { cases } = JSON.parse(
+    readFileSync(new URL("../../domain/citation/examples.json", import.meta.url), "utf8"),
+  ) as { cases: { document: { schemaVersion: number } }[] };
+  const { document } = cases.find((item) => item.document.schemaVersion === 4)!;
+  const exported = [{ ...EXPORT[0], body: JSON.stringify(document) }];
+  const converted: string[] = [];
+  const convert: Convert = async (docx) => (converted.push(docx.toString("utf8")), PDF);
+  for (const style of ["ieee", "fusnote"]) {
+    const { url } = await serve(
+      [DEFENDED, OWNER, TOPIC, COMMITTEE, exported, ...styled(style)],
+      convert,
+    );
+    expect((await get(url())).status).toBe(200);
+    await running?.close();
+    running = undefined;
+  }
+  expect(converted.map((xml) => xml.includes("[1]"))).toEqual([true, false]);
+  expect(converted.map((xml) => xml.includes("<w:footnoteReference"))).toEqual([false, true]);
+
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  for (const answers of [styled(null), [[{ outcome: "none" }]]]) {
+    const { url } = await serve([DEFENDED, OWNER, TOPIC, COMMITTEE, exported, ...answers], convert);
+    expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
+    await running?.close();
+    running = undefined;
+  }
+  expect(converted).toHaveLength(2);
+  quiet.mockRestore();
 });
 
 it("takes the title of the work when the application holds no topic", async () => {
@@ -172,6 +221,7 @@ it("takes the title of the work when the application holds no topic", async () =
     [{ state: "none", title: null, summary: null }],
     COMMITTEE,
     EXPORT,
+    ...STYLE,
   ]);
   const body = (await (await get(url())).json()) as {
     metadata: { title: string; description: string };
@@ -233,6 +283,7 @@ it("takes the date of the stage when the defense kept none", async () => {
     TOPIC,
     COMMITTEE,
     EXPORT,
+    ...STYLE,
   ]);
   const body = (await (await get(url())).json()) as { metadata: { date: string } };
   expect(body.metadata.date).toBe(SAVED.toISOString());
@@ -252,6 +303,7 @@ it("does not take a topic that is only proposed or returned for the title or the
       [{ state, title: "Predložena tema", summary: "Predloženi sažetak." }],
       COMMITTEE,
       EXPORT,
+      ...STYLE,
     ]);
     const body = (await (await get(url())).json()) as {
       metadata: { title: string; description: string };
@@ -265,7 +317,7 @@ it("leaves the mentor and the kind empty when the institution holds no name or t
   const unnamed = [
     { ...OWNER[0], mentorGivenName: null, mentorFamilyName: null, workType: "essay" },
   ];
-  const { url } = await serve([DEFENDED, unnamed, TOPIC, COMMITTEE, EXPORT]);
+  const { url } = await serve([DEFENDED, unnamed, TOPIC, COMMITTEE, EXPORT, ...STYLE]);
   const body = (await (await get(url())).json()) as {
     metadata: { advisor: unknown; type: unknown };
   };
@@ -293,6 +345,7 @@ it("takes an abstract of 1000 code points outside the BMP and refuses one of 100
     [{ ...TOPIC[0], summary: "𝑥".repeat(1000) }],
     COMMITTEE,
     EXPORT,
+    ...STYLE,
   ]);
   const response = await get(ok.url());
   expect(response.status).toBe(200);
@@ -306,6 +359,7 @@ it("takes an abstract of 1000 code points outside the BMP and refuses one of 100
     [{ ...TOPIC[0], summary: "𝑥".repeat(1001) }],
     COMMITTEE,
     EXPORT,
+    ...STYLE,
   ]);
   expect(await problem(await get(over.url()))).toEqual([503, "unavailable"]);
   quiet.mockRestore();
