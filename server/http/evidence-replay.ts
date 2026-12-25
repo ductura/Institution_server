@@ -8,9 +8,10 @@
 // the reader's JCS text, the same bytes for the owner and the teacher of the
 // assignment (PRODUCT §5 rule 5). Method is the router's and Origin pipeline
 // step 7.
-import { ROUTES } from "../contracts/index.ts";
+import { type RouteContract, ROUTES } from "../contracts/index.ts";
 import {
   type ActorReader,
+  createReplayAuthorReader,
   createReplayResolutionReader,
   createReplayRestoreReader,
   createReplaySessionReader,
@@ -19,7 +20,7 @@ import {
   type ReplayHead,
   type WithActor,
 } from "../database/index.ts";
-import { readReplayPage, type ReplayReadResult } from "../evidence/index.ts";
+import { readReplayAuthorsPage, readReplayPage, type ReplayReadResult } from "../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../external/storage/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
@@ -32,10 +33,13 @@ import {
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
 
-const REPLAY_ID = "evidence.replay.post";
-const found = ROUTES.find((route) => route.id === REPLAY_ID);
-if (found === undefined) throw new Error(`no contract ${REPLAY_ID}`);
-const contract = found;
+function contractOf(id: string): RouteContract {
+  const found = ROUTES.find((route) => route.id === id);
+  if (found === undefined) throw new Error(`no contract ${id}`);
+  return found;
+}
+const REPLAY = contractOf("evidence.replay.post");
+const REPLAY_AUTHORS = contractOf("evidence.replay-authors.post");
 
 /** DUCTUS_PROTOCOL_VERSION of server/domain/evidence, as open and commit take it. */
 export const REPLAY_PROTOCOLS: readonly string[] = ["1"];
@@ -119,8 +123,27 @@ export function replayAnswer(read: ReplayReadResult): { readonly text: string } 
   }
 }
 
-/** The replay route over the main database's session and the storage of every institution. */
-export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route {
+type ReadPage = (token: string, body: ReplayRequest) => Promise<ReplayReadResult>;
+
+/** What both replay routes read through: one session, one storage, the same viewers. */
+function pageDeps({ withActor, payloads }: EvidenceReplayOptions, token: string) {
+  return {
+    source: createReplaySource(withActor, token),
+    payloads,
+    // F4-EDI-R05-SRV (B2): the same session and the same viewers as the source.
+    resolutions: createReplayResolutionReader(withActor, token),
+    restores: createReplayRestoreReader(withActor, token),
+    // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions, through the same viewers.
+    suggestions: createReplaySuggestionReader(withActor, token),
+  };
+}
+
+/** The guards, the body and the closed mapping of a replay route around its reader. */
+function replayRoute(
+  contract: RouteContract,
+  options: EvidenceReplayOptions,
+  readPage: ReadPage,
+): Route {
   const timeoutMs = options.timeoutMs ?? REPLAY_TIMEOUT_MS;
   return {
     contract,
@@ -137,21 +160,7 @@ export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route
       if (body === null) return refuse(refusal(422, "invalid"));
       let page: ReplayReadResult;
       try {
-        page = await readReplayPage(
-          {
-            source: createReplaySource(options.withActor, read.token),
-            payloads: options.payloads,
-            // F4-EDI-R05-SRV (B2): the same session and the same viewers as the source.
-            resolutions: createReplayResolutionReader(options.withActor, read.token),
-            sessions: createReplaySessionReader(options.withActor, read.token),
-            restores: createReplayRestoreReader(options.withActor, read.token),
-            // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions, through the same viewers.
-            suggestions: createReplaySuggestionReader(options.withActor, read.token),
-          },
-          body.documentId,
-          body.from,
-          body.pin,
-        );
+        page = await readPage(read.token, body);
       } catch (error) {
         // Only the class of the error: never its message, the request or a token.
         reportServerError("route", error, requestIdOf(response), contract.id);
@@ -164,4 +173,20 @@ export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route
       refuse(answer);
     },
   };
+}
+
+/** The replay route over the main database's session and the storage of every institution. */
+export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route {
+  return replayRoute(REPLAY, options, (token, { documentId, from, pin }) => {
+    const sessions = createReplaySessionReader(options.withActor, token);
+    return readReplayPage({ ...pageDeps(options, token), sessions }, documentId, from, pin);
+  });
+}
+
+/** IP-13: the same replay with the person who sent each segment, behind the same guards. */
+export function createEvidenceReplayAuthorsRoute(options: EvidenceReplayOptions): Route {
+  return replayRoute(REPLAY_AUTHORS, options, (token, { documentId, from, pin }) => {
+    const authors = createReplayAuthorReader(options.withActor, token);
+    return readReplayAuthorsPage({ ...pageDeps(options, token), authors }, documentId, from, pin);
+  });
 }

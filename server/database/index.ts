@@ -267,6 +267,12 @@ export type {
   ReceiptKeysRead,
 } from "./pending-receipt-signing.ts";
 export type {
+  ReplayAuthorName,
+  ReplayAuthorReader,
+  ReplayAuthorsResult,
+  ReplaySegmentAuthor,
+} from "./replay-authors.ts";
+export type {
   ReplayCheckpointsResult,
   ReplayHead,
   ReplayResolutionMark,
@@ -533,6 +539,7 @@ export {
   type PendingReceiptObjectRead,
   type PendingReceiptObjectSource,
 } from "./receipts/index.ts";
+export { createReplayAuthorReader } from "./replay-authors.ts";
 export {
   createReplayResolutionReader,
   createReplaySessionReader,

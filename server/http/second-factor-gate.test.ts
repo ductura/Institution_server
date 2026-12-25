@@ -256,47 +256,53 @@ describe("withSecondFactorGate", () => {
     }
   });
 
-  it("gates the replay for a teacher with the replay's own refusals", async () => {
-    const replay = contractOf("evidence.replay.post");
-    const bodyOf = (status: number) => replay.errors.find((e) => e.status === status)!.body;
-    const refused = await serve(reads({ ...TEACHER_ON, totp: "active" }), replay.id);
-    const answer = await refused.call();
-    expect(answer).toEqual({ status: 403, body: { status: "forbidden" } });
-    expect(Value.Check(bodyOf(403) as TSchema, answer.body)).toBe(true);
-    expect(refused.handler).not.toHaveBeenCalled();
-    await new Promise((done) => server!.close(done));
-    server = undefined;
-
-    const down = await serve(
-      async () => ({ status: "unavailable", reason: "status_malformed" }),
-      replay.id,
-    );
-    const unavailable = await down.call();
-    expect(unavailable).toEqual({ status: 503, body: { status: "unavailable", stage: "context" } });
-    expect(Value.Check(bodyOf(503) as TSchema, unavailable.body)).toBe(true);
-    await new Promise((done) => server!.close(done));
-    server = undefined;
-
-    const gone = await serve(async () => ({ status: "unauthenticated" }), replay.id);
-    const unauthenticated = await gone.call();
-    expect(unauthenticated).toEqual({ status: 401, body: { status: "unauthenticated" } });
-    expect(Value.Check(bodyOf(401) as TSchema, unauthenticated.body)).toBe(true);
-    expect(gone.handler).not.toHaveBeenCalled();
-    await new Promise((done) => server!.close(done));
-    server = undefined;
-
-    // The owner (no teacher setting asks of a student) and a confirmed teacher pass.
-    for (const value of [
-      { adminRequired: false, teacherRequired: false, totp: "none" as const },
-      { ...TEACHER_ON, confirmed: true },
-    ]) {
-      const { call, handler } = await serve(reads(value), replay.id);
-      expect((await call()).status).toBe(201);
-      expect(handler).toHaveBeenCalledOnce();
+  it.each(["evidence.replay.post", "evidence.replay-authors.post"])(
+    "gates %s for a teacher with the replay's own refusals",
+    async (routeId) => {
+      const replay = contractOf(routeId);
+      const bodyOf = (status: number) => replay.errors.find((e) => e.status === status)!.body;
+      const refused = await serve(reads({ ...TEACHER_ON, totp: "active" }), replay.id);
+      const answer = await refused.call();
+      expect(answer).toEqual({ status: 403, body: { status: "forbidden" } });
+      expect(Value.Check(bodyOf(403) as TSchema, answer.body)).toBe(true);
+      expect(refused.handler).not.toHaveBeenCalled();
       await new Promise((done) => server!.close(done));
       server = undefined;
-    }
-  });
+
+      const down = await serve(
+        async () => ({ status: "unavailable", reason: "status_malformed" }),
+        replay.id,
+      );
+      const unavailable = await down.call();
+      expect(unavailable).toEqual({
+        status: 503,
+        body: { status: "unavailable", stage: "context" },
+      });
+      expect(Value.Check(bodyOf(503) as TSchema, unavailable.body)).toBe(true);
+      await new Promise((done) => server!.close(done));
+      server = undefined;
+
+      const gone = await serve(async () => ({ status: "unauthenticated" }), replay.id);
+      const unauthenticated = await gone.call();
+      expect(unauthenticated).toEqual({ status: 401, body: { status: "unauthenticated" } });
+      expect(Value.Check(bodyOf(401) as TSchema, unauthenticated.body)).toBe(true);
+      expect(gone.handler).not.toHaveBeenCalled();
+      await new Promise((done) => server!.close(done));
+      server = undefined;
+
+      // The owner (no teacher setting asks of a student) and a confirmed teacher pass.
+      for (const value of [
+        { adminRequired: false, teacherRequired: false, totp: "none" as const },
+        { ...TEACHER_ON, confirmed: true },
+      ]) {
+        const { call, handler } = await serve(reads(value), replay.id);
+        expect((await call()).status).toBe(201);
+        expect(handler).toHaveBeenCalledOnce();
+        await new Promise((done) => server!.close(done));
+        server = undefined;
+      }
+    },
+  );
 
   it("leaves a request without a session cookie to the handler, without reading", async () => {
     const { call, handler, read } = await serve(reads({}));
@@ -618,6 +624,7 @@ describe("the gated routes", () => {
     ])
       expect(needsTeacherSecondFactor(id), id).toBe(true);
     expect(needsTeacherSecondFactorOwn("evidence.replay.post")).toBe(true);
+    expect(needsTeacherSecondFactorOwn("evidence.replay-authors.post")).toBe(true);
   });
 
   it("teacher's routes: none on a path that must stay reachable, none of the operator", () => {

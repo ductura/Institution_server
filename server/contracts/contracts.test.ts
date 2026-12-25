@@ -124,6 +124,7 @@ describe("route inventory", () => {
       "submission.submit-second.post: app/api/submission/v2/route.ts is not in the inventory",
       "submission.submit-third.post: app/api/submission/v3/route.ts is not in the inventory",
       "submission.submit-fourth.post: app/api/submission/v4/route.ts is not in the inventory",
+      "evidence.replay-authors.post: app/api/evidence/replay-authors/route.ts is not in the inventory",
       "evidence.team-changes.post: app/api/evidence/team-changes/route.ts is not in the inventory",
       "student.assignments.get: app/api/student/assignments/route.ts is not in the inventory",
       "student.access-log.get: app/api/student/works/[documentId]/access-log/route.ts is not in the inventory",

@@ -91,6 +91,7 @@ import {
   createEventExplanationRoutesFor,
   createEvidenceCommitRouteFor,
   createEvidenceOpenRoute,
+  createEvidenceReplayAuthorsRouteFor,
   createEvidenceReplayRouteFor,
   createTeamChangesRouteFor,
   createFacultyRuleRoutesFor,
@@ -886,6 +887,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true, true)],
   ],
   ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
+  [
+    "createEvidenceReplayAuthorsRouteFor",
+    () => [createEvidenceReplayAuthorsRouteFor(STAND_IN, STAND_IN)],
+  ],
   ["createTeamChangesRouteFor", () => [createTeamChangesRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],
   ["createWorkVersionsSecondRouteFor", () => [createWorkVersionsSecondRouteFor(STAND_IN)]],

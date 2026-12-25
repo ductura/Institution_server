@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
+  ReplayAuthorReader,
   ReplayHead,
   ReplayResolutionReader,
   ReplayRestoreReader,
@@ -33,6 +34,7 @@ import {
   REPLAY_PAYLOAD_READ_LIMIT,
   type ReplayReadResult,
 } from "./replay.ts";
+import { readReplayAuthorsPage } from "./replay-authors.ts";
 
 // Counts every verification, the step that derives a segment's hash.
 vi.mock("../domain/index.ts", async (importOriginal) => {
@@ -186,6 +188,19 @@ const sessions = (hashes: string[]): ReplaySessionReader => ({
     })),
   }),
 });
+const authors = (hashes: string[]): ReplayAuthorReader => ({
+  readAuthors: async () => ({
+    status: "found",
+    segments: hashes.map((segmentHash, index) => ({
+      segmentHash,
+      sessionId: "session-1",
+      acceptedAt: "2026-10-14T10:00:00.000Z",
+      authorId: `author-${index % 3}`,
+      givenName: "Lorem",
+      familyName: `Ipsum ${index % 3}`,
+    })),
+  }),
+});
 const suggestions: ReplaySuggestionReader = {
   readSuggestions: async () => ({ status: "found", events: [] }),
 };
@@ -212,6 +227,29 @@ function read(
     DOCUMENT,
     from,
     pin,
+  );
+}
+
+function readWithAuthors(
+  record: BuiltRecord,
+  payloads: InstitutionEvidencePayloadReader,
+  from: number,
+  authorReader: ReplayAuthorReader = authors(record.hashes),
+): Promise<ReplayReadResult> {
+  return readReplayAuthorsPage(
+    {
+      source: sourceOf(record.hashes),
+      payloads,
+      resolutions,
+      authors: authorReader,
+      suggestions,
+      restores: restores(null),
+    },
+    DOCUMENT,
+    from,
+    from === 0
+      ? null
+      : { segmentHash: record.hashes.at(-1) as string, segmentCount: record.hashes.length },
   );
 }
 
@@ -329,5 +367,39 @@ describe("readReplayPage with bounded parallel payload reads (ARH-R2)", () => {
       status: "unavailable",
       reason: "payload_missing",
     });
+  });
+});
+
+describe("readReplayAuthorsPage reads its payloads as the replay without authors does", () => {
+  it("keeps to the same limit, reads each segment once and the authors once per page", async () => {
+    const record = await buildRecord(40);
+    const store = await storeOf(record);
+    for (const from of [0, 17]) {
+      const plain = countingStore(store, record.hashes);
+      expect((await read(record, plain.reader, from)).status).toBe("ok");
+      const counting = countingStore(store, record.hashes);
+      const { readAuthors } = authors(record.hashes);
+      const counted = vi.fn(readAuthors);
+      const page = await readWithAuthors(record, counting.reader, from, { readAuthors: counted });
+      expect(page.status).toBe("ok");
+      expect(counting.state.maxInFlight).toBe(REPLAY_PAYLOAD_READ_LIMIT);
+      expect(counting.state.inFlight).toBe(0);
+      expect(counting.perHash).toStrictEqual(plain.perHash);
+      expect(counted).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("gives a page byte-equal to the serial one", async () => {
+    const record = await buildRecord(MAX_REPLAY_PAGE_SEGMENTS + 9);
+    const store = await storeOf(record);
+    for (const from of [0, MAX_REPLAY_PAGE_SEGMENTS]) {
+      const parallel = await readWithAuthors(
+        record,
+        countingStore(store, record.hashes).reader,
+        from,
+      );
+      expect(parallel.status).toBe("ok");
+      expect(parallel).toStrictEqual(await readWithAuthors(record, serialStore(store), from));
+    }
   });
 });

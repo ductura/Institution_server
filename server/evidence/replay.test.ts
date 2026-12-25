@@ -4,6 +4,8 @@ import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import type {
+  ReplayAuthorsResult,
+  ReplaySegmentAuthor,
   ReplayCheckpointsResult,
   ReplayHead as EvidenceChainHeadV2,
   ReplayResolutionReader,
@@ -49,6 +51,7 @@ import {
   restoreShaped,
   sessionsOf,
 } from "./replay.ts";
+import { readReplayAuthorsPage, type ReplayAuthorsPage } from "./replay-authors.ts";
 
 // Synthetic only: invented ids, people (Ana, Vesna) and Lorem ipsum.
 const INSTITUTION = "11111111-1111-4111-8111-111111111111";
@@ -1596,5 +1599,214 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
     );
     expect(result.status).toBe("ok");
     expect(order).toStrictEqual(["source", "resolutions", "restores"]);
+  });
+});
+
+/** IP-13: the people of a shared record; `luka` and `namesake` have the same name. */
+const PEOPLE = {
+  ana: ["aaaaaaaa-0000-4000-8000-000000000001", "Ana", "Žagar"],
+  iva: ["aaaaaaaa-0000-4000-8000-000000000002", "Iva", "Čop"],
+  luka: ["aaaaaaaa-0000-4000-8000-000000000003", "Luka", "Babić"],
+  namesake: ["aaaaaaaa-0000-4000-8000-000000000004", "Luka", "Babić"],
+} as const;
+type Sent = [who: keyof typeof PEOPLE, sessionId: string, acceptedAt?: string];
+
+const authorRows = (hashes: readonly string[], sent: readonly Sent[]): ReplaySegmentAuthor[] =>
+  sent.map(([who, sessionId, acceptedAt = MINUTE], index) => {
+    const [authorId, givenName, familyName] = PEOPLE[who];
+    const segmentHash = hashes[index] as string;
+    return { segmentHash, sessionId, acceptedAt, authorId, givenName, familyName };
+  });
+
+function authorsOf(answer: ReplayAuthorsResult) {
+  return { readAuthors: vi.fn(async (_documentId: string) => structuredClone(answer)) };
+}
+
+async function authorsPage(
+  source: ReplaySource,
+  payloads: InstitutionEvidencePayloadReader,
+  authors: ReturnType<typeof authorsOf>,
+  from = 0,
+  pin: EvidenceChainHeadV2 | null = null,
+) {
+  const shared = { resolutions: NONE, suggestions: NO_SUGGESTIONS, restores: NO_RESTORES };
+  const result = await readReplayAuthorsPage(
+    { source, payloads, authors, ...shared },
+    DOCUMENT,
+    from,
+    pin,
+  );
+  return result.status === "ok"
+    ? { ...result, page: JSON.parse(result.body) as ReplayAuthorsPage }
+    : result;
+}
+
+async function shared(sent: Sent[]) {
+  const record = await buildRecord(sent.map(() => ({})));
+  const authors = authorsOf({ status: "found", segments: authorRows(record.hashes, sent) });
+  const result = await authorsPage(sourceOf(found(record.hashes)), await storeOf(record), authors);
+  if (result.status !== "ok") throw new Error(result.status);
+  const nameOf = new Map(result.page.persons.map((p) => [p.person, p]));
+  return { record, body: result.body, page: result.page, nameOf };
+}
+
+describe("readReplayAuthorsPage (IP-13)", () => {
+  it("adds only people, authors and their sessions to the page of the replay", async () => {
+    const { record, page: withAuthors } = await shared([
+      ["ana", "s1"],
+      ["iva", "s2"],
+    ]);
+    const plain = await page(sourceOf(found(record.hashes)), await storeOf(record));
+    if (plain.status !== "ok") throw new Error(plain.status);
+    const { replayFormat, notice, persons, authors, sessions } = withAuthors;
+    const changed = ["replayFormat", "notice", "persons", "authors", "sessions"];
+    const common = (whole: object) =>
+      Object.fromEntries(Object.entries(whole).filter(([key]) => !changed.includes(key)));
+    expect(common(withAuthors)).toStrictEqual(common(plain.page));
+    expect(replayFormat).toBe("ductura.replay-authors.v1");
+    expect(notice).toBe("not_authorship_evidence");
+    expect([persons.length, authors.length, sessions.length]).toStrictEqual([2, 2, 2]);
+  });
+
+  it("puts people in alphabetical order, whoever wrote first or more often", async () => {
+    const { page: result } = await shared([
+      ["ana", "s1"],
+      ["ana", "s1"],
+      ["iva", "s2"],
+      ["luka", "s3"],
+    ]);
+    expect(result.persons.map((p) => p.familyName)).toStrictEqual(["Babić", "Čop", "Žagar"]);
+  });
+
+  it("keeps two people of the same name two people", async () => {
+    const { page: result, nameOf } = await shared([
+      ["luka", "s1"],
+      ["namesake", "s2"],
+    ]);
+    expect(nameOf.size).toBe(2);
+    expect(result.persons.map((p) => p.familyName)).toStrictEqual(["Babić", "Babić"]);
+    expect(result.authors[0]?.person).not.toBe(result.authors[1]?.person);
+  });
+
+  it("does not open a session for every segment while two people write in turn", async () => {
+    const later = "2026-10-14T10:05:00.000Z";
+    const { page: result } = await shared([
+      ["ana", "s1"],
+      ["iva", "s2"],
+      ["ana", "s1", later],
+      ["iva", "s2", later],
+    ]);
+    const [ana, iva] = result.authors.map((author) => author.person);
+    const times = { startedAt: MINUTE, endedAt: later };
+    expect(result.sessions).toStrictEqual([
+      { number: 1, person: ana, firstIndex: 0, lastIndex: 2, ...times },
+      { number: 2, person: iva, firstIndex: 1, lastIndex: 3, ...times },
+    ]);
+    expect(result.authors.map((author) => author.session)).toStrictEqual([1, 2, 1, 2]);
+  });
+
+  it("keeps two devices of one person apart and never joins two people by a session name", async () => {
+    const { page: result } = await shared([
+      ["ana", "same"],
+      ["ana", "other"],
+      ["iva", "same"],
+    ]);
+    const [first, second, third] = result.authors;
+    expect(first?.person).toBe(second?.person);
+    expect(third?.person).not.toBe(first?.person);
+    expect(result.authors.map((author) => author.session)).toStrictEqual([1, 2, 3]);
+  });
+
+  it("carries no account, no session name of a device and no amount per person", async () => {
+    const { body, page: result } = await shared([
+      ["ana", "device-label-7"],
+      ["iva", "device-label-8"],
+    ]);
+    expect(body).not.toContain("device-label");
+    for (const [authorId] of Object.values(PEOPLE)) expect(body).not.toContain(authorId);
+    for (const person of result.persons) {
+      expect(Object.keys(person).sort()).toStrictEqual(["familyName", "givenName", "person"]);
+    }
+  });
+
+  it("gives the same people and authors on every page, and the sessions on the first", async () => {
+    const count = MAX_REPLAY_PAGE_SEGMENTS + 2;
+    const record = await buildRecord(Array.from({ length: count }, () => ({})));
+    const sent = record.hashes.map((_, i): Sent => (i % 2 === 0 ? ["ana", "s1"] : ["iva", "s2"]));
+    const authors = authorsOf({ status: "found", segments: authorRows(record.hashes, sent) });
+    const store = await storeOf(record);
+    const source = sourceOf(found(record.hashes), {
+      [docHash(MAX_REPLAY_PAGE_SEGMENTS)]: CHECKPOINT_TEXT,
+    });
+    const first = await authorsPage(source, store, authors);
+    if (first.status !== "ok") throw new Error(first.status);
+    expect(first.page.next).toBe(MAX_REPLAY_PAGE_SEGMENTS);
+    expect(first.page.authors).toHaveLength(MAX_REPLAY_PAGE_SEGMENTS);
+    const second = await authorsPage(
+      source,
+      store,
+      authors,
+      first.page.next ?? 0,
+      headOf(record.hashes),
+    );
+    if (second.status !== "ok") throw new Error(second.status);
+    expect(second.page.persons).toStrictEqual(first.page.persons);
+    expect(second.page.authors).toStrictEqual(first.page.authors.slice(0, 2));
+    expect(second.page.sessions).toStrictEqual([]);
+  });
+
+  it("is no page at all when a segment has no author", async () => {
+    const record = await buildRecord([{}, {}]);
+    const store = await storeOf(record);
+    const refused = { status: "unavailable", reason: "authors_unavailable" };
+    const [only] = authorRows(record.hashes, [["ana", "s1"]]);
+    for (const answer of [
+      { status: "found", segments: [] },
+      { status: "found", segments: [only as ReplaySegmentAuthor] },
+      { status: "unavailable", reason: "authors_malformed" },
+    ] satisfies ReplayAuthorsResult[]) {
+      const source = sourceOf(found(record.hashes));
+      expect(await authorsPage(source, store, authorsOf(answer))).toStrictEqual(refused);
+    }
+    const failing = { readAuthors: vi.fn(async () => Promise.reject(new Error("db"))) };
+    expect(await authorsPage(sourceOf(found(record.hashes)), store, failing)).toStrictEqual(
+      refused,
+    );
+  });
+
+  it("answers as the record stands when it or the access changed between the two reads", async () => {
+    const record = await buildRecord([{}, {}]);
+    const store = await storeOf(record);
+    const none = authorsOf({ status: "found", segments: [] });
+    const now = found(record.hashes);
+    const cases: [ReplaySourceResult, string][] = [
+      [{ status: "not_found" }, "not_found"],
+      [{ status: "unauthenticated" }, "unauthenticated"],
+      [{ ...now, withheld: true } as ReplaySourceResult, "not_found"],
+      [found(record.hashes.slice(0, 1)), "record_changed"],
+    ];
+    for (const [after, status] of cases) {
+      expect(await authorsPage(changingSource([now, after]), store, none)).toStrictEqual({
+        status,
+      });
+    }
+    const gone = authorsOf({ status: "unauthenticated" });
+    expect(await authorsPage(sourceOf(now), store, gone)).toStrictEqual({
+      status: "unauthenticated",
+    });
+  });
+
+  it("reads no author when access is refused, and has no people while nothing is written", async () => {
+    const store = await storeOf(await buildRecord([{}]));
+    const authors = authorsOf({ status: "found", segments: [] });
+    const withheld = { ...found([docHash(1)]), withheld: true } as ReplaySourceResult;
+    for (const source of [{ status: "not_found" } as const, withheld]) {
+      expect(await authorsPage(sourceOf(source), store, authors)).toStrictEqual({
+        status: "not_found",
+      });
+    }
+    const empty = await authorsPage(sourceOf(found([])), store, authors);
+    expect(empty).toMatchObject({ page: { persons: [], authors: [], sessions: [], segments: [] } });
+    expect(authors.readAuthors).not.toHaveBeenCalled();
   });
 });

@@ -137,6 +137,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-source.ts"],
   },
   {
+    // IP-13: the author, session and acceptance minute of each segment of the record.
+    fn: "app.read_replay_authors",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/508-replay-authors.sql",
+    callers: ["server/database/replay-authors.ts"],
+  },
+  {
     // SRV-PRIJEDLOG-DNEVNIK: the accepted teacher's suggestions the record holds, with their anchor.
     fn: "app.read_replay_suggestions",
     returns: "content",

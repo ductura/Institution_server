@@ -57,7 +57,7 @@ const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/;
 type Row = Record<string, unknown>;
 
 /** ZD401: no open session (DAN-85). Anything else is rethrown. */
-function isUnauthenticated(error: unknown): boolean {
+export function isUnauthenticated(error: unknown): boolean {
   return Boolean(error && typeof error === "object" && "code" in error && error.code === "ZD401");
 }
 

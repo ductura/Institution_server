@@ -397,6 +397,7 @@ export {
 } from "./error-catalog.ts";
 export {
   createEvidenceCommitRouteFor,
+  createEvidenceReplayAuthorsRouteFor,
   createEvidenceReplayRouteFor,
   createTeamChangesRouteFor,
   evidenceIngestDependencies,
@@ -417,6 +418,7 @@ export {
   type EvidenceOpenOptions,
 } from "./evidence-open.ts";
 export {
+  createEvidenceReplayAuthorsRoute,
   createEvidenceReplayRoute,
   parseReplayRequest,
   REPLAY_MAX_BYTES,

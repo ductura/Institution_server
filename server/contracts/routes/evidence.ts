@@ -673,6 +673,113 @@ const ReplayHead = closed({ segmentHash: Sha256, segmentCount: Positive });
 /** A whole UTC minute, the form of a receipt's acceptedAt. */
 const ReplayMinute = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$" });
 
+/** The request of both replay routes. */
+const REPLAY_REQUEST = {
+  contentType: "application/json",
+  maxBodyBytes: 1024,
+  // The first page has no head; every later page has the head the first one reported.
+  body: Type.Union([
+    closed({ documentId: Type.String(), from: Type.Literal(0) }),
+    closed({ documentId: Type.String(), from: Positive, head: ReplayHead }),
+  ]),
+} as const;
+const ReplayResolutions = Type.Record(
+  Type.String({ pattern: "^[0-9a-f]{64}$" }),
+  closed({ kind: Type.Literal("keep_local"), conflictBaseRevision: Count }),
+  {
+    additionalProperties: false,
+    description:
+      "Per segment hash on this page whose revision was committed over a conflict: " +
+      "the text of the committing device was kept over revision conflictBaseRevision. " +
+      "A segment without an entry resolved no conflict; the same for owner and teacher. " +
+      "Sent on every page since 1.193.0.",
+  },
+);
+const ReplayRestores = Type.Record(
+  Type.String({ pattern: "^[0-9a-f]{64}$" }),
+  closed({
+    kind: Type.Literal("restore"),
+    revision: Positive,
+    restoredFromRevision: Positive,
+  }),
+  {
+    additionalProperties: false,
+    description:
+      "Per segment hash on this page whose revision the server recorded as a restore " +
+      "of an earlier version (work.restore.post): the revision the segment committed " +
+      "and restoredFromRevision, the earlier revision whose text it put back, always " +
+      "lower. Named only for a segment whose last change has the shape of a restore " +
+      "(source unattributed), so the segment's last change is the restore, to be shown " +
+      "as one, never as typing or a paste. A segment without an entry is not shown as a " +
+      "restore; the same for owner and teacher. Sent on every page since 1.350.0.",
+  },
+);
+const ReplaySuggestions = Type.Record(
+  Type.String({ pattern: "^[0-9a-f]{64}$" }),
+  closed({
+    kind: Type.Literal("accepted_suggestion"),
+    suggestionId: Type.String({
+      pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    }),
+    authorRole: Type.Literal("teacher"),
+    anchor: closed({
+      nodeId: Type.String(),
+      quote: Type.String(),
+      prefix: Type.String(),
+      suffix: Type.String(),
+      startHint: Type.Integer(),
+      endHint: Type.Integer(),
+    }),
+    beforeRevision: Count,
+  }),
+  {
+    additionalProperties: false,
+    description:
+      "Per segment hash on this page whose revision is exactly a teacher's suggestion " +
+      "the student owner accepted and applied (an event of the writing log): the id of " +
+      "the suggestion, the role of its author in the relation to the work (never the " +
+      "author), the anchor it was made on and `beforeRevision`, the version before the " +
+      "suggestion. The student's own commit binds it; the teacher writes neither the " +
+      "document nor the chain. A segment without an entry holds no accepted suggestion; " +
+      "the same for owner and teacher. Since 1.345.0.",
+  },
+);
+const REPLAY_ERRORS = [
+  refusal(403, "forbidden"),
+  refusal(426, "upgrade_required"),
+  refusal(415, "unsupported_media_type"),
+  refusal(401, "unauthenticated"),
+  refusal(413, "too_large"),
+  refusal(408, "timeout"),
+  refusal(400, "bad_request"),
+  refusal(422, "invalid"),
+  refusal(404, "not_found"),
+  refusal(409, "record_changed"),
+  unavailable(["context", "storage"]),
+];
+/** What both replay routes say of a page, besides who and in which session. */
+const REPLAY_PAGE = {
+  segmentCount: Count,
+  head: Type.Union([ReplayHead, Type.Null()]),
+  from: Count,
+  next: Type.Union([Positive, Type.Null()]),
+  /** Only on the first page: the canonical document before the first change. */
+  startDocument: Type.Union([Type.String(), Type.Null()]),
+  /** Exact canonical segment texts, at least one unless the record is empty. */
+  segments: Type.Array(Type.String(), { maxItems: MAX_REPLAY_PAGE_SEGMENTS }),
+  /** Per chain break on this page: the checkpoint text the replay resumes from. */
+  resumeDocuments: Type.Record(Type.String({ pattern: "^[0-9a-f]{64}$" }), Type.String(), {
+    additionalProperties: false,
+  }),
+};
+const REPLAY_SESSION = {
+  number: Positive,
+  firstIndex: Count,
+  lastIndex: Count,
+  startedAt: ReplayMinute,
+  endedAt: ReplayMinute,
+};
+
 export const replay = defineRoute({
   id: "evidence.replay.post",
   method: "POST",
@@ -687,146 +794,112 @@ export const replay = defineRoute({
     "an id that cannot exist or a page past the end is 404. A record that no longer ends at " +
     "`head` is 409 record_changed (read again from the first page); a record that does not " +
     "verify is 503, never a partial page.",
-  request: {
-    contentType: "application/json",
-    maxBodyBytes: 1024,
-    // The first page has no head; every later page has the head the first one reported.
-    body: Type.Union([
-      closed({ documentId: Type.String(), from: Type.Literal(0) }),
-      closed({ documentId: Type.String(), from: Positive, head: ReplayHead }),
-    ]),
-  },
+  request: REPLAY_REQUEST,
   responses: [
     {
       status: 200,
       description: "one page, its JCS text unchanged",
       body: closed({
         replayFormat: Type.Literal("ductus-evidence-replay-v1"),
-        segmentCount: Count,
-        head: Type.Union([ReplayHead, Type.Null()]),
-        from: Count,
-        next: Type.Union([Positive, Type.Null()]),
-        /** Only on the first page: the canonical document before the first change. */
-        startDocument: Type.Union([Type.String(), Type.Null()]),
-        /** Exact canonical segment texts, at least one unless the record is empty. */
-        segments: Type.Array(Type.String(), { maxItems: MAX_REPLAY_PAGE_SEGMENTS }),
-        /** Per chain break on this page: the checkpoint text the replay resumes from. */
-        resumeDocuments: Type.Record(Type.String({ pattern: "^[0-9a-f]{64}$" }), Type.String(), {
-          additionalProperties: false,
-        }),
+        ...REPLAY_PAGE,
         // F4-EDI-R05-SRV (B2): per segment on this page committed over a conflict.
         // Optional for clients of older versions; this server always sends it.
-        resolutions: Type.Optional(
-          Type.Record(
-            Type.String({ pattern: "^[0-9a-f]{64}$" }),
-            closed({ kind: Type.Literal("keep_local"), conflictBaseRevision: Count }),
-            {
-              additionalProperties: false,
-              description:
-                "Per segment hash on this page whose revision was committed over a conflict: " +
-                "the text of the committing device was kept over revision conflictBaseRevision. " +
-                "A segment without an entry resolved no conflict; the same for owner and teacher. " +
-                "Sent on every page since 1.193.0.",
-            },
-          ),
-        ),
+        resolutions: Type.Optional(ReplayResolutions),
         // SRV-VRACANJE-VERZIJE-DNEVNIK: per segment on this page whose revision was recorded
         // as a restore of an earlier version. Optional for clients of older versions; this
         // server always sends it.
-        restores: Type.Optional(
-          Type.Record(
-            Type.String({ pattern: "^[0-9a-f]{64}$" }),
-            closed({
-              kind: Type.Literal("restore"),
-              revision: Positive,
-              restoredFromRevision: Positive,
-            }),
-            {
-              additionalProperties: false,
-              description:
-                "Per segment hash on this page whose revision the server recorded as a restore " +
-                "of an earlier version (work.restore.post): the revision the segment committed " +
-                "and restoredFromRevision, the earlier revision whose text it put back, always " +
-                "lower. Named only for a segment whose last change has the shape of a restore " +
-                "(source unattributed), so the segment's last change is the restore, to be shown " +
-                "as one, never as typing or a paste. A segment without an entry is not shown as a " +
-                "restore; the same for owner and teacher. Sent on every page since 1.350.0.",
-            },
-          ),
-        ),
+        restores: Type.Optional(ReplayRestores),
         // REPRO-SESIJE-SRV (D-239): the writing sessions of the whole record, first page only.
         // Optional for clients of older versions; this server always sends it.
         sessions: Type.Optional(
-          Type.Array(
-            closed({
-              number: Positive,
-              firstIndex: Count,
-              lastIndex: Count,
-              startedAt: ReplayMinute,
-              endedAt: ReplayMinute,
-            }),
-            {
-              description:
-                "The writing sessions of the record up to `head`, in chain order: a run of " +
-                "consecutive segments written in one opening of the work. `number` counts from 1; " +
-                "`firstIndex` and `lastIndex` are segment indices of the record (as `from`); " +
-                "`startedAt` and `endedAt` are the whole UTC minutes in which the server accepted " +
-                "the first and the last segment of the session. Filled on the first page only " +
-                "(empty on every later page and for a record without segments); the same for " +
-                "owner and teacher. Since 1.256.0.",
-            },
-          ),
+          Type.Array(closed(REPLAY_SESSION), {
+            description:
+              "The writing sessions of the record up to `head`, in chain order: a run of " +
+              "consecutive segments written in one opening of the work. `number` counts from 1; " +
+              "`firstIndex` and `lastIndex` are segment indices of the record (as `from`); " +
+              "`startedAt` and `endedAt` are the whole UTC minutes in which the server accepted " +
+              "the first and the last segment of the session. Filled on the first page only " +
+              "(empty on every later page and for a record without segments); the same for " +
+              "owner and teacher. Since 1.256.0.",
+          }),
         ),
         // SRV-PRIJEDLOG-DNEVNIK: per segment on this page whose revision holds an accepted
         // teacher's suggestion. Optional for clients of older versions; this server always sends it.
-        suggestions: Type.Optional(
-          Type.Record(
-            Type.String({ pattern: "^[0-9a-f]{64}$" }),
-            closed({
-              kind: Type.Literal("accepted_suggestion"),
-              suggestionId: Type.String({
-                pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-              }),
-              authorRole: Type.Literal("teacher"),
-              anchor: closed({
-                nodeId: Type.String(),
-                quote: Type.String(),
-                prefix: Type.String(),
-                suffix: Type.String(),
-                startHint: Type.Integer(),
-                endHint: Type.Integer(),
-              }),
-              beforeRevision: Count,
-            }),
-            {
-              additionalProperties: false,
-              description:
-                "Per segment hash on this page whose revision is exactly a teacher's suggestion " +
-                "the student owner accepted and applied (an event of the writing log): the id of " +
-                "the suggestion, the role of its author in the relation to the work (never the " +
-                "author), the anchor it was made on and `beforeRevision`, the version before the " +
-                "suggestion. The student's own commit binds it; the teacher writes neither the " +
-                "document nor the chain. A segment without an entry holds no accepted suggestion; " +
-                "the same for owner and teacher. Since 1.345.0.",
-            },
-          ),
-        ),
+        suggestions: Type.Optional(ReplaySuggestions),
       }),
     },
   ],
-  errors: [
-    refusal(403, "forbidden"),
-    refusal(426, "upgrade_required"),
-    refusal(415, "unsupported_media_type"),
-    refusal(401, "unauthenticated"),
-    refusal(413, "too_large"),
-    refusal(408, "timeout"),
-    refusal(400, "bad_request"),
-    refusal(422, "invalid"),
-    refusal(404, "not_found"),
-    refusal(409, "record_changed"),
-    unavailable(["context", "storage"]),
+  errors: REPLAY_ERRORS,
+});
+
+/** A person of a shared work, only within this record: 16 hex characters. */
+const ReplayPersonLabel = Type.String({ pattern: "^[0-9a-f]{16}$" });
+
+export const replayAuthors = defineRoute({
+  id: "evidence.replay-authors.post",
+  method: "POST",
+  path: "/api/v1/evidence/replay-authors",
+  inventory: "app/api/evidence/replay-authors/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "One page of the replay of a work with the person who sent each segment. The request, the " +
+    "guards, the page, `head` and every refusal are those of evidence.replay.post; `authors` " +
+    "names one person per segment of the page. The author is the person signed in when the " +
+    "server accepted the segment, never a value of the device. While names are hidden from the " +
+    "teacher the work is 404, as for evidence.replay.post. A record with a segment whose author " +
+    "is not known is 503, never a partial page. No answer counts, measures or ranks people. " +
+    "Since 1.464.0.",
+  request: REPLAY_REQUEST,
+  responses: [
+    {
+      status: 200,
+      description: "one page, its JCS text unchanged",
+      body: closed({
+        replayFormat: Type.Literal("ductura.replay-authors.v1"),
+        notice: Type.Literal("not_authorship_evidence", {
+          description: "Who sent a segment is not evidence of who thought of its text.",
+        }),
+        ...REPLAY_PAGE,
+        resolutions: ReplayResolutions,
+        restores: ReplayRestores,
+        suggestions: ReplaySuggestions,
+        persons: Type.Array(
+          Type.Union([
+            closed({
+              person: ReplayPersonLabel,
+              givenName: Type.String({ minLength: 1 }),
+              familyName: Type.String({ minLength: 1 }),
+            }),
+            closed({
+              person: ReplayPersonLabel,
+              givenName: Type.Null(),
+              familyName: Type.Null(),
+            }),
+          ]),
+          {
+            description:
+              "Everyone who sent a segment of the record up to `head`, the same on every page, in " +
+              "alphabetical order. Both names are null when the account has no stored name; such " +
+              "people stand last. `person` tells apart two people of the same name or without " +
+              "one; it means nothing outside this record.",
+          },
+        ),
+        authors: Type.Array(closed({ person: ReplayPersonLabel, session: Positive }), {
+          maxItems: MAX_REPLAY_PAGE_SEGMENTS,
+          description:
+            "One entry per segment of this page, in the order of `segments`: its person and the " +
+            "`number` of its session.",
+        }),
+        sessions: Type.Array(closed({ ...REPLAY_SESSION, person: ReplayPersonLabel }), {
+          description:
+            "The writing sessions of each person up to `head`: the segments one person sent in " +
+            "one opening of the work, so sessions of two people may overlap. Times are whole UTC " +
+            "minutes. Filled on the first page only.",
+        }),
+      }),
+    },
   ],
+  errors: REPLAY_ERRORS,
 });
 
 // IP-6 (docs/contracts/work-team-v1.md, "Dohvat promjena"): the changes of a team's
@@ -916,5 +989,6 @@ export const evidenceRoutes = [
   submitV3,
   submitV4,
   replay,
+  replayAuthors,
   teamChanges,
 ] as const;
