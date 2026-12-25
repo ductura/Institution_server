@@ -1,7 +1,6 @@
+import { listComparer } from "./order.ts";
 import type { CitationStyle } from "./style.ts";
 import { CitationInputError, type Author, type Person, type Source } from "./types.ts";
-
-const collator = new Intl.Collator("hr", { sensitivity: "base" });
 
 function required(value: string | undefined, field: string): string {
   const trimmed = value?.trim() ?? "";
@@ -216,10 +215,10 @@ function sortKey(author: Author): string {
     : (author.acronym ?? author.name);
 }
 
-function compareSources(a: Source, b: Source): number {
+function compareSources(a: Source, b: Source, inList: ReturnType<typeof listComparer>): number {
   const length = Math.min(a.authors.length, b.authors.length);
   for (let i = 0; i < length; i++) {
-    const byName = collator.compare(sortKey(a.authors[i]!), sortKey(b.authors[i]!));
+    const byName = inList(sortKey(a.authors[i]!), sortKey(b.authors[i]!));
     if (byName !== 0) return byName;
   }
   if (a.authors.length !== b.authors.length) return a.authors.length - b.authors.length;
@@ -247,7 +246,8 @@ function yearSuffixAt(index: number): string {
 
 /** Alphabetical by family name (Croatian collation), then chronological. Does not mutate the input. */
 export function sortBibliography<T extends Source>(sources: readonly T[]): T[] {
-  return [...sources].sort(compareSources);
+  const inList = listComparer();
+  return [...sources].sort((a, b) => compareSources(a, b, inList));
 }
 
 /**
@@ -264,12 +264,13 @@ export function assignYearSuffixes<T extends Source>(sources: readonly T[]): T[]
     groups.set(key, [...(groups.get(key) ?? []), source]);
   }
   const suffixes = new Map<T, string>();
+  const inList = listComparer();
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     const taken = new Set(group.flatMap((s) => (s.yearSuffix === undefined ? [] : [s.yearSuffix])));
     const unsuffixed = group
       .filter((s) => s.yearSuffix === undefined)
-      .sort((x, y) => collator.compare(x.title, y.title));
+      .sort((x, y) => inList(x.title, y.title));
     let next = 0;
     for (const source of unsuffixed) {
       while (taken.has(yearSuffixAt(next))) next++;
