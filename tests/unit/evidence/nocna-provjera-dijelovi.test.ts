@@ -323,6 +323,22 @@ describe("a work checked in parts", () => {
     expect(world.walk("rad-a").at(-1)?.to).toBe(COUNT);
   });
 
+  // One key signs thousands of receipts of a part; the record takes a short list.
+  it("records every signing key of a part once", async () => {
+    await world.add("rad-a");
+    const { recordPart } = world.deps();
+    const keys: (readonly string[] | undefined)[] = [];
+    await world
+      .worker({
+        recordPart: async (record) => {
+          keys.push(record.proof?.keyIds);
+          return recordPart(record);
+        },
+      })
+      .candidates(new Date(SLOT), new AbortController().signal);
+    expect(keys).toEqual([[KEY_ID], [KEY_ID], [KEY_ID]]);
+  });
+
   it("continues from its last checked part when it grows", async () => {
     await world.add("rad-a", 3);
     await world.night();

@@ -490,7 +490,8 @@ export async function runNightlyPartCheck(
           proof: {
             receiptHash: outcome.lastReceiptDigest!,
             documentHash: outcome.summary.finalDocumentSha256,
-            keyIds: outcome.summary.receiptKeyIds,
+            // Every key once: the summary names one per receipt, however long the part.
+            keyIds: [...new Set(outcome.summary.receiptKeyIds)],
           },
         }),
       );
