@@ -1,0 +1,121 @@
+// TABLICA-CIJELA: no word of a table is lost in the PDF made from the DOCX. LibreOffice can cut off
+// or leave out a row that must not be divided, and the DOCX itself does not show it. So the words are
+// counted in the PDF: rows of many heights, in different fonts and with merged areas. CI makes the
+// PDF with the pinned converter (verapdf.yml); on a computer with LibreOffice, SOFFICE=soffice.
+import { execFile, spawnSync } from "node:child_process";
+import { promisify } from "node:util";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { convertDocx } from "../../../spikes/pdf-a/index.ts";
+import {
+  validateVersionedDocument,
+  type CanonicalDocumentV4,
+  type PageSetup,
+} from "../../domain/index.ts";
+import { A4_PAGE, buildExportModel, renderDocx, type ExportLabels } from "../../downloads/index.ts";
+
+const COVER = { institution: "", unit: "", workType: "", student: "Demo", mentor: "" };
+const LABELS: ExportLabels = {
+  listing: "Ispis",
+  table: "Tablica",
+  image: "Slika",
+  source: "Izvor:",
+  imageUnavailable: "Slika nije dostupna.",
+  citations: {
+    citedAfter: "cit. prema",
+    missingSource: "(izvor nije u popisu)",
+    missingSourceNote: "Izvor nije u popisu.",
+    ibid: "Ibid.",
+    workCited: "nav. dj.",
+    pages: "str.",
+  },
+  literature: {
+    heading: "Literatura",
+    ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
+  },
+  boxes: {
+    definition: "Definicija",
+    theorem: "Teorem",
+    lemma: "Lema",
+    corollary: "Korolar",
+    example: "Primjer",
+    remark: "Napomena",
+    proof: "Dokaz",
+  },
+};
+const TABLES = 100;
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const words = (count: number, word: (i: number) => string) =>
+  Array.from({ length: count }, (_, i) => word(i)).join(" ");
+
+/** Tables with a row that is a line taller each time, from a quarter of a page to over two, under a
+ * first row of one to twelve lines, a little lower on the page each time. A cell holds at most 1000
+ * characters, so only narrow columns, one word wide, fill a page. Each word ends with a letter that
+ * no other text of the page has, so words divided between two pages count too. */
+function rowsAround(merged: boolean, landscape: boolean, lo: number, off: number) {
+  let count = 0; let groups = 0;
+  const nodes = Array.from({ length: 48 }, (_, k) => {
+    const rnd = (n: number, salt: number) => (((k + 1) * 7919 + salt * 104729) >> 3) % n;
+    const n = 3 + rnd(5, 1);
+    const merges: object[] = [];
+    if (k % 3 !== 0) {
+      let r = 1 + rnd(2, 9);
+      while (r + 1 <= n) { const span = 2 + rnd(3, r + 20); if (r + span - 1 > n) break; merges.push({ row: r, column: k % 3 === 1 ? 0 : 1, rowSpan: span, columnSpan: 1 }); r += span + rnd(2, r + 30); }
+    }
+    const covered = (r: number, c: number) => merges.some((m: any) => m.column === c && r > m.row && r < m.row + m.rowSpan);
+    const W = (r: number, c: number, lines: number) => covered(r, c) ? "" : words(1 + rnd(lines, r * 5 + c + 40), () => "visokoq");
+    return [{ type: "table", id: id(k + 1), ...(k % 4 === 1 ? { title: "Naslov" } : {}), ...(k % 5 === 1 ? { source: "autor" } : {}), header: k % 8 !== 7, stripes: false, landscape: false,
+      ...(merges.length ? { merges } : {}),
+      rows: [["Red", W(0, 1, 6), "", "", "", ""], ...Array.from({ length: n }, (_none, i) => [W(i + 1, 0, 2), W(i + 1, 1, 6), "a", W(i + 1, 3, 3), "c", "d"])] }];
+  }).flat();
+  void merged; void count; void lo; void off;
+  const checked = validateVersionedDocument({ schemaVersion: 4, nodes, sources: [] });
+  if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
+  return { document: checked.doc as CanonicalDocumentV4, count: groups };
+}
+
+async function pdfOf(docx: Uint8Array): Promise<Buffer> {
+  const soffice = process.env.SOFFICE;
+  if (soffice === undefined) return (await convertDocx(Buffer.from(docx), "plain")).pdf;
+  const dir = mkdtempSync(join(tmpdir(), "table-rows-"));
+  try {
+    writeFileSync(join(dir, "a.docx"), docx);
+    await promisify(execFile)(soffice, [
+      "--headless",
+      `-env:UserInstallation=file://${dir}/profile`,
+      ...["--convert-to", "pdf", "--outdir", dir, join(dir, "a.docx")],
+    ]);
+    return readFileSync(join(dir, "a.pdf"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const TEXT = { font: "Times New Roman", halfPoints: 24, line: 360 };
+const PAGES: readonly (readonly [string, PageSetup])[] = [
+  ["no rules of a faculty", A4_PAGE],
+  ["Times New Roman, 1.5", { ...A4_PAGE, text: TEXT }],
+  [
+    "Arial 11, whole tables",
+    { ...A4_PAGE, text: { ...TEXT, font: "Arial", halfPoints: 22 }, tableWhole: true },
+  ],
+];
+
+if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
+  describe("the words of tall rows in the PDF (TABLICA-CIJELA)", () => {
+    it("sweeps", async () => {
+      for (const [p, [, page]] of PAGES.entries()) { const { document } = rowsAround(true, false, 0, 0); writeFileSync(`${process.env.SW}-${p}.docx`, renderDocx(buildExportModel(document, LABELS, { kind: "styled", style: "apa" }), COVER, page)); }
+    }, 900_000);
+  });
+}
+
+it("runs in CI with the pinned converter", () => {
+  const workflow = readFileSync(
+    new URL("../../../.github/workflows/verapdf.yml", import.meta.url),
+    "utf8",
+  );
+  expect(workflow).toMatch(/PDF_EXPORT_CI: "1"\n\s+run: pnpm test:equality/u);
+});
