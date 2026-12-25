@@ -388,7 +388,7 @@ const CASES: readonly Case[] = [
     ],
     back: captioned({
       lost: ["captionAsText", "imageLayout"],
-      out: [line("Slika 1. Graf"), image({ widthPercent: 52 }), line("Izvor: Autor")],
+      out: [image({ widthPercent: 52 }), line("Slika 1. Graf"), line("Izvor: Autor")],
     }),
   },
   {
@@ -397,7 +397,7 @@ const CASES: readonly Case[] = [
     back: {
       5: {
         lost: ["captionAsText", "imageLayout"],
-        out: [line("Slika 1."), image({ widthPercent: 52 })],
+        out: [image({ widthPercent: 52 }), line("Slika 1.")],
         fields: 1,
       },
     },

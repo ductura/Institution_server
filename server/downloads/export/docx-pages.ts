@@ -45,10 +45,15 @@ function closeSection(xml: string, sect: string): string {
 }
 
 function breakBefore(xml: string): string {
-  if (xml.startsWith("<w:p><w:pPr>")) {
-    return xml.replace(/^(<w:p><w:pPr>(?:<w:pStyle [^>]+\/>)?)/u, "$1<w:pageBreakBefore/>");
-  }
-  return xml.replace("<w:p>", "<w:p><w:pPr><w:pageBreakBefore/></w:pPr>");
+  // The first paragraph, also when it is a cell of a table whose caption is below. The order in
+  // w:pPr is fixed: style, keepNext, pageBreakBefore.
+  return xml.replace(
+    /<w:p>(?:<w:pPr>((?:<w:pStyle [^>]+\/>)?(?:<w:keepNext\/>)?)|)/u,
+    (all, before?: string) =>
+      before === undefined
+        ? "<w:p><w:pPr><w:pageBreakBefore/></w:pPr>"
+        : `${all}<w:pageBreakBefore/>`,
+  );
 }
 
 export function isIntroduction(text: string): boolean {
