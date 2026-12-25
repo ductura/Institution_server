@@ -4,12 +4,15 @@ import { fileURLToPath } from "node:url";
 import { DOCS_ONLY_PATHS } from "./docs-allowlist.ts";
 
 // CI-BRZ-SRV-DB-OPSEG: nodb runs every leg of checks but not the database job.
-export type Profile = "docs" | "nodb" | "full";
+// CI-ISTI-SADRZAJ: tested is a push to main whose tree its pull request already
+// passed on (tested.ts); classifyDiff never gives it.
+export type Profile = "docs" | "nodb" | "tested" | "full";
 export type Job = "checks" | "database";
 
 const JOBS: Readonly<Record<Profile, readonly Job[]>> = Object.freeze({
   docs: Object.freeze(["checks"] as const),
   nodb: Object.freeze(["checks"] as const),
+  tested: Object.freeze(["checks"] as const),
   full: Object.freeze(["checks", "database"] as const),
 });
 
