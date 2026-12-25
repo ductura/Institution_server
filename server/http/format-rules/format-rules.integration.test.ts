@@ -196,6 +196,7 @@ it("fills font, size and spacing from the verified rules of the institution's pa
       citationStyle: null,
       titlePageTemplateId: null,
       declarationId: null,
+      tableLines: "grid",
       rules: INVENTED.pravila.map((r) => ({
         ruleId: r.ruleId,
         label: r.label,
