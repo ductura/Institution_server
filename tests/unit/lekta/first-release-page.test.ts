@@ -37,6 +37,8 @@ it("lays out every profile of the first release as it did when works were submit
   // change needs a new version.
   // Second named exception, of the same day and for the same reason (TABLICA-CIJELA): a table that
   // fits a page stays whole on it for the profiles in WHOLE_TABLES.
+  // Both hold only while there is no real submitted work. Once the lock of the printing version is in
+  // there are no more exceptions, and the lock has to be in before the first students (D-339).
   const three = new Set<string>();
   const whole = new Set<string>();
   const all = ids.flatMap((id) => {

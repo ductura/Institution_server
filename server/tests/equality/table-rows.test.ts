@@ -47,8 +47,8 @@ const LABELS: ExportLabels = {
 };
 const TABLES = 120;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const words = (count: number, word: (i: number) => string) =>
-  Array.from({ length: count }, (_, i) => word(i)).join(" ");
+const words = (count: number, word: (i: number) => string, sign = " ") =>
+  Array.from({ length: count }, (_, i) => word(i)).join(sign);
 
 /** Tables with a row that is a line taller each time, from a quarter of a page to over two, under a
  * first row of one to twelve lines, a little lower on the page each time. A cell holds at most 1000
@@ -61,6 +61,7 @@ function rowsAround(merged: boolean, landscape: boolean) {
     const short = k < TABLES / 2;
     const tall = 8 + (short ? k % 25 : (k * 7) % 60);
     count += tall;
+    const rest = Array<string>(4 + (k % 5)).fill("");
     return [
       ...Array.from({ length: short ? 0 : k % 4 }, (_none, j) => ({
         type: "paragraph",
@@ -74,9 +75,9 @@ function rowsAround(merged: boolean, landscape: boolean) {
         stripes: false,
         landscape,
         rows: [
-          ["Red", words(1 + (k % 12), () => "visoko"), "", "", "", ""],
-          ["tekst", words(tall, (i) => `red${k}w${i}q`), "", "", "", ""],
-          ["kraj", merged ? "" : "kraj", "", "", "", ""],
+          ["Red", words(1 + (k % 12), () => "visoko"), ...rest],
+          ["tekst", words(tall, (i) => `red${k}w${i}q`, k % 3 === 2 ? "-" : " "), ...rest],
+          ["kraj", merged ? "" : "kraj", ...rest],
         ],
         ...(merged ? { merges: [{ row: 1, column: 1, rowSpan: 2, columnSpan: 1 }] } : {}),
       },

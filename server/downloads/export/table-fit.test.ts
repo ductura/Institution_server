@@ -1,7 +1,11 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import type { ExportBlock } from "./model.ts";
-import { A4_PAGE, type PageSetup } from "./docx.ts";
+import { A4_PAGE, textWidthOf, type PageSetup } from "./docx.ts";
+import { tableXml } from "./docx-table.ts";
 import { tableFitOf } from "./table-fit.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
@@ -99,5 +103,44 @@ describe("which tables surely fit a page (TABLICA-CIJELA)", () => {
   it("knows a long table of short rows, whose rows stay whole while it is divided", () => {
     const rows = Array.from({ length: 60 }, (_, r) => [String(r), "1"]);
     expect(fit(rows, 4000)).toEqual({ rows: true, table: false });
+  });
+});
+
+type Example = {
+  readonly name: string;
+  readonly header: boolean;
+  readonly landscape: boolean;
+  readonly rows: readonly (readonly [word: string, times: number, sign: string])[][];
+  readonly merges?: TableBlock["merges"];
+  readonly whole: readonly boolean[];
+  readonly headingRepeated: boolean;
+};
+
+describe("the Word file of a table, by the examples the web checks too", () => {
+  const file = readFileSync(new URL("./table-rows.examples.json", import.meta.url));
+  const { examples } = JSON.parse(file.toString("utf8")) as { examples: Example[] };
+
+  it.each(examples)("$name", ({ header, landscape, rows, merges, whole, headingRepeated }) => {
+    const filled = rows.map((row) =>
+      row.map(([word, times, sign]) => Array<string>(times).fill(word).join(sign)),
+    );
+    const width = textWidthOf(A4_PAGE, landscape);
+    const xml = tableXml(
+      table(filled, { header, landscape, merges: merges ?? [] }),
+      width,
+      A4_PAGE,
+    );
+    const written = xml.match(/<w:tr>.*?<\/w:tr>/gsu) ?? [];
+    expect(written.map((row) => row.includes("<w:cantSplit/>"))).toEqual(whole);
+    expect(written.map((row) => row.includes("<w:tblHeader/>"))).toEqual(
+      whole.map((_, r) => headingRepeated && r === 0),
+    );
+  });
+
+  // A change goes to both repositories: the web pins the same number.
+  it("are the same file as on the web", () => {
+    expect(createHash("sha256").update(file).digest("hex")).toBe(
+      "866c17dfc2fd7de7d8b3371223dcd6c578341e090f35b1d9018e2fe708f41e59",
+    );
   });
 });

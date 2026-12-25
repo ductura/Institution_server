@@ -18,6 +18,7 @@ export const WHOLE_TABLES: WholeTables = {
   "grad-zavrsni": required("grad/grad-predlozak-2024.docx"),
   "mefos-diplomski": required("mefos/mefos-upute-radovi-2025.pdf"),
   "mefos-zavrsni": required("mefos/mefos-upute-radovi-2025.pdf"),
+  "vub-diplomski": required("vub/vub.pdf"),
   "vub-sestrinstvo-diplomski-seminarski": required(
     "vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
   ),
@@ -37,6 +38,8 @@ export const WHOLE_TABLES: WholeTables = {
   "uaos-diplomski": recommended("uaos/uaos-pravilnik-2026.pdf"),
   "uaos-kmm-seminarski": recommended("uaos/uaos-kmm-upute-studentski-radovi-2019.docx"),
   "uaos-zavrsni": recommended("uaos/uaos-pravilnik-2026.pdf"),
+  "vus-diplomski": recommended("vus/vus-pravilnik-zavrsni-diplomski-2023.pdf"),
+  "vus-zavrsni": recommended("vus/vus-pravilnik-zavrsni-diplomski-2023.pdf"),
 };
 
 export const tableWholeOf = (profileId: string): TableWhole | null =>
