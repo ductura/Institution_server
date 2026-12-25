@@ -6,31 +6,45 @@
 // The same file stands in Institution_front_web_chrome (src/domain/citation); a change here changes
 // the printing of submitted works.
 //
-// The table is order.json: `places` in order, each with the characters that share it; `writtenAs`
-// for the characters that sort as others.
+// The table is order.json: `places` in order, parted by spaces, each with the characters that share
+// it; `writtenAs` for the characters that sort as several others; `ignored` for those that do not
+// count. It holds every character of the Basic Multilingual Plane that is Latin, Greek, Cyrillic or
+// common to all scripts, and the digits of every other script there.
 import order from "./order.json" with { type: "json" };
 
-const PLACES: readonly string[] = order.places;
+const PLACES = [" ", ...order.places.flatMap((line) => line.split(" "))];
 const WRITTEN_AS = new Map(Object.entries(order.writtenAs));
 const RANK = new Map(PLACES.flatMap((place, rank) => [...place].map((ch) => [ch, rank] as const)));
 
 /** They come right after d, l and n; "d" with a capital "Ž" is not one letter. */
 const DIGRAPHS = new Map(order.digraphs.map((two) => [two, RANK.get(two.charAt(0))! + 0.5]));
 
+const IGNORED = new Set(order.ignored);
 const NOT_COUNTED = /[\p{M}\p{Cf}\p{Cc}]/gu;
 
+const bare = (text: string) => text.replace(NOT_COUNTED, "");
+const written = (ch: string) => WRITTEN_AS.get(ch) ?? (RANK.has(ch) ? ch : undefined);
+
+/** The characters `ch` sorts as: itself, its letters without marks ("₂" is "2"), or none. */
+function lettersOf(ch: string): string {
+  if (IGNORED.has(ch)) return "";
+  return (
+    written(ch) ??
+    written(bare(ch.normalize("NFD"))) ??
+    Array.from(bare(ch.normalize("NFKD")), (part) => written(part) ?? part).join("")
+  );
+}
+
+/** A letter of another script comes last and an emoji before the digits, both by code point. */
 function rankOf(ch: string): number {
-  const base = ch.normalize("NFD").replace(NOT_COUNTED, "");
-  // A sign that is not above comes last, by its code point.
-  return RANK.get(ch) ?? RANK.get(base) ?? PLACES.length + (base || ch).codePointAt(0)!;
+  const code = ch.codePointAt(0)!;
+  const emoji = code >= 0x1f000 && code <= 0x1fbff;
+  return RANK.get(ch) ?? (emoji ? RANK.get("0")! - 1 + code / 0x200000 : PLACES.length + code);
 }
 
 function ranksOf(text: string): number[] {
-  const letters = Array.from(
-    text.normalize("NFC").replace(/\s/gu, " "),
-    (ch) => WRITTEN_AS.get(ch) ?? ch,
-  ).join("");
-  const counted = [...letters].filter((ch) => RANK.has(ch) || ch.replace(NOT_COUNTED, "") !== "");
+  const spaced = text.normalize("NFC").replace(/[^\S\ufeff]/gu, " ");
+  const counted = [...Array.from(spaced, lettersOf).join("")];
   const out: number[] = [];
   for (let i = 0; i < counted.length; i += 1) {
     const digraph = DIGRAPHS.get(`${counted[i]}${counted[i + 1] ?? ""}`);

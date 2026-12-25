@@ -31,6 +31,30 @@ describe("the order of the list of sources", () => {
     expect(compareInList("dŽ", "dž")).toBeLessThan(0);
   });
 
+  it("reads small, circled and wide digits and letters as the plain ones, and signs before them", () => {
+    for (const [a, b] of [
+      ["CO₂", "CO2"],
+      ["m⁴ ½ №", "m4 1⁄2 no"],
+      ["Ⅳ ⑩ ❿", "iv 10 10"],
+      ["Ａ１ 𝑥 ٣ ª º", "a1 x 3 a o"],
+      ["ǽ ﬁ ŀ", "ae fi l"],
+      ["\ufeffNaslov", "Naslov"],
+    ] as const)
+      expect(compareInList(a, b)).toBe(0);
+    const list = ["–", "→", "≤", "−", "☀", "😀", "0", "CO₂ u gradovima", "COVID i škole"];
+    expect(sorted([...list].reverse())).toEqual([
+      "–",
+      "→",
+      "−",
+      "≤",
+      "☀",
+      "😀",
+      "0",
+      "CO₂ u gradovima",
+      "COVID i škole",
+    ]);
+  });
+
   it("puts a shorter name, spaces, signs and digits first, and other alphabets after", () => {
     const list = ["", "a", "a b", "a-b", "a, b", "a3", "ab", "а", "α", "ש", "中"];
     expect(sorted([...list].reverse())).toEqual([
