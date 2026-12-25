@@ -24,7 +24,6 @@ describe("server/evidence public interface", () => {
       "MAX_SIGNATURE_RETRY_ATTEMPTS",
       "MAX_SIGNATURE_RETRY_DELAY_MS",
       "MAX_SUBMISSION_TIMESTAMP_GAP_RUNS",
-      "MAX_TEAM_CHANGES",
       "NIGHTLY_CHAIN_ALARM_EVENT",
       "NIGHTLY_CHAIN_CHECK_JOB",
       "NIGHTLY_CHAIN_PASS_EVENT",
