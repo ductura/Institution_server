@@ -3,7 +3,7 @@
 // word/footnotes.xml. Every person, source and value is invented.
 import { readFileSync } from "node:fs";
 
-import { extractText } from "unpdf";
+import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../../locales/index.ts";
@@ -93,6 +93,55 @@ describe("the notes of the PDF", () => {
     expect(squeezed(after)).toBe(squeezed(notes.join("")));
     expect(after).toMatch(/Usporedi \(.*12.*\)\./u);
     expect(after).toContain("Obična bilješka.");
+  });
+
+  it("of a box stand at the end with the others, in the order of the text", async () => {
+    const note = (n: number, value: string) => ({ type: "footnote", id: uuid(n), text: value });
+    const box = {
+      type: "box",
+      id: uuid(2),
+      kind: "definition",
+      children: [
+        paragraph(3, [text("U okviru"), note(21, "Bilješka iz okvira.")]),
+        paragraph(4, [text("Drugi odlomak"), note(22, "Druga iz okvira.")]),
+      ],
+    };
+    const { body, after, notes } = await printed(
+      work([
+        paragraph(1, [text("Prije"), note(20, "Bilješka prije.")]),
+        box,
+        paragraph(5, [text("Poslije"), note(23, "Bilješka poslije.")]),
+      ]),
+      "apa",
+    );
+    expect(body).toMatch(/Prije\s*1[^]*U okviru\s*2[^]*Drugi odlomak\s*3[^]*Poslije\s*4/u);
+    expect(notes).toHaveLength(4);
+    expect(squeezed(after)).toBe(squeezed(notes.join("")));
+  });
+
+  it("have a number smaller than the text and above its line", async () => {
+    const { pdf } = await renderWorkFiles({
+      document: work([
+        paragraph(1, [
+          text("Tvrdnja"),
+          { type: "footnote", id: uuid(20), text: "Bilješka." },
+          text(" i nastavak."),
+        ]),
+      ]),
+      student: "Demo Osoba",
+      labels: merlinHr.exportLabels,
+      citationStyle: "apa",
+    });
+    const page = await (await getDocumentProxy(Uint8Array.from(pdf))).getPage(1);
+    const items = (await page.getTextContent()).items.flatMap((item) =>
+      "str" in item ? [{ text: item.str, size: item.transform[3], y: item.transform[5] }] : [],
+    );
+    const word = items.find((item) => item.text.includes("Tvrdnja"))!;
+    const number = items.find((item) => item.text.trim() === "1")!;
+    expect(number.size / word.size).toBeGreaterThan(0.5);
+    expect(number.size / word.size).toBeLessThan(0.8);
+    expect(number.y - word.y).toBeGreaterThan(word.size * 0.2);
+    expect(number.y + number.size).toBeLessThan(word.y + word.size * 1.2);
   });
 
   it("have no title in a work without a note", async () => {
