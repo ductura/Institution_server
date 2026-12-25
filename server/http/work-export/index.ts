@@ -177,4 +177,5 @@ export const CITATIONS_NOT_PRINTED_NOTICE = merlinHr.citationsNotPrinted;
 // IZVOZ-ODT-SRV: the ODT of a saved version of a work.
 export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";
 export { createWorkExportRulesRoute, createWorkExportRulesRouteFor } from "./rules.ts";
+export { createWorkPageShapeRoute, createWorkPageShapeRouteFor } from "./page-shape.ts";
 export { createWorkExportTextRoute, createWorkExportTextRouteFor } from "./text.ts";
