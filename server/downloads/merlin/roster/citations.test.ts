@@ -29,7 +29,7 @@ const student = (n: number, familyName: string, citationStyle: PrintedStyleId) =
       submitted: true,
       revision: 1,
       body: BODY,
-      submission: { requestedMinute: MINUTE, citationStyle },
+      submission: { requestedMinute: MINUTE, citationStyle, printVersion: 1 },
     },
   }) satisfies SubmittedWorkSource;
 
