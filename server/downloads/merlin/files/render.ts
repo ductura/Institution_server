@@ -360,11 +360,14 @@ export async function renderWorkPdf(
       text === undefined
         ? 0
         : LINE * writer.wrap(writer.printable(text), BODY_SIZE, room).length + LINE / 3;
-    const start = heightOf(block.caption) + headOf(table, sheet.full);
-    if (y - Math.min(start, sheet.full) < MARGIN) newPage();
+    const caption = heightOf(block.caption);
+    const source = heightOf(block.source);
+    const start =
+      caption + headOf(table, sheet.full, caption) + (table.rows.length < 3 ? source : 0);
+    if (y - start < MARGIN && y < height - MARGIN) newPage();
     write(plain(block.caption), BODY_SIZE, 0);
     y -= LINE / 3;
-    drawTable(sheet, table, writer, heightOf(block.source));
+    drawTable(sheet, table, writer, caption, source);
     y -= LINE / 3;
     if (block.source !== undefined) write(plain(block.source), BODY_SIZE, 0);
   };

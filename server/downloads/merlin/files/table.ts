@@ -1,6 +1,7 @@
 // A table of the submitted work in the PDF of the Merlin package: columns of the same widths as in
-// the DOCX, merged areas, fills and three lines (above, under the heading row and below). A long
-// table goes on over the pages with its heading row repeated, and no line of its text is cut.
+// the DOCX, merged areas, fills and the same grid of lines. A long table goes on over the pages with
+// its heading row repeated, and no line of its text is cut. The text of a cell stands together in the
+// file, also of one merged over several rows, so a program that reads the file gets it whole.
 import { rgb, type PDFFont, type PDFPage, type RGB } from "@cantoo/pdf-lib";
 
 import { gridOf, STRIPE_FILL, type ExportBlock } from "../../export/index.ts";
@@ -28,12 +29,15 @@ export type Writer = {
 };
 
 type Cell = {
+  /** The same for every row of a merged area. */
+  readonly area: number;
   readonly x: number;
   readonly width: number;
   readonly lines: readonly string[];
   readonly fill?: string;
-  /** The line under the heading row. */
-  readonly underlined: boolean;
+  /** The area begins, or ends, in this row. */
+  readonly begins: boolean;
+  readonly ends: boolean;
 };
 /** `count` is the lines of its tallest cell; every line of the table stands in one of its rows. */
 type Row = { readonly count: number; readonly cells: readonly Cell[] };
@@ -49,13 +53,15 @@ export type TableLayout = {
 const PAD = 4;
 /** The space beside the text; a very narrow column keeps most of its width for the text. */
 const padOf = (width: number): number => Math.min(PAD, width / 6);
-const RULE = 0.75;
+/** The lines of the DOCX: half a point, grey. */
+const RULE = 0.5;
+const RULE_COLOR = rgb(0.5, 0.5, 0.5);
 const LARGEST = 11;
 const SMALLEST = 7;
 const LINE_HEIGHT = 1.36;
 /** A row taller than a page starts where at least this many of its lines fit. */
 const FEWEST_LINES = 3;
-/** A taller heading row is written once, as in Word. */
+/** A taller heading row is written once. */
 const REPEATED_SHARE = 1 / 3;
 
 const add = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0);
@@ -129,16 +135,18 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
   }
 
   const rows = counts.map((count) => ({ count, cells: [] as Cell[] }));
-  for (const cell of wrapped) {
+  for (const [area, cell] of wrapped.entries()) {
     let from = 0;
     for (let r = cell.r; r < cell.r + cell.rowSpan; r += 1) {
       const to = from + counts[r]!;
       rows[r]!.cells.push({
+        area,
         x: cell.x,
         width: cell.wide,
         lines: cell.lines.slice(from, to),
         ...(cell.fill === undefined ? {} : { fill: cell.fill }),
-        underlined: block.header && r === 0 && cell.rowSpan === 1,
+        begins: r === cell.r,
+        ends: r === cell.r + cell.rowSpan - 1,
       });
       from = to;
     }
@@ -154,74 +162,136 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
 
 const heightOf = (table: TableLayout, count: number): number => count * table.line + 2 * PAD;
 
-/** The height the start of the table needs under its caption: the heading row and one row more. */
-export function headOf(table: TableLayout, full: number): number {
-  const tall = (count: number) => {
-    const whole = heightOf(table, count);
-    return whole <= full / 2 ? whole : heightOf(table, Math.min(count, FEWEST_LINES));
-  };
-  return add(table.rows.slice(0, table.header ? 2 : 1).map((row) => tall(row.count)));
+/** The heading row, when it is written again on every page the table goes on to. */
+function repeatedOf(table: TableLayout, full: number): Row | undefined {
+  const heading = table.header && table.rows.length > 1 ? table.rows[0]! : undefined;
+  return heading !== undefined && heightOf(table, heading.count) <= full * REPEATED_SHARE
+    ? heading
+    : undefined;
 }
 
-/** Draws the table from `sheet.y` down. `after`: the height of the source, kept with the last row. */
-export function drawTable(sheet: Sheet, table: TableLayout, writer: Writer, after: number): void {
-  const { rows, size, line } = table;
-  const rule = (x: number, width: number) =>
-    sheet.page.drawLine({
-      start: { x: sheet.left + x, y: sheet.y },
-      end: { x: sheet.left + x + width, y: sheet.y },
+/**
+ * Whether row `r` stays whole: it fits an empty page under the heading row, and the first rows also
+ * under the caption (`caption` is its height), so they never part from it.
+ */
+function staysWhole(table: TableLayout, r: number, full: number, caption: number): boolean {
+  const heading = repeatedOf(table, full);
+  const above = heading !== undefined && r > 0 ? heightOf(table, heading.count) : 0;
+  const first = r <= (heading === undefined ? 0 : 1);
+  return heightOf(table, table.rows[r]!.count) <= full - above - (first ? caption : 0);
+}
+
+/** The height the caption needs under it: the heading row and the row after it. */
+export function headOf(table: TableLayout, full: number, caption: number): number {
+  const rows = table.rows.slice(0, repeatedOf(table, full) === undefined ? 1 : 2);
+  return add(
+    rows.map(({ count }, r) =>
+      heightOf(table, staysWhole(table, r, full, caption) ? count : Math.min(count, FEWEST_LINES)),
+    ),
+  );
+}
+
+/** Lines `from` to `from + count` of a row, with their top at `y`. */
+type Part = {
+  readonly row: Row;
+  readonly from: number;
+  readonly count: number;
+  readonly y: number;
+};
+
+/** Draws the parts of the table that stand on one page. */
+function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: readonly Part[]): void {
+  const { page, left } = sheet;
+  const { size, line } = table;
+  const stroke = (x: number, y: number, toX: number, toY: number) =>
+    page.drawLine({
+      start: { x: left + x, y },
+      end: { x: left + toX, y: toY },
       thickness: RULE,
-      color: writer.ink,
+      color: RULE_COLOR,
     });
-  /** The lines of a row from `from` on, `count` of them. */
-  const draw = (row: Row, from: number, count: number) => {
-    const height = heightOf(table, count);
-    const top = sheet.y;
-    for (const { x, width, fill } of row.cells)
-      if (fill !== undefined)
-        sheet.page.drawRectangle({
-          x: sheet.left + x,
-          y: top - height,
-          width,
-          height,
-          color: colorOf(fill),
-        });
-    for (const cell of row.cells) {
-      // One text of all its lines: drawn one by one they would make the file many times larger.
-      const text = cell.lines.slice(from, from + count).join("\n");
-      if (text !== "")
-        sheet.page.drawText(text, {
-          x: sheet.left + cell.x + padOf(cell.width),
-          y: top - PAD - size,
-          size,
-          lineHeight: line,
-          font: writer.font,
-          color: writer.ink,
-        });
-    }
-    sheet.moveTo(top - height);
-    for (const { x, width, underlined } of row.cells) if (underlined) rule(x, width);
-  };
+  const placed = parts.flatMap((part, i) =>
+    part.row.cells.map((cell) => ({
+      cell,
+      top: part.y,
+      bottom: part.y - heightOf(table, part.count),
+      lines: cell.lines.slice(part.from, part.from + part.count),
+      // The page closes what goes on over it.
+      opens: i === 0 || (cell.begins && part.from === 0),
+      closes: i === parts.length - 1 || (cell.ends && part.from + part.count === part.row.count),
+    })),
+  );
+  // The fills first, so none covers a line.
+  for (const { cell, top, bottom } of placed)
+    if (cell.fill !== undefined)
+      page.drawRectangle({
+        x: left + cell.x,
+        y: bottom,
+        width: cell.width,
+        height: top - bottom,
+        color: colorOf(cell.fill),
+      });
+  for (const { cell, top, bottom, opens, closes } of placed) {
+    const right = cell.x + cell.width;
+    if (opens) stroke(cell.x, top, right, top);
+    if (closes) stroke(cell.x, bottom, right, bottom);
+    if (cell.x === 0) stroke(0, top, 0, bottom);
+    stroke(right, top, right, bottom);
+  }
+  const written = new Map<number, { cell: Cell; top: number; lines: string[] }>();
+  for (const { cell, top, lines } of placed) {
+    const known = written.get(cell.area);
+    if (known === undefined) written.set(cell.area, { cell, top, lines: [...lines] });
+    else known.lines.push(...lines);
+  }
+  for (const { cell, top, lines } of written.values()) {
+    // One text of all its lines: drawn one by one they would make the file many times larger.
+    const text = lines.join("\n");
+    if (text !== "")
+      page.drawText(text, {
+        x: left + cell.x + padOf(cell.width),
+        y: top - PAD - size,
+        size,
+        lineHeight: line,
+        font: writer.font,
+        color: writer.ink,
+      });
+  }
+}
 
-  const heading = table.header && rows.length > 1 ? rows[0]! : undefined;
-  const headingHeight = heading === undefined ? 0 : heightOf(table, heading.count);
-  const repeated = headingHeight <= sheet.full * REPEATED_SHARE ? heading : undefined;
-  const fullRoom = sheet.full - (repeated === undefined ? 0 : headingHeight);
-  /** Closes the part of the table on this page and goes on on the next one. */
+/**
+ * Draws the table from `sheet.y` down. `caption` and `source` are the heights of the texts above
+ * and below it, which stay with its first and its last row.
+ */
+export function drawTable(
+  sheet: Sheet,
+  table: TableLayout,
+  writer: Writer,
+  caption: number,
+  source: number,
+): void {
+  const { rows, line } = table;
+  const repeated = repeatedOf(table, sheet.full);
+  let parts: Part[] = [];
+  const put = (row: Row, from: number, count: number) => {
+    parts.push({ row, from, count, y: sheet.y });
+    sheet.moveTo(sheet.y - heightOf(table, count));
+  };
+  /** Draws what stands on this page and goes on on the next one. */
   const next = (r: number) => {
-    rule(0, table.width);
+    if (parts.length > 0) drawPart(sheet, table, writer, parts);
+    parts = [];
     sheet.newPage();
-    rule(0, table.width);
-    if (repeated !== undefined && r > 0) draw(repeated, 0, repeated.count);
+    if (repeated !== undefined && r > 0) put(repeated, 0, repeated.count);
   };
 
-  rule(0, table.width);
   for (const [r, row] of rows.entries()) {
     const whole = heightOf(table, row.count);
-    const source = r === rows.length - 1 && whole + after <= fullRoom ? after : 0;
-    if (whole <= fullRoom) {
-      if (sheet.y - whole - source < sheet.bottom) next(r);
-      draw(row, 0, row.count);
+    if (staysWhole(table, r, sheet.full, caption)) {
+      const above = repeated !== undefined && r > 0 ? heightOf(table, repeated.count) : 0;
+      const after = r === rows.length - 1 && above + whole + source <= sheet.full ? source : 0;
+      if (sheet.y - whole - after < sheet.bottom && parts.length > (repeated ? 1 : 0)) next(r);
+      put(row, 0, row.count);
       continue;
     }
     for (let from = 0; from < row.count;) {
@@ -231,9 +301,9 @@ export function drawTable(sheet: Sheet, table: TableLayout, writer: Writer, afte
         continue;
       }
       const count = Math.min(fit, row.count - from);
-      draw(row, from, count);
+      put(row, from, count);
       from += count;
     }
   }
-  rule(0, table.width);
+  drawPart(sheet, table, writer, parts);
 }

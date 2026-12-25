@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { merlinHr } from "../../../../locales/index.ts";
 import { validateVersionedDocument } from "../../../domain/index.ts";
 
-import { renderWorkFiles } from "./index.ts";
+import { renderWorkFiles, sha256Hex } from "./index.ts";
 
 const LEFT = 56;
 const TEXT_WIDTH = 595.28 - 2 * LEFT;
@@ -101,22 +101,58 @@ describe("a table in the PDF of the Merlin package", () => {
     },
   );
 
-  it("has a line above, one under the heading row and one below, across the whole table", async () => {
+  /** The lines of a page: where the upright ones stand, and the level ones by their height. */
+  const linesOf = (page: Page) => {
+    const near = (values: number[]) =>
+      [...new Set(values.map((v) => Math.round(v)))].sort((a, b) => a - b);
+    const level = page.rules.filter((rule) => rule.to - rule.x > 1);
+    return {
+      upright: near(page.rules.filter((rule) => rule.to - rule.x <= 1).map((rule) => rule.x)),
+      level: near(level.map((rule) => rule.y)),
+      from: Math.min(...level.map((rule) => rule.x)),
+      to: Math.max(...level.map((rule) => rule.to)),
+    };
+  };
+
+  it("has the lines of every row and column, as in the DOCX", async () => {
     const [page] = await pagesOf([table()]);
-    const heights = [...new Set(page!.rules.map(({ y }) => Math.round(y)))].sort((a, b) => b - a);
-    expect(heights).toHaveLength(3);
-    const [heading, last] = [word(page!, "Mjesec").y, word(page!, "Veljača").y];
-    expect(heights[0]).toBeGreaterThan(heading + 7);
-    expect(heights[1]).toBeLessThan(heading);
-    expect(heights[1]).toBeGreaterThan(word(page!, "Siječanj").y + 7);
-    expect(heights[2]).toBeLessThan(last);
-    for (const y of heights) {
-      const at = page!.rules.filter((rule) => Math.round(rule.y) === y);
-      expect(Math.min(...at.map((rule) => rule.x))).toBeCloseTo(LEFT, 0);
-      expect(Math.max(...at.map((rule) => rule.to))).toBeCloseTo(LEFT + TEXT_WIDTH, 0);
-    }
-    const plain = await pagesOf([table({ header: false })]);
-    expect(new Set(plain[0]!.rules.map(({ y }) => Math.round(y))).size).toBe(2);
+    const { upright, level, from, to } = linesOf(page!);
+    expect(upright).toEqual([0, 1, 2, 3].map((c) => Math.round(LEFT + (c * TEXT_WIDTH) / 3)));
+    expect(level).toHaveLength(4);
+    const words = ["Veljača", "Siječanj", "Mjesec"].map((text) => word(page!, text).y);
+    words.forEach((y, i) => {
+      expect(level[i]).toBeLessThan(y);
+      expect(level[i + 1]).toBeGreaterThan(y + 7);
+    });
+    expect(from).toBeCloseTo(LEFT, 0);
+    expect(to).toBeCloseTo(LEFT + TEXT_WIDTH, 0);
+  });
+
+  it("has no line inside a merged area", async () => {
+    const [page] = await pagesOf([
+      table({
+        rows: [
+          ["A", "B", "C"],
+          ["spojeno", "", "c1"],
+          ["", "", "c2"],
+        ],
+        merges: [{ row: 1, column: 0, rowSpan: 2, columnSpan: 2 }],
+      }),
+    ]);
+    const under = (y: number) =>
+      page!.rules.filter((rule) => rule.to - rule.x > 1 && Math.round(rule.y) === y);
+    const { level } = linesOf(page!);
+    expect(level).toHaveLength(4);
+    // The line between the last two rows runs under the third column only.
+    expect(Math.min(...under(level[1]!).map((rule) => rule.x))).toBeCloseTo(
+      LEFT + (2 * TEXT_WIDTH) / 3,
+      0,
+    );
+    const second = Math.round(LEFT + TEXT_WIDTH / 3);
+    const inside = page!.rules.filter(
+      (rule) => rule.to - rule.x <= 1 && Math.round(rule.x) === second,
+    );
+    for (const rule of inside) expect(Math.round(rule.y)).toBeGreaterThanOrEqual(level[2]!);
   });
 
   it("takes the widths of its columns", async () => {
@@ -146,7 +182,7 @@ describe("a table in the PDF of the Merlin package", () => {
       expect(page.words.filter((w) => w.text.startsWith("redak-")).length).toBeGreaterThan(0);
       for (const w of page.words) expect(w.y).toBeGreaterThan(LEFT);
       const heights = page.rules.map(({ y }) => y);
-      expect(Math.max(...heights)).toBeGreaterThan(heading.y);
+      expect(Math.max(...heights)).toBeGreaterThan(heading.y + 7);
       expect(Math.min(...heights)).toBeLessThan(
         Math.min(...page.words.filter((w) => w.text.startsWith("redak-")).map((w) => w.y)),
       );
@@ -194,6 +230,51 @@ describe("a table in the PDF of the Merlin package", () => {
     for (const page of pages) for (const w of page.words) expect(w.y).toBeGreaterThan(LEFT);
   });
 
+  it.each([0.45, 0.6, 0.8, 0.93, 0.99])(
+    "keeps the caption with a row of %f of a page, wherever the table starts",
+    async (share) => {
+      const narrow = Array.from({ length: 8 }, () => "x");
+      const count = Math.floor((share * 730) / 15);
+      const long = Array.from({ length: count }, (_, i) => `rijec${i + 100}`).join(" ");
+      for (const before of [0, 3, 20, 44]) {
+        const pages = await pagesOf([
+          ...Array.from({ length: before }, (_, i) => paragraph(i + 2, "Rečenica.")),
+          table({
+            title: "Prodaja",
+            rows: [
+              ["Naziv", ...narrow],
+              [long, ...narrow],
+            ],
+          }),
+        ]);
+        const at = (text: string) =>
+          pages.findIndex((page) => page.words.some((w) => w.text.includes(text)));
+        expect(at("Prodaja"), `${before}`).toBe(at("Naziv"));
+        expect(at("Prodaja"), `${before}`).toBe(at("rijec100"));
+        for (const page of pages) for (const w of page.words) expect(w.y).toBeGreaterThan(LEFT);
+        const read = pages.flatMap((page) => page.words.map((w) => w.text)).join(" ");
+        expect(read.match(/rijec\d+/gu)).toHaveLength(count);
+      }
+    },
+  );
+
+  it("is read cell by cell, a merged one whole", async () => {
+    const merged = Array.from({ length: 40 }, (_, i) => `spoj${i}`).join(" ");
+    const [page] = await pagesOf([
+      table({
+        rows: [
+          ["A", "B", "C"],
+          [merged, "b1", "c1"],
+          ["", "b2", "c2"],
+          ["d", "e", "f"],
+        ],
+        merges: [{ row: 1, column: 0, rowSpan: 2, columnSpan: 1 }],
+      }),
+    ]);
+    const read = page!.words.map((w) => w.text.trim()).join(" ");
+    expect(read).toBe(`Tablica 1. A B C ${merged} b1 c1 b2 c2 d e f`);
+  });
+
   it("keeps the text of a merged area whole and inside it", async () => {
     const text = Array.from({ length: 40 }, (_, i) => `spoj${i}`).join(" ");
     const [page] = await pagesOf([
@@ -233,6 +314,41 @@ describe("a table in the PDF of the Merlin package", () => {
     expect(pages.map(({ width, height }) => width > height)).toEqual([false, true, false]);
     expect(word(pages[1]!, "Udio").x).toBeCloseTo(LEFT + ((841.89 - 2 * LEFT) * 2) / 3 + 4, 0);
     expect(word(pages[2]!, "Poslije.").x).toBeCloseTo(LEFT, 0);
+  });
+
+  it("leaves a work without a table as it was, byte for byte", async () => {
+    // Taken before the tables were drawn (main dd4a421e). A change of these is a change of the
+    // printing of submitted works.
+    const text = "Izmišljena rečenica o kompostu koja ispunjava redak. ";
+    const nodes = Array.from({ length: 60 }, (_, i) =>
+      paragraph(i + 1, text.repeat(1 + (i % 4)).trim()),
+    );
+    const more = [
+      { type: "pageBreak", id: uuid(900) },
+      {
+        type: "image",
+        id: uuid(901),
+        widthPercent: 50,
+        align: "left",
+        landscape: true,
+        title: "Slika",
+      },
+      { type: "formula", id: uuid(902), tex: "a+b" },
+    ];
+    const hash = async (schemaVersion: number, of: object[]) => {
+      const checked = validateVersionedDocument({ schemaVersion, sources: [], nodes: of });
+      if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
+      const { pdf } = await renderWorkFiles({
+        document: checked.doc,
+        student: "Izmišljena Studentica",
+        labels: merlinHr.exportLabels,
+        citationStyle: "apa",
+      });
+      return sha256Hex(pdf);
+    };
+    const before = "112bfa8522c89ca4e01b66027fcf4b732302a4dd0278335738b918c33160f015";
+    expect(await hash(4, [...nodes, ...more])).toBe(before);
+    expect(await hash(5, [...nodes, ...more])).toBe(before);
   });
 
   it("ends for a table with far more columns than fit", async () => {
