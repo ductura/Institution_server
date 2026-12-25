@@ -436,6 +436,13 @@ describe("the repeated reading of old text", () => {
     }
   });
 
+  it("reads in one night everything left waiting while no worker ran", async () => {
+    for (const id of ["rad-a", "rad-b", "rad-c"]) await world.add(id);
+    await world.night();
+    await world.night(7);
+    expect(world.reports.at(-1)).toMatchObject({ repeatedSegments: 3 * COUNT, waitingParts: 0 });
+  });
+
   it.each([1, 3, 4, COUNT])("finds segment %i changed after its first check", async (position) => {
     const work = await world.add("rad-a");
     await world.night();
@@ -509,6 +516,32 @@ describe("a broken chain", () => {
       .worker({ replayers: thrower })
       .candidates(new Date(SLOT), new AbortController().signal);
     expect(world.alarms).toMatchObject([{ problem: "check_threw", at: null }]);
+    expect(world.checks).toEqual([]);
+  });
+});
+
+describe("a night that lists the works more than once", () => {
+  it("checks a broken work once", async () => {
+    await world.add("rad-a");
+    await world.night();
+    swap(await world.add("rad-b", COUNT, SLOT + 2 * HOUR), 1);
+    world.reads = [];
+    await world.night(1);
+    expect(world.reads.map(({ id }) => id)).toContain("rad-a");
+    expect(world.reads.filter(({ id }) => id === "rad-b")).toHaveLength(1);
+    expect(world.alarms).toHaveLength(1);
+    expect(world.reports.at(-1)).toMatchObject({ broken: 1 });
+  });
+
+  it("refuses a list that names a work twice", async () => {
+    await world.add("rad-a");
+    const { listNext } = world.deps();
+    const worker = world.worker({
+      listNext: async (after, limit) => (await listNext(after, limit)).flatMap((w) => [w, w]),
+    });
+    await expect(
+      worker.candidates(new Date(SLOT), new AbortController().signal),
+    ).rejects.toMatchObject({ code: "works_malformed" });
     expect(world.checks).toEqual([]);
   });
 });
@@ -618,6 +651,49 @@ describe("a part that could not be checked", () => {
     expect(world.tiles("rad-a")).toEqual([[0, 2]]);
     expect(world.reads).toHaveLength(1);
     expect(world.reports).toMatchObject([{ checked: 1, pendingSegments: 1, unverified: 0 }]);
+  });
+
+  it("is not checked while its first segment waits for its receipt", async () => {
+    await world.add("rad-a", 2);
+    const { readPart } = world.deps();
+    const worker = world.worker({
+      readPart: async (...args) => {
+        const answer = await readPart(...args);
+        return answer.status === "found"
+          ? {
+              ...answer,
+              part: {
+                ...answer.part,
+                segments: [],
+                receipts: [],
+                last: null,
+                reachesEnd: true,
+                pendingSegments: 2,
+              },
+            }
+          : answer;
+      },
+    });
+    await worker.candidates(new Date(SLOT), signal());
+    expect(world.checks).toEqual([]);
+    expect(world.alarms).toEqual([]);
+    expect(world.reports).toMatchObject([
+      { checked: 0, checkedSegments: 0, pendingSegments: 2, broken: 0, unverified: 0 },
+    ]);
+  });
+
+  it.each([
+    ["mismatch", "start_document_invalid"],
+    ["not_found", "not_recorded"],
+  ] as const)("is not recorded when saving its text answers %s", async (saved, detail) => {
+    await world.add("rad-a", 3);
+    const worker = world.worker({ saveStart: async () => saved });
+    for (let reading = 0; reading < 3 && world.reports.length === 0; reading += 1) {
+      await worker.candidates(new Date(SLOT), signal()).catch(() => undefined);
+    }
+    expect(world.checks).toEqual([]);
+    expect(world.alarms).toMatchObject([{ problem: "unreadable", at: { detail } }]);
+    expect(world.reports.at(-1)).toMatchObject({ checked: 0, broken: 0, unverified: 1 });
   });
 
   it("counts a work removed in the meantime as gone", async () => {

@@ -13,6 +13,12 @@ SELECT k.id, k.version, '00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_
        'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat(k.byte, 32), 'hex'), 'base64'), '='), '+/', '-_'),
        date_trunc('minute', now()) - interval '1 day'
   FROM (VALUES ('key-a', '1', '11'), ('key-a2', '2', '12')) AS k (id, version, byte);
+INSERT INTO evidence.signing_key
+  (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+SELECT 'key-b', '1', d.id, d.institution_id, 'receipt', 'Ed25519',
+       'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('13', 32), 'hex'), 'base64'), '='), '+/', '-_'),
+       date_trunc('minute', now()) - interval '1 day'
+  FROM evidence.domain d WHERE d.id = '00000000-0000-4000-8000-0000000000d2';
 
 CREATE FUNCTION pg_temp.worker(p_sql text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask_as('ductus_worker', 'anon', p_sql)
@@ -55,6 +61,13 @@ CREATE FUNCTION pg_temp.record(
     CASE WHEN p_outcome = 'verified' THEN repeat('7', 64) END,
     CASE WHEN p_outcome = 'verified' THEN repeat('8', 64) END,
     CASE WHEN p_outcome = 'verified' THEN ARRAY[p_key] ELSE '{}'::text[] END))
+$$;
+
+-- The newest record of a part, stored again with something in it changed.
+CREATE FUNCTION pg_temp.store_changed(p_from bigint, p_change jsonb) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO evidence.chain_part_check
+  SELECT (jsonb_populate_record(c, p_change || jsonb_build_object('checked_at', clock_timestamp()))).*
+    FROM evidence.chain_part_check c WHERE c.from_position = p_from ORDER BY c.checked_at DESC LIMIT 1
 $$;
 
 -- C1: who may reach the table and the functions.
@@ -180,7 +193,23 @@ UPDATE evidence.signing_key SET revoked_at = now() WHERE key_id = 'key-a2';
 SELECT is(pg_temp.next_parts(), 'pkg-a|tail|1|1|due|again|0|-|1', 'a revoked key reopens only the parts it signed');
 SELECT is(pg_temp.record(1, 1, 3, 3, '9', p_key => 'key-x'), 'recorded', 'a key the domain does not have');
 SELECT is(pg_temp.next_parts(), 'pkg-a|tail|1|1|due|again|0|-|1', 'does not make the part checked');
+SELECT is(pg_temp.record(1, 1, 3, 3, '9', p_key => 'key-b'), 'recorded', 'a key of another domain');
+SELECT is(pg_temp.next_parts(), 'pkg-a|tail|1|1|due|again|0|-|1', 'does not make the part checked either');
 SELECT is(pg_temp.record(1, 1, 3, 3, '9'), 'recorded', 'checked with a valid key');
+SELECT is(pg_temp.next_parts(), 'pkg-a|tail|3|3|done|again|0|-|3', 'and the work is whole again');
+SELECT pg_temp.store_changed(1, jsonb_build_object('previous_segment_hash', repeat('0', 64)));
+SELECT is(pg_temp.next_parts(), 'pkg-a|tail|1|1|due|again|0|-|1', 'a record that does not fit the segment before the part');
+SELECT is(pg_temp.record(1, 1, 3, 3, '9'), 'recorded', 'is replaced by checking again');
+SELECT pg_temp.store_changed(1, jsonb_build_object('first_segment_hash', repeat('0', 64)));
+SELECT is(pg_temp.next_parts(), 'pkg-a|tail|1|1|due|again|0|-|1', 'a record that does not fit its first segment');
+SELECT is(pg_temp.record(1, 1, 3, 3, '9'), 'recorded', 'is replaced by checking again');
+SELECT pg_temp.store_changed(1, jsonb_build_object('last_segment_hash', repeat('0', 64)));
+SELECT is(pg_temp.next_parts(), 'pkg-a|tail|1|1|due|again|0|-|1', 'a record that does not fit its last segment');
+SELECT is(pg_temp.record(1, 1, 3, 3, '9'), 'recorded', 'is replaced by checking again');
+SELECT is(pg_temp.record(2, 1, 3, 2, 'c'), 'not_found', 'a part cannot start at a position no part ends at');
+SELECT is(pg_temp.record(1, 1, 2, 2, 'c', 'broken'), 'recorded', 'a shorter part that failed');
+SELECT is(pg_temp.record(2, 2, 3, 3, '9'), 'not_found', 'nothing is recorded after a part that failed');
+SELECT is(pg_temp.record(1, 1, 3, 3, '9'), 'recorded', 'the part passes again');
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-4',
   pg_temp.descriptor(p_segment => 'segment-a-4', p_sequence_from => 4, p_sequence_to => 4,
     p_hash => repeat('8',64), p_predecessor => repeat('9',64)),
