@@ -1852,6 +1852,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2083:issuecomment-8041038377",
   },
+  // REPRO-OBLIK-LISTA: the page of the export for the sheet of the replay; Ductus has no such route.
+  "app/api/works/[documentId]/page-shape/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8053547479",
+  },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
     methods: ["GET"],

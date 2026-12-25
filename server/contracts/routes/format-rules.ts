@@ -85,6 +85,8 @@ const FacultyRules = closed({
       Type.Null(),
     ]),
   ),
+  /** The lines of a table: of every row and column, or three (above, under the heading row, below). */
+  tableLines: Type.Optional(Type.Union([Type.Literal("grid"), Type.Literal("three")])),
   /** Every rule of the package, verified or not, in the package's order. */
   rules: Type.Array(FacultyRule, { maxItems: FACULTY_RULES_MAX }),
 });

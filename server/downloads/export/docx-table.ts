@@ -3,7 +3,8 @@
 import type { ExportBlock } from "./model.ts";
 import { verifyImage, type ExportImages, type VerifiedImage } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
-import { numberedText, type Sequence } from "./docx-fields.ts";
+import type { TableLines } from "../../domain/index.ts";
+import { numberedText } from "./docx-fields.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
@@ -11,11 +12,12 @@ type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
 export const STRIPE_FILL = "#f2f2f2";
 const EMU_PER_TWIP = 635;
 
-const cellPara = (text: string, bold: boolean): string =>
-  `<w:p><w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+const cellPara = (text: string, bold: boolean, keepNext: boolean): string =>
+  `<w:p>${keepNext ? "<w:pPr><w:keepNext/></w:pPr>" : ""}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
-export const captionPara = (text: string, seq?: Sequence, anchor?: string): string =>
-  `<w:p><w:pPr><w:pStyle w:val="Caption"/><w:keepNext/></w:pPr>${seq ? numberedText(text, seq, anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r>`}</w:p>`;
+/** `keepNext`: something of the same block follows the caption, on the same page. */
+const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
+  `<w:p><w:pPr><w:pStyle w:val="Caption"/>${keepNext ? "<w:keepNext/>" : ""}</w:pPr>${b.seq ? numberedText(b.caption, b.seq, b.anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(b.caption)}</w:t></w:r>`}</w:p>`;
 
 const sourcePara = (text: string): string =>
   `<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
@@ -41,8 +43,20 @@ export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): 
   });
 }
 
-/** Table: caption above, grid of the columns, merged areas, fills and stripes, source below. */
-export function tableXml(b: TableBlock, textWidthTwips: number): string {
+/** TABLICA-WORD-SRV: every line is as strong as the text, as on the student's sheet. */
+const line = (side: string): string =>
+  `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
+
+/**
+ * Table: columns, merged areas, fills and stripes, the lines. The caption is above, or below
+ * where the faculty asks for it (NATPIS-SRV); the source is last.
+ */
+export function tableXml(
+  b: TableBlock,
+  textWidthTwips: number,
+  captionBelow: boolean,
+  lines: TableLines = "grid",
+): string {
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
   const tops = new Map(b.merges.map((m) => [`${m.row},${m.column}`, m]));
@@ -76,21 +90,26 @@ export function tableXml(b: TableBlock, textWidthTwips: number): string {
           (b.columnWidths ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>` : "") +
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
+          (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
-        cells.push(`<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader)}</w:tc>`);
+        cells.push(
+          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, captionBelow && r === b.rows.length - 1)}</w:tc>`,
+        );
       }
       return `<w:tr>${isHeader ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
-  const border = (side: string) =>
-    `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`;
-  const borders = ["top", "left", "bottom", "right", "insideH", "insideV"].map(border).join("");
+  const sides =
+    lines === "three"
+      ? ["top", "bottom"]
+      : ["top", "left", "bottom", "right", "insideH", "insideV"];
   return (
-    captionPara(b.caption, b.seq, b.anchor) +
-    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
-    (b.source ? sourcePara(b.source) : "<w:p></w:p>")
+    (captionBelow ? "" : captionPara(b, true)) +
+    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${sides.map(line).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
+    (captionBelow ? captionPara(b, b.source !== undefined) : "") +
+    (b.source ? sourcePara(b.source) : captionBelow ? "" : "<w:p></w:p>")
   );
 }
 
@@ -101,8 +120,8 @@ export type ImagePart = {
 };
 
 /**
- * Image: caption above, the picture cropped and sized as a share of the text width, source
- * below. A missing or mismatching attachment prints the "unavailable" line instead.
+ * Image: the picture cropped and sized as a share of the text width, its caption below, or above
+ * where the faculty asks for it (NATPIS-SRV), and the source last. A missing or mismatching attachment prints the "unavailable" line instead.
  */
 export type ImageCache = Map<string, { image: VerifiedImage; rel: number }>;
 
@@ -113,9 +132,12 @@ export function imageXml(
   parts: ImagePart[],
   cache: ImageCache,
   n: number,
+  captionAbove: boolean,
 ): string {
-  const head = captionPara(b.caption, b.seq, b.anchor);
-  const tail = b.source ? sourcePara(b.source) : "";
+  const head = captionAbove ? captionPara(b, true) : "";
+  const tail =
+    (captionAbove ? "" : captionPara(b, b.source !== undefined)) +
+    (b.source ? sourcePara(b.source) : "");
   const key = b.attachmentId + ":" + b.attachmentSha256;
   const prior = cache.get(key);
   const image: VerifiedImage | null =

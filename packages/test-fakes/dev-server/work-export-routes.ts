@@ -137,6 +137,17 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
     if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
     return { status: 200, body: { rules: "in_force" } };
   },
+  // REPRO-OBLIK-LISTA: the fake exports without the faculty's rules, so the page is the usual one.
+  "work.page-shape.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    if (Object.keys(query).some((key) => key !== "versionId")) return { error: "invalid_input" };
+    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
+    if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
+    return { status: 200, body: { page: null } };
+  },
   // LEKTA-IZVOZ-VERZIJE: the exact text of the current revision, without the faculty's formatting.
   // As the other ZIP files, the fake answers the headers without the bytes.
   "work.export-text.get": ({ state, account, params, query }) => {

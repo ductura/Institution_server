@@ -117,6 +117,7 @@ import {
   createWorkExportRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
+  createWorkPageShapeRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -899,6 +900,8 @@ async function main(): Promise<void> {
       createWorkExportTextRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: whether the rules of a version are known, for the reason of a refused export.
       createWorkExportRulesRouteFor(databases.main),
+      // REPRO-OBLIK-LISTA: the page of the export for the sheet of the replay, the same readers.
+      createWorkPageShapeRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.

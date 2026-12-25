@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
-import { A4_PAGE, sidesOf, textWidthOf, type ExportCover } from "./docx.ts";
-import { pageSetupOf } from "./faculty-page.ts";
+import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
+import { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 import { renderDocx, renderOdt, type ExportModel } from "./index.ts";
 
 // ED-PAPIR-WORD-SRV: the page of the faculty's rules in the DOCX and the ODT. Every profile,
@@ -48,6 +48,7 @@ function format(overrides: Partial<FacultyFormat> = {}): FacultyFormat {
     citationStyle: null,
     titlePageTemplateId: null,
     declarationId: null,
+    tableLines: "grid" as const,
     rules: [rule("margins", { top: 2.5, right: 2, bottom: 2.5, left: 3.5 })],
     ...overrides,
   };
@@ -188,5 +189,157 @@ describe("the DOCX and the ODT with the faculty's page", () => {
     expect(entries(renderOdt(MODEL, COVER, page)).get("styles.xml")).toContain(
       'style:name="A&amp;B &quot;C&quot;"',
     );
+  });
+});
+
+// NATPIS-SRV: the place of the captions of tables and pictures.
+describe("captions by the faculty's rules", () => {
+  const at = (captionPosition: Record<string, string>) => ({ captionPosition });
+  const setup = (...rules: FacultyRule[]) => pageSetupOf(format({ rules }));
+
+  it.each([
+    ["one rule for both", [rule("element-caption-rules", at({ table: "below", figure: "above" }))]],
+    [
+      "a rule for each",
+      [
+        rule("element-caption-table", at({ table: "below" })),
+        rule("element-caption-rules-figure", at({ figure: "above" })),
+      ],
+    ],
+  ])("takes the verified place: %s", (_, rules) => {
+    expect(setup(...rules).captions).toEqual({ table: "below", figure: "above" });
+  });
+
+  it.each([
+    ["no rule", []],
+    ["the usual places", [rule("element-caption-rules", at({ table: "above", figure: "below" }))]],
+    ["an unverified rule", [rule("element-caption-rules", at({ table: "below" }), "unverified")]],
+    [
+      "two rules that differ",
+      [
+        rule("element-caption-rules", at({ table: "below" })),
+        rule("element-caption-table", at({ table: "above" })),
+      ],
+    ],
+    ["another value", [rule("element-caption-rules", "below"), rule("element-sources", true)]],
+  ])("keeps the page as it was for %s", (_, rules) => {
+    expect(setup(...rules)).not.toHaveProperty("captions");
+  });
+
+  const table = (rows: string[][]): ExportModel["blocks"][number] => ({
+    kind: "table",
+    caption: "Tablica 1. Ogled",
+    rows,
+    header: false,
+    stripes: false,
+    landscape: false,
+    merges: [],
+    cellFills: [],
+    source: "Izvor: DZS",
+  });
+  const picture: ExportModel["blocks"][number] = {
+    kind: "image",
+    caption: "Slika 1. Ogled",
+    unavailable: "Nema slike.",
+    widthPercent: 50,
+    align: "center",
+    landscape: false,
+    source: "Izvor: autor",
+  };
+  const model = (rows = [["prva"], ["zadnja"]]): ExportModel => ({
+    title: "Naslov",
+    blocks: [table(rows), picture],
+  });
+  const TEXTS = /Tablica 1\. Ogled|zadnja|Izvor: DZS|Slika 1\. Ogled|Nema slike\.|Izvor: autor/gu;
+  const orders = (page: PageSetup) =>
+    [
+      entries(renderDocx(model(), COVER, page)).get("word/document.xml"),
+      entries(renderOdt(model(), COVER, page)).get("content.xml"),
+    ].map((xml) => xml?.match(TEXTS));
+
+  it("prints a table's caption above and a picture's below when no rule says otherwise", () => {
+    const usual = ["Tablica 1. Ogled", "zadnja", "Izvor: DZS"].concat([
+      "Nema slike.",
+      "Slika 1. Ogled",
+      "Izvor: autor",
+    ]);
+    expect(orders(A4_PAGE)).toEqual([usual, usual]);
+    expect(orders(setup())).toEqual([usual, usual]);
+  });
+
+  it("prints them the other way round where the faculty asks, the source still last", () => {
+    const page = setup(rule("element-caption-rules", at({ table: "below", figure: "above" })));
+    const asked = ["zadnja", "Tablica 1. Ogled", "Izvor: DZS"].concat([
+      "Slika 1. Ogled",
+      "Nema slike.",
+      "Izvor: autor",
+    ]);
+    expect(orders(page)).toEqual([asked, asked]);
+  });
+
+  const below = rule("element-caption-rules", at({ table: "below" }));
+
+  it("keeps the last row with the caption below it", () => {
+    const doc = entries(renderDocx(model(), COVER, setup(below))).get("word/document.xml") ?? "";
+    expect(
+      [...doc.matchAll(/<w:tr>.*?<\/w:tr>/gu)].map(([row]) => row.includes("keepNext")),
+    ).toEqual([false, true]);
+    const odt = entries(renderOdt(model(), COVER, setup(below))).get("content.xml") ?? "";
+    // The table comes first after the cover, so it also starts the page.
+    expect(odt).toMatch(
+      /style:family="table"><style:table-properties [^>]*fo:break-before="page" fo:keep-with-next="always"/u,
+    );
+  });
+
+  it.each([[[["prva"], ["zadnja"]]], [[["jedina"]]]])(
+    "starts a page before a table with its caption below: %j",
+    (rows) => {
+      const page = pageSetupOf(format({ rules: [below] }), "word");
+      const blocks = [...MODEL.blocks, { kind: "pageBreak" } as const, ...model(rows).blocks];
+      const doc = entries(renderDocx({ title: "N", blocks }, COVER, page)).get("word/document.xml");
+      const cell = /<w:tc>.*?<\/w:tc>/u.exec(doc ?? "")?.[0] ?? "";
+      expect(cell).toContain("<w:pageBreakBefore/></w:pPr>");
+      expect(cell.match(/<w:pPr>/gu)).toHaveLength(1);
+      expect(cell).not.toMatch(/pageBreakBefore\/><w:keepNext/u);
+    },
+  );
+});
+
+// REPRO-OBLIK-LISTA: the page of the export in the units of the web's sheet.
+describe("pageShapeOf", () => {
+  it("gives the export's page in centimetres, points and lines, without the profile", () => {
+    const shape = pageShapeOf(
+      format({
+        spacing: 1.15,
+        rules: [
+          rule("margins", { top: 2.5, right: 2, bottom: 3, left: 3.5 }),
+          rule("page-number-start-at-intro", true),
+        ],
+      }),
+    );
+    expect(shape).toEqual({
+      font: "Arial",
+      size: 11,
+      spacing: 1.15,
+      margins: { top: 2.5, right: 2, bottom: 3, left: 3.5 },
+      numberStart: "intro",
+      numberPosition: "center",
+      romanFront: false,
+    });
+    expect(JSON.stringify(shape)).not.toContain("demo-profil");
+  });
+
+  it("has the usual page where the rules say nothing or are not verified", () => {
+    const quiet = { font: null, size: null, spacing: null };
+    const margins = rule("margins", { top: 4, right: 4, bottom: 4, left: 4 }, "unverified");
+    expect(pageShapeOf(format({ ...quiet, rules: [margins] }))).toEqual({
+      font: "Times New Roman",
+      size: 12,
+      spacing: 1.5,
+      margins: { top: 2.5, right: 2.5, bottom: 2.5, left: 2.5 },
+      numberStart: "body",
+      numberPosition: "center",
+      romanFront: false,
+    });
   });
 });
