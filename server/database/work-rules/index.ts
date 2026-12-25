@@ -1,6 +1,8 @@
 export {
   choiceOf,
   createWorkRules,
+  RULES_REASONS,
+  RULES_SOURCES,
   isWorkRulesInput,
   type WorkRules,
   type WorkRulesChoice,

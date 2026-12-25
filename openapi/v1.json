@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.456.0",
+    "version": "1.457.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -233625,7 +233625,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the choice",
+            "description": "the choice, and the guidelines it leads to",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -233663,6 +233663,187 @@
                           "maxLength": 120,
                           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
                           "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "inForce": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["profileId", "source", "reason", "confirmed", "offered"],
+                      "properties": {
+                        "profileId": {
+                          "description": "The Lekta profile the work follows now; null: general rules.",
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "source": {
+                          "description": "student: chosen by the student; institution: set by the institution; faculty: the faculty that runs the course; none: general rules.",
+                          "anyOf": [
+                            {
+                              "const": "student",
+                              "type": "string"
+                            },
+                            {
+                              "const": "institution",
+                              "type": "string"
+                            },
+                            {
+                              "const": "faculty",
+                              "type": "string"
+                            },
+                            {
+                              "const": "none",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "reason": {
+                          "description": "Why there are none, null when a profile holds. free: the student writes without them; unavailable: the chosen profile is no longer served; university: the university runs the course; no_unit: the faculty of the course is not known; no_profile: the faculty has none for this kind of work; offered: there are some the student may take; study: there are several to choose from.",
+                          "anyOf": [
+                            {
+                              "const": "free",
+                              "type": "string"
+                            },
+                            {
+                              "const": "unavailable",
+                              "type": "string"
+                            },
+                            {
+                              "const": "university",
+                              "type": "string"
+                            },
+                            {
+                              "const": "no_unit",
+                              "type": "string"
+                            },
+                            {
+                              "const": "no_profile",
+                              "type": "string"
+                            },
+                            {
+                              "const": "offered",
+                              "type": "string"
+                            },
+                            {
+                              "const": "study",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "confirmed": {
+                          "description": "Whether every rule of the profile is confirmed in Lekta; null without one.",
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "offered": {
+                          "maxItems": 200,
+                          "description": "The profiles of the faculty of the course for this kind of work (for an essay and a short paper those for a seminar paper), which the student may choose.",
+                          "type": "array",
+                          "items": {
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "mayChoose": {
+                      "description": "Whether the caller holds the choice. False for a member of a team whose document another member holds: the PUT then answers 404.",
+                      "type": "boolean"
+                    },
+                    "submitted": {
+                      "description": "What the submission that holds recorded; null without one. Both null: submitted before this was recorded. not_computed: the guidelines could not be determined at the submission, so general rules hold.",
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["source", "reason"],
+                          "properties": {
+                            "source": {
+                              "anyOf": [
+                                {
+                                  "const": "student",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "institution",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "faculty",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "none",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "const": "free",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "unavailable",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "university",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "no_unit",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "no_profile",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "offered",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "study",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "not_computed",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
                         },
                         {
                           "type": "null"

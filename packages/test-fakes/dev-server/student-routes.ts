@@ -468,7 +468,26 @@ export const STUDENT_HANDLERS: Handlers = {
     const assignment = ownAssignment(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
     const choice = state.workRules.get(`${assignment.id}:${account.id}`);
-    return { status: 200, body: choice ?? { mode: "unit", profileId: null } };
+    // FAK-3-SRV: the invented institution names no faculty, so without the student's choice there
+    // are general rules (no_unit). A profile
+    // is shown as not fully confirmed, and no record is kept of where a submission's rules came from.
+    const profileId = choice?.mode === "other" ? choice.profileId : null;
+    const inForce = {
+      profileId,
+      source: profileId === null ? ("none" as const) : ("student" as const),
+      reason: profileId !== null ? null : choice?.mode === "free" ? "free" : "no_unit",
+      confirmed: profileId === null ? null : false,
+      offered: [],
+    } as const;
+    return {
+      status: 200,
+      body: {
+        ...(choice ?? { mode: "unit", profileId: null }),
+        inForce,
+        mayChoose: true,
+        submitted: null,
+      },
+    };
   },
   "student.work-rules.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
