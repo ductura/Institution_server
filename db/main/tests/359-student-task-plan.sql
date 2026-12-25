@@ -44,8 +44,8 @@ SELECT is(
           || CASE WHEN has_function_privilege('public', p.oid, 'EXECUTE') THEN ' public' ELSE '' END, ' | ' ORDER BY p.proname)
    FROM pg_proc p
    WHERE p.pronamespace = 'institution'::regnamespace AND p.proname ~ 'task_plan'),
-  'is_task_plan_day(p_day text) i search_path="" | is_task_plan_steps(p_value jsonb) i search_path="" | set_student_task_plan(p_assignment_id uuid, p_expected_version bigint, p_steps jsonb) v definer search_path="" app | student_task_plan(p_assignment_id uuid) s definer search_path="" app',
-  'two calls for ductus_app, with no argument for a user or an institution, and PUBLIC calls none'
+  'is_task_plan_day(p_day text) i search_path="" | is_task_plan_steps(p_value jsonb) i search_path="" | set_student_task_plan(p_assignment_id uuid, p_expected_version bigint, p_steps jsonb) v definer search_path="" app | student_task_plan(p_assignment_id uuid) s definer search_path="" app | student_task_plan_basis(p_assignment_id uuid) s definer search_path="" app',
+  'three calls for ductus_app, with no argument for a user or an institution, and PUBLIC calls none'
 );
 SELECT is(
   (SELECT string_agg(t.tgname, ',') FROM pg_trigger t WHERE t.tgrelid = 'institution.student_task_plan'::regclass AND NOT t.tgisinternal),
