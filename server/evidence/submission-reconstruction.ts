@@ -26,7 +26,6 @@ import {
 } from "../domain/forensics/evidence-receipt.ts";
 import {
   EVIDENCE_VERIFICATION_UNAVAILABLE,
-  verifySignedEvidenceReceiptV2,
   type EvidenceDomainKey,
 } from "../domain/forensics/evidence-receipt-verifier.ts";
 import type { EvidenceStepReplayerV2 } from "../domain/forensics/evidence-replay-v2.ts";
@@ -39,6 +38,7 @@ import {
 } from "../domain/index.ts";
 
 import { capturingSheetReplayer } from "./sheet/index.ts";
+import { createReceiptRunVerifier } from "./receipt-run/index.ts";
 import { slidesStepReplayer } from "./slides/index.ts";
 import {
   reconstructAndCompareEvidence,
@@ -115,6 +115,7 @@ export function submissionReceiptCheck(
   keys: readonly EvidenceDomainKey[],
 ): EvidenceReceiptCheck {
   let previousRevision = 0;
+  const verify = createReceiptRunVerifier();
   return async ({ receipt, index, evidencePackageId, segmentSha256, previousReceiptId }) => {
     if (!isStoredReceipt(receipt)) return { status: "mismatch" };
     const payload = storedPayload(receipt.receiptPayload);
@@ -136,7 +137,7 @@ export function submissionReceiptCheck(
     ) {
       return { status: "mismatch" };
     }
-    const verified = await verifySignedEvidenceReceiptV2(
+    const verified = await verify(
       signed,
       {
         documentId: record.documentId,
@@ -324,6 +325,7 @@ function withReplayBudget<TDocument>(
         return replayer.apply(document, event);
       },
       toCanonical: (document) => replayer.toCanonical(document),
+      ...(replayer.digest && { digest: replayer.digest }),
     },
     exceeded: () => exceeded,
   };

@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
-import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
+import {
+  A4_PAGE,
+  buildExportModel,
+  renderDocx,
+  type ExportCover,
+  type ExportLabels,
+} from "./index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
@@ -107,6 +113,8 @@ const docOf = (...nodes: object[]): CanonicalDocumentV4 =>
 const xmlOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
   entries(renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, undefined, images));
 
+const sides = (xml: string) => [...xml.matchAll(/<w:(\w+) w:val="single"/gu)].map((m) => m[1]);
+
 describe("table (contract v4 §5.1)", () => {
   it("numbers tables and images separately, in order of appearance", () => {
     const model = buildExportModel(
@@ -146,14 +154,20 @@ describe("table (contract v4 §5.1)", () => {
 
   // TABLICA-WORD-SRV: above, under the heading row and below; the fills of the cells stay.
   it.each([true, false])("draws only horizontal lines, with a heading row: %s", (header) => {
-    const doc = xmlOf(docOf(table(1, { header }))).get("word/document.xml") ?? "";
-    const sides = (xml: string) => [...xml.matchAll(/<w:(\w+) w:val="single"/gu)].map((m) => m[1]);
+    const model = buildExportModel(docOf(table(1, { header })), LABELS, { kind: "legacy" });
+    const three = { ...A4_PAGE, tableLines: "three" as const };
+    const doc = entries(renderDocx(model, COVER, three)).get("word/document.xml") ?? "";
     expect(sides(/<w:tblBorders>.*?<\/w:tblBorders>/u.exec(doc)?.[0] ?? "")).toEqual([
       "top",
       "bottom",
     ]);
     const rows = [...doc.matchAll(/<w:tr>.*?<\/w:tr>/gu)].map(([row]) => sides(row));
     expect(rows).toEqual([header ? ["bottom", "bottom", "bottom"] : [], [], []]);
+  });
+
+  it("has the lines of every row and column where the faculty says nothing of them", () => {
+    const doc = xmlOf(docOf(table(1))).get("word/document.xml") ?? "";
+    expect(sides(doc)).toEqual(["top", "left", "bottom", "right", "insideH", "insideV"]);
   });
 
   it.each([

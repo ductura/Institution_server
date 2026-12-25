@@ -358,6 +358,18 @@ const REDACTION_INPUT_KEYS = [
   "Prezime",
   "Naslov",
 ];
+// CI-ISTI-SADRZAJ: names of the GitHub API that scripts/ci/tested.ts reads.
+const GITHUB_API_NAMES = [
+  "full_name",
+  "head_repository",
+  "head_sha",
+  "html_url",
+  "merge_commit_sha",
+  "referenced_workflows",
+  "run_attempt",
+  "total_count",
+  "workflow_runs",
+];
 // AWS KMS API field names (AWS KMS API Reference: Sign, Verify, GetPublicKey),
 // which the AWS SDK (@aws-sdk/client-kms) takes and returns as they are. The
 // keys adapter is ported from Ductus src/adapters/crypto (S-0.19, DAN-732). A
@@ -608,6 +620,10 @@ export default defineConfig(
   {
     files: ["server/log/**/*.ts"],
     rules: { "@typescript-eslint/naming-convention": namingConvention(REDACTION_INPUT_KEYS, []) },
+  },
+  {
+    files: ["scripts/ci/tested.ts", "scripts/ci/tested.test.ts"],
+    rules: { "@typescript-eslint/naming-convention": namingConvention(GITHUB_API_NAMES, []) },
   },
   {
     files: ["server/external/keys/**/*.ts", "test-support/fake-kms/**/*.ts"],

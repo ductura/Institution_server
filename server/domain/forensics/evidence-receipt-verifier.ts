@@ -173,6 +173,19 @@ function decodeBase64Url(text: string, length: number): Uint8Array<ArrayBuffer> 
   }
 }
 
+/** The two judgements of points a check makes, next to which it needs no other of the curve. */
+export type EvidenceReceiptPointChecks = {
+  /** `R || S`, 64 bytes, before the runtime is asked. */
+  signature: (signature: Uint8Array) => boolean;
+  /** The 32 bytes of the key. */
+  key: (point: Uint8Array) => boolean;
+};
+
+const FULL_POINT_CHECKS: EvidenceReceiptPointChecks = {
+  signature: isCanonicalEd25519Signature,
+  key: isSoundEd25519Point,
+};
+
 /**
  * Whether `signedReceipt` is a receipt v2 for exactly the expected commit in
  * the expected evidence domain, signed by a receipt key of that domain.
@@ -242,6 +255,21 @@ export async function verifySignedEvidenceReceiptV2(
   expected: EvidenceReceiptExpectationV2,
   trustedKeys: readonly EvidenceDomainKey[],
 ): Promise<EvidenceReceiptVerification> {
+  return judgeSignedEvidenceReceiptV2(signedReceipt, expected, trustedKeys, FULL_POINT_CHECKS);
+}
+
+/**
+ * The steps of `verifySignedEvidenceReceiptV2` with the point checks of the
+ * caller. Only `server/evidence/receipt-run/run-verifier.ts` brings its own, and
+ * there it is proven that the answer stays the same; everyone else calls the
+ * function above.
+ */
+export async function judgeSignedEvidenceReceiptV2(
+  signedReceipt: unknown,
+  expected: EvidenceReceiptExpectationV2,
+  trustedKeys: readonly EvidenceDomainKey[],
+  points: EvidenceReceiptPointChecks,
+): Promise<EvidenceReceiptVerification> {
   try {
     if (!hasCopyAndBase64()) {
       return { ok: false, reason: EVIDENCE_VERIFICATION_UNAVAILABLE };
@@ -268,7 +296,7 @@ export async function verifySignedEvidenceReceiptV2(
     // An R outside the prime-order subgroup or in a second spelling, or S at
     // or above the group order, is refused here: runtimes do not agree on
     // such a signature.
-    if (signatureBytes === null || !isCanonicalEd25519Signature(signatureBytes)) {
+    if (signatureBytes === null || !points.signature(signatureBytes)) {
       return refuse("receipt_malformed");
     }
 
@@ -305,7 +333,7 @@ export async function verifySignedEvidenceReceiptV2(
     // not in others, so the key is judged here and not by the runtime.
     const keyBytes = decodeBase64Url(key.keyBase64Url, 44);
     const point = keyBytes === null ? null : ed25519KeyFromSpki(keyBytes);
-    if (keyBytes === null || point === null || !isSoundEd25519Point(point)) {
+    if (keyBytes === null || point === null || !points.key(point)) {
       return refuse("key_unknown");
     }
     // The key is sound, so from here on a call that fails is the runtime,

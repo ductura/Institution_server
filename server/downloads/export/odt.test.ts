@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
-import { buildExportModel, renderOdt, type ExportCover, type ExportLabels } from "./index.ts";
+import {
+  A4_PAGE,
+  buildExportModel,
+  renderOdt,
+  type ExportCover,
+  type ExportLabels,
+} from "./index.ts";
 import { crc32 } from "./zip.ts";
 
 const LABELS: ExportLabels = {
@@ -100,6 +106,7 @@ const docOf = (...nodes: object[]): CanonicalDocumentV4 =>
   ({ schemaVersion: 4, sources: [], nodes }) as unknown as CanonicalDocumentV4;
 const renderOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
   renderOdt(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, undefined, images);
+const THREE = { ...A4_PAGE, tableLines: "three" as const };
 const contentOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
   text(zipEntries(renderOf(doc, images)), "content.xml");
 
@@ -296,7 +303,10 @@ describe("table (contract v4 §5.1)", () => {
       ],
     ],
   ])("draws only horizontal lines: above, under the heading row and below (%o)", (merge, lines) => {
-    const content = contentOf(docOf(table(1, { merges: [merge] })));
+    const model = buildExportModel(docOf(table(1, { merges: [merge] })), LABELS, {
+      kind: "legacy",
+    });
+    const content = text(zipEntries(renderOdt(model, COVER, THREE)), "content.xml");
     const linesOf = new Map(
       [
         ...content.matchAll(/style:name="(\w+)" style:family="table-cell">(.*?)<\/style:style>/gu),
@@ -312,6 +322,12 @@ describe("table (contract v4 §5.1)", () => {
     );
     expect(rows).toEqual(lines);
     expect(content).not.toMatch(/fo:border-(?:left|right)|fo:border="0/u);
+  });
+
+  it("has the lines of every row and column where the faculty says nothing of them", () => {
+    const content = contentOf(docOf(table(1)));
+    expect(content).toContain('fo:border="0.5pt solid #000000"');
+    expect(content).not.toMatch(/fo:border-/u);
   });
 
   it("has no header block without a header row", () => {

@@ -75,6 +75,7 @@ function dimensions(format: FacultyFormat | null): PageSetup {
     ...A4_PAGE,
     ...(margins === null ? {} : { margins }),
     ...(captions === undefined ? {} : { captions }),
+    ...(format.tableLines === "three" ? { tableLines: format.tableLines } : {}),
     text: {
       font: preferredFont(format.font),
       halfPoints: Math.round(size * 2),

@@ -9,6 +9,7 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/mentorship.inc
 \ir fixtures/work-reach.inc
 \ir fixtures/citation-style.inc
+\ir fixtures/rules-profiles.inc
 SELECT no_plan();
 
 SELECT pg_temp.add_work('ana', 'fak_a', 'z1');

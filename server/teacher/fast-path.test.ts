@@ -218,7 +218,7 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
               { kind: "heading", text: "Kompostiranje u gradu" },
               {
                 kind: "paragraph",
-                text: "Prema podacima (Izmišljeni, 1973, cit. prema Izmišljena, 2019: str. 12) udio je x2 in situ vidi zalijepljeno uvezeno",
+                text: "Prema podacima (Izmišljeni, 1973, cit. prema Izmišljena, 2019: 12) udio je x2 in situ vidi zalijepljeno uvezeno",
               },
               { kind: "paragraph", text: "Druga inačica." },
               { kind: "paragraph", text: "def prosjek(xs):\n    return sum(xs) / len(xs)" },

@@ -7,9 +7,12 @@
 // returned, withdrawn or replaced, otherwise the one that holds. Its profile and release are kept,
 // so later exports have the same page. Null without a profile or a package: the export is then A4
 // as before. LEKTA-IZVOZ-STIL (DAN-1678): the style of the citations comes from the same submission,
-// in the same transaction, or is the one of now without a submission. A row the port cannot vouch for throws, and the route answers 503. Nothing here writes.
+// in the same transaction, or is the one of now without a submission. LEKTA-INACICA-ISPISA (DAN-1684,
+// attack plan Ductus#2102): so does the version of our printing the submission was made under; one
+// this code cannot print throws and is never printed as another. A row the port cannot vouch for throws, and the route answers 503. Nothing here writes.
 import {
   facultyFormatOf,
+  isKnownPrintVersion,
   lektaRulesOf,
   PRINTED_STYLE_IDS,
   type FacultyFormat,
@@ -17,7 +20,12 @@ import {
   type PrintedStyleId,
 } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { readExportCitationStyle, rulesInForce, type SubmittedRules } from "../settings/index.ts";
+import {
+  printVersionOf,
+  readExportCitationStyle,
+  rulesInForce,
+  type SubmittedRules,
+} from "../settings/index.ts";
 import { withWork, type ResolvedWorkId } from "../work-ref/index.ts";
 
 /** What an export takes from the faculty: the rules of the page, null without any, and the style. */
@@ -41,12 +49,13 @@ export type WorkExportFormatReader = (
 type Row = Record<string, unknown>;
 type Transaction = ActorTransaction;
 /** The submission an export follows; `rules` null: it has no record of them. */
-type Followed = { readonly submissionId: string; readonly rules: SubmittedRules | null };
+export type Followed = { readonly submissionId: string; readonly rules: SubmittedRules | null };
 
 const FORMAT_SQL =
   'SELECT outcome, mode, profile_id AS "profileId" FROM app.work_export_format($1)';
 const RULES_SQL = `SELECT outcome, submission_id AS "submissionId", rules_source AS "source",
     lekta_release AS "release", profile_id AS "profileId" FROM app.work_export_rules($1, $2::bigint)`;
+const PRINT_VERSION_SQL = 'SELECT app.work_export_print_version($1, $2::uuid) AS "printVersion"';
 const MODES = new Set(["unit", "other", "free"]);
 const SOURCES = new Set(["click", "history", "found"]);
 
@@ -54,7 +63,7 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 const isTextOrNull = (value: unknown): value is string | null => value === null || isText(value);
 
 /** The submission the export of this version follows, or null for the rules of now. */
-async function readFollowed(
+export async function readFollowed(
   tx: Transaction,
   id: string,
   revision: number | null,
@@ -96,7 +105,7 @@ async function readProfileNow(tx: Transaction, id: string): Promise<string | nul
 }
 
 /** A style this server cannot print, from a newer setting, is FPZG, as on the sheet. */
-function printedStyleOf(style: string): PrintedStyleId {
+export function printedStyleOf(style: string): PrintedStyleId {
   return PRINTED_STYLE_IDS.find((id) => id === style) ?? "fpzg";
 }
 
@@ -109,6 +118,13 @@ async function readStyle(tx: Transaction, id: ResolvedWorkId, followed: Followed
       throw new Error("work export format: citation style refused", { cause: error });
     throw error;
   }
+}
+
+/** Refuses a submission printed under a version this code does not know (0: none was recorded). */
+export async function requireKnownPrintVersion(tx: Transaction, id: string, followed: Followed) {
+  const { rows } = await tx.query<Row>(PRINT_VERSION_SQL, [id, followed.submissionId]);
+  if (rows.length !== 1 || !isKnownPrintVersion(printVersionOf(rows[0]?.printVersion)))
+    throw new Error("work export print version: not known");
 }
 
 export function createWorkExportFormatReader(
@@ -134,6 +150,7 @@ export function createWorkExportFormatReader(
         documentId,
         async (tx, { id }) => {
           const followed = await readFollowed(tx, id, revision);
+          if (followed !== null) await requireKnownPrintVersion(tx, id, followed);
           return {
             after: followed,
             now: await readProfileNow(tx, id),

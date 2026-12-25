@@ -31,7 +31,10 @@ import {
   type AssignmentTemplate,
   type FacultyFormat,
   type MySubmissionStateReader,
+  type CitationStyleOutcome,
+  type PrintVersion,
   type SubmissionCitationStyle,
+  type SubmittedCitationStyleOutcome,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -104,6 +107,7 @@ export async function readFormatRules(
               citationStyle: format.citationStyle,
               titlePageTemplateId: format.titlePageTemplateId,
               declarationId: format.declarationId,
+              tableLines: format.tableLines,
               rules: format.rules,
             },
           }),
@@ -112,7 +116,13 @@ export async function readFormatRules(
 }
 
 type AnswerV2 =
-  | { status: 200; body: Omit<FormatRules, "citationStyle"> & { citationStyle: string } }
+  | {
+      status: 200;
+      body: Omit<FormatRules, "citationStyle"> & {
+        citationStyle: string;
+        printVersion?: PrintVersion;
+      };
+    }
   | Exclude<Answer, { status: 200 }>;
 
 type StylesAnswer =
@@ -141,7 +151,12 @@ export function createFormatRulesRoutesFor(
   const read = (token: string, assignmentId: string, format = faculty) =>
     readFormatRules(requirements, template, token, assignmentId, format);
   const rulesWith =
-    (readStyle: typeof readAssignmentCitationStyle, format = faculty) =>
+    (
+      readStyle: (
+        ...asked: Parameters<typeof readAssignmentCitationStyle>
+      ) => Promise<CitationStyleOutcome | SubmittedCitationStyleOutcome>,
+      format = faculty,
+    ) =>
     async (token: string, assignmentId: string): Promise<AnswerV2> => {
       const answer = await read(token, assignmentId, format);
       if (answer.status !== 200) return answer;
@@ -149,7 +164,9 @@ export function createFormatRulesRoutesFor(
       const style = await readStyle(main.withActor, token, assignmentId);
       if (style.status === "unauthenticated") return { status: 401 };
       if (style.status === "not_found") return { status: 404 };
-      return { status: 200, body: { ...answer.body, citationStyle: style.citationStyle } };
+      const { citationStyle } = style;
+      const printed = "printVersion" in style ? { printVersion: style.printVersion } : {};
+      return { status: 200, body: { ...answer.body, citationStyle, ...printed } };
     };
   const submissionStyles = async (token: string, assignmentId: string): Promise<StylesAnswer> => {
     const read = await readAssignmentSubmissionCitationStyles(main.withActor, token, assignmentId);

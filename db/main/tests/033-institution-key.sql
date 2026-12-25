@@ -195,14 +195,15 @@ SELECT is_empty(
        -- 20261227520000: the rules a work follows, asked by the trigger of the click, and the
        -- rules the live submission recorded, asked by the two readers. No runtime role runs either.
        AND NOT (
-         p.oid = 'app.work_rules_profile(uuid,uuid,uuid)'::regprocedure
+         p.oid = 'app.work_rules_at(uuid,uuid,uuid)'::regprocedure
          AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
        )
        AND NOT (
-         p.oid = 'app.live_submission_rules(uuid,uuid,uuid)'::regprocedure
+         p.oid IN ('app.live_submission_rules(uuid,uuid,uuid)'::regprocedure,
+                   'app.live_submission_rules_origin(uuid,uuid,uuid)'::regprocedure)
          AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
@@ -211,6 +212,14 @@ SELECT is_empty(
        -- 20261227620000: the submission the export of one version follows, asked by its reader.
        AND NOT (
          p.oid = 'app.submission_rules_of(uuid,uuid,uuid,text,bigint)'::regprocedure
+         AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
+       -- 20261227870000: the print version of every submission of a work, asked by its readers.
+       AND NOT (
+         p.oid = 'app.submission_print_versions_of(uuid,uuid,uuid)'::regprocedure
          AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner

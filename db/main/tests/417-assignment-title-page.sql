@@ -1,7 +1,7 @@
 -- ED-POCETNI-PAPIR-SRV (20261225530000): app.read_assignment_title_page gives the student of an
 -- assignment the values of the title page: university, faculty, work type, mentor, author,
 -- year and the Lekta profile the work follows. Personas of institution.inc and mentorship.inc,
--- all invented: Vesna teaches K1 (Z1, an essay) and Marko K2 (Z2); Ana and Dora are students
+-- all invented: Vesna teaches K1 (Z1, a seminar paper here) and Marko K2 (Z2); Ana and Dora are students
 -- in K1; Marko mentors Ana's master thesis (ZM1); Vesna's mentorship of Dora (ZM2) has ended;
 -- Lea, Petra and Tomo are of fak-b. Nothing is written.
 BEGIN;
@@ -10,6 +10,7 @@ SET LOCAL lc_messages TO 'C';
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
 \ir fixtures/mentorship.inc
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
+\ir fixtures/rules-profiles.inc
 SELECT no_plan();
 CREATE TEMP TABLE log_before AS SELECT count(*) AS n FROM audit.access_log;
 
@@ -37,7 +38,7 @@ LANGUAGE sql AS $$
 $$;
 
 -- 1. Bare data: no university, no names, no holder, no profile.
-SELECT is(pg_temp.page('ana', pg_temp.z('z1')), '-|Fakultet A (test)|essay|-|-|' || pg_temp.due_year('z1') || '|-',
+SELECT is(pg_temp.page('ana', pg_temp.z('z1')), '-|Fakultet A (test)|seminar_paper|-|-|' || pg_temp.due_year('z1') || '|-',
   'Ana reads the faculty, the work type and the due year with nothing else set');
 
 -- 2. The data that exists comes in: university, names, the course holder, the profile.
@@ -56,10 +57,10 @@ VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('
 INSERT INTO settings.value (level, institution_id, key, value)
 VALUES ('institution', pg_temp.id('fak_a'), 'lekta.profile', '"demo-profil-a"');
 SELECT is(pg_temp.page('ana', pg_temp.z('z1')),
-  'Sveučilište A (test)|Fakultet A (test)|essay|Vesna Vesnić|Ana Anić|' || pg_temp.due_year('z1') || '|demo-profil-a',
+  'Sveučilište A (test)|Fakultet A (test)|seminar_paper|Vesna Vesnić|Ana Anić|' || pg_temp.due_year('z1') || '|demo-profil-a',
   'Ana reads the university, the course holder as mentor, her own name and the institution''s profile');
 SELECT is(pg_temp.page('dora', pg_temp.z('z1')),
-  'Sveučilište A (test)|Fakultet A (test)|essay|Vesna Vesnić|Dora Dorić|' || pg_temp.due_year('z1') || '|demo-profil-a',
+  'Sveučilište A (test)|Fakultet A (test)|seminar_paper|Vesna Vesnić|Dora Dorić|' || pg_temp.due_year('z1') || '|demo-profil-a',
   'Dora reads the same page with her own name');
 
 -- 3. A closed holding is no mentor.

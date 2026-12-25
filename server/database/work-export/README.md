@@ -10,11 +10,13 @@ Zove `app.read_work_export` pod `withActor`. Pristup odlučuje baza istim odnoso
 
 Isti čitač daje i **stil navoda** (LEKTA-IZVOZ-STIL, DAN-1678), u istoj transakciji i po istoj predaji, pa stil i pravila nikad ne dolaze iz dviju predaja. Stil čita `readExportCitationStyle` (`server/database/settings/citation-style.ts`): nastavnik i mentor po radu, student po svojem zadatku, a drugi član tima po zapisu zajedničkog dokumenta. Predaja bez stila i svako drugo prazno čitanje je greška, dakle 503, nikad zamjenski stil. FPZG zamjenjuje samo oznaku koju ovaj kod još ne poznaje.
 
+Isti čitač provjerava i **inačicu ispisa** te predaje (LEKTA-INACICA-ISPISA, DAN-1684): `app.work_export_print_version`, u istoj transakciji i za istu predaju. Predaja od prije zapisa čita se kao inačica 1. Inačica koju ovaj kod ne zna ispisati i predaja s oznakom 0 daju grešku, dakle 503; nikad se ne ispisuju drugom inačicom. Rad bez predaje ispisuje se inačicom koju poslužitelj trenutačno bilježi (`RECORDED_PRINT_VERSION`).
+
 `createWorkExportRulesStateReader` zove `app.work_export_rules_state` i kaže jesu li ta pravila poznata: `in_force`, `found` ili `not_recorded`. Pristup je isti kao za izvoz, uključujući vježbu i verzije nakon predaje, ali se otvaranje ne zapisuje jer tekst ne izlazi. Odgovor izvan tog popisa je greška, nikad stanje.
 
 ## Tko ga zove
 
-`server/http/work-export` i, za pravila, `server/http/export` (PDF), s tokenom sesije iz kolačića.
+`server/http/work-export` i `server/http/export` (PDF: pravila za sve čitatelje, a tekst za nastavnika kroz `readWorkExport`, DAN-1683), s tokenom sesije iz kolačića.
 
 ## Koje podatke dira
 

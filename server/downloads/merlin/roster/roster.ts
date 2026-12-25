@@ -12,13 +12,29 @@
 //
 // The rows join two reads: the submissions of the assignment (minute, after
 // the deadline, revision) and the documents (names, text). The two must agree
-// on every student and on the submitted revision; if they do not, the roster
+// on every student, on the submitted revision and on the minute of the submission whose citation
+// style the files print (DAN-1678); if they do not, the roster
 // throws and the route answers 503, never a roster whose file is not the
-// submitted one.
-import type { ExportLabels } from "../../export/index.ts";
+// submitted one. A submission made under a version of our printing this code does not know (DAN-1684)
+// is never printed under another one: its two files say that the work is not in them, and the rest
+// of the class still gets its package.
 import type { SubmittedWorkSource } from "../../../database/index.ts";
-import { compareHr, verifyVersionedDocumentSnapshot } from "../../../domain/index.ts";
-import { fileBaseName, renderWorkFiles, sha256Hex, type WorkFiles } from "../files/index.ts";
+import {
+  compareHr,
+  isKnownPrintVersion,
+  newNodeId,
+  paragraphNode,
+  textNode,
+  verifyVersionedDocumentSnapshot,
+  type VersionedDocument,
+} from "../../../domain/index.ts";
+import {
+  fileBaseName,
+  renderWorkFiles,
+  sha256Hex,
+  type WorkFileLabels,
+  type WorkFiles,
+} from "../files/index.ts";
 
 export type MerlinRosterRow = {
   readonly familyName: string | null;
@@ -63,30 +79,49 @@ function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
   );
 }
 
+/** One fixed node id, so the same roster gives the same bytes. */
+const notPrinted = (text: string): VersionedDocument => ({
+  schemaVersion: 1,
+  nodes: [
+    paragraphNode(
+      newNodeId(() => "00000000-0000-4000-8000-000000000001"),
+      [textNode(text)],
+    ),
+  ],
+});
+
 async function filesOf(
   student: SubmittedWorkSource,
-  revision: number,
-  labels: ExportLabels,
+  { revision, requestedMinute }: RosterSubmission,
+  labels: WorkFileLabels,
 ): Promise<WorkFiles> {
   const { work } = student;
   if (work === null || !work.submitted || work.revision !== revision) {
     throw new Error("submitted revision not readable");
   }
-  const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
-  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
-  if (!verified.ok || verified.document.schemaVersion === 5) {
-    throw new Error("submitted document invalid");
+  // The style is that of the submission of the list: submitted again meanwhile, it is another one.
+  if (work.submission === null || work.submission.requestedMinute !== requestedMinute) {
+    throw new Error("submitted style of another submission");
   }
+  const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
+  if (!verified.ok) throw new Error("submitted document invalid");
   const cover =
     student.givenName === null ? "" : `${student.givenName} ${student.familyName ?? ""}`;
-  return renderWorkFiles({ document: verified.document, student: cover, labels });
+  return renderWorkFiles({
+    document: isKnownPrintVersion(work.submission.printVersion)
+      ? verified.document
+      : notPrinted(labels.notPrinted),
+    student: cover,
+    labels,
+    citationStyle: work.submission.citationStyle,
+  });
 }
 
 /** The rows by surname and the files they name, or throws when the two reads disagree. */
 export async function buildMerlinRoster(
   submissions: readonly RosterSubmission[],
   students: readonly SubmittedWorkSource[],
-  labels: ExportLabels,
+  labels: WorkFileLabels,
   withheld: boolean,
 ): Promise<MerlinRoster> {
   const byStudent = new Map(submissions.map((s) => [s.studentId, s]));
@@ -128,7 +163,7 @@ export async function buildMerlinRoster(
       });
       continue;
     }
-    const rendered = await filesOf(student, submission.revision, labels);
+    const rendered = await filesOf(student, submission, labels);
     const base = baseOf(student);
     const pdf = { name: `${base}.pdf`, bytes: rendered.pdf };
     const docx = { name: `${base}.docx`, bytes: rendered.docx };

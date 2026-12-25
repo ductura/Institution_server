@@ -14,6 +14,7 @@
 // (rule 12); a value that is set and invalid is 503 for every reader.
 import { ROUTES } from "../contracts/index.ts";
 import type { WithActor } from "../database/index.ts";
+import { createSummaryRestoreReader } from "../database/replay-restores/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../external/storage/index.ts";
 import {
   loadProcessSummaryThresholds,
@@ -185,6 +186,7 @@ export function createProcessSummaryDetailsRouteFor(
                   documentId,
                 ),
               deps.payloads,
+              () => createSummaryRestoreReader(main.withActor, token).readRestores(documentId),
             ),
   });
 }

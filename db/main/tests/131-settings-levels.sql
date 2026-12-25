@@ -144,14 +144,6 @@ SELECT is_empty(
                 AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                                 WHERE x.privilege_type = 'EXECUTE'
                                   AND x.grantee NOT IN (p.proowner, 'ductus_worker'::regrole)))
-       -- ED-PAPIR-WORD-SRV (20261226130000, review of #1800 t. 1): the export format reads
-       -- (STABLE, so it cannot write) the one key lekta.profile of the work's institution once,
-       -- after collaboration.actor_role admitted the caller to the work, so the student and
-       -- the teacher get the same page; it never names settings.change.
-       AND NOT (p.oid = 'app.work_export_format(text)'::regprocedure AND p.provolatile = 's'
-                AND p.prosrc ~ 'v\.key = ''lekta\.profile'''
-                AND p.prosrc !~* 'settings\.change\M'
-                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.value\M', 'g')) = 1)
        -- FAK-5-SRV (20261227492000, review of #1957): the home organisation of the session's own
        -- institution looks (STABLE, no argument, so it cannot write or name another institution)
        -- once whether the one key lekta.profile is set, and never returns its value. The reader
@@ -185,20 +177,10 @@ SELECT is_empty(
                                 WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 2
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 2)
-       -- LEKTA-PRAVILA-PRI-PREDAJI (20261227520000): the click that submits records the profile of
-       -- the work, so this reads (STABLE, so it cannot write) the one key lekta.profile once, as the
-       -- export format does; only the owner of the click may execute it.
-       AND NOT (p.oid = 'app.work_rules_profile(uuid,uuid,uuid)'::regprocedure
-                AND p.provolatile = 's' AND p.proacl IS NOT NULL
-                AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
-                                WHERE x.privilege_type = 'EXECUTE'
-                                  AND x.grantee NOT IN (p.proowner, 'ductus_evidence'::regrole))
-                AND p.prosrc ~ 'v\.key = ''lekta\.profile'''
-                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 1)
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,
-  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders, the export format''s one key, the home organisation''s one key, the administrators'' log, the citation style and the rules of a submission name either settings table');
+  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders, the home organisation''s one key, the administrators'' log and the citation style name either settings table');
 SELECT doesnt_imatch((SELECT prosrc FROM pg_proc WHERE oid = 'settings.set_value(text,uuid,text,jsonb,jsonb)'::regprocedure),
   '\mEXECUTE\M', 'set_value runs no dynamic SQL');
 
