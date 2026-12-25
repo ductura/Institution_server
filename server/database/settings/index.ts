@@ -25,6 +25,7 @@ export {
   readAssignmentCitationStyle,
   readAssignmentSubmissionCitationStyles,
   readAssignmentSubmittedCitationStyle,
+  printVersionOf,
   readExportCitationStyle,
   readMySubmittedCitationStyle,
   readSubmittedRevisionStyles,
@@ -32,8 +33,10 @@ export {
   readWorkSubmissionCitationStyles,
   readWorkSubmittedCitationStyle,
   type CitationStyleOutcome,
+  type PrintVersion,
   type SubmissionCitationStyle,
   type SubmissionCitationStylesOutcome,
+  type SubmittedCitationStyleOutcome,
   type SubmittedRevisionStyle,
 } from "./citation-style.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
