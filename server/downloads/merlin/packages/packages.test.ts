@@ -63,7 +63,11 @@ function student(n: number, familyName: string, givenName: string, revision: num
             submitted: true,
             revision,
             body: body(`Izmišljeni rad ${n}`),
-            submission: { requestedMinute: "2026-12-20T21:14:00.000Z", citationStyle: "fpzg" },
+            submission: {
+              requestedMinute: "2026-12-20T21:14:00.000Z",
+              citationStyle: "fpzg",
+              printVersion: 1,
+            },
           },
   } satisfies SubmittedWorkSource;
 }

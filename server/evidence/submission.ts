@@ -3,7 +3,7 @@ import type { InstitutionEvidencePayloadReader } from "../application/ports/evid
 import type { SigningKeyProvider } from "../external/keys/signing-key-provider.ts";
 import { isSubmissionInstant } from "../domain/forensics/submission-receipt.ts";
 import type { SignedSubmissionReceiptV2 } from "../domain/forensics/submission-receipt-v2.ts";
-import { LEKTA_RELEASE } from "../domain/index.ts";
+import { LEKTA_RELEASE, RECORDED_PRINT_VERSION } from "../domain/index.ts";
 import type { WithActor } from "../database/with-actor.ts";
 
 import { issueSubmissionReceiptV2 } from "./submission-receipt.ts";
@@ -77,6 +77,7 @@ const REQUEST_SQL = `SELECT outcome, submission_request_id, revision
 const REQUEST_MESSAGE_SQL = `SELECT outcome, submission_request_id, revision, message
   FROM app.request_submission($1, $2, $3)`;
 const LEKTA_RELEASE_SQL = "SELECT pg_catalog.set_config('app.lekta_release', $1, true)";
+const PRINT_VERSION_SQL = "SELECT pg_catalog.set_config('app.print_version', $1, true)";
 const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
 const RECORD_SQL = "SELECT outcome, submission_id FROM app.record_submission($1::uuid, $2)";
 const STORED_SQL = `SELECT id::text, assignment_id::text, assignment_version, revision::text, artifact_hash,
@@ -122,6 +123,7 @@ async function request(deps: SubmissionDependencies, token: string, input: Submi
       const actor = await tx.query<{ user_id: unknown }>(ACTOR_SQL);
       if (typeof actor.rows[0]?.user_id !== "string") return { status: "unauthenticated" };
       await tx.query(LEKTA_RELEASE_SQL, [LEKTA_RELEASE]);
+      await tx.query(PRINT_VERSION_SQL, [String(RECORDED_PRINT_VERSION)]);
       const { rows } = withMessage
         ? await tx.query<RequestRow>(REQUEST_MESSAGE_SQL, [documentId, revision, input.message])
         : await tx.query<RequestRow>(REQUEST_SQL, [documentId, revision]);
