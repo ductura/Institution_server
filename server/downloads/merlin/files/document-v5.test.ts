@@ -27,6 +27,7 @@ const files = (document: VersionedDocument) =>
     student: "",
     labels: merlinHr.exportLabels,
     citationStyle: "fpzg",
+    tableLines: "grid",
   });
 
 type Line = { text: string; from: number; to: number };

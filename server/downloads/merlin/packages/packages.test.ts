@@ -67,6 +67,7 @@ function student(n: number, familyName: string, givenName: string, revision: num
               requestedMinute: "2026-12-20T21:14:00.000Z",
               citationStyle: "fpzg",
               printVersion: 1,
+              tableLines: "grid" as const,
             },
           },
   } satisfies SubmittedWorkSource;

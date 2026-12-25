@@ -315,7 +315,7 @@ export async function readExportCitationStyle(
 // work was submitted under.
 const OF_ASSIGNMENT = `SELECT w.student_id::text AS "studentId", s.requested_minute AS "requestedMinute",
     r.submission_id::text AS "submissionId", c.citation_style AS style,
-    v.print_version AS "printVersion"
+    v.print_version AS "printVersion", r.profile_id AS "profileId"
   FROM unnest($2::uuid[], $3::text[], $4::bigint[]) AS w (student_id, document_id, revision)
   JOIN app.assignment_submissions($1::uuid) s
     ON s.student_id = w.student_id AND s.submitted AND s.revision = w.revision
@@ -335,6 +335,8 @@ export type SubmittedRevisionStyle = {
   readonly requestedMinute: string;
   readonly citationStyle: string;
   readonly printVersion: PrintVersion;
+  /** The Lekta profile it was submitted under; null without one, and when none was recorded. */
+  readonly profileId: string | null;
 };
 
 /**
@@ -349,21 +351,21 @@ export async function readSubmittedRevisionStyles(
 ): Promise<ReadonlyMap<string, SubmittedRevisionStyle>> {
   const styles = new Map<string, SubmittedRevisionStyle>();
   if (works.length === 0) return styles;
-  const { rows } = await tx.query<StyleRow & { studentId: unknown; requestedMinute: unknown }>(
-    OF_ASSIGNMENT,
-    [
-      assignmentId,
-      works.map((work) => work.studentId),
-      works.map((work) => work.documentId),
-      works.map((work) => work.revision),
-    ],
-  );
+  const { rows } = await tx.query<
+    StyleRow & { studentId: unknown; requestedMinute: unknown; profileId: unknown }
+  >(OF_ASSIGNMENT, [
+    assignmentId,
+    works.map((work) => work.studentId),
+    works.map((work) => work.documentId),
+    works.map((work) => work.revision),
+  ]);
   for (const row of rows) {
-    const { studentId, requestedMinute } = row;
+    const { studentId, requestedMinute, profileId } = row;
     const { citationStyle, printVersion } = submissionStyle(OF_WORK_SUBMISSIONS, row);
     if (
       typeof studentId !== "string" ||
       styles.has(studentId) ||
+      (profileId !== null && typeof profileId !== "string") ||
       !(requestedMinute instanceof Date) ||
       !Number.isFinite(requestedMinute.getTime())
     )
@@ -372,6 +374,7 @@ export async function readSubmittedRevisionStyles(
       requestedMinute: requestedMinute.toISOString(),
       citationStyle,
       printVersion,
+      profileId,
     });
   }
   return styles;

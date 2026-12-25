@@ -70,6 +70,7 @@ describe("createSubmittedWorksReader", () => {
     submissionId: "00000000-0000-4000-8000-0000000000d1",
     style: "apa",
     printVersion: 1,
+    profileId: "ffst-zavrsni",
   };
   const actorWith =
     (styles: object[]): WithActor =>
@@ -119,16 +120,28 @@ describe("createSubmittedWorksReader", () => {
       requestedMinute,
       citationStyle: "apa",
       printVersion: 1,
+      tableLines: "three",
     });
     // A style this code cannot print is FPZG, as in the other exports.
     expect(await submissionFor([{ ...style, style: "buduci-stil" }])).toEqual({
       requestedMinute,
       citationStyle: "fpzg",
       printVersion: 1,
+      tableLines: "three",
     });
     // 0: no version was recorded. The style of the others is not lost with it (DAN-1684).
     expect(await submissionFor([{ ...style, printVersion: 0 }])).toMatchObject({
       printVersion: null,
+    });
+  });
+
+  it("hands over the lines of the tables by the profile of the submission", async () => {
+    for (const profileId of [null, "fpzg-politologija-diplomski"])
+      expect(await submissionFor([{ ...style, profileId }])).toMatchObject({ tableLines: "grid" });
+    // With the names withheld nothing may tell the programme of a student.
+    const hiding = withRefs(actor, { [LABEL]: S }, true);
+    expect(await createSubmittedWorksReader(hiding)("izmisljeni-token", A)).toMatchObject({
+      students: [{ work: { submission: { citationStyle: "apa", tableLines: "grid" } } }],
     });
   });
 
@@ -141,6 +154,7 @@ describe("createSubmittedWorksReader", () => {
     ["no submission named", [{ ...style, submissionId: null }]],
     ["no print version read", [{ ...style, printVersion: null }]],
     ["no minute", [{ ...style, requestedMinute: null }]],
+    ["no profile read", [{ ...style, profileId: undefined }]],
     ["two styles for one student", [style, style]],
   ])("throws on %s", async (_, styles) => {
     await expect(submissionFor(styles)).rejects.toThrow();

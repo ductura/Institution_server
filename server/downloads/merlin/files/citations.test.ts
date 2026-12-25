@@ -50,6 +50,7 @@ async function printed(document: VersionedDocument, citationStyle: PrintedStyleI
     student: "Demo Osoba",
     labels: merlinHr.exportLabels,
     citationStyle,
+    tableLines: "grid",
   });
   const read = await extractText(pdf, { mergePages: true });
   // The parts of the DOCX are stored, so its XML stands in the file as it is.
@@ -131,6 +132,7 @@ describe("the notes of the PDF", () => {
       student: "Demo Osoba",
       labels: merlinHr.exportLabels,
       citationStyle: "apa",
+      tableLines: "grid",
     });
     const page = await (await getDocumentProxy(Uint8Array.from(pdf))).getPage(1);
     const items = (await page.getTextContent()).items.flatMap((item) =>
@@ -172,6 +174,7 @@ describe("the characters of the PDF", () => {
       student: "Demo Osoba",
       labels: merlinHr.exportLabels,
       citationStyle: "fpzg",
+      tableLines: "grid",
     });
     return squeezed((await extractText(pdf, { mergePages: true })).text);
   };

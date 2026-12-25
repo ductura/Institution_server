@@ -8,7 +8,7 @@
 // the same transaction. Nothing else is written. A row this reader cannot
 // vouch for throws, so the caller answers 503 and never a partial roster.
 // Rows become camelCase only here (docs/CODE_STYLE.md §9).
-import type { PrintedStyleId } from "../../domain/index.ts";
+import { tableLinesOf, type PrintedStyleId, type TableLines } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 import {
   readSubmittedRevisionStyles,
@@ -41,6 +41,11 @@ export type SubmittedWorkSource = {
       readonly citationStyle: PrintedStyleId;
       /** The version of our printing it was made under (DAN-1684); null when none is known. */
       readonly printVersion: PrintVersion;
+      /**
+       * The lines its tables have by the faculty's rules it was submitted under. While the names are
+       * withheld always the grid: other lines would tell the programme of a student.
+       */
+      readonly tableLines: TableLines;
     } | null;
   } | null;
 };
@@ -125,8 +130,17 @@ export function sourceOf(row: Row): Omit<SubmittedWorkSource, "shownId"> {
   };
 }
 
-const submissionOf = (read: SubmittedRevisionStyle | undefined) =>
-  read === undefined ? null : { ...read, citationStyle: printedStyleOf(read.citationStyle) };
+function submissionOf(read: SubmittedRevisionStyle | undefined, withheld: boolean) {
+  if (read === undefined) return null;
+  const { requestedMinute, citationStyle, printVersion, profileId } = read;
+  const tableLines: TableLines = withheld || profileId === null ? "grid" : tableLinesOf(profileId);
+  return {
+    requestedMinute,
+    citationStyle: printedStyleOf(citationStyle),
+    printVersion,
+    tableLines,
+  };
+}
 
 export function createSubmittedWorksReader(withActor: WithActor): SubmittedWorksReader {
   return async (token, assignmentId) => {
@@ -154,7 +168,10 @@ export function createSubmittedWorksReader(withActor: WithActor): SubmittedWorks
             ...s,
             ...(withheld ? NO_NAMES : {}),
             shownId,
-            work: s.work && { ...s.work, submission: submissionOf(styles.get(s.studentId)) },
+            work: s.work && {
+              ...s.work,
+              submission: submissionOf(styles.get(s.studentId), withheld),
+            },
           };
         });
         return { status: "read", students, withheld };

@@ -4,6 +4,7 @@
 // file, also of one merged over several rows, so a program that reads the file gets it whole.
 import { rgb, type PDFFont, type PDFPage, type RGB } from "@cantoo/pdf-lib";
 
+import type { TableLines } from "../../../domain/index.ts";
 import { gridOf, STRIPE_FILL, type ExportBlock } from "../../export/index.ts";
 
 export type TableBlock = Extract<ExportBlock, { kind: "table" }>;
@@ -26,6 +27,7 @@ export type Writer = {
   readonly ink: RGB;
   readonly printable: (text: string) => string;
   readonly wrap: (text: string, size: number, width: number) => string[];
+  readonly lines: TableLines;
 };
 
 type Cell = {
@@ -53,9 +55,8 @@ export type TableLayout = {
 const PAD = 4;
 /** The space beside the text; a very narrow column keeps most of its width for the text. */
 const padOf = (width: number): number => Math.min(PAD, width / 6);
-/** The lines of the DOCX: half a point, grey. */
+/** Half a point, as dark as the text: the lines of the DOCX. */
 const RULE = 0.5;
-const RULE_COLOR = rgb(0.5, 0.5, 0.5);
 const LARGEST = 11;
 const SMALLEST = 7;
 const LINE_HEIGHT = 1.36;
@@ -203,12 +204,13 @@ type Part = {
 function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: readonly Part[]): void {
   const { page, left } = sheet;
   const { size, line } = table;
+  const three = writer.lines === "three";
   const stroke = (x: number, y: number, toX: number, toY: number) =>
     page.drawLine({
       start: { x: left + x, y },
       end: { x: left + toX, y: toY },
       thickness: RULE,
-      color: RULE_COLOR,
+      color: writer.ink,
     });
   const placed = parts.flatMap((part, i) =>
     part.row.cells.map((cell) => ({
@@ -217,8 +219,12 @@ function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: reado
       bottom: part.y - heightOf(table, part.count),
       lines: cell.lines.slice(part.from, part.from + part.count),
       // The page closes what goes on over it.
-      opens: i === 0 || (cell.begins && part.from === 0),
-      closes: i === parts.length - 1 || (cell.ends && part.from + part.count === part.row.count),
+      opens: i === 0 || (!three && cell.begins && part.from === 0),
+      closes:
+        i === parts.length - 1 ||
+        ((!three || (table.header && part.row === table.rows[0])) &&
+          cell.ends &&
+          part.from + part.count === part.row.count),
     })),
   );
   // The fills first, so none covers a line.
@@ -235,6 +241,7 @@ function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: reado
     const right = cell.x + cell.width;
     if (opens) stroke(cell.x, top, right, top);
     if (closes) stroke(cell.x, bottom, right, bottom);
+    if (three) continue;
     if (cell.x === 0) stroke(0, top, 0, bottom);
     stroke(right, top, right, bottom);
   }

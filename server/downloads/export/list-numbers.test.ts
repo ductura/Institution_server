@@ -82,6 +82,7 @@ it("keeps the outer number in both files of the Merlin package", async () => {
     student: "Demo Osoba",
     labels: merlinHr.exportLabels,
     citationStyle: "apa",
+    tableLines: "grid",
   });
   expect(found((await extractText(pdf, { mergePages: true })).text)).toEqual(EXPECTED);
   expect(found(plain(Buffer.from(docx).toString("utf8")))).toEqual(EXPECTED);

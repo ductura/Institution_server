@@ -4,7 +4,7 @@ import { getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../../locales/index.ts";
-import { validateVersionedDocument } from "../../../domain/index.ts";
+import { validateVersionedDocument, type TableLines } from "../../../domain/index.ts";
 
 import { renderWorkFiles, sha256Hex } from "./index.ts";
 
@@ -40,7 +40,11 @@ type Page = {
   fills: number;
 };
 
-async function pagesOf(nodes: object[], schemaVersion = 5): Promise<Page[]> {
+async function pagesOf(
+  nodes: object[],
+  schemaVersion = 5,
+  tableLines: TableLines = "grid",
+): Promise<Page[]> {
   const checked = validateVersionedDocument({ schemaVersion, sources: [], nodes });
   if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
   const { pdf } = await renderWorkFiles({
@@ -48,6 +52,7 @@ async function pagesOf(nodes: object[], schemaVersion = 5): Promise<Page[]> {
     student: "",
     labels: merlinHr.exportLabels,
     citationStyle: "fpzg",
+    tableLines,
   });
   const { OPS } = await import("unpdf/pdfjs");
   const file = await getDocumentProxy(Uint8Array.from(pdf));
@@ -126,6 +131,23 @@ describe("a table in the PDF of the Merlin package", () => {
     });
     expect(from).toBeCloseTo(LEFT, 0);
     expect(to).toBeCloseTo(LEFT + TEXT_WIDTH, 0);
+  });
+
+  it("has three lines and no upright ones where the faculty asks for them, on every page", async () => {
+    const rows = Array.from({ length: 80 }, (_, i) => [`${i}.`, "x", "y"]);
+    const pages = await pagesOf([table({ rows: [["Red", "A", "B"], ...rows] })], 5, "three");
+    expect(pages.length).toBeGreaterThan(1);
+    for (const page of pages) {
+      const { upright, level } = linesOf(page);
+      expect(upright).toEqual([]);
+      expect(level).toHaveLength(3);
+      // Above and under the heading row, which every page has.
+      const heading = word(page, "Red").y;
+      expect(level[2]).toBeGreaterThan(heading + 7);
+      expect(level[1]).toBeLessThan(heading);
+    }
+    const [plain] = await pagesOf([table({ header: false })], 5, "three");
+    expect(linesOf(plain!).level).toHaveLength(2);
   });
 
   it("has no line inside a merged area", async () => {
@@ -343,6 +365,7 @@ describe("a table in the PDF of the Merlin package", () => {
         student: "Izmišljena Studentica",
         labels: merlinHr.exportLabels,
         citationStyle: "apa",
+        tableLines: "grid",
       });
       return sha256Hex(pdf);
     };

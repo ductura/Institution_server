@@ -330,6 +330,7 @@ describe("the whole way over the real service", () => {
               requestedMinute: "2026-12-20T21:14:00.000Z",
               citationStyle: "fpzg",
               printVersion: 1,
+              tableLines: "grid" as const,
             },
           },
         },

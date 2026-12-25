@@ -114,6 +114,7 @@ async function filesOf(
     student: cover,
     labels,
     citationStyle: work.submission.citationStyle,
+    tableLines: work.submission.tableLines,
   });
 }
 

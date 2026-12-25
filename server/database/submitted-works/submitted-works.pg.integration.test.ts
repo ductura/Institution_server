@@ -76,7 +76,7 @@ it("gives the style of the submission of the printed revision, and none once ano
   await change("apa", "ieee", "1 hour");
   const first = await stylesFor("vesna");
   expect(first).toEqual([
-    { requestedMinute: expect.any(String), citationStyle: "apa", printVersion: 1 },
+    { requestedMinute: expect.any(String), citationStyle: "apa", printVersion: 1, profileId: null },
   ]);
   expect(first[0]!.requestedMinute).toMatch(/:00\.000Z$/u);
   // Neither another teacher nor the student reads the list of the class.
@@ -136,4 +136,15 @@ it("reads the print version of the submission for the package of a class (DAN-16
     await printedUnder(recorded);
     expect(await stylesFor("vesna")).toMatchObject([{ citationStyle: "apa", printVersion: read }]);
   }
+});
+
+it("reads the faculty profile the work was submitted under, for the lines of its tables", async () => {
+  await db.exec("SELECT pg_temp.add_work('ana', 'fak_a', 'z1'); SELECT pg_temp.tick();");
+  await change(null, "apa", "3 hours");
+  await submit(1, "2 hours");
+  await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+    UPDATE evidence.submission_request SET rules_source = 'click', lekta_release = 'cd2de0a33e53',
+      rules_profile_id = 'ffst-zavrsni';
+    ALTER TABLE evidence.submission_request ENABLE TRIGGER USER;`);
+  expect(await stylesFor("vesna")).toMatchObject([{ profileId: "ffst-zavrsni" }]);
 });

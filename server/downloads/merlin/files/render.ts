@@ -25,8 +25,14 @@ import {
   type PDFPage,
 } from "@cantoo/pdf-lib";
 
-import type { PrintedStyleId, RichDocument, VersionedDocument } from "../../../domain/index.ts";
+import type {
+  PrintedStyleId,
+  RichDocument,
+  TableLines,
+  VersionedDocument,
+} from "../../../domain/index.ts";
 import {
+  A4_PAGE,
   buildExportModel,
   renderDocx,
   type ExportBlock,
@@ -55,6 +61,8 @@ export type WorkFilesInput = {
   readonly labels: WorkFileLabels;
   /** The style of the submission the document is of. */
   readonly citationStyle: PrintedStyleId;
+  /** The lines of its tables, by the rules of its faculty; the same in both files. */
+  readonly tableLines: TableLines;
 };
 
 const FONT_BYTES = Buffer.from(DOCUMENT_FONT_BASE64, "base64");
@@ -306,6 +314,7 @@ export async function renderWorkPdf(
   model: ExportModel,
   student: string,
   notesHeading: string,
+  tableLines: TableLines,
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create({ updateMetadata: false });
   pdf.registerFontkit(fontkit);
@@ -331,6 +340,7 @@ export async function renderWorkPdf(
   const writer: Writer = {
     font,
     ink: INK,
+    lines: tableLines,
     printable: (text) => printable(known, text),
     wrap: (text, size, room) =>
       wrap(font, plain(text), size, room).map((line) => line.map((piece) => piece.text).join("")),
@@ -439,12 +449,11 @@ export async function renderWorkPdf(
 /** Both files of one submitted work. */
 export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles> {
   const model = exportModelOf(input.document, input.labels, input.citationStyle);
-  const docx = renderDocx(model, {
-    institution: "",
-    unit: "",
-    workType: "",
-    student: input.student,
-    mentor: "",
-  });
-  return { pdf: await renderWorkPdf(model, input.student, input.labels.notes), docx };
+  const { student, labels, tableLines } = input;
+  const docx = renderDocx(
+    model,
+    { institution: "", unit: "", workType: "", student, mentor: "" },
+    tableLines === "three" ? { ...A4_PAGE, tableLines } : A4_PAGE,
+  );
+  return { pdf: await renderWorkPdf(model, student, labels.notes, tableLines), docx };
 }

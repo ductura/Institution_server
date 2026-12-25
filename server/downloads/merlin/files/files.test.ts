@@ -62,6 +62,7 @@ describe("renderWorkFiles", () => {
     student: "Demo Anić",
     labels: merlinHr.exportLabels,
     citationStyle: "fpzg",
+    tableLines: "grid",
   } as const;
 
   it("gives a PDF and a DOCX, the same bytes for the same input", async () => {
@@ -71,6 +72,25 @@ describe("renderWorkFiles", () => {
     expect(Buffer.from(first.docx).subarray(0, 2).toString("latin1")).toBe("PK");
     expect(sha256Hex(first.pdf)).toBe(sha256Hex(second.pdf));
     expect(sha256Hex(first.docx)).toBe(sha256Hex(second.docx));
+  });
+
+  it("draws the tables of the DOCX with the lines of the faculty", async () => {
+    const table = {
+      type: "table",
+      id: id(8),
+      rows: [["a", "b"]],
+      header: false,
+      stripes: false,
+      landscape: false,
+    };
+    const document = { schemaVersion: 4, nodes: [table] } as unknown as typeof DOC;
+    const linesIn = async (tableLines: "grid" | "three") =>
+      Buffer.from((await renderWorkFiles({ ...input, document, tableLines })).docx).toString(
+        "utf8",
+      );
+    expect(await linesIn("grid")).toContain("<w:insideV ");
+    expect(await linesIn("three")).toContain('<w:tblBorders><w:top w:val="single"');
+    expect(await linesIn("three")).not.toContain("<w:insideV ");
   });
 
   it("puts the text of the work in the DOCX and changes the bytes with the text", async () => {
