@@ -121,6 +121,16 @@ describe("the PDF of a v5 work", () => {
     expect(lines.at(-1)!.to).toBeCloseTo(RIGHT, 0);
   });
 
+  it("keeps a justified work about as small as the same work without it", async () => {
+    const nodes = (more: object) =>
+      Array.from({ length: 60 }, (_, i) => paragraph(i + 1, [text(LONG)], more));
+    const [plain, justified] = [
+      await files(work(nodes({}))),
+      await files(work(nodes({ align: "justify" }))),
+    ];
+    expect(justified.pdf.length).toBeLessThan(plain.pdf.length * 1.6);
+  });
+
   it("gives the same bytes for the same work", async () => {
     const document = work([paragraph(1, [text(LONG, ["strike"])], { align: "justify" })]);
     const [a, b] = [await files(document), await files(document)];

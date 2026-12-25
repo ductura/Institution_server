@@ -7,7 +7,23 @@
 // give the same bytes, so the fingerprint a roster names is the fingerprint of
 // the file the package carries.
 import fontkit from "@cantoo/fontkit";
-import { PageSizes, PDFDocument, rgb, type PDFFont, type PDFPage } from "@cantoo/pdf-lib";
+import {
+  beginText,
+  endText,
+  PageSizes,
+  PDFDocument,
+  PDFOperator,
+  PDFOperatorNames,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  setFillingColor,
+  setFontAndSize,
+  setTextMatrix,
+  type PDFFont,
+  type PDFName,
+  type PDFPage,
+} from "@cantoo/pdf-lib";
 
 import type { PrintedStyleId, RichDocument, VersionedDocument } from "../../../domain/index.ts";
 import {
@@ -239,15 +255,41 @@ function joined(line: readonly Piece[]): Piece[] {
 /** The height of the line through struck text, as a share of the size above the baseline. */
 const STRUCK_AT = 0.28;
 
-/** Every space of the line as a piece of its own, so it can be widened. */
-const bySpaces = (line: readonly Piece[]): Piece[] =>
-  line.flatMap((piece) =>
-    piece.text
-      .split(/( )/u)
-      .filter((text) => text !== "")
-      .map((text) => ({ ...piece, text })),
-  );
+const spacesOf = (text: string): number => text.split(" ").length - 1;
 
+type TextAt = { readonly x: number; readonly y: number; readonly size: number };
+
+/** The name of the font on a page, given once. */
+const fontKeys = new WeakMap<PDFPage, PDFName>();
+function fontKeyOf(page: PDFPage, font: PDFFont): PDFName {
+  const key = fontKeys.get(page) ?? page.node.newFontDictionary(font.name, font.ref);
+  fontKeys.set(page, key);
+  return key;
+}
+
+/**
+ * Text of a justified line, `gap` wider at every space. One operator for the whole piece: a word
+ * drawn on its own would make the file many times larger.
+ */
+function drawSpaced(page: PDFPage, font: PDFFont, text: string, gap: number, at: TextAt): void {
+  // An adjustment is in thousandths of the size, and a negative one moves the next glyph right.
+  const wider = ` ${(-gap * 1000) / at.size} `;
+  const words = text.split(" ");
+  const shown = words.map((word, i) => {
+    const part = i === words.length - 1 ? word : `${word} `;
+    return part === "" ? "" : font.encodeText(part).toString();
+  });
+  page.pushOperators(
+    pushGraphicsState(),
+    beginText(),
+    setFillingColor(INK),
+    setFontAndSize(fontKeyOf(page, font), at.size),
+    setTextMatrix(1, 0, 0, 1, at.x, at.y),
+    PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [`[${shown.join(wider)}]`]),
+    endText(),
+    popGraphicsState(),
+  );
+}
 /** Where an aligned line starts, and how much wider each of its spaces is (v5). */
 function placed(
   line: readonly Piece[],
@@ -257,7 +299,7 @@ function placed(
 ): { start: number; gap: number } {
   if (align === "right") return { start: free, gap: 0 };
   if (align === "center") return { start: free / 2, gap: 0 };
-  const spaces = line.reduce((sum, { text }) => sum + text.split(" ").length - 1, 0);
+  const spaces = line.reduce((sum, { text }) => sum + spacesOf(text), 0);
   // The last line of a justified paragraph keeps its own width, as in Word.
   if (align !== "justify" || last || spaces === 0) return { start: 0, gap: 0 };
   return { start: 0, gap: Math.max(0, free) / spaces };
@@ -291,13 +333,14 @@ export async function renderWorkPdf(
       const free = room - line.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
       const { start, gap } = placed(line, layout?.align, free, i === lines.length - 1);
       let x = MARGIN + indent + start;
-      for (const piece of gap === 0 ? line : bySpaces(line)) {
+      for (const piece of line) {
         const { text, raised } = piece;
         const at = raised
           ? { y: y - size + size * RAISED_BY, size: size * RAISED }
           : { y: y - size, size };
-        page.drawText(text, { x, ...at, font, color: INK });
-        const end = x + widthOf(font, piece, size) + (text === " " ? gap : 0);
+        if (gap === 0) page.drawText(text, { x, ...at, font, color: INK });
+        else drawSpaced(page, font, text, gap, { x, ...at });
+        const end = x + widthOf(font, piece, size) + gap * spacesOf(text);
         if (piece.struck) {
           const middle = y - size + size * STRUCK_AT;
           page.drawLine({
