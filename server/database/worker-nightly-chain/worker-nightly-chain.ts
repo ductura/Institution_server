@@ -112,31 +112,31 @@ const CHAIN_COLUMNS = [
 
 const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/u;
 const SHA256_HEX = /^[0-9a-f]{64}$/u;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
-const unavailable = (reason: WorkerNightlyChainFault) =>
+export const unavailable = (reason: WorkerNightlyChainFault) =>
   ({ status: "unavailable", reason }) as const;
-const isPackageId = (value: unknown): value is string =>
+export const isPackageId = (value: unknown): value is string =>
   typeof value === "string" && PACKAGE_ID.test(value);
-const isHash = (value: unknown): value is string =>
+export const isHash = (value: unknown): value is string =>
   typeof value === "string" && SHA256_HEX.test(value);
-const exactKeys = (row: unknown, keys: readonly string[]): row is Record<string, unknown> =>
+export const exactKeys = (row: unknown, keys: readonly string[]): row is Record<string, unknown> =>
   typeof row === "object" &&
   row !== null &&
   !Array.isArray(row) &&
   Object.keys(row).length === keys.length &&
   keys.every((key) => Object.hasOwn(row, key));
-const validDate = (value: unknown): value is Date =>
+export const validDate = (value: unknown): value is Date =>
   value instanceof Date && Number.isFinite(value.getTime());
 
-type ReadReceipt = { receipt: unknown; receiptMismatch: ReceiptMismatchField | null };
+export type ReadReceipt = { receipt: unknown; receiptMismatch: ReceiptMismatchField | null };
 
 /**
  * The signed receipt v2 as the chain check reads it from a file (payload, its
  * digest and the signature), and the field binding it elsewhere than to
  * `expected`.
  */
-async function receiptOf(
+export async function receiptOf(
   payloadText: string,
   signature: unknown,
   expected: { readonly evidencePackageId: string; readonly evidenceDomainId: string },
