@@ -28,7 +28,7 @@ export type EgressProfile = (typeof EGRESS_PROFILES)[number];
 /** Requests a minute and the tokens a bucket starts with (and holds at most). */
 export type Rate = { readonly perMinute: number; readonly capacity: number };
 export type ProfileCategory = "loginStart" | "callback" | "save" | "other" | "submit" | "status";
-export type ProfileTotal = "aaiExchange" | "databaseEntry";
+export type ProfileTotal = "aaiExchange" | "databaseEntry" | "teamChanges";
 
 const rate = (perMinute: number, capacity: number): Rate => Object.freeze({ perMinute, capacity });
 
@@ -65,13 +65,34 @@ export const PROFILE_LIMITS: { readonly [P in EgressProfile]: Record<ProfileCate
  * The total of a profile over all its ranges: the AAI exchange (a callback
  * with a return pass) and entry to the database (the callback and every
  * request with a session cookie, counted before the session is checked).
+ * The fetch of team changes (IP-6) has a total of its own and takes nothing
+ * from databaseEntry, so what may reach the database is the sum of the two.
  */
 export const PROFILE_TOTALS: { readonly [P in EgressProfile]: Record<ProfileTotal, Rate> } =
   Object.freeze({
-    "300": Object.freeze({ aaiExchange: rate(450, 90), databaseEntry: rate(12_000, 3000) }),
-    "1000": Object.freeze({ aaiExchange: rate(1500, 300), databaseEntry: rate(30_000, 10_000) }),
-    "2000": Object.freeze({ aaiExchange: rate(3000, 600), databaseEntry: rate(60_000, 20_000) }),
+    "300": Object.freeze({
+      aaiExchange: rate(450, 90),
+      databaseEntry: rate(12_000, 3000),
+      teamChanges: rate(12_000, 3000),
+    }),
+    "1000": Object.freeze({
+      aaiExchange: rate(1500, 300),
+      databaseEntry: rate(30_000, 10_000),
+      teamChanges: rate(30_000, 10_000),
+    }),
+    "2000": Object.freeze({
+      aaiExchange: rate(3000, 600),
+      databaseEntry: rate(60_000, 20_000),
+      teamChanges: rate(60_000, 20_000),
+    }),
   });
+
+/**
+ * One session's share of the team changes total, counted before the session is
+ * checked: one page that asks too often is refused before it takes from the
+ * others behind the same egress.
+ */
+export const TEAM_CHANGES_PER_SESSION: Rate = rate(120, 60);
 
 /** Per account a minute, on top of the existing account quotas. */
 export const ACCOUNT_SUBMISSION_LIMITS = Object.freeze({ submit: 6, status: 12 });
@@ -174,7 +195,8 @@ export type InstitutionPolicyOptions = {
 /** One token is COST units, so whole-millisecond clocks keep the sums exact. */
 const COST = 60_000;
 type Bucket = { readonly units: number; readonly at: number };
-type Take = { readonly id: string; readonly rate: Rate };
+type Buckets = Map<string, Bucket>;
+type Take = { readonly buckets: Buckets; readonly id: string; readonly rate: Rate };
 type Pass = {
   readonly entry: number;
   readonly startedAt: number;
@@ -233,7 +255,10 @@ export function createInstitutionPolicy(
   const now = options.now ?? Date.now;
   const maxBuckets = options.maxBuckets ?? 10_000;
   const maxPasses = options.maxPasses ?? 50_000;
-  const buckets = new Map<string, Bucket>();
+  const buckets: Buckets = new Map();
+  // Keyed by a session nobody has checked yet, so invented ones must never
+  // push out a shared bucket: a map of its own, with a bound of its own.
+  const sessionBuckets: Buckets = new Map();
   const passes = new Map<string, Pass>();
   const deferredEntries = new WeakMap<IncomingMessage, EgressEntry>();
   let last = -Infinity;
@@ -258,7 +283,7 @@ export function createInstitutionPolicy(
 
   /** Takes one token from every bucket, or none and the longest wait. */
   function take(takes: readonly Take[], t: number): number | undefined {
-    const levels = takes.map((one) => level(buckets.get(one.id), one.rate, t));
+    const levels = takes.map((one) => level(one.buckets.get(one.id), one.rate, t));
     let waitMs = 0;
     takes.forEach((one, i) => {
       const have = levels[i] ?? 0;
@@ -266,6 +291,7 @@ export function createInstitutionPolicy(
     });
     if (waitMs > 0) return Math.min(60, Math.max(1, Math.ceil(waitMs / 1000)));
     takes.forEach((one, i) => {
+      const { buckets } = one;
       buckets.delete(one.id);
       while (buckets.size >= maxBuckets) {
         const oldest = buckets.keys().next();
@@ -278,10 +304,12 @@ export function createInstitutionPolicy(
   }
 
   const own = (entry: EgressEntry, category: ProfileCategory): Take => ({
+    buckets,
     id: `${category} e${entry.index}`,
     rate: PROFILE_LIMITS[entry.profile][category],
   });
   const total = (entry: EgressEntry, name: ProfileTotal): Take => ({
+    buckets,
     id: `${name} p${entry.profile}`,
     rate: PROFILE_TOTALS[entry.profile][name],
   });
@@ -338,6 +366,23 @@ export function createInstitutionPolicy(
         passes.delete(key);
         return { allowed: true, limitClass };
       }
+      if (limitClass === "teamChanges") {
+        const token = sessionTokenFromCookie(request.headers.cookie);
+        if (typeof token !== "string" || token === "") return base.check(request);
+        const session: Take = {
+          buckets: sessionBuckets,
+          id: hashOf(token),
+          rate: TEAM_CHANGES_PER_SESSION,
+        };
+        const spent = level(sessionBuckets.get(session.id), session.rate, t) < COST;
+        const retry = take([session, total(entry, "teamChanges")], t);
+        if (retry !== undefined) {
+          const bucket = spent ? "per_account" : "per_address";
+          return { allowed: false, limitClass, bucket, retryAfter: retry };
+        }
+        deferredEntries.set(request, entry);
+        return { allowed: true, limitClass };
+      }
       if (limitClass === "save" || limitClass === "default") {
         const token = sessionTokenFromCookie(request.headers.cookie);
         if (typeof token !== "string" || token === "") return base.check(request);
@@ -357,11 +402,14 @@ export function createInstitutionPolicy(
     confirmed(request, contract) {
       const entry = deferredEntries.get(request);
       if (entry === undefined) return undefined;
+      const limitClass = classOf(contract.method, contract.path);
+      // Its total was taken before the session check; `other` stays for the rest.
+      if (limitClass === "teamChanges") return undefined;
       const category: ProfileCategory = SUBMIT_ROUTE_IDS.has(contract.id)
         ? "submit"
         : STATUS_ROUTE_IDS.has(contract.id)
           ? "status"
-          : classOf(contract.method, contract.path) === "save"
+          : limitClass === "save"
             ? "save"
             : "other";
       const retry = take([own(entry, category)], clock());
