@@ -39,9 +39,12 @@ import {
 import {
   MAX_NIGHTLY_CHAIN_CHECK_WORKS,
   NIGHTLY_CHAIN_ALARM_EVENT,
+  MAX_NIGHTLY_OUTAGE_READ_ATTEMPTS,
+  MAX_NIGHTLY_READ_ATTEMPTS,
   NIGHTLY_CHAIN_CHECK_JOB,
   NIGHTLY_CHAIN_PASS_EVENT,
   NightlyChainCheckError,
+  newNightlyProgress,
   nightlyChainCheckJob,
   nightlyChainCheckLogSinks,
   nightlyCheckDay,
@@ -205,6 +208,14 @@ function deps(works: Record<string, NightlyChainRead>, set: Partial<NightlyChain
 
 const signal = () => new AbortController().signal;
 
+/** The alarm of a work the check could not read: its own outcome, with a closed reason. */
+const unread = (evidencePackageId: string, reason: string) => ({
+  day: DAY,
+  evidencePackageId,
+  problem: "unreadable",
+  at: { segment: null, sequence: null, detail: reason },
+});
+
 describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
   it("checks every work changed on the day before the slot and raises no alarm for intact ones", async () => {
     const {
@@ -214,7 +225,14 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
       reports,
     } = deps({ [WORK_A]: found(intact), [WORK_B]: found(intactB) });
     const summary = await runNightlyChainCheck(d, SLOT, signal());
-    expect(summary).toStrictEqual({ day: DAY, checked: 2, broken: 0, gone: 0, pendingSegments: 0 });
+    expect(summary).toStrictEqual({
+      day: DAY,
+      checked: 2,
+      broken: 0,
+      gone: 0,
+      unverified: 0,
+      pendingSegments: 0,
+    });
     expect(alarms).toStrictEqual([]);
     expect(reports).toStrictEqual([summary]);
     // The day is the slot's: [12 Dec 00:00, 13 Dec 00:00) UTC, never the clock's.
@@ -361,7 +379,7 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
     ]);
   });
 
-  it("a mismatch the reader found is the work's alarm; a malformed one fails the slot", async () => {
+  it("a mismatch the reader found is the work's alarm; a malformed one is unverified", async () => {
     const flagged = deps({
       [WORK_A]: found({
         ...intact,
@@ -387,12 +405,15 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
       { segment: 1, detail: "segmentHash" },
       "evidencePackageId",
     ]) {
-      const { deps: d } = deps({
+      const malformed = deps({
         [WORK_A]: found({ ...intact, receiptMismatch } as unknown as NightlyChain),
       });
-      await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({
-        code: "chain_unavailable",
+      expect(await runNightlyChainCheck(malformed.deps, SLOT, signal())).toMatchObject({
+        checked: 0,
+        broken: 0,
+        unverified: 1,
       });
+      expect(malformed.alarms).toStrictEqual([unread(WORK_A, "malformed")]);
     }
   });
 
@@ -553,6 +574,7 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
         checked: 1,
         broken: 0,
         gone: 0,
+        unverified: 0,
         pendingSegments: 0,
       });
     });
@@ -588,35 +610,347 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
     ]);
   });
 
-  it("an unread work is never counted as checked: the slot fails with a closed code", async () => {
-    const cases: Record<string, NightlyChainRead | (() => never)>[] = [
-      { [WORK_A]: { status: "unavailable", reason: "storage_unavailable" } },
-      {
-        [WORK_A]: {
-          status: "found",
-          chain: { ...intact, segments: "x" } as unknown as NightlyChain,
-        },
-      },
-      { [WORK_A]: { status: "found", chain: { ...intact, pendingSegments: -1 } } },
-      { [WORK_A]: { status: "something" } as unknown as NightlyChainRead },
-    ];
-    for (const works of cases) {
-      const { deps: d, reports } = deps(works as Record<string, NightlyChainRead>);
-      await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({
-        code: "chain_unavailable",
-      });
-      expect(reports).toStrictEqual([]);
+  describe("the outcome of each work is independent of the others", () => {
+    const WORKS = [WORK_A, WORK_B, WORK_C];
+    const intactOf = (): Record<string, NightlyChain> => ({
+      [WORK_A]: intact,
+      [WORK_B]: intactB,
+      [WORK_C]: intactC,
+    });
+    /** A, B and C, intact but for the reads given. */
+    const three = (reads: Record<string, unknown>): Record<string, NightlyChainRead> => ({
+      ...Object.fromEntries(Object.entries(intactOf()).map(([id, c]) => [id, found(c)])),
+      ...(reads as Record<string, NightlyChainRead>),
+    });
+    const broken = (id: string) =>
+      found({ ...intactOf()[id]!, receiptMismatch: { segment: 1, detail: "evidencePackageId" } });
+
+    /** Runs the slot, an hour apart in the worker, until it closes; the failed runs' codes come first. */
+    async function untilClosed(d: NightlyChainCheckDeps, most = 100) {
+      const progress = newNightlyProgress();
+      const failed: string[] = [];
+      while (failed.length < most) {
+        try {
+          return { failed, summary: await runNightlyChainCheck(d, SLOT, signal(), progress) };
+        } catch (error) {
+          failed.push((error as Error).message);
+        }
+      }
+      throw new Error("the slot never closed");
     }
-    const throwing = deps(
-      {},
-      { readChain: async () => Promise.reject(new Error("pg: secret text")) },
+    const NOT_YET = Array.from(
+      { length: MAX_NIGHTLY_READ_ATTEMPTS - 1 },
+      () => "chain_unavailable",
     );
-    throwing.db.listWorks.mockResolvedValueOnce([WORK_A]);
-    const error = await runNightlyChainCheck(throwing.deps, SLOT, signal()).catch(
-      (e: unknown) => e,
+
+    it.each(WORKS)(
+      "%s unreadable for good is its own unverified outcome; the others are checked",
+      async (unreadable) => {
+        const cases: [string, unknown][] = [
+          ["too_large", { status: "unavailable", reason: "too_large" }],
+          ["database_invalid_row", { status: "unavailable", reason: "database_invalid_row" }],
+          ["malformed", found({ ...intact, segments: "x" } as unknown as NightlyChain)],
+          ["malformed", found({ ...intact, pendingSegments: -1 })],
+          ["malformed", { status: "something" }],
+          ["malformed", {}],
+        ];
+        const breakAt = WORKS.find((id) => id !== unreadable)!;
+        for (const [reason, read] of cases) {
+          const works = three({ [unreadable]: read, [breakAt]: broken(breakAt) });
+          const { deps: d, db, alarms, reports } = deps(works);
+          const summary = await runNightlyChainCheck(d, SLOT, signal());
+          expect(summary).toStrictEqual({
+            day: DAY,
+            checked: 2,
+            broken: 1,
+            gone: 0,
+            unverified: 1,
+            pendingSegments: 0,
+          });
+          expect(reports).toStrictEqual([summary]);
+          const order = db.readChain.mock.calls.map(([id]) => id);
+          // Another reading would say the same: each work is read exactly once.
+          expect(order).toStrictEqual(WORKS);
+          expect(alarms).toHaveLength(2);
+          expect(alarms).toContainEqual(unread(unreadable, reason));
+          expect(alarms).toContainEqual(
+            expect.objectContaining({
+              evidencePackageId: breakAt,
+              problem: "receipt_segment_mismatch",
+            }),
+          );
+        }
+      },
     );
-    expect(error).toBeInstanceOf(NightlyChainCheckError);
-    expect((error as Error).message).toBe("chain_unavailable");
+
+    it("goes on over the pages when every work of the first is unreadable", async () => {
+      const unreadable = { status: "unavailable", reason: "too_large" };
+      const works = three({ [WORK_A]: unreadable, [WORK_B]: unreadable });
+      const { deps: d } = deps(works, { pageSize: 2 });
+      expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({
+        checked: 1,
+        unverified: 2,
+      });
+    });
+
+    it.each(WORKS)(
+      "%s failing every reading, as an outage would, still leaves the others checked at once",
+      async (failing) => {
+        const breakAt = WORKS.find((id) => id !== failing)!;
+        // An answer outside the closed list never reaches the alarm.
+        const unknown = "pg: secret text";
+        for (const reason of ["database_source_failed", "storage_unavailable", unknown, "threw"]) {
+          const works = three({
+            [failing]: { status: "unavailable", reason },
+            [breakAt]: broken(breakAt),
+          });
+          const { deps: d, db, alarms, reports } = deps(works);
+          if (reason === "threw")
+            db.readChain.mockImplementation(async (id) => {
+              if (id === failing) throw new Error(unknown);
+              return works[id]!;
+            });
+          const progress = newNightlyProgress();
+          for (let run = 0; run < NOT_YET.length; run += 1) {
+            await expect(runNightlyChainCheck(d, SLOT, signal(), progress)).rejects.toMatchObject({
+              code: "chain_unavailable",
+            });
+            // The others are checked by the first run already, and never again.
+            expect(alarms.map((event) => event.evidencePackageId)).toStrictEqual([breakAt]);
+            expect(reports).toStrictEqual([]);
+          }
+          const summary = await runNightlyChainCheck(d, SLOT, signal(), progress);
+          expect(summary).toMatchObject({ checked: 2, broken: 1, unverified: 1 });
+          expect(reports).toStrictEqual([summary]);
+          expect(db.readChain.mock.calls.map(([id]) => id)).toStrictEqual([
+            ...WORKS,
+            ...NOT_YET.map(() => failing),
+          ]);
+          expect(alarms).toHaveLength(2);
+          expect(alarms[1]).toStrictEqual(
+            unread(failing, reason === unknown || reason === "threw" ? "read_failed" : reason),
+          );
+        }
+      },
+    );
+
+    it.each([[WORKS], [[WORK_A]]])(
+      "an outage that passes before the readings are spent loses nothing of %j",
+      async (ids) => {
+        const works = Object.fromEntries(ids.map((id) => [id, found(intactOf()[id]!)]));
+        const { deps: d, db, alarms } = deps(works);
+        let down = true;
+        db.readChain.mockImplementation(async (id) =>
+          down ? { status: "unavailable", reason: "storage_not_answering" } : works[id]!,
+        );
+        const progress = newNightlyProgress();
+        // Longer than one work's own readings: an outage is given more time.
+        for (let run = 0; run < MAX_NIGHTLY_READ_ATTEMPTS * 3; run += 1)
+          await expect(runNightlyChainCheck(d, SLOT, signal(), progress)).rejects.toMatchObject({
+            code: "chain_unavailable",
+          });
+        down = false;
+        expect(await runNightlyChainCheck(d, SLOT, signal(), progress)).toMatchObject({
+          checked: ids.length,
+          broken: 0,
+          unverified: 0,
+        });
+        expect(alarms).toStrictEqual([]);
+      },
+    );
+
+    it("a storage that never answers closes the slot after the bounded readings", async () => {
+      const {
+        deps: d,
+        db,
+        alarms,
+      } = deps({
+        [WORK_A]: { status: "unavailable", reason: "storage_not_answering" },
+        [WORK_B]: found(intactB),
+      });
+      const { failed, summary } = await untilClosed(d);
+      expect(failed).toHaveLength(MAX_NIGHTLY_OUTAGE_READ_ATTEMPTS - 1);
+      expect(summary).toMatchObject({ checked: 1, unverified: 1 });
+      expect(alarms).toStrictEqual([unread(WORK_A, "storage_not_answering")]);
+      expect(db.readChain).toHaveBeenCalledTimes(MAX_NIGHTLY_OUTAGE_READ_ATTEMPTS + 1);
+    });
+
+    it("the readings an outage took are not counted as the work's own, and taking turns still ends", async () => {
+      const works = three({});
+      const { deps: d, db, alarms } = deps(works);
+      const reads = (outage: number, own: number) => [
+        ...Array<string>(outage).fill("storage_not_answering"),
+        ...Array<string>(own).fill("storage_unavailable"),
+      ];
+      const own = MAX_NIGHTLY_READ_ATTEMPTS;
+      const reasons: Record<string, string[]> = {
+        // Readable again before its own readings are spent.
+        [WORK_A]: reads(own * 2, own - 1),
+        // Never readable, the two reasons in turn.
+        [WORK_B]: Array.from({ length: own }, () => reads(1, 1)).flat(),
+      };
+      db.readChain.mockImplementation(async (id) => {
+        const reason = reasons[id]?.shift();
+        return reason === undefined ? works[id]! : { status: "unavailable", reason };
+      });
+      expect((await untilClosed(d)).summary).toMatchObject({
+        checked: 2,
+        broken: 0,
+        unverified: 1,
+      });
+      expect(alarms).toStrictEqual([unread(WORK_B, "storage_unavailable")]);
+    });
+
+    it("a work read at a later run is checked once and raises nothing", async () => {
+      const works = three({});
+      const { deps: d, db, alarms } = deps(works);
+      let failures = NOT_YET.length;
+      db.readChain.mockImplementation(async (id) => {
+        if (id !== WORK_A || failures === 0) return works[id]!;
+        failures -= 1;
+        return { status: "unavailable", reason: "storage_unavailable" };
+      });
+      const { failed, summary } = await untilClosed(d);
+      expect(failed).toStrictEqual(NOT_YET);
+      expect(summary).toMatchObject({ checked: 3, broken: 0, unverified: 0 });
+      expect(alarms).toStrictEqual([]);
+    });
+
+    it("the only work of the day unread is unverified, never a finished clean slot", async () => {
+      const { deps: d, alarms } = deps({
+        [WORK_A]: { status: "unavailable", reason: "storage_unavailable" },
+      });
+      const { failed, summary } = await untilClosed(d);
+      expect(failed).toStrictEqual(NOT_YET);
+      expect(summary).toMatchObject({ checked: 0, unverified: 1 });
+      expect(alarms).toStrictEqual([unread(WORK_A, "storage_unavailable")]);
+    });
+
+    it("a work gone since, one with its own fault and one unread each count for themselves", async () => {
+      const { deps: d, alarms } = deps(
+        three({
+          [WORK_A]: { status: "not_found" },
+          [WORK_B]: { status: "unavailable", reason: "too_large" },
+          [WORK_C]: { status: "unavailable", reason: "storage_unavailable" },
+        }),
+      );
+      const { failed, summary } = await untilClosed(d);
+      expect(failed).toStrictEqual(NOT_YET);
+      expect(summary).toMatchObject({ checked: 0, gone: 1, unverified: 2 });
+      expect(alarms).toStrictEqual([
+        unread(WORK_B, "too_large"),
+        unread(WORK_C, "storage_unavailable"),
+      ]);
+    });
+
+    it("many unread works cost only their own readings", async () => {
+      const ids = Array.from({ length: 60 }, (_, i) => `${WORK_A}-${String(i).padStart(2, "0")}`);
+      const works: Record<string, NightlyChainRead> = { [WORK_A]: found(intact) };
+      for (const id of ids) works[id] = { status: "unavailable", reason: "storage_unavailable" };
+      const { deps: d, db } = deps(works);
+      expect((await untilClosed(d)).summary).toMatchObject({ checked: 1, unverified: 60 });
+      expect(db.readChain).toHaveBeenCalledTimes(1 + 60 * MAX_NIGHTLY_READ_ATTEMPTS);
+    });
+
+    it.each(["keys_unavailable", "database_source_failed"])(
+      "a run ended by %s goes on later with every work, none counted as unread",
+      async (reason) => {
+        const works = three({ [WORK_C]: broken(WORK_C) });
+        let down = true;
+        const { db, alarms, deps: base } = deps(works);
+        const d = {
+          ...base,
+          // The direct check of the database asks for one work.
+          listWorks: (async (from, to, after, limit) => {
+            if (down && limit === 1) throw new Error("pg: secret text");
+            return db.listWorks(from, to, after, limit);
+          }) satisfies NightlyChainCheckDeps["listWorks"],
+        };
+        db.readChain.mockImplementation(async (id) =>
+          down ? { status: "unavailable", reason } : works[id]!,
+        );
+        const progress = newNightlyProgress();
+        for (let run = 0; run < MAX_NIGHTLY_READ_ATTEMPTS * 2; run += 1)
+          await expect(runNightlyChainCheck(d, SLOT, signal(), progress)).rejects.toMatchObject({
+            code: reason === "keys_unavailable" ? reason : "works_unavailable",
+          });
+        expect(alarms).toStrictEqual([]);
+        down = false;
+        expect(await runNightlyChainCheck(d, SLOT, signal(), progress)).toMatchObject({
+          checked: 3,
+          broken: 1,
+          unverified: 0,
+        });
+        expect(alarms).toHaveLength(1);
+      },
+    );
+
+    it("an aborted slot stops at once and records no work as unverified", async () => {
+      const stop = new AbortController();
+      const { deps: d, db, alarms, reports } = deps(three({}));
+      db.readChain.mockImplementation(async () => {
+        stop.abort();
+        return { status: "unavailable", reason: "aborted" };
+      });
+      await expect(runNightlyChainCheck(d, SLOT, stop.signal)).rejects.toMatchObject({
+        code: "aborted",
+      });
+      expect(db.readChain).toHaveBeenCalledTimes(1);
+      expect(alarms).toStrictEqual([]);
+      expect(reports).toStrictEqual([]);
+    });
+  });
+
+  describe("what is not one work's fails the slot", () => {
+    const works = () => ({
+      [WORK_A]: found(intact),
+      [WORK_B]: found(intactB),
+      [WORK_C]: found(intactC),
+    });
+    /** The slot fails with the code and leaves no count and no unverified work. */
+    async function failsWith(code: string, fake: ReturnType<typeof deps>) {
+      const error = await runNightlyChainCheck(fake.deps, SLOT, signal()).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(NightlyChainCheckError);
+      expect((error as Error).message).toBe(code);
+      expect(fake.reports).toStrictEqual([]);
+      expect(fake.alarms).toStrictEqual([]);
+    }
+
+    it("the keys, at the first work that asks for them", async () => {
+      const fake = deps(works());
+      fake.db.readChain.mockResolvedValue({ status: "unavailable", reason: "keys_unavailable" });
+      await failsWith("keys_unavailable", fake);
+      expect(fake.db.readChain).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([0, 1, 2])("the storage as a whole, after %i works were read", async (before) => {
+      const all: Record<string, NightlyChainRead> = works();
+      const fake = deps(all);
+      let reads = 0;
+      fake.db.readChain.mockImplementation(async (id) => {
+        reads += 1;
+        return reads <= before
+          ? all[id]!
+          : { status: "unavailable", reason: "storage_unavailable" };
+      });
+      await failsWith("chain_unavailable", fake);
+    });
+
+    it.each([0, 1])("the database as a whole, after %i works were read", async (before) => {
+      const all: Record<string, NightlyChainRead> = works();
+      const fake = deps(all);
+      let reads = 0;
+      fake.db.listWorks
+        .mockResolvedValueOnce(Object.keys(all))
+        .mockRejectedValue(new Error("pg: secret text"));
+      fake.db.readChain.mockImplementation(async (id) => {
+        reads += 1;
+        return reads <= before
+          ? all[id]!
+          : { status: "unavailable", reason: "database_source_failed" };
+      });
+      await failsWith("works_unavailable", fake);
+    });
   });
 
   it("refuses a list port answer out of order, repeated, after no cursor, too long or with a malformed id", async () => {
@@ -742,8 +1076,10 @@ describe("the nightly chain check in the schedule (registerScheduledJob)", () =>
     expect(alarms.map((a) => a.evidencePackageId)).toStrictEqual([WORK_B]);
   });
 
-  it("a slot whose chain cannot be read fails with the code, and the job definition is frozen", async () => {
-    const { deps: d } = deps({ [WORK_A]: { status: "unavailable", reason: "x" } });
+  it("a slot without keys fails with the code, and the job definition is frozen", async () => {
+    const { deps: d } = deps({
+      [WORK_A]: { status: "unavailable", reason: "keys_unavailable" },
+    });
     const schedule = createJobSchedule();
     const job = nightlyChainCheckJob(d);
     expect(Object.isFrozen(job)).toBe(true);
@@ -782,7 +1118,7 @@ describe("the operators' alarm", () => {
       [
         "error",
         NIGHTLY_CHAIN_PASS_EVENT,
-        { day: DAY, checked: 2, broken: 1, gone: 0, pendingSegments: 0 },
+        { day: DAY, checked: 2, broken: 1, gone: 0, unverified: 0, pendingSegments: 0 },
       ],
     ]);
     const written = JSON.stringify(log.mock.calls);
@@ -806,7 +1142,7 @@ describe("the operators' alarm", () => {
       [
         "info",
         NIGHTLY_CHAIN_PASS_EVENT,
-        { day: DAY, checked: 1, broken: 0, gone: 0, pendingSegments: 0 },
+        { day: DAY, checked: 1, broken: 0, gone: 0, unverified: 0, pendingSegments: 0 },
       ],
     ]);
   });
@@ -822,7 +1158,7 @@ describe("the operators' alarm", () => {
       [
         "warn",
         NIGHTLY_CHAIN_PASS_EVENT,
-        { day: DAY, checked: 1, broken: 0, gone: 0, pendingSegments: 2 },
+        { day: DAY, checked: 1, broken: 0, gone: 0, unverified: 0, pendingSegments: 2 },
       ],
     ]);
   });

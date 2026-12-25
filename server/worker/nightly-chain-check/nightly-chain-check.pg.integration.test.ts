@@ -173,7 +173,13 @@ it("reads the signed chain of the day's work through the worker's functions and 
       report: (summary) => reports.push(summary),
     });
     expect(await job.candidates(slot, new AbortController().signal)).toBe(1);
-    expect(reports[0]).toMatchObject({ checked: 1, broken: 1, gone: 0, pendingSegments: 0 });
+    expect(reports[0]).toMatchObject({
+      checked: 1,
+      broken: 1,
+      gone: 0,
+      unverified: 0,
+      pendingSegments: 0,
+    });
     expect(alarms).toEqual([
       {
         day: from.toISOString().slice(0, 10),
