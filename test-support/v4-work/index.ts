@@ -42,7 +42,14 @@ export type V4Work = {
  * refused); the steps are the same v4 steps either way.
  */
 export async function buildV4Work(
-  options: { texts?: readonly string[]; formats?: readonly string[] } = {},
+  options: {
+    texts?: readonly string[];
+    formats?: readonly string[];
+    /** The source of segment i's event (`editor` unless given). */
+    sources?: readonly ("editor" | "unattributed")[];
+    /** The instant segment i was observed at (one instant for all unless given). */
+    observedAt?: readonly string[];
+  } = {},
 ): Promise<V4Work> {
   const replayer = createEditStepsV4Replayer();
   const texts = options.texts ?? V4_WORK_TEXTS;
@@ -62,7 +69,8 @@ export async function buildV4Work(
     const steps = [
       { stepType: "replace", from: at, to: at, slice: { content: [{ type: "text", text }] } },
     ];
-    const event = { sequence, source: "editor" as const, steps };
+    const event = { sequence, source: options.sources?.[index] ?? ("editor" as const), steps };
+    const observedAt = options.observedAt?.[index] ?? "2026-11-30T10:00:00.000Z";
     document = replayer.apply(document, {
       ...event,
       beforeDocumentHash: before,
@@ -81,8 +89,8 @@ export async function buildV4Work(
       segmentId: `odsjecak-izmisljeni-v4-${sequence}`,
       sequenceFrom: sequence,
       sequenceTo: sequence,
-      observedStartedAt: "2026-11-30T10:00:00.000Z",
-      observedEndedAt: "2026-11-30T10:00:00.000Z",
+      observedStartedAt: observedAt,
+      observedEndedAt: observedAt,
       initialDocumentHash: before,
       finalDocumentHash: after,
       predecessorSegmentHash: hashes.at(-1) ?? null,

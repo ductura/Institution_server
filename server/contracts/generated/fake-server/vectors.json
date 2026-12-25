@@ -116130,7 +116130,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.454.0",
+        "apiVersion": "1.464.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -116146,7 +116146,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.454.0",
+        "apiVersion": "1.464.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -123515,6 +123515,13 @@
             "to": "2026-11-02T10:15:00.000Z",
             "wordsAdded": 412,
             "wordsDeleted": 37
+          }
+        ],
+        "sessionRestores": [
+          {
+            "from": "2026-11-02T09:00:00.000Z",
+            "to": "2026-11-02T10:15:00.000Z",
+            "restored": false
           }
         ]
       }
@@ -175633,7 +175640,18 @@
       },
       "body": {
         "mode": "unit",
-        "profileId": null
+        "profileId": null,
+        "inForce": {
+          "profileId": "efzg-zavrsni",
+          "source": "faculty",
+          "reason": null,
+          "confirmed": true,
+          "offered": [
+            "efzg-zavrsni"
+          ]
+        },
+        "submitted": null,
+        "mayChoose": true
       }
     }
   },
@@ -175656,7 +175674,19 @@
       },
       "body": {
         "mode": "other",
-        "profileId": "efzg-zavrsni"
+        "profileId": "efzg-zavrsni",
+        "inForce": {
+          "profileId": "efzg-zavrsni",
+          "source": "student",
+          "reason": null,
+          "confirmed": true,
+          "offered": []
+        },
+        "submitted": {
+          "source": "student",
+          "reason": null
+        },
+        "mayChoose": true
       }
     }
   },
@@ -304636,6 +304666,559 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000002003"
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "complete",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 7,
+        "revision": 7,
+        "state": "complete",
+        "basisCharacters": 1000,
+        "textCharacters": 1000,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 70,
+            "characters": 700
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 20,
+            "characters": 200
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 10,
+            "characters": 100
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 0,
+            "characters": 0
+          }
+        ],
+        "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "partial",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 7,
+        "revision": 7,
+        "state": "partial",
+        "basisCharacters": 1000,
+        "textCharacters": 1000,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 70,
+            "characters": 700
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 5,
+            "characters": 50
+          }
+        ],
+        "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "older-revision",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "query": {
+        "revision": "9"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 9,
+        "revision": 7,
+        "state": "older_revision",
+        "basisCharacters": 700,
+        "textCharacters": null,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 100,
+            "characters": 700
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 0,
+            "characters": 0
+          }
+        ],
+        "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "unknown-length",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "query": {
+        "revision": "4"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 4,
+        "revision": 4,
+        "state": "unknown_length",
+        "basisCharacters": 400,
+        "textCharacters": null,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 75,
+            "characters": 300
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 25,
+            "characters": 100
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 0,
+            "characters": 0
+          }
+        ],
+        "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "query": {
+        "revision": "5"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 5,
+        "revision": 5,
+        "state": "mismatch",
+        "basisCharacters": 0,
+        "textCharacters": 700,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 0,
+            "characters": 0
+          }
+        ],
+        "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "shared-work",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 7,
+        "revision": null,
+        "state": "shared_work",
+        "basisCharacters": 0,
+        "textCharacters": 900,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 0,
+            "characters": 0
+          }
+        ],
+        "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "nothing-recorded",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 1,
+        "revision": null,
+        "state": "none",
+        "basisCharacters": 0,
+        "textCharacters": null,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 0,
+            "characters": 0
+          }
+        ],
+        "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000082000001"
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "nepoznati-rad"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000082000002"
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "query": {
+        "revision": "9999999999999999"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000082000003"
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000082000004"
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f3820",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
       }
     }
   },

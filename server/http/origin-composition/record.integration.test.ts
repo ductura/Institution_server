@@ -100,10 +100,10 @@ const savedTexts =
   ) =>
   (text: string) => {
     if (text.includes("app.work_lekta_revision_texts")) {
-      return [
-        { revision: String(revision), body: bodyOf(now) },
-        { revision: String(revision - 1), body: bodyOf(before) },
-      ];
+      const current = { revision: String(revision), body: bodyOf(now) };
+      // ORIG-UPIS: the read of the lengths asks for the revision alone.
+      if (text.includes("WHERE revision =")) return [current];
+      return [current, { revision: String(revision - 1), body: bodyOf(before) }];
     }
     if (text.includes("app.work_lekta_edits")) return [];
     return recorded;
@@ -127,13 +127,23 @@ const post = (base: string, body: unknown, documentId = "izmisljeni-rad-0001") =
 describe("work.origin-segments.post", () => {
   it("records the ranges of the vector and answers 201 with their number", async () => {
     const segments = (RECORDED.request.body as { segments: unknown[] }).segments;
-    answer = () => [{ recorded: segments.length }];
+    answer = savedTexts(7, { [BLOCK]: "Kuća 🏠." }, {}, [{ recorded: segments.length }]);
     const base = await start();
     const got = await post(base, RECORDED.request.body, RECORDED.request.params.documentId);
     expect(got.status).toBe(201);
     expect(await got.json()).toEqual(RECORDED.response.body);
     expect(seen).toEqual([
-      [RECORDED.request.params.documentId, "7", JSON.stringify(segments), null, null, "[]"],
+      [RECORDED.request.params.documentId, "7"],
+      // ORIG-UPIS: the length of each block of the saved text, in code points.
+      [
+        RECORDED.request.params.documentId,
+        "7",
+        JSON.stringify(segments),
+        null,
+        null,
+        "[]",
+        JSON.stringify({ [BLOCK]: 7 }),
+      ],
     ]);
   });
 
@@ -182,7 +192,7 @@ describe("work.origin-segments.post", () => {
   // ORIG-VRSTA-SRV: pasted_unknown with unknownInput goes to the database as the kind
   // unknown_input, and the key unknownInput itself never does.
   it("hands pasted_unknown with unknownInput to the RPC as unknown_input", async () => {
-    answer = () => [{ recorded: 2 }];
+    answer = savedTexts(4, { [BLOCK]: "Izmišljeni odlomak." }, {}, [{ recorded: 2 }]);
     const base = await start();
     const got = await post(base, {
       revision: 4,
@@ -194,6 +204,7 @@ describe("work.origin-segments.post", () => {
     expect(got.status).toBe(201);
     expect(await got.json()).toEqual({ revision: 4, recorded: 2 });
     expect(seen).toEqual([
+      ["izmisljeni-rad-0001", "4"],
       [
         "izmisljeni-rad-0001",
         "4",
@@ -204,6 +215,7 @@ describe("work.origin-segments.post", () => {
         null,
         null,
         "[]",
+        JSON.stringify({ [BLOCK]: 19 }),
       ],
     ]);
   });
@@ -221,6 +233,7 @@ describe("work.origin-segments.post", () => {
     expect(seen).toEqual([
       [vector.request.params.documentId, "9"],
       [vector.request.params.documentId, "8"],
+      [vector.request.params.documentId, "9"],
       [
         vector.request.params.documentId,
         "9",
@@ -228,6 +241,9 @@ describe("work.origin-segments.post", () => {
         null,
         null,
         JSON.stringify(body.lektaEdits),
+        JSON.stringify(
+          Object.fromEntries(Object.entries(VECTOR_NOW).map(([id, text]) => [id, text.length])),
+        ),
       ],
     ]);
   });

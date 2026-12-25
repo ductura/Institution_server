@@ -33,6 +33,69 @@ export const WorkRulesChoice = closed({
 });
 export type WorkRulesChoice = Static<typeof WorkRulesChoice>;
 
+// FAK-3-SRV, part 3 (attack plan Ductus#2098): where the guidelines of the work come from, or why
+// there are none. Only the student's route has them: a teacher must not learn that the student chose.
+export const WORK_RULES_SOURCES = ["student", "institution", "faculty", "none"] as const;
+export const WORK_RULES_REASONS = [
+  "free",
+  "unavailable",
+  "university",
+  "no_unit",
+  "no_profile",
+  "offered",
+  "study",
+] as const;
+const sources = WORK_RULES_SOURCES.map((source) => Type.Literal(source));
+
+const WorkRulesInForce = closed({
+  profileId: Type.Union([LektaProfileId, Type.Null()], {
+    description: "The Lekta profile the work follows now; null: general rules.",
+  }),
+  source: Type.Union(sources, {
+    description:
+      "student: chosen by the student; institution: set by the institution; faculty: the faculty that runs the course; none: general rules.",
+  }),
+  reason: Type.Union([...WORK_RULES_REASONS.map((reason) => Type.Literal(reason)), Type.Null()], {
+    description:
+      "Why there are none, null when a profile holds. free: the student writes without them; unavailable: the chosen profile is no longer served; university: the university runs the course; no_unit: the faculty of the course is not known; no_profile: the faculty has none for this kind of work; offered: there are some the student may take; study: there are several to choose from.",
+  }),
+  confirmed: Type.Union([Type.Boolean(), Type.Null()], {
+    description: "Whether every rule of the profile is confirmed in Lekta; null without one.",
+  }),
+  offered: Type.Array(LektaProfileId, {
+    maxItems: 200,
+    description:
+      "The profiles of the faculty of the course for this kind of work (for an essay and a short paper those for a seminar paper), which the student may choose.",
+  }),
+});
+
+const WorkRulesSubmitted = closed({
+  source: Type.Union([...sources, Type.Null()]),
+  reason: Type.Union([
+    ...WORK_RULES_REASONS.map((reason) => Type.Literal(reason)),
+    Type.Literal("not_computed"),
+    Type.Null(),
+  ]),
+});
+
+export const WorkRulesAnswer = closed({
+  ...WorkRulesChoice.properties,
+  inForce: Type.Optional(WorkRulesInForce),
+  mayChoose: Type.Optional(
+    Type.Boolean({
+      description:
+        "Whether the caller holds the choice. False for a member of a team whose document another member holds: the PUT then answers 404.",
+    }),
+  ),
+  submitted: Type.Optional(
+    Type.Union([WorkRulesSubmitted, Type.Null()], {
+      description:
+        "What the submission that holds recorded; null without one. Both null: submitted before this was recorded. not_computed: the guidelines could not be determined at the submission, so general rules hold.",
+    }),
+  ),
+});
+export type WorkRulesAnswer = Static<typeof WorkRulesAnswer>;
+
 export const WorkRulesChoiceInput = closed({
   mode: WorkRulesMode,
   /** Required for other, absent or null for unit and free. */
@@ -59,8 +122,8 @@ export const studentWorkRulesGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the choice",
-      body: WorkRulesChoice,
+      description: "the choice, and the guidelines it leads to",
+      body: WorkRulesAnswer,
       headers: ["cache-control"],
     },
   ],

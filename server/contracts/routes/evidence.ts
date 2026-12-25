@@ -848,7 +848,7 @@ export const replayAuthors = defineRoute({
     "server accepted the segment, never a value of the device. While names are hidden from the " +
     "teacher the work is 404, as for evidence.replay.post. A record with a segment whose author " +
     "is not known is 503, never a partial page. No answer counts, measures or ranks people. " +
-    "Since 1.454.0.",
+    "Since 1.464.0.",
   request: REPLAY_REQUEST,
   responses: [
     {
@@ -916,7 +916,7 @@ export const teamChanges = defineRoute({
     "revision of the page. Everyone but a present member gets 404, and so does every member while " +
     "the institution has teams switched off. While a submission stands the record ends at the " +
     "submitted revision. A revision past the end of the record is 409 record_changed, never an " +
-    "empty list; a segment that does not verify is 503, never a shorter page. Since 1.453.0.",
+    "empty list; a segment that does not verify is 503, never a shorter page. Since 1.459.0.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 1024,

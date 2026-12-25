@@ -569,8 +569,10 @@ export {
   settingsCatalogue,
   writePersonalSettings,
   type CitationStyleOutcome,
+  type PrintVersion,
   type SubmissionCitationStyle,
   type SubmissionCitationStylesOutcome,
+  type SubmittedCitationStyleOutcome,
   type PersonalSettingWrite,
   type FacultyFormat,
   type RateLimitSettingsReader,
@@ -603,6 +605,8 @@ export {
 } from "./work-sources/index.ts";
 export {
   createWorkRules,
+  RULES_REASONS,
+  RULES_SOURCES,
   type WorkRules,
   type WorkRulesChoice,
   type WorkRulesChoiceInput,
@@ -2301,3 +2305,9 @@ export {
 // IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
 export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";
 export { createStudioImports } from "./import/index.ts";
+
+// DAN-1684: the worker's nightly count of submissions without a known print version.
+export {
+  createUnknownPrintVersionsCount,
+  type UnknownPrintVersionsCount,
+} from "./worker-print-versions/index.ts";

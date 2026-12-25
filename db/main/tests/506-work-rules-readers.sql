@@ -20,10 +20,12 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'institution', 'CREATE') A
 
 INSERT INTO institution.faculty_unit (id, name, home_org, shares_home_org) VALUES
   ('alfa-test', 'Fakultet Alfa (test)', 'zajednicka.example', true),
-  ('beta-test', 'Fakultet Beta (test)', 'zajednicka.example', true);
+  ('beta-test', 'Fakultet Beta (test)', 'zajednicka.example', true),
+  ('gama-test', 'Fakultet Gama (test)', 'zajednicka.example', true);
 INSERT INTO institution.rules_profile (id, unit_id, work_types, applied_to, confirmed) VALUES
   ('alfa-test-seminarski', 'alfa-test', '{seminar_paper}', '{seminar_paper}', true),
-  ('beta-test-seminarski', 'beta-test', '{seminar_paper}', '{seminar_paper}', true);
+  ('beta-test-seminarski', 'beta-test', '{seminar_paper}', '{seminar_paper}', true),
+  ('gama-test-seminarski', 'gama-test', '{seminar_paper}', '{seminar_paper}', true);
 UPDATE identity.institution SET aai_home_org = 'zajednicka.example' WHERE id = pg_temp.id('fak_a');
 CREATE FUNCTION pg_temp.course(p_unit text) RETURNS void LANGUAGE sql AS $$
   ALTER TABLE institution.course DISABLE TRIGGER USER;
@@ -96,9 +98,11 @@ SELECT a.id, a.current_version, pg_temp.id(s.who), a.institution_id
   FROM institution.assignment a CROSS JOIN (VALUES ('ana'), ('dora')) AS s (who)
  WHERE a.id = pg_temp.id('z1') ON CONFLICT DO NOTHING;
 SELECT is(pg_temp.choose('ana', 'unit'), 'unit', 'Ana goes back to the rules of her faculty');
-SELECT is(pg_temp.choose('dora', 'other', 'beta-test-seminarski'), 'other', 'Dora chose for her own work, before the team''s document');
+-- Dora's choice differs from everything the holder has or takes below, so a reader that
+-- took the member's own row would be seen.
+SELECT is(pg_temp.choose('dora', 'other', 'gama-test-seminarski'), 'other', 'Dora chose for her own work, before the team''s document');
 SELECT is(pg_temp.mine('dora', 'may_choose::text'), 'true', 'which was hers to choose');
-SELECT is(pg_temp.mine('dora'), 'beta-test-seminarski', 'and her own work follows it');
+SELECT is(pg_temp.mine('dora'), 'gama-test-seminarski', 'and her own work follows it');
 SET LOCAL ROLE ductus_identity;
 INSERT INTO institution.assignment_team_setting (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 3, 'student_choice', 'shared_document', pg_temp.id('vesna'));
@@ -120,7 +124,7 @@ SELECT is(ARRAY[pg_temp.mine('ana', 'may_choose::text'), pg_temp.mine('dora', 'm
 SELECT matches(pg_temp.choose('dora', 'free'), '^ZD403', 'another member does not change it');
 SELECT matches(pg_temp.ask('dora', $$ SELECT rules_mode FROM institution.save_work_profile({z1}, '{"rules": {"mode": "free"}}') $$), '^ZD403',
   'nor through the profile of the work');
-SELECT is(pg_temp.ask('dora', $$ SELECT rules_mode FROM institution.save_work_profile({z1}, '{"author": "Dora"}') $$), 'other',
+SELECT is(pg_temp.ask('dora', $$ SELECT rules_mode || ':' || rules_profile_id FROM institution.save_work_profile({z1}, '{"author": "Dora"}') $$), 'other:beta-test-seminarski',
   'whose other fields stay the member''s own, beside the choice of the holder');
 SELECT is(pg_temp.agreed('{ana,dora}'), 'beta-test-seminarski', 'the work follows the same rules as before the refused changes');
 

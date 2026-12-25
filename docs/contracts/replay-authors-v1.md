@@ -1,6 +1,6 @@
 # Reprodukcija s autorima v1
 
-**Status: ugovor zadatka IP-13, prvi dio** (`Risk: critical`, evidencija). Izvor je plan Ductus#2109, odjeljci 1–3. Ugovor je nova ruta: postojeća `evidence.replay.post` ostaje bajt u bajt ista, i za samostalni i za zajednički rad. Od API 1.454.0.
+**Status: ugovor zadatka IP-13, prvi dio** (`Risk: critical`, evidencija). Izvor je plan Ductus#2109, odjeljci 1–3. Ugovor je nova ruta: postojeća `evidence.replay.post` ostaje bajt u bajt ista, i za samostalni i za zajednički rad. Od API 1.464.0.
 
 Kod:
 

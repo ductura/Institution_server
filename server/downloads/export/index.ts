@@ -7,6 +7,7 @@ export {
   type ExportLabels,
   type ExportModel,
   type ExportRun,
+  type Layout,
 } from "./model.ts";
 export {
   renderSnapshotDocx,

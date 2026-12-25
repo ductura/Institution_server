@@ -79,7 +79,7 @@ describe("the exports that do not take the style", () => {
           "točan tekst": "a4a37d0dc39fd257",
         },
         "v5": {
-          "osobni podaci": "038b7cf94b6d6942 9349b979539b934a",
+          "osobni podaci": "038b7cf94b6d6942 351270c2fb8bbf7d",
           "točan tekst": "3507b98fa45f1018",
         },
       }

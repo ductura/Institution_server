@@ -188,6 +188,7 @@ describe("route inventory", () => {
       "work.origin-segments.get: app/api/works/[documentId]/origin-segments/route.ts is not in the inventory",
       "work.origin-segments.post: app/api/works/[documentId]/origin-segments/route.ts is not in the inventory",
       "work.origin-composition-second.get: app/api/works/[documentId]/origin-composition/v2/route.ts is not in the inventory",
+      "work.origin-shares.get: app/api/works/[documentId]/origin-shares/route.ts is not in the inventory",
       "work.origin-changes.post: app/api/works/[documentId]/origin-changes/route.ts is not in the inventory",
       "work.origin-change-explanation.post: app/api/works/[documentId]/origin-changes/explanation/route.ts is not in the inventory",
       "work.assistant-match.get: app/api/works/[documentId]/assistant-match/route.ts is not in the inventory",

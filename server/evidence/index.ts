@@ -18,6 +18,7 @@ export {
   type ReplayReadResult,
   type ReplayReaderDeps,
   type ReplayResolution,
+  restoreShaped,
 } from "./replay.ts";
 // IP-13: the same replay with the person who sent each segment.
 export {
@@ -243,7 +244,6 @@ export {
 export {
   attributeChain,
   boundedPayloadReads,
-  MAX_TEAM_CHANGES,
   readTeamChangesPage,
   TEAM_DOCUMENT_NOTICE,
   type TeamChangesPage,
