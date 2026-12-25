@@ -32,10 +32,41 @@ function marginsOf(format: FacultyFormat): Sides | null {
   return { top: twips(top), right: twips(right), bottom: twips(bottom), left: twips(left) };
 }
 
+/**
+ * NATPIS-SRV: the place of the captions from the verified rules of the package. Its ids are
+ * element-caption-rules, element-caption-table, -figure and the like; a place that two rules
+ * state differently is not taken.
+ */
+function captionsOf(format: FacultyFormat): PageSetup["captions"] {
+  const places = (of: "table" | "figure") =>
+    new Set(
+      format.rules
+        .filter(
+          (r) =>
+            r.status === "verified" && r.ruleId.startsWith(`${format.profileId}--element-caption`),
+        )
+        .map((r) =>
+          record(r.value) && record(r.value.captionPosition)
+            ? r.value.captionPosition[of]
+            : undefined,
+        )
+        .filter((place) => place !== undefined),
+    );
+  const only = (of: "table" | "figure", place: string) => {
+    const all = places(of);
+    return all.size === 1 && all.has(place);
+  };
+  const table = only("table", "below");
+  const figure = only("figure", "above");
+  if (!table && !figure) return undefined;
+  return { ...(table ? { table: "below" } : {}), ...(figure ? { figure: "above" } : {}) };
+}
+
 /** The page of an export: A4_PAGE without the faculty's rules, else A4 with their shape. */
 function dimensions(format: FacultyFormat | null): PageSetup {
   if (format === null) return A4_PAGE;
   const margins = marginsOf(format);
+  const captions = captionsOf(format);
   // Bounded as the margins are: a size of 8 to 24 pt and a spacing of 1 to 3, else the default,
   // so no zero or negative value reaches w:sz or fo:line-height.
   const size = within(format.size, 8, 24) ? format.size : DEFAULT_SIZE;
@@ -43,6 +74,7 @@ function dimensions(format: FacultyFormat | null): PageSetup {
   return {
     ...A4_PAGE,
     ...(margins === null ? {} : { margins }),
+    ...(captions === undefined ? {} : { captions }),
     ...(format.tableLines === "three" ? { tableLines: format.tableLines } : {}),
     text: {
       font: preferredFont(format.font),

@@ -304,9 +304,9 @@ export function renderDocx(
   const numbering = model.nativeLists ? createNumbering() : undefined;
   const render = (b: ExportBlock, width: number) =>
     b.kind === "table"
-      ? tableXml(b, width, page.tableLines)
+      ? tableXml(b, width, page.captions?.table === "below", page.tableLines)
       : b.kind === "image"
-        ? imageXml(b, images, width, parts, cache, ++drawing)
+        ? imageXml(b, images, width, parts, cache, ++drawing, page.captions?.figure === "above")
         : block(b, links, notes, width, numbering);
   let mainBody: string;
   let hasFooter = false;
@@ -322,7 +322,7 @@ export function renderDocx(
     mainBody = result.xml;
     hasFooter = result.hasFooter;
   } else {
-    // The historical version endpoint must reproduce its original bytes.
+    // The historical version endpoint keeps its page flow: no counters and no print sections.
     let landscape = false;
     const body: string[] = [];
     for (const b of model.blocks) {
