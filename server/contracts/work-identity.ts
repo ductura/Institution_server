@@ -266,6 +266,7 @@ export const WORK_IDENTITY = {
     "collaboration.suggestions-list.post",
     "collaboration.suggestions.post",
     "evidence.replay.post",
+    "evidence.replay-authors.post",
     "institution.action-log-export.get",
     "institution.action-log.get",
     "institution.work-access.get",

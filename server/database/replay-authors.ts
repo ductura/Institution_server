@@ -1,0 +1,76 @@
+/**
+ * IP-13: who sent each segment of one record, for the replay with authors.
+ * The author is the person whose session delivered the segment, as the server
+ * recorded it; what a device names inside a segment is never the author.
+ */
+import { isUnauthenticated, type ReplaySegmentSession, sessionsResult } from "./replay-source.ts";
+import type { WithActor } from "./with-actor.ts";
+import { withWork } from "./work-ref/index.ts";
+
+type Row = Record<string, unknown>;
+
+/** One segment with its session, its minute, and the person who sent it. */
+export type ReplaySegmentAuthor = ReplaySegmentSession & {
+  /** The account of the author. It never leaves the server; a page carries a label instead. */
+  authorId: string;
+  givenName: string;
+  familyName: string;
+};
+
+export type ReplayAuthorsResult =
+  | { status: "found"; segments: readonly ReplaySegmentAuthor[] }
+  | { status: "unauthenticated" }
+  | { status: "unavailable"; reason: string };
+
+/**
+ * The authors of one record, bound to one session: the same viewers and the
+ * same submission cut as the source. A viewer who may not see names has none.
+ */
+export type ReplayAuthorReader = {
+  readAuthors(documentId: string): Promise<ReplayAuthorsResult>;
+};
+
+const AUTHORS_SQL =
+  "SELECT segment_hash, session_id, accepted_at, author_id, given_name, family_name" +
+  " FROM app.read_replay_authors($1)";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+const isName = (value: unknown): value is string => typeof value === "string" && value !== "";
+
+/** The rows of app.read_replay_authors; a segment without a named author refuses the whole list. */
+export function authorsResult(rows: readonly Row[]): ReplayAuthorsResult {
+  const malformed = { status: "unavailable", reason: "authors_malformed" } as const;
+  const sessions = sessionsResult(rows);
+  if (sessions.status !== "found") return malformed;
+  const segments: ReplaySegmentAuthor[] = [];
+  for (const [index, segment] of sessions.segments.entries()) {
+    const row = rows[index];
+    const authorId = row?.author_id;
+    const givenName = row?.given_name;
+    const familyName = row?.family_name;
+    if (typeof authorId !== "string" || !UUID.test(authorId)) return malformed;
+    if (!isName(givenName) || !isName(familyName)) return malformed;
+    segments.push({ ...segment, authorId, givenName, familyName });
+  }
+  return { status: "found", segments };
+}
+
+/** The author reader of one session's token; the token is only presented, never a parameter. */
+export function createReplayAuthorReader(withActor: WithActor, token: string): ReplayAuthorReader {
+  return {
+    async readAuthors(documentId) {
+      let rows: Row[];
+      try {
+        rows = (
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(AUTHORS_SQL, [id]),
+          )
+        ).rows;
+      } catch (error) {
+        if (isUnauthenticated(error)) return { status: "unauthenticated" };
+        throw error;
+      }
+      return authorsResult(rows);
+    },
+  };
+}

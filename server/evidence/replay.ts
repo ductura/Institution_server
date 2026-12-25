@@ -196,6 +196,7 @@ export type ReplayPage = {
 
 export type ReplayUnavailableReason =
   | "source_unavailable"
+  | "authors_unavailable"
   | "payload_missing"
   | "payload_unavailable"
   | "invalid_segment"
@@ -214,7 +215,9 @@ export type ReplayReadResult =
   | { status: "record_changed" }
   | { status: "unavailable"; reason: ReplayUnavailableReason };
 
-const unavailable = (reason: ReplayUnavailableReason): ReplayReadResult => ({
+export type ReplayRefusal = Exclude<ReplayReadResult, { status: "ok" }>;
+
+export const unavailable = (reason: ReplayUnavailableReason): ReplayRefusal => ({
   status: "unavailable",
   reason,
 });
@@ -231,7 +234,7 @@ export function isReplayDocumentId(value: unknown): value is string {
 }
 
 /** Whether `listing` still holds `head` at its place: the whole record up to it, by the chain of hashes. */
-function holds(listing: readonly string[], head: ReplayHead): boolean {
+export function holds(listing: readonly string[], head: ReplayHead): boolean {
   const count = head.segmentCount;
   return (
     Number.isSafeInteger(count) &&
@@ -242,7 +245,7 @@ function holds(listing: readonly string[], head: ReplayHead): boolean {
 }
 
 /** The source read once more; access is decided again on every read. */
-async function listing(source: ReplaySource, documentId: string) {
+export async function listing(source: ReplaySource, documentId: string) {
   let result;
   try {
     result = await source.readSource(documentId);
@@ -311,6 +314,22 @@ export async function readReplayPage(
   from: number,
   pin: ReplayHead | null,
 ): Promise<ReplayReadResult> {
+  const read = await readPage(deps, documentId, from, pin);
+  return read.status === "page" ? { status: "ok", body: canonicalizeJcs(read.page) } : read;
+}
+
+/** A page before it is written out, with the segments of the whole pinned record it is cut from. */
+export type ReplayPageRead =
+  | { status: "page"; page: ReplayPage; recordedId: string; hashes: readonly string[] }
+  | ReplayRefusal;
+
+/** The page both replays share. Without a session reader `sessions` stays empty. */
+export async function readPage(
+  deps: Omit<ReplayReaderDeps, "sessions"> & { readonly sessions: ReplaySessionReader | null },
+  documentId: string,
+  from: number,
+  pin: ReplayHead | null,
+): Promise<ReplayPageRead> {
   // An id or index that cannot exist is answered like a document that does not.
   if (
     !isReplayDocumentId(documentId) ||
@@ -347,7 +366,7 @@ export async function readReplayPage(
     suggestions: {},
   };
   if (hashes.length === 0) {
-    return from === 0 ? { status: "ok", body: canonicalizeJcs(page) } : { status: "not_found" };
+    return from === 0 ? { status: "page", page, recordedId, hashes } : { status: "not_found" };
   }
   if (from >= hashes.length) return { status: "not_found" };
 
@@ -539,7 +558,7 @@ export async function readReplayPage(
   // Read after the listing, as the marks: a segment listed is still there
   // unless a submission since cut it, and a record that no longer holds the
   // head is a changed record, never a page with a session missing.
-  if (from === 0) {
+  if (from === 0 && deps.sessions !== null) {
     let read;
     try {
       read = await deps.sessions.readSessions(documentId);
@@ -584,5 +603,5 @@ export async function readReplayPage(
       };
     }
   }
-  return { status: "ok", body: canonicalizeJcs(page) };
+  return { status: "page", page, recordedId, hashes };
 }

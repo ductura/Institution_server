@@ -52,6 +52,7 @@ const SOURCES: string[] = [
 // a text clean-up. Reported open in the PR (Otvoreno).
 const HASH_PINNED_ROUTES = new Set([
   "evidence.replay.post",
+  "evidence.replay-authors.post",
   "evidence.team-changes.post",
   "evidence.commit.post",
   "evidence.commit-four.post",

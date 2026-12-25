@@ -369,7 +369,8 @@ describe("fake server over HTTP", () => {
     // RITAM-ROK-SRV: institution.admin-rhythm-unit.put five.
     // HR-1: sources.hrcak-search.post five, as sources.search.post.
     // FAK-10-SRV: institution.admin-ai-record.put and admin-ai-record-check.post ten.
-    expect(VECTORS.length - overHttp.length).toBe(2127);
+    // IP-13: evidence.replay-authors.post two, as evidence.replay.post.
+    expect(VECTORS.length - overHttp.length).toBe(2129);
     expect(
       VECTORS.filter(
         (v) =>
@@ -421,6 +422,7 @@ describe("fake server over HTTP", () => {
     ["POST", "/api/v1/profile/interface-locale", 501, "not_implemented"],
     ["DELETE", "/api/v1/health", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/replay", 405, "method_not_allowed"],
+    ["GET", "/api/v1/evidence/replay-authors", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/replay/extra", 404, "not_found"],
     ["GET", "/api/v1/evidence/team-changes", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/commit", 405, "method_not_allowed"],

@@ -10,6 +10,7 @@ import { createFacultyThresholds } from "../faculty-thresholds/index.ts";
 import { createImports } from "../import/index.ts";
 import {
   createLiveStates,
+  createReplayAuthorReader,
   createReplayResolutionReader,
   createReplaySessionReader,
   createReplaySource,
@@ -157,6 +158,9 @@ const ACTS: readonly Act[] = [
   }),
   ...port("replay restores", (w) => createReplayRestoreReader(w, "t"), {
     read: (s) => s.readRestores(LABEL),
+  }),
+  ...port("replay authors", (w) => createReplayAuthorReader(w, "t"), {
+    read: (s) => s.readAuthors(LABEL),
   }),
   ...port("replay resolutions", (w) => createReplayResolutionReader(w, "t"), {
     read: (s) => s.readResolutions(LABEL),

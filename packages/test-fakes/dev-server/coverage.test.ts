@@ -2004,6 +2004,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { documentId: IDS.document, from: 0 },
     },
   },
+  "evidence.replay-authors.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: "/api/v1/evidence/replay-authors",
+      as: "nastavnik",
+      headers: EVIDENCE,
+      body: { documentId: IDS.document, from: 0 },
+    },
+  },
   "evidence.team-changes.post": {
     // The mode changes only before the first acknowledgment.
     seed: (state) => state.assignments.find((a) => a.id === IDS.assignment)?.acknowledged.clear(),

@@ -19,6 +19,14 @@ export {
   type ReplayReaderDeps,
   type ReplayResolution,
 } from "./replay.ts";
+// IP-13: the same replay with the person who sent each segment.
+export {
+  readReplayAuthorsPage,
+  type ReplayAuthorsPage,
+  type ReplayAuthorsReaderDeps,
+  type ReplayPerson,
+  type ReplayPersonSession,
+} from "./replay-authors.ts";
 // SRV-9A: the versions of a work, the same page for its owner and its teacher.
 export {
   answerWorkVersions,
