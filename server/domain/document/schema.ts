@@ -735,6 +735,21 @@ export const MAX_IMAGE_ALT_CODE_POINTS = 500;
 export const COLUMN_WIDTH_UNIT = 100;
 export const MIN_COLUMN_WIDTH = 10;
 
+/** The look of a v5 table (§2.8 to §2.11): narrower than the text, where it then stands, rows and columns. */
+export const MIN_TABLE_WIDTH_PERCENT = 20;
+/** The narrowest column of a table with `widthPercent`, in percent of the text width. */
+export const MIN_TABLE_COLUMN_PERCENT = 5;
+export const TABLE_ALIGNS = ["center", "right"] as const;
+export const MAX_ROW_HEIGHT_PT = 400;
+export const COLUMN_ALIGNS = ["left", "center", "right"] as const;
+export const TABLE_LOOK_FIELDS = ["align", "columnAligns", "rowHeights", "widthPercent"] as const;
+export type TableLook = {
+  widthPercent?: number;
+  align?: (typeof TABLE_ALIGNS)[number];
+  rowHeights?: number[];
+  columnAligns?: (typeof COLUMN_ALIGNS)[number][];
+};
+
 /** The chart kinds of an image made from a table (v5 §2.7). */
 export const CHART_KINDS = ["bar", "line"] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
@@ -746,8 +761,8 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  */
 export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
 
-/** The table of v5: that of v4, also with `columnWidths` (§2.5). */
-export type TableNodeV5 = TableNode & { columnWidths?: number[] };
+/** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11). */
+export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
 /** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
 export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
 

@@ -1,3 +1,4 @@
+import { orderedReads } from "../domain/index.ts";
 import type {
   EvidenceChainReader,
   EvidenceCheckpointReader,
@@ -421,13 +422,19 @@ async function reconstruct<TDocument, TResumed = never>(
   }
 
   const payloads: Uint8Array[] = [];
-  for (const [index, entry] of chain.segments.entries()) {
+  const hashes = chain.segments.map((entry) => entry.segmentHash);
+  const take = orderedReads({
+    to: hashes.length,
+    read: (index) =>
+      dependencies.payloads.readImmutable({
+        evidencePackageId: input.evidencePackageId,
+        segmentHash: hashes[index] as string,
+      }),
+  });
+  for (const index of hashes.keys()) {
     let read: EvidencePayloadReadResult;
     try {
-      read = await dependencies.payloads.readImmutable({
-        evidencePackageId: input.evidencePackageId,
-        segmentHash: entry.segmentHash,
-      });
+      read = await take(index);
     } catch (error) {
       return unavailable("storage", error);
     }

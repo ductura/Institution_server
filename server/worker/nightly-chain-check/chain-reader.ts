@@ -40,6 +40,7 @@ import {
   type NightlyChainReader,
   type NightlyReceiptMismatch,
   type NightlyWorksReader,
+  orderedReads,
 } from "../../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
 
@@ -193,15 +194,21 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
       return unavailable("storage_not_answering");
     const segments: Uint8Array[] = [];
     let total = 0;
-    for (const { segmentHash } of confirmed) {
+    const hashes = confirmed.map((segment) => segment.segmentHash);
+    const take = orderedReads({
+      to: hashes.length,
+      read: (index) =>
+        deps.payloads.readImmutable({
+          institutionId: chain.institutionId,
+          evidencePackageId,
+          segmentHash: hashes[index] as string,
+        }),
+    });
+    for (const index of hashes.keys()) {
       if (signal.aborted) return unavailable("aborted");
       let stored: Awaited<ReturnType<InstitutionEvidencePayloadReader["readImmutable"]>>;
       try {
-        stored = await deps.payloads.readImmutable({
-          institutionId: chain.institutionId,
-          evidencePackageId,
-          segmentHash,
-        });
+        stored = await take(index);
       } catch {
         return storageFailure(chain.institutionId, evidencePackageId);
       }
