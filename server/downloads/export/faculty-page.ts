@@ -76,6 +76,7 @@ function dimensions(format: FacultyFormat | null): PageSetup {
     ...(margins === null ? {} : { margins }),
     ...(captions === undefined ? {} : { captions }),
     ...(format.tableLines === "three" ? { tableLines: format.tableLines } : {}),
+    ...(format.tableWhole === null ? {} : { tableWhole: true as const }),
     text: {
       font: preferredFont(format.font),
       halfPoints: Math.round(size * 2),

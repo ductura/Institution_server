@@ -2,9 +2,11 @@
 // (docx.ts) owns the package, so relationships and media are handed back, not written.
 import type { ExportBlock } from "./model.ts";
 import { verifyImage, type ExportImages, type VerifiedImage } from "./image.ts";
+import type { PageSetup } from "./docx.ts";
 import { xmlEscape } from "./xml.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { numberedText } from "./docx-fields.ts";
+import { tableFitOf } from "./table-fit.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
@@ -49,16 +51,19 @@ const line = (side: string): string =>
 
 /**
  * Table: columns, merged areas, fills and stripes, the lines. The caption is above, or below
- * where the faculty asks for it (NATPIS-SRV); the source is last.
+ * where the faculty asks for it (NATPIS-SRV); the source is last. `whole`: a table that fits a page
+ * is not divided (TABLICA-CIJELA).
  */
-export function tableXml(
-  b: TableBlock,
-  textWidthTwips: number,
-  captionBelow: boolean,
-  lines: TableLines = "grid",
-): string {
+export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup): string {
+  const captionBelow = page.captions?.table === "below";
+  const whole = page.tableWhole === true;
+  const lines: TableLines = page.tableLines ?? "grid";
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
+  const fit = tableFitOf(b, grid, page);
+  // Above a merged area taller than a page LibreOffice can lose text for the sake of a repeated
+  // heading row, so there the heading stands once.
+  const repeats = fit.rows || b.merges.every((m) => m.rowSpan === 1);
   const tops = new Map(b.merges.map((m) => [`${m.row},${m.column}`, m]));
   const covered = (r: number, c: number) =>
     b.merges.find(
@@ -69,6 +74,10 @@ export function tableXml(
     .map((row, r) => {
       const isHeader = b.header && r === 0;
       const bodyIndex = r - (b.header ? 1 : 0);
+      // A whole table keeps each row with the next, and the last one with what stands under it. Word
+      // lets go of a table taller than a page, which then goes on between its rows.
+      const last = r === b.rows.length - 1;
+      const keepNext = last ? captionBelow || (whole && b.source !== undefined) : whole;
       const cells: string[] = [];
       for (let c = 0; c < columns; c += 1) {
         const merge = covered(r, c);
@@ -93,11 +102,11 @@ export function tableXml(
           (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
-        cells.push(
-          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, captionBelow && r === b.rows.length - 1)}</w:tc>`,
-        );
+        cells.push(`<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keepNext)}</w:tc>`);
       }
-      return `<w:tr><w:trPr><w:cantSplit/>${isHeader ? "<w:tblHeader/>" : ""}</w:trPr>${cells.join("")}</w:tr>`;
+      const props =
+        (fit.rows ? "<w:cantSplit/>" : "") + (isHeader && repeats ? "<w:tblHeader/>" : "");
+      return `<w:tr>${props && `<w:trPr>${props}</w:trPr>`}${cells.join("")}</w:tr>`;
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");

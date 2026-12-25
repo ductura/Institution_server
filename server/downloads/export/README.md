@@ -26,6 +26,21 @@ Crte tablice (TABLICA-WORD-SRV, `server/domain/lekta/table-lines.ts`): tablica i
 
 Punu mrežu zadržavaju i profili koji tri crte samo preporučuju ili opisuju (specijalistički rad na EFST-u, MEFST, FHS). BAK izrijekom traži okomite crte.
 
+Tablica i prijelom stranice (TABLICA-CIJELA): redak tablice ne lomi se na dvije stranice („Redovi tablica se nikako ne smiju lomiti na dvije stranice”, MEFST; nijedna pregledana uputa ne traži suprotno). To vrijedi samo ako po procjeni (`table-fit.ts`) svaki redak tablice sigurno stane na stranicu. Inače se retci smiju lomiti, jer LibreOffice, koji radi i PDF, uz označen redak viši od stranice zna odrezati ili izostaviti tekst. Iz istog se razloga zaglavlje ne ponavlja iznad spojenog područja koje možda ne stane na stranicu. `server/tests/equality/table-rows.test.ts` broji riječi u dobivenom PDF-u.
+
+Tablica koja stane na stranicu ostaje cijela, zajedno s nazivom i izvorom, kad to službene upute traže ili preporučuju (`server/domain/lekta/table-whole.ts`). Viša tablica lomi se između redaka. U ODT-u ostaje cijela samo ako i po procjeni stane, jer bi viša ostavila svoj naziv sam na prethodnoj stranici.
+
+| Profili                                                                    | Obveza      | Što piše                                                                                    |
+| -------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| `foi-*`, `grad-*`                                                          | traži       | „naziv tablice, izvor i sama tablica moraju biti na istoj stranici”                         |
+| `mefos-*`                                                                  | traži       | „Tablice i slike treba urediti na način da se ne prelamaju na više stranica”                |
+| `vub-*` (sestrinstvo)                                                      | traži       | „Manje tablice, koji nisu veće od jedne stranice, uvijek treba postaviti na jednu stranicu” |
+| `fesb-*`, `gradri-*`, `riteh-*`, `oss-specijalisticki`, `pfri-*`, `uaos-*` | preporučuje | „izbjegavati prelamanje tablice preko dvije (ili više) stranica”                            |
+| `fdmz-diplomski`                                                           | preporučuje | „ne bi trebale prelamati preko dvije ili više stranica”                                     |
+| `mefst-diplomski`                                                          | preporučuje | „izbjegavajte lomljenje tablica na više stranica”                                           |
+
+Otvoreno: PMF biologija na idućoj stranici traži „Tablica X. nastavak”. Word to ne može ispisati sam.
+
 `renderWorkText` (LEKTA-IZVOZ-VERZIJE) daje spremljeni tekst verzije bez pravila oblikovanja: ZIP s `rad.json` (točni bajtovi, SHA-256 u `X-Text-SHA256`) i `rad.txt` (čitljiv prikaz; slike su označene, tablice i formule ispisane, navodi upućuju brojem na popis izvora). Ruta je `work.export-text.get` (`server/http/work-export/text.ts`).
 
 `renderSlidesPptx` (SRV-V13-IZVOZ-PPTX) iz zamrznute snimke slajdova (točni JCS bajtovi, `verifySlidesSnapshot`) i bajtova slika gradi `.pptx` (OOXML: prezentacija, master, četiri rasporeda, slajdovi, bilješke govornika, slike); `buildSlidesExportModel` izvodi naslove, brojeve i regije po rasporedu. Slika se ispisuje samo ako joj se SHA-256 slaže s onim u dokumentu; nedostajuća, zamijenjena ili nečitljiva slika (samo PNG i JPEG) zaustavlja izvoz sa zasebnim ishodom. Riječi iz `slidesExport` kataloga. Nema API-ja; ruta i PDF su SRV-V13-RUTA-IZVOZ.

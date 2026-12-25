@@ -274,6 +274,7 @@ it("gives the Google document the page of the faculty, as Word has it", async ()
       titlePageTemplateId: null,
       declarationId: null,
       tableLines: "grid" as const,
+      tableWhole: null,
       rules: [
         rule("margins", { top: 2.5, right: 2, bottom: 2.5, left: 3.5 }),
         rule("page-numbers", true),
