@@ -19,6 +19,7 @@ import type {
   PageSetup,
   PrintedCitation,
   TableCellFill,
+  TableLook,
   TableMerge,
 } from "../../domain/index.ts";
 
@@ -126,6 +127,8 @@ type BlockShape =
       readonly merges: readonly TableMerge[];
       /** v5: the widths of the columns against each other; equal columns when absent. */
       readonly columnWidths?: readonly number[];
+      /** v5: the width, place, least row heights and column alignment (contract §2.8 to §2.11). */
+      readonly look?: TableLook;
       readonly source?: string;
     }
   | {
@@ -492,6 +495,9 @@ export function buildExportModel(
           merges: node.merges ?? [],
           ...("columnWidths" in node && node.columnWidths
             ? { columnWidths: node.columnWidths }
+            : {}),
+          ...("widthPercent" in node || "rowHeights" in node || "columnAligns" in node
+            ? { look: node }
             : {}),
           ...anchored(node.id, labels.table, tables),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),

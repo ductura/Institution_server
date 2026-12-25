@@ -66,6 +66,7 @@ type Context = {
   readonly cells: StyleBook;
   readonly tables: StyleBook;
   readonly columns: StyleBook;
+  readonly rows: StyleBook;
   readonly frames: StyleBook;
   readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
   /** v5: the bookmarks this work prints; a reference to any other target stays plain text. */
@@ -237,7 +238,10 @@ function tableCell(
       : (merge.columnSpan > 1 ? ` table:number-columns-spanned="${merge.columnSpan}"` : "") +
         (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
   const text = b.rows[r]?.[c] ?? "";
-  const inner = para(ctx, span(ctx, plainRun(text, inHeader)));
+  const align = b.look?.columnAligns?.[c] ?? "left";
+  const props =
+    align === "left" ? {} : { props: ` fo:text-align="${align === "right" ? "end" : align}"` };
+  const inner = para(ctx, span(ctx, plainRun(text, inHeader)), props);
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }
 
@@ -248,6 +252,18 @@ const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lea
     parent: "Caption",
     ...(keep ? { props: ' fo:keep-with-next="always"' } : {}),
   });
+
+/** The least height of a row (v5 §2.10); a row without one is as tall as its text. */
+function rowStyle(ctx: Context, b: TableBlock, r: number): string {
+  const height = b.look?.rowHeights?.[r] ?? 0;
+  if (height === 0) return "";
+  const style = ctx.rows.get(
+    String(height),
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-row"><style:table-row-properties style:min-row-height="${height}pt"/></style:style>`,
+  );
+  return ` table:style-name="${style}"`;
+}
 
 /** The longest table that stays whole with the caption below it. */
 const KEPT_ROWS = 10;
@@ -283,10 +299,11 @@ function tableXml(
   const flow =
     (own.breakBefore ? ' fo:break-before="page"' : "") +
     (captionBelow && b.rows.length <= KEPT_ROWS ? ' fo:keep-with-next="always"' : "");
+  const align = b.look?.align ?? "left";
   const tableStyle = ctx.tables.get(
-    `${width} ${own.master ?? ""}${flow}`,
+    `${width} ${align} ${own.master ?? ""}${flow}`,
     (name) =>
-      `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(width)}" table:align="left"${flow}/></style:style>`,
+      `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(width)}" table:align="${align}"${flow}/></style:style>`,
   );
   const rows = b.rows
     .map((_row, r) => {
@@ -295,7 +312,7 @@ function tableXml(
       const cells = Array.from({ length: columns }, (_, c) =>
         tableCell(ctx, b, r, c, inHeader, bodyIndex, fills),
       ).join("");
-      return { inHeader, xml: `<table:table-row>${cells}</table:table-row>` };
+      return { inHeader, xml: `<table:table-row${rowStyle(ctx, b, r)}>${cells}</table:table-row>` };
     })
     .reduce(
       (acc, row) =>
@@ -546,6 +563,7 @@ export function renderOdt(
     cells: new StyleBook("C"),
     tables: new StyleBook("Tbl"),
     columns: new StyleBook("Col"),
+    rows: new StyleBook("Row"),
     frames: new StyleBook("Fr"),
     images: [],
     anchors: printedAnchors(model.blocks),
@@ -579,7 +597,7 @@ export function renderOdt(
   const content =
     `${HEAD}<office:document-content ${NS}>` +
     '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
-    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
+    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.rows.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
     `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
   const manifest =
     `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +

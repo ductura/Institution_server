@@ -11,8 +11,9 @@ type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
 const STRIPE_FILL = "#f2f2f2";
 const EMU_PER_TWIP = 635;
 
-const cellPara = (text: string, bold: boolean, keepNext: boolean): string =>
-  `<w:p>${keepNext ? "<w:pPr><w:keepNext/></w:pPr>" : ""}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+/** `align`: of the column; the left one is how a cell stands without it. */
+const cellPara = (text: string, bold: boolean, keepNext: boolean, align = "left"): string =>
+  `<w:p>${keepNext || align !== "left" ? `<w:pPr>${keepNext ? "<w:keepNext/>" : ""}${align === "left" ? "" : `<w:jc w:val="${align}"/>`}</w:pPr>` : ""}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
 /** `keepNext`: something of the same block follows the caption, on the same page. */
 const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
@@ -23,13 +24,18 @@ const sourcePara = (text: string): string =>
 
 const sum = (widths: readonly number[]): number => widths.reduce((all, width) => all + width, 0);
 
+/** The width of the table in twips: that of the text, or its share of it (v5 §2.8). */
+const widthOf = (b: TableBlock, textWidthTwips: number): number =>
+  Math.round((textWidthTwips * (b.look?.widthPercent ?? 100)) / 100);
+
 /**
- * The widths of the columns in twips. Widths of the document (v5) are shares of the whole text
- * width: each edge is rounded, not each width, so the columns always fill it exactly.
+ * The widths of the columns in twips. Widths of the document (v5) are shares of the whole
+ * table: each edge is rounded, not each width, so the columns always fill it exactly.
  */
 export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): number[] {
+  const width = widthOf(b, textWidthTwips);
   if (!b.columnWidths) {
-    return new Array<number>(columns).fill(Math.floor(textWidthTwips / columns));
+    return new Array<number>(columns).fill(Math.floor(width / columns));
   }
   const total = sum(b.columnWidths);
   let shares = 0;
@@ -37,7 +43,7 @@ export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): 
   return b.columnWidths.map((share) => {
     const start = edge;
     shares += share;
-    edge = Math.round((textWidthTwips * shares) / total);
+    edge = Math.round((width * shares) / total);
     return edge - start;
   });
 }
@@ -84,23 +90,29 @@ export function tableXml(b: TableBlock, textWidthTwips: number, captionBelow: bo
               ? '<w:vMerge w:val="restart"/>'
               : "<w:vMerge/>";
         const props =
-          (b.columnWidths ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>` : "") +
+          (b.columnWidths || b.look?.widthPercent
+            ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>`
+            : "") +
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
           (isHeader ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
         cells.push(
-          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, captionBelow && r === b.rows.length - 1)}</w:tc>`,
+          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, captionBelow && r === b.rows.length - 1, b.look?.columnAligns?.[c])}</w:tc>`,
         );
       }
-      return `<w:tr>${isHeader ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
+      const height = b.look?.rowHeights?.[r] ?? 0;
+      const rowProps =
+        (height > 0 ? `<w:trHeight w:val="${height * 20}" w:hRule="atLeast"/>` : "") +
+        (isHeader ? "<w:tblHeader/>" : "");
+      return `<w:tr>${rowProps === "" ? "" : `<w:trPr>${rowProps}</w:trPr>`}${cells.join("")}</w:tr>`;
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
   return (
     (captionBelow ? "" : captionPara(b, true)) +
-    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${line("top")}${line("bottom")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
+    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/>${b.look?.align ? `<w:jc w:val="${b.look.align}"/>` : ""}<w:tblBorders>${line("top")}${line("bottom")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
     (captionBelow ? captionPara(b, b.source !== undefined) : "") +
     (b.source ? sourcePara(b.source) : captionBelow ? "" : "<w:p></w:p>")
   );

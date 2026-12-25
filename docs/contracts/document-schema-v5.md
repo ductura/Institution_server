@@ -191,7 +191,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Polja iz odjeljaka 2.4 do 2.7.** Tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 zna sva četiri polja (odjeljak 11.1). Izvoz u Word i ODT piše širine stupaca i opis slike; ostalo u izvozu (`wrap`, `chartSource`) ide zasebnim zadacima (ED-POB-65-SRV, ED-POB-66-SRV). Usporedba verzija (`server/evidence/compare/blocks.ts`) tablicu prenosi sa svim poljima, pa je tablica kojoj su se promijenile samo širine promijenjena tablica (stara uklonjena, nova dodana, `changed` u `moves`). Odgovor rute `work.changes-since-review-structured.get` nosi neobavezno `columnWidths` tablice (cijeli brojevi od `10`, barem jedan; ugovor API-ja 1.431.0); odsutno znači jednake širine.
 
-**Izgled tablice (2.8 do 2.11).** Tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 zna sva četiri polja. Usporedba verzija ih prenosi, a odgovor rute `work.changes-since-review-structured.get` nosi ih kao neobavezna polja (ugovor API-ja 1.456.0). Izvoz ih još ne piše; to je zaseban zadatak i mora ući prije nego što se otvori prvi rad v5.
+**Izgled tablice (2.8 do 2.11).** Tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 zna sva četiri polja. Usporedba verzija ih prenosi, a odgovor rute `work.changes-since-review-structured.get` nosi ih kao neobavezna polja (ugovor API-ja 1.456.0). Izvoz u Word i ODT piše sva četiri, a PDF nastaje iz Worda. PDF u datotekama za Merlin svaku tablicu piše kao retke teksta, pa u njemu nema ni širina ni poravnanja; Word datoteka uz njega ih ima.
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 
