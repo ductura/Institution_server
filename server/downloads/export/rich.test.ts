@@ -140,7 +140,11 @@ describe("table (contract v4 §5.1)", () => {
         ),
       ).get("word/document.xml") ?? "";
     expect(doc).toContain("Tablica 1. Kompostiranje");
-    expect(doc).toContain("<w:tblHeader/>");
+    // Every row stays whole on a page; the heading row is written again on each.
+    const rows = doc.match(/<w:tr>.*?<\/w:tr>/gu) ?? [];
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.every((row) => row.startsWith("<w:tr><w:trPr><w:cantSplit/>"))).toBe(true);
+    expect(doc.match(/<w:tblHeader\/>/gu)).toHaveLength(1);
     expect(doc).toContain('w:fill="dce6f2"');
     expect(doc).toContain('w:fill="fff2cc"');
     expect(doc).toContain('w:fill="f2f2f2"');

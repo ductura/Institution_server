@@ -97,7 +97,7 @@ export function tableXml(
           `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, captionBelow && r === b.rows.length - 1)}</w:tc>`,
         );
       }
-      return `<w:tr>${isHeader ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
+      return `<w:tr><w:trPr><w:cantSplit/>${isHeader ? "<w:tblHeader/>" : ""}</w:trPr>${cells.join("")}</w:tr>`;
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");

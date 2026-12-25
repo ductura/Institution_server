@@ -64,6 +64,7 @@ type Context = {
   readonly paragraphs: StyleBook;
   readonly cells: StyleBook;
   readonly tables: StyleBook;
+  readonly rows: StyleBook;
   readonly columns: StyleBook;
   readonly frames: StyleBook;
   readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
@@ -248,6 +249,12 @@ function tableXml(
     (name) =>
       `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(column * columns)}" table:align="left"${flow}/></style:style>`,
   );
+  // A row stays whole on a page; a taller one goes on on the next.
+  const rowStyle = ctx.rows.get(
+    "whole",
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-row"><style:table-row-properties fo:keep-together="always"/></style:style>`,
+  );
   const rows = b.rows
     .map((_row, r) => {
       const inHeader = b.header && r === 0;
@@ -255,7 +262,10 @@ function tableXml(
       const cells = Array.from({ length: columns }, (_, c) =>
         tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines),
       ).join("");
-      return { inHeader, xml: `<table:table-row>${cells}</table:table-row>` };
+      return {
+        inHeader,
+        xml: `<table:table-row table:style-name="${rowStyle}">${cells}</table:table-row>`,
+      };
     })
     .reduce(
       (acc, row) =>
@@ -484,6 +494,7 @@ export function renderOdt(
     paragraphs: new StyleBook("P"),
     cells: new StyleBook("C"),
     tables: new StyleBook("Tbl"),
+    rows: new StyleBook("Row"),
     columns: new StyleBook("Col"),
     frames: new StyleBook("Fr"),
     images: [],
@@ -517,7 +528,7 @@ export function renderOdt(
   const content =
     `${HEAD}<office:document-content ${NS}>` +
     '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
-    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
+    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.rows.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
     `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
   const manifest =
     `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +
