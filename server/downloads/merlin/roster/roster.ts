@@ -15,9 +15,19 @@
 // on every student, on the submitted revision and on the minute of the submission whose citation
 // style the files print (DAN-1678); if they do not, the roster
 // throws and the route answers 503, never a roster whose file is not the
-// submitted one.
+// submitted one. A submission made under a version of our printing this code does not know (DAN-1684)
+// is never printed under another one: its two files say that the work is not in them, and the rest
+// of the class still gets its package.
 import type { SubmittedWorkSource } from "../../../database/index.ts";
-import { compareHr, verifyVersionedDocumentSnapshot } from "../../../domain/index.ts";
+import {
+  compareHr,
+  isKnownPrintVersion,
+  newNodeId,
+  paragraphNode,
+  textNode,
+  verifyVersionedDocumentSnapshot,
+  type VersionedDocument,
+} from "../../../domain/index.ts";
 import {
   fileBaseName,
   renderWorkFiles,
@@ -69,6 +79,17 @@ function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
   );
 }
 
+/** One fixed node id, so the same roster gives the same bytes. */
+const notPrinted = (text: string): VersionedDocument => ({
+  schemaVersion: 1,
+  nodes: [
+    paragraphNode(
+      newNodeId(() => "00000000-0000-4000-8000-000000000001"),
+      [textNode(text)],
+    ),
+  ],
+});
+
 async function filesOf(
   student: SubmittedWorkSource,
   { revision, requestedMinute }: RosterSubmission,
@@ -83,14 +104,13 @@ async function filesOf(
     throw new Error("submitted style of another submission");
   }
   const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
-  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
-  if (!verified.ok || verified.document.schemaVersion === 5) {
-    throw new Error("submitted document invalid");
-  }
+  if (!verified.ok) throw new Error("submitted document invalid");
   const cover =
     student.givenName === null ? "" : `${student.givenName} ${student.familyName ?? ""}`;
   return renderWorkFiles({
-    document: verified.document,
+    document: isKnownPrintVersion(work.submission.printVersion)
+      ? verified.document
+      : notPrinted(labels.notPrinted),
     student: cover,
     labels,
     citationStyle: work.submission.citationStyle,

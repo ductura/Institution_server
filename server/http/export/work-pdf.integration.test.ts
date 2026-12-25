@@ -74,10 +74,14 @@ function sourceReader(
             ]
           : [{ outcome: "none" }];
       }
+      if (sql.includes("app.work_export_print_version(")) {
+        expect(args).toEqual(["demo-work", "s1"]);
+        return [{ printVersion: 1 }];
+      }
       expect(args).toEqual(["demo-work"]);
       // The style of the citations, as a teacher reads it; the student's is in format.test.ts.
       if (sql.includes("app.work_submission_citation_styles("))
-        return [{ assignmentId: ASSIGNMENT, submissionId: "s1", style: "apa" }];
+        return [{ assignmentId: ASSIGNMENT, submissionId: "s1", style: "apa", printVersion: 1 }];
       if (sql.includes("app.work_citation_style(")) return [{ style: "ieee" }];
       expect(sql).toContain("app.work_export_format(");
       if (choice instanceof Error) throw choice;
@@ -264,8 +268,9 @@ function teacherReader(
           profileId: null,
         },
       ];
+    if (sql.includes("app.work_export_print_version(")) return [{ printVersion: 1 }];
     if (sql.includes("app.work_submission_citation_styles("))
-      return [{ assignmentId: ASSIGNMENT, submissionId: after, style }];
+      return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
     if (sql.includes("app.work_citation_style(")) return [{ style }];
     expect(sql).toContain("app.work_export_format(");
     return [{ outcome: "found", mode: "free", profileId: null }];

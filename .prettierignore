@@ -48,3 +48,6 @@ server/evidence/fixtures/studio-*.json
 # (DAN-1678); server/downloads/export/citation-examples.test.ts compares their sha256.
 server/domain/citation/styles/
 server/domain/citation/examples.json
+# Works recorded by the replay before IP-17 B (edit-steps-block-cache.test.ts): one line of
+# machine output, never rewritten by hand.
+server/external/storage/edit-steps-recorded-works.json

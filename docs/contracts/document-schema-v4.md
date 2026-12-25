@@ -97,7 +97,7 @@ Vlasnik 9. 12. 2026. (Ductus#2064, pitanje c.7557403855): razine u popisu (Tab i
 - `level: 0` je valjan i ostaje zapisan kako je poslan, pa isti sadržaj ima dva zapisa (s poljem i bez njega). Izbor ugovora po vlasnikovoj odluci (valjano: 0, 1, 2 i bez polja); klijent ga ipak ne bi trebao pisati (odjeljak „Za klijenta”). Validator, normalizacija i replay polje ne dodaju i ne brišu, pa se bajtovi ne mijenjaju tiho; `documentsEqual` i `contentEqual` stavku s `level: 0` i stavku bez polja ne smatraju jednakima (odsutno nije jednako postojećem, odjeljak 11).
 - Razina je samo dubina prikaza. Stavka i dalje ne sadrži blok, a razina ne mora rasti za jedan: stavka razine 2 smije stajati iza stavke razine 0 ili na početku popisa.
 - **Kompatibilno unatrag, bez migracije.** Dokument bez polja ostaje valjan s istim bajtovima i hashem; nijedan rad se ne pretvara. Ovaj korak ne mijenja bazu, rute ni ugovore ruta (`contracts:breaking` nema što usporediti: polje nije u nijednoj shemi rute).
-- **Numeriranje po razini** (odjeljak 8): u nizu uzastopnih `orderedItem` svaka razina broji zasebno, od 1; stavka razine `n` vraća brojeve dubljih razina na početak. Oznaka je kao u Wordovu zadanom popisu s više razina: razina 0 „1.”, razina 1 „a.” (iza „z.” slijede „aa.”, „bb.”), razina 2 „i.” (mala rimska). Natuknice imaju „•”, „◦” i „▪”. Natuknica prekida numerirani niz kao i dosad.
+- **Numeriranje po razini** (odjeljak 8): u nizu uzastopnih `orderedItem` svaka razina broji zasebno, od 1; stavka razine `n` vraća brojeve dubljih razina na početak. Oznaka je ista kao na listu u editoru: razina 0 „1.”, razina 1 „a)” (iza „z)” slijede „aa)”, „bb)”), razina 2 „i.” (mala rimska). Natuknice imaju „•”, „◦” i „▪”. Natuknica prekida numerirani niz kao i dosad.
 - **Izvoz** (DOCX, a PDF iz istog DOCX-a; Merlin PDF): uvlaka je 567 twipa plus 360 po razini, a ispred teksta je oznaka razine.
 - **Korak** (odjeljak 9): `level` je atribut čvora `bulletItem` i `orderedItem` u ProseMirroru, zadano `null`. `null` u koraku znači odsutno polje (kao `variantGroup`), pa ga projekcija u dokument izostavlja. Tab i Shift+Tab su `setNodeMarkup`, dakle `replaceAround`. Nevaljana razina u sliceu daje `invalid_value`, a `level` na drugom bloku `unknown_field`.
 
@@ -373,7 +373,7 @@ Isto načelo kao u v2 i v3: što se može izvesti iz hashiranih bajtova (ili iz 
 - Bibliografija, broj fusnote, broj poglavlja i tekst unakrsne poveznice: kao u v3, uz ciljeve iz odjeljka 6.
 - Brojevi tablica, slika, blok-formula, ispisa koda i numeriranih okvira: redom pojavljivanja, svaka vrsta (i svaka vrsta okvira) zasebno.
 - Broj inačice odlomka: redom unutar skupine `variantGroup`.
-- Broj stavke numeriranog popisa: položaj u nizu uzastopnih `orderedItem` unutar razine (odjeljci 2.2 i 2.3); oznake razine „1.”, „a.”, „i.” i „•”, „◦”, „▪”.
+- Broj stavke numeriranog popisa: položaj u nizu uzastopnih `orderedItem` unutar razine (odjeljci 2.2 i 2.3); oznake razine „1.”, „a)”, „i.” i „•”, „◦”, „▪”.
 - „Tekst je kasnije mijenjan” uz `paste`: iz evidencije (odjeljak 3.1).
 - Naslovnica: odjeljak 7. Prijelomi stranica osim `pageBreak`: mjere se pri prikazu i izvozu.
 

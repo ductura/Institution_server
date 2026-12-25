@@ -45,6 +45,7 @@ INSERT INTO read_path (label, call) VALUES
   ('read_replay_checkpoints', $$app.read_replay_checkpoints('doc-a', (SELECT array_agg(pg_temp.sha(b)) FROM unnest(ARRAY['prvi','prvi drugi','prvi treći','prvi']) b))$$),
   ('read_replay_resolutions', $$app.read_replay_resolutions('doc-a')$$),
   ('read_replay_restores', $$app.read_replay_restores('doc-a')$$),
+  ('read_process_summary_restores', $$app.read_process_summary_restores('doc-a')$$),
   ('read_replay_sessions', $$app.read_replay_sessions('doc-a')$$),
   ('read_replay_suggestions', $$app.read_replay_suggestions('doc-a')$$),
   ('read_work_versions', $$app.read_work_versions('doc-a', NULL)$$),

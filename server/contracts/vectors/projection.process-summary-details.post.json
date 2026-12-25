@@ -55,6 +55,13 @@
               "wordsAdded": 412,
               "wordsDeleted": 37
             }
+          ],
+          "sessionRestores": [
+            {
+              "from": "2026-11-02T09:00:00.000Z",
+              "to": "2026-11-02T10:15:00.000Z",
+              "restored": false
+            }
           ]
         }
       }

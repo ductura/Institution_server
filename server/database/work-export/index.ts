@@ -9,6 +9,7 @@ export {
   createWorkExportFormatReader,
   printedStyleOf,
   readFollowed,
+  requireKnownPrintVersion,
   type WorkExportFormat,
   type WorkExportFormatReader,
 } from "./format.ts";

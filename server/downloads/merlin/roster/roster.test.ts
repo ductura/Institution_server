@@ -59,7 +59,11 @@ function student(
             submitted: true,
             revision,
             body: body(`Izmišljeni rad ${n}`),
-            submission: { requestedMinute: "2026-12-20T21:14:00.000Z", citationStyle: "fpzg" },
+            submission: {
+              requestedMinute: "2026-12-20T21:14:00.000Z",
+              citationStyle: "fpzg",
+              printVersion: 1,
+            },
           },
   };
 }
@@ -199,6 +203,66 @@ describe("buildMerlinRoster", () => {
     }
   });
 
+  it.each([[null], [2]])(
+    "keeps the class whole when one work was submitted under version %s of the printing",
+    async (printVersion) => {
+      const build = (students: SubmittedWorkSource[]) =>
+        buildMerlinRoster(SUBMISSIONS, students, MERLIN_EXPORT_LABELS, false);
+      const usual = await build([...STUDENTS]);
+      const [first] = STUDENTS;
+      const submission = { ...first!.work!.submission!, printVersion };
+      const mixed = await build([withSubmission(submission), ...STUDENTS.slice(1)]);
+
+      // The same rows, names, minutes and file names: only the two files of the one work differ.
+      expect(mixed.files.map((file) => file.name)).toEqual(usual.files.map((file) => file.name));
+      const changed = mixed.files.filter(
+        (file, i) => !Buffer.from(file.bytes).equals(Buffer.from(usual.files[i]!.bytes)),
+      );
+      expect(changed).toHaveLength(2);
+      const row = mixed.rows[mixed.studentIds.indexOf(first!.studentId)]!;
+      expect(changed.map((file) => file.name).sort()).toEqual([row.docxName, row.pdfName].sort());
+      expect(row).toMatchObject({ submitted: true, submittedMinute: "2026-12-20T21:14:00.000Z" });
+
+      const docx = Buffer.from(changed.find(({ name }) => name === row.docxName)!.bytes);
+      expect(docx.toString("utf8")).toContain(MERLIN_EXPORT_LABELS.notPrinted);
+      expect(docx.toString("utf8")).not.toContain("Izmišljeni rad 1");
+    },
+  );
+
+  it("fails on a text that is not a document, and names the reason", async () => {
+    const first = STUDENTS[0]!;
+    const broken = { ...first, work: { ...first.work!, body: '{"schemaVersion":5,"nodes":[{}]}' } };
+    await expect(
+      buildMerlinRoster(SUBMISSIONS, [broken, ...STUDENTS.slice(1)], MERLIN_EXPORT_LABELS, false),
+    ).rejects.toThrow("submitted document invalid");
+  });
+
+  it("carries a work in document v5, with its struck text, instead of refusing the list", async () => {
+    const v5 = canonicalizeJcs({
+      schemaVersion: 5,
+      sources: [],
+      nodes: [
+        {
+          type: "paragraph",
+          id: "00000000-0000-4000-8000-000000000001",
+          align: "right",
+          children: [{ type: "text", text: "Izmišljeno", marks: ["strike"] }],
+        },
+      ],
+    });
+    const first = STUDENTS[0]!;
+    const { files } = await buildMerlinRoster(
+      SUBMISSIONS,
+      [{ ...first, work: { ...first.work!, body: v5 } }, ...STUDENTS.slice(1)],
+      MERLIN_EXPORT_LABELS,
+      false,
+    );
+    const struck = files.filter((file) =>
+      Buffer.from(file.bytes).toString("utf8").includes("<w:strike/>"),
+    );
+    expect(struck).toHaveLength(1);
+  });
+
   it.each([
     ["a student missing from the documents", SUBMISSIONS, STUDENTS.slice(1)],
     ["a student missing from the submissions", SUBMISSIONS.slice(1), STUDENTS],
@@ -213,7 +277,11 @@ describe("buildMerlinRoster", () => {
       "the style of a later submission of the same revision",
       SUBMISSIONS,
       [
-        withSubmission({ requestedMinute: "2026-12-20T21:20:00.000Z", citationStyle: "ieee" }),
+        withSubmission({
+          requestedMinute: "2026-12-20T21:20:00.000Z",
+          citationStyle: "ieee",
+          printVersion: 1,
+        }),
         ...STUDENTS.slice(1),
       ],
     ],

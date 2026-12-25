@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11971);
+SELECT plan(11983);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3454,6 +3454,27 @@ FROM (VALUES
   ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
 ) AS c (actor, outcome);
 
+-- 1f-septies. VR-2b: the same marks for the process summary, only through
+-- app.read_process_summary_restores; the owner, the teacher, a stranger, the
+-- cut and the access log are in 509-process-summary-restores.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute the read'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.read_process_summary_restores(text)', 'EXECUTE') $$,
+  'VR-2b: only ductus_app and the owner execute the read'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_process_summary_restores('doc-nema') $$), 1, 9),
+  c.outcome, format('VR-2b: %s reads the restores of a missing work for its summary: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
 -- 1g. SRV-10B: the attachments of a work (institution.work_attachment) only
 -- through its three RPCs; the web role has no privilege or policy on the
 -- table. One cell per actor on Z1 of K1 and Z3 of fak-b; the rest (shape,
@@ -6244,6 +6265,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_submitted_rules_origin(uuid)'),
   ('app.my_submitted_rules(uuid)'), ('app.work_submitted_rules(text)'), ('app.work_export_rules(text,bigint)'),
   ('app.work_export_rules_state(text,bigint)'),
+  -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
+  ('app.my_submission_print_versions(uuid)'), ('app.work_submission_print_versions(text)'),
+  ('app.work_export_print_version(text,uuid)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),

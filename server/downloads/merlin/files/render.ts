@@ -7,13 +7,25 @@
 // give the same bytes, so the fingerprint a roster names is the fingerprint of
 // the file the package carries.
 import fontkit from "@cantoo/fontkit";
-import { PageSizes, PDFDocument, rgb, type PDFFont, type PDFPage } from "@cantoo/pdf-lib";
+import {
+  beginText,
+  endText,
+  PageSizes,
+  PDFDocument,
+  PDFOperator,
+  PDFOperatorNames,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  setFillingColor,
+  setFontAndSize,
+  setTextMatrix,
+  type PDFFont,
+  type PDFName,
+  type PDFPage,
+} from "@cantoo/pdf-lib";
 
-import type {
-  CanonicalDocumentV4,
-  PrintedStyleId,
-  VersionedDocument,
-} from "../../../domain/index.ts";
+import type { PrintedStyleId, RichDocument, VersionedDocument } from "../../../domain/index.ts";
 import {
   buildExportModel,
   renderDocx,
@@ -21,6 +33,7 @@ import {
   type ExportLabels,
   type ExportModel,
   type ExportRun,
+  type Layout,
 } from "../../export/index.ts";
 
 import { DOCUMENT_FONT_BASE64 } from "./document-font.ts";
@@ -28,7 +41,11 @@ import { DOCUMENT_FONT_BASE64 } from "./document-font.ts";
 export type WorkFiles = { readonly pdf: Uint8Array; readonly docx: Uint8Array };
 
 /** The words of the export, and the title over the notes at the end of the PDF. */
-export type WorkFileLabels = ExportLabels & { readonly notes: string };
+export type WorkFileLabels = ExportLabels & {
+  readonly notes: string;
+  /** The text of the files of a work this server cannot print (DAN-1684). */
+  readonly notPrinted: string;
+};
 
 export type WorkFilesInput = {
   readonly document: VersionedDocument;
@@ -49,14 +66,14 @@ const HEADING_SIZE = [18, 15, 13] as const;
 /**
  * The export model of any accepted document version. A v1 to v3 document has
  * only the blocks and inline text of v4 (heading, paragraph, bullet, quote,
- * text), which buildExportModel reads the same way.
+ * text), which buildExportModel reads the same way; v5 is read as it is.
  */
 export function exportModelOf(
   document: VersionedDocument,
   labels: ExportLabels,
   citationStyle: PrintedStyleId,
 ): ExportModel {
-  return buildExportModel(document as CanonicalDocumentV4, labels, {
+  return buildExportModel(document as RichDocument, labels, {
     kind: "styled",
     style: citationStyle,
   });
@@ -64,11 +81,21 @@ export function exportModelOf(
 
 const plain = (text: string): Piece[] => [{ text }];
 const piecesOf = (runs: readonly ExportRun[]): Piece[] =>
-  runs.map(({ text, footnote }) =>
-    footnote === undefined ? { text } : { text: String(footnote.number), raised: true },
+  runs.map(({ text, footnote, strike }) =>
+    footnote === undefined
+      ? { text, ...(strike ? { struck: true } : {}) }
+      : { text: String(footnote.number), raised: true },
   );
 
-function blockText(block: ExportBlock): { size: number; lines: Piece[][]; indent: number } {
+type BlockText = {
+  size: number;
+  lines: Piece[][];
+  indent: number;
+  /** v5: the alignment and the indent of each line of `lines`. */
+  layouts?: readonly (Layout | undefined)[];
+};
+
+function blockText(block: ExportBlock): BlockText {
   switch (block.kind) {
     case "heading":
       return {
@@ -77,7 +104,7 @@ function blockText(block: ExportBlock): { size: number; lines: Piece[][]; indent
         indent: 0,
       };
     case "paragraph":
-      return { size: BODY_SIZE, lines: [piecesOf(block.runs)], indent: 0 };
+      return { size: BODY_SIZE, lines: [piecesOf(block.runs)], indent: 0, layouts: [block] };
     case "bullet":
     case "ordered":
       // One more step of indent per list level (v4 §2.3).
@@ -95,6 +122,7 @@ function blockText(block: ExportBlock): { size: number; lines: Piece[][]; indent
         size: BODY_SIZE,
         lines: [plain(block.label), ...block.paragraphs.map(piecesOf)],
         indent: 12,
+        layouts: [undefined, ...(block.layouts ?? [])],
       };
     case "formula":
       return { size: BODY_SIZE, lines: [plain(`${block.tex} (${block.number})`)], indent: 24 };
@@ -125,8 +153,14 @@ function notesOf(block: ExportBlock): NonNullable<ExportRun["footnote"]>[] {
   return runs.flatMap(({ footnote }) => (footnote === undefined ? [] : [footnote]));
 }
 
-/** A part of a line: `raised` is the number of a note, small and above the text it follows. */
-export type Piece = { readonly text: string; readonly raised?: true };
+/**
+ * A part of a line: `raised` is the number of a note, small and above the text it follows, and
+ * `struck` is text the student crossed out (v5).
+ */
+export type Piece = { readonly text: string; readonly raised?: true; readonly struck?: true };
+
+/** One step of the indent of a paragraph (v5): 360 twips, as in the DOCX. */
+const INDENT_STEP = 18;
 
 const RAISED = 0.65;
 const RAISED_BY = 0.35;
@@ -199,7 +233,11 @@ export function wrap(
       line = [];
     }
     used = line.length > 0 ? used + space + wide : wide;
-    if (line.length > 0) line.push({ text: " " });
+    // The line through two words also crosses the space between them.
+    if (line.length > 0)
+      line.push(
+        line.at(-1)!.struck && word[0]?.struck ? { text: " ", struck: true } : { text: " " },
+      );
     line.push(...word);
   }
   lines.push(line);
@@ -211,11 +249,64 @@ function joined(line: readonly Piece[]): Piece[] {
   const out: Piece[] = [];
   for (const piece of line) {
     const last = out.at(-1);
-    if (last !== undefined && last.raised === piece.raised)
+    if (last !== undefined && last.raised === piece.raised && last.struck === piece.struck)
       out[out.length - 1] = { ...last, text: last.text + piece.text };
     else out.push(piece);
   }
   return out;
+}
+
+/** The height of the line through struck text, as a share of the size above the baseline. */
+const STRUCK_AT = 0.28;
+
+const spacesOf = (text: string): number => text.split(" ").length - 1;
+
+type TextAt = { readonly x: number; readonly y: number; readonly size: number };
+
+/** The name of the font on a page, given once. */
+const fontKeys = new WeakMap<PDFPage, PDFName>();
+function fontKeyOf(page: PDFPage, font: PDFFont): PDFName {
+  const key = fontKeys.get(page) ?? page.node.newFontDictionary(font.name, font.ref);
+  fontKeys.set(page, key);
+  return key;
+}
+
+/**
+ * Text of a justified line, `gap` wider at every space. One operator for the whole piece: a word
+ * drawn on its own would make the file many times larger.
+ */
+function drawSpaced(page: PDFPage, font: PDFFont, text: string, gap: number, at: TextAt): void {
+  // An adjustment is in thousandths of the size, and a negative one moves the next glyph right.
+  const wider = ` ${(-gap * 1000) / at.size} `;
+  const words = text.split(" ");
+  const shown = words.map((word, i) => {
+    const part = i === words.length - 1 ? word : `${word} `;
+    return part === "" ? "" : font.encodeText(part).toString();
+  });
+  page.pushOperators(
+    pushGraphicsState(),
+    beginText(),
+    setFillingColor(INK),
+    setFontAndSize(fontKeyOf(page, font), at.size),
+    setTextMatrix(1, 0, 0, 1, at.x, at.y),
+    PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [`[${shown.join(wider)}]`]),
+    endText(),
+    popGraphicsState(),
+  );
+}
+/** Where an aligned line starts, and how much wider each of its spaces is (v5). */
+function placed(
+  line: readonly Piece[],
+  align: Layout["align"],
+  free: number,
+  last: boolean,
+): { start: number; gap: number } {
+  if (align === "right") return { start: free, gap: 0 };
+  if (align === "center") return { start: free / 2, gap: 0 };
+  const spaces = line.reduce((sum, { text }) => sum + spacesOf(text), 0);
+  // The last line of a justified paragraph keeps its own width, as in Word.
+  if (align !== "justify" || last || spaces === 0) return { start: 0, gap: 0 };
+  return { start: 0, gap: Math.max(0, free) / spaces };
 }
 
 /** The PDF of the work: a cover line with the student and title, the blocks, then the notes. */
@@ -236,18 +327,34 @@ export async function renderWorkPdf(
     page = pdf.addPage(PageSizes.A4);
     y = height - MARGIN;
   };
-  const write = (pieces: readonly Piece[], size: number, indent: number) => {
+  const write = (pieces: readonly Piece[], size: number, base: number, layout?: Layout) => {
     const shown = pieces.map((piece) => ({ ...piece, text: printable(known, piece.text) }));
-    for (const line of wrap(font, shown, size, width - 2 * MARGIN - indent)) {
+    const indent = base + INDENT_STEP * (layout?.indent ?? 0);
+    const room = width - 2 * MARGIN - indent;
+    const lines = wrap(font, shown, size, room);
+    for (const [i, line] of lines.entries()) {
       if (y - size < MARGIN) newPage();
-      let x = MARGIN + indent;
+      const free = room - line.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
+      const { start, gap } = placed(line, layout?.align, free, i === lines.length - 1);
+      let x = MARGIN + indent + start;
       for (const piece of line) {
         const { text, raised } = piece;
         const at = raised
           ? { y: y - size + size * RAISED_BY, size: size * RAISED }
           : { y: y - size, size };
-        page.drawText(text, { x, ...at, font, color: INK });
-        x += widthOf(font, piece, size);
+        if (gap === 0) page.drawText(text, { x, ...at, font, color: INK });
+        else drawSpaced(page, font, text, gap, { x, ...at });
+        const end = x + widthOf(font, piece, size) + gap * spacesOf(text);
+        if (piece.struck) {
+          const middle = y - size + size * STRUCK_AT;
+          page.drawLine({
+            start: { x, y: middle },
+            end: { x: end, y: middle },
+            thickness: size / 16,
+            color: INK,
+          });
+        }
+        x = end;
       }
       y -= Math.max(LINE, size + 4);
     }
@@ -260,8 +367,8 @@ export async function renderWorkPdf(
       newPage();
       continue;
     }
-    const { size, lines, indent } = blockText(block);
-    for (const line of lines) write(line, size, indent);
+    const { size, lines, indent, layouts } = blockText(block);
+    for (const [i, line] of lines.entries()) write(line, size, indent, layouts?.[i]);
     y -= LINE / 2;
   }
   const notes = model.blocks.flatMap(notesOf);
