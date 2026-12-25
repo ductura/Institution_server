@@ -2,7 +2,7 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { CITATION_STYLES } from "./text-check-config.ts";
+import { CITATION_STYLES, PrintVersion } from "./text-check-config.ts";
 
 // SRV-V17-FORMAT-RULES (val 17, provjera oblika): the format rules a student's work is checked
 // against before submission, for one assignment. They are read, never stored: the word range is
@@ -19,8 +19,9 @@ import { CITATION_STYLES } from "./text-check-config.ts";
 // so no minimum), and font, size and spacing are null until the Lekta package is available
 // (Q-11). No new table and no migration.
 //
-// SRV-LEKTA-VEZA (additive): when the institution has set a Lekta profile
-// (lekta.profile, SRV-7E) and the catalogue has a package for it
+// SRV-LEKTA-VEZA (additive): when the work follows a Lekta profile (FAK-3-SRV:
+// the student's choice, the institution's setting or the faculty that runs the
+// course, app.my_work_rules) and the catalogue has a package for it
 // (SRV-LEKTA-SVI-GEN), font, size and spacing are the verified rules of that
 // package and `facultyRules` lists every rule of it with its status, so the
 // editor can show the faculty's requirements (C-31). Without a profile or a
@@ -134,6 +135,7 @@ export const FormatRulesV3 = closed({
         "For a submitted work the style in force at the moment of submission, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current setting of the institution (catalogue key citation.style); fpzg when none is set.",
     },
   ),
+  printVersion: PrintVersion,
 });
 export type FormatRulesV3 = Static<typeof FormatRulesV3>;
 
@@ -249,6 +251,7 @@ export const studentAssignmentSubmissionCitationStylesGet = defineRoute({
                   "The style in force at the moment of this submission; fpzg when none was set then.",
               },
             ),
+            printVersion: PrintVersion,
           }),
           { description: "Every submission, withdrawn and returned too, the oldest first." },
         ),

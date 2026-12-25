@@ -61,7 +61,7 @@ describe("text blocks and word count (§11)", () => {
       { kind: "heading", text: "Kompostiranje u gradu" },
       {
         kind: "paragraph",
-        text: "Prema podacima (Izmišljeni, 1973, cit. prema Izmišljena, 2019: str. 12) udio je x2 in situ vidi zalijepljeno uvezeno",
+        text: "Prema podacima (Izmišljeni, 1973, cit. prema Izmišljena, 2019: 12) udio je x2 in situ vidi zalijepljeno uvezeno",
       },
       { kind: "paragraph", text: "Druga inačica." },
       { kind: "paragraph", text: "def prosjek(xs):\n    return sum(xs) / len(xs)" },

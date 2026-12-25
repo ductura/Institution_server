@@ -97,7 +97,7 @@ type BlockShape =
       readonly level: ListLevelV5;
       /** Position among the items of its level since the last shallower item of the run (from 1). */
       readonly number: number;
-      /** "1.", "a." or "i." by level, as Word's default multilevel list. */
+      /** "1.", "a)" or "i." by level, as on the sheet of the editor. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
     }
@@ -301,9 +301,10 @@ function roman(n: number): string {
   return out;
 }
 
-/** "1.", "a." or "i.": the number of an item at its level (v4 §2.3). */
+/** "1.", "a)" or "i.": the number of an item at its level (v4 §2.3), as the editor shows it. */
 export function orderedMarker(level: ListLevelV5, n: number): string {
-  return `${level % 3 === 0 ? String(n) : level % 3 === 1 ? letters(n) : roman(n)}.`;
+  if (level % 3 === 1) return `${letters(n)})`;
+  return `${level % 3 === 0 ? String(n) : roman(n)}.`;
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
@@ -389,7 +390,9 @@ export function buildExportModel(
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
   for (const node of doc.nodes) {
-    if (node.type !== "orderedItem") orderedRun.fill(0);
+    // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
+    if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
+    else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;

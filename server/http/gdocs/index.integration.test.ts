@@ -4,6 +4,8 @@
 // version as a Google document and the refusals. The provider is the fake of
 // test-support/cloud-drive-fake; Drive's upload is a scripted fetch. All
 // values are invented.
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -17,6 +19,7 @@ import {
   GDOCS_UPLOAD_URL,
   type ActorTransaction,
   type WithActor,
+  type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
 import {
@@ -75,6 +78,8 @@ const sources = institutionImportSourcesOf(
 const query = vi.fn<ActorTransaction["query"]>();
 const withActor: WithActor = (_token, run) => run({ query: query as ActorTransaction["query"] });
 const read = vi.fn<WorkExportReader>();
+const formatOf = vi.fn<Awaited<ReturnType<WorkExportFormatReader>>>();
+const format = vi.fn<WorkExportFormatReader>();
 const upload = vi.fn<GdocsUpload>();
 let server: Running;
 let secrets: number;
@@ -107,6 +112,7 @@ async function start(options: { enabled?: boolean; env?: Record<string, string> 
         drive,
         store,
         read,
+        format,
         upload,
         appOrigin: ORIGIN,
         secret,
@@ -119,6 +125,8 @@ beforeEach(async () => {
   query.mockReset();
   read.mockReset();
   upload.mockReset();
+  format.mockReset().mockResolvedValue(formatOf);
+  formatOf.mockReset().mockResolvedValue({ faculty: null, citationStyle: "fpzg" });
   read.mockResolvedValue({
     status: "found",
     revision: 3,
@@ -209,6 +217,75 @@ it("exports the newest saved version for {}", async () => {
   expect(response.status).toBe(200);
   expect(read).toHaveBeenCalledWith(TOKEN, "izmisljeni-rad", null);
   expect(((await response.json()) as { revision: number }).revision).toBe(7);
+});
+
+it("prints the citations in the style of the submission the export follows, as Word does", async () => {
+  const { cases } = JSON.parse(
+    readFileSync(new URL("../../domain/citation/examples.json", import.meta.url), "utf8"),
+  ) as { cases: { document: { schemaVersion: number } }[] };
+  const { document } = cases.find((item) => item.document.schemaVersion === 4)!;
+  await connect();
+  read.mockResolvedValue({
+    status: "found",
+    revision: 3,
+    kind: "submitted",
+    body: JSON.stringify(document),
+    savedAt: SAVED,
+  });
+  formatOf.mockResolvedValue({ faculty: null, citationStyle: "ieee" });
+  expect((await exportWork({ versionId: "3" })).status).toBe(200);
+  expect(format).toHaveBeenCalledWith(TOKEN, "izmisljeni-rad", 3);
+  expect(format.mock.invocationCallOrder[0]!).toBeLessThan(read.mock.invocationCallOrder[0]!);
+  expect(formatOf).toHaveBeenCalledWith("submitted");
+  expect(Buffer.from(upload.mock.calls[0]![2]).toString("utf8")).toContain("[1]");
+
+  // Another submission meanwhile, or one without its style: nothing leaves.
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  formatOf.mockRejectedValue(new Error("work export rules: another submission meanwhile"));
+  expect(await problem(await exportWork())).toEqual([503, "unavailable"]);
+  expect(upload).toHaveBeenCalledTimes(1);
+  quiet.mockRestore();
+});
+
+it("gives the Google document the page of the faculty, as Word has it", async () => {
+  await connect();
+  const page = async () => {
+    expect((await exportWork({ versionId: "3" })).status).toBe(200);
+    return Buffer.from(upload.mock.calls.at(-1)![2]).toString("utf8");
+  };
+  const plain = await page();
+  type Faculty = NonNullable<Awaited<ReturnType<typeof formatOf>>["faculty"]>;
+  const rule = (name: string, value: Faculty["rules"][number]["value"]) =>
+    ({
+      ruleId: `demo-profil--${name}`,
+      label: name,
+      category: "format",
+      value,
+      status: "verified",
+    }) as Faculty["rules"][number];
+  formatOf.mockResolvedValue({
+    faculty: {
+      profileId: "demo-profil",
+      packageVersion: "1",
+      font: "Arial",
+      size: 11,
+      spacing: 1.5,
+      citationStyle: null,
+      titlePageTemplateId: null,
+      declarationId: null,
+      rules: [
+        rule("margins", { top: 2.5, right: 2, bottom: 2.5, left: 3.5 }),
+        rule("page-numbers", true),
+      ],
+    },
+    citationStyle: "fpzg",
+  });
+  const faculty = await page();
+  // 3.5 cm, 11 pt and a page number; a work without a faculty keeps the page it had.
+  for (const part of ['w:left="1984"', 'w:ascii="Arial"', '<w:sz w:val="22"/>', "footer1.xml"]) {
+    expect(faculty).toContain(part);
+    expect(plain).not.toContain(part);
+  }
 });
 
 describe("feature off", () => {

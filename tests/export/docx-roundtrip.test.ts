@@ -231,7 +231,7 @@ const CASES: readonly Case[] = [
       block("orderedItem", t("druga")),
     ],
     back: {
-      4: { lost: ["listAsText"], out: [line("1. prva"), line("a. unutar"), line("2. druga")] },
+      4: { lost: ["listAsText"], out: [line("1. prva"), line("a) unutar"), line("2. druga")] },
       5: {
         lost: ["orderedAsBullet", "listLevel"],
         out: ["prva", "unutar", "druga"].map((text) => block("bulletItem", t(text))),

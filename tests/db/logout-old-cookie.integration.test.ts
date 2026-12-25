@@ -3014,6 +3014,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ORIG-UPIS: the shares from the recorded ranges.
+  "work.origin-shares.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/origin-shares",
+    body: () => undefined,
+    live: 404,
+  },
   "work.origin-thresholds-second.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/origin-thresholds/v2",

@@ -16,7 +16,7 @@ import {
 import { merlinHr } from "../../../../locales/index.ts";
 
 import { fileBaseName, renderWorkFiles, sha256Hex } from "./index.ts";
-import { wrap } from "./render.ts";
+import { type Piece, wrap } from "./render.ts";
 
 const id = (n: number): NodeId =>
   newNodeId(() => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`);
@@ -57,7 +57,12 @@ describe("fileBaseName", () => {
 });
 
 describe("renderWorkFiles", () => {
-  const input = { document: DOC, student: "Demo Anić", labels: merlinHr.exportLabels };
+  const input = {
+    document: DOC,
+    student: "Demo Anić",
+    labels: merlinHr.exportLabels,
+    citationStyle: "fpzg",
+  } as const;
 
   it("gives a PDF and a DOCX, the same bytes for the same input", async () => {
     const first = await renderWorkFiles(input);
@@ -85,11 +90,13 @@ describe("renderWorkFiles", () => {
   });
 });
 
+const textOf = (line: readonly Piece[]) => line.map((piece) => piece.text).join("");
+
 describe("wrap", () => {
   it("splits a word wider than the line, so no line passes the margin", async () => {
     const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
     const url = `https://izmisljeno.invalid/${"a1b2c3".repeat(40)}`;
-    const lines = wrap(font, `Izvor: ${url} kraj`, 11, 200);
+    const lines = wrap(font, [{ text: `Izvor: ${url} kraj` }], 11, 200).map(textOf);
     expect(lines.length).toBeGreaterThan(2);
     for (const line of lines) expect(font.widthOfTextAtSize(line, 11)).toBeLessThanOrEqual(200);
     expect(lines.join("").replaceAll(" ", "")).toBe(`Izvor:${url}kraj`);
@@ -97,6 +104,16 @@ describe("wrap", () => {
 
   it("keeps short words whole", async () => {
     const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
-    expect(wrap(font, "jedan dva tri", 11, 500)).toEqual(["jedan dva tri"]);
+    expect(wrap(font, [{ text: "jedan dva tri" }], 11, 500)).toEqual([[{ text: "jedan dva tri" }]]);
+  });
+
+  it("keeps the number of a note with the word it follows", async () => {
+    const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
+    const note = { text: "12", raised: true } as const;
+    const width = font.widthOfTextAtSize("jedan dva", 11);
+    expect(wrap(font, [{ text: "jedan dva" }, note, { text: " tri" }], 11, width)).toEqual([
+      [{ text: "jedan" }],
+      [{ text: "dva" }, note, { text: " tri" }],
+    ]);
   });
 });

@@ -18,9 +18,16 @@
 // What says something about the record is passed on, so the check reports it
 // as a break of that one work: a segment the institution's storage says it
 // does not hold is handed over as no bytes (`invalid_segment` at its place), a
-// revision 0 that is no JSON as its text (`invalid_document`). What a retry
-// may cure (a database or storage that does not answer, the keys unread, a
-// work over the export's size) is `unavailable`, and the slot runs again.
+// revision 0 that is no JSON as its text (`invalid_document`). What could not
+// be read (a database or storage that does not answer, an object the storage
+// refuses to hand over, a work over the export's size) is `unavailable` with a
+// closed reason: the job goes on with the other works and reads this one again
+// on a later run when the reason may pass. When an object could not be read,
+// the reader asks the same institution's storage for an object that cannot
+// exist: an answer means the failure is that object's (`storage_unavailable`),
+// none means the storage's (`storage_not_answering`). Unread keys and a
+// stopped worker are `unavailable` too, but they are no work's own and end the
+// run.
 // A confirmed receipt that names another package than the one asked for, or
 // another domain than the worker's, is handed over with its place
 // (`receiptMismatch`): the job raises it as `receipt_segment_mismatch` for that
@@ -56,9 +63,27 @@ export type NightlyChainReaderDeps = {
   readonly payloads: InstitutionEvidencePayloadReader;
   /** Bytes one work may hold; tests use a small one. */
   readonly maxBytes?: number;
+  readonly now?: () => number;
 };
 
+/** A segment hash nothing is stored under: asking for it shows whether the storage answers. */
+const NO_SEGMENT_HASH = "0".repeat(64);
+/** After a storage did not answer, its works are not asked of it again for this long. */
+export const STORAGE_RECHECK_MS = 60_000;
+
 type StartingDocument = NonNullable<NightlyChain["initialDocument"]>["document"];
+
+/**
+ * The storage's answers about one object: it is there, but not as recorded, or
+ * the request for it is refused before it is sent. Every other `unavailable`
+ * may be an outage.
+ */
+const OBJECT_FAULTS: ReadonlySet<string> = new Set([
+  "storage_object_corrupt",
+  "storage_object_too_large",
+  "storage_get_encoded",
+  "storage_request_invalid",
+]);
 
 const unavailable = (reason: string): NightlyChainRead => ({ status: "unavailable", reason });
 
@@ -93,6 +118,29 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
   readonly readChain: NightlyChainReader;
 } {
   const maxBytes = deps.maxBytes ?? MAX_NIGHTLY_CHAIN_BYTES;
+  const now = deps.now ?? Date.now;
+  /** The institutions whose storage did not answer, with the time it is asked again. */
+  const silentUntil = new Map<string, number>();
+
+  /** The reason of an object not read: the object's own when the storage answers for another. */
+  const storageFailure = async (
+    institutionId: string,
+    evidencePackageId: string,
+  ): Promise<NightlyChainRead> => {
+    try {
+      const probe = await deps.payloads.readImmutable({
+        institutionId,
+        evidencePackageId,
+        segmentHash: NO_SEGMENT_HASH,
+      });
+      if (probe?.status === "not_found" || probe?.status === "found")
+        return unavailable("storage_unavailable");
+    } catch {
+      // No answer, as below.
+    }
+    silentUntil.set(institutionId, now() + STORAGE_RECHECK_MS);
+    return unavailable("storage_not_answering");
+  };
 
   const listWorks: NightlyWorksReader = async (from, to, after, limit) => {
     // No time of signing is recorded for a receipt, so "took a segment or had a receipt
@@ -141,6 +189,8 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
           ? { segmentHash: chain.headSegmentHash, segmentCount: chain.segments.length }
           : { segmentHash: last.segmentHash, segmentCount: confirmed.length };
 
+    if (confirmed.length > 0 && now() < (silentUntil.get(chain.institutionId) ?? 0))
+      return unavailable("storage_not_answering");
     const segments: Uint8Array[] = [];
     let total = 0;
     for (const { segmentHash } of confirmed) {
@@ -153,15 +203,18 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
           segmentHash,
         });
       } catch {
-        return unavailable("storage_unavailable");
+        return storageFailure(chain.institutionId, evidencePackageId);
       }
       if (stored?.status === "not_found") {
         // The institution's storage holds no object under the recorded hash: a break of this work.
         segments.push(new Uint8Array(0));
         continue;
       }
-      if (stored?.status !== "found" || !(stored.bytes instanceof Uint8Array))
-        return unavailable("storage_unavailable");
+      if (stored?.status !== "found")
+        return OBJECT_FAULTS.has(stored?.reason)
+          ? unavailable("storage_object_invalid")
+          : storageFailure(chain.institutionId, evidencePackageId);
+      if (!(stored.bytes instanceof Uint8Array)) return unavailable("storage_object_invalid");
       total += stored.bytes.byteLength;
       if (total > maxBytes) return unavailable("too_large");
       segments.push(stored.bytes);

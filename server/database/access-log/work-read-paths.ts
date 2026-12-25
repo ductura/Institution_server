@@ -121,6 +121,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-restores/index.ts"],
   },
   {
+    // VR-2b: the same marks for the process summary details; no replay was opened.
+    fn: "app.read_process_summary_restores",
+    returns: "summary",
+    surfaces: ["process_summary"],
+    proof: "db/main/tests/509-process-summary-restores.sql",
+    callers: ["server/database/replay-restores/index.ts"],
+  },
+  {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
     fn: "app.read_replay_sessions",
     returns: "content",
@@ -165,6 +173,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
       "server/database/repository-package/index.ts",
       // SRV-PREDANO-7: the teacher's read of a submitted version; the RPC writes the replay row.
       "server/database/teacher-submission-version/index.ts",
+      // DAN-1683: also the teacher's PDF, through readWorkExport; the same row as the Word file.
       "server/database/work-export/work-export.ts",
     ],
   },
