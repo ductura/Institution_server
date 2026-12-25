@@ -2,12 +2,14 @@
 // work changed during the day, with the CLI's chain check, and its alarm.
 export {
   MAX_NIGHTLY_CHAIN_CHECK_WORKS,
+  MAX_NIGHTLY_OUTAGE_READ_ATTEMPTS,
   MAX_NIGHTLY_READ_ATTEMPTS,
   NIGHTLY_CHAIN_CHECK_EVERY_MS,
   NIGHTLY_CHAIN_CHECK_JOB,
   NIGHTLY_CHAIN_CHECK_PAGE,
   NIGHTLY_UNREADABLE_REASONS,
   NightlyChainCheckError,
+  newNightlyProgress,
   nightlyChainCheckJob,
   nightlyCheckDay,
   registerNightlyChainCheck,
@@ -17,6 +19,7 @@ export {
   type NightlyChainCheckDeps,
   type NightlyChainCheckJob,
   type NightlyChainCheckProblem,
+  type NightlyChainCheckProgress,
   type NightlyChainCheckSummary,
   type NightlyChainRead,
   type NightlyReceiptMismatch,
