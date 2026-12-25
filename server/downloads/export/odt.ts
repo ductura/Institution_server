@@ -249,6 +249,9 @@ const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lea
     ...(keep ? { props: ' fo:keep-with-next="always"' } : {}),
   });
 
+/** The longest table that stays whole with the caption below it. */
+const KEPT_ROWS = 10;
+
 /**
  * Table: equal columns or the widths of the document (v5), merged areas, fills and stripes, three lines. The caption is above, or
  * below where the faculty asks for it (NATPIS-SRV); the source is last.
@@ -273,11 +276,13 @@ function tableXml(
     );
     return `<table:table-column table:style-name="${style}" table:number-columns-repeated="${repeated}"/>`;
   };
-  // With no caption above it the table itself starts the page and stays with the caption below.
+  // With no caption above it the table itself starts the page. A short one stays with the caption
+  // below. LibreOffice then moves the whole table to the next page, so a longer one breaks over the
+  // pages as in the DOCX; there is no way to keep only its last row with the caption.
   const own = captionBelow ? lead : {};
   const flow =
     (own.breakBefore ? ' fo:break-before="page"' : "") +
-    (captionBelow ? ' fo:keep-with-next="always"' : "");
+    (captionBelow && b.rows.length <= KEPT_ROWS ? ' fo:keep-with-next="always"' : "");
   const tableStyle = ctx.tables.get(
     `${width} ${own.master ?? ""}${flow}`,
     (name) =>
