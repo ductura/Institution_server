@@ -47,7 +47,7 @@ Kod:
 - Iste osobe i isti presjek predaje kao postojeća reprodukcija; svi ostali dobivaju isto što i za nepostojeći rad (404). Svi kojima je rad otvoren dobivaju isti sadržaj.
 - Dok zadatak skriva imena, nastavniku je i ova ruta 404, kao i postojeća. Ruta tada ne daje ni zamjenske oznake. Nakon otkrivanja imena radi uobičajeno.
 - Čitanje se upisuje u `audit.access_log` kao `replay`, po istom pravilu kao postojeća reprodukcija; jedno čitanje ne stvara dvije različite vrste zapisa.
-- Ako autor bilo kojeg segmenta do `head` nedostaje ili je neispravan, cijeli odgovor je 503. Isto vrijedi za pola imena i za prazno ime. Nema pogađanja ni djelomične stranice. Račun bez spremljenog imena nije takav slučaj: autor je poznat, samo bez imena.
+- Ako autor bilo kojeg segmenta do `head` nedostaje ili je neispravan, cijeli odgovor je 503. Isto vrijedi za pola imena i za prazno ime. Nema pogađanja ni djelomične stranice. Nositelj zapisa vrijedi kao autor samo za segmente prije prvog zajedničkog, a prvi zajednički je najraniji koji ima zapisanog autora (isto pravilo kao kod dohvata promjena zajedničkog rada). Račun bez spremljenog imena nije takav slučaj: autor je poznat, samo bez imena.
 - Zapis koji više ne drži `head` daje 409 `record_changed`, kao postojeća reprodukcija.
 - Vrijedi ista granica usporednog čitanja segmenata kao u postojećoj reprodukciji.
 - `app.replay_segment_authors` izvršava samo `ductus_identity`, `app.read_replay_authors` samo `ductus_app`; ustanova dolazi iz sesije, nikad iz parametra. Nijedna tablica ni pravo na tablici se ne mijenja.

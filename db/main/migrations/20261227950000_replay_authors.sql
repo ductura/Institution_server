@@ -3,8 +3,9 @@
 -- replay with authors (IP-13). Read only: no table, right on a table or
 -- existing function changes. Same people and the same submission cut as
 -- app.read_replay_source. The author is the person whose session sent the
--- segment (evidence.segment_author); a segment without that record was sent by
--- the holder of the record. While the assignment hides names from its teacher,
+-- segment (evidence.segment_author). Before the first shared segment the holder
+-- of the record sent all of them; from it on, a segment without its author's row
+-- has no author, and the caller must not name one. While the assignment hides names from its teacher,
 -- the teacher gets nothing here, as for a work that does not exist.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
@@ -18,10 +19,28 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+  -- The first shared segment, read once for the whole record.
+  WITH first_shared AS MATERIALIZED (
+    SELECT g.sequence_from
+      FROM evidence.segment_author x
+      JOIN evidence.segment g
+        ON g.id = x.segment_id
+       AND g.evidence_package_id = x.evidence_package_id
+       AND g.institution_id = x.institution_id
+     WHERE x.document_id = p_document_id
+       AND x.institution_id = (SELECT c.institution_id FROM app.current_actor() c)
+     ORDER BY x.revision
+     LIMIT 1
+  )
   SELECT s.segment_hash,
          s.session_id,
          pg_catalog.to_char(s.accepted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:00.000"Z"'),
-         coalesce(w.author_id, s.principal_id)
+         CASE WHEN w.author_id IS NOT NULL THEN w.author_id
+              -- The rule of app.team_document_changes_since: the place in the
+              -- record and not a time decides which segments are the holder's.
+              WHEN s.sequence_from < coalesce((SELECT f.sequence_from FROM first_shared f), s.sequence_from + 1)
+              THEN s.principal_id
+         END
     FROM app.current_actor() a
     JOIN evidence.package p ON p.institution_id = a.institution_id
     JOIN evidence.segment s

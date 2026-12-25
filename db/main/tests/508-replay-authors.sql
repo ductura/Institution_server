@@ -151,6 +151,11 @@ END
 $$;
 SELECT is(pg_temp.damaged($$DELETE FROM identity.person_name WHERE given_name = 'Do'$$),
   replace((SELECT line FROM whole), ':Do', ':?'), 'a missing name stays missing, the row does not disappear');
+-- From the first shared segment on, a missing author's row never becomes the holder.
+SELECT is(pg_temp.damaged(format('DELETE FROM evidence.segment_author WHERE document_id = ''doc-a'' AND revision = %s', v.revision)),
+  replace((SELECT line FROM whole), v.whole, v.damaged), 'segment ' || v.revision || ' without its row has no author; the others keep theirs')
+  FROM (VALUES (3, '3:session-ana:ana:An', '3:session-ana:?'),
+               (4, '4:session-dora:dora:Do', '4:session-dora:?')) AS v (revision, whole, damaged);
 
 -- 10. The submission cuts the authors with the text.
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
