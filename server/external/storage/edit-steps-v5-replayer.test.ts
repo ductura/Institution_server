@@ -11,6 +11,7 @@ import {
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V5_JCS,
   REVISION_ZERO_V5_SHA256,
+  TABLE_LOOK_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
   type JcsJsonValue,
@@ -361,6 +362,9 @@ type Atom = Record<string, unknown> & { type: string };
 const FIELDS: [string, Atom, unknown, unknown][] = [
   ["alt", IMAGE, "Stupčasti grafikon po gradovima", "Drugi opis"],
   ["columnWidths", TABLE, [60, 140], [150, 50]],
+  ["widthPercent", TABLE, 60, 45],
+  ["rowHeights", TABLE, [0, 24], [30, 0]],
+  ["columnAligns", TABLE, ["left", "right"], ["center", "left"]],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
 ];
@@ -407,9 +411,13 @@ const signedRange = (known: { image: string[]; table: string[] }, ...atoms: Atom
 const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
   "the first v5 schema": { image: [], table: [] },
   "the browser's schema with alt": { image: ["alt"], table: [] },
-  "the schema with every field": {
+  "the schema with the column widths": {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths"],
+  },
+  "the schema with every field": {
+    image: ["alt", "chartSource", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS],
   },
 };
 /** The attributes of an image as the first v5 schema wrote them. */
@@ -485,7 +493,9 @@ describe.each(FIELDS)("%s in the v5 replay (ED-POB-64-SRV-2)", (field, bare, val
       const step = remove(1, signedRange(known, plain));
       expect(() => replayer.apply(state, event([step]))).toThrow(/removed_range_hash/);
     }
-    const signed = remove(1, signedRange({ image: [field], table: [field] }, withField));
+    // The look of a table came into the schema whole.
+    const own = field === "columnWidths" ? [field] : [...TABLE_LOOK_FIELDS];
+    const signed = remove(1, signedRange({ image: [field], table: own }, withField));
     expect(replayer.toCanonical(replayer.apply(state, event([signed])))).toEqual(documentOf());
   });
 });

@@ -592,6 +592,18 @@ const StructuredChangeBlock = Type.Union([
     headerFill: Type.Optional(Type.String()),
     /** v5 §2.5; absent means columns of equal width. */
     columnWidths: Type.Optional(Type.Array(Type.Integer({ minimum: 10 }), { minItems: 1 })),
+    /** v5 §2.8 to §2.11: the look of the table; absent means as wide as the text, rows by their text, left. */
+    widthPercent: Type.Optional(Type.Integer({ minimum: 20, maximum: 99 })),
+    align: Type.Optional(Type.Union([Type.Literal("center"), Type.Literal("right")])),
+    rowHeights: Type.Optional(
+      Type.Array(Type.Integer({ minimum: 0, maximum: 400 }), { minItems: 1 }),
+    ),
+    columnAligns: Type.Optional(
+      Type.Array(
+        Type.Union([Type.Literal("left"), Type.Literal("center"), Type.Literal("right")]),
+        { minItems: 1 },
+      ),
+    ),
     cellFills: Type.Optional(
       Type.Array(
         closed({

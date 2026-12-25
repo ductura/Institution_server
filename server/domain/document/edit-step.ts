@@ -67,6 +67,7 @@ import {
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 import { validateSources } from "./validate-sources.ts";
 import { validateCover } from "./validate-image-v4.ts";
+import { TABLE_ADDED_FIELDS_V5 } from "./validate-table-v4.ts";
 import { validateRichDocument } from "./validate-v4.ts";
 
 /** Value of `captureContext.transactionFormat` for this step format. */
@@ -1222,14 +1223,14 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 /**
  * Every block of v5 (§2): those of v4, a paragraph also with `align` and
  * `indent`, which ProseMirror writes as `null` when absent, like
- * `variantGroup`, a table also with `columnWidths`, and an image also with
+ * `variantGroup`, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
   ["paragraph", { required: [], optional: ["align", "indent", "variantGroup"], content: "inline" }],
-  ["table", withOptional("table", ["columnWidths"])],
+  ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
   ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
 ]);
 

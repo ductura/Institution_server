@@ -21,6 +21,7 @@ import {
 import { canonicalizeJcs } from "../domain/forensics/jcs.ts";
 import { projectProcessSummary } from "../domain/projection/process-summary.ts";
 
+import { reversedReads } from "../../test-support/reversed-reads/index.ts";
 import { readProcessSummary, type ProcessSummaryReaderDeps } from "./process-summary-reader.ts";
 
 // Synthetic only: invented ids, people (Ana, Vesna, Boris, Iva) and Lorem ipsum.
@@ -369,5 +370,44 @@ describe("readProcessSummary fails whole, never with a partial summary", () => {
       DOCUMENT,
     );
     expect(answer).toStrictEqual(unavailable("document_mismatch"));
+  });
+});
+
+describe("readProcessSummary: reads that end in reverse order", () => {
+  it("give the same body", async () => {
+    const record = await buildRecord(WORK);
+    const store = await storeOf(record);
+    const reads = reversedReads(store.readImmutable.bind(store), ({ segmentHash }) => segmentHash);
+    const source = sourceFor(found(record));
+    const reversed = await readProcessSummary(
+      deps(source, { readImmutable: reads.read }),
+      DOCUMENT,
+    );
+    expect(reversed.status).toBe("ok");
+    expect(reversed).toStrictEqual(await readProcessSummary(deps(source, store), DOCUMENT));
+    expect(reads.seen.peak).toBeGreaterThan(1);
+  });
+
+  it("stop at the earliest segment that cannot be read, with its reason", async () => {
+    const record = await buildRecord(WORK);
+    const store = await storeOf(record);
+    const answerOf = (missing: readonly number[], late: readonly number[]) => ({
+      readImmutable: async (
+        locator: Parameters<InstitutionEvidencePayloadReader["readImmutable"]>[0],
+      ): Promise<EvidencePayloadReadResult> => {
+        const index = record.hashes.indexOf(locator.segmentHash);
+        if (missing.includes(index)) return { status: "not_found" };
+        if (late.includes(index)) return { status: "unavailable", reason: "timeout" };
+        return store.readImmutable(locator);
+      },
+    });
+    const source = sourceFor(found(record));
+    const reads = reversedReads(answerOf([1], [2]).readImmutable, ({ segmentHash }) => segmentHash);
+    const both = await readProcessSummary(deps(source, { readImmutable: reads.read }), DOCUMENT);
+    expect(both.status).toBe("unavailable");
+    expect(both).toStrictEqual(await readProcessSummary(deps(source, answerOf([1], [])), DOCUMENT));
+    expect(both).not.toStrictEqual(
+      await readProcessSummary(deps(source, answerOf([], [2])), DOCUMENT),
+    );
   });
 });

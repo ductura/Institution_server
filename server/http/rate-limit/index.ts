@@ -5,6 +5,7 @@ import { type ActorReader, sessionPrincipal, sessionTokenFromCookie } from "../.
 import {
   classOf,
   createRateLimiter,
+  limitsOf,
   type RateLimiter,
   type RateLimits,
 } from "../../traffic/index.ts";
@@ -119,7 +120,7 @@ export function createAccountRateLimiter(
     const { contract, handle } = route;
     const limitClass = classOf(contract.method, contract.path);
     const limitNow = () =>
-      (typeof limits === "function" ? limits() : limits)[limitClass].perAccount;
+      limitsOf(typeof limits === "function" ? limits() : limits, limitClass).perAccount;
     // Whether a class counts accounts never changes, only how many requests it allows.
     const checksSession = needsIdleCheck(contract) && limitNow() !== null;
     if (!checksSession && policy?.enabled !== true) return route;

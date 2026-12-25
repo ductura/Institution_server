@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { WorkerSignedChainRead } from "../../database/index.ts";
 import type { LogLevel } from "../../log/index.ts";
+import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 
 import {
   createNightlyChainCheckWorker,
@@ -246,6 +247,60 @@ describe("createNightlyChainReader", () => {
     expect(await reader(chainRead()).ports.readChain("pkg-a", aborted.signal)).toEqual({
       status: "unavailable",
       reason: "aborted",
+    });
+  });
+
+  describe("reads that end in reverse order", () => {
+    const hashes = Array.from({ length: 40 }, (_, i) => i.toString(16).padStart(4, "0").repeat(16));
+    const long = () =>
+      chainRead({
+        segments: hashes.map((segmentHash, i) => ({ segmentHash, receipt: RECEIPT(i + 1) })),
+      });
+    const reversed = (failures: Record<string, unknown> = {}) => {
+      const reads = reversedReads(
+        async (hash: string) =>
+          failures[hash] ?? {
+            status: "found",
+            bytes: new TextEncoder().encode(hash.slice(0, 4)),
+          },
+        (hash) => hash,
+      );
+      return { seen: reads.seen, reader: reader(long(), { stored: reads.read }) };
+    };
+
+    it("hands the segments over in the chain's order", async () => {
+      const { seen, reader: nightly } = reversed();
+      const read = await nightly.ports.readChain("pkg-a", signal());
+      expect(read).toEqual(await reader(long()).ports.readChain("pkg-a", signal()));
+      expect(read.status).toBe("found");
+      expect(seen.ended).not.toEqual(hashes);
+      expect(seen.peak).toBeGreaterThan(1);
+      expect(seen.peak).toBeLessThanOrEqual(32);
+    });
+
+    it("stops at the earliest failed segment with its reason", async () => {
+      const { reader: nightly } = reversed({
+        [hashes[5]!]: { status: "unavailable", reason: "storage_object_corrupt" },
+        [hashes[9]!]: { status: "unavailable", reason: "timeout" },
+      });
+      expect(await nightly.ports.readChain("pkg-a", signal())).toEqual({
+        status: "unavailable",
+        reason: "storage_object_invalid",
+      });
+    });
+
+    it("stops when it is aborted between two segments", async () => {
+      const stop = new AbortController();
+      const nightly = reader(long(), {
+        stored: (hash) => {
+          if (hash === hashes[6]) stop.abort();
+          return undefined;
+        },
+      });
+      expect(await nightly.ports.readChain("pkg-a", stop.signal)).toEqual({
+        status: "unavailable",
+        reason: "aborted",
+      });
     });
   });
 
