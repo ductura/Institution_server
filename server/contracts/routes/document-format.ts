@@ -21,6 +21,13 @@ export type DocumentFormatV5 = {
   /** One column of equal width in `columnWidths`; the widths add up to this times the columns. */
   readonly columnWidthUnit: number;
   readonly minColumnWidth: number;
+  /** The look of a table: the least `widthPercent`, and the least share of the text one column then has. */
+  readonly minTableWidthPercent: number;
+  readonly minTableColumnPercent: number;
+  readonly tableAlignments: readonly string[];
+  /** The largest of `rowHeights`, in points. */
+  readonly maxRowHeightPt: number;
+  readonly columnAlignments: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
   readonly markOrder: readonly string[];
@@ -28,16 +35,21 @@ export type DocumentFormatV5 = {
 
 const KEYS = [
   "chartKinds",
+  "columnAlignments",
   "columnWidthUnit",
   "format",
   "listLevels",
   "markOrder",
   "maxImageAltCodePoints",
   "maxParagraphIndent",
+  "maxRowHeightPt",
   "minColumnWidth",
+  "minTableColumnPercent",
+  "minTableWidthPercent",
   "paragraphAlignments",
   "schemaVersion",
   "stepFormat",
+  "tableAlignments",
 ].join(",");
 
 export const DOCUMENT_FORMAT_V5: DocumentFormatV5 = readDocumentFormatV5(data);
@@ -75,6 +87,11 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxImageAltCodePoints: count("maxImageAltCodePoints", 1),
     columnWidthUnit: count("columnWidthUnit", 1),
     minColumnWidth: count("minColumnWidth", 1),
+    minTableWidthPercent: count("minTableWidthPercent", 1),
+    minTableColumnPercent: count("minTableColumnPercent", 1),
+    tableAlignments: words("tableAlignments"),
+    maxRowHeightPt: count("maxRowHeightPt", 1),
+    columnAlignments: words("columnAlignments"),
     chartKinds: words("chartKinds"),
     markOrder: words("markOrder"),
   });
