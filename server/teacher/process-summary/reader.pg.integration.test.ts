@@ -74,7 +74,11 @@ it("enforces the course relationship and records only the allowed teacher openin
     const owner = await post("D");
     const teacher = await post("A");
     expect([owner.status, teacher.status]).toEqual([200, 200]);
-    expect(await teacher.text()).toBe(await owner.text());
+    const answer = await teacher.text();
+    expect(answer).toBe(await owner.text());
+    // VR-2b: the marks were read from this database (a failed read is null), and
+    // the teacher's opening stays one process_summary row below, never a replay.
+    expect(JSON.parse(answer)).toMatchObject({ sessionRestores: [] });
     for (const response of [
       await post("B"),
       await post("C"),

@@ -132,11 +132,12 @@ export function createEvidenceOpenRoute(options: EvidenceOpenOptions): Route {
       }
       const result = answerOf(opened);
       if ("status" in result) return refuse(result);
-      // Keep the closed JSON contract unchanged. Only writable v4 text works
-      // advertise the additional mark to clients that understand it.
+      // Keep the closed JSON contract unchanged. Only writable v4 and v5 text
+      // works advertise the additional mark to clients that understand it. The
+      // value names the mark's first version, which clients compare as written.
       const underline =
         opened.ok &&
-        opened.value.schemaVersion === 4 &&
+        (opened.value.schemaVersion === 4 || opened.value.schemaVersion === 5) &&
         (opened.value.workKind ?? "text") === "text" &&
         !opened.value.submitted;
       sendJson(response, 200, result.body, underline ? { "ductura-underline": "v4" } : {});
