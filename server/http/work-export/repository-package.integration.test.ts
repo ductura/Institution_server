@@ -115,8 +115,8 @@ const problem = async (response: Response) => [
 ];
 const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
 const SUBMISSION = "00000000-0000-4000-8000-0000000000d1";
-/** The submission of the text, then its style as the student who submitted it reads it. */
-const styled = (style: string | null): Answer[] => [
+/** The submission of the text, the version it is printed under, then its style as the student who submitted it reads it. */
+const styled = (style: string | null, printVersion = 1): Answer[] => [
   [
     {
       outcome: "submitted",
@@ -126,9 +126,10 @@ const styled = (style: string | null): Answer[] => [
       profileId: null,
     },
   ],
+  [{ printVersion }],
   [],
   [{ assignmentId: "00000000-0000-4000-8000-0000000000a1" }],
-  [{ submissionId: SUBMISSION, style }],
+  [{ submissionId: SUBMISSION, style, printVersion }],
 ];
 const STYLE = styled("fpzg");
 const full = [DEFENDED, OWNER, TOPIC, COMMITTEE, EXPORT, ...STYLE];
@@ -182,6 +183,17 @@ it("answers the package of a defended thesis and it matches the contract", async
   expect(spy.mock.calls[5]![0]).toContain("app.work_export_rules");
   expect(spy.mock.calls[5]![1]).toEqual([DOCUMENT, 3]);
 });
+
+it.each([0, 2])(
+  "makes no package of a work submitted under version %i of the printing (DAN-1684)",
+  async (version) => {
+    const convert = vi.fn<Convert>(async () => PDF);
+    const answers = [DEFENDED, OWNER, TOPIC, COMMITTEE, EXPORT, ...styled("fpzg", version)];
+    const { url } = await serve(answers, convert);
+    expect((await get(url())).status).toBe(503);
+    expect(convert).not.toHaveBeenCalled();
+  },
+);
 
 it("prints the citations in the style of the submission, and is 503 without one", async () => {
   const { cases } = JSON.parse(

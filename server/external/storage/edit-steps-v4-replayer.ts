@@ -1,13 +1,15 @@
 import { createHash } from "node:crypto";
 
+import { Fragment } from "@tiptap/pm/model";
+
 import {
-  canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
   EDIT_STEP_FORMAT_V5,
   type EvidenceEventV3,
   type EvidenceStepReplayerV2,
 } from "../../domain/index.ts";
 
+import { blockwiseDigest } from "./edit-steps-digest.ts";
 import { refuse, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
 import {
   editStepsV4Canonical,
@@ -31,6 +33,16 @@ import {
 
 const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
+const digestOf = (toCanonical: typeof editStepsV4Canonical) =>
+  blockwiseDigest<EditStepsV4Document>({
+    toCanonical,
+    documentOf: (state) => state.doc,
+    withDocument: (state, doc) => ({ ...state, doc }),
+    bare: (doc) => ({ doc, sources: [], cover: null }),
+  });
+const digestV4 = digestOf(editStepsV4Canonical);
+const digestV5 = digestOf(editStepsV5Canonical);
+
 /** Replayer of `ductus-edit-steps-v4` for `replayEvidenceSegmentsV2`. */
 export function createEditStepsV4Replayer(): EvidenceStepReplayerV2<EditStepsV4Document> {
   return {
@@ -40,6 +52,7 @@ export function createEditStepsV4Replayer(): EvidenceStepReplayerV2<EditStepsV4D
       return applyRun(runEditStepsV4(state, event));
     },
     toCanonical: editStepsV4Canonical,
+    digest: digestV4,
   };
 }
 
@@ -60,14 +73,14 @@ export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4D
       try {
         const entered = mapIndent(state, null, 0);
         const result = mapIndent(applyRun(runEditStepsV5(entered, event)), 0, null);
-        if (sha256Hex(canonicalizeJcs(editStepsV5Canonical(result))) === event.afterDocumentHash)
-          return result;
+        if (digestV5(result).sha256 === event.afterDocumentHash) return result;
       } catch {
         // The original reader below still checks every step and removal.
       }
       return applyRun(runEditStepsV5(state, event));
     },
     toCanonical: editStepsV5Canonical,
+    digest: digestV5,
   };
 }
 
@@ -120,15 +133,47 @@ function browserParagraphDefaults(event: EvidenceEventV3): boolean {
   );
 }
 
-function mapIndent(state: EditStepsV4Document, from: 0 | null, to: 0 | null): EditStepsV4Document {
-  type Node = EditStepsV4Document["doc"];
-  const convert = (node: Node): Node => {
-    if (node.type.name === "paragraph" && node.attrs.indent === from)
-      return node.type.create({ ...node.attrs, indent: to }, node.content, node.marks);
-    if (node.type.name !== "doc" && node.type.name !== "box") return node;
-    const children: Node[] = [];
-    node.forEach((child) => children.push(convert(child)));
-    return node.type.create(node.attrs, children, node.marks);
-  };
-  return { ...state, doc: convert(state.doc) };
+type PmNode = EditStepsV4Document["doc"];
+type Indent = 0 | null;
+
+/**
+ * Blocks with their other spelling: `null` to 0 and back. Both directions
+ * return the same objects for a block no step touched, so what is kept about
+ * a block (`edit-steps-block-cache.ts`) survives the round trip.
+ */
+const withZero = new WeakMap<PmNode, PmNode>();
+const withNull = new WeakMap<PmNode, PmNode>();
+
+function convertIndent(node: PmNode, from: Indent, to: Indent): PmNode {
+  if (node.type.name === "paragraph" && node.attrs.indent === from)
+    return node.type.create({ ...node.attrs, indent: to }, node.content, node.marks);
+  if (node.type.name !== "box") return node;
+  let changed = false;
+  const children: PmNode[] = [];
+  node.forEach((child) => {
+    const next = convertIndent(child, from, to);
+    changed ||= next !== child;
+    children.push(next);
+  });
+  return changed ? node.type.create(node.attrs, children, node.marks) : node;
+}
+
+function mapIndent(state: EditStepsV4Document, from: Indent, to: Indent): EditStepsV4Document {
+  const [there, back] = to === 0 ? [withZero, withNull] : [withNull, withZero];
+  let changed = false;
+  const blocks: PmNode[] = [];
+  state.doc.forEach((block) => {
+    let next = there.get(block);
+    if (!next) {
+      next = convertIndent(block, from, to);
+      there.set(block, next);
+      // Only a block that spells every paragraph one way comes back as it was.
+      if (next !== block && !back.has(next) && convertIndent(next, to, from).eq(block)) {
+        back.set(next, block);
+      }
+    }
+    changed ||= next !== block;
+    blocks.push(next);
+  });
+  return changed ? { ...state, doc: state.doc.copy(Fragment.from(blocks)) } : state;
 }

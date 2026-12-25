@@ -3,7 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
-import { CITATION_STYLES } from "./text-check-config.ts";
+import { CITATION_STYLES, PrintVersion } from "./text-check-config.ts";
 
 // SRV-2003 (Ductus#2052; Ductus#2028 c.7024185874, wweb34 item 3): the teacher's
 // read of one work by its document id, for the header of the page of the work
@@ -100,6 +100,7 @@ export const teacherWorkCitationStyleV2Get = defineRoute({
               "For a submitted work the style in force at the moment of submission, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current setting of the institution (catalogue key citation.style); fpzg when none is set.",
           },
         ),
+        printVersion: PrintVersion,
       }),
     },
   ],
@@ -134,6 +135,7 @@ export const teacherWorkSubmissionCitationStylesGet = defineRoute({
                   "The style in force at the moment of this submission; fpzg when none was set then.",
               },
             ),
+            printVersion: PrintVersion,
           }),
           { description: "Every submission, withdrawn and returned too, the oldest first." },
         ),

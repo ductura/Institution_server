@@ -41,7 +41,11 @@ import { DOCUMENT_FONT_BASE64 } from "./document-font.ts";
 export type WorkFiles = { readonly pdf: Uint8Array; readonly docx: Uint8Array };
 
 /** The words of the export, and the title over the notes at the end of the PDF. */
-export type WorkFileLabels = ExportLabels & { readonly notes: string };
+export type WorkFileLabels = ExportLabels & {
+  readonly notes: string;
+  /** The text of the files of a work this server cannot print (DAN-1684). */
+  readonly notPrinted: string;
+};
 
 export type WorkFilesInput = {
   readonly document: VersionedDocument;
