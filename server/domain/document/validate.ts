@@ -133,6 +133,11 @@ export const VALIDATION_ERROR_CODES = [
   "TABLE_COLUMN_WIDTHS_INVALID",
   "IMAGE_WRAP_INVALID",
   "IMAGE_CHART_SOURCE_INVALID",
+  // The look of a v5 table (§2.8 to §2.11), appended likewise.
+  "TABLE_WIDTH_INVALID",
+  "TABLE_ALIGN_INVALID",
+  "TABLE_ROW_HEIGHTS_INVALID",
+  "TABLE_COLUMN_ALIGNS_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
