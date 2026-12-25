@@ -10,7 +10,7 @@
 import type { PrintedStyleId } from "../../domain/index.ts";
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
 import { readExportCitationStyle } from "../settings/index.ts";
-import { printedStyleOf, readFollowed } from "../work-export/index.ts";
+import { printedStyleOf, readFollowed, requireKnownPrintVersion } from "../work-export/index.ts";
 import { resolveWork } from "../work-ref/index.ts";
 
 export type RepositoryPackageSource =
@@ -191,6 +191,7 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         const revision = Number(saved.revision);
         const followed = await readFollowed(tx, id, revision);
         if (followed === null) throw new Error("repository package: no submission");
+        await requireKnownPrintVersion(tx, id, followed);
         const style = await readExportCitationStyle(tx, id, followed.submissionId);
         return {
           status: "found",

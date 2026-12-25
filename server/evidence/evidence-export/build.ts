@@ -31,6 +31,7 @@ import {
   type EvidenceExportNote,
   type EvidenceExportNotice,
 } from "./format.ts";
+import { createReceiptRunVerifier } from "../receipt-run/index.ts";
 import { verifyEvidenceExport, type EvidenceExportProblem } from "./verify.ts";
 
 /** One explanation as the database gives it; `createdAt` is any canonical instant. */
@@ -150,7 +151,10 @@ export async function buildEvidenceExport(
     ...names.map((name) => ({ name, data: body.get(name)! })),
   ];
 
-  const check = await verifyEvidenceExport(new Map(files.map((file) => [file.name, file.data])));
+  const check = await verifyEvidenceExport(
+    new Map(files.map((file) => [file.name, file.data])),
+    createReceiptRunVerifier(),
+  );
   if (!check.ok) return { status: "refused", reason: check.problem };
   return { status: "built", files, head };
 }

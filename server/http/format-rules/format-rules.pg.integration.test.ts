@@ -58,18 +58,31 @@ it("gives a work the rules of the faculty of its course, and those the student t
     const choose = (mode: "unit" | "other" | "free", profileId?: string) =>
       createWorkRules(withActor).save(ANA, work, { mode, profileId: profileId ?? null });
 
+    /** What student.work-rules.get says of them (part 3): the source or the reason, and the offer. */
+    const told = async () => {
+      const read = await createWorkRules(withActor).read(ANA, work);
+      if (read.status !== "read") throw new Error(read.status);
+      const { source, reason, offered } = read.inForce;
+      return [reason ?? source, offered, read.mayChoose, read.submitted];
+    };
+
     await setUp(null, "seminar_paper");
+    expect(await told()).toEqual(["no_unit", [], true, null]);
     expect(await followed()).toEqual([null, null]);
     await setUp("effectus", "seminar_paper");
     expect(await followed()).toEqual([SEMINAR, SEMINAR]);
+    expect(await told()).toEqual(["faculty", [SEMINAR], true, null]);
     await setUp("effectus", "essay");
     expect(await followed()).toEqual([null, null]);
+    expect(await told()).toEqual(["offered", [SEMINAR], true, null]);
     expect((await choose("other", SEMINAR)).status).toBe("saved");
     expect(await followed()).toEqual([SEMINAR, SEMINAR]);
     await setUp("effectus", "seminar_paper");
     expect((await choose("other", "agr-diplomski")).status).toBe("saved");
     expect(await followed()).toEqual(["agr-diplomski", "agr-diplomski"]);
+    expect(await told()).toEqual(["student", [SEMINAR], true, null]);
     expect((await choose("free")).status).toBe("saved");
+    expect(await told()).toEqual(["free", [SEMINAR], true, null]);
     expect(await followed()).toEqual([null, null]);
     expect((await choose("unit")).status).toBe("saved");
     expect(await followed()).toEqual([SEMINAR, SEMINAR]);
