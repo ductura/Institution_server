@@ -48,6 +48,7 @@ function format(overrides: Partial<FacultyFormat> = {}): FacultyFormat {
     citationStyle: null,
     titlePageTemplateId: null,
     declarationId: null,
+    tableLines: "grid" as const,
     rules: [rule("margins", { top: 2.5, right: 2, bottom: 2.5, left: 3.5 })],
     ...overrides,
   };

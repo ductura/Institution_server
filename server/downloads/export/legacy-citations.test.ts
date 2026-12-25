@@ -1,5 +1,6 @@
-// LEKTA-IZVOZ-STIL (DAN-1678, attack plan Ductus#2090, scenarios 10, 19, 20 and 23): until they take
-// the style of the work, four packages and the exact text print the citations as before. The
+// LEKTA-IZVOZ-STIL (DAN-1678, attack plan Ductus#2090, scenarios 10, 19, 20 and 23): until it takes
+// the style of the work (DAN-1679), the export of the personal data prints the citations as before,
+// and so does the exact text, which only lists what is stored. The
 // fingerprints below come from the code before this change, so those files are the same bytes; so
 // is every export of a work that cites nothing, whatever its style. A new caller of the legacy
 // print has to be named here. Every value is invented.
@@ -10,11 +11,9 @@ import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import type { ExportCitations, VersionedDocument } from "../../domain/index.ts";
-import { renderWorkFiles } from "../merlin/files/index.ts";
 import { renderWorkDocx } from "./work-docx.ts";
 import { renderWorkOdt } from "./work-odt.ts";
 import { renderWorkText } from "./work-text.ts";
-import { createSnapshotPdf, freezePdfSource } from "./pdf/index.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
 const labels = merlinHr.exportLabels;
@@ -59,50 +58,28 @@ function rendered(file: ReturnType<typeof renderWorkDocx> | ReturnType<typeof re
   return `${file.snapshotSha256.slice(0, 16)} ${sha(file.bytes)}`;
 }
 
-async function repositoryDocx(document: VersionedDocument) {
-  const snapshot = await freezePdfSource({
-    body: JSON.stringify(document),
-    kind: "submitted",
-    cover: { institution: "Demo", unit: "", workType: "", student: "", mentor: "" },
-    expiresAt: "2026-12-02T10:00:00.000Z",
-    citations: LEGACY,
-  });
-  const { docx } = await createSnapshotPdf(snapshot!, labels, async (file) => file);
-  return `${snapshot!.sha256.slice(0, 16)} ${sha(docx)}`;
-}
-
 const versions = [...new Set(cases.map(({ document }) => document.schemaVersion))].map((version) =>
   cases.find(({ document }) => document.schemaVersion === version)!,
 );
 
-describe("the packages that do not take the style yet", () => {
-  it("print the citations as before", async () => {
+describe("the exports that do not take the style", () => {
+  it("print the citations as before", () => {
     const files: Record<string, unknown> = {};
     for (const { document } of versions) {
-      const merlin = await renderWorkFiles({ document, student: "Demo Osoba", labels });
       const exact = renderWorkText(JSON.stringify(document), labels, merlinHr.savedText);
       files[`v${document.schemaVersion}`] = {
-        "Google Docs, osobni podaci": rendered(renderWorkDocx(work(document, LEGACY))),
-        repozitorij: await repositoryDocx(document),
-        "Merlin DOCX": sha(merlin.docx),
-        "Merlin PDF": sha(merlin.pdf),
+        "osobni podaci": rendered(renderWorkDocx(work(document, LEGACY))),
         "točan tekst": exact === null ? null : sha(exact.bytes),
       };
     }
     expect(files).toMatchInlineSnapshot(`
       {
         "v4": {
-          "Google Docs, osobni podaci": "64a3c956a1b7c041 613b1ded4af9a56e",
-          "Merlin DOCX": "69eede9047d410aa",
-          "Merlin PDF": "119f3da406701126",
-          "repozitorij": "3aeb0ee49b31278f 84bf790df8f0e880",
+          "osobni podaci": "64a3c956a1b7c041 613b1ded4af9a56e",
           "točan tekst": "a4a37d0dc39fd257",
         },
         "v5": {
-          "Google Docs, osobni podaci": "038b7cf94b6d6942 9349b979539b934a",
-          "Merlin DOCX": "4e337d6cb56d2b94",
-          "Merlin PDF": "0816c25d0207f861",
-          "repozitorij": "6065d78a0a2a6af5 3b6430ff9fc4b002",
+          "osobni podaci": "038b7cf94b6d6942 351270c2fb8bbf7d",
           "točan tekst": "3507b98fa45f1018",
         },
       }

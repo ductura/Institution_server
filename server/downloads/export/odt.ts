@@ -4,6 +4,7 @@
 // Google Docs read it, and no library is added.
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
+import type { TableLines } from "../../domain/index.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { xmlEscape } from "./xml.ts";
@@ -170,6 +171,7 @@ function tableCell(
   inHeader: boolean,
   bodyIndex: number,
   fills: ReadonlyMap<string, string>,
+  drawn: TableLines,
 ): string {
   const merge = b.merges.find(
     (m) => r >= m.row && r < m.row + m.rowSpan && c >= m.column && c < m.column + m.columnSpan,
@@ -181,17 +183,21 @@ function tableCell(
     fills.get(`${r},${c}`) ??
     (inHeader ? b.headerFill : undefined) ??
     (b.stripes && !inHeader && bodyIndex % 2 === 1 ? STRIPE_FILL : undefined);
-  // TABLICA-WORD-SRV: the three lines of docx-table.ts; here a line belongs to the cells it touches.
-  // An area that starts in the heading row and goes on below it has no line in the middle.
+  // TABLICA-WORD-SRV: of the three lines (table-lines.ts) each belongs to the cells it touches. An
+  // area that starts in the heading row and goes on below it has no line in the middle.
   const rowSpan = merge?.rowSpan ?? 1;
   const lines = [
     ...(r === 0 ? ["top"] : []),
     ...((inHeader && rowSpan === 1) || r + rowSpan === b.rows.length ? ["bottom"] : []),
   ];
+  const border =
+    drawn === "grid"
+      ? ' fo:border="0.5pt solid #808080"'
+      : ` fo:border="none"${lines.map((side) => ` fo:border-${side}="0.5pt solid #000000"`).join("")}`;
   const style = ctx.cells.get(
-    `${fill ?? ""} ${lines.join(" ")}`,
+    `${fill ?? ""}${border}`,
     (name) =>
-      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" fo:border="none"${lines.map((side) => ` fo:border-${side}="0.5pt solid #000000"`).join("")}${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}/></style:style>`,
+      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" ${border.trimStart()}${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}/></style:style>`,
   );
   const spans =
     merge === undefined
@@ -212,7 +218,7 @@ const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lea
   });
 
 /**
- * Table: equal columns, merged areas, fills and stripes, three lines. The caption is above, or
+ * Table: equal columns, merged areas, fills and stripes, the lines. The caption is above, or
  * below where the faculty asks for it (NATPIS-SRV); the source is last.
  */
 function tableXml(
@@ -221,6 +227,7 @@ function tableXml(
   widthTwips: number,
   lead: Lead,
   captionBelow: boolean,
+  lines: TableLines = "grid",
 ): string {
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
@@ -246,7 +253,7 @@ function tableXml(
       const inHeader = b.header && r === 0;
       const bodyIndex = r - (b.header ? 1 : 0);
       const cells = Array.from({ length: columns }, (_, c) =>
-        tableCell(ctx, b, r, c, inHeader, bodyIndex, fills),
+        tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines),
       ).join("");
       return { inHeader, xml: `<table:table-row>${cells}</table:table-row>` };
     })
@@ -500,7 +507,7 @@ export function renderOdt(
     const width = textWidthOf(page, landscape);
     body.push(
       b.kind === "table"
-        ? tableXml(ctx, b, width, lead, page.captions?.table === "below")
+        ? tableXml(ctx, b, width, lead, page.captions?.table === "below", page.tableLines)
         : b.kind === "image"
           ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
           : block(ctx, b, lead),

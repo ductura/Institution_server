@@ -6,6 +6,7 @@ import {
   CitationStyleError,
   formatBibliographyEntry,
   formatInText,
+  normalizePages,
   parseCitationStyle,
   sortBibliography,
   type BookSource,
@@ -220,5 +221,84 @@ describe("style config", () => {
     );
     expect(() => parseCitationStyle({ ...fpzgConfig, rangeDash: "" })).toThrow(CitationStyleError);
     expect(() => parseCitationStyle(null)).toThrow(CitationStyleError);
+  });
+});
+
+describe("a page typed with its own word", () => {
+  it.each([
+    ["str. 12", "12"],
+    ["Str.12-13", "12–13"],
+    ["str 12", "12"],
+    ["stranica 12", "12"],
+    ["stranice 12 – 13", "12–13"],
+    ["s. 12", "12"],
+    ["p. 12", "12"],
+    ["pp. 12-13", "12–13"],
+    ["str. 12 - str. 15", "12–15"],
+    ["str. 3, str. 9", "3, 9"],
+    ["str. xii", "xii"],
+    ["strana 12", "12"],
+    ["str.: 12", "12"],
+    ["str. 12.", "12."],
+    ["str. 12 i str. 15", "12 i 15"],
+    ["str. 12 i dalje", "12 i dalje"],
+    ["str. S12-S20", "S12–S20"],
+  ])("the word is the style's own: %s", (typed, shown) => {
+    expect(normalizePages(typed, style)).toBe(shown);
+  });
+
+  // "S12" is a page of a supplement; beside something that is not a page the word stays.
+  it.each([
+    "12",
+    "S12",
+    "p12",
+    "xii",
+    "pogl. 3",
+    "stupac 4",
+    "str. nepoznato",
+    "s. v. rad",
+    "s. v rad",
+    "t. 12",
+    "pogl. 3, str. 12",
+    "str. 12, bilj. 3",
+    "sv. 2, str. 12, str. 14",
+  ])("stays as typed: %s", (typed) => {
+    expect(normalizePages(typed, style)).toBe(typed);
+  });
+
+  it("keeps the word after a dash that does not join two pages", () => {
+    expect(normalizePages("bilj. 3 - str. 12", style)).toBe("bilj. 3–str. 12");
+  });
+
+  it("reads a long text in one pass", () => {
+    const long = `str.${" ".repeat(5_000)}12, ${"str. 1, ".repeat(1_000)}kraj`;
+    const start = performance.now();
+    expect(normalizePages(long, style)).toBe(long);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
+
+  // CodeQL: a long run of white space, wherever it stands, is read once.
+  it.each([
+    ["after a page", (run: string) => `1${run}y`],
+    ["after a page word", (run: string) => `str.${run}y`],
+    ["after a comma", (run: string) => `1,${run}y`],
+    ["before a dash", (run: string) => `y${run}y-1`],
+  ])("reads 50 000 tabs %s at once", (_, of) => {
+    const typed = of("\t".repeat(50_000));
+    const start = performance.now();
+    const shown = normalizePages(typed, style);
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(shown).toBe(typed.replace("-", "–"));
+  });
+
+  it("reads any white space as one space beside a page word, and leaves other text as typed", () => {
+    expect(normalizePages("str.\t\u00a012,  str. 14", style)).toBe("12, 14");
+    expect(normalizePages("12,  14", style)).toBe("12,  14");
+    expect(normalizePages("12 - - 14", style)).toBe("12––14");
+  });
+
+  it("prints no word where the style has none", () => {
+    const source = book([person("Horvat", "Ana")], 2010);
+    expect(formatInText(source, style, "str. 12")).toBe("(Horvat, 2010: 12)");
   });
 });

@@ -166,6 +166,7 @@ function withinBudget<TDocument>(
         return replayer.apply(document, event);
       },
       toCanonical: (document) => replayer.toCanonical(document),
+      ...(replayer.digest && { digest: replayer.digest }),
     },
     exceeded: () => exceeded,
   };

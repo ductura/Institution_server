@@ -24,6 +24,18 @@ export type EvidenceStepReplayerV2<TDocument> = {
   apply(document: TDocument, event: EvidenceEvent): TDocument;
   /** JSON form whose JCS string is hashed and compared. */
   toCanonical(document: TDocument): JcsJsonValue;
+  /**
+   * The same answer as `digestCanonicalDocumentV2(toCanonical(document))`, or
+   * the same refusal, for a replayer that can give it without reading the
+   * whole document again (IP-17 B). `toCanonical` stays the definition.
+   */
+  digest?(document: TDocument): EvidenceDocumentDigestV2;
+};
+
+/** A document's JCS text and its SHA-256; the text may be made when read. */
+export type EvidenceDocumentDigestV2 = {
+  readonly canonical: string;
+  readonly sha256: string;
 };
 
 /**
@@ -78,6 +90,16 @@ export async function digestCanonicalDocumentV2(
   return { canonical: text, sha256: await sha256WebCrypto(text) };
 }
 
+/** Digest of a replayer's document, by its own `digest` where it has one. */
+export async function digestReplayedDocumentV2<TDocument>(
+  replayer: Pick<AsyncEvidenceStepReplayerV2<TDocument>, "toCanonical" | "digest">,
+  document: TDocument,
+): Promise<EvidenceDocumentDigestV2> {
+  return replayer.digest
+    ? replayer.digest(document)
+    : await digestCanonicalDocumentV2(replayer.toCanonical(document));
+}
+
 /**
  * Break between the starting document and the first segment of a record.
  *
@@ -98,8 +120,8 @@ export async function findEvidenceStartBreakV2<TDocument>(
 > {
   let startHash: string;
   try {
-    const start = replayer.toCanonical(replayer.load(initialDocument));
-    startHash = (await digestCanonicalDocumentV2(start)).sha256;
+    const start = replayer.load(initialDocument);
+    startHash = (await digestReplayedDocumentV2(replayer, start)).sha256;
   } catch {
     return { ok: false, reason: "invalid_document" };
   }
@@ -123,10 +145,10 @@ export async function replayEvidenceSegmentsV2<TDocument>(
   replayer: AsyncEvidenceStepReplayerV2<TDocument>,
 ): Promise<EvidenceReplayResultV2> {
   let document: TDocument;
-  let current: { canonical: string; sha256: string };
+  let current: EvidenceDocumentDigestV2;
   try {
     document = replayer.load(initialDocument);
-    current = await digestCanonicalDocumentV2(replayer.toCanonical(document));
+    current = await digestReplayedDocumentV2(replayer, document);
   } catch {
     return { ok: false, reason: "invalid_document", segmentIndex: null, sequence: null };
   }
@@ -142,7 +164,7 @@ export async function replayEvidenceSegmentsV2<TDocument>(
     for (const event of segment!.events) {
       try {
         document = await replayer.apply(document, event);
-        current = await digestCanonicalDocumentV2(replayer.toCanonical(document));
+        current = await digestReplayedDocumentV2(replayer, document);
       } catch (error) {
         const reason =
           error instanceof EvidenceContentNotSupportedV2 ? "unsupported_format" : "step_failed";

@@ -12,6 +12,7 @@ import {
   LEKTA_FIRST_RELEASE,
   LEKTA_HISTORY,
   lektaRulesOf,
+  THREE_LINES,
 } from "../../../server/domain/index.ts";
 import { pageSetupOf } from "../../../server/downloads/index.ts";
 
@@ -29,10 +30,19 @@ it("lays out every profile of the first release as it did when works were submit
       ...LEKTA_HISTORY.flatMap((entry) => Object.keys(entry.profiles)),
     ]),
   ].sort();
+  // The lines of tables came later (TABLICA-WORD-SRV), before version 1 of the printing was locked;
+  // they change only the profiles listed under them, and nothing else of their page.
+  const three = new Set<string>();
   const all = ids.flatMap((id) => {
     const page = pages(id);
-    return page === null ? [] : [[id, page]];
+    if (page === null) return [];
+    const [general, word] = [page.general, page.word].map(({ tableLines, ...rest }) => {
+      if (tableLines === "three") three.add(id);
+      return rest;
+    });
+    return [[id, { general, word }]];
   });
+  expect([...three]).toEqual(Object.keys(THREE_LINES).sort());
   expect(all).toHaveLength(479);
   expect(pages("fpzg-politologija-diplomski")).toMatchInlineSnapshot(`
     {

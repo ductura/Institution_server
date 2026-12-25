@@ -151,6 +151,11 @@ async function fakePorts(
       ]),
     })) as unknown as MerlinRosterDeps["submissions"],
     works: async (token, assignmentId) => {
+      const submission = {
+        requestedMinute: "2026-11-20T10:58:00.000Z",
+        citationStyle: "fpzg",
+        printVersion: 1,
+      } as const;
       const students = [
         {
           studentId: STUDENT_A.id,
@@ -161,6 +166,7 @@ async function fakePorts(
             submitted: true,
             revision: PAYLOAD.revision,
             body: document("Izmišljeni rad o kompostu"),
+            submission,
           },
         },
         {
@@ -172,6 +178,7 @@ async function fakePorts(
             submitted: true,
             revision: 3,
             body: document("Drugi izmišljeni rad"),
+            submission,
           },
         },
         { studentId: STUDENT_C, givenName: "Demo", familyName: "Student", work: null },

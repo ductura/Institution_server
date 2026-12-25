@@ -36,6 +36,8 @@ export type PageSetup = {
    * (above a table, below a picture), so a page without such a rule is unchanged.
    */
   readonly captions?: { readonly table?: "below"; readonly figure?: "above" };
+  /** TABLICA-WORD-SRV: only where the faculty wants no lines between columns, so other pages stay equal. */
+  readonly tableLines?: "three";
 };
 
 export type ExportCover = {

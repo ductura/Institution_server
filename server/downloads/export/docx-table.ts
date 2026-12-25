@@ -3,6 +3,7 @@
 import type { ExportBlock } from "./model.ts";
 import { verifyImage, type ExportImages, type VerifiedImage } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
+import type { TableLines } from "../../domain/index.ts";
 import { numberedText } from "./docx-fields.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
@@ -42,18 +43,22 @@ function gridOf(b: TableBlock, columns: number, textWidthTwips: number): number[
   });
 }
 
-/**
- * TABLICA-WORD-SRV: three lines and no vertical ones, as on the student's sheet: above, under the
- * heading row and below. The faculties whose rules speak of lines ask for exactly that.
- */
-const line = (side: "top" | "bottom"): string =>
-  `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
+const line = (color: string) => (side: string) =>
+  `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="${color}"/>`;
+const gridLine = line("808080");
+/** TABLICA-WORD-SRV: above, under the heading row and below (table-lines.ts). */
+const ruleLine = line("000000");
 
 /**
- * Table: columns, merged areas, fills and stripes, three lines. The caption is above, or below
+ * Table: columns, merged areas, fills and stripes, the lines. The caption is above, or below
  * where the faculty asks for it (NATPIS-SRV); the source is last.
  */
-export function tableXml(b: TableBlock, textWidthTwips: number, captionBelow: boolean): string {
+export function tableXml(
+  b: TableBlock,
+  textWidthTwips: number,
+  captionBelow: boolean,
+  lines: TableLines = "grid",
+): string {
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
   const tops = new Map(b.merges.map((m) => [`${m.row},${m.column}`, m]));
@@ -87,7 +92,9 @@ export function tableXml(b: TableBlock, textWidthTwips: number, captionBelow: bo
           (b.columnWidths ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>` : "") +
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
-          (isHeader ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
+          (isHeader && lines === "three"
+            ? `<w:tcBorders>${ruleLine("bottom")}</w:tcBorders>`
+            : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
         cells.push(
@@ -98,9 +105,13 @@ export function tableXml(b: TableBlock, textWidthTwips: number, captionBelow: bo
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
+  const borders =
+    lines === "three"
+      ? ["top", "bottom"].map(ruleLine)
+      : ["top", "left", "bottom", "right", "insideH", "insideV"].map(gridLine);
   return (
     (captionBelow ? "" : captionPara(b, true)) +
-    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${line("top")}${line("bottom")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
+    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${borders.join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
     (captionBelow ? captionPara(b, b.source !== undefined) : "") +
     (b.source ? sourcePara(b.source) : captionBelow ? "" : "<w:p></w:p>")
   );

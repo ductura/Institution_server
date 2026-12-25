@@ -4,11 +4,17 @@ Datoteke predanog rada u paketu za Merlin (SRV-1109, Val 11, N-18, C-16) u podru
 
 ## Što radi
 
-`renderWorkFiles` iz dokumenta predane revizije izrađuje DOCX (izvoz iz `../../export`) i PDF s istim blokovima (ugrađeni podskup Noto Sans iz `../../receipt-pdf`; znak bez glifa ispisuje se kao „?”). Isti dokument, ime i natpisi daju iste bajtove, pa je otisak na popisu otisak datoteke u paketu. Dokument v1 do v3 ima samo blokove i tekst koje izvoz v4 čita jednako; navodi, fusnote i unakrsne poveznice ne ispisuju znakove, kao u izvozu v4.
+`renderWorkFiles` iz dokumenta predane revizije izrađuje DOCX (izvoz iz `../../export`) i PDF s istim blokovima. Znak bez glifa u PDF-u se ispisuje kao „?”; slovo upisano s odvojenom kvačicom ispisuje se kao jedno slovo. Isti dokument, ime i natpisi daju iste bajtove, pa je otisak na popisu otisak datoteke u paketu. Dokument v1 do v3 ima samo blokove i tekst koje izvoz v4 čita jednako.
+
+**Navodi i bilješke** (DAN-1678): obje datoteke ispisuju navode i popis literature u stilu predaje čiji je to tekst. DOCX ima prave fusnote. PDF nema fusnote na stranici: u tekstu je povišen broj, a bilješke su na kraju pod „Bilješke”, istim redom i tekstom kao u DOCX-u. To vrijedi i za studentove fusnote i za navode u stilu `fusnote`.
+
+**Rad v5** (V5-IZVOZ): PDF ispisuje poravnanje i uvlaku odlomka, i u okviru, a preko precrtanog teksta povlači crtu, da se ne čita kao važeći. Zadnji redak obostrano poravnatog odlomka ostaje svoje širine. Tablica je u PDF-u i dalje tekst po redcima, bez širina stupaca; prava tablica je u DOCX-u. Radovi v1 do v4 daju iste bajtove kao prije.
+
+**Pismo PDF-a** (`document-font.ts`) je podskup [Noto Sans Regular](https://github.com/notofonts/noto-fonts/blob/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Regular.ttf), preimenovan u Ductura Document Sans: latinica europskih jezika (U+0020 do U+017F, U+0218 do U+021B, U+1E80 do U+1E85, U+1E9E), grčki i ćirilica (U+0370 do U+03FF, U+0400 do U+045F, U+0490, U+0491), navodnici, crtice, trotočje, €, №, ™, ±, × i ÷. Matematički znakovi i strelice (−, ≤, ≥, ≠, ≈, √, ∑, ∞, → i srodni) dodani su iz Noto Sans Math, a oznake popisa (◦, ▪, ●, ■, □, ✓, ☐, ☑) iz Noto Sans Symbols 2, iz istog commita. Složen je alatima `pyftsubset` i `fontTools.merge` bez OpenType tablica. Licenca je u [OFL-Noto-Sans.txt](../../receipt-pdf/OFL-Noto-Sans.txt). Potvrda predaje zadržava svoje pismo.
 
 `fileBaseName` daje ASCII naziv `prezime-ime-<8 heksadecimalnih znamenki oznake studenta>` (hrvatska slova se preslikavaju, sve ostalo postaje „-”); bez para imena `student-<…>`. Kad bi dva studenta dobila isti naziv, popis za oba traži cijelu oznaku (32 znamenke). `sha256Hex` je otisak bajtova. Riječ šira od retka PDF-a prelama se po znakovima.
 
-Tekst predane revizije čita port `server/database/submitted-works` (`app.fast_path_works` pod `withActor`, migracija 20261027200000): baza odlučuje tko dobiva retke (nastavnik zadatka, C-23), daje par imena i tekst kontrolne točke na reviziji koju drži prozor nastavnika i u istoj transakciji upisuje otvaranje svakog teksta u dnevnik pristupa.
+Tekst predane revizije čita port `server/database/submitted-works` (`app.fast_path_works` pod `withActor`, migracija 20261027200000): baza odlučuje tko dobiva retke (nastavnik zadatka, C-23), daje par imena i tekst kontrolne točke na reviziji koju drži prozor nastavnika i u istoj transakciji upisuje otvaranje svakog teksta u dnevnik pristupa. Poslije teksta isti port čita minutu i stil navoda predaje te revizije.
 
 ## Tko ga zove
 

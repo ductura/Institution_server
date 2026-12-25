@@ -152,6 +152,7 @@ describe("v5 PDF and DOCX share a validated revision and the same page", () => {
     citationStyle: null,
     titlePageTemplateId: null,
     declarationId: null,
+    tableLines: "grid" as const,
     rules: [
       {
         ruleId: "demo--margins",
