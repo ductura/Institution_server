@@ -450,6 +450,7 @@ export const WORK_IDENTITY = {
     "work.origin-shares.get",
     "work.origin-thresholds-second.get",
     "work.origin-thresholds.get",
+    "work.page-shape.get",
     "work.prep.get",
     "work.reading-notes.get",
     "work.report-exclusion-restore.post",
