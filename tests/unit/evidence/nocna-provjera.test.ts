@@ -835,9 +835,9 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
         const d = {
           ...base,
           // The direct check of the database asks for one work.
-          listWorks: (async (from, to, after, limit, stop) => {
+          listWorks: (async (from, to, after, limit) => {
             if (down && limit === 1) throw new Error("pg: secret text");
-            return db.listWorks(from, to, after, limit, stop);
+            return db.listWorks(from, to, after, limit);
           }) satisfies NightlyChainCheckDeps["listWorks"],
         };
         db.readChain.mockImplementation(async (id) =>
