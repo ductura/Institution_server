@@ -235,7 +235,6 @@ export {
 export {
   attributeChain,
   boundedPayloadReads,
-  MAX_TEAM_CHANGES,
   readTeamChangesPage,
   TEAM_DOCUMENT_NOTICE,
   type TeamChangesPage,
