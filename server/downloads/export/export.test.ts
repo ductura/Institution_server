@@ -341,7 +341,7 @@ describe("stored DOCX v5", () => {
       '/numbering" Target="numbering.xml"',
     );
     expect([...xml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map((m) => Number(m[1]))).toEqual([
-      1, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+      1, 2, 1, 3, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ]);
     expect(numbering.match(/<w:lvl w:ilvl=/g)).toHaveLength(18);
     expect(numbering).toContain(
@@ -589,6 +589,7 @@ describe("student print layout", () => {
     citationStyle: null,
     titlePageTemplateId: null,
     declarationId: null,
+    tableLines: "grid" as const,
     rules,
   });
   const start = rule("page-number-start-at-intro", true);

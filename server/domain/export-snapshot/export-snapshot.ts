@@ -31,6 +31,8 @@ export type PageSetup = {
     readonly halfPoints: number;
     readonly line: number;
   };
+  /** TABLICA-WORD-SRV: only where the faculty wants no lines between columns, so other pages stay equal. */
+  readonly tableLines?: "three";
 };
 
 export type ExportCover = {

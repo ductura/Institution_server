@@ -311,6 +311,13 @@ export function orderedMarker(level: ListLevelV5, n: number): string {
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
+/** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
+function sourceOf(label: string, source: string): string {
+  const word = label.replace(/\s*:$/u, "").toLocaleLowerCase("hr");
+  const start = /^\s*(\p{L}+)\s*:/u.exec(source)?.[1]?.toLocaleLowerCase("hr");
+  return start === word ? source.trimStart() : `${label} ${source}`;
+}
+
 function layoutOf(node: ParagraphNodeV5): Layout {
   return {
     ...(node.align !== undefined ? { align: node.align } : {}),
@@ -383,7 +390,9 @@ export function buildExportModel(
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
   for (const node of doc.nodes) {
-    if (node.type !== "orderedItem") orderedRun.fill(0);
+    // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
+    if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
+    else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
@@ -487,7 +496,7 @@ export function buildExportModel(
             ? { columnWidths: node.columnWidths }
             : {}),
           ...anchored(node.id, labels.table, tables),
-          ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
+          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
       }
@@ -505,7 +514,7 @@ export function buildExportModel(
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
           ...anchored(node.id, labels.image, images),
-          ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
+          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
       }
