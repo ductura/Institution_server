@@ -5916,6 +5916,13 @@ export type Operations = {
     success: { status: 200; body: { "comparison": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "state": "in_line" | "for_review" | "exceeded"; "measuredPercent"?: number; "thresholdPercent"?: number })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
+  "work.page-shape.get": {
+    params: { "documentId": string };
+    query: { "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: { "page": { "font": string; "size": number; "spacing": number; "margins": { "top": number; "right": number; "bottom": number; "left": number }; "numberStart": "intro" | "all" | "body"; "numberPosition": "center" | "right"; "romanFront": boolean } | null }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.plan.get": {
     params: { "documentId": string };
     query: undefined;
