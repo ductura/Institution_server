@@ -6365,6 +6365,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.work_origin_segments_record_lekta(text,bigint,jsonb,integer,integer,jsonb)'), ('app.work_lekta_edits(text,bigint)'),
   -- PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: called in 409-lekta-revision-texts.sql.
   ('app.work_lekta_revision_texts(text,bigint)'),
+  -- ORIG-UPIS: called in 508-origin-shares.sql.
+  ('app.work_origin_segments_record_text(text,bigint,jsonb,integer,integer,jsonb,jsonb)'), ('app.work_origin_shares(text,bigint)'),
   ('app.work_origin_threshold_status(text)'),
   ('app.work_submitted(uuid)'), ('assistant.begin_request(uuid,uuid,uuid,integer,text,text,text,text,text,text[])'),
   ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
