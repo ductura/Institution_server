@@ -296,11 +296,14 @@ function replayerFor(
 /**
  * Checks one work's chain: segments, receipts, replay. Never throws for input
  * it is given. With `source.expected`, every receipt must name that package
- * and domain; without it, the first receipt sets them for the rest.
+ * and domain; without it, the first receipt sets them for the rest. A receipt
+ * is checked in full unless the caller brings `verifyReceipt`: only the nightly
+ * job does (../receipt-run), the offline check never.
  */
 export async function verifyEvidenceChainSource(
   source: ChainSource,
   replayers: ChainStepReplayers,
+  verifyReceipt: typeof verifySignedEvidenceReceiptV2 = verifySignedEvidenceReceiptV2,
 ): Promise<ChainVerifyResult> {
   const expected = source.expected ?? null;
   const refuse = (
@@ -351,7 +354,7 @@ export async function verifyEvidenceChainSource(
     // A receipt of another package or domain is no receipt of this work, however well it is signed.
     const binding = expected === null ? null : receiptBindingMismatch(receipt.payload, expected);
     if (binding !== null) return refuse("receipt_segment_mismatch", { segment, detail: binding });
-    const verification = await verifySignedEvidenceReceiptV2(
+    const verification = await verifyReceipt(
       receipt,
       {
         documentId: verified[index]!.segment.documentId,
