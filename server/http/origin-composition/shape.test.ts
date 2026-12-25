@@ -76,4 +76,31 @@ describe("origin composition contract", () => {
     );
     expect(text).toContain(`"const":"pasted_unknown"`);
   });
+
+  // ORIG-UPIS, OU-1a (Ductus#2106).
+  it("gives the shares of a revision the seven kinds, their coverage and no judgement", () => {
+    const shares = ROUTES.find((candidate) => candidate.id === "work.origin-shares.get")!;
+    const answer = shares.responses[0]!.body! as unknown as {
+      properties: { parts: { items: { properties: object } } };
+    };
+    expect(Object.keys(answer.properties)).toEqual([
+      "shownRevision",
+      "revision",
+      "state",
+      "basisCharacters",
+      "textCharacters",
+      "parts",
+      "comparedWithSignedRecord",
+    ]);
+    expect(Object.keys(answer.properties.parts.items.properties)).toEqual([
+      "kind",
+      "percent",
+      "characters",
+    ]);
+    const text = JSON.stringify(answer);
+    expect(text).not.toMatch(/assistantPercent|aiPercent|author|score|rank|threshold|flag/i);
+    expect(text).not.toMatch(
+      /keycode|keystroke|\bkeys?\b|speed|wpm|average|median|velocity|profile|stddev|variance/i,
+    );
+  });
 });
