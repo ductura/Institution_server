@@ -29,6 +29,7 @@ import {
   InMemoryEvidencePayloadStore,
 } from "../../external/storage/index.ts";
 import { buildV2Work } from "../../../test-support/v2-work/index.ts";
+import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 
 import {
   compareStructuredWorkVersions,
@@ -176,6 +177,38 @@ async function depsOf(record: Built, answer?: ReplaySourceResult) {
 }
 
 describe("compareWorkVersions", () => {
+  it("answers the same when reads end in reverse order", async () => {
+    const deps = await depsOf(threeRevisions());
+    const reads = reversedReads(deps.payloads.readImmutable, ({ segmentHash }) => segmentHash);
+    const reversed = { ...deps, payloads: { readImmutable: reads.read } };
+    const result = await compareWorkVersions(reversed, DOCUMENT, 1, 3);
+    expect(result.status).toBe("ok");
+    expect(result).toStrictEqual(await compareWorkVersions(deps, DOCUMENT, 1, 3));
+    expect(reads.seen.peak).toBeGreaterThan(1);
+  });
+
+  it("stops at the earliest segment that cannot be read, with its reason", async () => {
+    const record = threeRevisions();
+    const deps = await depsOf(record);
+    const answers = new Map<string, Awaited<ReturnType<typeof deps.payloads.readImmutable>>>([
+      [record.hashes[1]!, { status: "not_found" }],
+      [record.hashes[2]!, { status: "unavailable", reason: "timeout" }],
+    ]);
+    const reads = reversedReads(
+      async (locator: Parameters<typeof deps.payloads.readImmutable>[0]) =>
+        answers.get(locator.segmentHash) ?? deps.payloads.readImmutable(locator),
+      ({ segmentHash }) => segmentHash,
+    );
+    expect(
+      await compareWorkVersions(
+        { ...deps, payloads: { readImmutable: reads.read } },
+        DOCUMENT,
+        1,
+        3,
+      ),
+    ).toStrictEqual({ status: "unavailable", reason: "payload_missing" });
+  });
+
   it("answers the difference by blocks between any two revisions of the record", async () => {
     const deps = await depsOf(threeRevisions());
     expect(await compareWorkVersions(deps, DOCUMENT, 1, 3)).toStrictEqual({

@@ -69,7 +69,7 @@ function row(position: number, over: Record<string, unknown> = {}) {
     headSegmentHash: H("c"),
     receiptPayload: canonicalizeJcs(PAYLOAD),
     receiptSignature: SIGNATURE,
-    initialDocument: '{"type":"doc"}',
+    initialDocument: position === 1 ? '{"type":"doc"}' : null,
     ...over,
   };
 }
@@ -263,7 +263,7 @@ describe("readSignedChain", () => {
       [row(1, { receiptPayload: null })],
       [row(1), row(2, { headSegmentHash: H("d") })],
       [row(1), row(2, { institutionId: "1d7c5e93-4b2a-4f68-8c0e-3a9b7d1f5e42" })],
-      [row(1), row(2, { initialDocument: null })],
+      [row(1), row(2, { initialDocument: '{"type":"doc"}' })],
     ];
     for (const rows of answers) {
       const { reads } = source(rows);
