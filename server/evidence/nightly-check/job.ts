@@ -31,6 +31,7 @@ import {
   type ChainVerifyProblem,
 } from "../chain-verify/index.ts";
 import { DAY_MS, dayOf } from "../daily-root/index.ts";
+import { createReceiptRunVerifier } from "../receipt-run/index.ts";
 
 export const NIGHTLY_CHAIN_CHECK_JOB = "evidence_nightly_chain_check";
 /** One slot a day, from midnight UTC; the slot checks the day before. */
@@ -256,6 +257,7 @@ export async function runNightlyChainCheck(
   let pendingSegments = 0;
   let listed = 0;
   let after: string | null = null;
+  const verifyReceipt = createReceiptRunVerifier();
   for (;;) {
     if (signal.aborted) throw fail("aborted");
     let ids: readonly string[];
@@ -320,6 +322,7 @@ export async function runNightlyChainCheck(
                   expected,
                 },
                 deps.replayers,
+                verifyReceipt,
               );
         alarm = result.ok ? null : { problem: result.problem, at: result.at };
       } catch {
