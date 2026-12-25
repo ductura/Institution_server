@@ -25,6 +25,7 @@ export {
   renderWorkText,
   ODT_TYPE,
   pageSetupOf,
+  pageShapeOf,
   texToOmml,
   type ExportLabels,
   type SheetCsv,

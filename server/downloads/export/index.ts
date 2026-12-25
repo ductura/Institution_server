@@ -18,7 +18,7 @@ export {
   type WorkDocxInput,
 } from "./work-docx.ts";
 // ED-PAPIR-WORD-SRV: the page of the faculty's rules for the DOCX and ODT of a work.
-export { pageSetupOf } from "./faculty-page.ts";
+export { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 export { renderOdt, ODT_TYPE } from "./odt.ts";
 export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
 export { renderWorkText, type SavedTextLabels, type WorkText } from "./work-text.ts";
