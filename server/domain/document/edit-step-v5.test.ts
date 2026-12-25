@@ -196,6 +196,8 @@ const FIELDS: [string, object][] = [
   ["widthPercent", table({ widthPercent: 60 })],
   ["rowHeights", table({ rowHeights: [24] })],
   ["columnAligns", table({ columnAligns: ["left", "right"] })],
+  ["verticalAlign", table({ verticalAlign: "center" })],
+  ["cellAligns", table({ cellAligns: [{ row: 0, column: 1, horizontal: "center" }] })],
 ];
 /** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
 const change = (atom: object) => ({
@@ -224,6 +226,8 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       align: "center",
       rowHeights: [24],
       columnAligns: ["left", "right"],
+      verticalAlign: "center",
+      cellAligns: [{ row: 0, column: 1, horizontal: "center" }],
     };
     expect(v5(change(table({ columnWidths: [100, 100], ...look }, T1))).ok).toBe(true);
     // Taking a field away writes the atom without it.
@@ -253,6 +257,9 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["align", table({ align: "center" })],
       ["rowHeights", table({ rowHeights: [0] })],
       ["columnAligns", table({ columnAligns: ["right"] })],
+      ["verticalAlign", table({ verticalAlign: "top" })],
+      ["cellAligns[0]", table({ cellAligns: [{ row: 9, column: 0, vertical: "top" }] })],
+      ["cellAligns", table({ cellAligns: null })],
     ];
     for (const [field, atom] of wrong) {
       expect(v5(insert([atom]))).toEqual({

@@ -85,7 +85,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-11)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-13)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -97,6 +97,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "TABLE_ALIGN_INVALID",
       "TABLE_ROW_HEIGHTS_INVALID",
       "TABLE_COLUMN_ALIGNS_INVALID",
+      "TABLE_VERTICAL_ALIGN_INVALID",
+      "TABLE_CELL_ALIGNS_INVALID",
     ]);
   });
 });
@@ -540,20 +542,134 @@ describe("the look of a table (§2.8 to §2.11)", () => {
   });
 
   it("is not judged against rows that are themselves invalid", () => {
-    const look = { widthPercent: 1, align: "x", rowHeights: 1, columnAligns: 1 };
+    const look = {
+      widthPercent: 1,
+      align: "x",
+      rowHeights: 1,
+      columnAligns: 1,
+      verticalAlign: 1,
+      cellAligns: 1,
+    };
     expect(errorsOf(doc(table(3, { rows: [], ...look })))).toEqual([
       ["$.nodes[0].rows", "TABLE_ROWS_INVALID"],
     ]);
   });
 });
 
-describe("the optional fields together (§2.4 to §2.11)", () => {
+describe("where the text of a cell stands (§2.12, §2.13)", () => {
+  const cells = (...cellAligns: unknown[]) => ({ cellAligns });
+  const refuses = (node: object, field: string, code: string) =>
+    expect(errorsOf(doc(node))).toEqual([[`$.nodes[0].${field}`, code]]);
+  const refusesCell = (look: object, at = 0) =>
+    refuses(table(2, { ...TWO, ...look }), `cellAligns[${at}]`, "TABLE_CELL_ALIGNS_INVALID");
+  const TWO = {
+    rows: [
+      ["a", "b"],
+      ["c", "d"],
+    ],
+  };
+
+  it("takes the whole table and single cells, also one that says what its column or table says", () => {
+    for (const verticalAlign of ["center", "bottom"]) accepts(doc(table(2, { verticalAlign })));
+    accepts(doc(table(2, { ...TWO, ...cells({ row: 0, column: 1, horizontal: "center" }) })));
+    accepts(
+      doc(
+        table(2, {
+          ...TWO,
+          columnAligns: ["left", "right"],
+          verticalAlign: "center",
+          ...cells(
+            { row: 0, column: 0, horizontal: "left", vertical: "center" },
+            { row: 0, column: 1, horizontal: "right" },
+            { row: 1, column: 0, vertical: "top" },
+          ),
+        }),
+      ),
+    );
+  });
+
+  it("keeps a cell's own alignment when its column or the whole table changes", () => {
+    const own = cells({ row: 1, column: 1, horizontal: "right", vertical: "center" });
+    for (const look of [
+      { columnAligns: ["left", "right"], verticalAlign: "center" },
+      { columnAligns: ["left", "center"], verticalAlign: "bottom" },
+      {},
+    ]) {
+      accepts(doc(table(2, { ...TWO, ...look, ...own })));
+    }
+  });
+
+  it("refuses every other value of the table, the default written out among them", () => {
+    for (const verticalAlign of ["top", "middle", "", null, 1, ["center"]]) {
+      refuses(table(2, { verticalAlign }), "verticalAlign", "TABLE_VERTICAL_ALIGN_INVALID");
+    }
+  });
+
+  it("refuses a list that is no list, or holds nothing", () => {
+    for (const cellAligns of [[], null, "center", {}, 1]) {
+      refuses(table(2, { cellAligns }), "cellAligns", "TABLE_CELL_ALIGNS_INVALID");
+    }
+  });
+
+  it("refuses a cell outside the table, without an alignment, or with a wrong one", () => {
+    for (const wrong of [
+      { row: 2, column: 0, horizontal: "right" },
+      { row: 0, column: 2, horizontal: "right" },
+      { row: -1, column: 0, horizontal: "right" },
+      { row: 0.5, column: 0, horizontal: "right" },
+      { row: "0", column: 0, horizontal: "right" },
+      { column: 0, horizontal: "right" },
+      { row: 0, column: 0 },
+      { row: 0, column: 0, horizontal: "justify" },
+      { row: 0, column: 0, horizontal: null },
+      { row: 0, column: 0, horizontal: "right", vertical: null },
+      { row: 0, column: 0, vertical: "middle" },
+      null,
+      "0,0",
+    ]) {
+      refusesCell(cells(wrong));
+    }
+    const unknown = { row: 0, column: 0, horizontal: "right", color: "#FFFFFF" };
+    expect(errorsOf(doc(table(2, { ...TWO, ...cells(unknown) })))).toEqual([
+      ["$.nodes[0].cellAligns[0].color", "UNKNOWN_FIELD"],
+    ]);
+  });
+
+  it("refuses the same cell twice and cells out of order", () => {
+    const cell = (row: number, column: number) => ({ row, column, vertical: "center" });
+    refusesCell(cells(cell(0, 1), cell(0, 1)), 1);
+    refusesCell(cells(cell(0, 1), cell(0, 0)), 1);
+    refusesCell(cells(cell(1, 0), cell(0, 1)), 1);
+  });
+
+  it("takes the first cell of a merge and refuses one the merge covers", () => {
+    const merges = [{ row: 0, column: 0, rowSpan: 1, columnSpan: 2 }];
+    const rows = [
+      ["a", ""],
+      ["c", "d"],
+    ];
+    accepts(doc(table(2, { rows, merges, ...cells({ row: 0, column: 0, vertical: "center" }) })));
+    refusesCell({ rows, merges, ...cells({ row: 0, column: 1, vertical: "center" }) });
+  });
+
+  it("takes the largest table with an alignment on every cell", () => {
+    const rows = Array.from({ length: 60 }, () => Array.from({ length: 50 }, () => "1"));
+    const cellAligns = rows.flatMap((row, r) =>
+      row.map((_, c) => ({ row: r, column: c, horizontal: "right", vertical: "bottom" })),
+    );
+    accepts(doc(table(50, { rows, cellAligns })));
+  });
+});
+
+describe("the optional fields together (§2.4 to §2.13)", () => {
   const ADDED: [object, string][] = [
     [image({ alt: "Graf" }), "alt"],
     [table(1, { columnWidths: [100] }), "columnWidths"],
     [table(1, { widthPercent: 50 }), "widthPercent"],
     [table(1, { rowHeights: [24] }), "rowHeights"],
     [table(1, { columnAligns: ["right"] }), "columnAligns"],
+    [table(1, { verticalAlign: "center" }), "verticalAlign"],
+    [table(1, { cellAligns: [{ row: 0, column: 0, vertical: "center" }] }), "cellAligns"],
     [image({ wrap: true }), "wrap"],
     [image({ chartSource: chart }), "chartSource"],
   ];

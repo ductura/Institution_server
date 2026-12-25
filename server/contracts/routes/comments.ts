@@ -604,6 +604,19 @@ const StructuredChangeBlock = Type.Union([
         { minItems: 1 },
       ),
     ),
+    /** v5 §2.12 and §2.13: absent means at the top, and every cell as its column and its table. */
+    verticalAlign: Type.Optional(Type.Union([Type.Literal("center"), Type.Literal("bottom")])),
+    cellAligns: Type.Optional(
+      Type.Array(
+        closed({
+          column: TableCellIndex,
+          row: TableCellIndex,
+          horizontal: Type.Optional(literals(["left", "center", "right"])),
+          vertical: Type.Optional(literals(["top", "center", "bottom"])),
+        }),
+        { minItems: 1 },
+      ),
+    ),
     cellFills: Type.Optional(
       Type.Array(
         closed({

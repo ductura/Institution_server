@@ -1,19 +1,24 @@
 /**
  * How a table of document v5 stands on the page (docs/contracts/
- * document-schema-v5.md §2.8 to §2.11): its width and place, the least height
- * of its rows and the alignment of its columns. One look has one writing: a
- * value that says nothing more than its absence is refused, never dropped.
+ * document-schema-v5.md §2.8 to §2.13): its width and place, the least height
+ * of its rows and where the text stands in its columns and cells. A value that
+ * says nothing more than its absence is refused, never dropped. The one
+ * exception is a cell that names the alignment its column or table has too:
+ * it keeps that one when the column or the table changes.
  */
 import {
+  CELL_VERTICAL_ALIGNS,
   COLUMN_ALIGNS,
   COLUMN_WIDTH_UNIT,
   MAX_ROW_HEIGHT_PT,
   MIN_TABLE_COLUMN_PERCENT,
   MIN_TABLE_WIDTH_PERCENT,
   TABLE_ALIGNS,
+  TABLE_VERTICAL_ALIGNS,
+  type TableCellAlign,
   type TableLook,
 } from "./schema.ts";
-import { isInteger, type Raw } from "./validate-table-v4.ts";
+import { cellList, isInteger, type Raw } from "./validate-table-v4.ts";
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 
 /** Checked only against valid rows; `columnWidths` is undefined when absent or itself refused. */
@@ -22,6 +27,7 @@ export function validateTableLook(
   path: string,
   rows: readonly (readonly string[])[],
   columnWidths: readonly number[] | undefined,
+  covered: ReadonlySet<string>,
   errors: ValidationError[],
 ): TableLook {
   const look: TableLook = {};
@@ -53,7 +59,45 @@ export function validateTableLook(
   read("columnAligns", "TABLE_COLUMN_ALIGNS_INVALID", (own) =>
     listOf(own, columns, "left", (align) => oneOf(COLUMN_ALIGNS, align)),
   );
+  read("verticalAlign", "TABLE_VERTICAL_ALIGN_INVALID", (own) => oneOf(TABLE_VERTICAL_ALIGNS, own));
+  if (Object.hasOwn(raw, "cellAligns")) {
+    const own = cellAligns(raw.cellAligns, `${path}.cellAligns`, rows, covered, errors);
+    if (own) look.cellAligns = own;
+  }
   return look;
+}
+
+/** §2.13: a cell of the table that no merge covers, with at least one alignment of its own. */
+function cellAligns(
+  value: unknown,
+  path: string,
+  rows: readonly (readonly string[])[],
+  covered: ReadonlySet<string>,
+  errors: ValidationError[],
+): TableCellAlign[] | undefined {
+  const code = "TABLE_CELL_ALIGNS_INVALID";
+  const sides = ["horizontal", "vertical"];
+  const items = cellList(value, path, ["column", "row"], code, errors, sides);
+  if (!items) return undefined;
+  const aligns: TableCellAlign[] = [];
+  items.forEach((item, i) => {
+    const { row, column } = item;
+    const horizontal = oneOf(COLUMN_ALIGNS, item.horizontal);
+    const vertical = oneOf(CELL_VERTICAL_ALIGNS, item.vertical);
+    if (
+      !isInteger(row, 0, rows.length - 1) ||
+      !isInteger(column, 0, rows[0]!.length - 1) ||
+      covered.has(`${row},${column}`) ||
+      (!horizontal && !vertical) ||
+      Object.hasOwn(item, "horizontal") !== (horizontal !== undefined) ||
+      Object.hasOwn(item, "vertical") !== (vertical !== undefined)
+    ) {
+      errors.push({ path: `${path}[${i}]`, code });
+      return;
+    }
+    aligns.push({ column, row, ...(horizontal && { horizontal }), ...(vertical && { vertical }) });
+  });
+  return aligns.length === items.length ? aligns : undefined;
 }
 
 /** Every column keeps `MIN_TABLE_COLUMN_PERCENT` of the text, its own width and that of the table together. */

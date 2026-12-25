@@ -32,6 +32,7 @@ import {
   type JcsJsonValue,
   type MarkV5,
   type RichSchemaVersion,
+  TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
 } from "../../domain/index.ts";
 
@@ -109,7 +110,7 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.7), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"image" | "table", readonly string[]>> = {
   image: ["alt", "chartSource", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS],
+  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
 };
 
 /** The added fields as clients got them: those of one group came into a schema together, all or none. */
@@ -117,6 +118,7 @@ const ADDED_TOGETHER: readonly (readonly ["image" | "table", readonly string[]])
   ...ADDED_ATOM_FIELDS_V5.image.map((field) => ["image", [field]] as const),
   ["table", ["columnWidths"]],
   ["table", TABLE_LOOK_FIELDS],
+  ["table", TABLE_CELL_ALIGN_FIELDS],
 ];
 
 const schemas = new Map<RichSchemaVersion, Schema>();
@@ -341,12 +343,13 @@ export function editStepJsonV4(pmJson: unknown): unknown {
  * (v5 §11.1). ProseMirror writes every attribute its schema knows, so a
  * range with a table or an image signed by a client whose schema lacks some
  * of the added atom fields has no such key where this schema writes `null`:
- * none of them in the first v5 clients, `alt` alone in the browser's, and
- * no look of the table before TABLICA-POLJA-V5.
+ * none of them in the first v5 clients, `alt` alone in the browser's, no
+ * look of the table before TABLICA-POLJA-V5, and no alignment of a cell
+ * before TABLICA-PORAVNANJE-V5.
  *
  * One schema wrote the whole range, so a group of fields (`ADDED_TOGETHER`) is
  * left out of every atom or of none, and only while it is `null` on all of them: a value the document
- * holds is never dropped from the claim. That gives at most 2^5 forms, each
+ * holds is never dropped from the claim. That gives at most 2^6 forms, each
  * the same content. A v4 range has none of these keys and gives no form.
  */
 export function* olderRemovedRangeForms(canonical: string): Generator<string, void, void> {
