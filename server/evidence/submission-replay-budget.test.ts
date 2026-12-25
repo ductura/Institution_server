@@ -4,7 +4,7 @@
 // are invented.
 import { createHash, generateKeyPairSync, sign as nodeSign } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   canonicalizeJcs,
@@ -331,6 +331,60 @@ describe("submission replay budget (F4S-REPLAY)", () => {
       stage: "verification",
       reason: REPLAY_BUDGET_EXCEEDED,
     });
+  });
+
+  it("waiting for storage or for other requests spends none of the budget (IP-17)", async () => {
+    const { record: submission, payloads } = await slidesRecord(10, 6, 20);
+    // Each read of storage takes a minute of this clock, twice the budget.
+    let now = 0;
+    const slow: EvidencePayloadReader = {
+      readImmutable: async (input) => {
+        await new Promise((resolve) => setImmediate(resolve));
+        now += 60_000;
+        return payloads.readImmutable(input);
+      },
+    };
+    // So does whatever else the process does between two events of the replay.
+    const others = setInterval(() => (now += 60_000), 0);
+    try {
+      const outcome = await reconstructSlidesSubmission(
+        { payloads: slow, keys, budget: { limitMs: 30_000, now: () => now } },
+        submission,
+      );
+      expect(now).toBeGreaterThan(30_000 * 2 * submission.segments.length);
+      expect(outcome.status).toBe("match");
+    } finally {
+      clearInterval(others);
+    }
+  });
+
+  it("writing the document out counts as the replay's own work", async () => {
+    // The clock moves only while the document is being written out: listing
+    // the keys of the canonical form moves it, and only the writing does that.
+    const { record: submission, payloads } = await slidesRecord(10, 2, 20);
+    let now = 0;
+    const original = slidesStepReplayer.toCanonical;
+    const spy = vi.spyOn(slidesStepReplayer, "toCanonical").mockImplementation((document) => {
+      return new Proxy(original(document) as Record<string, JcsJsonValue>, {
+        ownKeys(target) {
+          now += 1_000;
+          return Reflect.ownKeys(target);
+        },
+      });
+    });
+    try {
+      const outcome = await reconstructSlidesSubmission(
+        { payloads, keys, budget: { limitMs: 10_000, now: () => now } },
+        submission,
+      );
+      expect(outcome).toEqual({
+        status: "unavailable",
+        stage: "verification",
+        reason: REPLAY_BUDGET_EXCEEDED,
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("a large invented slides record stops at its budget instead of holding the server", async () => {

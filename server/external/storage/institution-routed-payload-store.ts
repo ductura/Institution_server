@@ -22,6 +22,7 @@ import {
   type S3EvidencePayloadStoreConfig,
   type StorageIdentityResult,
 } from "./s3-evidence-payload-store.ts";
+import { processReadGate, type ReadGate } from "./read-gate.ts";
 import { sha256Hex } from "./s3-signature.ts";
 import { isDayAddressedGroup } from "./day-addressed-key.ts";
 
@@ -66,7 +67,8 @@ type Warn = (message: string, fields: Record<string, string>) => void;
  *   read and matched. A failed read leaves the domain unverified and is
  *   tried again on the next write; a mismatch disables the domain until the
  *   process restarts.
- * Reads (`readImmutable`) pass the same two gates.
+ * Reads (`readImmutable`) pass the same two gates, and take a place among the
+ * reads of the whole process (`processReadGate`), whichever store they use.
  */
 export class InstitutionRoutedPayloadStore
   implements
@@ -78,6 +80,7 @@ export class InstitutionRoutedPayloadStore
 {
   private readonly domains = new Map<string, Domain>();
   private readonly warn: Warn;
+  private readonly gate: ReadGate;
 
   constructor(
     domains: readonly {
@@ -86,8 +89,10 @@ export class InstitutionRoutedPayloadStore
       store: DomainPayloadStore;
     }[],
     warn: Warn = (message, fields) => console.warn(message, fields),
+    gate: ReadGate = processReadGate,
   ) {
     this.warn = warn;
+    this.gate = gate;
     for (const { label, institutionId, store } of domains) {
       if (this.domains.has(institutionId)) {
         throw new EvidenceStorageConfigError(
@@ -233,7 +238,9 @@ export class InstitutionRoutedPayloadStore
     if (domain === null) return UNAVAILABLE;
     let read: unknown;
     try {
-      read = await domain.store.readImmutable(input);
+      read = await this.gate(`${input.institutionId}/${input.evidencePackageId}`, () =>
+        domain.store.readImmutable(input),
+      );
     } catch {
       read = null;
     }

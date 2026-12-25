@@ -279,8 +279,11 @@ export async function reconstructTextSubmission<TV1, TV2, TV3, TV4 = unknown, TV
 }
 
 /**
- * F4S-REPLAY: how long the replay of one submission of a slides or
- * spreadsheet work may run, from its first event. Each event is bounded by its
+ * F4S-REPLAY: how much time the replay of one submission of a slides or
+ * spreadsheet work may take for itself, from its first event. Only its own
+ * work counts: waiting for storage or for other requests spends none of it, so
+ * a submission never runs out because others submit at the same time (IP-17;
+ * each read of storage has its own deadline). Each event is bounded by its
  * own size (`applySlideSteps`, `applySheetSteps`) and the replay yields to
  * other requests between events (the hash of each event is awaited), so a
  * long record no longer holds the server; this bound keeps it from taking an
@@ -309,23 +312,45 @@ function withReplayBudget<TDocument>(
   replayer: EvidenceStepReplayerV2<TDocument>,
   budget: SubmissionReplayBudget,
 ): { replayer: EvidenceStepReplayerV2<TDocument>; exceeded: () => boolean } {
-  let startedAt: number | null = null;
+  let started = false;
+  let spent = 0;
   let exceeded = false;
+  // The replayer is synchronous, so the clock sees only its own work.
+  const counted = <T>(work: () => T): T => {
+    if (!started) return work();
+    const from = budget.now();
+    try {
+      return work();
+    } finally {
+      spent += budget.now() - from;
+    }
+  };
+  const { digest } = replayer;
   return {
     replayer: {
       transactionFormat: replayer.transactionFormat,
       load: (canonical) => replayer.load(canonical),
       apply(document, event) {
-        const now = budget.now();
-        startedAt ??= now;
-        if (exceeded || now - startedAt > budget.limitMs) {
+        started = true;
+        if (exceeded || spent > budget.limitMs) {
           exceeded = true;
           throw new Error(REPLAY_BUDGET_EXCEEDED);
         }
-        return replayer.apply(document, event);
+        return counted(() => replayer.apply(document, event));
       },
-      toCanonical: (document) => replayer.toCanonical(document),
-      ...(replayer.digest && { digest: replayer.digest }),
+      toCanonical(document) {
+        // The caller writes the result out in the same turn, before it awaits
+        // the hash; for a large document that is most of the work, so the
+        // clock stops only when the turn ends.
+        if (started) {
+          const from = budget.now();
+          queueMicrotask(() => {
+            spent += budget.now() - from;
+          });
+        }
+        return replayer.toCanonical(document);
+      },
+      ...(digest && { digest: (document: TDocument) => counted(() => digest(document)) }),
     },
     exceeded: () => exceeded,
   };
