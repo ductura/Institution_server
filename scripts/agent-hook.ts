@@ -10,8 +10,8 @@ import * as path from "node:path";
 const LARGE_DOC_BYTES = 16_000;
 const LARGE_FILE_BYTES = 64_000;
 const OUTLINE_LIMIT = 80;
-// The settings compact a session at 200k tokens, so the reminder comes before that.
-const CONTEXT_REMIND_AT = 150_000;
+// The settings compact a session at 300k tokens, so the reminder comes before that.
+const CONTEXT_REMIND_AT = 250_000;
 const TAIL_BYTES = 2_000_000;
 
 const VISUAL = /\.(png|jpe?g|gif|webp|bmp|pdf)$/i;

@@ -85,14 +85,14 @@ describe("read", () => {
 });
 
 describe("budget", () => {
-  it("reminds from 150k tokens of the last call in the main session", () => {
-    expect(budget(usage(150_000), usage(5_000, { isSidechain: true }))).toContain("150k tokens");
-    expect(budget(usage(200_000), usage(149_999))).toBe("");
+  it("reminds from 250k tokens of the last call in the main session", () => {
+    expect(budget(usage(250_000), usage(5_000, { isSidechain: true }))).toContain("250k tokens");
+    expect(budget(usage(300_000), usage(249_999))).toBe("");
   });
 
   it("is quiet after the session was compacted", () => {
     const compacted = JSON.stringify({ type: "system", subtype: "compact_boundary" });
-    expect(budget(usage(200_000), compacted)).toBe("");
+    expect(budget(usage(300_000), compacted)).toBe("");
   });
 });
 
