@@ -150,6 +150,7 @@ SELECT v.tbl || '.' || c.col, v.reason
     ('collaboration.suggestion', '{base_hash}', 'fingerprint of the text a suggestion was made on'),
     ('collaboration.suggestion_application', '{base_hash,result_hash}', 'fingerprint of the text before and after a suggestion'),
     ('collaboration.teacher_edit', '{content_hash,previous_hash}', 'fingerprint of the text before and after an edit'),
+    ('evidence.chain_part_check', '{document_hash,first_segment_hash,last_receipt_hash,last_segment_hash,previous_segment_hash}', 'fingerprints of the evidence chain'),
     ('evidence.document', '{current_content_hash}', 'fingerprint of the text, part of the evidence'),
     ('evidence.document_checkpoint', '{content_hash}', 'fingerprint of the text, part of the evidence'),
     ('evidence.document_revision', '{content_hash}', 'fingerprint of the text, part of the evidence'),
