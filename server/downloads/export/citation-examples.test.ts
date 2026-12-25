@@ -20,6 +20,7 @@ const CITATION = new URL("../../domain/citation/", import.meta.url);
 const SHARED: Readonly<Record<string, string>> = {
   "./examples.json": "43b714f9366dfad3542d00f3e0b04e68dd91fc04e55beaccb72f44ad2c741252",
   "./fpzg/citation.json": "8a9378a020a7af2d532a54295d0ecab66e9a872d35ea873751a3d84166ff1ae8",
+  "./order.json": "d9b5984cbef21d024751b34a6ff94829a2bb54cf59d778bc5df8e59e3410690d",
   "./styles/apa.json": "6ed2ebf52e8a46fea1a14501ffc5bbc4c87fe7ee134db04cfa736a7f06cf0428",
   "./styles/chicago.json": "fea6015abf3071d0871ccb928ca1ff7643844aa4cfa3bf036a1cfb979b2a16ac",
   "./styles/ieee.json": "f310ef55fecab8fe32aa49d54bce9544455c49d1fb1ee8744a401a3d05b53457",

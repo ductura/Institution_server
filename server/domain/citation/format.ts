@@ -1,7 +1,6 @@
+import { compareInList } from "./order.ts";
 import type { CitationStyle } from "./style.ts";
 import { CitationInputError, type Author, type Person, type Source } from "./types.ts";
-
-const collator = new Intl.Collator("hr", { sensitivity: "base" });
 
 function required(value: string | undefined, field: string): string {
   const trimmed = value?.trim() ?? "";
@@ -219,7 +218,7 @@ function sortKey(author: Author): string {
 function compareSources(a: Source, b: Source): number {
   const length = Math.min(a.authors.length, b.authors.length);
   for (let i = 0; i < length; i++) {
-    const byName = collator.compare(sortKey(a.authors[i]!), sortKey(b.authors[i]!));
+    const byName = compareInList(sortKey(a.authors[i]!), sortKey(b.authors[i]!));
     if (byName !== 0) return byName;
   }
   if (a.authors.length !== b.authors.length) return a.authors.length - b.authors.length;
@@ -269,7 +268,7 @@ export function assignYearSuffixes<T extends Source>(sources: readonly T[]): T[]
     const taken = new Set(group.flatMap((s) => (s.yearSuffix === undefined ? [] : [s.yearSuffix])));
     const unsuffixed = group
       .filter((s) => s.yearSuffix === undefined)
-      .sort((x, y) => collator.compare(x.title, y.title));
+      .sort((x, y) => compareInList(x.title, y.title));
     let next = 0;
     for (const source of unsuffixed) {
       while (taken.has(yearSuffixAt(next))) next++;
