@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.453.0",
+    "version": "1.457.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -26092,6 +26092,27 @@
                               "minimum": 0,
                               "maximum": 9007199254740991,
                               "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "arrivals": {
+                      "additionalProperties": false,
+                      "description": "Per segment hash on this page, every one of them: `receivedAt`, the whole UTC minute in which the server accepted the segment, and `late`, true when it came more than five minutes after the device recorded it (written without a connection, or sent later). The minute of the device is in the segment. A fact of transport, never of the writer: no delay is named, and the order of the record is that of the chain. The same for owner and teacher. Since 1.457.0.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["receivedAt", "late"],
+                          "properties": {
+                            "receivedAt": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                              "type": "string"
+                            },
+                            "late": {
+                              "type": "boolean"
                             }
                           }
                         }

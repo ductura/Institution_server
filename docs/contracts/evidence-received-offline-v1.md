@@ -48,4 +48,11 @@ evidence.segment_arrival (
 
 - Oznaka je samo da ili ne o prijenosu. Iz vremena se ne računa ni ne izlaže trajanje, brzina, stanka ni bilo kakva mjera (pr. 4).
 - Nema procjene ponašanja studenta. Oznaka ne blokira, ne ulazi u ocjenu i ne rangira.
-- Prikaz u sučelju i ruta `/api/v1` za oznaku nisu dio ovog koraka. Nova SRV ruta traži zaseban zadatak i odluku.
+
+## U reprodukciji (R-132, R-169; API 1.457.0)
+
+`evidence.replay.post` uz svaki odsječak stranice daje `arrivals[segmentHash] = { receivedAt, late }`: cijelu UTC minutu primitka i istu oznaku. Vrijeme uređaja već je u odsječku. Migracije nema; retci su oni iz `app.read_replay_sessions`, s istim čitateljima i istim rezom predaje.
+
+- Minuta primitka je odrezana, pa se primitak unutar pete minute računa kao kasan. Razlika prema pogledu postoji samo za primitak točno na početku te minute.
+- Odgovor ne nosi kašnjenje, a redoslijed ostaje onaj iz lanca. Vlasnik i nastavnik dobivaju isto.
+- Odsječak bez retka primitka ruši cijelu stranicu (`503` ili `409 record_changed`), nikad ne daje nepotpun odgovor.

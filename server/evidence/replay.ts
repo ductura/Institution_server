@@ -50,6 +50,14 @@
 // listing through the same viewers and the same cut, as the resolutions;
 // the segment bytes and the chain are as stored, and nothing is inferred of
 // who wrote the rest of the text.
+//
+// R-132, R-169 (Ductus#2111): the page also says, for each of its segments,
+// the whole UTC minute in which the server accepted it and whether it came
+// later than an online segment can (`arrivals`), by the rule of PRODUCT §5
+// rule 10 (isReceivedOffline). The time of the device is in the segment
+// itself. Neither the delay nor anything derived from it is sent; the order
+// of the record stays that of the chain. Read as the sessions, from the same
+// rows, so nothing of the record is written or changed.
 import type {
   ReplayHead,
   ReplayResolutionReader,
@@ -61,6 +69,7 @@ import type {
 } from "../database/index.ts";
 import {
   canonicalizeJcs,
+  isReceivedOffline,
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V2_JCS,
@@ -113,6 +122,8 @@ type ReplayRecord = {
   initial: string;
   final: string;
   restoreShaped: boolean;
+  /** The minute of the device in which the segment ended. */
+  recordedAt: string;
 };
 
 export type ReplayReaderDeps = {
@@ -153,6 +164,9 @@ export type ReplaySession = {
   endedAt: string;
 };
 
+/** R-132: when the server accepted a segment, a whole UTC minute, and whether it came late. */
+export type ReplayArrival = { receivedAt: string; late: boolean };
+
 /**
  * SRV-PRIJEDLOG-DNEVNIK: the event "accepted teacher's suggestion" of one
  * segment. The segment's revision is exactly the suggestion applied to
@@ -192,6 +206,8 @@ export type ReplayPage = {
   sessions: ReplaySession[];
   /** Per segment on this page whose revision holds an accepted teacher's suggestion. */
   suggestions: Record<string, ReplaySuggestion>;
+  /** Per segment on this page: when the server accepted it. */
+  arrivals: Record<string, ReplayArrival>;
 };
 
 export type ReplayUnavailableReason =
@@ -289,6 +305,19 @@ export function sessionsOf(
 }
 
 /**
+ * R-132: when the server accepted a segment. The rows give the acceptance as
+ * a whole minute, cut down, so a segment is late exactly when that minute is
+ * the fifth after the recorded one or later: the answer of the view
+ * evidence.segment_arrival, which has the exact time, but for an acceptance
+ * on the very start of the fifth minute. The millisecond makes that minute
+ * count as passed the threshold.
+ */
+export function arrivalOf(recordedAt: string, acceptedMinute: string): ReplayArrival {
+  const accepted = new Date(Date.parse(acceptedMinute) + 1).toISOString();
+  return { receivedAt: acceptedMinute, late: isReceivedOffline(recordedAt, accepted) };
+}
+
+/**
  * SRV-VRACANJE-VERZIJE-DNEVNIK: whether the last change of a segment has the
  * shape the editor gives a restore (WEB restore-editor.ts: one change of the
  * whole sheet, source `unattributed`, ORIG-VRSTA-WEB). Typing, a paste or any
@@ -345,6 +374,7 @@ export async function readReplayPage(
     restores: {},
     sessions: [],
     suggestions: {},
+    arrivals: {},
   };
   if (hashes.length === 0) {
     return from === 0 ? { status: "ok", body: canonicalizeJcs(page) } : { status: "not_found" };
@@ -389,6 +419,7 @@ export async function readReplayPage(
       initial: verified.segment.initialDocumentHash,
       final: verified.segment.finalDocumentHash,
       restoreShaped: restoreShaped(verified.segment),
+      recordedAt: verified.segment.observedEndedAt,
     };
   }
 
@@ -423,6 +454,7 @@ export async function readReplayPage(
   const resumeHashes = new Set<string>();
   // The segments on this page whose last change is a restore's (restoreShaped).
   const restoreShapedHashes = new Set<string>();
+  const recordedAt = new Map<string, string>();
   let pageBytes = 0;
   let index = from;
   const encoder = new TextEncoder();
@@ -440,6 +472,7 @@ export async function readReplayPage(
     if (page.segments.length > 0 && pageBytes + cost > MAX_REPLAY_PAGE_BYTES) break;
     page.segments.push(current.text);
     if (current.restoreShaped) restoreShapedHashes.add(current.hash);
+    recordedAt.set(current.hash, current.recordedAt);
     pageBytes += cost;
     if (resumes) resumeHashes.add(initial);
     if (index === 0) start = initial;
@@ -535,27 +568,30 @@ export async function readReplayPage(
     }
   }
 
-  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only.
-  // Read after the listing, as the marks: a segment listed is still there
+  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
+  // and R-132: the arrival of this page's segments, from the same rows. Read after the listing, as the marks: a segment listed is still there
   // unless a submission since cut it, and a record that no longer holds the
-  // head is a changed record, never a page with a session missing.
-  if (from === 0) {
-    let read;
-    try {
-      read = await deps.sessions.readSessions(documentId);
-    } catch {
-      return unavailable("sessions_unavailable");
-    }
-    if (read.status === "unauthenticated") return { status: "unauthenticated" };
-    if (read.status !== "found") return unavailable("sessions_unavailable");
-    const sessions = sessionsOf(hashes, read.segments);
-    if (sessions === null) {
-      const again = await listing(deps.source, documentId);
-      if (again.status !== "found") return again;
-      if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
-      return unavailable("sessions_unavailable");
-    }
-    page.sessions = sessions;
+  // head is a changed record, never a page with a session or an arrival missing.
+  let accepts;
+  try {
+    accepts = await deps.sessions.readSessions(documentId);
+  } catch {
+    return unavailable("sessions_unavailable");
+  }
+  if (accepts.status === "unauthenticated") return { status: "unauthenticated" };
+  if (accepts.status !== "found") return unavailable("sessions_unavailable");
+  const sessions = sessionsOf(hashes, accepts.segments);
+  if (sessions === null) {
+    const again = await listing(deps.source, documentId);
+    if (again.status !== "found") return again;
+    if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
+    return unavailable("sessions_unavailable");
+  }
+  if (from === 0) page.sessions = sessions;
+  for (const row of accepts.segments) {
+    const recorded = recordedAt.get(row.segmentHash);
+    if (recorded !== undefined)
+      page.arrivals[row.segmentHash] = arrivalOf(recorded, row.acceptedAt);
   }
 
   // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
