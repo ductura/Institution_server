@@ -1,6 +1,7 @@
 /**
  * The table of document v4 (docs/contracts/document-schema-v4.md §5.1) and of
- * v5, which adds `columnWidths` (document-schema-v5.md §2.5), for
+ * v5, which adds `columnWidths` (document-schema-v5.md §2.5) and the look
+ * of the table (`validate-table-look.ts`), for
  * `validateRichDocument`, and the field rules the image and the cover share.
  * The caller checks the block's keys and id; these check the fields. Nothing
  * is repaired, and a valid value is copied from known fields only.
@@ -15,12 +16,15 @@ import {
   MAX_TABLE_CELLS,
   MAX_TABLE_CELL_CODE_POINTS,
   MIN_COLUMN_WIDTH,
+  TABLE_LOOK_FIELDS,
   type NodeId,
   type RichSchemaVersion,
   type TableCellFill,
+  type TableLook,
   type TableMerge,
   type TableNodeV5,
 } from "./schema.ts";
+import { validateTableLook } from "./validate-table-look.ts";
 import { checkUnknownFields } from "./validate-sources.ts";
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 
@@ -39,7 +43,9 @@ export const TABLE_FIELDS = new Set([
   "title",
   "source",
 ]);
-export const TABLE_FIELDS_V5 = new Set([...TABLE_FIELDS, "columnWidths"]);
+/** What a table has only in v5. */
+export const TABLE_ADDED_FIELDS_V5 = ["columnWidths", ...TABLE_LOOK_FIELDS] as const;
+export const TABLE_FIELDS_V5 = new Set([...TABLE_FIELDS, ...TABLE_ADDED_FIELDS_V5]);
 const COLOR = /^#[0-9a-f]{6}$/;
 
 /** A JSON integer: safe, and never -0 (contract §1). */
@@ -90,8 +96,8 @@ export function figureTexts(
 }
 
 /**
- * §5.1 and v5 §2.5. Merges, fills and column widths are checked against the
- * rows only when those are valid. In v4 `columnWidths` is the caller's UNKNOWN_FIELD.
+ * §5.1 and v5 §2.5, §2.8 to §2.11. Merges, fills and the fields of v5 are checked
+ * against the rows only when those are valid. In v4 the latter are the caller's UNKNOWN_FIELD.
  */
 export function validateTable(
   raw: Raw,
@@ -112,6 +118,7 @@ export function validateTable(
   let merges: TableMerge[] | undefined;
   let cellFills: TableCellFill[] | undefined;
   let columnWidths: number[] | undefined;
+  let look: TableLook = {};
   if (rows !== null) {
     const covered = new Set<string>();
     merges = Object.hasOwn(raw, "merges")
@@ -126,6 +133,9 @@ export function validateTable(
         errors.push({ path: `${path}.columnWidths`, code: "TABLE_COLUMN_WIDTHS_INVALID" });
       }
     }
+    if (version === DOCUMENT_SCHEMA_VERSION_V5) {
+      look = validateTableLook(raw, path, rows, columnWidths, errors);
+    }
   }
   if (id === null || rows === null || errors.length > before) return null;
   return {
@@ -139,6 +149,7 @@ export function validateTable(
     ...(cellFills ? { cellFills } : {}),
     ...(merges ? { merges } : {}),
     ...(columnWidths ? { columnWidths } : {}),
+    ...look,
     ...texts,
   };
 }

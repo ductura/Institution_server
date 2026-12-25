@@ -193,6 +193,9 @@ const FIELDS: [string, object][] = [
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
+  ["widthPercent", table({ widthPercent: 60 })],
+  ["rowHeights", table({ rowHeights: [24] })],
+  ["columnAligns", table({ columnAligns: ["left", "right"] })],
 ];
 /** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
 const change = (atom: object) => ({
@@ -216,7 +219,13 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
   it("reads a change of every field on an atom that keeps its id", () => {
     const all = image({ alt: "Graf", wrap: true, chartSource: CHART }, T1);
     expect(v5(change(all)).ok).toBe(true);
-    expect(v5(change(table({ columnWidths: [100, 100] }, T1))).ok).toBe(true);
+    const look = {
+      widthPercent: 60,
+      align: "center",
+      rowHeights: [24],
+      columnAligns: ["left", "right"],
+    };
+    expect(v5(change(table({ columnWidths: [100, 100], ...look }, T1))).ok).toBe(true);
     // Taking a field away writes the atom without it.
     expect(v5(change(image({}, T1))).ok).toBe(true);
   });
@@ -240,6 +249,10 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["columnWidths", table({ columnWidths: null })],
       ["columnWidths", table({ columnWidths: [100] })],
       ["columnWidths", table({ columnWidths: [100, 101] })],
+      ["widthPercent", table({ widthPercent: null })],
+      ["align", table({ align: "center" })],
+      ["rowHeights", table({ rowHeights: [0] })],
+      ["columnAligns", table({ columnAligns: ["right"] })],
     ];
     for (const [field, atom] of wrong) {
       expect(v5(insert([atom]))).toEqual({
@@ -258,6 +271,7 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
     });
     expect(refused(v5(insert([table({ alt: "Graf" })])))).toBe("unknown_field");
     expect(refused(v5(insert([image({ columnWidths: [100] })])))).toBe("unknown_field");
+    expect(refused(v5(insert([image({ rowHeights: [1] })])))).toBe("unknown_field");
     expect(refused(v5(markup("paragraph", { alt: "Graf" })))).toBe("unknown_field");
   });
 

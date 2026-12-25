@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { jcsUtf8Bytes } from "../forensics/index.ts";
 import { REVISION_ZERO_V5_JCS, REVISION_ZERO_V5_SHA256 } from "./revision-zero.ts";
+import { TABLE_LOOK_FIELDS } from "./schema.ts";
 import { validateVersionedDocument, type ValidationError } from "./validate.ts";
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 
@@ -88,7 +89,7 @@ describe("golden vectors of document v5", () => {
     for (const indent of [0, 5]) expect(text).toContain(`"indent":${indent}`);
     for (let level = 0; level <= 8; level += 1) expect(text).toContain(`"level":${level}`);
     expect(text).toContain('"strike"');
-    for (const field of ["alt", "columnWidths", "wrap", "chartSource"]) {
+    for (const field of ["alt", "columnWidths", "wrap", "chartSource", ...TABLE_LOOK_FIELDS]) {
       expect(text).toContain(`"${field}":`);
     }
   });

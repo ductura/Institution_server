@@ -589,6 +589,7 @@ describe("student print layout", () => {
     citationStyle: null,
     titlePageTemplateId: null,
     declarationId: null,
+    tableLines: "grid" as const,
     rules,
   });
   const start = rule("page-number-start-at-intro", true);

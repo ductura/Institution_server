@@ -110,6 +110,7 @@ import {
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
+  createWorkPageShapeRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -1453,6 +1454,13 @@ const SESSION_ROUTES = {
   "work.export-rules.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/rules`,
+    body: () => undefined,
+    live: 404,
+  },
+  // REPRO-OBLIK-LISTA: the page of a work it may not read is 404, as a missing work.
+  "work.page-shape.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/page-shape`,
     body: () => undefined,
     live: 404,
   },
@@ -6494,6 +6502,7 @@ const FACTORIES = [
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
+  "createWorkPageShapeRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
@@ -6858,6 +6867,7 @@ const MOUNTED = [
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),
+  createWorkPageShapeRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),

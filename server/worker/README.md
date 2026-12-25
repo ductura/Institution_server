@@ -51,6 +51,10 @@ Ništa izravno. Čita i piše samo kroz portove `database` (red potvrda, ključe
 
 Granica od najviše 32 istodobna čitanja (`EVIDENCE_READ_AHEAD`) vrijedi za jedan lanac, odnosno jedan zahtjev. Zajedničke granice za cijeli proces još nema, pa se čitanja istodobnih zahtjeva zbrajaju. Svako čitanje ima vlastiti rok.
 
+## Poznate granice
+
+Granica od najviše 32 istodobna čitanja (`EVIDENCE_READ_AHEAD`) vrijedi za jedan lanac, odnosno jedan zahtjev. Zajedničke granice za cijeli proces još nema, pa se čitanja istodobnih zahtjeva zbrajaju. Svako čitanje ima vlastiti rok.
+
 ## Što ne smije uvoziti
 
 Ništa osim `log`, `database`, `evidence` i `external/storage` (port žiga `external/tsa` predaje sastavljač) (docs/server-map.md §2), i to samo tipove iz `external/storage`. Ključ potpisa ne čita iz okoline ni datoteke: dobiva ga kao port potpisa, u testovima uvijek lažni.

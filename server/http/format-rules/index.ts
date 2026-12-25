@@ -107,6 +107,7 @@ export async function readFormatRules(
               citationStyle: format.citationStyle,
               titlePageTemplateId: format.titlePageTemplateId,
               declarationId: format.declarationId,
+              tableLines: format.tableLines,
               rules: format.rules,
             },
           }),
