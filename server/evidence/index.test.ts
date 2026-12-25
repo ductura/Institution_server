@@ -73,6 +73,7 @@ describe("server/evidence public interface", () => {
       "nightlyChainCheckLogSinks",
       "normalizeSubmissionMessage",
       "objectKeysWritten",
+      "orderedReads",
       "parseClosedJsonObject",
       "parseWitnessVerifierKey",
       "readEvidenceExport",

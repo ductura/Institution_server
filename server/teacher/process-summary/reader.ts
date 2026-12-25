@@ -13,13 +13,17 @@ export async function readProcessSummaryDetails(
   payloads: InstitutionEvidencePayloadReader,
   sessionWordsCounter: SessionWordsCounter = SESSION_WORDS_COUNTER,
 ): Promise<ReadResult> {
+  // Kept in the order the summary asks for them, which is the chain's: reads
+  // that run at once may end in another order.
   const accepted: Uint8Array[] = [];
+  let asked = 0;
   const result = await readSummary({
     async readImmutable(locator) {
+      const position = asked++;
       const stored = await payloads.readImmutable(locator);
       if (stored.status !== "found") return stored;
       const bytes = new Uint8Array(stored.bytes);
-      accepted.push(bytes);
+      accepted[position] = bytes;
       return { status: "found", bytes };
     },
   });

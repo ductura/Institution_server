@@ -119,3 +119,4 @@ export {
   type PrintedReferences,
   type PrintedStyleId,
 } from "./citation/index.ts";
+export { EVIDENCE_READ_AHEAD, orderedReads } from "./ordered-reads.ts";

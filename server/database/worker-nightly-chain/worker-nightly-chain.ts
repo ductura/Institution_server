@@ -97,7 +97,8 @@ const CHAIN_SQL =
   'SELECT chain_position::text AS "position", institution_id::text AS "institutionId",' +
   ' segment_hash AS "segmentHash", head_segment_hash AS "headSegmentHash",' +
   ' receipt_payload AS "receiptPayload", receipt_signature AS "receiptSignature",' +
-  ' initial_document AS "initialDocument"' +
+  // The text belongs to the chain, not to a segment: only the first row carries it.
+  ' CASE WHEN chain_position = 1 THEN initial_document END AS "initialDocument"' +
   " FROM app.worker_package_signed_chain($1::uuid, $2::text)";
 const CHAIN_COLUMNS = [
   "position",
@@ -237,11 +238,12 @@ export function createWorkerNightlyChainSource(options: {
           (signed && typeof row.receiptPayload !== "string") ||
           // A signed receipt always has its signature, and one still waiting has none.
           signed === (row.receiptSignature === null) ||
-          // The same on every row of one read: two snapshots are no chain.
+          // One institution and head on every row and one text on the first: two
+          // snapshots are no chain.
           (first !== null &&
             (row.institutionId !== first.institutionId ||
               row.headSegmentHash !== first.headSegmentHash ||
-              row.initialDocument !== first.initialDocument))
+              row.initialDocument !== null))
         ) {
           return unavailable("invalid_row");
         }

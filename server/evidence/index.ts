@@ -243,3 +243,5 @@ export {
 } from "./team-document/index.ts";
 // The reconstruction of a work's chain, which a team's shared document shares with every work.
 export { reconstructSubmission, type SubmissionRecord } from "./submission-reconstruction.ts";
+// IP-17: the nightly check reads a chain ahead with the same rule as a submission.
+export { orderedReads } from "../domain/index.ts";
