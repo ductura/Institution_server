@@ -85,6 +85,16 @@ const READINGS_OF: ReadonlyMap<NightlyUnreadableReason, number> = new Map([
   ["storage_not_answering", MAX_NIGHTLY_OUTAGE_READ_ATTEMPTS],
 ]);
 
+/**
+ * The failed readings of one work: those its storage did not answer and all
+ * others. Neither is ever set back, so reasons that take turns still end.
+ */
+type NightlyReadings = {
+  readonly outage: number;
+  readonly own: number;
+};
+const NO_READINGS: NightlyReadings = { outage: 0, own: 0 };
+
 /** The id of an evidence package, as the database writes it. */
 const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/u;
 
@@ -306,7 +316,7 @@ export type NightlyChainCheckProgress = {
   unverified: number;
   pendingSegments: number;
   /** The works to read again, with the number of failed readings. */
-  readonly unread: Map<string, number>;
+  readonly unread: Map<string, NightlyReadings>;
 };
 
 export const newNightlyProgress = (): NightlyChainCheckProgress => ({
@@ -421,8 +431,11 @@ export async function runNightlyChainCheck(
     }
     // The list is the direct check of the database: when it does not answer either, the run ends.
     if (read.reason === "database_source_failed") await list(null, 1);
-    const readings = (progress.unread.get(id) ?? 0) + 1;
-    if (readings < (READINGS_OF.get(read.reason) ?? 1)) {
+    // Each kind on its own: the readings an outage took are not the work's.
+    const spent = progress.unread.get(id) ?? NO_READINGS;
+    const kind = read.reason === "storage_not_answering" ? "outage" : "own";
+    const readings = { ...spent, [kind]: spent[kind] + 1 };
+    if (readings[kind] < (READINGS_OF.get(read.reason) ?? 1)) {
       progress.unread.set(id, readings);
       return;
     }
@@ -456,7 +469,7 @@ export async function runNightlyChainCheck(
     if (progress.listed + ids.length > MAX_NIGHTLY_CHAIN_CHECK_WORKS) throw fail("too_many_works");
     for (const id of ids) {
       // Unread until it is read: a run that ends here leaves it for the next one, after the others.
-      progress.unread.set(id, 0);
+      progress.unread.set(id, NO_READINGS);
       progress.after = id;
       progress.listed += 1;
       await attempt(id);

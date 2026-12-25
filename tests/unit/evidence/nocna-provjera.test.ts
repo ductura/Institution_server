@@ -775,6 +775,32 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
       expect(db.readChain).toHaveBeenCalledTimes(MAX_NIGHTLY_OUTAGE_READ_ATTEMPTS + 1);
     });
 
+    it("the readings an outage took are not counted as the work's own, and taking turns still ends", async () => {
+      const works = three({});
+      const { deps: d, db, alarms } = deps(works);
+      const reads = (outage: number, own: number) => [
+        ...Array<string>(outage).fill("storage_not_answering"),
+        ...Array<string>(own).fill("storage_unavailable"),
+      ];
+      const own = MAX_NIGHTLY_READ_ATTEMPTS;
+      const reasons: Record<string, string[]> = {
+        // Readable again before its own readings are spent.
+        [WORK_A]: reads(own * 2, own - 1),
+        // Never readable, the two reasons in turn.
+        [WORK_B]: Array.from({ length: own }, () => reads(1, 1)).flat(),
+      };
+      db.readChain.mockImplementation(async (id) => {
+        const reason = reasons[id]?.shift();
+        return reason === undefined ? works[id]! : { status: "unavailable", reason };
+      });
+      expect((await untilClosed(d)).summary).toMatchObject({
+        checked: 2,
+        broken: 0,
+        unverified: 1,
+      });
+      expect(alarms).toStrictEqual([unread(WORK_B, "storage_unavailable")]);
+    });
+
     it("a work read at a later run is checked once and raises nothing", async () => {
       const works = three({});
       const { deps: d, db, alarms } = deps(works);
