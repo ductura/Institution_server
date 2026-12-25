@@ -12,7 +12,7 @@ Isti čitač daje i **stil navoda** (LEKTA-IZVOZ-STIL, DAN-1678), u istoj transa
 
 Isti čitač provjerava i **inačicu ispisa** te predaje (LEKTA-INACICA-ISPISA, DAN-1684): `app.work_export_print_version`, u istoj transakciji i za istu predaju. Predaja od prije zapisa čita se kao inačica 1. Inačica koju ovaj kod ne zna ispisati i predaja s oznakom 0 daju grešku, dakle 503; nikad se ne ispisuju drugom inačicom. Rad bez predaje ispisuje se inačicom koju poslužitelj trenutačno bilježi (`RECORDED_PRINT_VERSION`).
 
-`createWorkExportRulesStateReader` zove `app.work_export_rules_state` i kaže jesu li ta pravila poznata: `in_force`, `found` ili `not_recorded`. Pristup je isti kao za izvoz, uključujući vježbu i verzije nakon predaje, ali se otvaranje ne zapisuje jer tekst ne izlazi. Odgovor izvan tog popisa je greška, nikad stanje.
+`createWorkExportRulesStateReader` zove `app.work_export_rules_state` i kaže jesu li ta pravila poznata: `in_force`, `found` ili `not_recorded`. Pristup je isti kao za izvoz, uključujući vježbu i verzije nakon predaje, ali se otvaranje ne zapisuje jer tekst ne izlazi. Odgovor izvan tog popisa je greška, nikad stanje. Isto stanje i isti čitač pravila koristi `work.page-shape.get` (oblik lista u reprodukciji, isti studentu i nastavniku).
 
 ## Tko ga zove
 

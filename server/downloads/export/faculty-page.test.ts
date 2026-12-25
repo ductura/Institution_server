@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
-import { pageSetupOf } from "./faculty-page.ts";
+import { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 import { renderDocx, renderOdt, type ExportModel } from "./index.ts";
 
 // ED-PAPIR-WORD-SRV: the page of the faculty's rules in the DOCX and the ODT. Every profile,
@@ -303,4 +303,43 @@ describe("captions by the faculty's rules", () => {
       expect(cell).not.toMatch(/pageBreakBefore\/><w:keepNext/u);
     },
   );
+});
+
+// REPRO-OBLIK-LISTA: the page of the export in the units of the web's sheet.
+describe("pageShapeOf", () => {
+  it("gives the export's page in centimetres, points and lines, without the profile", () => {
+    const shape = pageShapeOf(
+      format({
+        spacing: 1.15,
+        rules: [
+          rule("margins", { top: 2.5, right: 2, bottom: 3, left: 3.5 }),
+          rule("page-number-start-at-intro", true),
+        ],
+      }),
+    );
+    expect(shape).toEqual({
+      font: "Arial",
+      size: 11,
+      spacing: 1.15,
+      margins: { top: 2.5, right: 2, bottom: 3, left: 3.5 },
+      numberStart: "intro",
+      numberPosition: "center",
+      romanFront: false,
+    });
+    expect(JSON.stringify(shape)).not.toContain("demo-profil");
+  });
+
+  it("has the usual page where the rules say nothing or are not verified", () => {
+    const quiet = { font: null, size: null, spacing: null };
+    const margins = rule("margins", { top: 4, right: 4, bottom: 4, left: 4 }, "unverified");
+    expect(pageShapeOf(format({ ...quiet, rules: [margins] }))).toEqual({
+      font: "Times New Roman",
+      size: 12,
+      spacing: 1.5,
+      margins: { top: 2.5, right: 2.5, bottom: 2.5, left: 2.5 },
+      numberStart: "body",
+      numberPosition: "center",
+      romanFront: false,
+    });
+  });
 });
