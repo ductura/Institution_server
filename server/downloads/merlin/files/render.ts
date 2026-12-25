@@ -37,6 +37,7 @@ import {
 } from "../../export/index.ts";
 
 import { DOCUMENT_FONT_BASE64 } from "./document-font.ts";
+import { drawTable, headOf, layoutTable, type Sheet, type Writer } from "./table.ts";
 
 export type WorkFiles = { readonly pdf: Uint8Array; readonly docx: Uint8Array };
 
@@ -128,16 +129,7 @@ function blockText(block: ExportBlock): BlockText {
       return { size: BODY_SIZE, lines: [plain(`${block.tex} (${block.number})`)], indent: 24 };
     case "pageBreak":
       return { size: BODY_SIZE, lines: [], indent: 0 };
-    case "table":
-      return {
-        size: BODY_SIZE,
-        lines: [
-          block.caption,
-          ...block.rows.map((row) => row.join(" | ")),
-          ...(block.source === undefined ? [] : [block.source]),
-        ].map(plain),
-        indent: 0,
-      };
+    case "table": // The words around it; the table itself is drawn (table.ts).
     case "image":
       return {
         size: BODY_SIZE,
@@ -320,12 +312,61 @@ export async function renderWorkPdf(
   if (model.title !== "") pdf.setTitle(model.title);
   const font = await pdf.embedFont(FONT_BYTES, { subset: true });
   const known = new Set(font.getCharacterSet());
-  const [width, height] = PageSizes.A4;
-  let page: PDFPage = pdf.addPage(PageSizes.A4);
+  let [width, height] = PageSizes.A4;
+  let page: PDFPage = pdf.addPage([width, height]);
   let y = height - MARGIN;
   const newPage = () => {
-    page = pdf.addPage(PageSizes.A4);
+    page = pdf.addPage([width, height]);
     y = height - MARGIN;
+  };
+  /** The next block stands on a page of this orientation; a page still empty is turned. */
+  const turn = (landscape: boolean) => {
+    if (landscape === width > height) return;
+    const empty = y === height - MARGIN;
+    [width, height] = [height, width];
+    if (!empty) return newPage();
+    page.setSize(width, height);
+    y = height - MARGIN;
+  };
+  const writer: Writer = {
+    font,
+    ink: INK,
+    printable: (text) => printable(known, text),
+    wrap: (text, size, room) =>
+      wrap(font, plain(text), size, room).map((line) => line.map((piece) => piece.text).join("")),
+  };
+  const sheet: Sheet = {
+    get page() {
+      return page;
+    },
+    get y() {
+      return y;
+    },
+    get full() {
+      return height - 2 * MARGIN;
+    },
+    left: MARGIN,
+    bottom: MARGIN,
+    moveTo: (at) => {
+      y = at;
+    },
+    newPage,
+  };
+  /** A table on the page the student gave it, its caption with its first rows. */
+  const writeTable = (block: Extract<ExportBlock, { kind: "table" }>) => {
+    const room = width - 2 * MARGIN;
+    const table = layoutTable(block, room, writer);
+    const heightOf = (text: string | undefined) =>
+      text === undefined
+        ? 0
+        : LINE * writer.wrap(writer.printable(text), BODY_SIZE, room).length + LINE / 3;
+    const start = heightOf(block.caption) + headOf(table, sheet.full);
+    if (y - Math.min(start, sheet.full) < MARGIN) newPage();
+    write(plain(block.caption), BODY_SIZE, 0);
+    y -= LINE / 3;
+    drawTable(sheet, table, writer, heightOf(block.source));
+    y -= LINE / 3;
+    if (block.source !== undefined) write(plain(block.source), BODY_SIZE, 0);
   };
   const write = (pieces: readonly Piece[], size: number, base: number, layout?: Layout) => {
     const shown = pieces.map((piece) => ({ ...piece, text: printable(known, piece.text) }));
@@ -367,12 +408,17 @@ export async function renderWorkPdf(
       newPage();
       continue;
     }
-    const { size, lines, indent, layouts } = blockText(block);
-    for (const [i, line] of lines.entries()) write(line, size, indent, layouts?.[i]);
+    turn(block.kind === "table" && block.landscape);
+    if (block.kind === "table") writeTable(block);
+    else {
+      const { size, lines, indent, layouts } = blockText(block);
+      for (const [i, line] of lines.entries()) write(line, size, indent, layouts?.[i]);
+    }
     y -= LINE / 2;
   }
   const notes = model.blocks.flatMap(notesOf);
   if (notes.length > 0) {
+    turn(false);
     y -= LINE;
     write(plain(notesHeading), HEADING_SIZE[1], 0);
     y -= LINE / 2;
