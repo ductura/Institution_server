@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { compareInList } from "./order.ts";
+import { compareInList, listComparer } from "./order.ts";
 
 // The same file stands in Institution_front_web_chrome. Every name is invented.
 const sorted = (words: readonly string[]) => [...words].sort(compareInList);
@@ -85,4 +85,12 @@ describe("the order of the list of sources", () => {
       "36016fb7f3358ac2042323398c480deb0295b68abf5841c7bbbdc963db5d5aca",
     );
   });
+});
+
+it("orders the same when it takes each text apart once", () => {
+  const names = ["Čolić", "Džaja", "Colić", "CO₂", "Njirić", "Nives", "Đurić", "Čolić", "", "Ω"];
+  const once = listComparer();
+  for (const a of names)
+    for (const b of names)
+      expect(Math.sign(once(a, b)), `${a} ${b}`).toBe(Math.sign(compareInList(a, b)));
 });

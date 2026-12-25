@@ -54,11 +54,23 @@ function ranksOf(text: string): number[] {
   return out;
 }
 
-/** Negative when `a` comes before `b` in a list, positive when after, 0 when they are one place. */
-export function compareInList(a: string, b: string): number {
-  const [x, y] = [ranksOf(a), ranksOf(b)];
+function compareRanks(x: readonly number[], y: readonly number[]): number {
   for (let i = 0; i < Math.min(x.length, y.length); i += 1) {
     if (x[i] !== y[i]) return x[i]! - y[i]!;
   }
   return x.length - y.length;
+}
+
+/** Negative when `a` comes before `b` in a list, positive when after, 0 when they are one place. */
+export const compareInList = (a: string, b: string): number => compareRanks(ranksOf(a), ranksOf(b));
+
+/** compareInList for one sorting: each text is taken apart once, and forgotten with the sorting. */
+export function listComparer(): typeof compareInList {
+  const known = new Map<string, number[]>();
+  const of = (text: string) => {
+    const ranks = known.get(text) ?? ranksOf(text);
+    known.set(text, ranks);
+    return ranks;
+  };
+  return (a, b) => compareRanks(of(a), of(b));
 }
