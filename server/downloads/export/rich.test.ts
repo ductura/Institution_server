@@ -144,6 +144,31 @@ describe("table (contract v4 §5.1)", () => {
     expect(doc.match(/<w:tc>/g)).toHaveLength(7);
   });
 
+  // TABLICA-WORD-SRV: above, under the heading row and below; the fills of the cells stay.
+  it.each([true, false])("draws only horizontal lines, with a heading row: %s", (header) => {
+    const doc = xmlOf(docOf(table(1, { header }))).get("word/document.xml") ?? "";
+    const sides = (xml: string) => [...xml.matchAll(/<w:(\w+) w:val="single"/gu)].map((m) => m[1]);
+    expect(sides(/<w:tblBorders>.*?<\/w:tblBorders>/u.exec(doc)?.[0] ?? "")).toEqual([
+      "top",
+      "bottom",
+    ]);
+    const rows = [...doc.matchAll(/<w:tr>.*?<\/w:tr>/gu)].map(([row]) => sides(row));
+    expect(rows).toEqual([header ? ["bottom", "bottom", "bottom"] : [], [], []]);
+  });
+
+  it.each([
+    ["DZS (2024)", "Izvor: DZS (2024)"],
+    ["Izvor: DZS (2024)", "Izvor: DZS (2024)"],
+    [" izvor : DZS", "izvor : DZS"],
+    ["Izvori podataka: DZS", "Izvor: Izvori podataka: DZS"],
+    ["Izvor podataka DZS", "Izvor: Izvor podataka DZS"],
+  ])("says the word before a source once: %s", (source, printed) => {
+    const model = buildExportModel(docOf(table(1, { source }), image(2, { source })), LABELS, {
+      kind: "legacy",
+    });
+    expect(model.blocks.map((b) => ("source" in b ? b.source : ""))).toEqual([printed, printed]);
+  });
+
   it("puts a landscape table in its own section and returns to portrait", () => {
     const doc =
       xmlOf(

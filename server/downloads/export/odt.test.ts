@@ -280,6 +280,40 @@ describe("table (contract v4 §5.1)", () => {
     }
   });
 
+  // TABLICA-WORD-SRV: a merged area that ends in the last row has the line below too, and one
+  // that goes on below the heading row has none in the middle.
+  it.each([
+    [
+      { row: 1, column: 0, rowSpan: 2, columnSpan: 2 },
+      [["top bottom", "top bottom", "top bottom"], ["bottom", ""], ["bottom"]],
+    ],
+    [
+      { row: 0, column: 0, rowSpan: 2, columnSpan: 1 },
+      [
+        ["top", "top bottom", "top bottom"],
+        ["", ""],
+        ["bottom", "bottom", "bottom"],
+      ],
+    ],
+  ])("draws only horizontal lines: above, under the heading row and below (%o)", (merge, lines) => {
+    const content = contentOf(docOf(table(1, { merges: [merge] })));
+    const linesOf = new Map(
+      [
+        ...content.matchAll(/style:name="(\w+)" style:family="table-cell">(.*?)<\/style:style>/gu),
+      ].map(([, name, props]) => [
+        name,
+        [...props!.matchAll(/fo:border-(\w+)="0\.5pt solid #000000"/gu)].map((m) => m[1]).join(" "),
+      ]),
+    );
+    const rows = [...content.matchAll(/<table:table-row>.*?<\/table:table-row>/gu)].map(([row]) =>
+      [...row.matchAll(/<table:table-cell table:style-name="(\w+)"/gu)].map((m) =>
+        linesOf.get(m[1]),
+      ),
+    );
+    expect(rows).toEqual(lines);
+    expect(content).not.toMatch(/fo:border-(?:left|right)|fo:border="0/u);
+  });
+
   it("has no header block without a header row", () => {
     expect(contentOf(docOf(table(2, { header: false })))).not.toContain("table-header-rows");
   });
@@ -295,6 +329,149 @@ describe("table (contract v4 §5.1)", () => {
     expect(content).toContain('style:master-page-name="Landscape"');
     expect(content).toContain('style:master-page-name="Standard"');
     expect(content.indexOf("Landscape")).toBeLessThan(content.indexOf("poslije"));
+  });
+});
+
+describe("document v5", () => {
+  type Doc = Parameters<typeof buildExportModel>[0];
+  const v5 = (...nodes: object[]) => ({ schemaVersion: 5, sources: [], nodes }) as unknown as Doc;
+  const contentOf = (doc: Doc, images?: Parameters<typeof renderOdt>[3]) =>
+    new TextDecoder().decode(
+      zipEntries(
+        renderOdt(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, undefined, images),
+      ).get("content.xml")!.data,
+    );
+  const table = (n: number, more: object = {}) => ({
+    type: "table",
+    id: id(n),
+    title: "Prinos",
+    rows: [["a", "b", "c"]],
+    header: false,
+    stripes: false,
+    landscape: false,
+    ...more,
+  });
+  const ref = (n: number) => ({ type: "crossReference", targetId: id(n) });
+
+  it("aligns and indents a paragraph, and leaves one without a layout as it was", () => {
+    const paragraph = (n: number, more: object) => ({
+      type: "paragraph",
+      id: id(n),
+      children: [t(`p${n}`)],
+      ...more,
+    });
+    const xml = contentOf(
+      v5(
+        paragraph(9, {}),
+        paragraph(1, { align: "left" }),
+        paragraph(2, { align: "center" }),
+        paragraph(3, { align: "right", indent: 2 }),
+        paragraph(4, { align: "justify" }),
+        paragraph(5, { indent: 1 }),
+        paragraph(6, {}),
+      ),
+    );
+    const propsOf = (text: string) => {
+      const style = new RegExp(`<text:p text:style-name="([^"]+)">${text}<`).exec(xml)?.[1];
+      return new RegExp(`style:name="${style}"[^>]*><style:paragraph-properties([^>]*)/>`).exec(
+        xml,
+      )?.[1];
+    };
+    expect(["p1", "p2", "p3", "p4", "p5"].map(propsOf)).toEqual([
+      ' fo:text-align="start"',
+      ' fo:text-align="center"',
+      ' fo:margin-left="0.5000in" fo:text-align="end"',
+      ' fo:text-align="justify"',
+      ' fo:margin-left="0.2500in"',
+    ]);
+    expect(xml).toContain("<text:p>p6</text:p>");
+  });
+
+  it("strikes text through, together with its other marks", () => {
+    const xml = contentOf(
+      v5({ type: "paragraph", id: id(1), children: [t("staro", ["bold", "strike"]), t("novo")] }),
+    );
+    expect(xml).toMatch(/fo:font-weight="bold"[^>]* style:text-line-through-style="solid"/);
+    expect(xml).toMatch(/<text:span text:style-name="T1">staro<\/text:span>novo/);
+  });
+
+  it("gives every column the width of the document, as the DOCX does", () => {
+    const widths = (xml: string) =>
+      [...xml.matchAll(/<table:table-column table:style-name="(\w+)"[^>]*\/>/g)].map(([, name]) =>
+        Number(
+          new RegExp(`style:name="${name}"[^>]*><[^>]*column-width="([\\d.]+)in"`).exec(xml)![1],
+        ),
+      );
+    const xml = contentOf(v5(table(1, { columnWidths: [60, 90, 150] })));
+    const [a = 0, b = 0, c = 0] = widths(xml);
+    const whole = Number(/<style:table-properties style:width="([\d.]+)in"/.exec(xml)![1]);
+    expect(a + b + c).toBeCloseTo(whole, 3);
+    expect(b / a).toBeCloseTo(1.5, 2);
+    expect(c / a).toBeCloseTo(2.5, 2);
+    expect(widths(contentOf(v5(table(1))))).toHaveLength(1);
+  });
+
+  it("describes the picture with its own description, escaped, beside the caption", () => {
+    const bytes = png(4, 2);
+    const image = (more: object) => ({
+      type: "image",
+      id: id(1),
+      title: "Graf",
+      attachmentId: ATT,
+      attachmentSha256: sha(bytes),
+      widthPercent: 50,
+      align: "center",
+      landscape: false,
+      ...more,
+    });
+    const stored = new Map([[ATT, { bytes }]]);
+    expect(contentOf(v5(image({ alt: 'Rast "A" < B' })), stored)).toContain(
+      "<svg:title>Slika 1. Graf</svg:title><svg:desc>Rast &quot;A&quot; &lt; B</svg:desc>",
+    );
+    expect(contentOf(v5(image({})), stored)).not.toContain("<svg:desc>");
+  });
+
+  it("points a cross reference to the printed number and leaves a missing target as text", () => {
+    const xml = contentOf(
+      v5(
+        {
+          type: "paragraph",
+          id: id(1),
+          children: [ref(3), ref(2), ref(4), ref(5), ref(6), ref(99)],
+        },
+        table(2),
+        { type: "heading", id: id(3), level: 1, children: [t("Metode")] },
+        { type: "formula", id: id(4), tex: "a+b" },
+        {
+          type: "box",
+          id: id(5),
+          kind: "theorem",
+          children: [{ type: "paragraph", id: id(8), children: [t("Tvrdnja")] }],
+        },
+        { type: "codeBlock", id: id(6), caption: "Zbroj", children: [t("x = 1")] },
+      ),
+    );
+    const plain = (part: string) => part.replace(/<[^>]*>/g, "");
+    const targets = new Map(
+      [...xml.matchAll(/<text:bookmark-start text:name="(\w+)"\/>(.*?)<text:bookmark-end/g)].map(
+        ([, name, inner]) => [name, plain(inner!)] as const,
+      ),
+    );
+    const references = [
+      ...xml.matchAll(/<text:bookmark-ref [^>]*text:ref-name="(\w+)">(.*?)<\/text:bookmark-ref>/g),
+    ].map(([, name, shown]) => [name, shown]);
+    expect(references.map(([, shown]) => shown)).toEqual([
+      "1",
+      "Tablica 1",
+      "(1)",
+      "T 1",
+      "Ispis 1",
+    ]);
+    for (const [name, shown] of references) expect(targets.get(name)).toBe(shown);
+    expect(xml).toContain("[?]");
+    const text = plain(xml);
+    for (const shown of ["1 Metode", "Tablica 1. Prinos", "T 1.", "Ispis 1. Zbroj"])
+      expect(text).toContain(shown);
   });
 });
 
