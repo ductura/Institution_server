@@ -17,6 +17,27 @@ export const pinsOf = (state: State): Map<string, Frozen> => {
   return all;
 };
 
+/** ARH-E5: the style of an assignment on the fake: its frozen template's, or the default. */
+export const citationStyleOf = (state: State, assignmentId: string) =>
+  pinsOf(state).get(assignmentId.toLowerCase())?.citationStyle ?? "fpzg";
+
+type Read = Pick<
+  Parameters<NonNullable<Handlers["student.assignment-template-second.get"]>>[0],
+  "state" | "account" | "params" | "query"
+>;
+const frozenFor = ({ state, account, params, query }: Read) => {
+  if (account === null) return { error: "unauthorized" as const };
+  if (Object.keys(query).length > 0) return { error: "invalid_input" as const };
+  const assignment = state.assignments.find((a) => a.id === params.assignmentId.toLowerCase());
+  const course = state.courses.find((c) => c.id === assignment?.courseId);
+  const frozen = assignment === undefined ? undefined : pinsOf(state).get(assignment.id);
+  if (frozen === undefined || !course?.studentIds.includes(account.id)) {
+    return { error: "not_found" as const };
+  }
+  const { version, titlePage, sections } = frozen;
+  return { frozen: { version, titlePage, sections } };
+};
+
 export const ASSIGNMENT_TEMPLATE_HANDLERS: Handlers = {
   "teacher.assignment-template.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
@@ -35,16 +56,15 @@ export const ASSIGNMENT_TEMPLATE_HANDLERS: Handlers = {
     all.set(assignment.id, frozen);
     return { status: 200, body: { useInstitutionTemplate: true, version: frozen.version } };
   },
-  "student.assignment-template.get": ({ state, account, params, query }) => {
-    if (account === null) return { error: "unauthorized" };
-    if (Object.keys(query).length > 0) return { error: "invalid_input" };
-    const assignment = state.assignments.find((a) => a.id === params.assignmentId.toLowerCase());
-    const course = state.courses.find((c) => c.id === assignment?.courseId);
-    const frozen = assignment === undefined ? undefined : pinsOf(state).get(assignment.id);
-    if (frozen === undefined || !course?.studentIds.includes(account.id)) {
-      return { error: "not_found" };
-    }
-    const { version, titlePage, sections, citationStyle } = frozen;
-    return { status: 200, body: { version, titlePage, sections, citationStyle } };
+  "student.assignment-template.get": (input) => {
+    const read = frozenFor(input);
+    if ("error" in read) return read;
+    return { status: 200, body: { ...read.frozen, citationStyle: "fpzg" } };
+  },
+  "student.assignment-template-second.get": (input) => {
+    const read = frozenFor(input);
+    if ("error" in read) return read;
+    const citationStyle = citationStyleOf(input.state, input.params.assignmentId);
+    return { status: 200, body: { ...read.frozen, citationStyle } };
   },
 };

@@ -8,14 +8,23 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // server, so the test in server/http/text-check-config keeps them equal to
 // server/domain/settings/text-check-rules.ts. No work content is in the answer.
 // SRV-V20-STIL-STUDENT (Val 20): citationStyle is the citation style of the same
-// institution (the catalogue key citation.style, fpzg when none is set), so a
+// institution (the catalogue key citation.style, fpzg when none is set; a
+// submitted work keeps the style it was submitted under, ARH-E5), so a
 // student can format the bibliography without reading the institution level. It is
 // optional in the schema only because a new required field would break clients
 // (server/contracts/breaking.ts); the server always sends it.
 
 // The closed list of the catalogue key citation.style; kept equal to
 // server/domain/settings/catalogue.ts by the test in server/database/settings/text-check-config.test.ts.
-const CITATION_STYLES = ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"] as const;
+export const CITATION_STYLES = ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"] as const;
+
+/** The version of our own printing a work is shown under (DAN-1684). */
+export const PrintVersion = Type.Optional(
+  Type.Union([Type.Integer({ minimum: 1 }), Type.Null()], {
+    description:
+      "The version of the printing of citations, notes, bibliography and page setup: for a submitted work the one the submission was made under, also after the printing is corrected; for a work in progress, withdrawn or returned the one a submission would record now. null: the submission has no known version. A client that does not know the version, or gets null, must not show the work under another one. Absent from an older server, which knows only version 1.",
+  }),
+);
 
 export const studentTextCheckConfigGet = defineRoute({
   id: "student.text-check-config.get",
@@ -34,13 +43,17 @@ export const studentTextCheckConfigGet = defineRoute({
         enabledCheckIds: Type.Array(Type.String({ minLength: 1, maxLength: 32 }), {
           maxItems: 32,
         }),
-        lektaProfileId: Type.Union([Type.String({ minLength: 1, maxLength: 128 }), Type.Null()]),
+        // FAK-3-SRV; the summary stays as published (contracts:breaking holds it).
+        lektaProfileId: Type.Union([Type.String({ minLength: 1, maxLength: 128 }), Type.Null()], {
+          description:
+            "The Lekta profile the caller's work follows now: the student's choice for the work, the institution's setting or the faculty that runs the course; null when the work follows none.",
+        }),
         citationStyle: Type.Optional(
           Type.Union(
             CITATION_STYLES.map((style) => Type.Literal(style)),
             {
               description:
-                "The citation style of the caller's institution (catalogue key citation.style); fpzg when the institution has set none. Always sent.",
+                "The citation style of the caller's work on the assignment: the one its live submission was submitted under, otherwise the current one of the institution (catalogue key citation.style); fpzg when the institution has set none. Always sent.",
             },
           ),
         ),

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vuv",
   "profil": "vuv-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuv/drafts/vuv-zavrsni.json",
-      "sha256": "98986939bb1014283901074ac5a94f382b0cf8c9d4511d424191ab7e72ca3850"
+      "sha256": "48de40b2039c1c4a0e891a225a2a583a65da7ee31e4c5ba6b3fa4b96d964cc1c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vuv/vuv.pdf",
@@ -92,7 +92,9 @@
       "id": "vuv-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuv/vuv.pdf",
@@ -152,7 +154,9 @@
       "id": "vuv-zavrsni--footnote-size",
       "podrucje": "format",
       "opis": "Velicina slova fusnote",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuv/vuv.pdf",
@@ -190,6 +194,132 @@
       "sourceId": "vuv-upute-radovi-2025",
       "sourcePage": "Upute, 2.1 opseg",
       "scored": true
+    },
+    {
+      "id": "vuv-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "2.4. Sažetak i ključne riječi"
+      },
+      "ruleId": "vuv-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba imati 200 do 250 riječi i piše se u jednom odlomku",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "2.4. Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "vuv-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "2.4. Sažetak i ključne riječi, primjer stranice sažetka"
+      },
+      "ruleId": "vuv-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Ključne rijeci: 3 do 5 ključnih riječi",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "2.4. Sažetak i ključne riječi, primjer stranice sažetka",
+      "scored": false
+    },
+    {
+      "id": "vuv-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najveća dubina naslova",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "2.7.1. Razrada teme"
+      },
+      "ruleId": "vuv-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najveća dubina naslova",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "raščlanjivanje unutar jednog poglavlja ne bi trebalo prelaziti tri razine",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "2.7.1. Razrada teme",
+      "scored": false
+    },
+    {
+      "id": "vuv-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu, grafikon ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "2.7.2. Tablice, grafikoni i slike"
+      },
+      "ruleId": "vuv-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu, grafikon ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko tablica, grafikon ili slika nije autorov rad obvezno treba naznačiti izvor iz koga je preuzet sa svim podacima koje sadrži",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "2.7.2. Tablice, grafikoni i slike",
+      "scored": true
+    },
+    {
+      "id": "vuv-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum posjećenosti internetskog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "2.7.2. Tablice, grafikoni i slike"
+      },
+      "ruleId": "vuv-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum posjećenosti internetskog izvora",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ukoliko je izvor iz internetskog izvora pored riječi „Izvor:“ piše se naziv stranice, link na kojem je dostupan (ne duži od tri reda) i datum posjećenosti.",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "2.7.2. Tablice, grafikoni i slike",
+      "scored": true
+    },
+    {
+      "id": "vuv-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil navođenja literature (APA)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "vuv-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil navođenja literature (APA)",
+      "category": "citation",
+      "quote": "referenca se navodi prema APA standardima i smjernicama za navođenje literature",
+      "sourceId": "vuv-upute-radovi-2025",
+      "sourcePage": "Popis literature",
+      "scored": false
     }
   ]
 }

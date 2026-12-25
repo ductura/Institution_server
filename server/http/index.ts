@@ -22,6 +22,7 @@ export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentPlaceRouteFor } from "./collaboration-comments/index.ts";
+export { createPlacedCommentRouteFor } from "./collaboration-comments/index.ts";
 export {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
@@ -221,7 +222,9 @@ export {
   createAdminActionLogRoute,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRoute,
+  createAdminActionLogSecondPageRoute,
   createAdminActionLogPageRouteFor,
+  createAdminActionLogSecondPageRouteFor,
 } from "./admin-action-log/index.ts";
 export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
@@ -251,6 +254,12 @@ export {
   createAccessListRoute,
   createAccessListRoutesFor,
 } from "./access-list/index.ts";
+// ADM-KOR-1-SRV: a page of the users of the institution.
+export {
+  createInstitutionUsersRoute,
+  createInstitutionUsersRoutesFor,
+  createInstitutionUsersSearchRoute,
+} from "./institution-users/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,
@@ -279,6 +288,9 @@ export {
   createCourseOpeningRoutesFor,
   createTeacherCourseOpeningRoute,
 } from "./course-openings/index.ts";
+export { createCourseUnitRoutes, createCourseUnitRoutesFor } from "./course-units/index.ts";
+export { createAiRecordRoutes, createAiRecordRoutesFor } from "./ai-records/index.ts";
+export { createRhythmUnitRoutes, createRhythmUnitRoutesFor } from "./rhythm-units/index.ts";
 export {
   createAdminYearOpeningPreviewRoute,
   createAdminYearOpeningsRoute,
@@ -287,13 +299,14 @@ export {
 } from "./year-openings/index.ts";
 export {
   createStatusExportRoutesFor,
-  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionDetailRoutesFor,
 } from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationRouteFor,
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationV4RouteFor,
 } from "./teacher-declaration/index.ts";
 export { createTeacherSubmissionNotesRouteFor } from "./teacher-submission-notes/index.ts";
 export { createMerlinRosterRoutes, createMerlinRosterRoutesFor } from "./merlin-roster/index.ts";
@@ -385,6 +398,7 @@ export {
 export {
   createEvidenceCommitRouteFor,
   createEvidenceReplayRouteFor,
+  createTeamChangesRouteFor,
   evidenceIngestDependencies,
   type EvidenceIngestDependencies,
   REFUSING_SIGNER,
@@ -411,6 +425,13 @@ export {
   replayAnswer,
   type EvidenceReplayOptions,
 } from "./evidence-replay.ts";
+export {
+  createTeamChangesRoute,
+  parseTeamChangesRequest,
+  teamChangesAnswer,
+  type TeamChangesRouteOptions,
+} from "./team-changes.ts";
+export { TEAM_CHANGES_PLACES, TEAM_CHANGES_WAIT_MS } from "./team-changes-gate.ts";
 export {
   parseClosedObject,
   readEvidenceBody,
@@ -569,6 +590,7 @@ export {
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
+export { isRealDate, ROW_JUDGED_IMPORTS, storableText } from "./storable-body.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";
 export {
@@ -716,7 +738,10 @@ export {
   createInstitutionAssignmentRoutes,
   createInstitutionAssignmentRoutesFor,
 } from "./institution-assignments.ts";
-export { createAssignmentCurrentVersionRouteFor } from "./assignment-current-version.ts";
+export {
+  createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
+} from "./assignment-current-version.ts";
 export { createEnrollmentCodeStateRouteFor } from "./enrollment-code-state.ts";
 export { createAssignmentGradeRouteFor, excludePracticeAssignment } from "./assignments/index.ts";
 export {
@@ -748,8 +773,8 @@ export {
   createTeacherDeadlineCalendarRouteFor,
 } from "./teacher-deadline-calendar.ts";
 export {
-  createTeacherPendingSummaryRoute,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutes,
+  createTeacherPendingSummaryRoutesFor,
 } from "./teacher-pending-summary.ts";
 // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
 export {
@@ -768,12 +793,23 @@ export {
   createStudentAccessLogRoute,
   createStudentAccessLogRouteFor,
 } from "./student-access-log.ts";
-export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
+export {
+  createWorkVersionsRoute,
+  createWorkVersionsRouteFor,
+  createWorkVersionsSecondRoute,
+  createWorkVersionsSecondRouteFor,
+} from "./work-versions.ts";
 export {
   createWorkExportOdtRoute,
   createWorkExportOdtRouteFor,
   createWorkExportRoute,
   createWorkExportRouteFor,
+  createWorkExportRulesRoute,
+  createWorkExportRulesRouteFor,
+  createWorkExportTextRoute,
+  createWorkExportTextRouteFor,
+  createWorkPageShapeRoute,
+  createWorkPageShapeRouteFor,
 } from "./work-export/index.ts";
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {

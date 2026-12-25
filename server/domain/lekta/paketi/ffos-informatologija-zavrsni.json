@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-informatologija-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffos/drafts/ffos-informatologija-zavrsni.json",
-      "sha256": "c2e0294146f7705b9684c91969105070ba0776b6f8a939931bf2f4ce05284ae1"
+      "sha256": "0ef39345ca71691511378ab1c659f7b2e4bc8c140d7c6ad21adf10c46ba947c8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
@@ -32,7 +32,9 @@
       "id": "ffos-informatologija-zavrsni--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
@@ -51,7 +53,9 @@
       "id": "ffos-informatologija-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-informatologija-page.html",
@@ -152,7 +156,11 @@
       "id": "ffos-informatologija-zavrsni--font-pravilnik-2025",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Calibri",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
@@ -172,7 +180,9 @@
       "id": "ffos-informatologija-zavrsni--font-size-pravilnik-2025",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
@@ -207,6 +217,62 @@
       "sourceId": "ffos-pravilnik-radovi-2025",
       "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
       "scored": true
+    },
+    {
+      "id": "ffos-informatologija-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
+      },
+      "ruleId": "ffos-informatologija-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kratak opis slike stavlja se neposredno ispod slike, a kratak opis tablice iznad tablice.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-informatologija-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline završnog rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Izjava o akademskoj čestitosti",
+        "Sažetak",
+        "Ključne riječi",
+        "Sadržaj",
+        "Uvod",
+        "Glavni dio rada",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, I. Osnovne cjeline završnog rada"
+      },
+      "ruleId": "ffos-informatologija-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Ostale cjeline završnog rada treba poredati kako slijedi:",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, I. Osnovne cjeline završnog rada",
+      "scored": false
     }
   ]
 }

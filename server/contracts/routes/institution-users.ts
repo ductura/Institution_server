@@ -6,15 +6,17 @@ import { END, Name } from "./teacher.ts";
 
 // ADM-KOR-1-SRV (Ductus#2074, orchestrator 19. 12. 2026.): the list of all users of the
 // institution for its confirmed administrator: who each person is, in which roles, when they last
-// signed in and in what state. Contract only (CONTRACT_ONLY): clients build against the fake
-// server; the handler and the SECURITY DEFINER read behind it are a separate task, because a new
-// read of the accounts is a new right (the decision of the owner, not of a writer).
+// signed in and in what state. Served by server/http/institution-users over the SECURITY DEFINER
+// read app.institution_users. This read of the accounts is a right of its own, granted by the owner
+// on 22. 12. 2026. (Ductus#2077, c.7947097906).
 //
 // Fixed by the contract:
 // * The institution and the caller come only from the session (rule U1); a person of another
 //   institution is never in the list.
-// * The application administrator is not in the list (it belongs to no institution, as in
-//   institution.access-list.get). No e-mail address, no OIB and no AAI identifier (D-09, D-16).
+// * An application administrator is in the list only while they also hold a role of the
+//   institution or are enrolled in a course, and only with those roles: the application role is
+//   never shown. No e-mail address, no OIB and no AAI identifier (D-09, D-16).
+// * The list is of accounts: an imported teacher who has not signed in yet has none and is not in it.
 // * The state is read from the accounts and roles alone: no activity tracking is added for it.
 // * lastSignInAt: DAN-581 (c.6674436818) decided that no login time is shown until a new
 //   decision. The field is therefore always present and null until that decision; the contract
@@ -26,13 +28,16 @@ export const INSTITUTION_USER_ROLES = ["admin", "network_engineer", "teacher", "
 
 /**
  * active: the account can sign in and holds a role in force or is enrolled in a course.
- * pending: the account is a candidate (an imported teacher or a role waiting for confirmation) and
- * holds nothing in force yet. left: the person was offboarded (institution.person-offboarding.post)
- * or every role of theirs ended, and they are in no course.
+ * pending: the account holds nothing in force yet: a role waits for confirmation, or it never had
+ * a role or a course. left: the person was offboarded (institution.person-offboarding.post) or every
+ * role of theirs ended, and they are in no course.
  */
 export const INSTITUTION_USER_STATES = ["active", "pending", "left"] as const;
 
-/** Users on one page; the last page is shorter. */
+/** The longest name searched for, in characters. */
+export const INSTITUTION_USERS_SEARCH_NAME_MAX = 100;
+
+/** Users on one page, and people in one answer of the search; the last page is shorter. */
 export const INSTITUTION_USERS_PAGE = 100;
 
 const literals = <T extends string>(values: readonly T[]) =>
@@ -45,17 +50,19 @@ const LowerUuid = Type.String({
 const Instant = Type.String({
   pattern: `^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}Z${END}`,
 });
+const FullName = closed({ givenName: Name, familyName: Name });
 /** Both names or none: an account without a released name has none. */
-const PersonName = Type.Union([closed({ givenName: Name, familyName: Name }), Type.Null()]);
+const PersonName = Type.Union([FullName, Type.Null()]);
+/** Roles held now, in the order of INSTITUTION_USER_ROLES, none repeated; empty for a person without one. */
+const Roles = Type.Array(literals(INSTITUTION_USER_ROLES), {
+  maxItems: INSTITUTION_USER_ROLES.length,
+  uniqueItems: true,
+});
 
 export const InstitutionUser = closed({
   personId: LowerUuid,
   name: PersonName,
-  /** Roles held now, in the order of INSTITUTION_USER_ROLES, none repeated; empty for a person without one. */
-  roles: Type.Array(literals(INSTITUTION_USER_ROLES), {
-    maxItems: INSTITUTION_USER_ROLES.length,
-    uniqueItems: true,
-  }),
+  roles: Roles,
   state: literals(INSTITUTION_USER_STATES),
   /** Null until the owner decides to show it (DAN-581); see the header of this file. */
   lastSignInAt: Type.Union([Instant, Type.Null()]),
@@ -95,4 +102,55 @@ export const institutionUsersGet = defineRoute({
   ],
 });
 
-export const institutionUsersRoutes = [institutionUsersGet] as const;
+/**
+ * One person found by name (Ductus#2077, D1). A person without a released name is never found, so
+ * the name is always there. The two marks compare the person with everyone the same search finds,
+ * also with those beyond the answer: two people a list would show alike must be told apart
+ * before one of them is chosen.
+ */
+export const InstitutionUserFound = closed({
+  personId: LowerUuid,
+  name: FullName,
+  roles: Roles,
+  state: literals(INSTITUTION_USER_STATES),
+  /** Another person found has the same given and family name, case and diacritics aside. */
+  sameName: Type.Boolean(),
+  /** Another person found has the same name and the same roles; only together with sameName. */
+  sameNameAndRoles: Type.Boolean(),
+});
+
+export const institutionUsersSearchGet = defineRoute({
+  id: "institution.users-search.get",
+  method: "GET",
+  path: "/api/v1/institution/users/search",
+  inventory: "app/api/institution/users/search/route.ts",
+  access: "institution_admin",
+  summary: `People of the caller's institution found by a part of their name, for a confirmed administrator of it, in one answer: each with personId, name, the roles held now, the state (as in institution.users.get) and two marks, sameName (another person found has the same name) and sameNameAndRoles (and the same roles too). Each word of name, in any order, is looked for as literal text anywhere in the given and family name; case and diacritics do not count. name has at most ${INSTITUTION_USERS_SEARCH_NAME_MAX} characters, at least 2 besides spaces and marks, and no control character. role and state filter as in institution.users.get; appointable=true leaves out the caller and everyone who left the institution, whom the appointment of an administrator or a network engineer refuses. At most ${INSTITUTION_USERS_PAGE} people, by family and given name (hr collation), then id; more says that others match too and the search should be narrowed. A person without a released name is never found. No e-mail address, OIB or AAI identifier. Each parameter at most once; any other query is 422. Anyone who is not a confirmed administrator of the institution is 403; a person of another institution is never found.`,
+  request: {
+    query: closed({
+      name: Type.String({ minLength: 2, maxLength: INSTITUTION_USERS_SEARCH_NAME_MAX }),
+      role: Type.Optional(literals(INSTITUTION_USER_ROLES)),
+      state: Type.Optional(literals(INSTITUTION_USER_STATES)),
+      appointable: Type.Optional(Type.Literal("true")),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the people found, possibly none",
+      body: closed({
+        users: Type.Array(InstitutionUserFound, { maxItems: INSTITUTION_USERS_PAGE }),
+        more: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const institutionUsersRoutes = [institutionUsersGet, institutionUsersSearchGet] as const;

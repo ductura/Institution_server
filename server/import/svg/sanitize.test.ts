@@ -24,6 +24,27 @@ function expectInert(output: string) {
   expect(text).not.toMatch(/xlink:href/iu);
 }
 
+describe("a drawing without descriptions", () => {
+  const plain = (input: Uint8Array) =>
+    sanitizeSvg(input, { descriptions: false })?.bytes.toString("utf8");
+
+  it("leaves out title and desc at any depth and keeps the drawn text", () => {
+    const input = svg(
+      "<title>Izmisljen autor</title><desc>Izmisljen opis</desc>" +
+        "<g><title>Izmisljen autor</title><text>Nacrtano<desc>Izmisljen opis</desc></text></g>",
+    );
+    const expected = `<svg ${NS} viewBox="0 0 100 50"><g><text>Nacrtano</text></g></svg>`;
+    expect(clean(input).text).toContain("Izmisljen autor");
+    expect(plain(input)).toBe(expected);
+    expect(plain(bytes(expected))).toBe(expected);
+  });
+
+  it("gives the same bytes when there is no description", () => {
+    const input = svg('<rect width="1" height="1"/>');
+    expect(plain(input)).toBe(clean(input).text);
+  });
+});
+
 describe("an ordinary drawing", () => {
   it("keeps shapes, text, gradients and local references and reads the natural size", () => {
     const input = svg(

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import {
   ACTION_LOG_ACTIONS,
   ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_PAGE,
   ACTION_LOG_SUBJECT_KINDS,
   ACTION_LOG_SYSTEM_JOBS,
   type ActionLogPage,
@@ -53,6 +54,20 @@ const namesAnswer = vi.fn<(ids: unknown) => unknown>();
 /** What public.scoped_action_records answers. */
 const rowsAnswer = vi.fn<(values: readonly unknown[]) => unknown>();
 
+/** The shown id of a work, by its own id; null when the caller may not be shown the work. */
+const shown = new Map<string, string | null>();
+const shownWork = (work: string) => {
+  const shownId = shown.has(work) ? shown.get(work) : work;
+  return shownId === null
+    ? []
+    : [
+        Object.fromEntries([
+          ["id", work],
+          ["shown_id", shownId],
+        ]),
+      ];
+};
+
 const withActor: WithActor = (token, run) => {
   expect(token).toBe(TOKEN);
   return run({
@@ -61,7 +76,9 @@ const withActor: WithActor = (token, run) => {
         ? scopeAnswer(values?.[0], values?.[1])
         : text.includes("app.action_log_actor_names(")
           ? namesAnswer(values?.[0])
-          : new Error(`unexpected statement: ${text}`);
+          : text.includes("collaboration.shown_work_refs(")
+            ? (values?.[0] as string[]).flatMap(shownWork)
+            : new Error(`unexpected statement: ${text}`);
       if (result instanceof Error) throw result;
       return { rows: result } as never;
     },
@@ -98,6 +115,7 @@ beforeEach(() => {
   namesAnswer.mockReset().mockReturnValue([]);
   rowsAnswer.mockReset().mockReturnValue([]);
   appended.length = 0;
+  shown.clear();
 });
 
 function get(path: string, headers: Record<string, string> = { cookie: COOKIE }) {
@@ -247,6 +265,17 @@ describe("the operator's view", () => {
   });
 });
 
+describe("the administrator's view of a work", () => {
+  it("has the shown id where the administrator teaches the assignment, and the work's own elsewhere", async () => {
+    const elsewhere = id("f3");
+    scopeAnswer.mockReturnValue(scopeRow("institution_admin", [VIEWER, TEACHER], [INSTITUTION]));
+    rowsAnswer.mockReturnValue([row(1, {}), row(2, { subjectId: elsewhere })]);
+    shown.set(WORK, id("0a")).set(elsewhere, null);
+    const body = (await (await get(PATHS.institution)).json()) as ActionLogPage;
+    expect(body.entries.map((entry) => entry.subjectId)).toEqual([id("0a"), elsewhere]);
+  });
+});
+
 describe("the course's view", () => {
   it("reads the course it teaches and records the read on the course", async () => {
     scopeAnswer.mockReturnValue(scopeRow("teacher", [], [COURSE, id("a9"), WORK]));
@@ -274,6 +303,28 @@ describe("the course's view", () => {
     expect((await get(`/api/v1/teacher/courses/k1/action-log?${WINDOW}`)).status).toBe(404);
     await settle();
     expect(appended).toEqual([]);
+  });
+
+  it("names a work by the id shown to the teacher, and leaves out one that may not be shown", async () => {
+    const hidden = id("f3");
+    scopeAnswer.mockReturnValue(scopeRow("teacher", [], [COURSE, WORK, hidden]));
+    // The row left out makes room for the first one of the next page.
+    rowsAnswer.mockImplementation((values) =>
+      values[6] === "0"
+        ? [
+            ...Array.from({ length: ACTION_LOG_PAGE - 1 }, (_, index) => row(index + 1, {})),
+            row(ACTION_LOG_PAGE, { subjectId: hidden }),
+          ]
+        : [row(ACTION_LOG_PAGE + 1, {}), row(ACTION_LOG_PAGE + 2, {})],
+    );
+    shown.set(WORK, id("0a")).set(hidden, null);
+    const text = await (await get(PATHS.course)).text();
+    const body = JSON.parse(text) as ActionLogPage;
+    expect(new Set(body.entries.map((entry) => entry.subjectId))).toEqual(new Set([id("0a")]));
+    expect(body.entries).toHaveLength(ACTION_LOG_PAGE);
+    expect(body.next).toBe(ACTION_LOG_PAGE + 1);
+    expect(text).not.toContain(WORK);
+    expect(text).not.toContain(hidden);
   });
 
   it("answers 503 for a row with a request id or a refusal", async () => {

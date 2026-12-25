@@ -2,11 +2,11 @@
  * Characters that interface text may not hold, ported word for word from Ductus
  * scripts/forbidden-terms/terms.ts at d52a92c3 (`unreadableCharacters`,
  * `shownText`; S-1L.1, DAN-768, PR-b2, contract Ductus#1836 c.6890523605). Kept
- * apart from `./terms.ts` so that file stays the dictionary. The one change:
+ * apart from `packages/forbidden-terms` so that file stays the dictionary. The one change:
  * Ductus's guard also names `closedUpPastQuotes` of its markup reading, which
  * was not ported (no markup in locales/).
  */
-import { INVISIBLE, foldLetters } from "./terms.ts";
+import { INVISIBLE, foldLetters } from "@ductura/forbidden-terms";
 
 /**
  * White space that may stand between two letters of one text without being

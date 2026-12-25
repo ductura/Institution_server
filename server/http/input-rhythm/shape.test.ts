@@ -21,12 +21,31 @@ const routeOf = (id: string) => ROUTES.find((route) => route.id === id)!;
 const FORBIDDEN =
   /key(code|stroke|name)?\b|"keys?"|speed|wpm|cpm|average|"mean"|median|"rate"|velocity|profile|stddev|variance|"content"/i;
 
+// ARH-S9b: the only field with "key" in its name is the id of one sent request, never a pressed key;
+// it leaves this check only as the shared field that the other routes use too.
+const REQUEST_KEY = JSON.stringify(
+  (
+    routeOf("work.origin-changes.post").request.body as unknown as {
+      properties: { requestKey: unknown };
+    }
+  ).properties.requestKey,
+);
+const withoutRequestKey = (schema: unknown) =>
+  JSON.stringify(schema, (name, value: unknown) =>
+    name === "requestKey" && JSON.stringify(value) === REQUEST_KEY ? undefined : value,
+  );
+
 describe("input rhythm contracts", () => {
   it("no request or answer names a key, a content or a derived measure", () => {
     for (const id of IDS) {
       const route = routeOf(id);
-      expect(JSON.stringify([route.request, route.responses]), id).not.toMatch(FORBIDDEN);
+      expect(withoutRequestKey([route.request, route.responses]), id).not.toMatch(FORBIDDEN);
     }
+  });
+
+  it("only the write takes the request key", () => {
+    const taking = IDS.filter((id) => JSON.stringify(routeOf(id).request).includes("requestKey"));
+    expect(taking).toEqual(["work.input-rhythm.post"]);
   });
 
   it("a burst is 1 to 130 whole gaps in milliseconds and nothing else", () => {
@@ -65,7 +84,7 @@ describe("input rhythm contracts", () => {
     expect(Value.Check(recorded, { recorded: true, speed: 1 })).toBe(false);
   });
 
-  it("only the owner writes and only the teacher switches", () => {
+  it("only the owner writes; the teacher and, for a faculty, the administrator switch", () => {
     expect(routeOf("work.input-rhythm.post").access).toBe("student_owner");
     expect(routeOf("work.input-rhythm.delete").access).toBe("student_owner");
     expect(routeOf("work.input-rhythm-setting.get").method).toBe("GET");
@@ -80,7 +99,9 @@ describe("input rhythm contracts", () => {
       "teacher.input-rhythm.put",
       "teacher.input-rhythm.delete",
       "teacher.course-input-rhythm.put",
+      "institution.admin-rhythm-unit.put",
     ]);
+    expect(routeOf("institution.admin-rhythm-unit.put").access).toBe("institution_admin");
     expect(routeOf("teacher.input-rhythm.delete").access).toBe("course_teacher");
     expect(routeOf("teacher.course-input-rhythm.put").access).toBe("course_teacher");
   });
@@ -96,6 +117,10 @@ describe("input rhythm contracts", () => {
       Value.Check(state, { enabled: true, source: "default", changedBy: null, changedAt: null }),
     ).toBe(true);
     expect(Value.Check(state, { ...base, ...at })).toBe(true);
+    const faculty = { enabled: false, changedBy: null, ...at };
+    expect(Value.Check(state, { ...faculty, offByFaculty: true })).toBe(true);
+    expect(Value.Check(state, { ...faculty, offByFaculty: false })).toBe(false);
+    expect(Value.Check(state, { ...faculty, source: "faculty" })).toBe(false);
     expect(Value.Check(state, { ...base, ...at, source: "student" })).toBe(false);
     expect(Value.Check(state, { ...base, ...at, source: "course", courseId: "x" })).toBe(false);
   });

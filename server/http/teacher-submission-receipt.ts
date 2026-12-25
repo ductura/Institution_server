@@ -23,13 +23,18 @@ import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
 
 const ID = "teacher.submission-receipt.get";
+// ARH-S8c: the same read checked against the body that also has a withheld state.
+const ID_V2 = "teacher.submission-receipt-second.get";
 const PROBLEM = { 401: "unauthorized", 404: "not_found", 503: "unavailable" } as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function createTeacherSubmissionReceiptRoute(reader: MySubmissionStateReader): Route {
-  const contract = ROUTES.find((route) => route.id === ID);
+export function createTeacherSubmissionReceiptRoute(
+  reader: MySubmissionStateReader,
+  id: typeof ID | typeof ID_V2 = ID,
+): Route {
+  const contract = ROUTES.find((route) => route.id === id);
   const body = contract?.responses.find((response) => response.status === 200)?.body;
-  if (contract === undefined || body === undefined) throw new Error(`no contract ${ID}`);
+  if (contract === undefined || body === undefined) throw new Error(`no contract ${id}`);
   return {
     contract,
     async handle(request, response, params) {
@@ -53,15 +58,19 @@ export function createTeacherSubmissionReceiptRoute(reader: MySubmissionStateRea
         );
         if (answer.status !== 200)
           return sendProblem(response, answer.status, PROBLEM[answer.status]);
+        // The body of the first route has no withheld form: 503, never a part of the state.
+        if (id === ID && answer.withheld === true) {
+          return sendProblem(response, 503, "unavailable");
+        }
         if (Value.Check(body, answer.body)) return sendJson(response, 200, answer.body);
         reportServerError(
           "route",
           new Error("answer outside the contract"),
           requestIdOf(response),
-          ID,
+          id,
         );
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), ID);
+        reportServerError("route", error, requestIdOf(response), id);
       }
       return sendProblem(response, 503, "unavailable");
     },

@@ -5,9 +5,15 @@
 // invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
-import { createOriginKind, ORIGIN_KINDS, type TypedBound } from "./index.ts";
+import {
+  createOriginKind,
+  ORIGIN_KINDS,
+  ORIGIN_KINDS_WITH_UNKNOWN,
+  type TypedBound,
+} from "./index.ts";
 
 const TOKEN = "izmisljeni-token-studenta-0000000000000001";
 const ID = "00000000-0000-4000-8000-0000000000c1";
@@ -27,15 +33,15 @@ function port(answer: unknown, typedBound: TypedBound = null) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createOriginKind(withActor, typedBound), seen };
+  return { port: createOriginKind(withRefs(withActor), typedBound), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 /** The paragraph of the saved bodies: the BLOCK of the ranges below. */
 const PARAGRAPH = "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51";
 /** A saved v1 body with that one paragraph. */
-const bodyOf = (text: string) =>
+const bodyOf = (text: string, id = PARAGRAPH) =>
   JSON.stringify({
-    nodes: [{ children: [{ marks: [], text, type: "text" }], id: PARAGRAPH, type: "paragraph" }],
+    nodes: [{ children: [{ marks: [], text, type: "text" }], id, type: "paragraph" }],
     schemaVersion: 1,
   });
 /**
@@ -48,15 +54,21 @@ const saved =
     texts: Record<number, string | null>,
     previous: unknown[] = [],
     recorded: unknown = [{ recorded: 1 }],
+    owns = true,
   ) =>
   (text: string) => {
+    if (text.includes("FROM evidence.document d")) return owns ? [{}] : [];
     if (text.includes("app.work_lekta_revision_texts")) {
-      return Object.entries(texts)
-        .sort(([a], [b]) => Number(b) - Number(a))
-        .map(([revision, body]) => ({
-          revision,
-          body: body === null ? "nije-dokument" : bodyOf(body),
-        }));
+      return (
+        Object.entries(texts)
+          .sort(([a], [b]) => Number(b) - Number(a))
+          // ORIG-UPIS: the read of the lengths asks for the revision alone.
+          .slice(0, text.includes("WHERE revision =") ? 1 : undefined)
+          .map(([revision, body]) => ({
+            revision,
+            body: body === null ? "nije-dokument" : bodyOf(body),
+          }))
+      );
     }
     if (text.includes("app.work_lekta_edits")) return previous;
     return recorded;
@@ -147,6 +159,25 @@ describe("origin composition port", () => {
     const bad = port([{ id: "nije-uuid" }]);
     expect(await bad.port.record(TOKEN, "izmisljeni-rad-0001", "typed", 12)).toEqual({
       status: "unavailable",
+    });
+  });
+
+  const KEY = "00000000-0000-4000-8000-0000000000d1";
+
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const { port: origin, seen } = port([{ id: ID }]);
+    expect(await origin.record(TOKEN, "izmisljeni-rad-0001", "typed", 12, KEY)).toEqual({
+      status: "ok",
+      id: ID,
+    });
+    expect(seen[0]!.text).toContain("app.work_origin_record_with_key($1, $2::uuid, $3, $4)");
+    expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", KEY, "typed", 12]);
+  });
+
+  it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+    const { port: origin } = port(Object.assign(new Error("izmisljeno"), { code: "ZD409" }));
+    expect(await origin.record(TOKEN, "izmisljeni-rad-0001", "typed", 12, KEY)).toEqual({
+      status: "invalid",
     });
   });
 
@@ -251,42 +282,129 @@ describe("origin composition port", () => {
     });
   });
 
+  // ORIG-UPIS, OU-1a (Ductus#2106): the shares of the ranges of a revision.
+  describe("shares", () => {
+    const rows = (of: Record<string, unknown>, characters: Record<string, number> = {}) =>
+      ORIGIN_KINDS_WITH_UNKNOWN.map((kind) => ({
+        kind,
+        percent: characters[kind] === undefined ? "0" : "100.0",
+        characters: String(characters[kind] ?? 0),
+        shownRevision: "7",
+        revision: "7",
+        state: "complete",
+        basisCharacters: "50",
+        textCharacters: "50",
+        ...of,
+      }));
+    const typed = { typed: 50 };
+
+    it("answers the shares with the state and the basis the database gives", async () => {
+      const { port: origin, seen } = port(rows({}, typed));
+      const result = await origin.shares(TOKEN, "izmisljeni-rad-0001", null);
+      expect(result).toMatchObject({
+        status: "ok",
+        shares: {
+          shownRevision: 7,
+          revision: 7,
+          state: "complete",
+          basisCharacters: 50,
+          textCharacters: 50,
+        },
+      });
+      expect(result.status === "ok" && result.shares.parts[0]).toEqual({
+        kind: "typed",
+        percent: 100,
+        characters: 50,
+      });
+      expect(seen[0]!.text).toContain("app.work_origin_shares($1, $2::bigint)");
+      expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", null]);
+      await origin.shares(TOKEN, "izmisljeni-rad-0001", 5);
+      expect(seen[1]!.values).toEqual(["izmisljeni-rad-0001", "5"]);
+    });
+
+    it.each([
+      ["none", { revision: null, basisCharacters: "0", textCharacters: null }, {}],
+      ["shared_work", { revision: null, basisCharacters: "0", textCharacters: "9" }, {}],
+      ["mismatch", { basisCharacters: "0" }, {}],
+      ["older_revision", { revision: "6", textCharacters: null }, typed],
+      ["unknown_length", { textCharacters: null }, typed],
+      ["partial", { basisCharacters: "80", textCharacters: "80" }, typed],
+    ])("answers the state %s", async (state, of, characters) => {
+      const { port: origin } = port(rows({ state, ...of }, characters));
+      expect(await origin.shares(TOKEN, "izmisljeni-rad-0001", null)).toMatchObject({
+        status: "ok",
+        shares: { state },
+      });
+    });
+
+    it.each([
+      ["six kinds", rows({}, typed).slice(0, 6)],
+      ["another order of the kinds", rows({}, typed).reverse()],
+      ["an unknown state", rows({ state: "covered" }, typed)],
+      ["complete, though a part has no range", rows({ basisCharacters: "80" }, typed)],
+      ["complete of a text of unknown length", rows({ textCharacters: null }, typed)],
+      ["partial that covers everything", rows({ state: "partial" }, typed)],
+      ["shares where there is no data", rows({ state: "none", revision: null }, typed)],
+      ["a revision above the one shown", rows({ revision: "8" }, typed)],
+      ["no revision with shares", rows({ revision: null }, typed)],
+      ["a percent past 100", rows({ percent: "100.1" }, typed)],
+      ["no rows", []],
+    ])("answers unavailable for %s", async (_name, answer) => {
+      const { port: origin } = port(answer);
+      expect(await origin.shares(TOKEN, "izmisljeni-rad-0001", null)).toEqual({
+        status: "unavailable",
+      });
+    });
+
+    it.each([
+      ["ZD401", "unauthenticated"],
+      ["ZD403", "not_found"],
+      ["ZD422", "invalid"],
+      ["57014", "unavailable"],
+    ])("a refusal %s is %s", async (code, status) => {
+      const { port: origin } = port(sqlError(code));
+      expect(await origin.shares(TOKEN, "izmisljeni-rad-0001", null)).toEqual({ status });
+    });
+  });
+
   it("records the ranges of a revision once; a second time is a conflict", async () => {
     const segments = [{ blockId: BLOCK, start: 0, end: 40, kind: "typed" as const }];
-    const recorded = port([{ recorded: 1 }]);
+    const recorded = port(saved({}));
     expect(await recorded.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments)).toEqual({
       status: "ok",
       recorded: 1,
     });
     // Without a bound the check is off: both parameters go to the database as
     // null; without Lekta changes an empty array goes with the ranges.
-    expect(recorded.seen[0]!.text).toContain("app.work_origin_segments_record_lekta");
-    expect(recorded.seen[0]!.values).toEqual([
+    expect(recorded.seen[1]!.text).toContain("app.work_origin_segments_record_text");
+    expect(recorded.seen[1]!.values).toEqual([
       "izmisljeni-rad-0001",
       "7",
       JSON.stringify(segments),
       null,
       null,
       "[]",
+      null,
     ]);
     // PODRIJETLO-LEKTA-SRV: the Lekta changes go in the same call, once they
     // hold against the saved text (PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV).
     const lekta = [{ blockId: BLOCK, start: 4, end: 4, before: " je" }];
     const withLekta = port(saved({ 7: "Kuća bijela.", 6: "Kuća je bijela." }));
     await withLekta.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments, lekta);
-    expect(withLekta.seen).toHaveLength(3);
-    expect(withLekta.seen[2]!.text).toContain("app.work_origin_segments_record_lekta");
-    expect(withLekta.seen[2]!.values![5]).toBe(JSON.stringify(lekta));
+    expect(withLekta.seen).toHaveLength(4);
+    expect(withLekta.seen[3]!.text).toContain("app.work_origin_segments_record_text");
+    expect(withLekta.seen[3]!.values![5]).toBe(JSON.stringify(lekta));
     // ED-NEMOGUC-UNOS-SRV: a configured bound goes to the database with the ranges.
-    const bounded = port([{ recorded: 1 }], { perSecond: 10, reserve: 50 });
+    const bounded = port(saved({}), { perSecond: 10, reserve: 50 });
     await bounded.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments);
-    expect(bounded.seen[0]!.values).toEqual([
+    expect(bounded.seen[1]!.values).toEqual([
       "izmisljeni-rad-0001",
       "7",
       JSON.stringify(segments),
       10,
       50,
       "[]",
+      null,
     ]);
     for (const code of ["ZD409", "23505"]) {
       const again = port(sqlError(code));
@@ -320,7 +438,8 @@ describe("origin composition port", () => {
       expect(seen.map((query) => query.text.match(/app\.[a-z_]+/)![0])).toEqual([
         "app.work_lekta_revision_texts",
         "app.work_lekta_edits",
-        "app.work_origin_segments_record_lekta",
+        "app.work_lekta_revision_texts",
+        "app.work_origin_segments_record_text",
       ]);
       expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", "7"]);
       expect(seen[1]!.values).toEqual(["izmisljeni-rad-0001", "6"]);
@@ -350,7 +469,7 @@ describe("origin composition port", () => {
     ])("is invalid for %s, and nothing is recorded", async (_name, answer, lekta) => {
       const { seen, outcome } = record(answer, lekta);
       expect(await outcome).toEqual({ status: "invalid" });
-      expect(seen.some((query) => query.text.includes("record_lekta"))).toBe(false);
+      expect(seen.some((query) => query.text.includes("segments_record_text"))).toBe(false);
     });
 
     it("holds a change carried from the revision before, as recorded there", async () => {
@@ -359,6 +478,16 @@ describe("origin composition port", () => {
         kuca,
       );
       expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+    });
+
+    it("is not_found for a member who reads a shared document but does not own it", async () => {
+      const texts = { 7: "Kuća je bijela.", 6: "Kuca je bijela." };
+      const invented = [{ ...kuca[0], before: "Moja kuca" }];
+      const { seen, outcome } = record(saved(texts, [], undefined, false), invented);
+      expect(await outcome).toEqual({ status: "not_found" });
+      expect(seen.some((query) => query.text.includes("segments_record_text"))).toBe(false);
+      const refused = record(saved(texts, [], sqlError("ZD403"), false), kuca);
+      expect(await refused.outcome).toEqual({ status: "not_found" });
     });
 
     it("is not_found when another reads the texts, unavailable for a row of another revision", async () => {
@@ -370,10 +499,36 @@ describe("origin composition port", () => {
       expect(await record(other, kuca).outcome).toEqual({ status: "unavailable" });
     });
 
-    it("reads no text without Lekta changes", async () => {
-      const { seen, outcome } = record([{ recorded: 1 }], []);
+    // ORIG-UPIS (Ductus#2106): the length of the text goes with every recording.
+    it("without Lekta changes reads only the text of the revision itself", async () => {
+      const { seen, outcome } = record(saved({ 7: "Kuća 🏠.", 6: "Kuca." }), []);
       expect(await outcome).toEqual({ status: "ok", recorded: 1 });
-      expect(seen).toHaveLength(1);
+      expect(seen).toHaveLength(2);
+      expect(seen[0]!.text).toContain("WHERE revision = $2::bigint");
+      expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", "7"]);
+      // Code points, as the ranges: the emoji is one.
+      expect(seen[1]!.values![6]).toBe(JSON.stringify({ [PARAGRAPH]: 7 }));
+    });
+
+    it("names a block of the saved text in lower case, as the ranges are recorded", async () => {
+      const { seen, outcome } = record(
+        (text: string) =>
+          text.includes("app.work_lekta_revision_texts")
+            ? [{ revision: "7", body: bodyOf("Kuća.", PARAGRAPH.toUpperCase()) }]
+            : [{ recorded: 1 }],
+        [],
+      );
+      expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+      expect(seen[1]!.values![6]).toBe(JSON.stringify({ [PARAGRAPH]: 5 }));
+    });
+
+    it.each([
+      ["no saved text", {}],
+      ["a saved revision that is no text document", { 7: null }],
+    ])("records with an unknown length for %s", async (_name, texts) => {
+      const { seen, outcome } = record(saved(texts), []);
+      expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+      expect(seen[1]!.values![6]).toBeNull();
     });
   });
 });

@@ -415,6 +415,8 @@ ALTER TABLE evidence.team_submission_withdrawal DISABLE TRIGGER team_submission_
 ALTER TABLE evidence.team_submission_request DISABLE TRIGGER team_submission_request_no_truncate;
 -- The student's message with a request to submit (ED-OGL-6-SRV) references the request; it is append only.
 ALTER TABLE evidence.submission_request_message DISABLE TRIGGER submission_request_message_no_truncate;
+-- The retention rule bound at the click (RITAM-ROK-SRV) references the request; it is append only.
+ALTER TABLE evidence.submission_request_retention DISABLE TRIGGER submission_request_retention_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
@@ -467,6 +469,8 @@ ALTER TABLE collaboration.revision_plan_mark DISABLE TRIGGER revision_plan_mark_
 ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_review_no_truncate;
 -- The trail of anonymous grading (ANON-OCJENJIVANJE-SRV) references the assignment; it is append only.
 ALTER TABLE collaboration.anonymous_grading_event DISABLE TRIGGER anonymous_grading_event_no_truncate;
+ALTER TABLE collaboration.anonymous_grading_key DISABLE TRIGGER anonymous_grading_key_no_truncate;
+ALTER TABLE collaboration.anonymous_work_label DISABLE TRIGGER anonymous_work_label_no_truncate;
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 SELECT is(
@@ -490,6 +494,7 @@ ALTER TABLE evidence.team_submission_member ENABLE TRIGGER team_submission_membe
 ALTER TABLE evidence.team_submission_withdrawal ENABLE TRIGGER team_submission_withdrawal_no_truncate;
 ALTER TABLE evidence.team_submission_request ENABLE TRIGGER team_submission_request_no_truncate;
 ALTER TABLE evidence.submission_request_message ENABLE TRIGGER submission_request_message_no_truncate;
+ALTER TABLE evidence.submission_request_retention ENABLE TRIGGER submission_request_retention_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;

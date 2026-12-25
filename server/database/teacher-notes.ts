@@ -21,6 +21,7 @@
 // owner changes or removes an entry. A course the caller does not teach is
 // course_not_taught (ZD404), the same as one that is not there.
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
+import { withWork } from "./work-ref/index.ts";
 
 export const TEMPLATE_KINDS = ["must", "sugg", "q", "praise"] as const;
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
@@ -215,30 +216,35 @@ function toBankTemplate(row: Record<string, unknown>): BankTemplate {
 }
 
 export function createTeacherNotes(withActor: WithActor): TeacherNotes {
-  async function attempt<T, R>(
-    token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+  async function answered<T, R>(
+    transaction: () => Promise<T>,
     refuse: (thrown: unknown) => R,
   ): Promise<T | R | Refusal> {
     try {
-      return await withActor(token, fn);
+      return await transaction();
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refuse(thrown);
     }
   }
   const run = <T>(token: string, fn: (tx: ActorTransaction) => Promise<T>) =>
-    attempt(token, fn, refusal);
+    answered(() => withActor(token, fn), refusal);
+  const runOfWork = <T>(
+    token: string,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ) =>
+    answered(() => withWork(withActor, token, documentId, (tx, work) => fn(tx, work.id)), refusal);
   const runTemplate = <T>(token: string, fn: (tx: ActorTransaction) => Promise<T>) =>
-    attempt(token, fn, templateRefusal);
+    answered(() => withActor(token, fn), templateRefusal);
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
     createNote: (token, documentId, body, anchor, place = {}) =>
-      run(token, async (tx) =>
+      runOfWork(token, documentId, async (tx, workId) =>
         created(
           await rowsOf(tx, SQL.createNote, [
-            documentId,
+            workId,
             body,
             anchor === null ? null : JSON.stringify(anchor),
             place.paragraphId ?? null,
@@ -247,9 +253,9 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
         ),
       ),
     listNotes: (token, documentId) =>
-      run(token, async (tx) => ({
+      runOfWork(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        items: (await rowsOf(tx, SQL.listNotes, [documentId])).map(toNote),
+        items: (await rowsOf(tx, SQL.listNotes, [workId])).map(toNote),
       })),
     deleteNote: (token, noteId) =>
       run(token, async (tx) => {

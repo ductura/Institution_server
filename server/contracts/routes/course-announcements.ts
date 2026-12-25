@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 // NF-N-OBJAVA-SRV nf-n-objava-srv (Ductus#2064): an announcement of a teacher to the whole course
 // or to one seminar group of it. Migration 20261222000000.
@@ -76,6 +77,7 @@ export const CourseAnnouncementInput = closed({
   groupId: Type.Optional(nullable(LowerUuid)),
   /** An earlier announcement of the same course and audience that this one corrects. */
   correctsId: Type.Optional(nullable(LowerUuid)),
+  requestKey: RequestKeyWithoutConflict,
 });
 
 const CourseParams = closed({ courseId: Type.String({ minLength: 1 }) });

@@ -12,9 +12,13 @@
 //
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071, 20261223380000): the second version knows
 // the seventh kind unknown_input (app.origin_thresholds_read_v2,
-// app.work_origin_threshold_status_v2); put and clear accept it. The first
-// version reads and compares the six kinds only.
+// app.work_origin_threshold_status_v2). The first version reads and compares
+// the six kinds only. D-343, D-345 (20261227650000): unknown_input and typed
+// hold no threshold any more; put of either is ZD422 (invalid) after the check
+// of the role, so it is handed to the database and not refused here, clear still
+// removes one from before, and no reader answers it.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export const THRESHOLD_ORIGINS = [
   "typed",
@@ -223,15 +227,20 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
     order: readonly Origin[],
   ): Promise<ThresholdComparisonOutcome<Origin>> {
     try {
-      return await withActor(token, async (tx): Promise<ThresholdComparisonOutcome<Origin>> => {
-        const rows = (
-          await tx.query<Record<string, unknown>>(
-            `SELECT kind, status, measured_percent, threshold_percent FROM ${reader}($1)`,
-            [documentId],
-          )
-        ).rows;
-        return { status: "ok", comparison: toComparison(rows, order) };
-      });
+      return await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }): Promise<ThresholdComparisonOutcome<Origin>> => {
+          const rows = (
+            await tx.query<Record<string, unknown>>(
+              `SELECT kind, status, measured_percent, threshold_percent FROM ${reader}($1)`,
+              [id],
+            )
+          ).rows;
+          return { status: "ok", comparison: toComparison(rows, order) };
+        },
+      );
     } catch (thrown) {
       return failureOf(thrown);
     }

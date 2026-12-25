@@ -1,6 +1,8 @@
 /**
- * The table of document v4 (docs/contracts/document-schema-v4.md §5.1), for
- * `validateDocumentV4`, and the field rules the image and the cover share.
+ * The table of document v4 (docs/contracts/document-schema-v4.md §5.1) and of
+ * v5, which adds `columnWidths` (document-schema-v5.md §2.5) and the look
+ * of the table (`validate-table-look.ts`), for
+ * `validateRichDocument`, and the field rules the image and the cover share.
  * The caller checks the block's keys and id; these check the fields. Nothing
  * is repaired, and a valid value is copied from known fields only.
  */
@@ -8,14 +10,21 @@
 import { isPlainObject } from "../json/index.ts";
 import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import {
+  COLUMN_WIDTH_UNIT,
+  DOCUMENT_SCHEMA_VERSION_V5,
   MAX_FIGURE_TEXT_CODE_POINTS,
   MAX_TABLE_CELLS,
   MAX_TABLE_CELL_CODE_POINTS,
+  MIN_COLUMN_WIDTH,
+  TABLE_LOOK_FIELDS,
   type NodeId,
+  type RichSchemaVersion,
   type TableCellFill,
+  type TableLook,
   type TableMerge,
-  type TableNode,
+  type TableNodeV5,
 } from "./schema.ts";
+import { validateTableLook } from "./validate-table-look.ts";
 import { checkUnknownFields } from "./validate-sources.ts";
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 
@@ -34,6 +43,9 @@ export const TABLE_FIELDS = new Set([
   "title",
   "source",
 ]);
+/** What a table has only in v5. */
+export const TABLE_ADDED_FIELDS_V5 = ["columnWidths", ...TABLE_LOOK_FIELDS] as const;
+export const TABLE_FIELDS_V5 = new Set([...TABLE_FIELDS, ...TABLE_ADDED_FIELDS_V5]);
 const COLOR = /^#[0-9a-f]{6}$/;
 
 /** A JSON integer: safe, and never -0 (contract §1). */
@@ -83,13 +95,17 @@ export function figureTexts(
   };
 }
 
-/** §5.1. Merges and fills are checked against the rows only when those are valid. */
+/**
+ * §5.1 and v5 §2.5, §2.8 to §2.11. Merges, fills and the fields of v5 are checked
+ * against the rows only when those are valid. In v4 the latter are the caller's UNKNOWN_FIELD.
+ */
 export function validateTable(
   raw: Raw,
   path: string,
+  version: RichSchemaVersion,
   id: NodeId | null,
   errors: ValidationError[],
-): TableNode | null {
+): TableNodeV5 | null {
   const before = errors.length;
   const rows = validateRows(raw.rows, `${path}.rows`, errors);
   const header = flag(raw, "header", path, errors);
@@ -101,6 +117,8 @@ export function validateTable(
   }
   let merges: TableMerge[] | undefined;
   let cellFills: TableCellFill[] | undefined;
+  let columnWidths: number[] | undefined;
+  let look: TableLook = {};
   if (rows !== null) {
     const covered = new Set<string>();
     merges = Object.hasOwn(raw, "merges")
@@ -109,6 +127,15 @@ export function validateTable(
     cellFills = Object.hasOwn(raw, "cellFills")
       ? validateCellFills(raw.cellFills, `${path}.cellFills`, rows, covered, errors)
       : undefined;
+    if (version === DOCUMENT_SCHEMA_VERSION_V5 && Object.hasOwn(raw, "columnWidths")) {
+      columnWidths = validateColumnWidths(raw.columnWidths, rows[0]!.length);
+      if (!columnWidths) {
+        errors.push({ path: `${path}.columnWidths`, code: "TABLE_COLUMN_WIDTHS_INVALID" });
+      }
+    }
+    if (version === DOCUMENT_SCHEMA_VERSION_V5) {
+      look = validateTableLook(raw, path, rows, columnWidths, errors);
+    }
   }
   if (id === null || rows === null || errors.length > before) return null;
   return {
@@ -121,8 +148,19 @@ export function validateTable(
     ...(Object.hasOwn(raw, "headerFill") ? { headerFill: raw.headerFill as string } : {}),
     ...(cellFills ? { cellFills } : {}),
     ...(merges ? { merges } : {}),
+    ...(columnWidths ? { columnWidths } : {}),
+    ...look,
     ...texts,
   };
+}
+
+/** v5 §2.5: one integer per column, none too narrow, on the one scale of the table. */
+function validateColumnWidths(value: unknown, columns: number): number[] | undefined {
+  if (!Array.isArray(value) || value.length !== columns) return undefined;
+  const total = COLUMN_WIDTH_UNIT * columns;
+  const widths = Array.from(value as unknown[]);
+  if (!widths.every((width) => isInteger(width, MIN_COLUMN_WIDTH, total))) return undefined;
+  return widths.reduce((sum, width) => sum + width, 0) === total ? widths : undefined;
 }
 
 export function isColor(value: unknown): value is string {

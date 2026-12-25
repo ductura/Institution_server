@@ -2,12 +2,17 @@
 # existing infra/web/Dockerfile (final stage, production), unchanged. Only
 # names are here: every value is entered by hand in the Render Dashboard
 # (sync: false), and Render asks for those only when the Blueprint is first
-# created. Spec: https://render.com/docs/blueprint-spec
+# created. No database is here: they are on Neon (AWS Frankfurt, owner decision
+# of 18. 12. 2026.; docs/DEPLOY.md, "Baza na Neonu"). Spec: https://render.com/docs/blueprint-spec
 services:
   - type: web
     name: ductura-institution-server
     runtime: docker
     region: frankfurt
+    # A push to main never deploys by itself: the migrations are run by hand
+    # first, and every production deploy is Daniel's word (docs/DEPLOY.md,
+    # "Objava na produkciju"). Left out, a new service deploys on every push.
+    autoDeployTrigger: "off"
     dockerfilePath: ./infra/web/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
@@ -16,8 +21,10 @@ services:
       # The origin check of every state-changing request compares against it.
       - key: APP_ORIGIN
         sync: false
-      # Logins of provisioned roles (db/main/local, db/logs/local, db/legal/local),
-      # not the owner URL Render generates for the databases below.
+      # Logins of provisioned roles (db/main/local, db/logs/local, db/legal/local)
+      # on Neon's POOLED address (host with -pooler), never the owner's URL. The
+      # query must empty the two startup limits PgBouncer refuses; without it
+      # /api/v1/health stays 200 while every statement fails (docs/DEPLOY.md).
       - key: APP_DATABASE_URL
         sync: false
       - key: AUTH_DATABASE_URL
@@ -96,12 +103,14 @@ services:
     name: ductura-institution-worker
     runtime: docker
     region: frankfurt
+    autoDeployTrigger: "off"
     dockerfilePath: ./infra/web/Dockerfile
     dockerContext: .
     dockerCommand: node --disallow-code-generation-from-strings dist/worker.js
     envVars:
       # The login of ductus_worker (db/main/local/worker-login.sql), created by
-      # hand with its own password; never the owner URL Render generates.
+      # hand with its own password, on Neon's pooled address and with the same
+      # query as the web logins (docs/DEPLOY.md); never the owner's URL.
       - key: WORKER_DATABASE_URL
         sync: false
       # The evidence domain whose receipts this process signs (a uuid).
@@ -157,6 +166,7 @@ services:
     name: ductura-institution-backup
     runtime: docker
     region: frankfurt
+    autoDeployTrigger: "off"
     schedule: "15 2 * * *"
     dockerfilePath: ./infra/backup/Dockerfile
     dockerContext: .
@@ -165,8 +175,9 @@ services:
       # keys are never on a server.
       - key: DUCTURA_BACKUP_AGE_RECIPIENT
         sync: false
-      # A login that may read every table of each database, never the owner URL
-      # Render shows (docs/pogon/backup.md).
+      # A login that may read every table of each database, on Neon's DIRECT
+      # address: pg_dump needs one session, and a pooled address is refused
+      # (docs/DEPLOY.md, docs/pogon/backup.md). Never the owner's URL.
       - key: DUCTURA_BACKUP_URL_MAIN
         sync: false
       - key: DUCTURA_BACKUP_URL_LOGS
@@ -190,15 +201,3 @@ services:
       # "off": the copy lists and deletes nothing; the lifecycle rule does.
       - key: DUCTURA_BACKUP_S3_RETENTION_DAYS
         sync: false
-
-databases:
-  # Main database (ductura); the legal database ductus_legal is created inside
-  # this instance by hand (docs/DEPLOY.md).
-  - name: ductura-institution-db
-    region: frankfurt
-    databaseName: ductura
-    postgresMajorVersion: "17"
-  - name: ductura-institution-logs-db
-    region: frankfurt
-    databaseName: ductus_logs
-    postgresMajorVersion: "17"

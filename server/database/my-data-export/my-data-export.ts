@@ -4,7 +4,8 @@
 // used without one, since it alone carries the right, and the package is read
 // by the same database call that uses it. Every part of the package is checked
 // before it leaves this folder (with the student's Studio notebooks of
-// 20261226200000, STUDIO-UGR-S7); an answer is the port's shape or a closed
+// 20261226200000, STUDIO-UGR-S7, and the caller's own messages about works of
+// 20261227378000, ARH-SRV-1); an answer is the port's shape or a closed
 // status, never the driver's text and never a partial package.
 import type { WithActor } from "../index.ts";
 
@@ -58,6 +59,13 @@ export type MyDataContents = {
     assignmentId: string;
     revision: number;
     state: string;
+  }[];
+  /** The messages the caller wrote about a work, as a student or a teacher. */
+  workMessages: {
+    documentId: string;
+    assignmentId: string;
+    sentAt: string;
+    body: string;
   }[];
 };
 
@@ -203,6 +211,13 @@ export function myDataContentsOf(value: unknown): MyDataContents {
         throw new BadPackage("revision");
       }
       return { documentId, assignmentId, revision, state: text(row.state) };
+    }),
+    workMessages: list(value.workMessages, (row) => {
+      const assignmentId = text(row.assignmentId);
+      if (!UUID.test(assignmentId)) throw new BadPackage("assignmentId");
+      const documentId = text(row.documentId);
+      if (documentId.length === 0 || documentId.length > 256) throw new BadPackage("documentId");
+      return { documentId, assignmentId, sentAt: instant(row.sentAt), body: text(row.body) };
     }),
   };
 }

@@ -2,6 +2,8 @@
 
 Priključak baze za potvrdu zapisa konzultacije od nastavnika i za potvrđeni zapisnik (SRV-PREDANO-8, Ductus#2074; migracija 20261224010000). Svaki poziv je jedna `withActor` transakcija nad jednom funkcijom sheme `collaboration`:
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 - `confirm` (`confirm_consultation_record`): nastavnik rada jednom potvrđuje zapis; baza čuva presliku zapisa u tom trenutku. Vraća minutu potvrde i brojeve dopuna i zadataka;
 - `listConfirmations` (`list_consultation_teacher_confirmations`): potvrđeni zapisi rada, najstariji sastanak prvi;
 - `minutes` (`consultation_minutes`): potvrđena preslika, minuta potvrde i odgovor studenta vlasnika (ili `null`).

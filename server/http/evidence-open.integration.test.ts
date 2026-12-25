@@ -393,14 +393,14 @@ describe("Ductus open-route: the route over the real opener", () => {
   });
 
   // ED-OGL-POPISI-SRV-2 (contract v5 §11, contracts:major 6.0.0): a v5 work is
-  // sent like a v4 one, with workSchemaVersion 5; the underline header stays v4's.
-  it("opens a v5 text work with workSchemaVersion 5, no schemaVersion and no underline header", async () => {
+  // sent like a v4 one, with workSchemaVersion 5; the underline header keeps its value.
+  it("opens a v5 text work with workSchemaVersion 5, no schemaVersion and the same underline header", async () => {
     const V5_ZERO = "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba";
     realOpener([{ submitted: false }], [{ content_hash: V5_ZERO }]);
     const answer = await post(`{"assignmentId":"${A1}","start":true}`);
     expect(answer.status).toBe(200);
     const body = JSON.parse(answer.body) as Record<string, unknown>;
-    expect(answer.head["ductura-underline"]).toBeUndefined();
+    expect(answer.head["ductura-underline"]).toBe("v4");
     expect(body).not.toHaveProperty("schemaVersion");
     expect(body).toMatchObject({
       workSchemaVersion: 5,
@@ -409,12 +409,16 @@ describe("Ductus open-route: the route over the real opener", () => {
     });
   });
 
-  it("does not advertise underline for a submitted v4 work or an older work", async () => {
-    const hash = "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5";
-    realOpener([{ submitted: true }], [{ content_hash: hash }]);
-    const submitted = await post(`{"assignmentId":"${A1}"}`);
-    expect(submitted.status).toBe(200);
-    expect(submitted.head["ductura-underline"]).toBeUndefined();
+  it("does not advertise underline for a submitted v4 or v5 work or an older work", async () => {
+    for (const hash of [
+      "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+      "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+    ]) {
+      realOpener([{ submitted: true }], [{ content_hash: hash }]);
+      const submitted = await post(`{"assignmentId":"${A1}"}`);
+      expect(submitted.status).toBe(200);
+      expect(submitted.head["ductura-underline"]).toBeUndefined();
+    }
     realOpener([{ submitted: false }]);
     const older = await post(`{"assignmentId":"${A1}"}`);
     expect(older.status).toBe(200);

@@ -120,7 +120,7 @@ SELECT is(pg_temp.code(s.who, format($$ SELECT 1 FROM app.team_action({z1}, 'joi
   s.who || ' joins it')
 FROM (VALUES ('dora'), ('nina')) AS s (who);
 INSERT INTO ref SELECT 'team', pg_temp.team_of('ana')::text;
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, false) $$),
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, true) $$),
   'opened doc-a', 'Ana opens her work, now the team''s document');
 SELECT is(pg_temp.ask('ana', format(
     'SELECT outcome::text FROM app.commit_evidence_segment(%L, %L, 0, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb)',
@@ -203,6 +203,9 @@ SELECT is((SELECT count(*)::integer FROM evidence.submission_request WHERE docum
 -- Who asks to submit: any current member, in the holder's name.
 SELECT is(pg_temp.request('nina'), 'unauthorized', 'Nina, who left, does not ask to submit the team''s document');
 SELECT is(pg_temp.request('boris'), 'unauthorized', 'Boris, never a member, does not either');
+-- RITAM-ROK-SRV, part C2 (Ductus#2084, 6.6d): one retention rule per submission of the team.
+SELECT is(pg_temp.ask('iva', $$ SELECT institution.admin_set_retention_rule(NULL, 'essay', 'years', 5, 'closed', 'Popis (test)', NULL)::text $$),
+  '', 'essays are kept 5 years');
 INSERT INTO ref SELECT 'request', split_part(r, ' ', 2) FROM (SELECT pg_temp.request('dora') AS r) x
  WHERE split_part(r, ' ', 1) = 'requested';
 SELECT is((SELECT count(*)::integer FROM ref WHERE name = 'request'), 1,
@@ -347,6 +350,11 @@ SELECT is(pg_temp.ask('vesna', 'SELECT required::text FROM institution.set_decla
 SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok',
   'Ana, the holder, leaves the team once the submission is withdrawn');
 SELECT is(pg_temp.request('ana'), 'unauthorized', 'she asks to submit nothing of it');
+SELECT is(pg_temp.ask('iva', $$ SELECT institution.admin_set_retention_rule(NULL, 'essay', 'years', 1, 'closed', 'Popis (test)', NULL)::text $$),
+  '', 'then essays are kept 1 year');
+SELECT is((SELECT string_agg(concat_ws(' ', r.years, r.principal_id = q.principal_id), ',')
+             FROM evidence.submission_request q JOIN evidence.submission_request_retention r ON r.request_id = q.id),
+  '5 t', 'the team''s submission keeps its one rule after the change and after a member left');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.my_submission_reconstruction({z1}) $$), 'not_found',
   'nor reads its reconstruction');
 SELECT is(pg_temp.ask('ana', $$ SELECT state FROM app.my_submission_state({z1}) $$), 'not_found',

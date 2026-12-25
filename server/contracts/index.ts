@@ -76,6 +76,7 @@ import {
   settingsRoutes,
   sourceLookupPost,
   sourceLookupUrlPost,
+  hrcakSearchPost,
   sourceSearchPost,
   citationCheckRoutes,
   studentRoutes,
@@ -94,6 +95,9 @@ import {
   assignmentCopyRoutes,
   courseCopyRoutes,
   courseOpeningRoutes,
+  courseUnitRoutes,
+  rhythmUnitRoutes,
+  aiRecordRoutes,
   merlinRosterRoutes,
   rosterImportRoutes,
   isvuCoursesGet,
@@ -171,6 +175,9 @@ import {
   versionsRoutes,
   workExportDocxRoutes,
   workExportOdtRoutes,
+  workExportTextRoutes,
+  workExportRulesRoutes,
+  workPageShapeRoutes,
   workExportSheetCsvRoutes,
   workExportSheetXlsxRoutes,
   workExportSlidesRoutes,
@@ -484,12 +491,17 @@ export {
 // NF-O-DNEVNIK-SRV: the log of the operator's actions, for server/http/operator-log.
 export {
   institutionOperatorActionsGet,
+  institutionOperatorActionsSecondGet,
   InstitutionOperatorActionEntry,
+  InstitutionOperatorActionSecondEntry,
   OPERATOR_ACTION_OUTCOMES,
   OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_SECOND,
   OPERATOR_ACTIONS_PAGE,
   OperatorActionEntry,
+  OperatorActionSecondEntry,
   opsOperatorActionsGet,
+  opsOperatorActionsSecondGet,
 } from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
@@ -711,6 +723,12 @@ export {
   institutionAccessListExportGet,
   institutionAccessListGet,
 } from "./routes/index.ts";
+// ADM-KOR-1-SRV: the people of the institution, for server/http/institution-users.
+export {
+  INSTITUTION_USERS_SEARCH_NAME_MAX,
+  institutionUsersGet,
+  institutionUsersSearchGet,
+} from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
@@ -812,6 +830,7 @@ export {
   WorkMilestoneAddInput,
   milestoneTemplateRoutes,
   WORK_TEMPLATE_TYPES,
+  StyledWorkTemplateInput,
   WorkTemplateInput,
   WorkTemplateType,
   workTemplateRoutes,
@@ -819,18 +838,31 @@ export {
   assignmentTemplateRoutes,
   assignmentTitlePageRoutes,
   studentAssignmentTitlePageGet,
+  AnonymousGradingSecondView,
   AnonymousGradingView,
   anonymousGradingRoutes,
   teacherAnonymousGradingGet,
+  teacherAnonymousGradingSecondGet,
   teacherAnonymousGradingPut,
   teacherAnonymousGradingRevealPost,
   FormatRules,
+  FormatRulesV2,
+  FormatRulesV3,
   formatRulesRoutes,
   studentAssignmentFormatRulesGet,
+  studentAssignmentFormatRulesV2Get,
+  studentAssignmentFormatRulesV3Get,
+  studentAssignmentSubmissionCitationStylesGet,
+  teacherWorkCitationStyleGet,
+  teacherWorkCitationStyleV2Get,
+  teacherWorkSubmissionCitationStylesGet,
   LektaProfileId,
   studentWorkRulesGet,
   studentWorkRulesPut,
   WORK_RULES_MODES,
+  WORK_RULES_REASONS,
+  WORK_RULES_SOURCES,
+  WorkRulesAnswer,
   WorkRulesChoice,
   WorkRulesChoiceInput,
   WorkRulesMode,
@@ -918,7 +950,9 @@ export {
   teacherDeadlineCalendarGet,
   PENDING_SUMMARY_LIMITS,
   PendingSummaryBody,
+  PendingSummaryV2Body,
   teacherPendingSummaryGet,
+  teacherPendingSummaryV2Get,
 } from "./routes/index.ts";
 export {
   evidenceLogConsistencyGet,
@@ -1040,6 +1074,15 @@ export { SIGN_IN_FAILURE, type SignInFailureCode } from "./routes/index.ts";
 export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
+export { adminCourseUnitPut, adminCourseUnitsGet, CourseUnitInput } from "./routes/index.ts";
+export { adminRhythmUnitPut, adminRhythmUnitsGet, RhythmUnitInput } from "./routes/index.ts";
+export {
+  adminAiRecordCheckPost,
+  adminAiRecordPut,
+  adminAiRecordsGet,
+  AiRecordCheckInput,
+  AiRecordInput,
+} from "./routes/index.ts";
 export {
   adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
@@ -1059,16 +1102,21 @@ export {
 } from "./routes/index.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTION_KINDS_SECOND,
   ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
   ADMIN_ACTIONS_PAGE_SIZE,
   ADMIN_ACTOR_NAME_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MIN,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
   AdminActionPageEntry,
+  AdminActionSecondPageEntry,
   adminActionsGet,
   adminActionsPageGet,
+  adminActionsSecondPageGet,
   PROBLEM_REPORTS_PAGE,
   problemReportStatusPost,
   problemReportsGet,
@@ -1189,6 +1237,7 @@ export {
   type VectorFile,
 } from "./vectors.ts";
 export { isWorkId, WORK_ID_MAX, workIdFromPath } from "./work-id.ts";
+export { TO_SWITCH, WORK_IDENTITY } from "./work-identity.ts";
 // SRV-1803: the import contract (SRV-1801) for its first caller, the DOCX import.
 export * from "./import/index.ts";
 // SRV-1809: what the route of the AI transfer reads its record with.
@@ -1289,6 +1338,9 @@ export const ROUTES: readonly RouteContract[] = [
   ...assignmentCopyRoutes,
   ...courseCopyRoutes,
   ...courseOpeningRoutes,
+  ...courseUnitRoutes,
+  ...rhythmUnitRoutes,
+  ...aiRecordRoutes,
   ...merlinRosterRoutes,
   ...rosterImportRoutes,
   ...isvuSourceRoutes,
@@ -1340,11 +1392,15 @@ export const ROUTES: readonly RouteContract[] = [
   sourceLookupPost,
   sourceLookupUrlPost,
   sourceSearchPost,
+  hrcakSearchPost,
   ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
   ...workExportOdtRoutes,
+  ...workExportTextRoutes,
+  ...workExportRulesRoutes,
+  ...workPageShapeRoutes,
   ...workExportSheetCsvRoutes,
   ...workExportSheetXlsxRoutes,
   ...workExportSlidesRoutes,

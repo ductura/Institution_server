@@ -51,7 +51,7 @@ export function createAssignmentTemplateRoutesFor(main: { withActor: WithActor }
 
         /** undefined: the problem is already sent. */
         async function respond(sessionToken: string): Promise<{ body: unknown } | undefined> {
-          if (contract.id === "student.assignment-template.get") {
+          if (contract.method === "GET") {
             const target = request.url ?? "";
             const queryAt = target.indexOf("?");
             if (queryAt >= 0 && new URLSearchParams(target.slice(queryAt + 1)).size > 0) {
@@ -63,7 +63,11 @@ export function createAssignmentTemplateRoutesFor(main: { withActor: WithActor }
               sendProblem(response, 404, "not_found");
               return undefined;
             }
-            const result = await store.read(sessionToken, assignmentId.toLowerCase());
+            const id = assignmentId.toLowerCase();
+            const result =
+              contract.id === "student.assignment-template-second.get"
+                ? await store.readStyled(sessionToken, id)
+                : await store.read(sessionToken, id);
             switch (result.status) {
               case "found":
                 return { body: result.template };

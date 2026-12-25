@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { ADD_PLACE, createCommentPlaceRouteFor } from "./place.ts";
@@ -12,6 +13,7 @@ const ORIGIN = "https://ductura.example.invalid";
 const TEACHER = "B".repeat(43);
 const THREAD = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01";
 const DOCUMENT = "izmisljeni-rad-0001";
+const LABEL = "oznaka-rada-0001";
 const NODE = "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b";
 const ANCHOR = { nodeId: NODE, quote: "drugo", prefix: "", suffix: "", startHint: 0, endHint: 5 };
 const BODY = { anchor: ANCHOR, documentId: DOCUMENT, threadId: THREAD };
@@ -34,7 +36,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createCommentPlaceRouteFor({ withActor })],
+    routes: [createCommentPlaceRouteFor({ withActor: withRefs(withActor, { [LABEL]: DOCUMENT }) })],
   });
 });
 afterEach(() => server.close());
@@ -68,6 +70,18 @@ it("adds the place through the RPC first, then reads the text to check the ancho
   ]);
 });
 
+it("adds the place on the work a label names", async () => {
+  query.mockResolvedValueOnce({ rows: [{}], rowCount: 1 });
+  query.mockResolvedValueOnce({ rows: [{ outcome: "state", hash: "x", body: "{}" }], rowCount: 1 });
+  const answer = await post({ ...BODY, documentId: LABEL });
+  expect(answer.status).toBe(503);
+  expect(await answer.text()).not.toContain(DOCUMENT);
+  expect(query.mock.calls).toEqual([
+    [ADD_PLACE, [DOCUMENT, THREAD, JSON.stringify(ANCHOR)]],
+    [LIVE, [DOCUMENT]],
+  ]);
+});
+
 it("a work without text is a conflict, thrown so the place is rolled back", async () => {
   query.mockResolvedValueOnce({ rows: [{}], rowCount: 1 });
   query.mockResolvedValueOnce({ rows: [{ outcome: "empty" }], rowCount: 1 });
@@ -86,7 +100,7 @@ it("a work without text is a conflict, thrown so the place is rolled back", asyn
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createCommentPlaceRouteFor({ withActor: watching })],
+    routes: [createCommentPlaceRouteFor({ withActor: withRefs(watching) })],
   });
   const answer = await post(BODY);
   expect(answer.status).toBe(409);

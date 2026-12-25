@@ -76,6 +76,18 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     const workHeader = createTeacherWork(withActor);
     const workForMasking = createTeacherWork(withActor, { anonymousGrading: "keep" });
 
+    /** What the course teacher is shown as the work doc-a and its author. */
+    const shownAs = async (): Promise<{ readonly work: string; readonly student: string }> => {
+      const { rows } = await db.query<{ work: string; student: string }>(
+        `SELECT pg_temp.ask('vesna',
+             $$SELECT shown_id FROM collaboration.shown_work_refs(ARRAY['doc-a'])$$) AS work,
+           pg_temp.ask('vesna',
+             $$SELECT shown_id::text FROM collaboration.shown_student_refs('${Z1}', ARRAY['${ANA}'::uuid])$$)
+             AS student`,
+      );
+      return rows[0]!;
+    };
+
     // Before any submission the course teacher turns it on; another teacher may not.
     expect(await store.read(VESNA, Z1)).toMatchObject({
       status: "ok",
@@ -85,6 +97,12 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     expect(await store.put(ANA_TOKEN, Z1, true)).toEqual({ status: "not_found" });
     expect(await store.put(VESNA, Z1, true)).toEqual({ status: "ok", changed: true });
     expect(await store.put(VESNA, Z1, true)).toEqual({ status: "ok", changed: false });
+    // The second read says also whether a work has started, to the same teachers.
+    expect(await store.readSecond(VESNA, Z1)).toMatchObject({
+      status: "ok",
+      view: { state: "hidden", ungradedCount: 0, worksStarted: true },
+    });
+    expect(await store.readSecond(ANA_TOKEN, Z1)).toEqual({ status: "not_found" });
 
     // Ana submits doc-a.
     const { rows } = await db.query<{ outcome: string }>(
@@ -127,13 +145,21 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     expect(works.status === "read" ? new Set(names(works.students)) : null).toEqual(
       new Set(["null|null"]),
     );
-    // The header of the work the teacher opens to grade it (teacher.work.get) has no name;
-    // only the assistant's masking of names still reads it, to hide it from the provider.
-    expect(await workHeader.get(VESNA, "doc-a")).toMatchObject({
+    // The header of the work the teacher opens to grade it (teacher.work.get) opens by the label
+    // of the work and has no name; only the assistant's masking of names still reads it, to hide
+    // it from the provider. The real id answers like an id that names nothing.
+    const label = await shownAs();
+    expect(label.work).not.toBe("doc-a");
+    expect(label.student).not.toBe(ANA);
+    expect(await workHeader.get(VESNA, label.work)).toMatchObject({
       status: "ok",
-      work: { documentId: "doc-a", studentId: ANA, studentName: null },
+      work: { documentId: label.work, studentId: label.student, studentName: null },
     });
-    expect(await workForMasking.get(VESNA, "doc-a")).toMatchObject({
+    for (const reader of [workHeader, workForMasking]) {
+      expect(await reader.get(VESNA, "doc-a")).toEqual({ status: "not_found" });
+      expect(await reader.get(VESNA, "doc-none")).toEqual({ status: "not_found" });
+    }
+    expect(await workForMasking.get(VESNA, label.work)).toMatchObject({
       status: "ok",
       work: { studentName: "Ana Šimić" },
     });
@@ -176,6 +202,13 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     );
     const shownWorks = await worksOf(VESNA, Z1);
     expect(shownWorks.status === "read" ? names(shownWorks.students) : null).toContain("Ana|Šimić");
+    // The text of the submission comes with its minute and its citation style (DAN-1678).
+    const anaWork =
+      shownWorks.status === "read" ? shownWorks.students.find((s) => s.studentId === ANA) : null;
+    expect(anaWork?.work).toMatchObject({
+      submitted: true,
+      submission: { requestedMinute: expect.any(String), citationStyle: "fpzg" },
+    });
     expect(await workHeader.get(VESNA, "doc-a")).toMatchObject({
       status: "ok",
       work: { studentName: "Ana Šimić" },

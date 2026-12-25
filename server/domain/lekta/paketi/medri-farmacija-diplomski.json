@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "medri",
   "profil": "medri-farmacija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/medri/drafts/medri-farmacija-diplomski.json",
-      "sha256": "05e2028e820caef7c2027d3d6cc5aa85f0b2fe2461006c7e797b331807005daa"
+      "sha256": "39b71de7ddb66914f87428010f95c7bc868a61d7d74f75f8cc7e3857205d4c7e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
@@ -130,6 +130,93 @@
       "sourceId": "medri-naputak-diplomski-farmacija-2025",
       "sourcePage": "Tehnicke upute o izradi diplomskog rada",
       "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (najviše 250 riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "III. Tehničke upute, Sadržaj diplomskog rada"
+      },
+      "ruleId": "medri-farmacija-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (najviše 250 riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se nalazi iza zaključka i ukratko (na jednoj stranici, najviše 250 riječi) prikazuje najbitnije činjenice / rezultate diplomskog rada.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "III. Tehničke upute, Sadržaj diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi: tablica iznad, slika ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "III. Tehničke upute, Privitci"
+      },
+      "ruleId": "medri-farmacija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi: tablica iznad, slika ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika nalaze se uvijek ISPOD tijela slika, a naslovi tablica nalaze se uvijek IZNAD tijela tablica.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "III. Tehničke upute, Privitci",
+      "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzete slike i tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "III. Tehničke upute, Privitci"
+      },
+      "ruleId": "medri-farmacija-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzete slike i tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako se u radu koriste ilustracije ili tablice preuzete iz publikacija drugih autora, OBVEZNO je u tom slučaju navesti točan izvor (zaštita autorskih prava)",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "III. Tehničke upute, Privitci",
+      "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "III. Tehničke upute, Sadržaj diplomskog rada"
+      },
+      "ruleId": "medri-farmacija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver)",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "U području biomedicine i zdravstva najčešći je Vancouverski stil koji se koristi i na Medicinskom fakultetu Sveučilišta u Rijeci.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "III. Tehničke upute, Sadržaj diplomskog rada",
+      "scored": false
     }
   ]
 }

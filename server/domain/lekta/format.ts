@@ -9,7 +9,9 @@
 // sections with their terms, heading rules by level, null where the source
 // states no value); a value that nests deeper or is larger than the bounds
 // below is left out of the list rather than sent in part.
-import type { LektaPackage, LektaRule } from "./package.ts";
+import { tableLinesOf, type TableLines } from "./table-lines.ts";
+import type { LektaRules } from "./history.ts";
+import type { LektaRule } from "./package.ts";
 
 /** The bounds of the list; the contract (server/contracts/routes/format-rules.ts) has the same. */
 export const FACULTY_RULES_MAX = 200;
@@ -48,6 +50,7 @@ export type FacultyFormat = {
   /** Ids of the faculty's title-page template and declaration (SRV-LEKTA-OSVJEZI); null: none. */
   titlePageTemplateId: string | null;
   declarationId: string | null;
+  tableLines: TableLines;
   rules: FacultyRule[];
 };
 
@@ -103,7 +106,7 @@ function ruleOf(rule: LektaRule): FacultyRule | null {
 }
 
 /** The value of the verified rule with this check id; an unverified one does not count. */
-function verified(pkg: LektaPackage, checkId: string): unknown {
+function verified(pkg: LektaRules, checkId: string): unknown {
   return pkg.pravila.find((rule) => rule.checkId === checkId && rule.status === "potvrdeno")
     ?.vrijednost;
 }
@@ -115,7 +118,7 @@ function inRange(v: unknown, min: number, max: number): number | null {
   return isNumber(v) && v >= min && v <= max ? v : null;
 }
 
-export function facultyFormatOf(profileId: string, pkg: LektaPackage): FacultyFormat {
+export function facultyFormatOf(profileId: string, pkg: LektaRules): FacultyFormat {
   const font = first(verified(pkg, "font"));
   const style = verified(pkg, "citation-style");
   return {
@@ -130,6 +133,7 @@ export function facultyFormatOf(profileId: string, pkg: LektaPackage): FacultyFo
         : null,
     titlePageTemplateId: pkg.naslovnicaId ?? null,
     declarationId: pkg.izjavaId ?? null,
+    tableLines: tableLinesOf(profileId),
     rules: pkg.pravila
       .map(ruleOf)
       .filter((rule): rule is FacultyRule => rule !== null)

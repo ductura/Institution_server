@@ -12,6 +12,7 @@ import {
   defaultOf,
   fitsDefinition,
   isMutableNotificationKind,
+  isOperatorSettingKey,
   isTeacherSettingKey,
   isReminderDue,
   MANDATORY_NOTIFICATION_KINDS,
@@ -588,6 +589,13 @@ const TEACHER_KEYS = [
   "teacher.submission_notify",
 ];
 
+// POST-SRV-OPERATER-OSOBNO: the network engineer's own keys, in catalogue order.
+const OPERATOR_KEYS = [
+  "operator.alert_levels",
+  "operator.refresh_seconds",
+  "operator.default_view",
+];
+
 const PRIVACY_DEFAULTS = [
   ["privacy.show_presence", true],
   ["privacy.photo_visibility", "institution"],
@@ -601,7 +609,7 @@ const PRIVACY_DEFAULTS = [
   ["sound.set", "meko"],
   ["sound.respect_quiet", true],
   ...SOUND_EVENTS.map((event) => [`sound.event.${event}`, true] as const),
-  ["messages.allow_from", "institution"],
+  ["messages.allow_from", "courses_and_mentors"],
   ["messages.read_receipts", false],
   ["messages.notify", "svaka"],
   ["messages.enter_sends", true],
@@ -668,6 +676,7 @@ describe("personal settings", () => {
       "messages.notify",
       "messages.enter_sends",
       ...TEACHER_KEYS,
+      ...OPERATOR_KEYS,
     ]);
   });
 
@@ -738,6 +747,58 @@ describe("personal settings", () => {
     });
     expect(by("display.theme")).toMatchObject({ value: "system", source: "default" });
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
+  });
+
+  it("shows the institution's messages.allow_from where the caller has no fitting row", () => {
+    const at = "2026-12-12T10:00:00.000Z";
+    const shown = (own: unknown, institution: string | null) => {
+      const rows = own === null ? [] : [{ key: "messages.allow_from", value: own, updatedAt: at }];
+      const values = personalSettingsOf(rows, institution);
+      // No other key takes the value.
+      expect(values.filter(({ source }) => source === "institution").length).toBeLessThan(2);
+      const { value, source, updatedAt } =
+        values.find(({ key }) => key === "messages.allow_from") ?? {};
+      return [value, source, updatedAt];
+    };
+    expect(shown(null, "institution")).toEqual(["institution", "institution", null]);
+    expect(shown("staff", "institution")).toEqual(["staff", "personal", at]);
+    expect(shown("everyone", "institution")).toEqual(["institution", "institution", null]);
+    expect(shown(null, "everyone")).toEqual(["courses_and_mentors", "default", null]);
+    expect(shown(null, null)).toEqual(["courses_and_mentors", "default", null]);
+  });
+
+  it("shows the institution's lock on a personal key it may set, and on no other", () => {
+    const at = "2026-12-12T10:00:00.000Z";
+    const locked = new Set(["display.theme", "messages.allow_from", "citation.style"]);
+    // The institution may not set display.density: a stray name locks nothing.
+    const values = personalSettingsOf(
+      [{ key: "messages.allow_from", value: "staff", updatedAt: at }],
+      "institution",
+      new Set([...locked, "display.density"]),
+    );
+    const by = (key: string) => values.find((setting) => setting.key === key);
+    expect(by("display.theme")).toEqual({
+      key: "display.theme",
+      value: "system",
+      source: "institution",
+      bound: { locked: true },
+      updatedAt: null,
+    });
+    expect(by("messages.allow_from")).toMatchObject({
+      value: "staff",
+      source: "personal",
+      bound: { locked: true },
+    });
+    expect(by("display.density")).toMatchObject({ source: "default", bound: null });
+    // A key of the institution alone never reaches a person.
+    expect(by("citation.style")).toBeUndefined();
+    expect(values.filter(({ bound }) => bound !== null)).toHaveLength(2);
+    expect(
+      personalSettingsOf([], "institution", locked).find(
+        ({ key }) => key === "messages.allow_from",
+      ),
+    ).toMatchObject({ value: "institution", source: "institution", bound: { locked: true } });
+    expect(personalSettingsOf([]).every(({ bound }) => bound === null)).toBe(true);
   });
 
   // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the personal defaults of the views.
@@ -984,6 +1045,70 @@ describe("teacher defaults", () => {
       { key: "teacher.default_deadline_hour", value: 24 },
     ]);
     expect(result.ok ? null : result.error.code).toBe("SETTING_INVALID_VALUE");
+  });
+});
+
+// POST-SRV-OPERATER-OSOBNO (Daniel 12. 12. 2026.): the network engineer's own view.
+describe("operator personal settings", () => {
+  it.each([
+    ["operator.alert_levels", "sve", ["kriticno", "upozorenja", "sve"]],
+    ["operator.default_view", "stanje", ["stanje", "dogadaji", "sesije"]],
+  ])("holds %s as a closed enum with its default", (key, fallback, values) => {
+    expect(settingOf(key)).toEqual({
+      key,
+      levels: ["personal"],
+      kind: "enum",
+      default: fallback,
+      values,
+      group: "operator",
+    });
+    for (const value of [...values, null]) expect(personal(key, value)).toBeNull();
+    for (const value of ["", "Sve", "događaji", `${values[0]} `, 1, true, [], {}, undefined])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("refreshes every 10 to 300 whole seconds", () => {
+    expect(settingOf("operator.refresh_seconds")).toEqual({
+      key: "operator.refresh_seconds",
+      levels: ["personal"],
+      kind: "integer",
+      default: 15,
+      min: 10,
+      max: 300,
+      group: "operator",
+    });
+    for (const value of [10, 15, 300, null])
+      expect(personal("operator.refresh_seconds", value)).toBeNull();
+    for (const value of [9, 301, 0, -10, 10.5, "15", true, Number.NaN, Infinity])
+      expect(personal("operator.refresh_seconds", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+  });
+
+  it("allows only the personal level, never a bound", () => {
+    for (const key of OPERATOR_KEYS) {
+      const value = defaultOf(key);
+      for (const level of ["course", "institution", "system", "network_security", "x"])
+        expect(codeOf({ level, key, value, bound: null }), `${key} at ${level}`).toBe(
+          "SETTING_LEVEL_NOT_ALLOWED",
+        );
+      expect(codeOf({ level: "personal", key, value, bound: { locked: true } })).toBe(
+        "SETTING_INVALID_BOUND",
+      );
+    }
+  });
+
+  it("marks exactly the operator.* keys as needing the network engineer role", () => {
+    const marked = SETTINGS_CATALOGUE.filter((definition) => isOperatorSettingKey(definition.key));
+    expect(marked.map((definition) => definition.key)).toEqual(OPERATOR_KEYS);
+    for (const definition of SETTINGS_CATALOGUE)
+      expect(definition.group === "operator", definition.key).toBe(
+        isOperatorSettingKey(definition.key),
+      );
+    // Any string of the prefix needs the role, also one outside the catalogue.
+    expect(isOperatorSettingKey("operator.unknown")).toBe(true);
+    for (const key of ["operator", "operators.x", "x.operator.y", "sound.event.operator_alarm", 1])
+      expect(isOperatorSettingKey(key), String(key)).toBe(false);
   });
 });
 
@@ -1259,8 +1384,8 @@ describe("message keys", () => {
     expect([...MESSAGE_NOTIFY]).toEqual(["svaka", "sazetak", "bez"]);
   });
 
-  it("keeps PORUKE-SRV as it was by default", () => {
-    expect(defaultOf("messages.allow_from")).toBe("institution");
+  it("opens a conversation within courses and mentorships by default (O7), the rest as before", () => {
+    expect(defaultOf("messages.allow_from")).toBe("courses_and_mentors");
     expect(defaultOf("messages.notify")).toBe("svaka");
     expect(defaultOf("messages.read_receipts")).toBe(false);
     expect(defaultOf("messages.enter_sends")).toBe(true);
@@ -1317,17 +1442,20 @@ describe("message keys", () => {
   it("names the same values as the database, which treats any other as the default", () => {
     const migration = readFileSync(
       new URL(
-        "../../../db/main/migrations/20261225310000_conversation_allow_from.sql",
+        "../../../db/main/migrations/20261227375000_conversation_allow_from_default.sql",
         import.meta.url,
       ),
       "utf8",
     );
-    const read = /v\.value #>> '\{\}' IN \(([^)]*)\)/u.exec(migration)?.[1];
-    expect(read?.split(",").map((value) => value.trim().replaceAll("'", ""))).toEqual([
-      ...MESSAGE_ALLOW_FROM,
-    ]);
+    // The person's value, the institution's, and the institution's as shown to the person.
+    const read = [...migration.matchAll(/v\.value #>> '\{\}' IN \(([^)]*)\)/gu)];
+    expect(read).toHaveLength(3);
+    for (const [, list] of read)
+      expect(list?.split(",").map((value) => value.trim().replaceAll("'", ""))).toEqual([
+        ...MESSAGE_ALLOW_FROM,
+      ]);
     expect(migration).toContain(
-      `v_setting := coalesce(v_setting, '${defaultOf("messages.allow_from")}')`,
+      `v_setting := coalesce(v_personal, v_preset, '${defaultOf("messages.allow_from")}')`,
     );
   });
 });
@@ -1371,7 +1499,7 @@ describe("institution locks of personal keys", () => {
     // Sound locked off, e-mail of deadlines locked on, nobody narrower than the institution.
     expect(institution("sound.enabled", false, LOCK)).toBeNull();
     expect(institution("notifications.email.rokovi", true, LOCK)).toBeNull();
-    expect(institution("messages.allow_from", "institution", LOCK)).toBeNull();
+    expect(institution("messages.allow_from", "courses_and_mentors", LOCK)).toBeNull();
   });
 
   it("refuses a value other than the default, which no person's read would show", () => {
@@ -1383,6 +1511,10 @@ describe("institution locks of personal keys", () => {
       "sound.enabled": true,
       "messages.allow_from": "staff",
     };
+    // The default before O7 is now such a value too.
+    expect(institution("messages.allow_from", "institution", LOCK)).toBe(
+      "SETTING_PRESET_NOT_DEFAULT",
+    );
     for (const key of PRESET) {
       expect(institution(key, other[key], LOCK), key).toBe("SETTING_PRESET_NOT_DEFAULT");
       expect(institution(key, other[key], null), key).toBe("SETTING_PRESET_NOT_DEFAULT");

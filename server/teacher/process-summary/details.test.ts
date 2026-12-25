@@ -94,3 +94,37 @@ it("reports zero for both when nothing was pasted or removed", () => {
     deletionCount: 0,
   });
 });
+
+it("counts a paste in a table cell by its text, and writing in a cell as no deletion", () => {
+  const id = "00000000-0000-4000-8000-0000000000c1";
+  const cell = (value: string, nodeId: string | null) => ({
+    slice: { content: [{ type: "table", attrs: { nodeId, rows: [["Izmišljeno", value]] } }] },
+  });
+  const wrote = (value: string) => ({ stepType: "replace", from: 2, to: 3, ...cell(value, id) });
+  const pasted = "x".repeat(900);
+  const letters = Array.from({ length: 500 }, (_, index) => ({
+    source: "editor",
+    steps: [wrote(pasted + "y".repeat(index + 1))],
+  }));
+  // One record without a gap: the sequence goes on over both segments.
+  let sequence = 0;
+  const inOrder = (events: { source: string; steps: unknown[] }[]) =>
+    segmentOf(events.map((event) => ({ ...event, sequence: (sequence += 1) })));
+  const segments = [
+    inOrder([
+      {
+        source: "editor",
+        steps: [
+          { stepType: "replace", from: 2, to: 2, ...cell("", null) },
+          { stepType: "attr", pos: 2, attr: "nodeId", value: id },
+        ],
+      },
+      { source: "paste", steps: [wrote(pasted)] },
+    ]),
+    inOrder([...letters, { source: "editor", steps: [wrote(pasted.slice(1))] }]),
+  ];
+  expect(processSummaryDetails(empty, segments)).toMatchObject({
+    largestPasteCharacters: 900,
+    deletionCount: 1,
+  });
+});

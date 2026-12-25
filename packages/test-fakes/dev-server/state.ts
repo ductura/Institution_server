@@ -62,6 +62,9 @@ export type Course = {
    * teacher, e.g. those an administrator's merge brought in, NAS-KOLEGIJ-SRV).
    */
   teacherIds?: string[];
+  /** FAK-15-SRV: the faculty (unit) that runs the course; absent with runByUniversity absent: undecided. */
+  unitId?: string;
+  runByUniversity?: boolean;
   codes: EnrollmentCode[];
   /** Removed students, refused by a code until a teacher lets them back. */
   removed: string[];
@@ -434,6 +437,11 @@ export type State = {
   sessions: Map<string, string>;
   /** SRV-STU-PLAN: each student's plan of steps per assignment, by "accountId:assignmentId". */
   taskPlans: Map<string, Operations["student.assignment-plan.get"]["success"]["body"]>;
+  /**
+   * HR-1: the search of Hrcak, on for the invented institution and off for the platform, as it
+   * stays until the DPIA is done; a test changes either.
+   */
+  hrcakSearch: { institution: boolean; platform: boolean };
   courses: Course[];
   assignments: Assignment[];
   works: Work[];
@@ -606,6 +614,8 @@ export type State = {
   confirmedThreads: Set<string>;
   /** SRV-ED-KOM-VISE-MJESTA (D56): thread id -> its further places (text anchors), in order. */
   threadPlaces: Map<string, Record<string, unknown>[]>;
+  /** ED-OGL-18-MJESTO-SRV: thread id -> the title or node it stands on. */
+  threadPlace: Map<string, Operations["collaboration.placed-comment.post"]["body"]["place"]>;
   revisionRequests: RevisionRequest[];
   revisionSends: RevisionSend[];
   suggestions: DevSuggestion[];
@@ -787,6 +797,7 @@ export function createState(
     ],
     sessions: new Map(),
     taskPlans: new Map(),
+    hrcakSearch: { institution: true, platform: false },
     courses: [
       {
         id: IDS.course,
@@ -959,6 +970,7 @@ export function createState(
     threads: new Map(),
     confirmedThreads: new Set(),
     threadPlaces: new Map(),
+    threadPlace: new Map(),
     revisionRequests: [],
     revisionSends: [],
     suggestions: [],

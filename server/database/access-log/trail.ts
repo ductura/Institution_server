@@ -9,7 +9,8 @@
 // a row outside the closed lists or with a broken shape makes the whole read
 // "unavailable", never a shorter page. In the same transaction the session's
 // account and institution are read, for the record of the read (log_read).
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { resolveWork, shownWorkIds } from "../work-ref/index.ts";
 
 /** What a page is cut from; every field already checked by the route. */
 export type WorkAccessTrailFilter = {
@@ -161,6 +162,34 @@ function refusalOf(error: unknown): WorkAccessTrailResult {
   return { status: status ?? "unavailable" } as WorkAccessTrailResult;
 }
 
+/**
+ * The work the filter means. An administrator who teaches the assignment names
+ * it by the id shown to them; to one who does not, a work goes by its own id,
+ * and what it may read stays the database function's.
+ */
+async function workAskedFor(tx: ActorTransaction, ref: string): Promise<string> {
+  const { id } = await resolveWork(tx, ref);
+  if (id === ref) return ref;
+  const shown = await shownWorkIds(tx, [ref, id]);
+  return shown.has(ref) || shown.has(id) ? id : ref;
+}
+
+/** Each row under the id its work is shown by; a withheld id takes the owner's name with it. */
+async function asShown(
+  tx: ActorTransaction,
+  rows: readonly Record<string, unknown>[],
+): Promise<Record<string, unknown>[]> {
+  const works = rows.map((row) => row.documentId).filter(text);
+  if (works.length === 0) return [...rows];
+  const shown = await shownWorkIds(tx, [...new Set(works)]);
+  return rows.map((row) => {
+    const shownId = text(row.documentId) ? shown.get(row.documentId) : undefined;
+    return shownId === undefined || shownId === row.documentId
+      ? row
+      : { ...row, documentId: shownId, ownerGivenName: null, ownerFamilyName: null };
+  });
+}
+
 export function createWorkAccessTrail(withActor: WithActor): WorkAccessTrail {
   return {
     async read(token, filter) {
@@ -169,7 +198,7 @@ export function createWorkAccessTrail(withActor: WithActor): WorkAccessTrail {
       try {
         ({ rows, viewer } = await withActor(token, async (tx) => {
           const page = await tx.query<Record<string, unknown>>(WORK_ACCESS_TRAIL_SQL, [
-            filter.documentId,
+            filter.documentId === null ? null : await workAskedFor(tx, filter.documentId),
             filter.personId,
             filter.since,
             filter.until,
@@ -177,7 +206,7 @@ export function createWorkAccessTrail(withActor: WithActor): WorkAccessTrail {
             filter.offset,
           ]);
           const actor = await tx.query<Record<string, unknown>>(VIEWER_SQL, []);
-          return { rows: page.rows, viewer: actor.rows[0] };
+          return { rows: await asShown(tx, page.rows), viewer: actor.rows[0] };
         }));
       } catch (error) {
         return refusalOf(error);

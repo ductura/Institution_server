@@ -191,6 +191,24 @@ SELECT is(pg_temp.save('vesna', 'doc-a', NULL), '- | Izmišljeni ispravljeni osv
 SELECT is(pg_temp.rows('work_conclusion_draft'), '1', 'only the draft on doc-d is left');
 SELECT is(pg_temp.student('ana', 'doc-a'), '1:Izmišljeni ispravljeni osvrt.', 'clearing the draft keeps the publication');
 
+-- 5a. The teacher's private note, reading progress (of the work and of its submitted version) and
+-- newer draft on the same work are stored, and the student's whole answer is still the publication.
+SELECT is(pg_temp.ask('vesna', $q$ SELECT body FROM collaboration.save_private_note('doc-a',
+    '00000000-0000-4000-8000-000000356a01', 'Izmišljena privatna bilješka.') $q$),
+  'Izmišljena privatna bilješka.', 'Vesna keeps a private note on Ana''s work');
+SELECT is(pg_temp.ask('vesna', $q$ SELECT count(*) FROM collaboration.save_reading_progress('doc-a',
+    ARRAY['00000000-0000-4000-8000-000000356a02']::uuid[]) $q$), '1', 'Vesna marks a chapter as read');
+SELECT is(pg_temp.ask('vesna', $q$ SELECT count(*) FROM collaboration.save_version_reading_progress('doc-a', 1,
+    ARRAY['00000000-0000-4000-8000-000000356a03']::uuid[]) $q$), '1',
+  'Vesna marks a chapter of the submitted version as read');
+SELECT is(pg_temp.save('vesna', 'doc-a', 'Izmišljeni noviji nacrt.'),
+  'Izmišljeni noviji nacrt. | Izmišljeni ispravljeni osvrt.', 'Vesna keeps a draft newer than the publication');
+SELECT is(pg_temp.ask('ana', $q$ SELECT jsonb_agg(to_jsonb(c) - 'published_at')::text
+    FROM collaboration.student_work_conclusion('doc-a') c $q$),
+  '[{"body": "Izmišljeni ispravljeni osvrt."}]',
+  'beside its time, Ana''s whole answer is the published text: no note, reading progress or draft');
+SELECT is(pg_temp.save('vesna', 'doc-a', NULL), '- | Izmišljeni ispravljeni osvrt.', 'the newer draft is cleared');
+
 -- 6. Refused: one answer for no relation and no document.
 SELECT is(pg_temp.teacher(a, 'doc-a'), 'ZD403: forbidden', format('%s does not read the teacher''s view of Ana''s work', a))
   FROM unnest(ARRAY['ana', 'dora', 'boris', 'iva', 'nina', 'petra', 'tomo', 'lea']) AS a;

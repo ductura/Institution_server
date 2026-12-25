@@ -1,3 +1,4 @@
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type Account, type State } from "./state.ts";
 
@@ -174,8 +175,16 @@ export const THESIS_HANDLERS: Handlers = {
   "institution.thesis-forms.post": ({ state, account, body }) => {
     if (account === null) return { error: "unauthorized" };
     if (!isAdmin(account)) return { error: "forbidden" };
-    if (new Set(body.workTypes).size !== body.workTypes.length) return { error: "invalid_input" };
     const thesis = thesisOf(state);
+    const key = requestKeyOf(state, account.id, "institution.thesis-forms.post", body.requestKey, [
+      body.code,
+      body.title,
+      [...body.workTypes].sort(),
+      body.active,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") return { status: 201, body: thesis.forms[Number(key.outcomeId)]! };
+    if (new Set(body.workTypes).size !== body.workTypes.length) return { error: "invalid_input" };
     const version = thesis.forms.filter((form) => form.code === body.code).length + 1;
     const form: Form = {
       code: body.code,
@@ -185,7 +194,8 @@ export const THESIS_HANDLERS: Handlers = {
       active: body.active,
       publishedAt: new Date().toISOString(),
     };
-    thesis.forms.push(form);
+    // A form has no id and never changes: the key keeps its place in the list.
+    key.remember(String(thesis.forms.push(form) - 1));
     return { status: 201, body: form };
   },
   "institution.thesis-settings.get": ({ state, account }) => {

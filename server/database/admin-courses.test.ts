@@ -265,6 +265,7 @@ describe("createAdminCourses: the opening of an academic year", () => {
         "SELECT institution.admin_create_course",
         ["Izmišljeni kolegij 1", YEAR, "encouraged", HOLDER, null],
       ],
+      ["SELECT institution.admin_carry_course_unit", [A, NEW_A.toUpperCase()]],
       ["SELECT group_id, name FROM institution.course_groups", [NEW_A.toUpperCase()]],
       ["SELECT institution.create_seminar_group", [NEW_A.toUpperCase(), "Grupa 1"]],
     ]);

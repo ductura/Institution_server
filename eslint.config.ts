@@ -272,6 +272,8 @@ const DATABASE_NAMES = [
   "reader_family_name",
   // Result column of institution.enroll_with_code (institution-enrollment.ts, DAN-853-1b).
   "enrolled_course_id",
+  // Result column of the work references (work-ref, ARH-S8c-3b) and its tests.
+  "shown_id",
   // Result columns of the work opener (open-work.ts, DAN-811) and its tests.
   "current_revision",
   "document_hash",
@@ -302,6 +304,7 @@ const DATABASE_NAMES = [
   "assignment_id",
   "mentorship_id",
   "requested_minute",
+  "submission_id",
   // Result column of the live view publish (live-state.ts) and its tests.
   "write_token",
   // Result columns of the notice acknowledgment port and its tests.
@@ -354,6 +357,18 @@ const REDACTION_INPUT_KEYS = [
   "Tekst",
   "Prezime",
   "Naslov",
+];
+// CI-ISTI-SADRZAJ: names of the GitHub API that scripts/ci/tested.ts reads.
+const GITHUB_API_NAMES = [
+  "full_name",
+  "head_repository",
+  "head_sha",
+  "html_url",
+  "merge_commit_sha",
+  "referenced_workflows",
+  "run_attempt",
+  "total_count",
+  "workflow_runs",
 ];
 // AWS KMS API field names (AWS KMS API Reference: Sign, Verify, GetPublicKey),
 // which the AWS SDK (@aws-sdk/client-kms) takes and returns as they are. The
@@ -605,6 +620,10 @@ export default defineConfig(
   {
     files: ["server/log/**/*.ts"],
     rules: { "@typescript-eslint/naming-convention": namingConvention(REDACTION_INPUT_KEYS, []) },
+  },
+  {
+    files: ["scripts/ci/tested.ts", "scripts/ci/tested.test.ts"],
+    rules: { "@typescript-eslint/naming-convention": namingConvention(GITHUB_API_NAMES, []) },
   },
   {
     files: ["server/external/keys/**/*.ts", "test-support/fake-kms/**/*.ts"],

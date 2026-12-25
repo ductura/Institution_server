@@ -22,7 +22,11 @@ import {
   type MySubmissionStateReader,
   type WithActor,
 } from "../database/index.ts";
-import { readStudentSubmission, type StudentSubmissionAnswer } from "../institution/index.ts";
+import {
+  readStudentSubmission,
+  type StudentSubmissionAnswer,
+  type TeacherSubmissionAnswer,
+} from "../institution/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
 import { sendProblem } from "./problem.ts";
@@ -51,7 +55,10 @@ export type SubmissionConfirmationCode = (
  * a withdrawn submission never becomes live again. Every PDF route reads the
  * receipt, the code, then the receipt again and checks it with this.
  */
-export function showsReceiptOf(answer: StudentSubmissionAnswer, submissionId: string): boolean {
+export function showsReceiptOf(
+  answer: StudentSubmissionAnswer | TeacherSubmissionAnswer,
+  submissionId: string,
+): boolean {
   return (
     answer.status === 200 &&
     answer.body.state === "potvrdeno" &&

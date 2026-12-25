@@ -1,8 +1,16 @@
 import { createHash } from "node:crypto";
 import { crc32 } from "./zip.ts";
 import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
-import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
+import {
+  A4_PAGE,
+  buildExportModel,
+  renderDocx,
+  type ExportCover,
+  type ExportLabels,
+} from "./index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
@@ -10,6 +18,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "D",
     theorem: "T",
@@ -101,13 +111,16 @@ const image = (n: number, extra: object = {}) => ({
 const docOf = (...nodes: object[]): CanonicalDocumentV4 =>
   ({ schemaVersion: 4, sources: [], nodes }) as unknown as CanonicalDocumentV4;
 const xmlOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
-  entries(renderDocx(buildExportModel(doc, LABELS), COVER, undefined, images));
+  entries(renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, undefined, images));
+
+const sides = (xml: string) => [...xml.matchAll(/<w:(\w+) w:val="single"/gu)].map((m) => m[1]);
 
 describe("table (contract v4 §5.1)", () => {
   it("numbers tables and images separately, in order of appearance", () => {
     const model = buildExportModel(
       docOf(table(1), image(2), table(3, { title: undefined })),
       LABELS,
+      { kind: "legacy" },
     );
     expect(model.blocks.map((b) => ("caption" in b ? b.caption : ""))).toEqual([
       "Tablica 1. Kompostiranje",
@@ -139,6 +152,37 @@ describe("table (contract v4 §5.1)", () => {
     expect(doc.match(/<w:tc>/g)).toHaveLength(7);
   });
 
+  // TABLICA-WORD-SRV: above, under the heading row and below; the fills of the cells stay.
+  it.each([true, false])("draws only horizontal lines, with a heading row: %s", (header) => {
+    const model = buildExportModel(docOf(table(1, { header })), LABELS, { kind: "legacy" });
+    const three = { ...A4_PAGE, tableLines: "three" as const };
+    const doc = entries(renderDocx(model, COVER, three)).get("word/document.xml") ?? "";
+    expect(sides(/<w:tblBorders>.*?<\/w:tblBorders>/u.exec(doc)?.[0] ?? "")).toEqual([
+      "top",
+      "bottom",
+    ]);
+    const rows = [...doc.matchAll(/<w:tr>.*?<\/w:tr>/gu)].map(([row]) => sides(row));
+    expect(rows).toEqual([header ? ["bottom", "bottom", "bottom"] : [], [], []]);
+  });
+
+  it("has the lines of every row and column where the faculty says nothing of them", () => {
+    const doc = xmlOf(docOf(table(1))).get("word/document.xml") ?? "";
+    expect(sides(doc)).toEqual(["top", "left", "bottom", "right", "insideH", "insideV"]);
+  });
+
+  it.each([
+    ["DZS (2024)", "Izvor: DZS (2024)"],
+    ["Izvor: DZS (2024)", "Izvor: DZS (2024)"],
+    [" izvor : DZS", "izvor : DZS"],
+    ["Izvori podataka: DZS", "Izvor: Izvori podataka: DZS"],
+    ["Izvor podataka DZS", "Izvor: Izvor podataka DZS"],
+  ])("says the word before a source once: %s", (source, printed) => {
+    const model = buildExportModel(docOf(table(1, { source }), image(2, { source })), LABELS, {
+      kind: "legacy",
+    });
+    expect(model.blocks.map((b) => ("source" in b ? b.source : ""))).toEqual([printed, printed]);
+  });
+
   it("puts a landscape table in its own section and returns to portrait", () => {
     const doc =
       xmlOf(
@@ -148,6 +192,69 @@ describe("table (contract v4 §5.1)", () => {
     expect(doc.match(/<w:sectPr>/g)).toHaveLength(3);
     // The cover's page break is replaced by the section break when the table opens the work.
     expect(doc.match(/w:type="page"/g)).toBeNull();
+  });
+});
+
+describe("column widths and image description (contract v5)", () => {
+  const v5 = (...nodes: object[]) =>
+    ({ schemaVersion: 5, sources: [], nodes }) as unknown as Parameters<typeof buildExportModel>[0];
+  const xml = (...nodes: object[]) =>
+    entries(renderDocx(buildExportModel(v5(...nodes), LABELS, { kind: "legacy" }), COVER)).get(
+      "word/document.xml",
+    ) ?? "";
+  const numbers = (text: string, tag: string) =>
+    [...text.matchAll(new RegExp(`<w:${tag} w:w="(\\d+)"`, "g"))].map((m) => Number(m[1]));
+
+  it.each([
+    ["portrait", false],
+    ["landscape", true],
+  ])("gives each column its share and fills the text width: %s", (_, landscape) => {
+    const doc = xml(table(1, { landscape, columnWidths: [50, 77, 173] }));
+    const grid = numbers(doc, "gridCol");
+    const total = numbers(doc, "tblW")[0] ?? 0;
+    expect(grid).toHaveLength(3);
+    expect(grid.reduce((all, width) => all + width, 0)).toBe(total);
+    [50, 77, 173].forEach((share, c) => {
+      expect(Math.abs((grid[c] ?? 0) - (total * share) / 300)).toBeLessThanOrEqual(1);
+    });
+    // Every cell states the width of its column, which Word needs to keep the grid.
+    expect(numbers(doc, "tcW")).toEqual([...grid, ...grid, ...grid]);
+  });
+
+  it("gives a merged area the width of all its columns", () => {
+    const doc = xml(
+      table(1, {
+        columnWidths: [60, 90, 150],
+        merges: [{ row: 1, column: 0, rowSpan: 2, columnSpan: 2 }],
+      }),
+    );
+    const [a = 0, b = 0, c = 0] = numbers(doc, "gridCol");
+    expect(numbers(doc, "tcW")).toEqual([a, b, c, a + b, c, a + b, c]);
+    expect(doc).toMatch(/<w:tcPr><w:tcW [^>]*\/><w:gridSpan w:val="2"\/><w:vMerge/);
+  });
+
+  it("keeps equal columns, without cell widths, when the table has no widths", () => {
+    const doc = xml(table(1));
+    expect(new Set(numbers(doc, "gridCol")).size).toBe(1);
+    expect(doc).not.toContain("<w:tcW");
+  });
+
+  it("describes the image with its own description, escaped, otherwise with the caption", () => {
+    const png1 = png(4, 2);
+    const attachment = { attachmentId: ATT, attachmentSha256: sha(png1), title: "Graf" };
+    const model = buildExportModel(
+      v5(image(1, { ...attachment, alt: 'Rast "A" < B' }), image(2, attachment)),
+      LABELS,
+      { kind: "legacy" },
+    );
+    const doc =
+      entries(renderDocx(model, COVER, undefined, new Map([[ATT, { bytes: png1 }]]))).get(
+        "word/document.xml",
+      ) ?? "";
+    expect([...doc.matchAll(/descr="([^"]*)"/g)].map((m) => m[1])).toEqual([
+      "Rast &quot;A&quot; &lt; B",
+      "Slika 2. Graf",
+    ]);
   });
 });
 
@@ -163,7 +270,7 @@ describe("image (contract v4 §5.2)", () => {
   it("embeds the attachment with crop and size from the document", () => {
     const parts = entries(
       renderDocx(
-        buildExportModel(docOf(node), LABELS),
+        buildExportModel(docOf(node), LABELS, { kind: "legacy" }),
         COVER,
         undefined,
         new Map([[ATT, { bytes }]]),
@@ -212,13 +319,13 @@ describe("image (contract v4 §5.2)", () => {
     const doc = docOf(image(1));
     expect(xmlOf(doc).get("word/document.xml")).toContain("Slika nije dostupna.");
     const a = renderDocx(
-      buildExportModel(docOf(node), LABELS),
+      buildExportModel(docOf(node), LABELS, { kind: "legacy" }),
       COVER,
       undefined,
       new Map([[ATT, { bytes }]]),
     );
     const b = renderDocx(
-      buildExportModel(docOf(node), LABELS),
+      buildExportModel(docOf(node), LABELS, { kind: "legacy" }),
       COVER,
       undefined,
       new Map([[ATT, { bytes }]]),
@@ -244,7 +351,9 @@ it("writes a single underline on marked text, including an underlined link", () 
       },
     ],
   };
-  const body = entries(renderDocx(buildExportModel(doc, LABELS), COVER)).get("word/document.xml")!;
+  const body = entries(renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER)).get(
+    "word/document.xml",
+  )!;
   expect(body.match(/<w:u\b/g)).toHaveLength(2);
   expect(body).toContain('<w:b/><w:i/><w:u w:val="single"/></w:rPr>');
   expect(body).toContain('<w:hyperlink r:id="rIdL1"><w:r><w:rPr><w:u w:val="single"/></w:rPr>');
@@ -291,7 +400,7 @@ describe("footnotes in the export", () => {
   };
 
   it("numbers footnotes in order and builds the note from content, trimmed to its text", () => {
-    const model = buildExportModel(doc, LABELS);
+    const model = buildExportModel(doc, LABELS, { kind: "legacy" });
     const notes = model.blocks.flatMap((b) =>
       "runs" in b ? b.runs.flatMap((r) => (r.footnote ? [r.footnote] : [])) : [],
     );
@@ -302,7 +411,7 @@ describe("footnotes in the export", () => {
   });
 
   it("writes word/footnotes.xml with the formatted note, its link and the references", () => {
-    const parts = entries(renderDocx(buildExportModel(doc, LABELS), COVER));
+    const parts = entries(renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER));
     const body = parts.get("word/document.xml")!;
     expect(body).toContain('<w:footnoteReference w:id="1"/>');
     expect(body).toContain('<w:footnoteReference w:id="2"/>');
@@ -325,7 +434,7 @@ describe("footnotes in the export", () => {
       ...doc,
       nodes: [{ type: "paragraph", id: id(1), children: [{ type: "text", text: "A", marks: [] }] }],
     };
-    const parts = entries(renderDocx(buildExportModel(plain, LABELS), COVER));
+    const parts = entries(renderDocx(buildExportModel(plain, LABELS, { kind: "legacy" }), COVER));
     expect([...parts.keys()].some((name) => name.includes("footnotes"))).toBe(false);
     expect(parts.get("word/styles.xml")).not.toContain("FootnoteText");
   });

@@ -76,6 +76,8 @@ CREATE TEMP TABLE exit_excluded (tbl text PRIMARY KEY, reason text NOT NULL);
 INSERT INTO exit_excluded VALUES
     ('audit.operator_action_log', 'actions of Ductura operators: operation of the platform'),
     ('audit.operator_problem_report_event', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
+    ('collaboration.anonymous_grading_key', 'secrets of the labels of hidden student names: read by no runtime role, and a secret never leaves in an export'),
+    ('collaboration.anonymous_work_label', 'labels that stand for works while student names are hidden: a pair of label and work is never given out'),
     ('collaboration.self_note_key', 'salts of the private notes key: with the ciphertext they allow guessing the phrase'),
     ('collaboration.student_studio', 'the student''s private Studio notebook: no operator reads it (student-studio-v1, S-2); it is in the student''s own export'),
     ('collaboration.work_self_note', 'encrypted private notes of the student, unreadable to the institution'),
@@ -98,6 +100,7 @@ INSERT INTO exit_excluded VALUES
     ('identity.webauthn_credential', 'sign-in credentials of accounts'),
     ('institution.lekta_faculty_request_quota', 'daily counter of requests to Ductura about Lekta: operation, not data of the institution'),
     ('institution.lti_launch', 'the single-use state of an LTI launch, removed after one day; its result is in lti_account_link and lti_resource_link'),
+    ('institution.request_key', 'request keys against a repeated write: a technical record, removed after 24 hours'),
     ('institution.student_task_plan', 'the owner reads only the session row (policy student_task_plan_session_owner)');
 CREATE TEMP VIEW institution_table AS
   SELECT c.oid::regclass::text AS tbl
@@ -116,7 +119,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 25, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 28, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,

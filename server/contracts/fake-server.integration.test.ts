@@ -188,6 +188,7 @@ describe("fake server over HTTP", () => {
     // SRV-ED43-DORADA-POSALJI: collaboration.revision-send.post five.
     // SRV-ED-KOM-POTVRDA: collaboration.comment-confirmation.post five.
     // SRV-ED-KOM-VISE-MJESTA: collaboration.comment-place.post five.
+    // ED-OGL-18-MJESTO-SRV: collaboration.placed-comment.post five.
     // SRV-IZJAVA-PITANJE: teacher.declaration-question.put five.
     // SRV-ADMIN-1: support.problem-report-status.post five.
     // SRV-ADMIN-2: institution.roster-imports.post and institution.roster-import-confirm.post five each.
@@ -353,10 +354,22 @@ describe("fake server over HTTP", () => {
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
     // ED-FAK-06-SRV: sources.lookup-url.post five, as the lookup.
     // STUDIO-UGR-S7: student.studio.put five.
-    // ARH-C1: teacher.work-rubric-mark-for-submission.put five.
+    // ARH-C1: teacher.work-rubric-mark-for-submission.put, .work-rubric-passages-for-submission.put,
+    // .work-rubric-examples-for-submission.put, .work-conclusion-for-submission.put and
+    // .working-criterion-for-submission.put five each.
+    // ARH-C1: teacher.work-conclusion-publish-for-submission.post and
+    // teacher.work-rubric-mark-for-draft.put five each.
     // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
     // institution.ai-level-retire.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(2045);
+    // ARH-C1: work.review-second.post five.
+    // ARH-S8c: teacher.assignment-submissions-second.post five.
+    // S9b: teacher.work-teams-second.post five.
+    // ARH-E5: institution.work-template-second.put five.
+    // FAK-15-SRV: institution.admin-course-unit.put five.
+    // RITAM-ROK-SRV: institution.admin-rhythm-unit.put five.
+    // HR-1: sources.hrcak-search.post five, as sources.search.post.
+    // FAK-10-SRV: institution.admin-ai-record.put and admin-ai-record-check.post ten.
+    expect(VECTORS.length - overHttp.length).toBe(2127);
     expect(
       VECTORS.filter(
         (v) =>
@@ -409,6 +422,7 @@ describe("fake server over HTTP", () => {
     ["DELETE", "/api/v1/health", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/replay", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/replay/extra", 404, "not_found"],
+    ["GET", "/api/v1/evidence/team-changes", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/commit", 405, "method_not_allowed"],
     ["GET", "/api/v1/health/extra", 404, "not_found"],
     ["GET", "/health", 404, "not_found"],

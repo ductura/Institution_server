@@ -35,6 +35,7 @@ const studentTeamGet = route("student.work-team.get");
 const studentTeamPost = route("student.work-team.post");
 const teacherTeamsGet = route("teacher.work-teams.get");
 const teacherTeamsPost = route("teacher.work-teams.post");
+const teacherTeamsSecondPost = route("teacher.work-teams-second.post");
 const teacherMemberPost = route("teacher.work-team-member.post");
 const studentContributionGet = route("student.work-team-contribution.get");
 const teacherContributionGet = route("teacher.work-team-contribution.get");
@@ -82,6 +83,7 @@ export function createWorkTeamRoutesFor(
     studentTeamPost,
     teacherTeamsGet,
     teacherTeamsPost,
+    teacherTeamsSecondPost,
     teacherMemberPost,
     studentContributionGet,
     teacherContributionGet,
@@ -144,6 +146,9 @@ export function createWorkTeamRoutesFor(
           result = await store.teacherTeams(token, assignmentId);
         } else if (contract === teacherTeamsPost) {
           result = await store.createTeam(token, assignmentId);
+        } else if (contract === teacherTeamsSecondPost) {
+          const { requestKey } = body as { requestKey: string };
+          result = await store.createTeamOnce(token, assignmentId, requestKey.toLowerCase());
         } else if (contract === teacherMemberPost) {
           const member = body as { studentId: string; action: "add" | "remove" };
           result = await store.teamMember(token, assignmentId, teamId, {

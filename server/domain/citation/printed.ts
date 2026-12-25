@@ -1,0 +1,234 @@
+// LEKTA-IZVOZ-STIL (DAN-1678, attack plan Ductus#2090): the citations and the list of literature of
+// a whole document as the sheet shows them, in one of the styles an institution can choose. Pure:
+// the exports print this text and never format a citation themselves. A citation whose source is
+// missing, or lacks a field the style needs, keeps its place with a mark; nothing is invented.
+import type {
+  CanonicalDocumentV2,
+  CanonicalDocumentV3,
+  CitationNodeV3,
+  DocumentSource,
+  RichDocument,
+} from "../document/index.ts";
+import { footnoteNotes, type CitationWords, type Cited } from "./footnote-notes.ts";
+import {
+  assignYearSuffixes,
+  formatBibliographyEntry,
+  formatCitationInText,
+  formatNumericCitation,
+  sortBibliography,
+} from "./format.ts";
+import { formatNumberedBibliographyEntry } from "./numbered.ts";
+import type { CitationStyle } from "./style.ts";
+import { PRINTED_STYLES, type PrintedStyleId } from "./styles.ts";
+import { CitationInputError, type Source } from "./types.ts";
+
+export type PrintedCitation = {
+  readonly text: string;
+  /** True when the text belongs in a footnote of its own, at the place of the citation. */
+  readonly footnote: boolean;
+};
+
+export type PrintedReferences = {
+  /** One for every citation of the document, in its order, the ones inside footnotes too. */
+  readonly citations: readonly PrintedCitation[];
+  /** The list of literature: every cited source once, in the order of the style. */
+  readonly entries: readonly string[];
+};
+
+export type CitingDocument = CanonicalDocumentV2 | CanonicalDocumentV3 | RichDocument;
+
+type Inline = { readonly type: string; readonly content?: readonly Inline[] };
+type Block = { readonly type: string; readonly children?: readonly (Block | Inline)[] };
+type Place =
+  | {
+      readonly kind: "citation";
+      readonly node: CitationNodeV3;
+      readonly inNote: boolean;
+      /** Another citation stands directly before it, with nothing between them. */
+      readonly touches: boolean;
+    }
+  | { readonly kind: "footnote" };
+
+/** Every citation and footnote in document order; the paragraphs of a box come in place. */
+function placesOf(document: CitingDocument): Place[] {
+  const places: Place[] = [];
+  const read = (inline: readonly Inline[], inNote: boolean): void => {
+    inline.forEach((node, index) => {
+      if (node.type === "citation") {
+        const touches = inline[index - 1]?.type === "citation";
+        places.push({ kind: "citation", node: node as CitationNodeV3, inNote, touches });
+      } else if (node.type === "footnote") {
+        read(node.content ?? [], true);
+        places.push({ kind: "footnote" });
+      }
+    });
+  };
+  for (const node of document.nodes as readonly Block[]) {
+    const blocks = node.type === "box" ? (node.children as readonly Block[]) : [node];
+    for (const block of blocks) read(block.children ?? [], false);
+  }
+  return places;
+}
+
+/** The text, or null when the source lacks a field the style needs. */
+function formatted(format: () => string): string | null {
+  try {
+    return format();
+  } catch (error) {
+    if (error instanceof CitationInputError) return null;
+    throw error;
+  }
+}
+
+function sourceWithoutId({ id: _id, ...source }: DocumentSource): Source {
+  return source;
+}
+
+/** "(Bell, 1973, cit. prema Autor, 2020)": the brackets of the style stay outside. */
+function withVia(text: string, via: string | undefined, citedAfter: string): string {
+  if (via === undefined || via.trim() === "") return text;
+  const wrapped = /^([([])(.*)([)\]])$/s.exec(text);
+  return wrapped
+    ? `${wrapped[1]}${via}, ${citedAfter} ${wrapped[2]}${wrapped[3]}`
+    : `${via}, ${citedAfter} ${text}`;
+}
+
+/** Citations that touch read as one bracket, "(Alfa, 2020; Beta, 1973)"; "[1]" and "[2]" stay apart. */
+function joined(texts: readonly string[], touches: readonly boolean[], missing: string): string[] {
+  const round = (text: string | undefined) =>
+    text !== undefined && text !== missing && text.startsWith("(") && text.endsWith(")");
+  const joins = texts.map(
+    (text, index) => touches[index] === true && round(text) && round(texts[index - 1]),
+  );
+  return texts.map((text, index) => {
+    const cut = joins[index + 1] === true ? text.slice(0, -1) : text;
+    return joins[index] === true ? `; ${cut.slice(1)}` : cut;
+  });
+}
+
+type Listed = {
+  readonly entries: readonly string[];
+  readonly inText: (sourceId: string, locator: string | undefined) => string | null;
+};
+
+/** Numbers by first citation, in the text and in the list. */
+function numbered(cited: ReadonlyMap<string, Source>, style: CitationStyle): Listed {
+  const numbers = new Map<string, number>();
+  const entries: string[] = [];
+  for (const [id, source] of cited) {
+    const entry = formatted(() => formatNumberedBibliographyEntry(numbers.size + 1, source, style));
+    if (entry === null) continue;
+    numbers.set(id, numbers.size + 1);
+    entries.push(entry);
+  }
+  return {
+    entries,
+    inText: (id, locator) => {
+      const number = numbers.get(id);
+      return number === undefined
+        ? null
+        : formatted(() => formatNumericCitation(number, style, locator));
+    },
+  };
+}
+
+/**
+ * The list by author. `letters` gives works of one author and year the letters a and b, which the
+ * text shows too; a note in the footnote system names the work, so its list has none.
+ */
+function byAuthor(
+  cited: ReadonlyMap<string, Source>,
+  style: CitationStyle,
+  letters: boolean,
+): Listed {
+  // By id first, so that the letters do not depend on the order of the citations (as the sheet).
+  const keyed = [...cited]
+    .filter(([, source]) => formatted(() => formatBibliographyEntry(source, style)) !== null)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([id, source]) => ({ id, ...source }));
+  // The letters also order works of one author and year, so the list without them reads the same.
+  const ordered = sortBibliography(assignYearSuffixes(keyed)).map(({ yearSuffix, ...source }) =>
+    letters && yearSuffix !== undefined ? { ...source, yearSuffix } : source,
+  );
+  const byId = new Map(ordered.map((source) => [source.id, source]));
+  return {
+    entries: ordered.map((source) => formatBibliographyEntry(source, style)),
+    inText: (id, locator) => {
+      const source = byId.get(id);
+      return source === undefined
+        ? null
+        : formatted(() => formatCitationInText(source, style, locator));
+    },
+  };
+}
+
+/** The sources by first citation, without the ones the document does not have. */
+function citedSources(document: CitingDocument, places: readonly Place[]): Map<string, Source> {
+  const byId = new Map(document.sources.map((source) => [String(source.id), source]));
+  const cited = new Map<string, Source>();
+  for (const place of places) {
+    if (place.kind !== "citation") continue;
+    const source = byId.get(place.node.sourceId);
+    if (source !== undefined && !cited.has(source.id))
+      cited.set(source.id, sourceWithoutId(source));
+  }
+  return cited;
+}
+
+/** Every citation in the footnote system: a note of its own, or text of the note it stands in. */
+function inFootnotes(
+  places: readonly Place[],
+  cited: ReadonlyMap<string, Source>,
+  style: CitationStyle,
+  words: CitationWords,
+): PrintedCitation[] {
+  const known = new Map(
+    [...cited].filter(
+      ([, source]) => formatted(() => formatBibliographyEntry(source, style)) !== null,
+    ),
+  );
+  const notes = footnoteNotes(style, words, known);
+  return places.flatMap((place) => {
+    if (place.kind === "footnote") {
+      notes.plain();
+      return [];
+    }
+    const { sourceId, locator, via } = place.node;
+    const asked: Cited = { sourceId, source: known.get(sourceId) ?? null, locator, via };
+    return [
+      place.inNote
+        ? { text: notes.inNote(asked), footnote: false }
+        : { text: notes.note(asked), footnote: true },
+    ];
+  });
+}
+
+/** Whether the document cites anything, in its text, a box or a note. */
+export function hasCitations(document: CitingDocument): boolean {
+  return placesOf(document).some((place) => place.kind === "citation");
+}
+
+export function printedReferences(
+  document: CitingDocument,
+  styleId: PrintedStyleId,
+  words: CitationWords,
+): PrintedReferences {
+  const style = PRINTED_STYLES[styleId];
+  const places = placesOf(document);
+  const cited = citedSources(document, places);
+  if (styleId === "fusnote") {
+    const { entries } = byAuthor(cited, style, false);
+    return { citations: inFootnotes(places, cited, style, words), entries };
+  }
+  const list = style.style === "numeric" ? numbered(cited, style) : byAuthor(cited, style, true);
+  const inText = places.filter((place) => place.kind === "citation");
+  const texts = joined(
+    inText.map(({ node }) => {
+      const text = list.inText(node.sourceId, node.locator);
+      return text === null ? words.missingSource : withVia(text, node.via, words.citedAfter);
+    }),
+    inText.map(({ touches }) => touches),
+    words.missingSource,
+  );
+  return { citations: texts.map((text) => ({ text, footnote: false })), entries: list.entries };
+}

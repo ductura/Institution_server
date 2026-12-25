@@ -1,4 +1,3 @@
-import type { EditStepV1 } from "../document/edit-step.ts";
 import {
   verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainV2,
@@ -10,6 +9,7 @@ import {
   type EvidenceSegment,
   type EvidenceSourceV4,
 } from "../forensics/evidence-segment-v2.ts";
+import { eventTexts } from "./step-text.ts";
 
 /**
  * Process summary, core of B-13 (PRODUCT §7, rule 5 of §5, D-80 point 6).
@@ -139,34 +139,14 @@ function assertInput(input: unknown): asserts input is ProcessSummaryInput {
 }
 
 /**
- * Characters a step inserts, counted in Unicode code points: not bytes and
- * not UTF-16 units, so "č" and an emoji are one each. A combining mark is a
- * code point of its own. Block boundaries are not characters.
- */
-function insertedCharacters(steps: readonly unknown[]): number {
-  let count = 0;
-  for (const step of steps as readonly EditStepV1[]) {
-    if (step.stepType !== "replace" && step.stepType !== "replaceAround") continue;
-    for (const node of step.slice?.content ?? []) {
-      const texts = node.type === "text" ? [node] : (node.content ?? []);
-      for (const text of texts) count += [...text.text].length;
-    }
-  }
-  return count;
-}
-
-/** A step that removes text: a `replace` over a range, not a change of structure. */
-function removesText(step: EditStepV1): boolean {
-  return step.stepType === "replace" && step.structure !== true && step.to > step.from;
-}
-
-/**
  * PRIKAZ-RADA-SRV-POLJA (owner decision 4. 12.): the two figures of the
  * view of a work, from the same verified segments as the summary.
  * `largestPasteCharacters` is the largest single paste (`PASTE_SOURCES`) in
  * code points, whatever the listing threshold, 0 when there is none.
  * `deletionCount` is the number of recorded events, of any source, with at
- * least one step that removes text; typing over a selection is one deletion.
+ * least one step that removes text; typing over a selection is one deletion,
+ * and writing in a table cell is none (step-text.ts). The segments are the
+ * whole chain, from its start.
  * Both count recorded actions only, never time or rhythm (PRODUCT §5 rule 4).
  */
 export function pasteAndDeletionCounts(segments: readonly EvidenceSegment[]): {
@@ -175,13 +155,14 @@ export function pasteAndDeletionCounts(segments: readonly EvidenceSegment[]): {
 } {
   let largestPasteCharacters = 0;
   let deletionCount = 0;
-  for (const segment of segments) {
-    for (const event of segment.events) {
+  const texts = eventTexts(segments);
+  for (const [index, segment] of segments.entries()) {
+    for (const [at, event] of segment.events.entries()) {
+      const { insertedCharacters, removesText } = texts[index]![at]!;
       if (PASTE_SOURCES.includes(event.source)) {
-        largestPasteCharacters = Math.max(largestPasteCharacters, insertedCharacters(event.steps));
+        largestPasteCharacters = Math.max(largestPasteCharacters, insertedCharacters);
       }
-      if ((event.steps as readonly unknown[] as readonly EditStepV1[]).some(removesText))
-        deletionCount += 1;
+      if (removesText) deletionCount += 1;
     }
   }
   return { largestPasteCharacters, deletionCount };
@@ -255,10 +236,12 @@ export async function projectProcessSummary(
 
   const listed: ProcessSummaryV1["pastes"]["listed"] = [];
   let smallerCount = 0;
-  for (const segment of segments) {
-    for (const event of segment.events) {
+  const texts = eventTexts(segments);
+  for (const [index, segment] of segments.entries()) {
+    for (const [at, event] of segment.events.entries()) {
       if (!PASTE_SOURCES.includes(event.source)) continue;
-      const characters = insertedCharacters(event.steps);
+      // Unicode code points: not bytes and not UTF-16 units. Block boundaries are not characters.
+      const characters = texts[index]![at]!.insertedCharacters;
       if (characters > pasteListedAboveCharacters) {
         listed.push({ at: span(segment), characters, origin: "not_observed" });
       } else {

@@ -48,12 +48,23 @@ function student(
 ): SubmittedWorkSource {
   return {
     studentId: sid(n),
+    shownId: sid(n),
     familyName,
     givenName,
     work:
       revision === null
         ? null
-        : { documentId: `rad-${n}`, submitted: true, revision, body: body(`Izmišljeni rad ${n}`) },
+        : {
+            documentId: `rad-${n}`,
+            submitted: true,
+            revision,
+            body: body(`Izmišljeni rad ${n}`),
+            submission: {
+              requestedMinute: "2026-12-20T21:14:00.000Z",
+              citationStyle: "fpzg",
+              printVersion: 1,
+            },
+          },
   };
 }
 const submitted = (
@@ -94,9 +105,15 @@ const SUBMISSIONS = [
   open(6),
 ];
 
+type Submission = NonNullable<SubmittedWorkSource["work"]>["submission"];
+const withSubmission = (submission: Submission): SubmittedWorkSource => ({
+  ...STUDENTS[0]!,
+  work: { ...STUDENTS[0]!.work!, submission },
+});
+
 describe("buildMerlinRoster", () => {
   it("orders by surname in the Croatian alphabet, then given name; no name pair last", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS, false);
     expect(rows.map((r) => [r.familyName, r.givenName])).toEqual([
       ["Cvitan", "Iva"],
       ["Čulić", "Ante"],
@@ -108,7 +125,7 @@ describe("buildMerlinRoster", () => {
   });
 
   it("gives a student without a submission empty names and fingerprints", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS, false);
     expect(rows[0]).toEqual({
       familyName: "Cvitan",
       givenName: "Iva",
@@ -123,7 +140,12 @@ describe("buildMerlinRoster", () => {
   });
 
   it("names each file of the package and its fingerprint is of its bytes", async () => {
-    const { rows, files } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS);
+    const { rows, files } = await buildMerlinRoster(
+      SUBMISSIONS,
+      STUDENTS,
+      MERLIN_EXPORT_LABELS,
+      false,
+    );
     const byName = new Map(files.map((f) => [f.name, f.bytes]));
     const named = rows.filter((r) => r.submitted);
     expect(files).toHaveLength(named.length * 2);
@@ -152,6 +174,7 @@ describe("buildMerlinRoster", () => {
       [submitted(1, 1), submitted(2, 1), submitted(3, 1)],
       twins,
       MERLIN_EXPORT_LABELS,
+      false,
     );
     expect(rows.map((r) => r.pdfName)).toEqual([
       "anic-demo-00000000.pdf",
@@ -162,7 +185,7 @@ describe("buildMerlinRoster", () => {
   });
 
   it("has only the columns of D-286 and the files: no summary, reason or criterion", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS, false);
     for (const row of rows) {
       expect(Object.keys(row).sort()).toEqual(
         [
@@ -180,11 +203,88 @@ describe("buildMerlinRoster", () => {
     }
   });
 
+  it.each([[null], [2]])(
+    "keeps the class whole when one work was submitted under version %s of the printing",
+    async (printVersion) => {
+      const build = (students: SubmittedWorkSource[]) =>
+        buildMerlinRoster(SUBMISSIONS, students, MERLIN_EXPORT_LABELS, false);
+      const usual = await build([...STUDENTS]);
+      const [first] = STUDENTS;
+      const submission = { ...first!.work!.submission!, printVersion };
+      const mixed = await build([withSubmission(submission), ...STUDENTS.slice(1)]);
+
+      // The same rows, names, minutes and file names: only the two files of the one work differ.
+      expect(mixed.files.map((file) => file.name)).toEqual(usual.files.map((file) => file.name));
+      const changed = mixed.files.filter(
+        (file, i) => !Buffer.from(file.bytes).equals(Buffer.from(usual.files[i]!.bytes)),
+      );
+      expect(changed).toHaveLength(2);
+      const row = mixed.rows[mixed.studentIds.indexOf(first!.studentId)]!;
+      expect(changed.map((file) => file.name).sort()).toEqual([row.docxName, row.pdfName].sort());
+      expect(row).toMatchObject({ submitted: true, submittedMinute: "2026-12-20T21:14:00.000Z" });
+
+      const docx = Buffer.from(changed.find(({ name }) => name === row.docxName)!.bytes);
+      expect(docx.toString("utf8")).toContain(MERLIN_EXPORT_LABELS.notPrinted);
+      expect(docx.toString("utf8")).not.toContain("Izmišljeni rad 1");
+    },
+  );
+
+  it("fails on a text that is not a document, and names the reason", async () => {
+    const first = STUDENTS[0]!;
+    const broken = { ...first, work: { ...first.work!, body: '{"schemaVersion":5,"nodes":[{}]}' } };
+    await expect(
+      buildMerlinRoster(SUBMISSIONS, [broken, ...STUDENTS.slice(1)], MERLIN_EXPORT_LABELS, false),
+    ).rejects.toThrow("submitted document invalid");
+  });
+
+  it("carries a work in document v5, with its struck text, instead of refusing the list", async () => {
+    const v5 = canonicalizeJcs({
+      schemaVersion: 5,
+      sources: [],
+      nodes: [
+        {
+          type: "paragraph",
+          id: "00000000-0000-4000-8000-000000000001",
+          align: "right",
+          children: [{ type: "text", text: "Izmišljeno", marks: ["strike"] }],
+        },
+      ],
+    });
+    const first = STUDENTS[0]!;
+    const { files } = await buildMerlinRoster(
+      SUBMISSIONS,
+      [{ ...first, work: { ...first.work!, body: v5 } }, ...STUDENTS.slice(1)],
+      MERLIN_EXPORT_LABELS,
+      false,
+    );
+    const struck = files.filter((file) =>
+      Buffer.from(file.bytes).toString("utf8").includes("<w:strike/>"),
+    );
+    expect(struck).toHaveLength(1);
+  });
+
   it.each([
     ["a student missing from the documents", SUBMISSIONS, STUDENTS.slice(1)],
     ["a student missing from the submissions", SUBMISSIONS.slice(1), STUDENTS],
     ["another submitted revision", [submitted(1, 5), ...SUBMISSIONS.slice(1)], STUDENTS],
     ["a submission without its document", [...SUBMISSIONS.slice(0, 5), submitted(6, 1)], STUDENTS],
+    [
+      "a revision that is not the submitted one any more",
+      SUBMISSIONS,
+      [withSubmission(null), ...STUDENTS.slice(1)],
+    ],
+    [
+      "the style of a later submission of the same revision",
+      SUBMISSIONS,
+      [
+        withSubmission({
+          requestedMinute: "2026-12-20T21:20:00.000Z",
+          citationStyle: "ieee",
+          printVersion: 1,
+        }),
+        ...STUDENTS.slice(1),
+      ],
+    ],
     [
       "a document that is not a valid snapshot",
       SUBMISSIONS,
@@ -194,13 +294,15 @@ describe("buildMerlinRoster", () => {
       ],
     ],
   ])("throws on %s, never a partial roster", async (_, submissions, students) => {
-    await expect(buildMerlinRoster(submissions, students, MERLIN_EXPORT_LABELS)).rejects.toThrow();
+    await expect(
+      buildMerlinRoster(submissions, students, MERLIN_EXPORT_LABELS, false),
+    ).rejects.toThrow();
   });
 });
 
 describe("merlinRosterCsv", () => {
   it("has the same rows and columns as the JSON, with a Croatian header", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, MERLIN_EXPORT_LABELS, false);
     const csv = merlinRosterCsv(rows, LABELS);
     expect(csv.startsWith("﻿")).toBe(true);
     expect(csv.endsWith("\r\n")).toBe(true);
@@ -242,6 +344,33 @@ describe("merlinRosterCsv", () => {
   });
 });
 
+describe("a roster whose names are withheld", () => {
+  // The labels run against the order of the real ids.
+  const label = (n: number) => `f${9 - n}000000-0000-4000-8000-000000000000`;
+  const hidden = [1, 2, 3].map((n) => ({ ...student(n, null, null, n), shownId: label(n) }));
+
+  it("orders the rows and names the files by the label, without a minute or a deadline", async () => {
+    const { rows, files, withheld } = await buildMerlinRoster(
+      [submitted(1, 1), submitted(2, 2, true), submitted(3, 3)],
+      hidden,
+      MERLIN_EXPORT_LABELS,
+      true,
+    );
+    expect(withheld).toBe(true);
+    expect(rows.map((r) => r.pdfName)).toEqual([
+      "student-f6000000.pdf",
+      "student-f7000000.pdf",
+      "student-f8000000.pdf",
+    ]);
+    expect(rows.map((r) => [r.familyName, r.givenName])).toEqual(rows.map(() => [null, null]));
+    expect(rows.map((r) => [r.submittedMinute, r.afterDeadline])).toEqual(
+      rows.map(() => [null, null]),
+    );
+    expect(files.map((f) => f.name).some((name) => name.includes("00000000-"))).toBe(false);
+    expect(files.map((f) => f.name)).toEqual(rows.flatMap((r) => [r.pdfName, r.docxName]));
+  });
+});
+
 describe("createMerlinRosterReader", () => {
   const extension = (reasonId: string | null, studentId: string | null) => ({
     id: "00000000-0000-4000-8000-0000000000f1",
@@ -268,7 +397,10 @@ describe("createMerlinRosterReader", () => {
         calls.push("submissions"),
         { status: "ok", submissions: new Map([[A, SUBMISSIONS]]) }
       ),
-      works: async () => (calls.push("works"), { status: "read", students: STUDENTS }),
+      works: async () => (
+        calls.push("works"),
+        { status: "read", students: STUDENTS, withheld: false }
+      ),
     };
     return { calls, read: createMerlinRosterReader({ ...base, labels: LABELS, ...over }) };
   }
@@ -281,6 +413,20 @@ describe("createMerlinRosterReader", () => {
     expect(result.extensionReasons).toEqual([
       { studentId: sid(1), dueAt: "2026-12-27T23:00:00.000Z", reasonId: "justified" },
     ]);
+  });
+
+  it("leaves out the extension reasons of single students while the names are withheld", async () => {
+    const { read } = deps({
+      works: async () => ({
+        status: "read",
+        students: STUDENTS.map((s) => ({ ...s, familyName: null, givenName: null })),
+        withheld: true,
+      }),
+    });
+    const result = await read("izmisljeni-token", A);
+    if (result.status !== "read") throw new Error(result.status);
+    expect(result.roster.withheld).toBe(true);
+    expect(result.extensionReasons).toEqual([]);
   });
 
   it("is not_found for another course, before it reads a submission or a text", async () => {

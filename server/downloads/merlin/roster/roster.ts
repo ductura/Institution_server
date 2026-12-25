@@ -1,6 +1,8 @@
 // The Merlin roster of one assignment (SRV-1109, Val 11, N-18, C-16, D-286):
 // one row per student of the assignment, by surname (Croatian alphabet), then
-// given name, then student id; a student without a name pair comes last. The
+// given name, then shown id; a student without a name pair comes last. While
+// the names are withheld the shown id is a label, so the order and the file
+// names follow the labels, and the minute and the deadline stay empty. The
 // columns are those of D-286: surname, given name, submitted, the minute of
 // the submission, after the deadline (judged against the deadline in force,
 // with an approved extension, as the submission recorded it), and the names
@@ -10,19 +12,35 @@
 //
 // The rows join two reads: the submissions of the assignment (minute, after
 // the deadline, revision) and the documents (names, text). The two must agree
-// on every student and on the submitted revision; if they do not, the roster
+// on every student, on the submitted revision and on the minute of the submission whose citation
+// style the files print (DAN-1678); if they do not, the roster
 // throws and the route answers 503, never a roster whose file is not the
-// submitted one.
-import type { ExportLabels } from "../../export/index.ts";
+// submitted one. A submission made under a version of our printing this code does not know (DAN-1684)
+// is never printed under another one: its two files say that the work is not in them, and the rest
+// of the class still gets its package.
 import type { SubmittedWorkSource } from "../../../database/index.ts";
-import { compareHr, verifyVersionedDocumentSnapshot } from "../../../domain/index.ts";
-import { fileBaseName, renderWorkFiles, sha256Hex, type WorkFiles } from "../files/index.ts";
+import {
+  compareHr,
+  isKnownPrintVersion,
+  newNodeId,
+  paragraphNode,
+  textNode,
+  verifyVersionedDocumentSnapshot,
+  type VersionedDocument,
+} from "../../../domain/index.ts";
+import {
+  fileBaseName,
+  renderWorkFiles,
+  sha256Hex,
+  type WorkFileLabels,
+  type WorkFiles,
+} from "../files/index.ts";
 
 export type MerlinRosterRow = {
   readonly familyName: string | null;
   readonly givenName: string | null;
   readonly submitted: boolean;
-  /** The submission's request on a whole UTC minute (D-24); null without one. */
+  /** The submission's request on a whole UTC minute (D-24); null without one or withheld. */
   readonly submittedMinute: string | null;
   readonly afterDeadline: boolean | null;
   readonly pdfName: string | null;
@@ -48,6 +66,8 @@ export type MerlinRoster = {
   readonly files: readonly MerlinFile[];
   /** The ids of the students of the rows, in row order (SRV-1110: the scope of a package). */
   readonly studentIds: readonly string[];
+  /** The rows carry no name, minute or deadline, and the files are named by a label. */
+  readonly withheld: boolean;
 };
 
 function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
@@ -55,34 +75,54 @@ function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
   return (
     compareHr(a.familyName ?? "", b.familyName ?? "") ||
     compareHr(a.givenName ?? "", b.givenName ?? "") ||
-    (a.studentId < b.studentId ? -1 : a.studentId > b.studentId ? 1 : 0)
+    (a.shownId < b.shownId ? -1 : a.shownId > b.shownId ? 1 : 0)
   );
 }
 
+/** One fixed node id, so the same roster gives the same bytes. */
+const notPrinted = (text: string): VersionedDocument => ({
+  schemaVersion: 1,
+  nodes: [
+    paragraphNode(
+      newNodeId(() => "00000000-0000-4000-8000-000000000001"),
+      [textNode(text)],
+    ),
+  ],
+});
+
 async function filesOf(
   student: SubmittedWorkSource,
-  revision: number,
-  labels: ExportLabels,
+  { revision, requestedMinute }: RosterSubmission,
+  labels: WorkFileLabels,
 ): Promise<WorkFiles> {
   const { work } = student;
   if (work === null || !work.submitted || work.revision !== revision) {
     throw new Error("submitted revision not readable");
   }
-  const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
-  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
-  if (!verified.ok || verified.document.schemaVersion === 5) {
-    throw new Error("submitted document invalid");
+  // The style is that of the submission of the list: submitted again meanwhile, it is another one.
+  if (work.submission === null || work.submission.requestedMinute !== requestedMinute) {
+    throw new Error("submitted style of another submission");
   }
+  const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
+  if (!verified.ok) throw new Error("submitted document invalid");
   const cover =
     student.givenName === null ? "" : `${student.givenName} ${student.familyName ?? ""}`;
-  return renderWorkFiles({ document: verified.document, student: cover, labels });
+  return renderWorkFiles({
+    document: isKnownPrintVersion(work.submission.printVersion)
+      ? verified.document
+      : notPrinted(labels.notPrinted),
+    student: cover,
+    labels,
+    citationStyle: work.submission.citationStyle,
+  });
 }
 
 /** The rows by surname and the files they name, or throws when the two reads disagree. */
 export async function buildMerlinRoster(
   submissions: readonly RosterSubmission[],
   students: readonly SubmittedWorkSource[],
-  labels: ExportLabels,
+  labels: WorkFileLabels,
+  withheld: boolean,
 ): Promise<MerlinRoster> {
   const byStudent = new Map(submissions.map((s) => [s.studentId, s]));
   if (byStudent.size !== submissions.length || byStudent.size !== students.length) {
@@ -96,13 +136,13 @@ export async function buildMerlinRoster(
   // on which of the two comes first).
   const shortNames = new Map<string, number>();
   for (const s of students) {
-    const name = fileBaseName(s.familyName, s.givenName, s.studentId);
+    const name = fileBaseName(s.familyName, s.givenName, s.shownId);
     shortNames.set(name, (shortNames.get(name) ?? 0) + 1);
   }
   const baseOf = (s: SubmittedWorkSource) => {
-    const short = fileBaseName(s.familyName, s.givenName, s.studentId);
+    const short = fileBaseName(s.familyName, s.givenName, s.shownId);
     return (shortNames.get(short) ?? 0) > 1
-      ? fileBaseName(s.familyName, s.givenName, s.studentId, true)
+      ? fileBaseName(s.familyName, s.givenName, s.shownId, true)
       : short;
   };
   for (const student of [...students].sort(byName)) {
@@ -123,7 +163,7 @@ export async function buildMerlinRoster(
       });
       continue;
     }
-    const rendered = await filesOf(student, submission.revision, labels);
+    const rendered = await filesOf(student, submission, labels);
     const base = baseOf(student);
     const pdf = { name: `${base}.pdf`, bytes: rendered.pdf };
     const docx = { name: `${base}.docx`, bytes: rendered.docx };
@@ -131,13 +171,13 @@ export async function buildMerlinRoster(
     rows.push({
       ...names,
       submitted: true,
-      submittedMinute: submission.requestedMinute,
-      afterDeadline: submission.afterDeadline,
+      submittedMinute: withheld ? null : submission.requestedMinute,
+      afterDeadline: withheld ? null : submission.afterDeadline,
       pdfName: pdf.name,
       pdfSha256: sha256Hex(pdf.bytes),
       docxName: docx.name,
       docxSha256: sha256Hex(docx.bytes),
     });
   }
-  return { rows, files, studentIds };
+  return { rows, files, studentIds, withheld };
 }

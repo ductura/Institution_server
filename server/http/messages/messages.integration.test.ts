@@ -30,6 +30,7 @@ const WRITE = {
 const ME = "00000000-0000-4000-8000-000000000104";
 const OTHER = "00000000-0000-4000-8000-000000000102";
 const CONVERSATION = "00000000-0000-4000-8000-0000003510c1";
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
 const MESSAGE = {
   messageId: "00000000-0000-4000-8000-0000003510a1",
   conversationId: CONVERSATION,
@@ -248,7 +249,25 @@ describe("writes", () => {
     const response = await post(`${base}/conversations/${CONVERSATION}/messages`, { body: "Bok." });
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ message: MESSAGE });
-    expect(calls).toEqual([["post", expect.any(String), CONVERSATION, "Bok."]]);
+    expect(calls).toEqual([["post", expect.any(String), CONVERSATION, "Bok.", undefined]]);
+  });
+
+  it("ARH-S9b: passes the request key lower-cased; a malformed one is 422 before the port", async () => {
+    const base = await start();
+    const url = `${base}/conversations`;
+    const first = { participantIds: [OTHER], body: "x" };
+    expect((await post(url, { ...first, requestKey: KEY })).status).toBe(201);
+    expect(calls[0]?.[2]).toMatchObject({ requestKey: KEY.toLowerCase() });
+    const answer = { body: "x", requestKey: KEY };
+    expect((await post(`${url}/${CONVERSATION}/messages`, answer)).status).toBe(201);
+    expect(calls[1]?.slice(2)).toEqual([CONVERSATION, "x", KEY.toLowerCase()]);
+    calls = [];
+    const requestKey = "nije-uuid";
+    expect((await post(url, { ...first, requestKey })).status).toBe(422);
+    expect((await post(`${url}/${CONVERSATION}/messages`, { body: "x", requestKey })).status).toBe(
+      422,
+    );
+    expect(calls).toEqual([]);
   });
 
   it("refuses bodies outside the contract before the port", async () => {

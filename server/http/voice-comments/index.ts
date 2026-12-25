@@ -136,7 +136,7 @@ export function createVoiceCommentsPostRoute({ voiceComments, touch }: Edge): Ro
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
       if (!Value.Check(POST_BODY, json.value)) return sendProblem(response, 422, "invalid_input");
-      const { anchor, mediaType, durationMs, audioBase64 } = json.value;
+      const { anchor, mediaType, durationMs, audioBase64, requestKey } = json.value;
       const audio = Buffer.from(audioBase64, "base64");
       // Only canonical Base64: Node would skip or pad what another reader refuses.
       if (
@@ -148,12 +148,12 @@ export function createVoiceCommentsPostRoute({ voiceComments, touch }: Edge): Ro
         return sendProblem(response, 422, "invalid_input");
       }
       try {
-        const answer = await voiceComments.create(token, documentId, {
-          anchor,
-          mediaType,
-          durationMs,
-          audio,
-        });
+        const answer = await voiceComments.create(
+          token,
+          documentId,
+          { anchor, mediaType, durationMs, audio },
+          requestKey?.toLowerCase(),
+        );
         if (answer.status !== "created") return refusalOf(response, answer.status);
         if (!Value.Check(POST_ANSWER, answer.voiceComment)) {
           return failed(

@@ -5,6 +5,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createWorkRubricAidRoutesFor } from "./aid.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // STUDIO-07-SRV: the HTTP edge of the teacher's own linked passages and reasoned examples per
 // criterion of a work. The database is a stand-in that answers as the RPCs do; the rules
@@ -46,7 +47,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkRubricAidRoutesFor({ withActor }),
+    routes: createWorkRubricAidRoutesFor({ withActor: withRefs(withActor) }),
   });
   const work = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}`;
   return {
@@ -206,9 +207,13 @@ it("keeps the private aids out of every student-facing and export contract", () 
   const ids = [
     "teacher.work-rubric-aids.get",
     "teacher.work-rubric-passages.put",
+    "teacher.work-rubric-passages-for-submission.put",
     "teacher.work-rubric-examples.put",
+    "teacher.work-rubric-examples-for-submission.put",
   ];
   expect(ROUTES.filter((route) => ids.includes(route.id)).map((route) => route.access)).toEqual([
+    "course_teacher",
+    "course_teacher",
     "course_teacher",
     "course_teacher",
     "course_teacher",
@@ -220,3 +225,54 @@ it("keeps the private aids out of every student-facing and export contract", () 
     );
   expect(found.map((route) => route.id)).toEqual([]);
 });
+
+// ARH-C1: the route for the submission the teacher saw. The comparison under the lock is in
+// db/main/tests/428-assessment-expected-submission.sql and in the race tests.
+const SEEN = "00000000-0000-4000-8000-000000000a01";
+/** The calls of the act itself, without the session's touch that follows a successful answer. */
+const acts = (spy: {
+  readonly mock: { readonly calls: readonly (readonly [string, ...unknown[]])[] };
+}) => spy.mock.calls.filter(([sql]) => !sql.includes("touch_current_session("));
+
+it.each(["passages", "examples"] as const)(
+  "replaces the %s for the submission the teacher saw, or for a work shown without one",
+  async (kind) => {
+    const list = kind === "passages" ? ["blok-1"] : [EXAMPLE];
+    const aids = await fixture(async (sql, values) => {
+      if (sql.includes("hold_shown_submission(")) {
+        if (values?.[1] !== SEEN && values?.[1] !== null) throw refusal("ZD409");
+        return [{}];
+      }
+      return [kind === "passages" ? row("ton", list) : row("ton", [], list)];
+    });
+    const { spy } = aids;
+    const old = aids[kind]("ton");
+    const url = `${old}/submission`;
+    for (const expectedSubmissionId of [SEEN, null]) {
+      spy.mockClear();
+      const saved = await put(url, { [kind]: list, expectedSubmissionId });
+      expect(saved.status).toBe(200);
+      expect(await saved.json()).toMatchObject({ criterionId: "ton", [kind]: list });
+      expect(acts(spy)).toEqual([
+        [expect.stringContaining("hold_shown_submission("), [DOCUMENT, expectedSubmissionId]],
+        [
+          expect.stringContaining("save_work_rubric_aid("),
+          [DOCUMENT, "ton", kind, JSON.stringify(list)],
+        ],
+      ]);
+    }
+
+    spy.mockClear();
+    const other = SEEN.replace("a01", "a02");
+    const outdated = await put(url, { [kind]: list, expectedSubmissionId: other });
+    expect(outdated.status).toBe(409);
+    expect(await outdated.json()).toMatchObject({ code: "conflict" });
+    expect(acts(spy)).toHaveLength(1);
+
+    spy.mockClear();
+    expect((await put(old, { [kind]: list, expectedSubmissionId: SEEN })).status).toBe(422);
+    expect((await put(url, { [kind]: list })).status).toBe(422);
+    expect((await put(url, { [kind]: list, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
+    expect(spy).not.toHaveBeenCalled();
+  },
+);

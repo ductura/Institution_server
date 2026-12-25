@@ -2214,7 +2214,7 @@ const en = {
       "You have asked for three exports in the last 24 hours. You can ask for a new export later.",
     notice: {
       contents:
-        "The package holds all your works. For each submission: the submitted text, the DOCX, the PDF when conversion is available, the portable record of the submission with its receipt and signature, the declaration and your notes. For a work you did not submit: its last version saved on the server and the server's receipts of the segments it received.",
+        "The package holds all your works. For each submission: the submitted text, the DOCX, the PDF when conversion is available, the portable record of the submission with its receipt and signature, the declaration and your notes. For a work you did not submit: its last version saved on the server and the server's receipts of the segments it received. For a team's shared work: the submissions made while you were a member and the receipts of your own segments only; segments of other members are listed by their hash alone.",
       notIncluded:
         "The history of the work, earlier versions saved on the server and the time of a single change are not in the package.",
       signatures:

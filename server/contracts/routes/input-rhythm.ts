@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // PIL-P1-RITAM-SRV (Ductus#2052; P-1 rule 4, Ustav v1.7/v1.8): the rhythm of
@@ -23,6 +24,11 @@ import { MUTATION_GUARD } from "./shared.ts";
 // holds before the course's; else the course's; else on. The state names the
 // level it comes from (source). Database: app.input_rhythm_course_switch,
 // _course_switch_read, _switch_clear (20261214120000).
+//
+// RITAM-ROK-SRV, part B (D-338): a faculty that switched the recording off
+// (rhythm-units.ts, 20261227496000) holds before both. The state then has
+// offByFaculty and no source: a new value of source would break the clients
+// that know only its three levels, and naming one of them would be untrue.
 
 /** The most gaps of one burst; the client splits or thins a longer one. */
 export const RHYTHM_MAX_GAPS = 130;
@@ -56,11 +62,19 @@ const Source = Type.Union([
  * the level it comes from, who set that level (the role and the name, null when
  * no name is known) and when; both null while the default holds. The source is
  * optional only so that the answer stays readable for older clients; the server
- * always sends it.
+ * always sends it, except while the faculty has the recording switched off:
+ * then offByFaculty is there in its place, enabled is false, changedBy is null
+ * (which administrator did it is not said) and changedAt is when.
  */
 const SwitchState = closed({
   enabled: Type.Boolean(),
   source: Type.Optional(Source),
+  offByFaculty: Type.Optional(
+    Type.Literal(true, {
+      description:
+        "the faculty has the recording switched off, above the switches of the course and the assignment; source is then absent, changedBy null and changedAt when",
+    }),
+  ),
   changedBy: Type.Union([
     closed({
       role: Type.Union([Type.Literal("teacher"), Type.Literal("mentor")]),
@@ -106,7 +120,7 @@ export const inputRhythmPost = defineRoute({
     params: WorkParams,
     contentType: "application/json",
     maxBodyBytes: 4 * 1024,
-    body: closed({ gapsMs: Gaps }),
+    body: closed({ gapsMs: Gaps, requestKey: RequestKeyWithoutConflict }),
   },
   responses: [
     {

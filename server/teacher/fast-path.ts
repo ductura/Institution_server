@@ -52,14 +52,24 @@ const CITATION_RENDERING = {
 // ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
 // (collaboration.anonymous_grading_hides, 20261226150000) the names are null, as for an
 // account without a name pair, so every reader below already handles them.
-const SQL =
-  "SELECT w.student_id::text, " +
-  "CASE WHEN m.hidden THEN NULL ELSE w.given_name END AS given_name, " +
-  "CASE WHEN m.hidden THEN NULL ELSE w.family_name END AS family_name, " +
-  "w.document_id, w.submitted, w.revision::text, " +
-  "w.evidence_package_id, w.head_segment_hash, w.segment_hashes, w.body, w.institution_id::text " +
-  "FROM app.fast_path_works($1::uuid) w " +
-  "CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m";
+// ARH-S8c-3c: the id of the student and of the work are the ones this teacher is shown, from the
+// same statement as the names. `document_id` stays the server's own: it reads the record.
+const SQL = `WITH listed AS MATERIALIZED (
+  SELECT * FROM app.fast_path_works($1::uuid)
+)
+SELECT s.shown_id::text AS shown_student_id,
+       CASE WHEN m.hidden THEN NULL ELSE w.given_name END AS given_name,
+       CASE WHEN m.hidden THEN NULL ELSE w.family_name END AS family_name,
+       w.document_id, d.shown_id AS shown_document_id, w.submitted, w.revision::text,
+       w.evidence_package_id, w.head_segment_hash, w.segment_hashes, w.body,
+       w.institution_id::text
+  FROM listed w
+  CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m
+  LEFT JOIN collaboration.shown_student_refs(
+         $1::uuid, ARRAY(SELECT l.student_id FROM listed l)) s ON s.student_id = w.student_id
+  LEFT JOIN collaboration.shown_work_refs(
+         ARRAY(SELECT l.document_id FROM listed l WHERE l.document_id IS NOT NULL)) d
+         ON d.document_id = w.document_id`;
 
 export type FastPathRecord = {
   pastesWithoutSource: number;
@@ -143,10 +153,11 @@ async function studentOf(
 ): Promise<FastPathStudent | Exclude<Attempt, { status: "ok" }>> {
   const malformed = { status: "failed", code: "row_malformed" } as const;
   const {
-    student_id: id,
+    shown_student_id: id,
     given_name: givenName,
     family_name: surname,
     document_id: documentId,
+    shown_document_id: shownDocumentId,
   } = row;
   if (typeof id !== "string" || !UUID.test(id)) return malformed;
   const named = isName(givenName) && isName(surname);
@@ -155,6 +166,7 @@ async function studentOf(
 
   if (documentId === null) {
     const rest = [
+      shownDocumentId,
       row.submitted,
       row.revision,
       row.evidence_package_id,
@@ -179,6 +191,7 @@ async function studentOf(
   const hashes = row.segment_hashes;
   if (
     !isDocumentId(documentId) ||
+    !isDocumentId(shownDocumentId) ||
     typeof row.submitted !== "boolean" ||
     typeof row.revision !== "string" ||
     !REVISION.test(row.revision) ||
@@ -209,6 +222,7 @@ async function studentOf(
           evidencePackageId: packageId,
           head: head === null ? null : { segmentHash: head, segmentCount: segmentHashes.length },
           segmentHashes,
+          documentId,
         }),
       },
       payloads: deps.payloads,
@@ -229,7 +243,7 @@ async function studentOf(
   const lines = processSummaryLines(summary);
   return {
     ...person,
-    documentId,
+    documentId: shownDocumentId,
     work: row.submitted ? "submitted" : "writing",
     lastChangeAt: lines.lastChangeAt,
     record: {

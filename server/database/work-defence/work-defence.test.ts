@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createWorkDefence, type DefenceAct } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ANCHOR = {
   nodeId: "0f0e0d0c-0b0a-4000-8000-000000000001",
@@ -31,7 +32,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
       },
     } as never);
   }) as WithActor;
-  return { port: createWorkDefence(withActor), calls, tokens };
+  return { port: createWorkDefence(withRefs(withActor)), calls, tokens };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 const OPEN: DefenceAct = {

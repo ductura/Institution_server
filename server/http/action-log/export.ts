@@ -112,7 +112,8 @@ async function readAll(
   const lines: string[] = [];
   let after = 0;
   for (;;) {
-    const rows = await reader.rows("institution", scope, { ...window, after });
+    const page = await reader.rows("institution", scope, { ...window, after });
+    const rows = await reader.shown(token, "institution", page);
     if (lines.length + rows.length > ACTION_LOG_EXPORT_MAX) return TOO_LARGE;
     const staff = rows.flatMap((row) =>
       row.actorKind === "account" && row.actorId !== null && row.actorRole !== "student"
@@ -126,8 +127,8 @@ async function readAll(
       const named = row.actorId !== null && row.actorRole !== "student";
       lines.push(exportLine(row, named ? (names.get(row.actorId!) ?? null) : null));
     }
-    if (rows.length < ACTION_LOG_PAGE) return lines;
-    after = rows.at(-1)!.seq;
+    if (page.length < ACTION_LOG_PAGE) return lines;
+    after = page.at(-1)!.seq;
   }
 }
 

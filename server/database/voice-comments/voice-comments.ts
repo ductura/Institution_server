@@ -8,6 +8,7 @@
 // yours", "not there" and "no relation", C-23), ZD422 invalid, anything else
 // unavailable. A row of an unexpected shape is unavailable too.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type VoiceCommentRecord = {
   readonly id: string;
@@ -47,6 +48,8 @@ export type VoiceComments = {
     token: string,
     documentId: string,
     recording: VoiceCommentRecording,
+    /** The same key answers the first recording again, without a second one. */
+    requestKey?: string,
   ): Promise<
     { readonly status: "created"; readonly voiceComment: VoiceCommentRecord } | VoiceCommentRefusal
   >;
@@ -67,6 +70,8 @@ export type VoiceComments = {
 const SQL = {
   create:
     "SELECT voice_comment_id AS id FROM collaboration.create_voice_comment($1, $2::jsonb, $3::bytea, $4, $5)",
+  createWithKey:
+    "SELECT voice_comment_id AS id FROM collaboration.create_voice_comment_with_key($1, $2::uuid, $3::jsonb, $4::bytea, $5, $6)",
   list: `SELECT voice_comment_id AS id, anchor, media_type AS "mediaType", duration_ms AS "durationMs", bytes, sha256, is_own AS own, created_window AS "createdWindow" FROM collaboration.list_voice_comments($1)`,
   audio:
     'SELECT media_type AS "mediaType", audio, sha256 FROM collaboration.voice_comment_audio($1, $2::uuid)',
@@ -89,7 +94,8 @@ function refusal(thrown: unknown): VoiceCommentRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid" };
+  // Only a request key used for other content is ZD409 here; the route has no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid" };
   return { status: "unavailable" };
 }
 
@@ -128,10 +134,11 @@ function toRecord(row: Record<string, unknown>): VoiceCommentRecord {
 export function createVoiceComments(withActor: WithActor): VoiceComments {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | VoiceCommentRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, work) => fn(tx, work.id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -140,31 +147,34 @@ export function createVoiceComments(withActor: WithActor): VoiceComments {
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
-    create: (token, documentId, recording) =>
-      run(token, async (tx) => {
-        const made = await rowsOf(tx, SQL.create, [
-          documentId,
+    create: (token, documentId, recording, requestKey) =>
+      run(token, documentId, async (tx, workId) => {
+        const content = [
           JSON.stringify(recording.anchor),
           recording.audio,
           recording.mediaType,
           recording.durationMs,
-        ]);
+        ];
+        const made =
+          requestKey === undefined
+            ? await rowsOf(tx, SQL.create, [workId, ...content])
+            : await rowsOf(tx, SQL.createWithKey, [workId, requestKey, ...content]);
         const id = made[0]?.["id"];
         if (made.length !== 1 || typeof id !== "string") throw new Malformed();
         // Answered as the list gives it: the same row, read in the same transaction.
-        const listed = (await rowsOf(tx, SQL.list, [documentId])).map(toRecord);
+        const listed = (await rowsOf(tx, SQL.list, [workId])).map(toRecord);
         const voiceComment = listed.find((candidate) => candidate.id === id);
         if (voiceComment === undefined) throw new Malformed();
         return { status: "created" as const, voiceComment };
       }),
     list: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        voiceComments: (await rowsOf(tx, SQL.list, [documentId])).map(toRecord),
+        voiceComments: (await rowsOf(tx, SQL.list, [workId])).map(toRecord),
       })),
     audio: (token, documentId, voiceCommentId) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.audio, [documentId, voiceCommentId]);
+      run(token, documentId, async (tx, workId) => {
+        const rows = await rowsOf(tx, SQL.audio, [workId, voiceCommentId]);
         if (rows.length === 0) return { status: "not_found" as const };
         const { mediaType, audio, sha256 } = rows[0]!;
         if (
@@ -178,9 +188,9 @@ export function createVoiceComments(withActor: WithActor): VoiceComments {
         return { status: "ok" as const, mediaType, audio, sha256 };
       }),
     remove: (token, documentId, voiceCommentId) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         // The document is named so a recording is only removed through its own work.
-        const named = (await rowsOf(tx, SQL.list, [documentId])).map(toRecord);
+        const named = (await rowsOf(tx, SQL.list, [workId])).map(toRecord);
         if (!named.some((candidate) => candidate.id === voiceCommentId)) {
           return { status: "not_found" as const };
         }

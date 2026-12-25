@@ -5,6 +5,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 import { NotificationState } from "./notifications.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 // PORUKE-SRV poruke-medu-ulogama (Ductus#2071; Daniel 12 Dec 2026): conversations between the users
 // of one institution, whatever their roles (student, teacher, mentor, administrator ...), one to one
@@ -176,9 +177,13 @@ export const ConversationInput = closed({
    * absent or null names nothing. A direct conversation is one per pair and context.
    */
   context: Type.Optional(nullable(ConversationContext)),
+  requestKey: RequestKeyWithoutConflict,
 });
 
-export const ConversationMessageInput = closed({ body: MessageBody });
+export const ConversationMessageInput = closed({
+  body: MessageBody,
+  requestKey: RequestKeyWithoutConflict,
+});
 
 const ConversationParams = closed({ conversationId: Type.String({ minLength: 1 }) });
 const PageQuery = closed({ before: Type.Optional(LowerUuid) });

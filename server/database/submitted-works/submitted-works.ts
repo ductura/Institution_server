@@ -8,10 +8,20 @@
 // the same transaction. Nothing else is written. A row this reader cannot
 // vouch for throws, so the caller answers 503 and never a partial roster.
 // Rows become camelCase only here (docs/CODE_STYLE.md §9).
+import type { PrintedStyleId } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import {
+  readSubmittedRevisionStyles,
+  type PrintVersion,
+  type SubmittedRevisionStyle,
+} from "../settings/index.ts";
+import { printedStyleOf } from "../work-export/index.ts";
+import { namesWithheld, shownStudentIds } from "../work-ref/index.ts";
 
 export type SubmittedWorkSource = {
   readonly studentId: string;
+  /** What a file name or an order may be built from: a label while names are withheld. */
+  readonly shownId: string;
   /** Both null when the account has no name pair, never a stand-in. */
   readonly givenName: string | null;
   readonly familyName: string | null;
@@ -22,11 +32,26 @@ export type SubmittedWorkSource = {
     readonly revision: number;
     /** The JCS text of the document at that revision. */
     readonly body: string;
+    /**
+     * The submission the text is of: its minute, as in the list of the submissions, and the style
+     * its citations print in (DAN-1678). Null when this revision is not the submitted one now.
+     */
+    readonly submission: {
+      readonly requestedMinute: string;
+      readonly citationStyle: PrintedStyleId;
+      /** The version of our printing it was made under (DAN-1684); null when none is known. */
+      readonly printVersion: PrintVersion;
+    } | null;
   } | null;
 };
 
 export type SubmittedWorksOutcome =
-  | { readonly status: "read"; readonly students: readonly SubmittedWorkSource[] }
+  | {
+      readonly status: "read";
+      readonly students: readonly SubmittedWorkSource[];
+      /** The names are withheld: nothing that tells the students apart may leave with a work. */
+      readonly withheld: boolean;
+    }
   | { readonly status: "unauthorized" };
 
 export type SubmittedWorksReader = (
@@ -47,6 +72,7 @@ const SQL =
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const REVISION = /^[0-9]{1,15}$/u;
 const NAME_MAX = 255;
+const NO_NAMES = { givenName: null, familyName: null };
 
 type Row = Record<string, unknown>;
 
@@ -62,7 +88,7 @@ const isName = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && [...value].length <= NAME_MAX;
 
 /** One row as a source, or throws: an answer for the whole roster. */
-export function sourceOf(row: Row): SubmittedWorkSource {
+export function sourceOf(row: Row): Omit<SubmittedWorkSource, "shownId"> {
   const { student_id: studentId, given_name: givenName, family_name: familyName } = row;
   if (typeof studentId !== "string" || !UUID.test(studentId)) throw new Error("invalid work row");
   const named = isName(givenName) && isName(familyName);
@@ -94,22 +120,45 @@ export function sourceOf(row: Row): SubmittedWorkSource {
       submitted: row.submitted,
       revision: Number(row.revision),
       body: row.body,
+      submission: null,
     },
   };
 }
 
+const submissionOf = (read: SubmittedRevisionStyle | undefined) =>
+  read === undefined ? null : { ...read, citationStyle: printedStyleOf(read.citationStyle) };
+
 export function createSubmittedWorksReader(withActor: WithActor): SubmittedWorksReader {
   return async (token, assignmentId) => {
     try {
-      const rows = await withActor(
-        token,
-        async (tx) => (await tx.query<Row>(SQL, [assignmentId])).rows,
-      );
-      const students = rows.map(sourceOf);
-      if (new Set(students.map((s) => s.studentId)).size !== students.length) {
-        throw new Error("duplicate work row");
-      }
-      return { status: "read", students };
+      return await withActor(token, async (tx) => {
+        const read = (await tx.query<Row>(SQL, [assignmentId])).rows.map(sourceOf);
+        const ids = read.map((s) => s.studentId);
+        if (new Set(ids).size !== ids.length) throw new Error("duplicate work row");
+        // After the texts, so a submission made in between shows as another revision or minute.
+        const styles = await readSubmittedRevisionStyles(
+          tx,
+          assignmentId,
+          read.flatMap(({ studentId, work }) => (work?.submitted ? [{ studentId, ...work }] : [])),
+        );
+        const shown = await shownStudentIds(tx, assignmentId, ids);
+        // Asked last, so the answer holds for everything read above.
+        const withheld = await namesWithheld(tx, assignmentId);
+        const students = read.map((s) => {
+          const shownId = shown.get(s.studentId);
+          // A change of the setting between the reads ends this one; the next answers.
+          if (shownId === undefined || (withheld && shownId === s.studentId)) {
+            throw new Error("work row without a shown id");
+          }
+          return {
+            ...s,
+            ...(withheld ? NO_NAMES : {}),
+            shownId,
+            work: s.work && { ...s.work, submission: submissionOf(styles.get(s.studentId)) },
+          };
+        });
+        return { status: "read", students, withheld };
+      });
     } catch (error) {
       if (codeOf(error) === "ZD401") return { status: "unauthorized" };
       throw error;

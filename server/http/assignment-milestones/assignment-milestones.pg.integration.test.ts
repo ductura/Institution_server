@@ -159,7 +159,8 @@ it("lets the course teacher set the milestones the student owner then reads and 
 
 // FUN-ETAPE-PREDAJA-SRV: the milestone routes of a work review a course milestone end to end.
 // The student owner submits, the course teacher asks for a revision or approves. Whoever has
-// another part in the work gets 403; whoever has none gets 404, so the work stays hidden.
+// another part in the work gets 403 on a review; whoever has none, and whoever is not the student
+// on a submit, gets 404, so the work stays hidden.
 // The rules are db/main/tests/302-course-milestone-review.sql.
 it("lets the course teacher review a course milestone the student owner submits, and nobody else", async () => {
   const put = await call("PUT", url(Z1), VESNA, {
@@ -169,12 +170,8 @@ it("lets the course teacher review a course milestone the student owner submits,
   const route = (action: string) => `/api/v1/works/doc-a/milestones/${id}/${action}`;
   const revise = { comment: "Dopuni izmišljeni uvod." };
 
-  // Before the submission: only the student owner may submit.
-  expect(await call("POST", route("submit"), VESNA)).toMatchObject({
-    status: 403,
-    body: { code: "forbidden" },
-  });
-  for (const token of [DORA, MARKO, PETRA])
+  // Before the submission: only the student owner may submit; to anybody else the work is unknown.
+  for (const token of [VESNA, DORA, MARKO, PETRA])
     expect(await call("POST", route("submit"), token)).toMatchObject({
       status: 404,
       body: { code: "not_found" },

@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-9A (Ductus#2028, wave 9 "Zapis procesa"): the versions of one work, for
@@ -108,6 +109,52 @@ export const workVersionsGet = defineRoute({
   ],
 });
 
+/** ARH-S8c: as Submission; both are null while the names are hidden from the caller. */
+const SubmissionSecond = closed({
+  kind: Type.Literal("submission"),
+  revision: Revision,
+  savedMinute: Type.Union([Minute, Type.Null()]),
+  afterDeadline: Type.Union([Type.Boolean(), Type.Null()]),
+});
+
+export const workVersionsSecondGet = defineRoute({
+  id: "work.versions-second.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/versions-v2",
+  inventory: "app/api/works/[documentId]/versions-v2/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "One page of the versions of a work, newest first (revision descending, the submission before the checkpoint of its revision), at most 200: the saved points of the document up to the submitted revision and the submission. The same list for the owner and the teacher of the assignment; a teacher's read writes the access log. beforeRevision, from nextBeforeRevision of the previous page, asks for the versions below that revision; a revision is never split across two pages. Another's, an unknown or a malformed work returns 404. While the names of the assignment are hidden from the teacher, savedMinute and afterDeadline of the submission are null.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    query: closed({
+      beforeRevision: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "one page of versions, possibly empty",
+      body: closed({
+        versions: Type.Array(Type.Union([SubmissionSecond, Checkpoint]), {
+          maxItems: PAGE_SIZE,
+        }),
+        /** The beforeRevision of the next page, or null on the last one. */
+        nextBeforeRevision: Type.Union([
+          Type.Integer({ minimum: 2, maximum: Number.MAX_SAFE_INTEGER }),
+          Type.Null(),
+        ]),
+      }),
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 /** The last revision a restore can come from: a later revision must still fit below 2^53. */
 export const RESTORE_MAX_FROM_REVISION = Number.MAX_SAFE_INTEGER - 1;
 
@@ -162,11 +209,13 @@ export const workCheckpointsPost = defineRoute({
   access: "student_owner",
   summary:
     "The student who owns the work names the revision the work is saved at now (the editor's save point): the body is exactly {name}, 1 to 80 code points, NFC, without a control character, a bidi control or a space at either end. The server takes the current revision of the work, never one the client names, and keeps one name per revision; a name is never changed. Answers 200 {outcome, revision}: saved (the name is kept against that revision) or already_saved (that revision already has a name, which stays; a retry reads this), or 200 {outcome} with no_saved_revision (nothing is saved yet; nothing is kept). The name shows on that checkpoint in work.versions.get, for the owner and the teacher of the assignment. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
+  description:
+    "The body also takes an optional requestKey (ARH-S9b). A retry with the same requestKey answers as the first request did, with the revision it named, and names no later one; the key with another name is 422 invalid_input. A retry without a requestKey reads already_saved, as the summary says.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ name: PointName }),
+    body: closed({ name: PointName, requestKey: RequestKeyWithoutConflict }),
   },
   responses: [
     {
@@ -192,4 +241,9 @@ export const workCheckpointsPost = defineRoute({
   ],
 });
 
-export const versionsRoutes = [workVersionsGet, workRestorePost, workCheckpointsPost] as const;
+export const versionsRoutes = [
+  workVersionsGet,
+  workVersionsSecondGet,
+  workRestorePost,
+  workCheckpointsPost,
+] as const;

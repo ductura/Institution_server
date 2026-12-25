@@ -4,6 +4,7 @@ import type { WithActor } from "../index.ts";
 import { createLegalHolds } from "./index.ts";
 
 const HOLD = "00000000-0000-4000-8000-0000000000c1";
+const KEY = "00000000-0000-4000-8000-0000000000d1";
 const ADMIN_A = "00000000-0000-4000-8000-0000000000a1";
 const ADMIN_B = "00000000-0000-4000-8000-0000000000a2";
 const PLACED = new Date("2026-11-02T09:30:00.000Z");
@@ -132,4 +133,27 @@ it.each([
 it("is unavailable when releasing returns no time", async () => {
   const { holds } = setup([{ releasedAt: null }]);
   expect(await holds.release("session", HOLD, "razlog")).toEqual({ status: "unavailable" });
+});
+
+const PLACE_WITH_KEY = {
+  subjectType: "work",
+  subjectId: HOLD,
+  caseReference: "IZMISLJENI-SLUCAJ-1",
+  requestKey: KEY,
+} as const;
+
+it("ARH-S9b: with a request key asks the function with the key", async () => {
+  const { holds, calls } = setup([{ holdId: HOLD }]);
+  await expect(holds.place("session", PLACE_WITH_KEY)).resolves.toEqual({
+    status: "ok",
+    holdId: HOLD,
+  });
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.sql).toContain("app.place_legal_hold_with_key(");
+  expect(calls[0]!.params).toEqual([KEY, "work", HOLD, "IZMISLJENI-SLUCAJ-1"]);
+});
+
+it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+  const { holds } = setup(coded("ZD409"));
+  await expect(holds.place("session", PLACE_WITH_KEY)).resolves.toEqual({ status: "invalid" });
 });

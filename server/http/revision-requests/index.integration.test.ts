@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createRevisionRequestsRouteFor } from "./index.ts";
@@ -24,6 +25,7 @@ const VECTORS = (
 const vector = (name: string) => VECTORS.find((entry) => entry.name === name)!;
 
 const ORIGIN = "https://ductura.example.invalid";
+const LABEL = "oznaka-rada-0001";
 const TOKEN = "R".repeat(43);
 
 const query = vi.fn<ActorTransaction["query"]>();
@@ -42,7 +44,13 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createRevisionRequestsRouteFor({ withActor })],
+    routes: [
+      createRevisionRequestsRouteFor({
+        withActor: withRefs(withActor, {
+          [LABEL]: vector("created").request.body!.documentId as string,
+        }),
+      }),
+    ],
   });
 });
 afterEach(() => server.close());
@@ -79,6 +87,23 @@ const bodyOf = (name: string) => canonical(vector(name).request.body);
 const withdrawBody = canonical({
   expectedSeq: 1,
   requestId: "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c01",
+});
+
+it("creates a request on the work a label names, without the work's own id in the answer", async () => {
+  const { response, request } = vector("created");
+  const documentId = request.body!.documentId as string;
+  const row = Object.fromEntries([
+    ["request_id", response.body.request_id],
+    ["row_seq", "1"],
+    ["version", 1],
+    ["state", "open"],
+    ["due_at", null],
+  ]);
+  query.mockResolvedValueOnce({ rows: [row], rowCount: 1 });
+  const result = await post("create", canonical({ ...request.body, documentId: LABEL }));
+  expect(result.status).toBe(200);
+  expect(await result.text()).not.toContain(documentId);
+  expect(query.mock.calls[0]?.[1]?.[0]).toBe(documentId);
 });
 
 it("creates a request: the answer is the one of the vector, under the session of the cookie", async () => {
@@ -339,4 +364,53 @@ it("a due date row that is not a whole minute is 503, never passed on", async ()
     rowCount: 1,
   });
   expect((await post("create", bodyOf("created"))).status).toBe(503);
+});
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+
+const keyedBody = (requestKey: string) =>
+  canonical({ ...vector("created").request.body, requestKey });
+
+it("a create with a key goes to the function that answers a repeat (ARH-S9b)", async () => {
+  const { response, request } = vector("created");
+  query.mockResolvedValueOnce({
+    rows: [
+      {
+        request_id: response.body.request_id,
+        row_seq: "1",
+        version: 1,
+        state: "open",
+        due_at: null,
+      },
+    ],
+    rowCount: 1,
+  });
+  const answer = await post("create", keyedBody(REQUEST_KEY));
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({ ...response.body, due_at: null });
+  const [sql, params] = query.mock.calls[0]!;
+  expect(sql).toContain(
+    "collaboration.create_revision_request_with_key($1, $2::uuid, $3::jsonb, $4, $5::bigint, $6::timestamptz)",
+  );
+  const sent = request.body!;
+  expect(params).toEqual([
+    sent.documentId,
+    STORED_KEY,
+    canonical(sent.anchor),
+    sent.instruction,
+    sent.requestedRevision,
+    null,
+  ]);
+});
+
+it("the key with other content is 409, a bad key 422 unread (ARH-S9b)", async () => {
+  query.mockRejectedValueOnce(Object.assign(new Error("ZD409"), { code: "ZD409" }));
+  const answer = await post("create", keyedBody(REQUEST_KEY));
+  expect(answer.status).toBe(409);
+  expect(((await answer.json()) as { code: string }).code).toBe("not_allowed");
+  query.mockReset();
+  expect((await post("create", keyedBody("nije-uuid"))).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
 });

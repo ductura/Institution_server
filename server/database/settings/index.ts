@@ -21,13 +21,31 @@ export {
   type PersonalSettingsWrite,
   type PersonalSettingWrite,
 } from "./personal.ts";
+export {
+  readAssignmentCitationStyle,
+  readAssignmentSubmissionCitationStyles,
+  readAssignmentSubmittedCitationStyle,
+  printVersionOf,
+  readExportCitationStyle,
+  readMySubmittedCitationStyle,
+  readSubmittedRevisionStyles,
+  readWorkCitationStyle,
+  readWorkSubmissionCitationStyles,
+  readWorkSubmittedCitationStyle,
+  type CitationStyleOutcome,
+  type PrintVersion,
+  type SubmissionCitationStyle,
+  type SubmissionCitationStylesOutcome,
+  type SubmittedCitationStyleOutcome,
+  type SubmittedRevisionStyle,
+} from "./citation-style.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
 export {
   readFacultyFormat,
+  readSubmittedFacultyFormat,
   type FacultyFormat,
-  type LektaPackage,
-  type LektaPackageOf,
 } from "./faculty-format.ts";
+export { readSubmittedRules, rulesInForce, type SubmittedRules } from "./submitted-rules.ts";
 
 export const settingsCatalogue = { keys: SETTINGS_CATALOGUE };
 

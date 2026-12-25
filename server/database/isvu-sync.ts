@@ -7,6 +7,7 @@
 // error, and a result that is not one such row, is thrown on and the route
 // answers it as 503.
 import type { WithActor } from "./with-actor.ts";
+import { namesWithheld } from "./work-ref/index.ts";
 
 export type MyIsvuSync = {
   /** Date.toISOString of the latest counted confirmation, or null. */
@@ -199,6 +200,8 @@ const CONFIRM_SQL = `SELECT app.isvu_grade_export_confirm($1::uuid, $2::uuid, $3
 type StepRow = { answer: unknown; slug: unknown };
 const slugOf = (row: StepRow) => (typeof row.slug === "string" ? row.slug : null);
 
+class NamesWithheld extends Error {}
+
 export function createIsvuGradeExports(withActor: WithActor): IsvuGradeExports {
   async function step<T>(
     token: string,
@@ -209,6 +212,7 @@ export function createIsvuGradeExports(withActor: WithActor): IsvuGradeExports {
     } catch (error) {
       if (error instanceof IsvuGradeRollback)
         return { status: "rolled_back", value: error.answer as T };
+      if (error instanceof NamesWithheld) return { status: "not_found" };
       const code = (error as { code?: unknown } | null)?.code;
       const refusal = typeof code === "string" ? REFUSALS.get(code) : undefined;
       if (refusal !== undefined) return { status: refusal };
@@ -230,6 +234,10 @@ export function createIsvuGradeExports(withActor: WithActor): IsvuGradeExports {
         if (rows.length !== 1) throw new Error("isvuGradePreview: not one row");
         const previewed = isvuGradePreviewOf(rows[0]!.answer, slugOf(rows[0]!));
         if (previewed === null) return { status: "practice_assignment" };
+        // The form names every student. While the assignment's works go without a name there is no
+        // form to give, and the transaction is rolled back, so no export is stored.
+        if (input.assignmentId !== null && (await namesWithheld(tx, input.assignmentId)))
+          throw new NamesWithheld();
         return { status: "done", value: await within(previewed) };
       }),
     confirm: <T>(

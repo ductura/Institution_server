@@ -1,7 +1,6 @@
+import { listComparer } from "./order.ts";
 import type { CitationStyle } from "./style.ts";
 import { CitationInputError, type Author, type Person, type Source } from "./types.ts";
-
-const collator = new Intl.Collator("hr", { sensitivity: "base" });
 
 function required(value: string | undefined, field: string): string {
   const trimmed = value?.trim() ?? "";
@@ -23,11 +22,39 @@ function checkSource(source: Source): void {
   }
 }
 
+/**
+ * A text that is nothing but pages: "str. 12", "str. 3, str. 9", "pp. 12-13", "12 i 15", "str. 12 i dalje".
+ * The style prints its own word ("str.", "p." or none), so there the typed one goes and "str. 12" does
+ * not become "str. str. 12". Next to anything else ("pogl. 3, str. 12") the word says what the number
+ * is, and it stays. "S12" is a page of a supplement, not "s." and 12.
+ */
+const PAGE_WORD = /(?:(?:str|pp?|s)(?=[.: ])\.?|(?:stran(?:ic)?[aeu]|pages?)(?=[: ])) ?(?:: ?)?/iu
+  .source;
+const PAGE = /(?:[a-z]?\d+[a-z]?\.?|[ivxlcdm]+)(?![\p{L}\d.])/iu.source;
+const BETWEEN_PAGES = /(?: ?[,;\-‐‑‒–—−] ?| (?:i|and) )/iu.source;
+const AND_ON = /(?: ?(?:ff?\.?|i dalje|i sl\.))?/iu.source;
+const NOT_INSIDE_A_WORD = /(?<![\p{L}\d.])/u.source;
+const ONLY_PAGES = new RegExp(
+  `^(?:${PAGE_WORD})?${PAGE}(?:${BETWEEN_PAGES}(?:${PAGE_WORD})?${PAGE})*${AND_ON}$`,
+  "iu",
+);
+const WORDS_OF_PAGES = new RegExp(`${NOT_INSIDE_A_WORD}${PAGE_WORD}(?=${PAGE})`, "giu");
+/** Longer than any list of pages; the patterns above read no more than this. */
+const LONGEST_PAGES = 1000;
+
+function withoutPageWords(pages: string): string {
+  // White space is one space before the patterns, so none of them has a run of it to try again.
+  const spaced = pages.replace(/\s+/gu, " ");
+  if (spaced.length > LONGEST_PAGES || !ONLY_PAGES.test(spaced)) return pages;
+  const bare = spaced.replace(WORDS_OF_PAGES, "");
+  return bare === spaced ? pages : bare;
+}
+
 /** Page or page range; a hyphen or minus between numbers becomes the style's range dash. */
 export function normalizePages(pages: string, style: CitationStyle): string {
-  return required(pages, "pages")
-    .replace(/\s*[-‐‑‒—−]\s*/g, style.rangeDash)
-    .replace(/\s*–\s*/g, style.rangeDash);
+  return withoutPageWords(required(pages, "pages"))
+    .replace(/(?:(?<!\s)\s+)?[-‐‑‒—−]\s*/g, style.rangeDash)
+    .replace(/(?:(?<!\s)\s+)?–\s*/g, style.rangeDash);
 }
 
 function joinList(items: readonly string[], lastJoiner: string): string {
@@ -149,16 +176,49 @@ export function formatBibliographyEntry(source: Source, style: CitationStyle): s
   return `${authors} ${year} ${body(source, style)}`;
 }
 
+function numericOf(style: CitationStyle): NonNullable<CitationStyle["numeric"]> {
+  if (style.numeric === undefined) throw new CitationInputError("the style is not numeric");
+  return style.numeric;
+}
+
+/** `[3]` or `[3, str. 12]`: the number of the source by first citation, then the locator. */
+export function formatNumericCitation(
+  number: number,
+  style: CitationStyle,
+  locator?: string,
+): string {
+  const n = numericOf(style);
+  // As formatCitationInText: a whitespace-only locator is valid and shown as stored.
+  const shown =
+    locator === undefined || locator === ""
+      ? undefined
+      : locator.trim() === ""
+        ? locator
+        : normalizePages(locator, style);
+  const page = shown === undefined ? "" : `${n.pageSeparator}${n.pageLabel}${shown}`;
+  return `${n.open}${number}${page}${n.close}`;
+}
+
+/** A list entry led by its number: `[3] ...` or `3. ...`. */
+export function formatNumberedBibliographyEntry(
+  number: number,
+  source: Source,
+  style: CitationStyle,
+): string {
+  const marker = numericOf(style).listMarker === "bracket" ? `[${number}]` : `${number}.`;
+  return `${marker} ${formatBibliographyEntry(source, style)}`;
+}
+
 function sortKey(author: Author): string {
   return author.kind === "person"
     ? `${author.family} ${author.given}`
     : (author.acronym ?? author.name);
 }
 
-function compareSources(a: Source, b: Source): number {
+function compareSources(a: Source, b: Source, inList: ReturnType<typeof listComparer>): number {
   const length = Math.min(a.authors.length, b.authors.length);
   for (let i = 0; i < length; i++) {
-    const byName = collator.compare(sortKey(a.authors[i]!), sortKey(b.authors[i]!));
+    const byName = inList(sortKey(a.authors[i]!), sortKey(b.authors[i]!));
     if (byName !== 0) return byName;
   }
   if (a.authors.length !== b.authors.length) return a.authors.length - b.authors.length;
@@ -186,7 +246,8 @@ function yearSuffixAt(index: number): string {
 
 /** Alphabetical by family name (Croatian collation), then chronological. Does not mutate the input. */
 export function sortBibliography<T extends Source>(sources: readonly T[]): T[] {
-  return [...sources].sort(compareSources);
+  const inList = listComparer();
+  return [...sources].sort((a, b) => compareSources(a, b, inList));
 }
 
 /**
@@ -203,12 +264,13 @@ export function assignYearSuffixes<T extends Source>(sources: readonly T[]): T[]
     groups.set(key, [...(groups.get(key) ?? []), source]);
   }
   const suffixes = new Map<T, string>();
+  const inList = listComparer();
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     const taken = new Set(group.flatMap((s) => (s.yearSuffix === undefined ? [] : [s.yearSuffix])));
     const unsuffixed = group
       .filter((s) => s.yearSuffix === undefined)
-      .sort((x, y) => collator.compare(x.title, y.title));
+      .sort((x, y) => inList(x.title, y.title));
     let next = 0;
     for (const source of unsuffixed) {
       while (taken.has(yearSuffixAt(next))) next++;

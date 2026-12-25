@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "izvori": [
     {
@@ -35,32 +35,65 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors}. {title}.[[ {volume}.]] {place}: {publisher}, {year}.[[, str. {pages}.]]",
-      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "place",
+        "publisher",
+        "year"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors}. {title}. // {container}[[ / {editor}]].[[ {volume}.]] {place}: {publisher}, {year}. str. {pages}.",
-      "obaveznaPolja": ["authors", "title", "container", "place", "publisher", "year", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "place",
+        "publisher",
+        "year",
+        "pages"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors}. {title}. {container}.[[ {issue},]][[ {year},]] {pages}.",
-      "obaveznaPolja": ["authors", "title", "container", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "pages"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors}, {title}[[, {year}]][[, {container}]], {url}, {accessed}.",
-      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "url",
+        "accessed"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors}. {title}. {place}: {institution}, {year}.",
-      "obaveznaPolja": ["authors", "title", "place", "institution", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "place",
+        "institution",
+        "year"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title}, {container}[[, br. {issue}]].",
-      "obaveznaPolja": ["title", "container"]
+      "obaveznaPolja": [
+        "title",
+        "container"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/unizd-fusnote.json"

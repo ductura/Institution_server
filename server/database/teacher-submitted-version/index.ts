@@ -1,6 +1,7 @@
 // F4-NAS-R20-SRV (Ductus#2059): the database port of the course teacher's read
 // of the submitted revision of a student's work. One withActor transaction over
-// existing RPCs only (no migration):
+// existing RPCs only (no migration). The work is first named by the reference of
+// the request (../work-ref); then:
 //   1. app.teacher_work_get       the caller must be a reader of the work; it names
 //                                 the assignment and the student, and no row is the
 //                                 one not_found of C-23 (not yours, not there)
@@ -18,6 +19,7 @@
 // that the work exists and whether it is submitted. A refusal of the database
 // (no row, ZD403) never carries it (C-23).
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type SubmittedVersionOutcome =
   | {
@@ -57,63 +59,68 @@ export function createTeacherSubmittedVersion(withActor: WithActor): TeacherSubm
   return {
     async get(token, documentId, revision) {
       try {
-        return await withActor(token, async (tx): Promise<SubmittedVersionOutcome> => {
-          const works = (await tx.query<Record<string, unknown>>(WORK_SQL, [documentId])).rows;
-          if (works.length === 0) return NOT_FOUND;
-          const work = works[0];
-          if (
-            works.length !== 1 ||
-            typeof work?.assignment_id !== "string" ||
-            !UUID.test(work.assignment_id) ||
-            typeof work.student_id !== "string" ||
-            !UUID.test(work.student_id)
-          ) {
-            return UNAVAILABLE;
-          }
-          if (work.state === "nije_predano") return NOT_SUBMITTED;
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<SubmittedVersionOutcome> => {
+            const works = (await tx.query<Record<string, unknown>>(WORK_SQL, [id])).rows;
+            if (works.length === 0) return NOT_FOUND;
+            const work = works[0];
+            if (
+              works.length !== 1 ||
+              typeof work?.assignment_id !== "string" ||
+              !UUID.test(work.assignment_id) ||
+              typeof work.student_id !== "string" ||
+              !UUID.test(work.student_id)
+            ) {
+              return UNAVAILABLE;
+            }
+            if (work.state === "nije_predano") return NOT_SUBMITTED;
 
-          const submissions = (
-            await tx.query<Record<string, unknown>>(SUBMISSION_SQL, [
-              work.assignment_id,
-              work.student_id,
-            ])
-          ).rows;
-          if (submissions.length !== 1) return UNAVAILABLE;
-          const submission = submissions[0]!;
-          if (submission.submitted !== true || submission.revision !== String(revision)) {
-            return NOT_SUBMITTED;
-          }
+            const submissions = (
+              await tx.query<Record<string, unknown>>(SUBMISSION_SQL, [
+                work.assignment_id,
+                work.student_id,
+              ])
+            ).rows;
+            if (submissions.length !== 1) return UNAVAILABLE;
+            const submission = submissions[0]!;
+            if (submission.submitted !== true || submission.revision !== String(revision)) {
+              return NOT_SUBMITTED;
+            }
 
-          const texts = (await tx.query<Record<string, unknown>>(TEXT_SQL, [documentId])).rows;
-          if (texts.length !== 1) return UNAVAILABLE;
-          const text = texts[0]!;
-          // Any outcome but a submitted one is a live text, which is not the submission.
-          if (text.outcome !== "submitted") {
-            return text.outcome === "unavailable" ? UNAVAILABLE : NOT_SUBMITTED;
-          }
-          if (
-            typeof text.body !== "string" ||
-            typeof text.content_hash !== "string" ||
-            !HASH.test(text.content_hash)
-          ) {
-            return UNAVAILABLE;
-          }
-          // READ COMMITTED: the submission may have been withdrawn and made again
-          // between the check and the read, so the text could belong to another
-          // revision. Revisions only grow, so the same live revision after the read
-          // means the text read is that revision's.
-          const after = (
-            await tx.query<Record<string, unknown>>(SUBMISSION_SQL, [
-              work.assignment_id,
-              work.student_id,
-            ])
-          ).rows;
-          if (after.length !== 1) return UNAVAILABLE;
-          if (after[0]!.submitted !== true || after[0]!.revision !== String(revision)) {
-            return NOT_SUBMITTED;
-          }
-          return { status: "ok", revision, body: text.body, hash: text.content_hash };
-        });
+            const texts = (await tx.query<Record<string, unknown>>(TEXT_SQL, [id])).rows;
+            if (texts.length !== 1) return UNAVAILABLE;
+            const text = texts[0]!;
+            // Any outcome but a submitted one is a live text, which is not the submission.
+            if (text.outcome !== "submitted") {
+              return text.outcome === "unavailable" ? UNAVAILABLE : NOT_SUBMITTED;
+            }
+            if (
+              typeof text.body !== "string" ||
+              typeof text.content_hash !== "string" ||
+              !HASH.test(text.content_hash)
+            ) {
+              return UNAVAILABLE;
+            }
+            // READ COMMITTED: the submission may have been withdrawn and made again
+            // between the check and the read, so the text could belong to another
+            // revision. Revisions only grow, so the same live revision after the read
+            // means the text read is that revision's.
+            const after = (
+              await tx.query<Record<string, unknown>>(SUBMISSION_SQL, [
+                work.assignment_id,
+                work.student_id,
+              ])
+            ).rows;
+            if (after.length !== 1) return UNAVAILABLE;
+            if (after[0]!.submitted !== true || after[0]!.revision !== String(revision)) {
+              return NOT_SUBMITTED;
+            }
+            return { status: "ok", revision, body: text.body, hash: text.content_hash };
+          },
+        );
       } catch (thrown) {
         const code = codeOf(thrown);
         if (code === "ZD401") return { status: "unauthenticated" };

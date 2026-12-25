@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import { isClip } from "../../../server/contracts/index.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import type { Account, State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
@@ -92,6 +93,14 @@ export const STUDIO_EXCHANGE_HANDLERS: Handlers = {
       return { error: "not_found" };
     const { entries, candidates, visible } = scope;
     if (body.op === "create") {
+      const { requestKey, ...content } = body;
+      const key = requestKeyOf(state, account.id, "work.studio-exchange.post", requestKey, [
+        params.documentId,
+        params.lane,
+        content,
+      ]);
+      if (key.use === "other") return { error: "conflict" };
+      if (key.use === "repeat") return { status: 200, body: { saved: true } };
       const base = { id: randomUUID(), revision: 1 };
       const author = account.id;
       if (entries.length >= (body.lane === "audio" ? 5 : 100)) return { error: "conflict" };
@@ -129,6 +138,7 @@ export const STUDIO_EXCHANGE_HANDLERS: Handlers = {
           },
         });
       }
+      key.remember();
     } else {
       const index = entries.findIndex((e) => e.item.id === body.id);
       const entry = entries[index];

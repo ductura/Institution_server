@@ -2206,7 +2206,7 @@ export const hr = {
       "U posljednja 24 sata zatražili ste tri izvoza. Novi izvoz možete zatražiti kasnije.",
     notice: {
       contents:
-        "U paketu su svi Vaši radovi. Za svaku predaju: predani tekst, DOCX, PDF kad je pretvorba dostupna, prenosivi zapis predaje s potvrdom i potpisom, izjava i Vaše napomene. Za rad koji niste predali: zadnja verzija spremljena na poslužitelju i potvrde poslužitelja o primljenim odsječcima.",
+        "U paketu su svi Vaši radovi. Za svaku predaju: predani tekst, DOCX, PDF kad je pretvorba dostupna, prenosivi zapis predaje s potvrdom i potpisom, izjava i Vaše napomene. Za rad koji niste predali: zadnja verzija spremljena na poslužitelju i potvrde poslužitelja o primljenim odsječcima. Za zajednički rad tima: predaje nastale dok ste bili član i potvrde samo Vaših odsječaka; odsječci drugih članova navedeni su samo otiskom.",
       notIncluded:
         "Povijest rada, ranije verzije spremljene na poslužitelju i vrijeme pojedine promjene nisu u paketu.",
       signatures:

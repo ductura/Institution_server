@@ -219,6 +219,43 @@ it("goes from consent to a preview of a saved OneDrive version marked cloud-vers
   expect(fileName).toBeNull();
 });
 
+it("ARH-S9b: the same request key prepares the same import of a cloud version again", async () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  await connect();
+  const send = async (requestKey?: string) => {
+    allowed();
+    query.mockResolvedValueOnce(rows([{ outcome: "prepared", baseRevision: "4", preparedAt: AT }]));
+    const read = await post(`${work()}/versions`, {
+      fileRef: MS_FILE,
+      versionId: "2.0",
+      requestKey,
+    });
+    expect(read.status).toBe(201);
+    const [sql, values] = query.mock.calls.at(-1)!;
+    return { body: (await read.json()) as { importId: string }, sql: String(sql), values };
+  };
+  const first = await send(KEY);
+  expect(first.sql).toContain("collaboration.prepare_import_once($1");
+  expect(await send(KEY.toLowerCase())).toEqual(first);
+  const other = await send("0f0f0f0f-0000-4000-8000-0000000000ac");
+  expect(other.body.importId).not.toBe(first.body.importId);
+  const plain = await send();
+  expect(plain.sql).toContain("collaboration.prepare_import($1");
+  expect(plain.body.importId).not.toBe(first.body.importId);
+});
+
+it("ARH-S9b: another version under a used key is 422, a malformed key asks no one", async () => {
+  await connect();
+  const body = { fileRef: MS_FILE, versionId: "2.0" };
+  allowed();
+  query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD409" }));
+  const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
+  expect((await post(`${work()}/versions`, { ...body, requestKey })).status).toBe(422);
+  query.mockClear();
+  expect((await post(`${work()}/versions`, { ...body, requestKey: "nije-uuid" })).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
 describe("feature off", () => {
   it.each([
     ["no client", {}, ORIGIN],

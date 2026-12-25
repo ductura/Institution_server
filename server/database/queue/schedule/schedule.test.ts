@@ -103,7 +103,7 @@ describe("the execute gate (acceptance 3)", () => {
 
   it.each([
     "daily_root",
-    "input_rhythm_purge",
+    "purge_input_rhythm",
     "stale_drafts",
     "purge_orphan_work_data_all",
     "PURGE_ORPHAN_WORK_DATA",

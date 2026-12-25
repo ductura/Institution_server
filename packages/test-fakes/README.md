@@ -27,6 +27,14 @@ pnpm add -D https://github.com/ductura/Institution_server/releases/download/test
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
 
+## Izdanje 8.0.0
+
+Glavno izdanje nakon `test-fakes-v7.0.0`, iz istog commita kao `contracts-v7.0.0`: lažni poslužitelj odgovara po ugovoru 1.452.0. Izvozi paketa su isti.
+
+- **Pragovi podrijetla** (`institution.origin-threshold.put`, `institution.origin-threshold-second.put`): `typed` i `unknown_input` odbijaju se s 422. Uklonjen je vektor `set-unknown-input` rute `institution.origin-threshold-second.put`. Odgovori `institution.origin-thresholds-second.get` (`written`) i `work.origin-thresholds-second.get` (`compared`) više nemaju `unknown_input`.
+- **Ritam:** `work.input-rhythm.delete` razvojnog poslužitelja uvijek odgovara 404. Dok je fakultet isključio ritam, prekidači vraćaju `enabled: false` i `offByFaculty: true`, bez `source`.
+- **Nove rute** su iste kao u `contracts` 7.0.0.
+
 ## PGlite (U9-b)
 
 - **PGlite ne zamjenjuje pgTAP ni pravi PostgreSQL ni u jednom CI koraku.** Služi samo unit i brzim integracijskim testovima. Ovlasti, RLS, SECURITY DEFINER, pgTAP, utrke i pg-boss ostaju na pravom PostgreSQL-u (S-0.3, Ductus#2003, `spikes/pglite/NALAZI.md` §5).

@@ -6,11 +6,20 @@ import { describe, expect, it } from "vitest";
 
 import { DOCUMENT_FORMAT_V5 } from "../../server/contracts/index.ts";
 import {
+  CHART_KINDS,
+  COLUMN_WIDTH_UNIT,
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
   LIST_LEVELS,
   MARK_V5_ORDER,
+  MAX_IMAGE_ALT_CODE_POINTS,
   MAX_PARAGRAPH_INDENT,
+  COLUMN_ALIGNS,
+  MAX_ROW_HEIGHT_PT,
+  MIN_COLUMN_WIDTH,
+  MIN_TABLE_COLUMN_PERCENT,
+  MIN_TABLE_WIDTH_PERCENT,
+  TABLE_ALIGNS,
   PARAGRAPH_ALIGNMENTS,
   validateDocumentV5,
 } from "../../server/domain/index.ts";
@@ -22,6 +31,15 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.paragraphAlignments).toEqual(PARAGRAPH_ALIGNMENTS);
     expect(DOCUMENT_FORMAT_V5.maxParagraphIndent).toBe(MAX_PARAGRAPH_INDENT);
     expect(DOCUMENT_FORMAT_V5.listLevels).toBe(LIST_LEVELS);
+    expect(DOCUMENT_FORMAT_V5.maxImageAltCodePoints).toBe(MAX_IMAGE_ALT_CODE_POINTS);
+    expect(DOCUMENT_FORMAT_V5.columnWidthUnit).toBe(COLUMN_WIDTH_UNIT);
+    expect(DOCUMENT_FORMAT_V5.minColumnWidth).toBe(MIN_COLUMN_WIDTH);
+    expect(DOCUMENT_FORMAT_V5.minTableWidthPercent).toBe(MIN_TABLE_WIDTH_PERCENT);
+    expect(DOCUMENT_FORMAT_V5.minTableColumnPercent).toBe(MIN_TABLE_COLUMN_PERCENT);
+    expect(DOCUMENT_FORMAT_V5.tableAlignments).toEqual(TABLE_ALIGNS);
+    expect(DOCUMENT_FORMAT_V5.maxRowHeightPt).toBe(MAX_ROW_HEIGHT_PT);
+    expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
+    expect(DOCUMENT_FORMAT_V5.chartKinds).toEqual(CHART_KINDS);
     expect(DOCUMENT_FORMAT_V5.markOrder).toEqual(MARK_V5_ORDER);
   });
 
@@ -58,6 +76,27 @@ describe("document/format-v5.json and the domain", () => {
     });
     expect(validateDocumentV5(doc([item(DOCUMENT_FORMAT_V5.listLevels - 1)])).ok).toBe(true);
     expect(validateDocumentV5(doc([item(DOCUMENT_FORMAT_V5.listLevels)])).ok).toBe(false);
+    const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3";
+    const image = (fields: object) =>
+      validateDocumentV5(
+        doc([{ type: "image", id, widthPercent: 60, align: "left", landscape: false, ...fields }]),
+      ).ok;
+    const longest = DOCUMENT_FORMAT_V5.maxImageAltCodePoints;
+    expect(image({ alt: "a".repeat(longest) })).toBe(true);
+    expect(image({ alt: "a".repeat(longest + 1) })).toBe(false);
+    for (const kind of DOCUMENT_FORMAT_V5.chartKinds) {
+      const chartSource = { kind, tableId: id, tableSha256: "0".repeat(64) };
+      expect(image({ chartSource }), kind).toBe(true);
+    }
+    const widths = (narrow: number) => {
+      const columnWidths = [narrow, 2 * DOCUMENT_FORMAT_V5.columnWidthUnit - narrow];
+      const flags = { header: false, stripes: false, landscape: false };
+      return validateDocumentV5(
+        doc([{ type: "table", id, rows: [["a", "b"]], ...flags, columnWidths }]),
+      ).ok;
+    };
+    expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth)).toBe(true);
+    expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth - 1)).toBe(false);
     const plain = DOCUMENT_FORMAT_V5.markOrder.filter(
       (mark) => !["sub", "highlight", "lang", "link", "paste"].includes(mark),
     );

@@ -17,6 +17,7 @@ import { WORK_INTERVIEW_HANDLERS } from "./work-interview.ts";
 import { MENTORSHIP_REQUEST_HANDLERS } from "./mentorship-requests.ts";
 import { MENTORSHIP_CONSULTATION_HANDLERS } from "./mentorship-consultation-routes.ts";
 import { KEY_DATES_HANDLERS } from "./key-dates.ts";
+import { MENTORSHIP_ASSIGNMENT_HANDLERS } from "./mentorship-assignment.ts";
 import { TEACHING_TEAM_HANDLERS } from "./teaching-team-routes.ts";
 import { WORK_TEAM_HANDLERS } from "./work-team-routes.ts";
 import { successBody } from "./contract.ts";
@@ -52,6 +53,7 @@ import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
+import { COURSE_UNIT_HANDLERS } from "./course-unit-routes.ts";
 import { YEAR_OPENINGS_HANDLERS } from "./year-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
@@ -66,9 +68,12 @@ import { ASSISTANT_MATCH_HANDLERS } from "./assistant-match-routes.ts";
 import { REPORT_EXCLUSION_HANDLERS } from "./report-exclusion-routes.ts";
 import { LTI13_HANDLERS } from "./lti13-routes.ts";
 import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
+import { AI_RECORD_HANDLERS } from "./ai-record-routes.ts";
+import { RHYTHM_UNIT_HANDLERS } from "./rhythm-unit-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
 import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
 import { SENTENCE_ROLES_HANDLERS } from "./sentence-roles-routes.ts";
+import { HRCAK_SEARCH_HANDLERS } from "./hrcak-search-routes.ts";
 import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
 import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
 import { MILESTONE_HANDLERS } from "./milestone-routes.ts";
@@ -244,6 +249,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTORSHIP_REQUEST_HANDLERS,
   ...MENTORSHIP_CONSULTATION_HANDLERS,
   ...KEY_DATES_HANDLERS,
+  ...MENTORSHIP_ASSIGNMENT_HANDLERS,
   ...TEACHING_TEAM_HANDLERS,
   ...WORK_TEAM_HANDLERS,
   ...MENTOR_NOTES_HANDLERS,
@@ -293,6 +299,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
+  ...COURSE_UNIT_HANDLERS,
   ...YEAR_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,
@@ -303,9 +310,12 @@ export const DEV_HANDLERS: Handlers = {
   ...LTI13_HANDLERS,
   ...AI_TRANSFER_HANDLERS,
   ...INPUT_RHYTHM_HANDLERS,
+  ...RHYTHM_UNIT_HANDLERS,
+  ...AI_RECORD_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
   ...REVIEW_FLAGS_HANDLERS,
   ...SENTENCE_ROLES_HANDLERS,
+  ...HRCAK_SEARCH_HANDLERS,
   ...FACULTY_THRESHOLD_HANDLERS,
   ...TEACHER_SOURCE_HANDLERS,
   ...MILESTONE_HANDLERS,

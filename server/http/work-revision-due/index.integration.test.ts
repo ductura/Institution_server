@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createWorkRevisionDueRoutesFor } from "./index.ts";
 
@@ -35,7 +36,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkRevisionDueRoutesFor({ withActor }),
+    routes: createWorkRevisionDueRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   return {
     url: (id = DOCUMENT) => `http://127.0.0.1:${running!.port}/api/v1/works/${id}/revision-due`,

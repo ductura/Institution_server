@@ -31,35 +31,6 @@
       }
     },
     {
-      "name": "set-unknown-input",
-      "kind": "success",
-      "request": {
-        "params": {
-          "origin": "unknown_input"
-        },
-        "headers": {
-          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
-          "origin": "https://ductura.example.invalid",
-          "sec-fetch-site": "same-origin",
-          "content-type": "application/json"
-        },
-        "body": {
-          "thresholdPercent": 20,
-          "strictness": "hard"
-        }
-      },
-      "response": {
-        "status": 200,
-        "contentType": "application/json",
-        "headers": {
-          "cache-control": "no-store"
-        },
-        "body": {
-          "changed": true
-        }
-      }
-    },
-    {
       "name": "unchanged",
       "kind": "success",
       "request": {
@@ -543,6 +514,68 @@
       }
     },
     {
+      "name": "unknown-input-holds-no-threshold",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "origin": "unknown_input"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "thresholdPercent": 20,
+          "strictness": "hard"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000001664022"
+        }
+      }
+    },
+    {
+      "name": "typed-holds-no-threshold",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "thresholdPercent": 20,
+          "strictness": "hard"
+        },
+        "params": {
+          "origin": "typed"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000001664023"
+        }
+      }
+    },
+    {
       "name": "threshold-over-100",
       "kind": "error",
       "code": "invalid_input",
@@ -558,7 +591,7 @@
           "strictness": "soft"
         },
         "params": {
-          "origin": "typed"
+          "origin": "imported_file"
         }
       },
       "response": {
@@ -589,7 +622,7 @@
           "strictness": "firm"
         },
         "params": {
-          "origin": "typed"
+          "origin": "imported_file"
         }
       },
       "response": {

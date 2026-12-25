@@ -1,5 +1,6 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 import { createTeacherDeclarationReader } from "./index.ts";
 
@@ -15,6 +16,7 @@ function setup(
   question: object[] = NO_QUESTION,
   unbound?: object[],
   reflection: object[] = [{ reflection: null }],
+  refs: { labels: Record<string, string>; withheld: boolean } = { labels: {}, withheld: false },
 ) {
   const calls: (readonly unknown[] | undefined)[] = [];
   const unboundCalls: (readonly unknown[] | undefined)[] = [];
@@ -40,7 +42,11 @@ function setup(
       },
     });
   const options = unbound === undefined ? {} : { unbound: true };
-  return { read: createTeacherDeclarationReader(withActor, options), calls, unboundCalls };
+  const read = createTeacherDeclarationReader(
+    withRefs(withActor, refs.labels, refs.withheld),
+    options,
+  );
+  return { read, calls, unboundCalls };
 }
 
 /** A database row, with the column names the RPC returns. */
@@ -57,6 +63,7 @@ it("returns the bound payload parsed from its canonical text", async () => {
   const { read, calls } = setup([row("bound", PAYLOAD, HASH)]);
   expect(await read("session", ASSIGNMENT.toUpperCase(), STUDENT)).toEqual({
     status: "ok",
+    withheld: false,
     body: {
       state: "bound",
       payload: JSON.parse(PAYLOAD),
@@ -128,6 +135,7 @@ it("SRV-IZJAVA-AI-UNBOUND: the v3 reader adds ai.unbound beside the bound payloa
   ]);
   expect(await read("session", ASSIGNMENT, STUDENT)).toEqual({
     status: "ok",
+    withheld: false,
     body: {
       state: "bound",
       payload: JSON.parse(PAYLOAD),
@@ -168,6 +176,7 @@ it("answers none without a live submission", async () => {
   const { read } = setup([row("none", null, null)]);
   expect(await read("session", ASSIGNMENT, STUDENT)).toEqual({
     status: "ok",
+    withheld: false,
     body: {
       state: "none",
       payload: null,
@@ -202,4 +211,84 @@ it.each([
 ])("is unavailable for %s", async (_name, rows) => {
   const { read } = setup(rows);
   expect(await read("session", ASSIGNMENT, STUDENT)).toEqual({ status: "unavailable" });
+});
+
+describe("a declaration of an assignment that withholds the names", () => {
+  const LABEL = "00000000-0000-4000-8000-0000000000c1";
+  const HIDDEN = { labels: { [LABEL]: STUDENT }, withheld: true };
+  const FULL = {
+    declarationSchema: "ductura-declaration-v1",
+    assignmentId: ASSIGNMENT,
+    assignmentVersion: 2,
+    principalId: STUDENT,
+    revision: 3,
+    form: { formId: "obrazac", formVersion: 1, formSha256: HASH, extra: STUDENT },
+    ownWork: { confirmed: true, confirmedAt: "2026-12-20T21:40:00.654Z" },
+    humanHelp: { received: true, entries: [{ kind: "other", text: "Pomoć.", entryId: STUDENT }] },
+    ai: {
+      use: "used",
+      recorded: [{ operationId: STUDENT }],
+      declaredTools: [
+        { toolId: STUDENT, toolLabel: "Alat", purposeText: "Ideje", phaseText: "Nacrt" },
+      ],
+      attachments: [
+        { reason: "conversation", conversationId: STUDENT },
+        { reason: "external", format: "pdf", sha256: HASH, sizeBytes: 7 },
+      ],
+    },
+  };
+  const bound = (payload: unknown, unbound: object[] = [{ unbound: [] }]) =>
+    setup([row("bound", JSON.stringify(payload), HASH)], NO_QUESTION, unbound, undefined, HIDDEN);
+
+  it("reads the student the label names and shows only the listed fields", async () => {
+    const { read, calls } = bound(FULL, [{ unbound: [{ operationId: STUDENT }] }]);
+    const result = await read("session", ASSIGNMENT, LABEL);
+    expect(calls).toEqual([[ASSIGNMENT, STUDENT]]);
+    expect(result).toEqual({
+      status: "ok",
+      withheld: true,
+      body: {
+        state: "withheld",
+        payload: {
+          declarationSchema: "ductura-declaration-v1",
+          assignmentId: ASSIGNMENT,
+          assignmentVersion: 2,
+          revision: 3,
+          form: { formId: "obrazac", formVersion: 1, formSha256: HASH },
+          ownWork: { confirmed: true },
+          humanHelp: { received: true, entries: [{ kind: "other", text: "Pomoć." }] },
+          ai: {
+            use: "used",
+            declaredTools: [{ toolLabel: "Alat", purposeText: "Ideje", phaseText: "Nacrt" }],
+            hasRecorded: true,
+            attachments: [{ reason: "conversation" }, { reason: "external", format: "pdf" }],
+          },
+        },
+        declarationSha256: null,
+        ai: { hasUnbound: true },
+        question: null,
+        questionAnswer: null,
+      },
+    });
+    expect(JSON.stringify(result)).not.toContain(STUDENT);
+  });
+
+  it("says that the names are withheld also when there is no declaration", async () => {
+    const { read } = setup([row("none", null, null)], NO_QUESTION, undefined, undefined, HIDDEN);
+    expect(await read("session", ASSIGNMENT, LABEL)).toMatchObject({
+      status: "ok",
+      withheld: true,
+      body: { state: "none" },
+    });
+  });
+
+  it.each([
+    ["no form", { ...FULL, form: undefined }],
+    ["entries that are no list", { ...FULL, humanHelp: { received: true, entries: {} } }],
+    ["a tool that is no object", { ...FULL, ai: { ...FULL.ai, declaredTools: ["Alat"] } }],
+    ["no recorded list", { ...FULL, ai: { ...FULL.ai, recorded: undefined } }],
+  ])("is unavailable for a payload with %s", async (_name, payload) => {
+    const { read } = bound(payload);
+    expect(await read("session", ASSIGNMENT, LABEL)).toEqual({ status: "unavailable" });
+  });
 });

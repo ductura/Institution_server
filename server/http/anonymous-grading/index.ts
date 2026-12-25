@@ -9,6 +9,7 @@ import {
   teacherAnonymousGradingGet,
   teacherAnonymousGradingPut,
   teacherAnonymousGradingRevealPost,
+  teacherAnonymousGradingSecondGet,
 } from "../../contracts/index.ts";
 import {
   createAnonymousGrading,
@@ -71,7 +72,6 @@ export function createAnonymousGradingRoutes({
   store,
   recordActivity: touch,
 }: AnonymousGradingRoutesOptions): Route[] {
-  const readBody = teacherAnonymousGradingGet.responses[0].body;
   const putBody = teacherAnonymousGradingPut.responses[0].body;
   const revealBody = teacherAnonymousGradingRevealPost.responses[0].body;
   const putInput = teacherAnonymousGradingPut.request.body;
@@ -85,10 +85,14 @@ export function createAnonymousGradingRoutes({
     sendJson(response, 200, body);
   }
 
-  const read: Route = {
-    contract: teacherAnonymousGradingGet,
+  type Reading = typeof teacherAnonymousGradingGet | typeof teacherAnonymousGradingSecondGet;
+  const readRoute = (
+    contract: Reading,
+    readState: (token: string, assignmentId: string) => ReturnType<AnonymousGradingStore["read"]>,
+  ): Route => ({
+    contract,
     async handle(request, response, params) {
-      const id = teacherAnonymousGradingGet.id;
+      const { id } = contract;
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
       const target = request.url ?? "";
@@ -99,14 +103,18 @@ export function createAnonymousGradingRoutes({
       const assignmentId = params?.assignmentId ?? "";
       if (!UUID.test(assignmentId)) return sendProblem(response, 404, "not_found");
       try {
-        const result = await store.read(token, assignmentId.toLowerCase());
+        const result = await readState(token, assignmentId.toLowerCase());
         if (result.status !== "ok") return void refused(response, id, result);
-        return answer(response, id, readBody, result.view);
+        return answer(response, id, contract.responses[0].body, result.view);
       } catch (error) {
         return unavailable(response, id, error);
       }
     },
-  };
+  });
+  const read = readRoute(teacherAnonymousGradingGet, (token, id) => store.read(token, id));
+  const readSecond = readRoute(teacherAnonymousGradingSecondGet, (token, id) =>
+    store.readSecond(token, id),
+  );
 
   const replace: Route = {
     contract: teacherAnonymousGradingPut,
@@ -167,7 +175,7 @@ export function createAnonymousGradingRoutes({
     },
   };
 
-  return [read, replace, reveal];
+  return [read, readSecond, replace, reveal];
 }
 
 /** The routes over main's application withActor; server/server.ts mounts them. */

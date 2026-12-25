@@ -35,7 +35,7 @@ const FIELDS = ADD.request.body!;
 
 const BODY_TIMEOUT_MS = 10_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-const KNOWN_FIELDS = new Set(["image", "page", "note"]);
+const KNOWN_FIELDS = new Set(["image", "page", "note", "requestKey"]);
 
 function pathId(segment: string | undefined): string | undefined {
   const id = workIdFromPath(segment ?? "");
@@ -62,15 +62,20 @@ function answerOf(assignmentId: string, sourceId: string, proof: SourceProof) {
   };
 }
 
-type FormInput = { page: string; note: string | null; image: Buffer };
+type FormInput = {
+  page: string;
+  note: string | null;
+  image: Buffer;
+  requestKey: string | undefined;
+};
 
-/** The fields of the form: image a file part, page and note text; no other field. */
+/** The fields of the form: image a file part, page, note and request key text; no other field. */
 function formInputOf(body: Buffer, boundary: string): FormInput | undefined {
   const parts = parseMultipart(body, boundary);
   if (parts === null || [...parts.keys()].some((name) => !KNOWN_FIELDS.has(name))) return undefined;
   const image = parts.get("image");
   const text: Record<string, string> = {};
-  for (const name of ["page", "note"]) {
+  for (const name of ["page", "note", "requestKey"]) {
     const part = parts.get(name);
     if (part === undefined) continue;
     if (part.file) return undefined;
@@ -86,7 +91,12 @@ function formInputOf(body: Buffer, boundary: string): FormInput | undefined {
   if (jpegTooLarge(image.bytes)) return undefined;
   // The text fields against the contract; the image bytes are checked by the port (a JPEG).
   if (!Value.Check(FIELDS, { ...text, image: "x" })) return undefined;
-  return { page: text.page!, note: text.note ?? null, image: image.bytes };
+  return {
+    page: text.page!,
+    note: text.note ?? null,
+    image: image.bytes,
+    requestKey: text.requestKey?.toLowerCase(),
+  };
 }
 
 export function createSourceProofRoutesFor({ withActor }: { withActor: WithActor }): Route[] {

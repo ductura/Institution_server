@@ -116,9 +116,9 @@ Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu 
 
 **Što Daniel radi za prijelaz, redom**
 
-1. Odluči o grani. `render.staging.yaml` s testom već traži `main`, pa sinkronizacija Blueprinta obje usluge (`ductura-institution-server-staging` i `ductura-fake-oidc-staging`) prebacuje na `main`. Isto se može ručno u Renderu: **Settings → Branch** → `main`. `autoDeployTrigger` ostaje `"off"`, pa ni sinkronizacija ni push ne objavljuju sami.
-2. Na računalu: repo na `main` @ commit koji ćeš objaviti, `pnpm install`. Migracije i kod moraju biti iz istog commita.
-3. Migriraj **prije** deploya, s `pnpm release:migrate` ([OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3): `--database main`, zatim `--database logs`. Skripta radi preflight prema knjizi, kopiju prije migracije, migraciju i provjeru `/api/v1/ready`; bez toga nema kopije za put natrag. Pravna baza se ne migrira.
+1. Na računalu: repo na `main` @ commit koji ćeš objaviti, `pnpm install`. Migracije i kod moraju biti iz istog commita.
+2. Migriraj **prije** deploya, s `pnpm release:migrate` ([OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3): `--database main`, zatim `--database logs`. Skripta radi preflight prema knjizi, kopiju prije migracije, migraciju i provjeru `/api/v1/ready`; bez toga nema kopije za put natrag. Pravna baza se ne migrira.
+3. Odluči o grani. `render.staging.yaml` s testom već traži `main`, pa sinkronizacija Blueprinta obje usluge (`ductura-institution-server-staging` i `ductura-fake-oidc-staging`) prebacuje na `main`. Isto se može ručno u Renderu: **Settings → Branch** → `main`. `autoDeployTrigger` ostaje `"off"`, pa push ne objavljuje sam. Sinkronizacija Blueprinta ipak može objaviti pogođene usluge ([DEPLOY.md](DEPLOY.md), „Objava na produkciju”), pa ide tek nakon migracija iz koraka 2.
 4. U Renderu **Manual Deploy** obje usluge na istom commitu `main`: prvo `ductura-fake-oidc-staging`, zatim `ductura-institution-server-staging`.
 5. Provjeri po koraku 7. Novi seed (administrator `demo-operater`, mentorstvo i praksa `demo-student`, kolegij za uvoz) postoji samo ako ga ponovno pustiš po koraku 6; seed je rerun-siguran i ništa ne briše.
 
@@ -129,6 +129,16 @@ Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu 
 3. **Izlaz 1 nakon što je dio migracija ušao, ili kvar nakon deploya:** stari proces ne zna nove stupce, pa se ne vraća sam. Ili se piše forward-fix migracija kroz PR (§5), ili se vraća kopija iz koraka 2 naredbom koju je `release:migrate` ispisao: `pnpm backup:restore '<put skupa>' main --remote` u **novu praznu** bazu, s `DUCTURA_RESTORE_CONFIRM` jednakim njenom imenu. Isto za `logs` ako je i ona migrirana.
 4. Nakon vraćanja kopije: u Renderu `APP_DATABASE_URL` i `AUTH_DATABASE_URL` (i `LOGS_DATABASE_URL`, ako je vraćena i baza zapisa) na vraćenu bazu, grana usluga natrag na `migracija/kopija-ductus-backend` (ili Blueprint s te grane), **Manual Deploy** `55f7f2bf` na obje usluge, zatim provjera po koraku 7. Podaci upisani između kopije i vraćanja se gube i bilježe.
 5. Pravna baza se u prijelazu ne mijenja, pa za nju nema povratka.
+
+## Staging na Neonu
+
+Odluka vlasnika 18. 12. 2026. (baze na Neonu, API na Renderu) vrijedi i za staging kad ga Daniel prebaci; dotad vrijede Render baze iz `render.staging.yaml` i koraci niže. Pravila za adrese, upit i granice prijava su u [DEPLOY.md](DEPLOY.md), „Baza na Neonu”. Na stagingu su samo izmišljeni podaci, pa prijenosa nema:
+
+1. Dva zasebna Neon projekta za staging, nikad grana produkcijskog projekta (grana bi kopirala produkcijske podatke).
+2. Koraci 3, 4 i 6 niže s direktnim adresama vlasnika na Neonu umjesto **External Database URL**. Neonov vlasnik ima `BYPASSRLS`, pa u koraku 6 očekuj put `rolbypassrls = t`.
+3. Na svaku prijavu iz koraka 4 obje granice: `ALTER ROLE ductura_stg_app SET statement_timeout = '15s'` i `ALTER ROLE ductura_stg_app SET idle_in_transaction_session_timeout = '10s'` (isto za `ductura_stg_auth`, `ductura_stg_logs` i `ductura_stg_legal`; za prve dvije nakon `SET ROLE ductus_migrator`).
+4. U koraku 5 umjesto internog hosta ide pooled adresa s upitom iz [DEPLOY.md](DEPLOY.md), zatim **Manual Deploy** i provjera da `/api/v1/ready` vraća 200.
+5. Povrat: stare adrese u varijable i **Manual Deploy**. Render baze staginga ostaju dok ih Daniel ne obriše; brisanje iz `render.staging.yaml` je zaseban PR.
 
 ## Što Daniel radi, redom
 

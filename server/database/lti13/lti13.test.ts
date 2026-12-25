@@ -7,6 +7,7 @@
 // All values are invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createLti13Store } from "./index.ts";
@@ -35,7 +36,7 @@ const TARGET = {
   platformUserId: "korisnik-1",
 };
 
-function port(answer: (sql: string, values: readonly unknown[]) => unknown) {
+function port(answer: (sql: string, values: readonly unknown[]) => unknown, withheld = false) {
   const seen: { sql: string; values: readonly unknown[] }[] = [];
   const outcomes: ("returned" | "threw")[] = [];
   const withActor = (async (_token, fn) => {
@@ -56,7 +57,7 @@ function port(answer: (sql: string, values: readonly unknown[]) => unknown) {
       throw error;
     }
   }) as WithActor;
-  return { store: createLti13Store(withActor), seen, outcomes };
+  return { store: createLti13Store(withRefs(withActor, {}, withheld)), seen, outcomes };
 }
 
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
@@ -206,6 +207,69 @@ describe("scores", () => {
     ).toEqual({
       status: "not_linked",
     });
+  });
+
+  const KEYED = { requestKey: EVENT, scoreGiven: 7, scoreMaximum: 10, comment: null };
+  const keyed = (begun: unknown) =>
+    port(() => [{ begun }]).store.beginScore(TOKEN, ASSIGNMENT, STUDENT, KEYED);
+
+  it("begins a keyed sending with everything the key is compared with", async () => {
+    const { store, outcomes, seen } = port(() => [
+      { begun: { repeated: false, targets: [TARGET] } },
+    ]);
+    expect(await store.beginScore(TOKEN, ASSIGNMENT, STUDENT, KEYED)).toEqual({
+      status: "ok",
+      targets: [TARGET],
+    });
+    expect(outcomes).toEqual(["returned"]);
+    expect(seen).toEqual([
+      {
+        sql: expect.stringContaining("app.lti_score_begin_with_key("),
+        values: [ASSIGNMENT, STUDENT, EVENT, 7, 10, null],
+      },
+    ]);
+  });
+
+  it.each([true, false])("answers a repeated key without targets, confirmed %s", async (is) => {
+    expect(await keyed({ repeated: true, sent: 2, confirmed: is })).toEqual({
+      status: "repeated",
+      sent: 2,
+      confirmed: is,
+    });
+  });
+
+  it("sends no score, and records none, while the works go without a name", async () => {
+    const plain = port(() => [{ targets: [TARGET] }], true);
+    expect(await plain.store.beginScore(TOKEN, ASSIGNMENT, STUDENT)).toEqual({
+      status: "not_found",
+    });
+    expect(plain.outcomes).toEqual(["threw"]);
+    const withKey = port(() => [{ begun: { repeated: false, targets: [TARGET] } }], true);
+    expect(await withKey.store.beginScore(TOKEN, ASSIGNMENT, STUDENT, KEYED)).toEqual({
+      status: "not_found",
+    });
+    expect(withKey.outcomes).toEqual(["threw"]);
+  });
+
+  it("maps the key with other content to conflict and no link to not_found", async () => {
+    for (const [code, status] of [
+      ["ZD409", "conflict"],
+      ["ZD404", "not_found"],
+    ] as const) {
+      const { store } = port(() => sqlError(code));
+      expect(await store.beginScore(TOKEN, ASSIGNMENT, STUDENT, KEYED)).toEqual({ status });
+    }
+  });
+
+  it.each([
+    ["nothing", null],
+    ["no word on the repeat", { targets: [TARGET] }],
+    ["a new sending without targets", { repeated: false }],
+    ["a repeat of no platform", { repeated: true, sent: 0, confirmed: true }],
+    ["a repeat of more than 20 platforms", { repeated: true, sent: 21, confirmed: true }],
+    ["a repeat without its outcome", { repeated: true, sent: 1 }],
+  ])("refuses %s as unavailable", async (_what, begun) => {
+    expect(await keyed(begun)).toEqual({ status: "unavailable" });
   });
 
   it("refuses more than 20 targets, or a target without its event, as unavailable", async () => {

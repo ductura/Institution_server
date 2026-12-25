@@ -291,6 +291,8 @@ export function createAddinLinkStore(withActor: WithActor) {
     async addRecord(
       tokenHash: string,
       record: AddinRecordToAdd,
+      /** ARH-S9b: the key of one sending, in lower case; absent means a new record. */
+      requestKey?: string,
     ): Promise<
       | {
           readonly status: "ok";
@@ -303,9 +305,9 @@ export function createAddinLinkStore(withActor: WithActor) {
       if (!SHA256_HEX.test(tokenHash)) return { status: "unauthorized" };
       const values =
         record.kind === "snapshot"
-          ? [tokenHash, "snapshot", record.trigger, record.text, null]
-          : [tokenHash, "paste", null, null, record.characters];
-      return refusing(() =>
+          ? ["snapshot", record.trigger, record.text, null]
+          : ["paste", null, null, record.characters];
+      const result = await refusing(() =>
         withActor(null, async (tx) => {
           const { rows } = await tx.query<{
             recordId: string;
@@ -313,8 +315,12 @@ export function createAddinLinkStore(withActor: WithActor) {
             receivedAt: unknown;
           }>(
             `SELECT record_id AS "recordId", source, received_at AS "receivedAt"
-               FROM app.addin_record_add($1::text, $2::text, $3::text, $4::text, $5::integer)`,
-            values,
+               FROM ${
+                 requestKey === undefined
+                   ? "app.addin_record_add($1::text, $2::text, $3::text, $4::text, $5::integer)"
+                   : "app.addin_record_add_with_key($1::text, $2::uuid, $3::text, $4::text, $5::text, $6::integer)"
+               }`,
+            requestKey === undefined ? [tokenHash, ...values] : [tokenHash, requestKey, ...values],
           );
           const row = rows[0];
           if (rows.length !== 1 || row === undefined) throw new Error("unconfirmed add-in record");
@@ -326,6 +332,8 @@ export function createAddinLinkStore(withActor: WithActor) {
           };
         }),
       );
+      // ZD409 is only the request key with other content; the route declares no 409.
+      return result.status === "conflict" ? { status: "invalid_input" } : result;
     },
   };
 }

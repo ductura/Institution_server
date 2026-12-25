@@ -1,7 +1,15 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
-import { buildExportModel, renderOdt, type ExportCover, type ExportLabels } from "./index.ts";
+import {
+  A4_PAGE,
+  buildExportModel,
+  renderOdt,
+  type ExportCover,
+  type ExportLabels,
+} from "./index.ts";
 import { crc32 } from "./zip.ts";
 
 const LABELS: ExportLabels = {
@@ -10,6 +18,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "D",
     theorem: "T",
@@ -95,7 +105,8 @@ function expectBalanced(xml: string): void {
 const docOf = (...nodes: object[]): CanonicalDocumentV4 =>
   ({ schemaVersion: 4, sources: [], nodes }) as unknown as CanonicalDocumentV4;
 const renderOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
-  renderOdt(buildExportModel(doc, LABELS), COVER, undefined, images);
+  renderOdt(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, undefined, images);
+const THREE = { ...A4_PAGE, tableLines: "three" as const };
 const contentOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
   text(zipEntries(renderOf(doc, images)), "content.xml");
 
@@ -182,7 +193,7 @@ describe("renderOdt package", () => {
   });
 
   it("takes page shape from the setup, not the document", () => {
-    const a5 = renderOdt(buildExportModel(doc, LABELS), COVER, {
+    const a5 = renderOdt(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, {
       widthTwips: 8391,
       heightTwips: 11906,
       marginTwips: 1134,
@@ -274,6 +285,49 @@ describe("table (contract v4 §5.1)", () => {
     for (const row of content.match(/<table:table-row>[\s\S]*?<\/table:table-row>/g) ?? []) {
       expect((row.match(/<table:(?:covered-)?table-cell\b/g) ?? []).length).toBe(3);
     }
+  });
+
+  // TABLICA-WORD-SRV: a merged area that ends in the last row has the line below too, and one
+  // that goes on below the heading row has none in the middle.
+  it.each([
+    [
+      { row: 1, column: 0, rowSpan: 2, columnSpan: 2 },
+      [["top bottom", "top bottom", "top bottom"], ["bottom", ""], ["bottom"]],
+    ],
+    [
+      { row: 0, column: 0, rowSpan: 2, columnSpan: 1 },
+      [
+        ["top", "top bottom", "top bottom"],
+        ["", ""],
+        ["bottom", "bottom", "bottom"],
+      ],
+    ],
+  ])("draws only horizontal lines: above, under the heading row and below (%o)", (merge, lines) => {
+    const model = buildExportModel(docOf(table(1, { merges: [merge] })), LABELS, {
+      kind: "legacy",
+    });
+    const content = text(zipEntries(renderOdt(model, COVER, THREE)), "content.xml");
+    const linesOf = new Map(
+      [
+        ...content.matchAll(/style:name="(\w+)" style:family="table-cell">(.*?)<\/style:style>/gu),
+      ].map(([, name, props]) => [
+        name,
+        [...props!.matchAll(/fo:border-(\w+)="0\.5pt solid #000000"/gu)].map((m) => m[1]).join(" "),
+      ]),
+    );
+    const rows = [...content.matchAll(/<table:table-row>.*?<\/table:table-row>/gu)].map(([row]) =>
+      [...row.matchAll(/<table:table-cell table:style-name="(\w+)"/gu)].map((m) =>
+        linesOf.get(m[1]),
+      ),
+    );
+    expect(rows).toEqual(lines);
+    expect(content).not.toMatch(/fo:border-(?:left|right)|fo:border="0/u);
+  });
+
+  it("has the lines of every row and column where the faculty says nothing of them", () => {
+    const content = contentOf(docOf(table(1)));
+    expect(content).toContain('fo:border="0.5pt solid #000000"');
+    expect(content).not.toMatch(/fo:border-/u);
   });
 
   it("has no header block without a header row", () => {

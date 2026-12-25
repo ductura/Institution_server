@@ -18,6 +18,7 @@ import type {
 import {
   AREA_NAMES,
   createInstitutionCourseRoutesFor,
+  createInstitutionUsersRoutesFor,
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
@@ -27,6 +28,7 @@ import {
   createPublicVerificationRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
@@ -40,7 +42,7 @@ import {
   createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createTeacherReadRoutesFor,
-  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionDetailRoutesFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
@@ -89,6 +91,9 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createCourseUnitRoutesFor,
+  createRhythmUnitRoutesFor,
+  createAiRecordRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -176,7 +181,7 @@ import {
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutesFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
@@ -221,10 +226,31 @@ const TEACHER_READ_ROUTES = [
   "teacher.assignment-submissions.post",
 ] as const;
 
+/** ARH-S8c: the same reads with their second versions, in the order of their factory. */
+const TEACHER_READ_FACTORY = [
+  "teacher.courses.get",
+  "teacher.access.get",
+  "teacher.mentorships.get",
+  "teacher.mentorship.get",
+  "teacher.submissions.get",
+  "teacher.submissions-third.get",
+  "teacher.assignment-submissions.post",
+  "teacher.assignment-submissions-second.post",
+] as const;
+
 const TEACHER_ROSTER_ROUTES = [
   "teacher.course-students.get",
   "teacher.assignment-overview.get",
   "teacher.assignment-follow-up.get",
+];
+
+/** The same routes as their factory gives them, with the second versions of ARH-S8c. */
+const TEACHER_ROSTER_FACTORY = [
+  "teacher.course-students.get",
+  "teacher.assignment-overview.get",
+  "teacher.assignment-overview-second.get",
+  "teacher.assignment-follow-up.get",
+  "teacher.assignment-follow-up-second.get",
 ];
 
 export const DAN_803: readonly string[] = [
@@ -375,6 +401,7 @@ const SRV_V19_GRUPA = [
   "student.work-team.post",
   "teacher.work-teams.get",
   "teacher.work-teams.post",
+  "teacher.work-teams-second.post",
   "teacher.work-team-member.post",
   "student.work-team-contribution.get",
   "teacher.work-team-contribution.get",
@@ -466,6 +493,7 @@ const SRV_27 = [
   "teacher.assignment-overview.get",
   "teacher.assignment-follow-up.get",
   "teacher.submission-receipt.get",
+  "teacher.submission-receipt-second.get",
   ...SRV_31,
 ] as const;
 
@@ -487,6 +515,9 @@ const ARH_A3: readonly string[] = [
 // RAZ-4-ULOGE-UGOVOR-SRV (Ductus#2077 c.7926643672): the contract alone; the
 // handler follows with RAZ-4-ULOGE-SRV. Frozen the same way.
 const RAZ_4: readonly string[] = ["work.sentence-roles.get"];
+// HR-1 (D-340, Ductus#2085): the search of Hrcak, frozen the same way; the
+// handler follows with HR-4.
+const HR_1: readonly string[] = ["sources.hrcak-search.post"];
 
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
@@ -497,6 +528,7 @@ const FROZEN: readonly string[] = [
   ...DAN_843,
   ...ARH_A3,
   ...RAZ_4,
+  ...HR_1,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be
@@ -619,6 +651,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createEnrollmentCodeStateRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // ARH-SRV-8: the users of the institution (ADM-KOR-1-SRV).
+    call: "...createInstitutionUsersRoutesFor(databases.main, consoleLog)",
+    ids: ["institution.users.get", "institution.users-search.get"],
+    routes: () => createInstitutionUsersRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // SRV-ULOGA-POTVRDA-OPOZIV: the administrator confirms and revokes a teacher role.
     call: "createTeacherRoleRoutesFor(databases.main)",
     ids: ["institution.role-confirmation.post", "institution.role-revocation.post"],
@@ -656,6 +694,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createAssignmentCurrentVersionRouteFor(databases.main)",
     ids: ["institution.assignment.get"],
     routes: () => [createAssignmentCurrentVersionRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // ARH-S9a: the current version of a mentorship's assignment.
+    call: "createMentorshipAssignmentRouteFor(databases.main)",
+    ids: ["mentorship.assignment.get"],
+    routes: () => [createMentorshipAssignmentRouteFor(NO_ACTOR).contract.id],
   },
   {
     call: "createAssignmentGradeRouteFor(databases.main)",
@@ -708,7 +752,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // SRV-13: the teacher's courses and access over the main database.
     call: "createTeacherReadRoutesFor(databases.main)",
-    ids: [...TEACHER_READ_ROUTES],
+    ids: [...TEACHER_READ_FACTORY],
     routes: () => createTeacherReadRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -910,7 +954,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createOperatorActionRoutesFor(databases.main)",
-    ids: ["ops.operator-actions.get", "institution.operator-actions.get"],
+    ids: [
+      "ops.operator-actions.get",
+      "institution.operator-actions.get",
+      "ops.operator-actions-second.get",
+      "institution.operator-actions-second.get",
+    ],
     routes: () => createOperatorActionRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
@@ -976,13 +1025,14 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "createTeacherRosterRoutesFor(databases.main)",
-    ids: TEACHER_ROSTER_ROUTES,
+    ids: TEACHER_ROSTER_FACTORY,
     routes: () => createTeacherRosterRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createTeacherSubmissionDetailRouteFor(databases.main)",
-    ids: ["teacher.submission-detail.get"],
-    routes: () => [createTeacherSubmissionDetailRouteFor(NO_ACTOR).contract.id],
+    call: "createTeacherSubmissionDetailRoutesFor(databases.main)",
+    ids: ["teacher.submission-detail.get", "teacher.submission-detail-second.get"],
+    routes: () =>
+      createTeacherSubmissionDetailRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1108: the deadline extensions of an assignment over the main database.
@@ -1082,6 +1132,8 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.submission-withdrawal.get",
       "student.submission-history.get",
       "teacher.submission-history.get",
+      "teacher.submission-history-second.get",
+      "teacher.submission-history-third.get",
       "teacher.submission-withdrawal.get",
       "teacher.submission-withdrawal.post",
     ],
@@ -1114,6 +1166,28 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createCourseOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // FAK-15-SRV: the administrator reads and sets which faculty (unit) runs a course.
+    call: "...createCourseUnitRoutesFor(databases.main)",
+    ids: ["institution.admin-course-units.get", "institution.admin-course-unit.put"],
+    routes: () => createCourseUnitRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // RITAM-ROK-SRV: the administrator switches the rhythm of typing per faculty (unit).
+    call: "...createRhythmUnitRoutesFor(databases.main)",
+    ids: ["institution.admin-rhythm-units.get", "institution.admin-rhythm-unit.put"],
+    routes: () => createRhythmUnitRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // FAK-10-SRV: the administrator publishes what each faculty (unit) writes about AI.
+    call: "...createAiRecordRoutesFor(databases.main)",
+    ids: [
+      "institution.admin-ai-records.get",
+      "institution.admin-ai-record.put",
+      "institution.admin-ai-record-check.post",
+    ],
+    routes: () => createAiRecordRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of a year.
     call: "...createYearOpeningRoutesFor(databases.main)",
     ids: ["institution.admin-year-opening-preview.post", "institution.admin-year-openings.post"],
@@ -1122,7 +1196,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // SRV-1109: the Merlin roster of an assignment and its CSV over the main database.
     call: "...createMerlinRosterRoutesFor(databases.main)",
-    ids: ["teacher.merlin-roster.get", "teacher.merlin-roster-csv.get"],
+    ids: [
+      "teacher.merlin-roster.get",
+      "teacher.merlin-roster-second.get",
+      "teacher.merlin-roster-csv.get",
+    ],
     routes: () => createMerlinRosterRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1533,10 +1611,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: [
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-passages-for-submission.put",
       "teacher.work-rubric-examples.put",
+      "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.work-rubric-mark-for-submission.put",
+      "teacher.work-rubric-mark-for-draft.put",
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",
@@ -1552,17 +1633,31 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createWorkTemplateRoutesFor(databases.main)",
-    ids: ["institution.work-template.get", "institution.work-template.put"],
+    ids: [
+      "institution.work-template.get",
+      "institution.work-template.put",
+      "institution.work-template-second.get",
+      "institution.work-template-second.put",
+    ],
     routes: () => createWorkTemplateRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createAssignmentTemplateRoutesFor(databases.main)",
-    ids: ["teacher.assignment-template.put", "student.assignment-template.get"],
+    ids: [
+      "teacher.assignment-template.put",
+      "student.assignment-template.get",
+      "student.assignment-template-second.get",
+    ],
     routes: () => createAssignmentTemplateRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createFormatRulesRoutesFor(databases.main)",
-    ids: ["student.assignment-format-rules.get"],
+    ids: [
+      "student.assignment-format-rules.get",
+      "student.assignment-format-rules-second.get",
+      "student.assignment-format-rules-third.get",
+      "student.assignment-submission-citation-styles.get",
+    ],
     routes: () => createFormatRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1647,6 +1742,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.submission.get",
       "student.assignment-requirements.get",
       "teacher.submission-receipt.get",
+      "teacher.submission-receipt-second.get",
       // SRV-NF1-PREDANO: the same states for every own assignment at once.
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
@@ -1736,9 +1832,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // NTE-PLO-1-SRV: what waits for a teacher ("Što danas").
-    call: "createTeacherPendingSummaryRouteFor(databases.main)",
-    ids: ["teacher.pending-summary.get"],
-    routes: () => [createTeacherPendingSummaryRouteFor(NO_ACTOR).contract.id],
+    call: "...createTeacherPendingSummaryRoutesFor(databases.main)",
+    ids: ["teacher.pending-summary.get", "teacher.pending-summary-second.get"],
+    routes: () => createTeacherPendingSummaryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
@@ -1874,6 +1970,7 @@ describe("CONTRACT_ONLY", () => {
       // of events (DAN-843-2) are missing too.
       [
         ...["support.problem-report.post", "projection.process-summary.post"],
+        "institution.users.get",
         ...TEACHER_READ_ROUTES,
         ...TEACHER_ROSTER_ROUTES,
         ...SRV_31,
@@ -1889,6 +1986,7 @@ describe("CONTRACT_ONLY", () => {
         "institution.assignment.get",
         ...["student.submission.get", "student.assignment-requirements.get"],
         "teacher.submission-receipt.get",
+        "teacher.submission-receipt-second.get",
         "student.notice.get",
         "student.submission-notes.get",
         "student.submission-notes.post",
@@ -1945,6 +2043,8 @@ describe("routes the entry point mounts itself", () => {
       "support.problem-reports.post",
       ...INSTITUTION_COURSE_ROUTES,
       "institution.enrollment-code-state.get",
+      "institution.users.get",
+      "institution.users-search.get",
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
@@ -1954,6 +2054,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
       "institution.assignment.get",
+      "mentorship.assignment.get",
       "teacher.assignment-grade.get",
       "institution.admin-courses.post",
       "institution.roster-imports.post",
@@ -1968,7 +2069,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.course-groups.get",
       "institution.course-groups.post",
       "institution.course-group-teachers.post",
-      ...TEACHER_READ_ROUTES,
+      ...TEACHER_READ_FACTORY,
       "course.aggregate.get",
       "institution.faculty-rules.get",
       "institution.faculty-rules.post",
@@ -2037,6 +2138,8 @@ describe("routes the entry point mounts itself", () => {
       "profile.sessions-close-others.post",
       "ops.operator-actions.get",
       "institution.operator-actions.get",
+      "ops.operator-actions-second.get",
+      "institution.operator-actions-second.get",
       "platform.app-state.get",
       "ops.app-state.get",
       "ops.app-state.put",
@@ -2052,8 +2155,9 @@ describe("routes the entry point mounts itself", () => {
       "ops.certificates.get",
       "institution.retention.get",
       "work.access.get",
-      ...TEACHER_ROSTER_ROUTES,
+      ...TEACHER_ROSTER_FACTORY,
       "teacher.submission-detail.get",
+      "teacher.submission-detail-second.get",
       "teacher.deadline-extensions.get",
       "teacher.deadline-extension.post",
       "teacher.late-exceptions.get",
@@ -2101,6 +2205,8 @@ describe("routes the entry point mounts itself", () => {
       "student.submission-withdrawal.get",
       "student.submission-history.get",
       "teacher.submission-history.get",
+      "teacher.submission-history-second.get",
+      "teacher.submission-history-third.get",
       "teacher.submission-withdrawal.get",
       "teacher.submission-withdrawal.post",
       "teacher.assignment-copy.post",
@@ -2109,9 +2215,17 @@ describe("routes the entry point mounts itself", () => {
       "institution.admin-course-openings.get",
       "institution.admin-course-opening-resolution.post",
       "institution.admin-course-handover.post",
+      "institution.admin-course-units.get",
+      "institution.admin-course-unit.put",
+      "institution.admin-rhythm-units.get",
+      "institution.admin-rhythm-unit.put",
+      "institution.admin-ai-records.get",
+      "institution.admin-ai-record.put",
+      "institution.admin-ai-record-check.post",
       "institution.admin-year-opening-preview.post",
       "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",
+      "teacher.merlin-roster-second.get",
       "teacher.merlin-roster-csv.get",
       "teacher.merlin-packages.post",
       "teacher.merlin-package.get",
@@ -2264,10 +2378,13 @@ describe("routes the entry point mounts itself", () => {
       "teacher.questionnaire-state.post",
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-passages-for-submission.put",
       "teacher.work-rubric-examples.put",
+      "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.work-rubric-mark-for-submission.put",
+      "teacher.work-rubric-mark-for-draft.put",
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",
@@ -2280,9 +2397,15 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-work-grades.get",
       "institution.work-template.get",
       "institution.work-template.put",
+      "institution.work-template-second.get",
+      "institution.work-template-second.put",
       "teacher.assignment-template.put",
       "student.assignment-template.get",
+      "student.assignment-template-second.get",
       "student.assignment-format-rules.get",
+      "student.assignment-format-rules-second.get",
+      "student.assignment-format-rules-third.get",
+      "student.assignment-submission-citation-styles.get",
       "student.work-rules.get",
       "student.work-rules.put",
       "work.return-for-revision.post",
@@ -2305,6 +2428,7 @@ describe("routes the entry point mounts itself", () => {
       "student.submission.get",
       "student.assignment-requirements.get",
       "teacher.submission-receipt.get",
+      "teacher.submission-receipt-second.get",
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
       "teacher.submission-confirmation-code.get",
@@ -2329,6 +2453,7 @@ describe("routes the entry point mounts itself", () => {
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",
       "teacher.pending-summary.get",
+      "teacher.pending-summary-second.get",
       "student.calendar-feed.get",
       "student.calendar-feed.post",
       "student.calendar-feed.delete",
@@ -2348,7 +2473,7 @@ describe("routes the entry point mounts itself", () => {
     expect(CONTRACT_ONLY).not.toContain("support.problem-report.post");
     expect(mounted()).toContain("downloads.manifest.get");
     expect(CONTRACT_ONLY).not.toContain("downloads.manifest.get");
-    for (const id of [...INSTITUTION_COURSE_ROUTES, ...TEACHER_READ_ROUTES]) {
+    for (const id of [...INSTITUTION_COURSE_ROUTES, ...TEACHER_READ_FACTORY]) {
       expect(mounted()).toContain(id);
       expect(CONTRACT_ONLY).not.toContain(id);
     }

@@ -22,10 +22,11 @@ type Blueprint = {
     dockerfilePath: string;
     dockerContext: string;
     healthCheckPath?: string;
+    autoDeployTrigger?: string;
     dockerCommand?: string;
     envVars: EnvVar[];
   }[];
-  databases: { name: string; region: string; databaseName: string; postgresMajorVersion: string }[];
+  databases?: unknown;
 };
 const blueprint = parse(read("render.yaml")) as Blueprint;
 const WEB = "ductura-institution-server";
@@ -98,6 +99,24 @@ describe("render.yaml", () => {
     }
   });
 
+  // Render deploys a new service on every push when the field is left out, before its migrations.
+  it("deploys no service by a push, and docs/DEPLOY.md gives the order by hand", () => {
+    expect(blueprint.services.map((s) => [s.name, s.autoDeployTrigger])).toEqual([
+      [WEB, "off"],
+      [WORKER, "off"],
+      [BACKUP, "off"],
+    ]);
+    // The deprecated field of the same meaning would only blur which one holds.
+    for (const s of blueprint.services) expect(Object.keys(s)).not.toContain("autoDeploy");
+    const [, after = ""] = read("docs/DEPLOY.md").split("\n## Objava na produkciju\n");
+    const [section = ""] = after.split("\n## ");
+    const order = ["`pnpm release:migrate`", "**Manual Deploy**", "`/api/v1/ready`"].map((step) =>
+      section.indexOf(step),
+    );
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
   it("keeps the image's CMD for the web service", () => {
     expect(Object.keys(service)).not.toContain("dockerCommand");
   });
@@ -127,12 +146,22 @@ describe("render.yaml", () => {
     }
   });
 
-  it("puts the databases in the service's region, on the PostgreSQL major of CI", () => {
+  // POGON-NEON-PRIPREMA: the databases are on Neon (owner decision, 18. 12. 2026.).
+  it("makes no database on Render and links no variable to one", () => {
+    expect(Object.keys(blueprint)).toEqual(["services"]);
+    expect(read("render.yaml")).not.toMatch(/fromDatabase|connectionString/u);
+  });
+
+  it("has the databases described in the service's city, on the PostgreSQL major of CI", () => {
     const ci = read(".github/workflows/ci.yml").match(/postgresql\/(\d+)\/bin/u)?.[1];
-    expect(blueprint.databases.map((d) => d.databaseName)).toEqual(["ductura", "ductus_logs"]);
-    for (const database of blueprint.databases) {
-      expect(database.region).toBe(service.region);
-      expect(database.postgresMajorVersion).toBe(ci);
+    expect(service.region).toBe("frankfurt");
+    const doc = read("docs/DEPLOY.md");
+    // Neon's name of AWS Frankfurt; a project's region cannot be changed later.
+    const [, neon = ""] = doc.split("\n## Baza na Neonu\n");
+    expect(neon).toContain("`aws-eu-central-1`");
+    expect(neon).toContain(`PostgreSQL **${ci}**`);
+    for (const name of ["ductura", "ductus_legal", "ductus_logs"]) {
+      expect(neon).toContain(`\`${name}\``);
     }
   });
 

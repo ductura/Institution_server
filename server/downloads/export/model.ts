@@ -2,9 +2,11 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
-import { LIST_LEVELS } from "../../domain/index.ts";
+import { hasCitations, LIST_LEVELS, printedReferences } from "../../domain/index.ts";
 import type {
   BoxKind,
+  CitationWords,
+  ExportCitations,
   RichDocument,
   CodeLanguage,
   ParagraphNodeV5,
@@ -15,6 +17,7 @@ import type {
   ListLevelV5,
   MarkV5,
   PageSetup,
+  PrintedCitation,
   TableCellFill,
   TableMerge,
 } from "../../domain/index.ts";
@@ -29,6 +32,13 @@ export type ExportLabels = {
   readonly source: string;
   /** Printed in place of an image whose attachment is missing or does not match its hash. */
   readonly imageUnavailable: string;
+  /** DAN-1678: the words around a citation, and the title of the list of literature. */
+  readonly citations: CitationWords;
+  readonly literature: {
+    readonly heading: string;
+    /** The titles a student may already have given the list; the case and the spaces do not matter. */
+    readonly ownHeadings: readonly string[];
+  };
 };
 
 export type ExportRun = {
@@ -68,7 +78,9 @@ type BlockShape =
   | {
       readonly kind: "heading";
       readonly level: HeadingLevel;
+      /** Empty for the title of the list of literature, which has no number in any numbering. */
       readonly number: string;
+      readonly unnumbered?: true;
       readonly runs: readonly ExportRun[];
     }
   | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
@@ -85,7 +97,7 @@ type BlockShape =
       readonly level: ListLevelV5;
       /** Position among the items of its level since the last shallower item of the run (from 1). */
       readonly number: number;
-      /** "1.", "a." or "i." by level, as Word's default multilevel list. */
+      /** "1.", "a)" or "i." by level, as on the sheet of the editor. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
     }
@@ -112,6 +124,8 @@ type BlockShape =
       readonly headerFill?: string;
       readonly cellFills: readonly TableCellFill[];
       readonly merges: readonly TableMerge[];
+      /** v5: the widths of the columns against each other; equal columns when absent. */
+      readonly columnWidths?: readonly number[];
       readonly source?: string;
     }
   | {
@@ -123,6 +137,8 @@ type BlockShape =
       readonly widthPercent: number;
       readonly align: "left" | "center" | "right";
       readonly landscape: boolean;
+      /** v5: what the image shows, for a reader who cannot see it. */
+      readonly alt?: string;
       readonly unavailable: string;
       readonly source?: string;
     }
@@ -158,10 +174,37 @@ function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
 }
 
 /** Footnotes of the work so far, numbered from 1 in order of appearance (§8). */
-type Notes = { count: number; references: References | undefined };
+type Notes = {
+  count: number;
+  references: References | undefined;
+  /** The citations of the whole work in its order, each taken once; none in a legacy export. */
+  readonly printed: Iterator<PrintedCitation, undefined> | undefined;
+};
+
+/** The next citation of the work, in the style of the work. */
+function nextCitation(printed: NonNullable<Notes["printed"]>): PrintedCitation {
+  const { value } = printed.next();
+  // Only when the walk of the document here and in the domain differ, which a test rules out.
+  if (value === undefined) throw new Error("export model: a citation without its text");
+  return value;
+}
+
+/** A note that cites: its text and its citations in place, without white space at the ends. */
+function citingNoteRuns(
+  content: NonNullable<FootnoteNodeV4["content"]>,
+  printed: NonNullable<Notes["printed"]>,
+): ExportRun[] {
+  return content.map((child, index) => {
+    if (child.type === "citation") return runOf(nextCitation(printed).text, []);
+    const start = index === 0 ? child.text.trimStart() : child.text;
+    return runOf(index === content.length - 1 ? start.trimEnd() : start, child.marks);
+  });
+}
 
 /** The note of a footnote: its formatted `content`, or its plain `text` without it. */
-function noteRuns(footnote: FootnoteNodeV4, references: References | undefined): ExportRun[] {
+function noteRuns(footnote: FootnoteNodeV4, { references, printed }: Notes): ExportRun[] {
+  if (printed && footnote.content?.some((child) => child.type === "citation"))
+    return citingNoteRuns(footnote.content, printed);
   if (references && footnote.content)
     return footnote.content.map((child) =>
       child.type === "citation"
@@ -169,7 +212,7 @@ function noteRuns(footnote: FootnoteNodeV4, references: References | undefined):
         : runOf(child.text, child.marks),
     );
   if (footnote.content === undefined) return [runOf(footnote.text, [])];
-  // A citation is not printed yet (open item), so the note is the text runs of
+  // A legacy export up to v4 prints no citation, so the note is the text runs of
   // `content`. Their join is `text` with white space at the ends (v4 §3.3); that
   // white space is cut off, so the printed note is exactly `text`.
   const texts = footnote.content.filter((node) => node.type === "text");
@@ -187,12 +230,21 @@ function noteRuns(footnote: FootnoteNodeV4, references: References | undefined):
   return runs;
 }
 
-/** Only v5 resolves references. Older exports keep their original bytes. */
+/** Only v5 resolves cross references. A legacy export up to v4 leaves its citations out. */
 function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
-    else if (child.type === "citation" && notes.references)
+    else if (child.type === "citation" && notes.printed) {
+      const { text, footnote } = nextCitation(notes.printed);
+      if (footnote) {
+        notes.count += 1;
+        runs.push({
+          ...runOf("", []),
+          footnote: { number: notes.count, runs: [runOf(text, [])] },
+        });
+      } else runs.push(runOf(text, []));
+    } else if (child.type === "citation" && notes.references)
       runs.push(runOf(notes.references.citation(child), []));
     else if (child.type === "crossReference" && notes.references) {
       const run = runOf(notes.references.target(child.targetId), []);
@@ -204,7 +256,7 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
       notes.count += 1;
       runs.push({
         ...runOf("", []),
-        footnote: { number: notes.count, runs: noteRuns(child, notes.references) },
+        footnote: { number: notes.count, runs: noteRuns(child, notes) },
       });
     }
   }
@@ -249,14 +301,22 @@ function roman(n: number): string {
   return out;
 }
 
-/** "1.", "a." or "i.": the number of an item at its level (v4 §2.3). */
+/** "1.", "a)" or "i.": the number of an item at its level (v4 §2.3), as the editor shows it. */
 export function orderedMarker(level: ListLevelV5, n: number): string {
-  return `${level % 3 === 0 ? String(n) : level % 3 === 1 ? letters(n) : roman(n)}.`;
+  if (level % 3 === 1) return `${letters(n)})`;
+  return `${level % 3 === 0 ? String(n) : roman(n)}.`;
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
+
+/** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
+function sourceOf(label: string, source: string): string {
+  const word = label.replace(/\s*:$/u, "").toLocaleLowerCase("hr");
+  const start = /^\s*(\p{L}+)\s*:/u.exec(source)?.[1]?.toLocaleLowerCase("hr");
+  return start === word ? source.trimStart() : `${label} ${source}`;
+}
 
 function layoutOf(node: ParagraphNodeV5): Layout {
   return {
@@ -265,12 +325,44 @@ function layoutOf(node: ParagraphNodeV5): Layout {
   };
 }
 
+/** One spelling of a heading, for a comparison without the case and the spaces. */
+const plainHeading = (text: string): string =>
+  text.trim().replace(/\s+/gu, " ").toLocaleLowerCase("hr");
+
+/** The list of literature: its title, unless the work ends with that chapter, and its entries. */
+function literatureBlocks(
+  entries: readonly string[],
+  blocks: readonly ExportBlock[],
+  { heading, ownHeadings }: ExportLabels["literature"],
+): ExportBlock[] {
+  if (entries.length === 0) return [];
+  const last = blocks.findLast((block) => block.kind === "heading");
+  const text = plainHeading(last?.runs.map((run) => run.text).join("") ?? "");
+  const titled = ownHeadings.some((own) => plainHeading(own) === text);
+  const title: ExportBlock = {
+    kind: "heading",
+    level: 1,
+    number: "",
+    unnumbered: true,
+    runs: [runOf(heading, [])],
+  };
+  return [
+    ...(titled ? [] : [title]),
+    ...entries.map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] })),
+  ];
+}
+
 export function buildExportModel(
   doc: RichDocument,
   labels: ExportLabels,
+  citations: ExportCitations,
   layout?: PageSetup["layout"],
 ): ExportModel {
   const v5 = doc.schemaVersion === 5;
+  const literature =
+    citations.kind === "styled" && hasCitations(doc)
+      ? printedReferences(doc, citations.style, labels.citations)
+      : undefined;
   const counters = [0, 0, 0];
   const boxCounts = new Map<BoxKind, number>();
   let formulas = 0;
@@ -280,7 +372,11 @@ export function buildExportModel(
   // Positions in the current run of consecutive numbered-list items, one per
   // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
   const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
-  const notes: Notes = { count: 0, references: v5 ? referencesOf(doc, labels, layout) : undefined };
+  const notes: Notes = {
+    count: 0,
+    references: v5 ? referencesOf(doc, labels, layout) : undefined,
+    printed: literature?.citations.values(),
+  };
   // Only v5 has bookmarks and counted captions; older exports keep their bytes.
   const anchored = (id: string, label?: string, number?: number): Anchored => {
     if (!notes.references) return {};
@@ -294,7 +390,9 @@ export function buildExportModel(
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
   for (const node of doc.nodes) {
-    if (node.type !== "orderedItem") orderedRun.fill(0);
+    // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
+    if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
+    else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
@@ -394,8 +492,11 @@ export function buildExportModel(
           ...(node.headerFill ? { headerFill: node.headerFill } : {}),
           cellFills: node.cellFills ?? [],
           merges: node.merges ?? [],
+          ...("columnWidths" in node && node.columnWidths
+            ? { columnWidths: node.columnWidths }
+            : {}),
           ...anchored(node.id, labels.table, tables),
-          ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
+          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
       }
@@ -410,9 +511,10 @@ export function buildExportModel(
           widthPercent: node.widthPercent,
           align: node.align,
           landscape: node.landscape,
+          ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
           ...anchored(node.id, labels.image, images),
-          ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
+          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
       }
@@ -421,7 +523,9 @@ export function buildExportModel(
         break;
     }
   }
-  if (notes.references) {
+  if (literature) {
+    blocks.push(...literatureBlocks(literature.entries, blocks, labels.literature));
+  } else if (notes.references) {
     for (const entry of notes.references.entries())
       blocks.push({ kind: "paragraph", runs: [runOf(entry, [])] });
   }

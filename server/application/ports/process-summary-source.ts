@@ -36,6 +36,8 @@ export type ProcessSummarySourceResult =
       head: EvidenceChainHeadV2 | null;
       /** Segment hashes in chain order up to `head`, first accepted first. */
       segmentHashes: string[];
+      /** The real id of the work, which its segments name. It never leaves the server. */
+      documentId: string;
     }
   | { status: "not_found" }
   /**

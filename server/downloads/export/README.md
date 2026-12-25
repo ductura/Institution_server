@@ -12,7 +12,27 @@ ED-PAPIR-WORD-SRV: DOCX i ODT rada (`work.export.get`, `work.export-odt.get`) uz
 
 `renderOdt` (IZVOZ-ODT-SRV) isti model piše kao OpenDocument Text 1.2 (naslovnica, naslovi, popisi, citati, ispisi koda, okviri, formule, tablice sa spajanjem ćelija, zaglavljem i prugama, slike s obrezivanjem, fusnote kao `text:note`, poveznice, vodoravni odjeljci kao zaseban stil stranice); `renderWorkOdt` smrzava isti izvozni zapis kao DOCX, pa ista verzija daje isti `X-Export-Snapshot-Sha256` u oba oblika. ODT se piše izravno kao ODF XML u istom determinističkom ZIP-u (prvi zapis `mimetype`, nepakiran), bez nove ovisnosti; otvara ga LibreOffice. Ruta je `work.export-odt.get` (`server/http/work-export/odt.ts`), jer bi novi `format` na `work.export.get` lomio ugovor.
 
+Crte tablice (TABLICA-WORD-SRV, `server/domain/lekta/table-lines.ts`): tablica ima crte svih redaka i stupaca, crne kao tekst, kao na studentovom listu. Tri crte bez okomitih (iznad, ispod zaglavlja i na dnu) dobivaju samo profili čije službene upute to traže:
+
+| Profil                                                     | Izvor u Lekti (`data/sources`)                                                     | Što piše                                                                                                                                                    |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ffst-diplomski`, `ffst-zavrsni`                           | `ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx`                             | „Vodoravne crte upotrebljavaju se na vrhu i dnu tablice […]. Okomite se crte u tablici ne upotrebljavaju.”                                                  |
+| `ffzg-psihologija-diplomski`                               | `ffzg/ffzg-psihologija-diplomski-2024.docx`                                        | „Treba izbjegavati okomite crte u tablicama, a vodoravnima treba odvajati tek zaglavlje tablice od ostalog dijela, ili pak neke cjeline tablice međusobno.” |
+| `ffzg-sociologija-diplomski`                               | `ffzg/ffzg-socio-diplomski-2014.pdf`                                               | isto pravilo                                                                                                                                                |
+| `ffos-psihologija-diplomski`                               | `ffos/ffos-psihologija-diplomski-2015.pdf`                                         | isto pravilo                                                                                                                                                |
+| `kifos-diplomski`, `kifos-zavrsni`                         | `kifos/kifos-upute-2024.pdf`                                                       | „[…] izbjegavati okomite crte u tablicama, a vodoravnim odvajati tek zaglavlje tablice od ostalog dijela […]”                                               |
+| `unizd-psihologija-diplomski`, `unizd-psihologija-zavrsni` | `unizd/unizd-psihologija-upute-diplomski.pdf`, `unizd/unizd-psihologija-upute.pdf` | isto pravilo kao psihologija na FFZG-u                                                                                                                      |
+| `unizd-sociologija-diplomski`                              | `unizd/unizd-sociologija-upute-dipr-2014.pdf`                                      | isto pravilo                                                                                                                                                |
+
+Punu mrežu zadržavaju i profili koji tri crte samo preporučuju ili opisuju (specijalistički rad na EFST-u, MEFST, FHS). BAK izrijekom traži okomite crte.
+
+`renderWorkText` (LEKTA-IZVOZ-VERZIJE) daje spremljeni tekst verzije bez pravila oblikovanja: ZIP s `rad.json` (točni bajtovi, SHA-256 u `X-Text-SHA256`) i `rad.txt` (čitljiv prikaz; slike su označene, tablice i formule ispisane, navodi upućuju brojem na popis izvora). Ruta je `work.export-text.get` (`server/http/work-export/text.ts`).
+
 `renderSlidesPptx` (SRV-V13-IZVOZ-PPTX) iz zamrznute snimke slajdova (točni JCS bajtovi, `verifySlidesSnapshot`) i bajtova slika gradi `.pptx` (OOXML: prezentacija, master, četiri rasporeda, slajdovi, bilješke govornika, slike); `buildSlidesExportModel` izvodi naslove, brojeve i regije po rasporedu. Slika se ispisuje samo ako joj se SHA-256 slaže s onim u dokumentu; nedostajuća, zamijenjena ili nečitljiva slika (samo PNG i JPEG) zaustavlja izvoz sa zasebnim ishodom. Riječi iz `slidesExport` kataloga. Nema API-ja; ruta i PDF su SRV-V13-RUTA-IZVOZ.
+
+LEKTA-IZVOZ-STIL (DAN-1678): Word, ODT i PDF ispisuju navode i popis literature u stilu fakulteta, isto kao list. Tekst navoda, bilješki i popisa daje `printedReferences` (`server/domain/citation`), koji web i poslužitelj provjeravaju istim primjerima. U stilu `fusnote` navod je prava fusnota u zajedničkom nizu. Popis stoji na kraju, pod naslovom „Literatura” bez broja; ako rad već završava poglavljem „Literatura”, „Popis literature” ili „Bibliografija”, popis ide u njega. Stil ulazi u izvozni zapis samo kad rad ima navod, pa je rad bez navoda bajt-jednak dosadašnjem.
+
+Pozivatelj mora reći kako se navodi ispisuju (`ExportCitations`). `legacy` je dosadašnji ispis: do v4 bez navoda, u v5 brojčano. Smiju ga tražiti samo pozivatelji s popisa u `styled-citations.test.ts`: osobni podaci do DAN-1679 (paket dotad ima oznaku `citations_not_printed` i rečenicu u `procitaj-me.txt`) te točan tekst, koji ne prati stil.
 
 ED-FAK-01: u DOCX-u rada v5 brojevi tablica, slika, ispisa koda, okvira i formula su polja `SEQ`, a unakrsne poveznice polja `REF` na skrivenu oznaku cilja (`docx-fields.ts`), pa ih Word može ponovno izbrojiti; ispisani broj ostaje isti. Cilj ispisan bez broja (naslov) ostaje običan tekst. Fusnote su prave Wordove fusnote; naslovi nose razinu strukture, a citat, ispis koda i oznaka fusnote imaju imenovane stilove. Rad v1 do v4 daje iste bajtove kao prije.
 
@@ -32,7 +52,7 @@ Samo ulaz funkcija. Ne otvara bazu, pohranu ni mrežu.
 
 ODT: formula se ispisuje kao TeX tekst s brojem, kao u DOCX-u (ne kao ODF formula); obrezivanje slike računa na 96 točaka po inču izvorne slike; slike iz pohrane se kao i u DOCX ruti još ne čitaju (`images` izostaje, pa je slika „nedostupna").
 
-Bajtovi privitaka slika još se ne čitaju iz pohrane (tablica privitaka je zaseban SRV zadatak): `renderDocx` prima `images` (id privitka u bajtove), a bez njih ili uz neslaganje SHA-256 slika se ispisuje kao nedostupna; navodi, fusnote i unakrsne poveznice u izvozu; ruta i ugovor `/api/v1`.
+Bajtovi privitaka slika još se ne čitaju iz pohrane (tablica privitaka je zaseban SRV zadatak): `renderDocx` prima `images` (id privitka u bajtove), a bez njih ili uz neslaganje SHA-256 slika se ispisuje kao nedostupna. Unakrsne poveznice radova do v4 još se ne ispisuju.
 
 ## Što ne smije uvoziti
 

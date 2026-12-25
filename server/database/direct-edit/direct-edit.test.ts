@@ -4,6 +4,7 @@
 // db/main/tests/200-teacher-direct-edit.sql.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { createDirectEdits } from "./direct-edit.ts";
@@ -24,7 +25,7 @@ function scripted(results: (Row[] | Error)[]) {
         return { rows: next, rowCount: next.length };
       },
     } as never)) as WithActor;
-  return { port: createDirectEdits(withActor), calls };
+  return { port: createDirectEdits(withRefs(withActor)), calls };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 

@@ -1,7 +1,8 @@
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { characters, closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-V18-UPITNIK-ISPUNJAVANJE (Ductus#2055 / Ductus#2058; val 18, docs/nalazi/
@@ -23,9 +24,10 @@ const Uuid = Type.String({
 const IdParams = closed({ id: Uuid });
 
 // The limits are those of server/domain/questionnaire (definition.ts, answers.ts).
+// Texts are measured in characters, as there and in the database.
 const Option = closed({
   code: Type.String({ pattern: "^[a-z0-9][a-z0-9-]{0,39}$" }),
-  label: Type.String({ minLength: 1, maxLength: 120 }),
+  label: characters(1, 120),
 });
 const Question = closed({
   id: Uuid,
@@ -37,7 +39,7 @@ const Question = closed({
     Type.Literal("number"),
     Type.Literal("text"),
   ]),
-  text: Type.String({ minLength: 1, maxLength: 500 }),
+  text: characters(1, 500),
   options: Type.Union([Type.Array(Option, { minItems: 2, maxItems: 20 }), Type.Null()]),
   scale: Type.Union([
     closed({
@@ -50,14 +52,14 @@ const Question = closed({
 const Form = closed({
   id: Uuid,
   courseId: Uuid,
-  title: Type.String({ minLength: 1, maxLength: 200 }),
+  title: characters(1, 200),
   participated: Type.Boolean(),
   questions: Type.Array(Question, { minItems: 1, maxItems: 40 }),
 });
 const ListItem = closed({
   id: Uuid,
   courseId: Uuid,
-  title: Type.String({ minLength: 1, maxLength: 200 }),
+  title: characters(1, 200),
   participated: Type.Boolean(),
 });
 const Answer = closed({
@@ -69,7 +71,9 @@ const Answer = closed({
     Type.Array(Type.String({ minLength: 1, maxLength: 40 }), { minItems: 1, maxItems: 20 }),
   ]),
 });
-const Answers = closed({ answers: Type.Array(Answer, { minItems: 1, maxItems: 40 }) });
+const AnswerList = Type.Array(Answer, { minItems: 1, maxItems: 40 });
+const Answers = closed({ answers: AnswerList });
+const ManualAnswers = closed({ answers: AnswerList, requestKey: RequestKeyWithConflict });
 
 // 40 answers of up to 2000 characters, escaped, with room for the keys.
 const MAX_BODY_BYTES = 524_288;
@@ -151,7 +155,7 @@ export const teacherQuestionnaireManualResponsesPost = defineRoute({
     params: IdParams,
     contentType: "application/json",
     maxBodyBytes: MAX_BODY_BYTES,
-    body: Answers,
+    body: ManualAnswers,
   },
   responses: [{ status: 204, description: "the sheet is stored" }],
   errors: WRITE_ERRORS,

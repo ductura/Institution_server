@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "kif",
   "profil": "kif-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kif/drafts/kif.json",
-      "sha256": "0fcaf80d2f778af6cae14eb6ac46c4f9d2220397afd3493cb526723b73af5634"
+      "sha256": "5c18eb3bb7ac91f55d9ebac2876ebed6b1949629b203e53bee0dbcdcba3a08e9"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
@@ -32,7 +32,9 @@
       "id": "kif-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
@@ -239,7 +241,13 @@
       "id": "kif-diplomski--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline diplomskog rada",
-      "vrijednost": ["sazetak", "sadrzaj", "uvod", "zakljucak", "literatura"],
+      "vrijednost": [
+        "sazetak",
+        "sadrzaj",
+        "uvod",
+        "zakljucak",
+        "literatura"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
@@ -252,6 +260,77 @@
       "quote": "diplomski rad treba sadrzavati sljedea poglavlja",
       "sourceId": "kif-upute-oblikovanje-diplomski",
       "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, struktura diplomskog rada"
+    },
+    {
+      "id": "kif-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, stranica sa sažetkom"
+      },
+      "ruleId": "kif-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "slijedi stranica na kojoj se nalaze naslovi, sažeci (250 – 300 riječi) i ključne riječi, na hrvatskom i engleskom jeziku",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, stranica sa sažetkom",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "struktura diplomskog/specijalističkog diplomskog rada, sažetak"
+      },
+      "ruleId": "kif-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka navode se ključne riječi/Keywords (pet ključnih riječi)",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "struktura diplomskog/specijalističkog diplomskog rada, sažetak",
+      "scored": true
+    },
+    {
+      "id": "kif-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-oblikovanje-diplomski.pdf",
+        "lokator": "Prilog 1. Upute za oblikovanje diplomskog rada, odjeljak Slike"
+      },
+      "ruleId": "kif-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "imaju naziv, Time New Roman, 12, 1,5 proredom, kurziv, sredina (ispod slike u sredini)",
+      "sourceId": "kif-upute-oblikovanje-diplomski",
+      "sourcePage": "Prilog 1. Upute za oblikovanje diplomskog rada, odjeljak Slike",
+      "scored": true
     }
   ]
 }

@@ -44,6 +44,20 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
   "server/text-analysis/model/features.ts": "./labels.json",
   // SRV-LEKTA-VEZA: the per-profile Lekta rule packages, one named file each
   // (tests/unit/lekta/catalog.test.ts keeps this list equal to paketi/).
+  // FAK-1-SRV: the names of the faculties and their AAI@EduHr domains.
+  "server/domain/faculty-directory/directory.ts": "./directory.json",
+  // DAN-1684: the place of every letter in a list of sources, the same as in the web.
+  "server/domain/citation/order.ts": "./order.json",
+  // DAN-1678: the citation styles, the same bytes as in the web (downloads/export/citation-examples.test.ts).
+  "server/domain/citation/styles.ts": [
+    "./fpzg/citation.json",
+    "./styles/apa.json",
+    "./styles/chicago.json",
+    "./styles/ieee.json",
+    "./styles/vancouver.json",
+  ],
+  // LEKTA-PRAVILA-PRI-PREDAJI: what each release changed (tests/unit/lekta/history.test.ts).
+  "server/domain/lekta/history.ts": "./history.json",
   "server/domain/lekta/catalog.ts": Object.freeze([
     "./paketi/adu-dramaturgija-diplomski.json",
     "./paketi/adu-kazalisna-rezija-diplomski.json",

@@ -1,3 +1,4 @@
+import { orderedReads } from "../domain/index.ts";
 import {
   bindPayloadReader,
   type InstitutionEvidencePayloadReader,
@@ -77,13 +78,16 @@ export async function readProcessSummary(
 
   const storage = bindPayloadReader(deps.payloads, source.institutionId);
   const payloads: Uint8Array[] = [];
-  for (const segmentHash of source.segmentHashes) {
+  const { evidencePackageId, segmentHashes } = source;
+  const take = orderedReads({
+    to: segmentHashes.length,
+    read: (index) =>
+      storage.readImmutable({ evidencePackageId, segmentHash: segmentHashes[index] as string }),
+  });
+  for (const index of segmentHashes.keys()) {
     let read;
     try {
-      read = await storage.readImmutable({
-        evidencePackageId: source.evidencePackageId,
-        segmentHash,
-      });
+      read = await take(index);
     } catch {
       return unavailable("payload_unavailable");
     }
@@ -104,12 +108,14 @@ export async function readProcessSummary(
       thresholds: deps.thresholds,
     });
     if (!result.ok) return unavailable(result.reason);
-    // The verified segments must be of the document asked for: a source
-    // that bound another document's package cannot pass (review #450, MANJE 1).
+    // The verified segments must be of the document the source found: one that
+    // bound another document's package cannot pass (review #450, MANJE 1). The
+    // request may hold a label, so the real id comes from the source (ARH-S8c-3e).
     const decoder = new TextDecoder();
     for (const payload of payloads) {
       if (
-        (JSON.parse(decoder.decode(payload)) as { documentId?: unknown }).documentId !== documentId
+        (JSON.parse(decoder.decode(payload)) as { documentId?: unknown }).documentId !==
+        source.documentId
       ) {
         return unavailable("document_mismatch");
       }

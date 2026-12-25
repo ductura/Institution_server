@@ -8,6 +8,7 @@
 // (C-23); ZD401 is unauthenticated, ZD422 invalid, ZD409 conflict, anything
 // else unavailable; a row of an unexpected shape is unavailable too.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { namesWithheld } from "../work-ref/index.ts";
 
 type Failure = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "conflict" | "unavailable";
@@ -89,6 +90,14 @@ export type Lti13MembersTarget = {
   readonly linked: readonly { readonly platformUserId: string; readonly studentId: string }[];
 };
 
+/** The request key and all it is compared with besides the assignment and the student. */
+export type Lti13KeyedScore = {
+  readonly requestKey: string;
+  readonly scoreGiven: number;
+  readonly scoreMaximum: number;
+  readonly comment: string | null;
+};
+
 export type Lti13Store = {
   putAttempt(input: Lti13AttemptInput): Promise<{ readonly status: "ok" } | Failure>;
   takeAttempt(
@@ -125,14 +134,19 @@ export type Lti13Store = {
   /**
    * Starts sending a score: the targets, each with its pending audit event,
    * committed before the caller sends anything (no transaction is held while
-   * a platform answers). No target is not_linked.
+   * a platform answers). No target is not_linked, or not_found with a key.
+   * With a key already used, `repeated`: how many platforms that sending had,
+   * and whether every one is known to have taken the score. The caller then
+   * sends nothing.
    */
   beginScore(
     token: string,
     assignmentId: string,
     studentId: string,
+    keyed?: Lti13KeyedScore,
   ): Promise<
     | { readonly status: "ok"; readonly targets: readonly Lti13ScoreTarget[] }
+    | { readonly status: "repeated"; readonly sent: number; readonly confirmed: boolean }
     | { readonly status: "not_linked" }
     | Failure
   >;
@@ -172,6 +186,14 @@ function failureOf(thrown: unknown): Failure {
   if (code === "ZD422") return { status: "invalid" };
   if (code === "ZD409") return { status: "conflict" };
   return { status: "unavailable" };
+}
+
+/**
+ * A score goes to the platform under the student's name. While the assignment's works go without
+ * one it is not found; the transaction is rolled back, so no sending is recorded.
+ */
+async function requireNames(tx: ActorTransaction, assignmentId: string): Promise<void> {
+  if (await namesWithheld(tx, assignmentId)) throw new Refused();
 }
 
 function uuid(value: unknown): string {
@@ -246,6 +268,16 @@ function deepLinkOf(value: unknown): Lti13DeepLinkTarget {
     data: textOrNull(row.data),
     title: text(row.title),
   };
+}
+
+function keyedScoreOf(value: unknown) {
+  const { repeated, sent, confirmed, targets } = object(value);
+  if (repeated === false) return { status: "ok" as const, targets: scoreTargetsOf(targets) };
+  if (repeated !== true || typeof confirmed !== "boolean") throw new Malformed();
+  if (typeof sent !== "number" || !Number.isInteger(sent) || sent < 1 || sent > 20) {
+    throw new Malformed();
+  }
+  return { status: "repeated" as const, sent, confirmed };
 }
 
 function scoreTargetsOf(value: unknown): Lti13ScoreTarget[] {
@@ -355,12 +387,29 @@ export function createLti13Store(withActor: WithActor): Lti13Store {
         const target = deepLinkOf(row.target);
         return { status: "ok" as const, target, jwt: await answer(target) };
       }),
-    beginScore: (token, assignmentId, studentId) =>
+    beginScore: (token, assignmentId, studentId, keyed) =>
       run(token, async (tx) => {
+        if (keyed !== undefined) {
+          const row = await one(
+            tx,
+            'SELECT app.lti_score_begin_with_key($1::uuid, $2::uuid, $3::uuid, $4::integer, $5::integer, $6) AS "begun"',
+            [
+              assignmentId,
+              studentId,
+              keyed.requestKey,
+              keyed.scoreGiven,
+              keyed.scoreMaximum,
+              keyed.comment,
+            ],
+          );
+          await requireNames(tx, assignmentId);
+          return keyedScoreOf(row.begun);
+        }
         const row = await one(tx, 'SELECT app.lti_score_begin($1::uuid, $2::uuid) AS "targets"', [
           assignmentId,
           studentId,
         ]);
+        await requireNames(tx, assignmentId);
         const targets = scoreTargetsOf(row.targets);
         if (targets.length === 0) return { status: "not_linked" as const };
         return { status: "ok" as const, targets };

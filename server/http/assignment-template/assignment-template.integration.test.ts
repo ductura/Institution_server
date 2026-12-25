@@ -170,3 +170,31 @@ it("answers 503 when the stored template is outside the contract", async () => {
   const { send } = await serve(() => [{ ...FROZEN_ROW, citationStyle: "apa" }]);
   expect((await send(GET, "GET")).status).toBe(503);
 });
+
+// ARH-E5: the second version of the route carries the style in force for the student's work.
+const SECOND = `${GET}/v2`;
+const styled = (style: string | null) =>
+  serve((sql) => (sql.includes("app.my_submitted_citation_style(") ? [{ style }] : [FROZEN_ROW]));
+
+it.each(["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"])(
+  "reads the frozen template with the style %s",
+  async (style) => {
+    const { send } = await styled(style);
+    const response = await send(SECOND, "GET");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ...FROZEN_ROW, citationStyle: style });
+  },
+);
+
+it("answers the second version of the route 404 without a template and for a stranger", async () => {
+  const none = await serve(() => []);
+  expect((await none.send(SECOND, "GET")).status).toBe(404);
+  expect(none.query).toHaveBeenCalledTimes(1);
+  const stranger = await serve(() => failure("ZD403"));
+  expect((await stranger.send(SECOND, "GET")).status).toBe(404);
+});
+
+it("answers 503 when the style in force is outside the contract", async () => {
+  const { send } = await styled("mla");
+  expect((await send(SECOND, "GET")).status).toBe(503);
+});

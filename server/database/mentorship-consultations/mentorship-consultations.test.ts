@@ -3,6 +3,7 @@
 // the task, a day that does not exist refused before the database. Every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { createMentorshipConsultationStore } from "./index.ts";
 
@@ -40,7 +41,7 @@ function fake(rows: Record<string, unknown>[]) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { store: createMentorshipConsultationStore(withActor), seen };
+  return { store: createMentorshipConsultationStore(withRefs(withActor)), seen };
 }
 
 describe("tasks", () => {
@@ -80,6 +81,14 @@ describe("addTask", () => {
       "2026-12-20",
     ]);
     expect(task).toMatchObject({ id: TASK, kind: "teacher_task", dueOn: "2026-12-20" });
+  });
+
+  it("sends the request key last to the function that takes it (ARH-S9b)", async () => {
+    const requestKey = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c99";
+    const { store, seen } = fake([taskRow()]);
+    await store.addTask(TOKEN, DOCUMENT, RECORD, "Zadatak.", undefined, requestKey);
+    expect(seen[0]?.sql).toContain("collaboration.add_consultation_task_with_key(");
+    expect(seen[0]?.values).toEqual([DOCUMENT, RECORD, "Zadatak.", null, null, requestKey]);
   });
 
   it("sends nulls for a plain task", async () => {

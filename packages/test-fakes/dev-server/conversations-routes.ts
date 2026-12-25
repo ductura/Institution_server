@@ -9,6 +9,7 @@
 // PAR-POR-KONTEKST-SRV: a conversation may name the course or work it is about; every member must
 // be a student or teacher of the course, or the work's student or a teacher of its course, else 404
 // as an unknown account. A direct conversation is one per pair and context (migration 20261226210000).
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
 import { courseOfWork, courseTeachers, type Course, IDS, type State } from "./state.ts";
@@ -202,6 +203,15 @@ const overMessageLimit = (state: State, accountId: string, now: Date): boolean =
   return since(MINUTE).length >= PER_MINUTE || since(DAY).length >= PER_DAY;
 };
 
+/** The message a kept request key wrote, with its conversation. */
+function sentMessage(state: State, messageId: string | null) {
+  for (const conversation of storeOf(state).conversations) {
+    const message = conversation.messages.find((m) => m.messageId === messageId);
+    if (message !== undefined) return { conversation, message };
+  }
+  return undefined;
+}
+
 /** A page, newest first; undefined when the cursor is not in the list. */
 function pageOf<T>(list: readonly T[], idOf: (item: T) => string, before: string | undefined) {
   let rest = list;
@@ -271,6 +281,23 @@ export const CONVERSATION_HANDLERS: Handlers = {
     const context = body.context ?? null;
     if (context !== null && !memberIds.every((id) => relatedTo(state, context, id)))
       return { error: "not_found" };
+    // ARH-S9b: a repeated request answers with the message it sent, before every limit.
+    const key = requestKeyOf(state, account.id, "messages.conversations.post", body.requestKey, [
+      [...others].sort(),
+      title,
+      body.body,
+      context,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") {
+      const sent = sentMessage(state, key.outcomeId);
+      if (sent === undefined || !isMember(sent.conversation, account.id))
+        return { error: "not_found" };
+      return {
+        status: 201,
+        body: { conversation: view(sent.conversation, account.id, now), message: sent.message },
+      };
+    }
     const existing =
       others.length === 1 && title === null
         ? store.conversations.find(
@@ -305,6 +332,7 @@ export const CONVERSATION_HANDLERS: Handlers = {
     };
     if (existing === undefined) store.conversations.push(conversation);
     const message = write(state, conversation, account.id, body.body, now);
+    key.remember(message.messageId);
     return {
       status: 201,
       body: { conversation: view(conversation, account.id, now), message },
@@ -329,11 +357,20 @@ export const CONVERSATION_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const conversation = ownConversation(state, account.id, params.conversationId);
     if (conversation === undefined) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "messages.conversation-messages.post",
+      body.requestKey,
+      [conversation.conversationId, body.body],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    const sent = sentMessage(state, key.outcomeId);
+    if (sent !== undefined) return { status: 201, body: { message: sent.message } };
     if (overMessageLimit(state, account.id, now)) return { error: "too_many_attempts" };
-    return {
-      status: 201,
-      body: { message: write(state, conversation, account.id, body.body, now) },
-    };
+    const message = write(state, conversation, account.id, body.body, now);
+    key.remember(message.messageId);
+    return { status: 201, body: { message } };
   },
   "messages.read.post": ({ state, account, params, now }) => {
     if (account === null) return { error: "unauthorized" };

@@ -76,7 +76,7 @@ export type AdminYearOpenings = {
   previewYearOpening(token: string, academicYear: string): Promise<YearOpeningPreviewOutcome>;
   /**
    * Confirms the chosen rows of the preview (lowercase, distinct ids) in one transaction: the
-   * preview again, then admin_create_course and create_seminar_group for each row to create.
+   * preview again, then admin_create_course, admin_carry_course_unit and create_seminar_group for each row to create.
    */
   openYear(
     token: string,
@@ -135,6 +135,7 @@ async function makeGroups(
   return true;
 }
 
+const CARRY_UNIT_SQL = "SELECT institution.admin_carry_course_unit($1::uuid, $2::uuid)";
 const PREVIEW_SQL = "SELECT institution.admin_year_opening_preview($1::text) AS preview";
 const YEAR_REFUSED = new Map([
   ["ZD401", "unauthenticated"],
@@ -223,6 +224,8 @@ async function confirmYear(
       "id",
     );
     if (typeof id !== "string" || !UUID.test(id)) throw YEAR_MALFORMED;
+    // FAK-15-SRV: the faculty that runs the course, or the university, goes on into the new year.
+    await tx.query(CARRY_UNIT_SQL, [sourceCourseId, id]);
     if (!(await makeGroups(tx, id, row.groups, []))) throw YEAR_MALFORMED;
     pairs.push({ sourceCourseId, courseId: id.toLowerCase() });
   }

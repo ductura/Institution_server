@@ -3,6 +3,7 @@
 // a database message never reaches the answer. All values are invented.
 import { describe, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createMilestoneCloudSources, type CloudMilestoneVersionInput } from "./index.ts";
@@ -41,8 +42,69 @@ function scripted(answers: Array<Record<string, unknown>[] | Error>) {
       throw thrown;
     }
   };
-  return { query, ends, port: createMilestoneCloudSources(withActor) };
+  return { query, ends, port: createMilestoneCloudSources(withRefs(withActor)) };
 }
+
+describe("replay", () => {
+  const ASKED = {
+    documentId: "izmisljeni-rad",
+    milestoneId: "5d1e2f3a-4b5c-4d6e-8f70-819a2b3c4d5e",
+    requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab",
+    requestDigest: "b".repeat(64),
+    versionIds: [version(0).versionId, version(1).versionId],
+  };
+  const stored = (index: number, more: Record<string, unknown> = {}) => ({
+    ...version(index),
+    provider: "google",
+    providerSavedAt: new Date("2026-11-20T10:15:00.000Z"),
+    preparedAt: AT,
+    ...more,
+  });
+
+  it("answers the versions kept under the key, in the order asked", async () => {
+    const { query, port } = scripted([[stored(0), stored(1)]]);
+    expect(await port.replay("t", ASKED)).toEqual({
+      status: "replayed",
+      versions: [0, 1].map((index) =>
+        stored(index, {
+          providerSavedAt: "2026-11-20T10:15:00.000Z",
+          preparedAt: "2026-11-21T09:00:00.000Z",
+        }),
+      ),
+    });
+    expect(query.mock.calls[0]![0]).toContain("read_cloud_milestone_import(");
+    expect(query.mock.calls[0]![1]).toEqual(Object.values(ASKED));
+  });
+
+  it("says none when nothing is stored", async () => {
+    expect(await scripted([[]]).port.replay("t", ASKED)).toEqual({ status: "none" });
+  });
+
+  it("gives a closed status for a refusal of the database", async () => {
+    for (const [code, status] of [
+      ["ZD401", "unauthenticated"],
+      ["ZD403", "not_found"],
+      ["ZD409", "invalid"],
+      ["XX000", "unavailable"],
+    ] as const) {
+      const refused = Object.assign(new Error("izmisljena poruka baze"), { code });
+      expect(await scripted([refused]).port.replay("t", ASKED)).toEqual({ status });
+    }
+  });
+
+  it("does not answer with rows of an unexpected shape", async () => {
+    for (const rows of [
+      [stored(0)],
+      [stored(1), stored(0)],
+      [stored(0), stored(1, { provider: "izmisljeno" })],
+      [stored(0), stored(1, { fileFormat: "pdf" })],
+      [stored(0), stored(1, { content: null })],
+      [stored(0), stored(1, { preparedAt: "2026-11-21" })],
+    ]) {
+      expect(await scripted([rows]).port.replay("t", ASKED)).toEqual({ status: "unavailable" });
+    }
+  });
+});
 
 describe("prepareAll", () => {
   it("keeps every version in one transaction, each with its own prepare time", async () => {
@@ -69,6 +131,43 @@ describe("prepareAll", () => {
     ]);
   });
 
+  const NEXT = "0b6f3c4d-1e2a-4b5c-8d9e-0f1a2b3c4d59";
+  const KEY = { requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab", requestDigest: "b".repeat(64) };
+  const once = (count: number) => ({ ...input(count), once: { nextVersionId: NEXT, ...KEY } });
+  const answer = (replayed: boolean) => [{ outcome: "prepared", preparedAt: AT, replayed }];
+
+  it("ARH-S9b: with a request key asks for a replay, and the last version names the next id", async () => {
+    for (const replayed of [false, true]) {
+      const { query, ends, port } = scripted([[], answer(replayed), answer(replayed)]);
+      expect(await port.prepareAll("t", once(2))).toMatchObject({ status: "prepared" });
+      expect(ends).toEqual(["commit"]);
+      const [remembered, ...prepared] = query.mock.calls;
+      expect(remembered![0]).toContain("keep_cloud_milestone_import_key(");
+      expect(remembered![1]).toEqual([
+        input(2).documentId,
+        input(2).milestoneId,
+        KEY.requestKey,
+        KEY.requestDigest,
+      ]);
+      for (const [sql] of prepared) expect(sql).toContain("prepare_cloud_milestone_version_once(");
+      expect(prepared.map(([, values]) => values![9])).toEqual([null, NEXT]);
+    }
+  });
+
+  it("ARH-S9b: a list kept only in part under the key is other content and keeps nothing", async () => {
+    const { ends, port } = scripted([[], answer(true), answer(false)]);
+    expect(await port.prepareAll("t", once(2))).toEqual({ status: "invalid" });
+    expect(ends).toEqual(["rollback"]);
+  });
+
+  it("ARH-S9b: a key used for another request keeps no version", async () => {
+    const conflict = Object.assign(new Error("izmisljeno"), { code: "ZD409" });
+    const { query, ends, port } = scripted([conflict]);
+    expect(await port.prepareAll("t", once(2))).toEqual({ status: "invalid" });
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(ends).toEqual(["rollback"]);
+  });
+
   it("rolls back the versions already prepared when a later one is not allowed", async () => {
     const { ends, port } = scripted([
       [{ outcome: "prepared", preparedAt: AT }],
@@ -84,6 +183,7 @@ describe("prepareAll", () => {
       ["ZD401", "unauthenticated"],
       ["ZD403", "not_found"],
       ["ZD422", "invalid"],
+      ["ZD409", "invalid"],
       ["XX000", "unavailable"],
     ] as const) {
       const { ends, port } = scripted([[{ outcome: "prepared", preparedAt: AT }], zd(code)]);

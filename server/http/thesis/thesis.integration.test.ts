@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -7,9 +8,11 @@ import { createThesisRoutesFor } from "./index.ts";
 
 // SRV-MENTOR-2: the adapter over a scripted database. Every person and id is invented.
 const TOKEN = "T".repeat(43);
+const LABEL = "oznaka-rada-0001";
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const ORIGIN = "https://ductura.example.invalid";
 const MENTOR = "00000000-0000-4000-8000-000000233a01";
+const SHOWN_SUBMISSION = "00000000-0000-4000-8000-000000233b01";
 const AT = "2026-11-23T10:00:00.000Z";
 
 let running: Running | undefined;
@@ -40,7 +43,9 @@ async function serve(...answers: Answer[]) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createThesisRoutesFor({ withActor }),
+    routes: createThesisRoutesFor({
+      withActor: withRefs(withActor, { [LABEL]: "doc-a", [SHOWN_SUBMISSION]: MENTOR }),
+    }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   const send = (method: string, path: string, body?: unknown, contentType = "application/json") =>
@@ -222,7 +227,7 @@ it("asks for a session before anything else", async () => {
 });
 
 it("accepts only the named submission and reports stale confirmations", async () => {
-  const path = "/works/doc-a/submission-acceptance";
+  const path = "/works/doc-b/submission-acceptance";
   const row = { submissionId: MENTOR, revision: "4", acceptedAt: null };
   const { get, send, query } = await serve(
     [row],
@@ -240,6 +245,70 @@ it("accepts only the named submission and reports stale confirmations", async ()
     revision: 4,
     acceptedAt: AT,
   });
-  expect(query.mock.calls[1]?.[1]).toEqual(["doc-a", MENTOR]);
+  expect(query.mock.calls[1]?.[1]).toEqual(["doc-b", MENTOR]);
   expect((await send("PUT", path, { submissionId: MENTOR })).status).toBe(409);
+});
+
+it("reads and accepts the submission of the work a label names", async () => {
+  const path = `/works/${LABEL}/submission-acceptance`;
+  const row = { submissionId: MENTOR, revision: "4", acceptedAt: null };
+  const assignment = [{ assignmentId: "00000000-0000-4000-8000-000000233c01" }];
+  const { get, send, query } = await serve(
+    [row],
+    assignment,
+    [{ ...row, acceptedAt: new Date(AT) }],
+    assignment,
+  );
+  const read = await get(path);
+  expect(read.status).toBe(200);
+  expect(await read.json()).toEqual({
+    submissionId: SHOWN_SUBMISSION,
+    revision: 4,
+    acceptedAt: null,
+  });
+  // The shown id is sent back, and the database is asked about the real one.
+  const accepted = await send("PUT", path, { submissionId: SHOWN_SUBMISSION });
+  expect(accepted.status).toBe(200);
+  expect(await accepted.json()).toEqual({
+    submissionId: SHOWN_SUBMISSION,
+    revision: 4,
+    acceptedAt: AT,
+  });
+  expect(query.mock.calls[0]?.[1]?.[0]).toBe("doc-a");
+  expect(query.mock.calls[2]?.[1]).toEqual(["doc-a", MENTOR]);
+});
+
+// ARH-S9b: a key as a client may write it, and as it reaches the port or the query.
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+const STORED_KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
+const FORM = {
+  code: "prijava-teme",
+  title: "Prijava teme",
+  workTypes: ["master_thesis"],
+  active: true,
+};
+const KEYED_FORM = { ...FORM, requestKey: KEY };
+
+it("ARH-S9b: publishes a form with the request key; other content under it is 409", async () => {
+  const { send, query } = await serve([{ ...FORM, version: 1, publishedAt: new Date(AT) }]);
+  const response = await send("POST", "/institution/thesis-forms", KEYED_FORM);
+  expect(response.status).toBe(201);
+  expect(await response.json()).toEqual({ ...FORM, version: 1, publishedAt: AT });
+  expect(query.mock.calls[0]![0]).toContain("app.publish_thesis_form_with_key(");
+  expect(query.mock.calls[0]![1]).toEqual([
+    STORED_KEY,
+    FORM.code,
+    FORM.title,
+    FORM.workTypes,
+    true,
+  ]);
+
+  const conflict = await serve(sqlError("ZD409"));
+  expect((await conflict.send("POST", "/institution/thesis-forms", KEYED_FORM)).status).toBe(409);
+
+  const malformed = await serve([]);
+  const bad = { ...KEYED_FORM, requestKey: "nije-uuid" };
+  expect((await malformed.send("POST", "/institution/thesis-forms", bad)).status).toBe(422);
+  expect(malformed.query).not.toHaveBeenCalled();
 });

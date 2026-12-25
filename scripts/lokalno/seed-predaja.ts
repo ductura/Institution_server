@@ -23,6 +23,7 @@ import {
   REVISION_ZERO_V5_SHA256,
   type EvidenceStepReplayerV2,
 } from "../../server/domain/index.ts";
+import type { DeclarationForm, DeclarationPutBody } from "../../server/domain/declaration/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
 import {
   createEditStepsV1Replayer,
@@ -105,6 +106,13 @@ type Work = {
   currentRevision: number;
 };
 
+type Declaration = {
+  state: string;
+  submitted: boolean;
+  version: number;
+  currentForm: (DeclarationForm & { text: string }) | null;
+};
+
 /** One cookie jar per student. Every hop stays on the expected local origin. */
 function browser(origin: string, issuer: string, forwardedFor?: string) {
   const jars = new Map([origin, issuer].map((host) => [host, new Map<string, string>()]));
@@ -174,9 +182,9 @@ export async function signInSession(
     .join("; ");
   await redirect(answer, origin, "/aplikacija/");
   if (!session) throw new Error("Lažni OIDC nije otvorio sesiju.");
-  const api = (path: string, body?: object) =>
+  const api = (path: string, body?: object, method: "POST" | "PUT" = "POST") =>
     go(new URL(`/api/v1/${path}`, origin), {
-      ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : { method, body: JSON.stringify(body) }),
       headers: {
         origin,
         "sec-fetch-site": "same-origin",
@@ -193,8 +201,14 @@ export async function signIn(origin: string, issuer: string, account: string) {
 
 type Api = Awaited<ReturnType<typeof signIn>>;
 
-async function json<T>(api: Api, path: string, body?: object, expected = 200): Promise<T> {
-  const response = await api(path, body);
+async function json<T>(
+  api: Api,
+  path: string,
+  body?: object,
+  expected = 200,
+  method: "POST" | "PUT" = "POST",
+): Promise<T> {
+  const response = await api(path, body, method);
   if (response.status !== expected) {
     await response.body?.cancel();
     throw new Error(`/api/v1/${path}: HTTP ${response.status}.`);
@@ -323,6 +337,29 @@ async function assertPreviewRefused(api: Api, assignmentId: string, before: Work
     throw new Error("Pregled uvoza promijenio je predani rad.");
 }
 
+/**
+ * The declaration the web confirms before it submits: own work, no help and no
+ * AI. A submitted work and a confirmed declaration stay as they are, so the
+ * seed can run again; without a published form there is nothing to confirm.
+ */
+async function confirmDeclaration(api: Api, assignmentId: string, revision: number) {
+  const path = `student/assignments/${assignmentId}/declaration-v2`;
+  const { submitted, state, version, currentForm } = await json<Declaration>(api, path);
+  if (submitted || state === "confirmed" || currentForm === null) return;
+  const { formId, formVersion, formSha256 } = currentForm;
+  const body: DeclarationPutBody = {
+    baseVersion: version,
+    revision,
+    form: { formId, formVersion, formSha256 },
+    ownWork: { confirmed: true },
+    humanHelp: { received: false, entries: [] },
+    ai: { use: "not_used", declaredTools: [], attachments: [], externalAttachmentIds: [] },
+    confirm: true,
+  };
+  const confirmed = await json<Declaration>(api, path, body, 200, "PUT");
+  if (confirmed.state !== "confirmed") throw new Error("Izjava uz rad nije potvrđena.");
+}
+
 export async function seedSubmission(api: Api, scenario: Scenario) {
   const courses = async () =>
     (await json<{ courses: Course[] }>(api, "student/assignments")).courses;
@@ -363,8 +400,10 @@ export async function seedSubmission(api: Api, scenario: Scenario) {
         ).revision
       : work.currentRevision;
   if (revision !== 1) throw new Error("Spremanje nije vratilo očekivanu demo reviziju.");
+  await confirmDeclaration(api, assignmentId, revision);
+  // The major today's web submits with; the first one has no answer for a missing declaration.
   const submit = () =>
-    json<{ status: string; receipt: unknown }>(api, "submission", {
+    json<{ status: string; receipt: unknown }>(api, "submission/v3", {
       documentId: work.documentId,
       revision,
     });

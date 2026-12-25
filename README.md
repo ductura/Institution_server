@@ -5,6 +5,7 @@ Zajednički API za sva Ductura sučelja: prijava AAI@EduHr, ovlasti, baza i poza
 ## Preduvjeti
 
 - Node.js 24 (`.nvmrc`; `engines` u `package.json` traži barem 24).
+- Čeka: nadogradnja Nodea kad izdanje 24.x dobije ispravak [nodejs/node#66366](https://github.com/nodejs/node/issues/66366). Tada se podižu `.nvmrc` i bazne slike, a `--no-wasm-code-gc` briše iz `vitest.config.ts`.
 - pnpm 10 (`packageManager` u `package.json`; najlakše preko `corepack enable`).
 
 ## Pokretanje
@@ -132,7 +133,7 @@ Svi podaci u testovima su izmišljeni (`student-a@primjer.invalid`).
 - `database` („PostgreSQL i pgTAP”) ima tri grane (`shard: [1, 2, 3]`). Podiže PostgreSQL 17 nativno iz PGDG repoa, bez Dockera, primjenjuje migracije kroz `scripts/db/migrate-locked.ts` i dijeli pgTAP matricu (`pnpm test:db:native`) te projekte `database` i `integration-pg` po izmjerenom trajanju (`.github/workflows/shard-plan.ts`; svaka grana počinje s trajanjem svojih pgTAP datoteka).
 - `ci-ok` je jedini zbirni status. PR prema `main` ili `migracija/kopija-ductus-backend` (`DOCS_BASES` u `scripts/ci/scope.ts`) u kojem su samo dokumenti s točnog popisa (`DOCS_ONLY_PATHS` u `scripts/ci/docs-allowlist.ts`) radi samo formatiranje i provjeru poveznica dokumenata, preskače ostale provjere i posao baze i prolazi `ci-ok`; pad bilo kojeg potrebnog posla ruši `ci-ok`. Svaki push i PR prema drugoj grani uvijek rade puni profil.
 
-Akcije su prikvačene na puni SHA. Uz `ci.yml` postoje `engineering-gate.yml`, `release.yml`, `publish.yml`, `verapdf.yml` i `docx-provenance-spike.yml`. SBOM (CycloneDX) i provjera da produkcijski build odbija source mape rade u nozi „provjere” posla `checks` u `ci.yml`.
+Akcije su prikvačene na puni SHA. Uz `ci.yml` postoje `migrations-main.yml` (knjiga migracija i Squawk za svaki push na `main`), `engineering-gate.yml`, `release.yml`, `publish.yml`, `verapdf.yml` i `docx-provenance-spike.yml`. SBOM (CycloneDX) i provjera da produkcijski build odbija source mape rade u nozi „provjere” posla `checks` u `ci.yml`.
 
 ## Stanje servera
 
@@ -143,7 +144,7 @@ Akcije su prikvačene na puni SHA. Uz `ci.yml` postoje `engineering-gate.yml`, `
 
 ## API
 
-Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Aktualni popis operacija nalazi se u generiranom [OpenAPI dokumentu](openapi/v1.json); broj se ovdje ne prepisuje. Ugovorene, a nemontirane rute su u popisu `CONTRACT_ONLY` u `server/contracts/inventory.ts`; od ARH-A3 to su `institution.users.get` i tri rute profila rada (RAD-PROFIL). `tests/contracts/ops-events-step-8.test.ts` čuva da svaka ruta ugovora ima handler u tablici koju gradi `server/server.ts` ili je na tom popisu, a `tests/contracts/contract-only.test.ts` drži zamrznute popise zadataka. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
+Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Aktualni popis operacija nalazi se u generiranom [OpenAPI dokumentu](openapi/v1.json); broj se ovdje ne prepisuje. Ugovorene, a nemontirane rute su u popisu `CONTRACT_ONLY` u `server/contracts/inventory.ts`; od ARH-SRV-8 to su tri rute profila rada (RAD-PROFIL). `tests/contracts/ops-events-step-8.test.ts` čuva da svaka ruta ugovora ima handler u tablici koju gradi `server/server.ts` ili je na tom popisu, a `tests/contracts/contract-only.test.ts` drži zamrznute popise zadataka. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
 
 Stare rute kostura `/api/documents` uklonjene su (DAN-1537) i odgovaraju 404.
 

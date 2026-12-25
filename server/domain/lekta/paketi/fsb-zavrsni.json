@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fsb",
   "profil": "fsb-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fsb/drafts/fsb.json",
-      "sha256": "23bf2766878195d4f1b541d71499c49b42da3d3d90b3b8e2bb215f3eca64ee19"
+      "sha256": "25a93df8b7802c595cc7c9f2b1564052d86dac0ef7064b460f4be76dc96d37aa"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
@@ -25,14 +25,21 @@
       "datoteka": "data/sources/fsb/fsb-upute-izrada-zavrsnog.pdf",
       "sha256": "9365480ef655570a5f884051c3c5579adf7275d8b8e015de938b1472cfad40f6",
       "sourceId": "fsb-upute-izrada-zavrsnog"
+    },
+    {
+      "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+      "sha256": "a7845943261f7f6fbc9d303c6da0ded25e8b3599ff1e06ff99e7c5b126fda4a7",
+      "sourceId": "fsb-upute-radovi-2021"
     }
   ],
   "pravila": [
     {
       "id": "fsb-zavrsni--font-size",
       "podrucje": "format",
-      "opis": "Velicina slova",
-      "vrijednost": [12],
+      "opis": "Velicina slova · Katedra za preradu polimera",
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
@@ -40,7 +47,7 @@
       },
       "ruleId": "fsb-zavrsni--font-size",
       "checkId": "font-size",
-      "label": "Velicina slova",
+      "label": "Velicina slova · Katedra za preradu polimera",
       "category": "format",
       "quote": "Veličina fonta: 12 pt",
       "sourceId": "fsb-upute-radovi-2020",
@@ -49,8 +56,11 @@
     {
       "id": "fsb-zavrsni--font",
       "podrucje": "format",
-      "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "opis": "Vrsta slova · Katedra za preradu polimera",
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
@@ -58,7 +68,7 @@
       },
       "ruleId": "fsb-zavrsni--font",
       "checkId": "font",
-      "label": "Vrsta slova",
+      "label": "Vrsta slova · Katedra za preradu polimera",
       "category": "format",
       "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
       "sourceId": "fsb-upute-radovi-2020",
@@ -67,7 +77,7 @@
     {
       "id": "fsb-zavrsni--line-spacing",
       "podrucje": "format",
-      "opis": "Prored",
+      "opis": "Prored · Katedra za preradu polimera",
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
@@ -76,7 +86,7 @@
       },
       "ruleId": "fsb-zavrsni--line-spacing",
       "checkId": "line-spacing",
-      "label": "Prored",
+      "label": "Prored · Katedra za preradu polimera",
       "category": "format",
       "quote": "Prored (Line spacing): 1,5 lines",
       "sourceId": "fsb-upute-radovi-2020",
@@ -145,7 +155,13 @@
       "id": "fsb-zavrsni--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline rada",
-      "vrijednost": ["sazetak", "kljucne rijeci", "uvod", "zakljucak", "popis literature"],
+      "vrijednost": [
+        "sazetak",
+        "kljucne rijeci",
+        "uvod",
+        "zakljucak",
+        "popis literature"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
@@ -209,6 +225,111 @@
       "sourceId": "fsb-upute-izrada-zavrsnog",
       "sourcePage": "PDF str. 2",
       "scored": true
+    },
+    {
+      "id": "fsb-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak i ključne riječi i na engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak i ključne riječi i na engleskom",
+      "category": "scope",
+      "quote": "Obavezno treba napisati sažetak rada i ključne riječi (i na engleskom jeziku), popis kratica i oznaka s mjernim jedinicama, te popis slika i tablica.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 1",
+      "scored": false
+    },
+    {
+      "id": "fsb-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fsb-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "quote": "Naziv tablice piše se iznad tablice.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 3",
+      "scored": false
+    },
+    {
+      "id": "fsb-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fsb-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "quote": "Slike treba centrirati, naziv slike piše se ispod slike.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 3",
+      "scored": false
+    },
+    {
+      "id": "fsb-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Literaturni navod u natpisu tablice i slike",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fsb-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Literaturni navod u natpisu tablice i slike",
+      "category": "format",
+      "quote": "Svaka tablica u natpisu mora imati naznačen literaturni navod iz kojega je preuzeta.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 3",
+      "scored": false
+    },
+    {
+      "id": "fsb-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskoj stranici",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "fsb-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskoj stranici",
+      "category": "citation",
+      "quote": "(datum pristupa toj internet stranici)",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 2",
+      "scored": false
     }
   ]
 }

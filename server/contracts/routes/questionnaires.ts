@@ -3,6 +3,7 @@ import { Type, type Static } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 // SRV-V18-UPITNIK-AUTOR (Ductus#2058, val 18; docs/contracts/questionnaire-v1.md): the teacher of a
 // course makes a questionnaire for it, edits it while it is a draft, opens it and closes it. The
@@ -127,7 +128,11 @@ export const teacherQuestionnairesPost = defineRoute({
   inventory: COURSE_INVENTORY,
   access: "course_teacher",
   summary: `A teacher of the course makes a questionnaire in the draft state: exactly {title, questions}, at most 256 KiB, application/json. title is one line of 1 to 200 characters; questions are 1 to 40, each exactly {kind, text, options?, scale?}: kind is single, multiple, scale, number or text; text is one line of 1 to 500 characters; options (2 to 20 of {code, label}, distinct codes) only for single and multiple; scale ({min, max}, whole numbers 0 to 10, min below max) only for scale. The order is the array's. The answer is the new questionnaire with the ids of its questions. A body outside this is 422 invalid_input. ${NOT_THERE}`,
-  request: { params: CourseParams, ...body, body: QuestionnaireInput },
+  request: {
+    params: CourseParams,
+    ...body,
+    body: closed({ ...QuestionnaireInput.properties, requestKey: RequestKeyWithoutConflict }),
+  },
   responses: [
     { status: 201, description: "the new draft", body: Questionnaire, headers: ["cache-control"] },
   ],

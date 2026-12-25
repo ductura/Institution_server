@@ -5,6 +5,7 @@
 // work writes and lists, and every other caller (the student too) gets 404.
 import type { Operations } from "../../contracts/index.ts";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
 
@@ -50,11 +51,22 @@ export const TEACHER_DEFENCE_QUESTIONS_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
+    if (body.text.trim() === "") return { error: "invalid_input" };
+    const key = requestKeyOf(state, account.id, "teacher.defence-questions.post", body.requestKey, [
+      work!.documentId,
+      body.text,
+      body.anchor,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
     const questions = questionsOf(state);
+    const kept = questions.find(({ id }) => id === key.outcomeId);
+    if (kept !== undefined) {
+      return { status: 201, body: { id: kept.id, createdAt: kept.createdAt } };
+    }
     const own = questions.filter(
       (q) => q.authorId === account.id && q.documentId === work!.documentId,
     );
-    if (body.text.trim() === "" || own.length >= DEFENCE_QUESTIONS_MAX) {
+    if (own.length >= DEFENCE_QUESTIONS_MAX) {
       return { error: "invalid_input" };
     }
     const question: Question = {
@@ -66,6 +78,7 @@ export const TEACHER_DEFENCE_QUESTIONS_HANDLERS: Handlers = {
       documentId: work!.documentId,
     };
     questions.push(question);
+    key.remember(question.id);
     return { status: 201, body: { id: question.id, createdAt: question.createdAt } };
   },
 };

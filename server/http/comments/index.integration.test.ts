@@ -10,6 +10,7 @@ import {
   createCommentDraftRoutes,
   createWorkReviewRoutes,
 } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
@@ -35,9 +36,9 @@ beforeEach(async () => {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
     routes: [
-      ...createCommentDraftRoutes(createCommentDelay(withActor)),
-      ...createCommentBankRoutes(createTeacherNotes(withActor)),
-      ...createWorkReviewRoutes(createCommentDelay(withActor), () => ({
+      ...createCommentDraftRoutes(createCommentDelay(withRefs(withActor))),
+      ...createCommentBankRoutes(createTeacherNotes(withRefs(withActor))),
+      ...createWorkReviewRoutes(createCommentDelay(withRefs(withActor)), () => ({
         compare,
         compareStructured,
       })),
@@ -225,6 +226,17 @@ describe("publish-selected", () => {
     query.mockResolvedValueOnce(rows(draft(ID), draft(ID2)));
     expect((await send("POST", PATH, { draftIds })).status).toBe(409);
     expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["22P02", 404],
+    ["22P05", 503],
+    ["57P01", 503],
+  ])("answers a lock refused with %s by %i", async (code, status) => {
+    // 22P02: the work's id in the path is no UUID, so there is no such work.
+    query.mockRejectedValueOnce(Object.assign(new Error("x"), { code }));
+    expect((await send("POST", PATH, { draftIds: [ID] })).status).toBe(status);
+    expect(query).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -511,6 +523,60 @@ it("marks a work reviewed with the revision the database gives, never one from t
   expect(await response.json()).toEqual({ reviewedRevision: 4, reviewedAt: AT.toISOString() });
   query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
   expect((await send("POST", "/works/izmisljeni-rad/review")).status).toBe(409);
+});
+
+it("ignores a body on the review without one: the current revision is marked, as before", async () => {
+  for (const body of ["", {}, { reviewedRevision: 2 }, "{"]) {
+    query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
+    expect((await send("POST", "/works/izmisljeni-rad/review", body)).status).toBe(200);
+    expect(query.mock.calls.at(-1)![0]).toContain("collaboration.mark_work_reviewed($1)");
+    expect(query.mock.calls.at(-1)![1]).toEqual(["izmisljeni-rad"]);
+  }
+});
+
+it("marks the revision the teacher has seen and answers the mark that stands", async () => {
+  const review = "/works/izmisljeni-rad/review/v2";
+  query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
+  const seen = await send("POST", review, { reviewedRevision: 2 });
+  expect(seen.status).toBe(200);
+  // The mark that stands may be newer than the seen revision.
+  expect(await seen.json()).toEqual({ reviewedRevision: 4, reviewedAt: AT.toISOString() });
+  expect(query.mock.calls.at(-1)![0]).toContain("collaboration.mark_work_reviewed_v2(");
+  expect(query.mock.calls.at(-1)![1]).toEqual(["izmisljeni-rad", 2]);
+  for (const [code, status] of [
+    ["ZD409", 409],
+    ["ZD403", 404],
+  ] as const) {
+    query.mockRejectedValueOnce(Object.assign(new Error("x"), { code }));
+    expect((await send("POST", review, { reviewedRevision: 99 })).status, code).toBe(status);
+  }
+});
+
+it("refuses a body that names no usable seen revision, before the mark is written", async () => {
+  const review = "/works/izmisljeni-rad/review/v2";
+  const before = query.mock.calls.length;
+  for (const body of [
+    {},
+    { reviewedRevision: 0 },
+    { reviewedRevision: -1 },
+    { reviewedRevision: 1.5 },
+    { reviewedRevision: "2" },
+    { reviewedRevision: null },
+    { reviewedRevision: 2, other: true },
+    [],
+  ])
+    expect((await send("POST", review, body)).status, JSON.stringify(body)).toBe(422);
+  expect((await send("POST", review, "{")).status).toBe(400);
+  // Bytes and not a string: fetch adds a type of its own to a string.
+  for (const type of [{ "content-type": "text/plain" }, {}]) {
+    const response = await fetch(`${base()}${review}`, {
+      method: "POST",
+      headers: { origin: ORIGIN, ...cookie, ...type },
+      body: new TextEncoder().encode('{"reviewedRevision":2}'),
+    });
+    expect(response.status).toBe(415);
+  }
+  expect(query.mock.calls.length).toBe(before);
 });
 
 const WORK = rows({

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "izvori": [
     {
@@ -35,32 +35,63 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors}: {title}[[, {volume}]], {publisher}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "publisher",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors}: {title}, u: {container}, {publisher}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "container", "publisher", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "publisher",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors}: {title}, {container}[[, {volume}]][[, {issue}]], {year}[[, p. {pages}]].",
-      "obaveznaPolja": ["authors", "title", "container", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "year"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "[[{authors}: ]]{title}[[, {year}]], online: {url} ({accessed})",
-      "obaveznaPolja": ["title", "url", "accessed"]
+      "obaveznaPolja": [
+        "title",
+        "url",
+        "accessed"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors}: {title}, {institution}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "institution", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "institution",
+        "year"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title}, {container}[[, {issue}]], {year}.",
-      "obaveznaPolja": ["title", "container", "year"]
+      "obaveznaPolja": [
+        "title",
+        "container",
+        "year"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/pfri-europski-fusnote.json"

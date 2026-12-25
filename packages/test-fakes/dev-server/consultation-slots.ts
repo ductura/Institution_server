@@ -1,6 +1,7 @@
 import type { Operations } from "../../contracts/index.ts";
 import type { Handlers } from "./server.ts";
 import { parseInstant, readerOf, type Account, type State } from "./state.ts";
+import { requestKeyOf } from "./request-key.ts";
 
 type Slot = Operations["work.consultation-slots.post"]["success"]["body"];
 type Entry = State["consultationSlots"][number];
@@ -26,6 +27,25 @@ export function slotTime(value: string, now: Date): string | null {
     : null;
 }
 
+/** ARH-S9b: both routes that ask for a slot share one key action, as on the server. */
+export function slotRequestKey(
+  state: State,
+  accountId: string,
+  documentId: string,
+  startsAt: string,
+  body: Operations["work.consultation-slot-requests.post"]["body"],
+) {
+  const { changedParagraphs, resolvedComments, text } = body.preparation ?? {};
+  return requestKeyOf(state, accountId, "work.consultation-slots.request", body.requestKey, [
+    documentId,
+    startsAt,
+    body.topic ?? null,
+    text ?? null,
+    changedParagraphs ?? null,
+    resolvedComments ?? null,
+  ]);
+}
+
 export const CONSULTATION_SLOT_HANDLERS: Handlers = {
   "work.consultation-slots.get": ({ state, account, params }) => {
     if (workRole(state, params.documentId, account) === null) return { error: "forbidden" };
@@ -39,11 +59,16 @@ export const CONSULTATION_SLOT_HANDLERS: Handlers = {
   "work.consultation-slots.post": ({ state, account, params, body, now }) => {
     if (workRole(state, params.documentId, account) !== "owner") return { error: "forbidden" };
     const startsAt = slotTime(body.startsAt, now);
+    if (startsAt === null) return { error: "invalid_input" };
+    const key = slotRequestKey(state, account?.id ?? "", params.documentId, startsAt, body);
+    if (key.use === "other") return { error: "invalid_input" };
+    const before = state.consultationSlots.find(({ slot }) => slot.id === key.outcomeId);
+    if (before !== undefined) return { status: 201, body: withTopic(before) };
     const pending = state.consultationSlots.filter(
       ({ documentId, slot, closed }) =>
         documentId === params.documentId && closed === undefined && slot.state !== "confirmed",
     ).length;
-    if (startsAt === null || pending >= 20) return { error: "invalid_input" };
+    if (pending >= 20) return { error: "invalid_input" };
     const sequence = String(state.consultationSlots.length + 1).padStart(12, "0");
     const entry: Entry = {
       documentId: params.documentId,
@@ -56,6 +81,7 @@ export const CONSULTATION_SLOT_HANDLERS: Handlers = {
       detail: { topic: body.topic ?? null, preparation: null },
     };
     state.consultationSlots.push(entry);
+    key.remember(entry.slot.id);
     return { status: 201, body: withTopic(entry) };
   },
   "work.consultation-slots.patch": ({ state, account, params, body, now }) => {

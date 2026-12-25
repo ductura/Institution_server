@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "mathos",
   "profil": "mathos-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mathos/drafts/mathos-zavrsni.json",
-      "sha256": "d5152dfcf535a0528ce1f9f6dc196ff7052ec0002f0cc7626ff6e2c93d08ea15"
+      "sha256": "be94c9f3b04c15d20e06a7e9f9a72c9516f7be5301fab9900812a802a1d2b036"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
@@ -56,37 +56,51 @@
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["Sadržaj"]
+          "terms": [
+            "Sadržaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["Uvod"]
+          "terms": [
+            "Uvod"
+          ]
         },
         {
           "key": "glavni",
           "label": "Glavni dio rada",
-          "terms": ["Glavni dio"]
+          "terms": [
+            "Glavni dio"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["Literatura"]
+          "terms": [
+            "Literatura"
+          ]
         },
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["Sažetak"]
+          "terms": [
+            "Sažetak"
+          ]
         },
         {
           "key": "kljucne",
           "label": "Ključne riječi",
-          "terms": ["Ključne riječi"]
+          "terms": [
+            "Ključne riječi"
+          ]
         },
         {
           "key": "zivotopis",
           "label": "Životopis",
-          "terms": ["Životopis"]
+          "terms": [
+            "Životopis"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -108,7 +122,9 @@
       "id": "mathos-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mathos/mathos-predlozak-zavrsni-2026.rar",
@@ -168,6 +184,71 @@
       "sourceId": "mathos-predlozak-zavrsni-2026",
       "sourcePage": "mathos.cls (Prilog 1)",
       "scored": true
+    },
+    {
+      "id": "mathos-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpis slike i tablice ispod prikaza",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "below",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada"
+      },
+      "ruleId": "mathos-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike i tablice ispod prikaza",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opis slike i tablice stavlja se neposredno ispod slike odnosno ispod tablice.",
+      "sourceId": "mathos-pravilnik-zavrsni-2026",
+      "sourcePage": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "mathos-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu sliku ili strukturu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada"
+      },
+      "ruleId": "mathos-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu sliku ili strukturu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako je slika ili neka od prethodno navedenih struktura preuzeta iz neke literature, obvezno ju treba citirati.",
+      "sourceId": "mathos-pravilnik-zavrsni-2026",
+      "sourcePage": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "mathos-zavrsni--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz navod knjige",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada"
+      },
+      "ruleId": "mathos-zavrsni--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz navod knjige",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Pri pozivanju na knjigu korisno je uz redni broj knjige navesti i broj stranice knjige, primjerice: vidi [2, str. 138].",
+      "sourceId": "mathos-pravilnik-zavrsni-2026",
+      "sourcePage": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada",
+      "scored": false
     }
   ]
 }

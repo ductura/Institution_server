@@ -57,7 +57,7 @@ const ROUTES = [
   {
     id: "work.input-rhythm.delete",
     method: "DELETE",
-    call: "remove",
+    call: "state",
     path: (p: Record<string, string>) => `/works/${p.documentId}/input-rhythm`,
   },
   {
@@ -137,6 +137,11 @@ const send = (base: string, method: string, path: string, v: Vector["request"]) 
 
 function portAnswer(v: Vector): unknown {
   const { status, body } = v.response;
+  // The port names the level "faculty"; the answer says offByFaculty in place of a source.
+  if (status === 200 && body.offByFaculty === true) {
+    const { enabled, changedBy, changedAt } = body;
+    return { status: "ok", enabled, source: "faculty", changedBy, changedAt };
+  }
   if (status === 200) return { status: "ok", ...body };
   if (status === 401) return { status: "unauthenticated" };
   if (status === 404) return { status: "not_found" };
@@ -144,8 +149,13 @@ function portAnswer(v: Vector): unknown {
   return { status: "unavailable" };
 }
 
+// D-338: the published success of the student's deletion is no longer answered; its own test is below.
+const NO_LONGER = new Set(["deleted", "nothing"]);
+
 describe.each(ROUTES.map((r) => [r.id, r] as const))("%s", (id, route) => {
-  const vectors = vectorsOf(id).filter((v) => !FRAMING.has(v.name));
+  const vectors = vectorsOf(id).filter(
+    (v) => !FRAMING.has(v.name) && !(id === "work.input-rhythm.delete" && NO_LONGER.has(v.name)),
+  );
   it.each(vectors.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
     reply = async () => portAnswer(v);
     const base = await start();
@@ -155,6 +165,27 @@ describe.each(ROUTES.map((r) => [r.id, r] as const))("%s", (id, route) => {
     if (v.response.status < 300) expect(body).toEqual(v.response.body);
     else expect(body).toEqual({ ...v.response.body, requestId: got.headers.get("x-request-id") });
   });
+});
+
+describe("the student does not delete the recorded rhythm (D-338)", () => {
+  it.each([true, false])(
+    "the owner gets 404 and only the access is read, on: %s",
+    async (enabled) => {
+      reply = async () => ({
+        status: "ok",
+        enabled,
+        source: "default",
+        changedBy: null,
+        changedAt: null,
+      });
+      const deletion = vectorsOf("work.input-rhythm.delete").find((v) => v.name === "deleted")!;
+      const path = `/works/${deletion.request.params.documentId}/input-rhythm`;
+      const got = await send(await start(), "DELETE", path, deletion.request);
+      expect(got.status).toBe(404);
+      expect(await got.json()).toMatchObject({ error: "not_found" });
+      expect(calls.map(([name]) => name)).toEqual(["state"]);
+    },
+  );
 });
 
 describe("no key and no derived measure leaves the server", () => {
@@ -213,7 +244,13 @@ describe("no key and no derived measure leaves the server", () => {
     });
     expect(await got.json()).toEqual({ recorded: false });
     expect(calls).toEqual([
-      ["record", "izmisljeni-token-rada-000000000000000000001", "izmisljeni-rad-0001", [120, 80]],
+      [
+        "record",
+        "izmisljeni-token-rada-000000000000000000001",
+        "izmisljeni-rad-0001",
+        [120, 80],
+        undefined,
+      ],
     ]);
   });
 
@@ -267,5 +304,32 @@ describe("no key and no derived measure leaves the server", () => {
       headers: student,
     });
     expect(got.status).toBe(503);
+  });
+});
+
+describe("ARH-S9b: the request key", () => {
+  const headers = {
+    cookie: "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+    origin: ORIGIN,
+    "sec-fetch-site": "same-origin",
+    "content-type": "application/json",
+  };
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const record = (base: string, requestKey: string) =>
+    send(base, "POST", "/works/rad-1/input-rhythm", {
+      params: {},
+      headers,
+      body: { gapsMs: [120], requestKey },
+    });
+
+  it("reaches the port in lower case and a malformed one never does", async () => {
+    reply = async () => ({ status: "ok", recorded: true });
+    const base = await start();
+    expect((await record(base, KEY)).status).toBe(200);
+    expect(calls).toEqual([
+      ["record", "izmisljeni-token-rada-000000000000000000001", "rad-1", [120], KEY.toLowerCase()],
+    ]);
+    expect((await record(base, "nije-uuid")).status).toBe(422);
+    expect(calls).toHaveLength(1);
   });
 });

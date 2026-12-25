@@ -227,3 +227,58 @@ it("does not show a signoff whose mentor has no name (503, not an invented name)
   ]);
   expect((await call(BASE + "/signoffs")).status).toBe(503);
 });
+
+// ARH-S9b: a key as a client may write it, and as it reaches the port or the query.
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+const STORED_KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
+const KEYED_PLACEMENT = {
+  mentorshipId: ENTRY,
+  organisationName: "Izmišljena organizacija",
+  startsOn: "2026-10-01",
+  endsOn: "2026-12-01",
+  requestKey: KEY,
+};
+
+it("ARH-S9b: opens a placement and adds an entry with the request key", async () => {
+  query.mockReturnValueOnce([{ id: ID }]);
+  const opened = await call("/api/v1/practice/placements", KEYED_PLACEMENT);
+  expect(opened.status).toBe(201);
+  expect(query.mock.calls[0]![0]).toContain("app.open_practice_placement_with_key(");
+  expect(query.mock.calls[0]![1]).toEqual([
+    ENTRY,
+    STORED_KEY,
+    "Izmišljena organizacija",
+    "2026-10-01",
+    "2026-12-01",
+  ]);
+
+  query.mockReturnValueOnce([{ id: ENTRY }]);
+  const added = await call(BASE + "/entries", { ...ENTRY_INPUT, requestKey: KEY });
+  expect(added.status).toBe(201);
+  expect(query.mock.calls[1]![0]).toContain("app.add_practice_entry_with_key(");
+  expect(query.mock.calls[1]![1]!.slice(0, 2)).toEqual([ID, STORED_KEY]);
+});
+
+it("ARH-S9b: other content under the key is the refusal each route declares", async () => {
+  const taken = () => {
+    throw refuse("ZD409", "conflict");
+  };
+  query.mockImplementationOnce(taken);
+  expect(await problem(await call("/api/v1/practice/placements", KEYED_PLACEMENT))).toEqual({
+    status: 422,
+    code: "invalid_input",
+  });
+  query.mockImplementationOnce(taken);
+  expect(await problem(await call(BASE + "/entries", { ...ENTRY_INPUT, requestKey: KEY }))).toEqual(
+    { status: 409, code: "conflict" },
+  );
+  expect(query).toHaveBeenCalledTimes(2);
+
+  const requestKey = "nije-uuid";
+  expect(
+    (await call("/api/v1/practice/placements", { ...KEYED_PLACEMENT, requestKey })).status,
+  ).toBe(422);
+  expect((await call(BASE + "/entries", { ...ENTRY_INPUT, requestKey })).status).toBe(422);
+  expect(query).toHaveBeenCalledTimes(2);
+});

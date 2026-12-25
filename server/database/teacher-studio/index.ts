@@ -1,6 +1,8 @@
 // Private Studio state on one work. The RPC checks the teacher's relation on
 // every request. Only the session supplies the author and institution.
+// The work is first named by the reference of the request (../work-ref).
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type Refusal = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "conflict" | "unavailable";
@@ -58,10 +60,10 @@ export function createTeacherStudio(withActor: WithActor): TeacherStudio {
     change?: { expectedRevision: number; state: string },
   ): Result<S> {
     try {
-      return await withActor(token, async (tx) => {
+      return await withWork(withActor, token, documentId, async (tx, { id }) => {
         const { rows } = await tx.query<Record<string, unknown>>(
           change ? SQL.save : SQL.get,
-          change ? [documentId, change.expectedRevision, change.state] : [documentId],
+          change ? [id, change.expectedRevision, change.state] : [id],
         );
         const row = rows[0];
         const revision = Number(row?.revision);

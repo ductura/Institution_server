@@ -3,6 +3,7 @@ import type { InstitutionEvidencePayloadReader } from "../application/ports/evid
 import type { SigningKeyProvider } from "../external/keys/signing-key-provider.ts";
 import { isSubmissionInstant } from "../domain/forensics/submission-receipt.ts";
 import type { SignedSubmissionReceiptV2 } from "../domain/forensics/submission-receipt-v2.ts";
+import { LEKTA_RELEASE, RECORDED_PRINT_VERSION } from "../domain/index.ts";
 import type { WithActor } from "../database/with-actor.ts";
 
 import { issueSubmissionReceiptV2 } from "./submission-receipt.ts";
@@ -35,6 +36,11 @@ import type { SubmissionTimeStamping } from "./submission-timestamp.ts";
  * binds; null when it has none). An input without `message` is the click of
  * the earlier majors, unchanged. The message is never in the receipt and
  * never in a log or an error code.
+ *
+ * LEKTA-PRAVILA-PRI-PREDAJI (20261227520000): the click names the Lekta release
+ * the server serves, for its transaction alone, and the database records it on
+ * the request with the profile the work follows; the formatting rules of a
+ * submitted work are read from that record.
  */
 
 export type SubmissionStage =
@@ -70,6 +76,8 @@ const REQUEST_SQL = `SELECT outcome, submission_request_id, revision
 // ED-OGL-6-SRV: the same click with the message, answering the stored message.
 const REQUEST_MESSAGE_SQL = `SELECT outcome, submission_request_id, revision, message
   FROM app.request_submission($1, $2, $3)`;
+const LEKTA_RELEASE_SQL = "SELECT pg_catalog.set_config('app.lekta_release', $1, true)";
+const PRINT_VERSION_SQL = "SELECT pg_catalog.set_config('app.print_version', $1, true)";
 const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
 const RECORD_SQL = "SELECT outcome, submission_id FROM app.record_submission($1::uuid, $2)";
 const STORED_SQL = `SELECT id::text, assignment_id::text, assignment_version, revision::text, artifact_hash,
@@ -114,6 +122,8 @@ async function request(deps: SubmissionDependencies, token: string, input: Submi
       // A missing or ended session is told apart from a refusal (401, not 404).
       const actor = await tx.query<{ user_id: unknown }>(ACTOR_SQL);
       if (typeof actor.rows[0]?.user_id !== "string") return { status: "unauthenticated" };
+      await tx.query(LEKTA_RELEASE_SQL, [LEKTA_RELEASE]);
+      await tx.query(PRINT_VERSION_SQL, [String(RECORDED_PRINT_VERSION)]);
       const { rows } = withMessage
         ? await tx.query<RequestRow>(REQUEST_MESSAGE_SQL, [documentId, revision, input.message])
         : await tx.query<RequestRow>(REQUEST_SQL, [documentId, revision]);

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { canonicalEvidenceSegmentV2, type EvidenceSegmentV2 } from "../../domain/index.ts";
+import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
+import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 import type { ReconstructionCheckpoint } from "./checkpoint.ts";
 import type { PackageChain, PackageChainResult } from "./chain-source.ts";
 import { createPackageCheckpointRecorder, MAX_CHAIN_BYTES } from "./package-pass.ts";
@@ -59,12 +61,27 @@ function recorderOver(
     read?: PackageChainResult | (() => never);
     objects?: Map<string, Uint8Array>;
     payloadStatus?: "unavailable" | "throw";
+    reversed?: boolean;
     replayerFor?: Parameters<typeof createPackageCheckpointRecorder<unknown>>[0]["replayerFor"];
   } = {},
 ) {
   const { rows, store } = memoryStore();
   const reads: string[] = [];
   const stored = options.objects ?? objects;
+  const readImmutable: InstitutionEvidencePayloadReader["readImmutable"] = async ({
+    institutionId,
+    evidencePackageId,
+    segmentHash,
+  }) => {
+    expect(institutionId).toBe(INSTITUTION);
+    expect(evidencePackageId).toBe(PACKAGE);
+    reads.push(segmentHash);
+    if (options.payloadStatus === "throw") throw new Error("storage down");
+    if (options.payloadStatus === "unavailable")
+      return { status: "unavailable", reason: "timeout" };
+    const bytes = stored.get(segmentHash);
+    return bytes ? { status: "found", bytes } : { status: "not_found" };
+  };
   const recorder = createPackageCheckpointRecorder({
     source: {
       async readChain() {
@@ -73,16 +90,9 @@ function recorderOver(
       },
     },
     payloads: {
-      async readImmutable({ institutionId, evidencePackageId, segmentHash }) {
-        expect(institutionId).toBe(INSTITUTION);
-        expect(evidencePackageId).toBe(PACKAGE);
-        reads.push(segmentHash);
-        if (options.payloadStatus === "throw") throw new Error("storage down");
-        if (options.payloadStatus === "unavailable")
-          return { status: "unavailable", reason: "timeout" };
-        const bytes = stored.get(segmentHash);
-        return bytes ? { status: "found", bytes } : { status: "not_found" };
-      },
+      readImmutable: options.reversed
+        ? reversedReads(readImmutable, ({ segmentHash }) => segmentHash).read
+        : readImmutable,
     },
     store,
     replayerFor: options.replayerFor ?? (() => replayer),
@@ -102,6 +112,25 @@ describe("createPackageCheckpointRecorder", () => {
     expect(rows.get(15)).toEqual(await checkpointOf(record, 15));
     expect(reads).toHaveLength(23);
     expect(await ask(recorder)).toEqual({ status: "current" });
+  });
+
+  it("writes the same checkpoints when reads end in reverse order", async () => {
+    const direct = recorderOver();
+    const reversed = recorderOver({ reversed: true });
+    expect(await ask(direct.recorder)).toEqual({ status: "recorded", written: 4 });
+    expect(await ask(reversed.recorder)).toEqual({ status: "recorded", written: 4 });
+    expect([...reversed.rows]).toEqual([...direct.rows]);
+    expect(reversed.reads).not.toEqual(direct.reads);
+  });
+
+  it("writes nothing when a read between others finds no object", async () => {
+    const missing = new Map(objects);
+    missing.delete(record.segments[7]!.segmentHash);
+    const { rows, recorder } = recorderOver({ objects: missing, reversed: true });
+    const direct = await ask(recorderOver({ objects: missing }).recorder);
+    expect(await ask(recorder)).toEqual(direct);
+    expect(direct.status).toBe("skipped");
+    expect(rows.size).toBe(0);
   });
 
   it("writes nothing when the stored object is not the one the head names", async () => {

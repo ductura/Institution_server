@@ -6,6 +6,7 @@ import { afterEach, expect, it } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createEventExplanationRoutesFor } from "./index.ts";
 
@@ -45,7 +46,7 @@ async function serve(answer: Answer) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createEventExplanationRoutesFor({ withActor }),
+    routes: createEventExplanationRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   return {
     url: `http://127.0.0.1:${running.port}/api/v1/works/${DOCUMENT}/event-explanations`,

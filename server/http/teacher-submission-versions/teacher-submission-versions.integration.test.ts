@@ -1,9 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
 import { roundOf, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createTeacherSubmissionVersionRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // SRV-PREDANO-7: the HTTP adapter of a submitted version and of the reading
 // progress per version over a fake transaction. The relation itself is the
@@ -12,6 +14,9 @@ const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "E".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const DOCUMENT = "izmisljeni-rad-0001";
+/** The label the work goes by while its assignment hides the students. */
+const LABEL = "9b2f0c1d-7e6a-4c3b-8d5e-1f2a3b4c5d6e";
+const LABELS = { [LABEL]: DOCUMENT };
 const HEADERS = { cookie: COOKIE, origin: ORIGIN, "content-type": "application/json" };
 const A = "3f6b2c1e-8a4d-4e2f-9b7c-0d1e2f3a4b5c";
 const B = "7c9d0e1f-2a3b-4c5d-8e6f-1a2b3c4d5e6f";
@@ -48,7 +53,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherSubmissionVersionRoutesFor({ withActor }),
+    routes: createTeacherSubmissionVersionRoutesFor({ withActor: withRefs(withActor, LABELS) }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}/submission-versions`;
   return { base, spy };
@@ -113,12 +118,44 @@ it("reads an earlier round: its text, its round and that it is not the live one"
   ]);
 });
 
+it.each([
+  ["slides", SLIDES_SNAPSHOT, { documentKind: "slides", workKind: "slides" }],
+  ["spreadsheet", SHEET_SNAPSHOT, { workKind: "spreadsheet" }],
+])("reads a submitted version of a %s work with its kind", async (_kind, body, fields) => {
+  const { base } = await fixture(
+    textReads({ text: [{ outcome: "found", revision: "1", kind: "saved", body }] }),
+  );
+  const response = await fetch(`${base}/1`, { headers: { cookie: COOKIE } });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    revision: 1,
+    round: 1,
+    current: false,
+    document: body,
+    ...fields,
+  });
+});
+
 it("reads the live submission as current", async () => {
   const { base } = await fixture(
     textReads({ text: [{ outcome: "found", revision: "2", kind: "submitted", body: TEXT }] }),
   );
   const response = await fetch(`${base}/2`, { headers: { cookie: COOKIE } });
   expect(await response.json()).toEqual({ revision: 2, round: 2, current: true, document: TEXT });
+});
+
+it("reads the work its label names, by its own id", async () => {
+  const { base, spy } = await fixture(
+    textReads({ text: [{ outcome: "found", revision: "2", kind: "submitted", body: TEXT }] }),
+  );
+  const response = await fetch(`${base.replace(DOCUMENT, LABEL)}/2`, {
+    headers: { cookie: COOKIE },
+  });
+  expect(response.status).toBe(200);
+  for (const rpc of ["app.teacher_work_get(", "app.read_work_export("]) {
+    expect(spy.mock.calls.find(([sql]) => sql.includes(rpc))?.[1]).toContain(DOCUMENT);
+  }
+  expect(spy.mock.calls.some(([, values]) => values?.includes(LABEL))).toBe(false);
 });
 
 it("reads 404 for a revision that is no version, never reading its text", async () => {

@@ -160,8 +160,13 @@ SELECT bag_eq(
             ('app.read_work_revision_due(text)'),
             -- NF-S-TIM-DOK-SRV-2: the keys the evidence read policies compare with (a team's shared document).
             ('app.evidence_visible_keys(text,text)'),
+            -- NF-S-TIM-DOK-SRV-2: whether the caller's team still has to start its document.
+            ('app.team_document_not_started(uuid)'),
+            -- NF-S-TIM-DOK-SRV-2: the state of a team's work for the caller.
+            ('app.my_team_work_state(uuid)'),
             -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
             ('app.my_team_submission_confirmations(uuid)'),
+            ('app.my_hidden_submission_records()'), ('app.my_workspace_works()'),
             -- IDE-F3-SRV-PREDAJA-BLOK: what the word range of the third submission major counts.
             ('app.read_submission_word_source(text,bigint)'),
             -- ARH-D2 (D-299): the trash of a student's draft and the deletion request of a submitted work.

@@ -197,12 +197,25 @@ describe("list", () => {
   });
 
   it("reads a student's list for a reader", async () => {
-    const { port, seen } = fake([]);
+    const { port, seen } = fake([{ id: STUDENT, shown_id: STUDENT }], []);
     expect(await port.list(TOKEN, ASSIGNMENT, STUDENT)).toEqual({
       status: "read",
       attachments: [],
     });
-    expect(seen[0]?.values).toEqual([ASSIGNMENT, STUDENT]);
+    expect(seen.map(({ values }) => values)).toEqual([
+      [ASSIGNMENT, STUDENT],
+      [ASSIGNMENT, STUDENT],
+    ]);
+  });
+
+  it("reads the list of the student a label stands for", async () => {
+    const label = "0c8a5a52-6f0e-4c57-9d0e-3c1f5f6f7a81";
+    const { port, seen } = fake([{ id: STUDENT, shown_id: label }], [ROW]);
+    expect(await port.list(TOKEN, ASSIGNMENT, label)).toMatchObject({ status: "read" });
+    expect(seen.map(({ values }) => values)).toEqual([
+      [ASSIGNMENT, label],
+      [ASSIGNMENT, STUDENT],
+    ]);
   });
 
   it("answers not_found for a malformed id without asking the database", async () => {
@@ -228,14 +241,28 @@ describe("list", () => {
 describe("read", () => {
   const RECORD_ROW = { ...ROW, assignmentId: ASSIGNMENT, studentId: STUDENT };
 
-  it("reads one attachment with the work it belongs to", async () => {
-    const { port, seen } = fake([RECORD_ROW]);
-    expect(await port.read(TOKEN, ATTACHMENT)).toEqual({
-      status: "read",
-      attachment: { ...ATTACHMENT_OUT, assignmentId: ASSIGNMENT, studentId: STUDENT },
-    });
-    expect(seen[0]?.sql).toContain("institution.read_work_attachment(");
-    expect(seen[0]?.values).toEqual([ATTACHMENT]);
+  it.each([true, false])(
+    "reads one attachment with its work (names withheld: %s)",
+    async (withheld) => {
+      const { port, seen } = fake([RECORD_ROW], [{ withheld }]);
+      expect(await port.read(TOKEN, ATTACHMENT)).toEqual({
+        status: "read",
+        attachment: {
+          ...ATTACHMENT_OUT,
+          assignmentId: ASSIGNMENT,
+          studentId: STUDENT,
+          namesWithheld: withheld,
+        },
+      });
+      expect(seen[0]?.sql).toContain("institution.read_work_attachment(");
+      expect(seen[0]?.values).toEqual([ATTACHMENT]);
+      expect(seen[1]?.sql).toContain("collaboration.work_refs_hide(");
+      expect(seen[1]?.values).toEqual([ASSIGNMENT]);
+    },
+  );
+
+  it("throws when it cannot tell whether the names are withheld", async () => {
+    await expect(fake([RECORD_ROW], []).port.read(TOKEN, ATTACHMENT)).rejects.toThrow();
   });
 
   it("answers not_found for a malformed id and for a refusal", async () => {

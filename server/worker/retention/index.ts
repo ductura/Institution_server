@@ -18,3 +18,11 @@ export {
   type RetentionWorker,
   type RetentionWorkerDeps,
 } from "./retention-worker.ts";
+export {
+  PURGE_REQUEST_KEYS_EVERY_MS,
+  PURGE_REQUEST_KEYS_JOB,
+  purgeRequestKeysJob,
+  REQUEST_KEY_RETENTION_HOURS,
+  requestKeysCut,
+  type RequestKeysPort,
+} from "./purge-request-keys.ts";

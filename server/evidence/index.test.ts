@@ -3,7 +3,7 @@ import * as domain from "../domain/index.ts";
 import * as area from "./index.ts";
 
 describe("server/evidence public interface", () => {
-  it("exports the service factory, the replay reader, the pending receipt signer, the retry decision and loop, the submission (SRV-18), the versions of a work (SRV-9A), the comparison of two versions (SRV-9E), the structured comparison for the submitted round and its fake (DAN-455), the closed body parser (M3.1), the commit resolution check and the nested key count (F4-EDI-R05-SRV B3), the object check and the sweep the worker composes (SRV-1502), the reconstruction checkpoint reads, recorder and store it composes (F4-PM2-R02), the reconstruction, decision and route of a submission for its database test (KR-V4-SRV) the evidence log proofs and the day key of a checkpoint (EVID-KLIJENT-PROVJERA-SRV) the domain's wire limits and snapshot check, the daily checkpoint job, its time stamps and the worker's read of the log (EVID-DNEVNI-ZIG), the RFC 3161 stamp of each submission receipt and its gap record (EVID-ZIG-PREDAJE), the witness key reader and writer of the public anchor (EVID-JAVNO-SIDRO), the owner's evidence export, its builder and its offline check (NF-S-EVID-IZVOZ-SRV), the nightly chain check of the works changed in a day with the chain check it shares with the CLI (SRV-DNEVNIK-NOCNA-PROVJERA), and the record, attribution and contribution of a team's shared document with the reconstruction they share (NF-S-TIM-DOK-SRV-2), and the message to the mentor with a submission and its bound (ED-OGL-6-SRV), nothing else", () => {
+  it("exports the service factory, the replay reader, the pending receipt signer, the retry decision and loop, the submission (SRV-18), the versions of a work (SRV-9A), the comparison of two versions (SRV-9E), the structured comparison for the submitted round and its fake (DAN-455), the closed body parser (M3.1), the commit resolution check and the nested key count (F4-EDI-R05-SRV B3), the object check and the sweep the worker composes (SRV-1502), the reconstruction checkpoint reads, recorder and store it composes (F4-PM2-R02), the reconstruction, decision and route of a submission for its database test (KR-V4-SRV) the evidence log proofs and the day key of a checkpoint (EVID-KLIJENT-PROVJERA-SRV) the domain's wire limits and snapshot check, the daily checkpoint job, its time stamps and the worker's read of the log (EVID-DNEVNI-ZIG), the RFC 3161 stamp of each submission receipt and its gap record (EVID-ZIG-PREDAJE), the witness key reader and writer of the public anchor (EVID-JAVNO-SIDRO), the owner's evidence export, its builder and its offline check (NF-S-EVID-IZVOZ-SRV), the nightly chain check of the works changed in a day with the chain check it shares with the CLI (SRV-DNEVNIK-NOCNA-PROVJERA), and the record, attribution and contribution of a team's shared document with the reconstruction they share (NF-S-TIM-DOK-SRV-2), and the message to the mentor with a submission and its bound (ED-OGL-6-SRV), and the shape of a restore the process summary shares with the replay (VR-2b), nothing else", () => {
     expect(Object.keys(area).sort()).toEqual([
       "DAILY_ROOT_OBJECT_GROUP",
       "DAY_MS",
@@ -36,8 +36,10 @@ describe("server/evidence public interface", () => {
       "SUBMISSION_TIMESTAMP_GROUP",
       "TEAM_DOCUMENT_NOTICE",
       "answerWorkVersions",
+      "answerWorkVersionsSecond",
       "attributeChain",
       "blocksOf",
+      "boundedPayloadReads",
       "buildEvidenceExport",
       "chainStepReplayers",
       "compareStructuredSnapshots",
@@ -72,14 +74,17 @@ describe("server/evidence public interface", () => {
       "nightlyChainCheckLogSinks",
       "normalizeSubmissionMessage",
       "objectKeysWritten",
+      "orderedReads",
       "parseClosedJsonObject",
       "parseWitnessVerifierKey",
       "readEvidenceExport",
       "readReplayPage",
+      "readTeamChangesPage",
       "receiptBindingMismatch",
       "reconstructSubmission",
       "reconstructSubmissionRecord",
       "registerNightlyChainCheck",
+      "restoreShaped",
       "runSubmissionVerdictPass",
       "signatureRetryDelayMs",
       "stampSubmissionReceipt",
@@ -93,7 +98,9 @@ describe("server/evidence public interface", () => {
       "verifyEvidenceChainSource",
       "verifyEvidenceExport",
       "verifyVersionedDocumentSnapshot",
+      "verifyWorkSnapshot",
       "witnessVerifierKey",
+      "workKindFields",
     ]);
   });
 

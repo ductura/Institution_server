@@ -177,7 +177,7 @@ function chainRows(
         ? null
         : (change.receipt?.(index, receiptTexts[index]!) ?? receiptTexts[index]),
       receiptSignature: pending ? null : signatures[index],
-      initialDocument: change.initialDocument ?? revisionZero,
+      initialDocument: index === 0 ? (change.initialDocument ?? revisionZero) : null,
     };
   });
 }
@@ -248,7 +248,11 @@ type Storage = {
   >;
 };
 
-function mounted(works: Record<string, Row[]>, payloads: Storage = storage()) {
+function mounted(
+  works: Record<string, Row[]>,
+  payloads: Storage = storage(),
+  now: () => Date = () => NOW,
+) {
   const lines: { level: LogLevel; event: string; fields: Record<string, unknown> | undefined }[] =
     [];
   const log = (level: LogLevel, event: string, fields?: Record<string, unknown>) =>
@@ -261,6 +265,7 @@ function mounted(works: Record<string, Row[]>, payloads: Storage = storage()) {
     }),
     readKeys: async () => ({ status: "ok", keys: [key] }),
     payloads,
+    now: () => now().getTime(),
   });
   const deps: NightlyChainCheckDeps = {
     evidenceDomainId: DOMAIN,
@@ -271,7 +276,7 @@ function mounted(works: Record<string, Row[]>, payloads: Storage = storage()) {
   };
   const jobs: RetentionJob[] = [];
   registerNightlyChainCheck((job) => jobs.push(job), deps);
-  const worker = createNightlyChainCheckWorker({ job: jobs[0]!, log, now: () => NOW });
+  const worker = createNightlyChainCheckWorker({ job: jobs[0]!, log, now });
   return { worker, lines, deps, payloads };
 }
 
@@ -345,7 +350,14 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
     expect(lines.find((line) => line.event === NIGHTLY_CHAIN_PASS_EVENT)).toEqual({
       level: "error",
       event: NIGHTLY_CHAIN_PASS_EVENT,
-      fields: { day: "2026-12-12", checked: 6, broken: 4, gone: 0, pendingSegments: 1 },
+      fields: {
+        day: "2026-12-12",
+        checked: 6,
+        broken: 4,
+        gone: 0,
+        unverified: 0,
+        pendingSegments: 1,
+      },
     });
     expect(
       lines.find((line) => line.event === NIGHTLY_CHAIN_CHECK_RUN_EVENT)?.fields,
@@ -375,6 +387,7 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
       checked: 1,
       broken: 0,
       gone: 0,
+      unverified: 0,
       pendingSegments: hashes.length - 1,
     });
     expect(payloads.readImmutable).toHaveBeenCalledTimes(1);
@@ -393,6 +406,7 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
       checked: 1,
       broken: 0,
       gone: 0,
+      unverified: 0,
       pendingSegments: hashes.length,
     });
     expect(alarms(lines)).toEqual([]);
@@ -402,10 +416,149 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
     const payloads = {
       readImmutable: vi.fn(async () => ({ status: "unavailable" as const, reason: "timeout" })),
     };
-    const { worker, lines } = mounted({ [WORK_INTACT]: chainRows(WORK_INTACT) }, payloads);
+    const { worker, lines } = mounted(
+      { [WORK_INTACT]: chainRows(WORK_INTACT), [WORK_PENDING]: chainRows(WORK_PENDING) },
+      payloads,
+    );
     expect(await worker.runPass()).toEqual([
       expect.objectContaining({ count: null, code: "chain_unavailable" }),
     ]);
     expect(alarms(lines)).toEqual([]);
+  });
+
+  it("finishes the slot with an unreadable work as its own outcome, and does not run it again", async () => {
+    const { worker, lines } = mounted({
+      // A position that is no number: the database port answers invalid_row for this work alone.
+      [WORK_INTACT]: chainRows(WORK_INTACT).map((row) => ({ ...row, position: "x" })),
+      [WORK_PENDING]: chainRows(WORK_PENDING),
+    });
+    expect(await worker.runPass()).toEqual([expect.objectContaining({ count: 1, code: null })]);
+    expect(alarms(lines)).toEqual([
+      expect.objectContaining({
+        evidencePackageId: WORK_INTACT,
+        problem: "unreadable",
+        detail: "database_invalid_row",
+      }),
+    ]);
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        level: "error",
+        event: NIGHTLY_CHAIN_PASS_EVENT,
+        fields: expect.objectContaining({ checked: 1, broken: 0, unverified: 1 }),
+      }),
+    );
+    expect(await worker.runPass()).toEqual([]);
+  });
+
+  describe("over several nights, one wake an hour", () => {
+    const HOUR = 60 * 60 * 1000;
+    const TIMEOUT = { status: "unavailable" as const, reason: "timeout" };
+
+    /** The worker with a clock that moves an hour before each wake, and a storage `fault`. */
+    function nights(
+      works: Record<string, Row[]>,
+      fault: (work: string, hash: string, hour: number) => typeof TIMEOUT | null,
+    ) {
+      let hour = -1;
+      const intact = storage();
+      const payloads: Storage = {
+        readImmutable: vi.fn(
+          async (input) =>
+            fault(input.evidencePackageId, input.segmentHash, hour) ??
+            (await intact.readImmutable(input)),
+        ),
+      };
+      const run = mounted(works, payloads, () => new Date(NOW.getTime() + hour * HOUR));
+      const summaries = () =>
+        run.lines
+          .filter((line) => line.event === NIGHTLY_CHAIN_PASS_EVENT)
+          .map(({ fields }) => ({
+            day: fields?.["day"],
+            checked: fields?.["checked"],
+            unverified: fields?.["unverified"],
+          }));
+      const wake = async (times: number) => {
+        for (let i = 0; i < times; i += 1) {
+          hour += 1;
+          await run.worker.runPass();
+        }
+      };
+      return { ...run, wake, summaries };
+    }
+
+    const isSegment = (hash: string) => hashes.includes(hash);
+
+    it("finishes each night by itself when two works stay unreadable", async () => {
+      const { wake, summaries, lines, payloads } = nights(
+        {
+          [WORK_INTACT]: chainRows(WORK_INTACT),
+          [WORK_PENDING]: chainRows(WORK_PENDING),
+        },
+        (_work, hash) => (isSegment(hash) ? TIMEOUT : null),
+      );
+      const night = { checked: 0, unverified: 2 };
+      await wake(3);
+      expect(summaries()).toEqual([{ day: "2026-12-12", ...night }]);
+      // Nothing more is read or alarmed until the next midnight.
+      const reads = payloads.readImmutable.mock.calls.length;
+      await wake(18);
+      expect(payloads.readImmutable.mock.calls.length).toBe(reads);
+      expect(alarms(lines)).toHaveLength(2);
+      await wake(48);
+      expect(summaries()).toEqual([
+        { day: "2026-12-12", ...night },
+        { day: "2026-12-13", ...night },
+        { day: "2026-12-14", ...night },
+      ]);
+      expect(alarms(lines)).toHaveLength(6);
+    });
+
+    it.each([1, 2])(
+      "keeps the night open through an outage and checks all %i of its works after it",
+      async (count) => {
+        const { wake, summaries, lines } = nights(
+          Object.fromEntries(
+            [WORK_INTACT, WORK_PENDING].slice(0, count).map((work) => [work, chainRows(work)]),
+          ),
+          (_work, _hash, hour) => (hour < 30 ? TIMEOUT : null),
+        );
+        await wake(30);
+        expect(summaries()).toEqual([]);
+        await wake(1);
+        expect(summaries()).toEqual([
+          { day: "2026-12-12", checked: count, unverified: 0 },
+          { day: "2026-12-13", checked: count, unverified: 0 },
+        ]);
+        expect(alarms(lines)).toEqual([]);
+      },
+    );
+
+    it("reads a work again an hour later when its own object failed for a moment", async () => {
+      const { wake, summaries, lines } = nights(
+        {
+          [WORK_INTACT]: chainRows(WORK_INTACT),
+          [WORK_PENDING]: chainRows(WORK_PENDING),
+        },
+        (work, hash, hour) =>
+          hour === 0 && work === WORK_INTACT && isSegment(hash) ? TIMEOUT : null,
+      );
+      await wake(1);
+      expect(summaries()).toEqual([]);
+      await wake(1);
+      expect(summaries()).toEqual([{ day: "2026-12-12", checked: 2, unverified: 0 }]);
+      expect(alarms(lines)).toEqual([]);
+    });
+
+    it("does not take a work that is gone as proof that the storage answers", async () => {
+      const { wake, summaries, lines } = nights(
+        { [WORK_INTACT]: [], [WORK_PENDING]: chainRows(WORK_PENDING) },
+        (_work, _hash, hour) => (hour < 5 ? TIMEOUT : null),
+      );
+      await wake(5);
+      expect(summaries()).toEqual([]);
+      await wake(1);
+      expect(summaries()).toEqual([{ day: "2026-12-12", checked: 1, unverified: 0 }]);
+      expect(alarms(lines)).toEqual([]);
+    });
   });
 });

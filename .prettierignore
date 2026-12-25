@@ -32,6 +32,10 @@ docs/plan/PLAN-MIGRACIJE.md
 config/faculties/*/declaration/*.json
 # Lekta source excerpts, kept byte for byte: tests/unit/lekta/package.test.ts compares their sha256
 tests/unit/lekta/fixtures/
+# The files of a Lekta release (scripts/lekta-izdanje.ts), byte for byte: tests/unit/lekta/izdanje.test.ts
+# compares their sha256 with the release's own manifest.
+server/domain/lekta/paketi/
+server/domain/lekta/izdanje.json
 # Saved snapshots of public pages (tools/ispitni-rokovi/fixtures/README.md); kept byte for byte.
 tools/ispitni-rokovi/fixtures/
 # Written by scripts/raz-model/train.ts (RAZ-3-MODEL): one line of learned weights,
@@ -40,3 +44,10 @@ server/text-analysis/model/weights-v1.json
 
 # Studio snapshots are canonical JSON, hashed byte for byte by the editor.
 server/evidence/fixtures/studio-*.json
+# Citation styles and shared examples, byte for byte as in ductura/Institution_front_web_chrome
+# (DAN-1678); server/downloads/export/citation-examples.test.ts compares their sha256.
+server/domain/citation/styles/
+server/domain/citation/examples.json
+# Works recorded by the replay before IP-17 B (edit-steps-block-cache.test.ts): one line of
+# machine output, never rewritten by hand.
+server/external/storage/edit-steps-recorded-works.json

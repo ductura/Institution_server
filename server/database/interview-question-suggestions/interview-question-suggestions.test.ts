@@ -2,6 +2,7 @@
 // over a fake transaction. Every id, token and text is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { createInterviewQuestionSuggestions } from "./index.ts";
@@ -28,7 +29,7 @@ function port(answer: Answer) {
       },
     });
   };
-  return { suggestions: createInterviewQuestionSuggestions(withActor), seen };
+  return { suggestions: createInterviewQuestionSuggestions(withRefs(withActor)), seen };
 }
 
 const thrown = (code: string) => () => {

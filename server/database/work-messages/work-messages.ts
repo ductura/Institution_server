@@ -9,6 +9,7 @@
 // and "no relation", C-23), ZD422 invalid, anything else unavailable. A row
 // of an unexpected shape is unavailable too.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type WorkMessage = {
   readonly id: string;
@@ -28,6 +29,8 @@ export type WorkMessages = {
     token: string,
     documentId: string,
     text: string,
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<WorkMessageCreated | WorkMessageRefusal>;
   list(token: string, documentId: string): Promise<WorkMessageList | WorkMessageRefusal>;
 };
@@ -35,6 +38,8 @@ export type WorkMessages = {
 const SQL = {
   create:
     'SELECT message_id AS id, sender_role AS "senderRole", $2::text AS text, created_at AS "createdAt" FROM collaboration.create_work_message($1, $2)',
+  createWithKey:
+    'SELECT message_id AS id, sender_role AS "senderRole", $3::text AS text, created_at AS "createdAt" FROM collaboration.create_work_message_with_key($1, $2::uuid, $3)',
   list: 'SELECT message_id AS id, sender_role AS "senderRole", body AS text, created_at AS "createdAt" FROM collaboration.list_work_messages($1)',
 } as const;
 
@@ -54,7 +59,8 @@ function refusal(thrown: unknown): WorkMessageRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid" };
+  // ZD409 is only the request key with other content; the route declares no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid" };
   return { status: "unavailable" };
 }
 
@@ -75,10 +81,11 @@ function toMessage(row: Record<string, unknown>): WorkMessage {
 export function createWorkMessages(withActor: WithActor): WorkMessages {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, id: string) => Promise<T>,
   ): Promise<T | WorkMessageRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -87,16 +94,19 @@ export function createWorkMessages(withActor: WithActor): WorkMessages {
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
-    create: (token, documentId, text) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.create, [documentId, text]);
+    create: (token, documentId, text, requestKey) =>
+      run(token, documentId, async (tx, id) => {
+        const rows =
+          requestKey === undefined
+            ? await rowsOf(tx, SQL.create, [id, text])
+            : await rowsOf(tx, SQL.createWithKey, [id, requestKey, text]);
         if (rows.length !== 1) throw new Malformed();
         return { status: "created" as const, message: toMessage(rows[0]!) };
       }),
     list: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, id) => ({
         status: "ok" as const,
-        messages: (await rowsOf(tx, SQL.list, [documentId])).map(toMessage),
+        messages: (await rowsOf(tx, SQL.list, [id])).map(toMessage),
       })),
   };
 }

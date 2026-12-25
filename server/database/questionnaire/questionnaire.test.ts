@@ -35,6 +35,18 @@ describe("questionnaire store", () => {
     expect(seen[0]?.text).toContain("app.create_questionnaire");
     expect(seen[0]?.values).toEqual([COURSE, "Izmišljeno istraživanje", JSON.stringify(QUESTIONS)]);
   });
+  it("creates with the request key after the course (ARH-S9b)", async () => {
+    seen.length = 0;
+    const key = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    const store = createQuestionnaireStore(fake(() => [{ id: ID }]));
+    await expect(store.create(TOKEN, COURSE, "Naslov", QUESTIONS, key)).resolves.toBe(ID);
+    expect(seen).toEqual([
+      {
+        text: "SELECT app.create_questionnaire_with_key($1::uuid, $2::uuid, $3::text, $4::jsonb) AS id",
+        values: [COURSE, key, "Naslov", JSON.stringify(QUESTIONS)],
+      },
+    ]);
+  });
   it("refuses a bad title or list before a round trip", async () => {
     seen.length = 0;
     const store = createQuestionnaireStore(fake(() => [{ id: ID }]));
@@ -110,5 +122,19 @@ describe("questionnaire store", () => {
     expect(result.export.responseCount).toBe(5);
     expect(result.export.rows.map((row) => row.n)).toEqual([1, 2, 3, 4, 5]);
     expect(Object.keys(result.export.rows[0] ?? {}).sort()).toEqual(["n", "values"]);
+  });
+
+  it("enters a paper sheet by hand; ARH-S9b: with a request key asks the function with the key", async () => {
+    const key = "00000000-0000-4000-8000-0000000000d1";
+    const answers = [{ questionId: ID, value: 4 }];
+    seen.length = 0;
+    const store = createQuestionnaireStore(fake(() => []));
+    await store.enterByHand(TOKEN, ID, answers);
+    await store.enterByHand(TOKEN, ID, answers, key);
+    expect(seen).toHaveLength(2);
+    expect(seen[0]!.text).not.toContain("_with_key(");
+    expect(seen[0]!.values).toEqual([ID, JSON.stringify(answers)]);
+    expect(seen[1]!.text).toContain("app.manual_questionnaire_response_with_key(");
+    expect(seen[1]!.values).toEqual([ID, key, JSON.stringify(answers)]);
   });
 });

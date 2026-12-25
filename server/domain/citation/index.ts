@@ -9,9 +9,26 @@ export {
   formatBibliographyEntry,
   formatCitationInText,
   formatInText,
+  formatNumericCitation,
   normalizePages,
   sortBibliography,
 } from "./format.ts";
+export type { CitationWords } from "./footnote-notes.ts";
+export { formatIeeeBibliographyEntry } from "./ieee.ts";
+export { formatNumberedBibliographyEntry } from "./numbered.ts";
+export {
+  hasCitations,
+  printedReferences,
+  type CitingDocument,
+  type PrintedCitation,
+  type PrintedReferences,
+} from "./printed.ts";
+export {
+  isKnownPrintVersion,
+  KNOWN_PRINT_VERSIONS,
+  RECORDED_PRINT_VERSION,
+} from "./print-version.ts";
+export { PRINTED_STYLE_IDS, PRINTED_STYLES, type PrintedStyleId } from "./styles.ts";
 export { CitationStyleError, parseCitationStyle, type CitationStyle } from "./style.ts";
 export * from "./types.ts";
 

@@ -1,5 +1,8 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
+/** One change; only the opening of a round carries the key of its request. */
+type Command = { readonly op?: string; readonly requestKey?: string };
 type Refused = {
   status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };
@@ -10,6 +13,10 @@ type Result = { status: "ok"; body: unknown } | Refused;
 // refuses a second commit.
 const READ = "SELECT collaboration.list_studio_assessments($1) AS feed";
 const WRITE = "SELECT true AS saved FROM collaboration.write_studio_assessment($1, $2)";
+// The same write once per key (ARH-C1): a repeat of an answered request changes
+// nothing, a key with other content is ZD409.
+const WRITE_WITH_KEY =
+  "SELECT true AS saved FROM collaboration.write_studio_assessment_with_key($1, $2, $3)";
 
 function refused(error: unknown): Refused {
   try {
@@ -32,12 +39,17 @@ function refused(error: unknown): Refused {
 }
 
 export function createStudioAssessments(withActor: WithActor) {
-  async function run(token: string, documentId: string, command?: object): Promise<Result> {
+  async function run(token: string, documentId: string, command?: Command): Promise<Result> {
+    const { requestKey, ...content } = command ?? {};
     try {
-      return await withActor(token, async (tx): Promise<Result> => {
+      return await withWork(withActor, token, documentId, async (tx, { id }): Promise<Result> => {
         const { rows } = await tx.query<Record<string, unknown>>(
-          command ? WRITE : READ,
-          command ? [documentId, JSON.stringify(command)] : [documentId],
+          command ? (requestKey === undefined ? WRITE : WRITE_WITH_KEY) : READ,
+          [
+            id,
+            ...(command ? [JSON.stringify(content)] : []),
+            ...(requestKey === undefined ? [] : [requestKey]),
+          ],
         );
         const row = rows[0];
         if (rows.length !== 1 || !row) throw new Error("Missing assessment result");
@@ -55,6 +67,6 @@ export function createStudioAssessments(withActor: WithActor) {
   }
   return {
     list: (token: string, documentId: string) => run(token, documentId),
-    write: (token: string, documentId: string, command: object) => run(token, documentId, command),
+    write: (token: string, documentId: string, command: Command) => run(token, documentId, command),
   };
 }

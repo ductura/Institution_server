@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "kbfdj",
   "profil": "kbfdj-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbfdj/drafts/kbfdj-diplomski.json",
-      "sha256": "51a2b51c1a499047bf8512a9058ac47be7c136a20e04837d406213c0b141b10c"
+      "sha256": "4dec0cb82e7579aab968fdaa2e08c4da1434d9118022368d06d8ca239a2caa34"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "kbfdj-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
@@ -47,7 +49,9 @@
       "id": "kbfdj-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
@@ -126,6 +130,122 @@
       "quote": "Velicina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedece velicine: lijeva 35 mm, a desna, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman, velicine 12pt uz prored 1,5.",
       "sourceId": "kbfdj-pravilnik-diplomski-2025",
       "sourcePage": "Prilog 2 \"Upute za izradu diplomskoga rada\", str. 18",
+      "scored": true
+    },
+    {
+      "id": "kbfdj-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (30 do 60 kartica)",
+      "vrijednost": {
+        "min": 54000,
+        "max": 108000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
+        "lokator": "Prilog 2 \"Upute za izradu diplomskoga rada\", str. 18"
+      },
+      "ruleId": "kbfdj-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg rada (30 do 60 kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "treba imati najmanje 30, a najviše 60 kartica (kartica= 1800 slovnih mjesta: znakova s prazninama) ne računajući sažetak, sadržaj, popis literature i priloge.",
+      "sourceId": "kbfdj-pravilnik-diplomski-2025",
+      "sourcePage": "Prilog 2 \"Upute za izradu diplomskoga rada\", str. 18",
+      "scored": true
+    },
+    {
+      "id": "kbfdj-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
+        "lokator": "Prilog 2 \"Upute za izradu diplomskoga rada\", str. 18"
+      },
+      "ruleId": "kbfdj-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetak od 250 riječi i 3 do 5 ključnih riječi, i to navedenim redoslijedom",
+      "sourceId": "kbfdj-pravilnik-diplomski-2025",
+      "sourcePage": "Prilog 2 \"Upute za izradu diplomskoga rada\", str. 18",
+      "scored": true
+    },
+    {
+      "id": "kbfdj-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
+        "lokator": "Prilog 2 \"Upute za izradu diplomskoga rada\", Izgled rada"
+      },
+      "ruleId": "kbfdj-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "quote": "Kratak opis slike stavlja se neposredno ispod slike, a kratak opis tablice iznad tablice.",
+      "sourceId": "kbfdj-pravilnik-diplomski-2025",
+      "sourcePage": "Prilog 2 \"Upute za izradu diplomskoga rada\", Izgled rada",
+      "scored": false
+    },
+    {
+      "id": "kbfdj-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz slike i tablice preuzete iz literature",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
+        "lokator": "Prilog 2 \"Upute za izradu diplomskoga rada\", I. Osnovne cjeline"
+      },
+      "ruleId": "kbfdj-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz slike i tablice preuzete iz literature",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri navođenju slika, tablica i ostalih podataka preuzetih iz literature potrebno je citirati upotrijebljenu literaturu.",
+      "sourceId": "kbfdj-pravilnik-diplomski-2025",
+      "sourcePage": "Prilog 2 \"Upute za izradu diplomskoga rada\", I. Osnovne cjeline",
+      "scored": true
+    },
+    {
+      "id": "kbfdj-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis literature",
+        "Sadržaj"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
+        "lokator": "Prilog 2 \"Upute za izradu diplomskoga rada\", I. Osnovne cjeline"
+      },
+      "ruleId": "kbfdj-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "treba sadržavati sljedeće cjeline: uvod, glavni dio, zaključak, popis literature i sadržaj.",
+      "sourceId": "kbfdj-pravilnik-diplomski-2025",
+      "sourcePage": "Prilog 2 \"Upute za izradu diplomskoga rada\", I. Osnovne cjeline",
       "scored": true
     }
   ]

@@ -16,7 +16,20 @@ type Reader = (
   token: string,
   withActor: WithActor,
   id: string,
-) => Promise<{ kind: "ok"; students: unknown[] } | { kind: "unauthorized" | "unavailable" }>;
+) => Promise<
+  { kind: "ok"; students: unknown[]; withheld?: boolean } | { kind: "unauthorized" | "unavailable" }
+>;
+
+/**
+ * The first version of a list has no shape for an assignment that hides the names, so it answers
+ * 503 for one; the second version sends its rows with labels.
+ */
+const refusingWithheld =
+  (read: Reader): Reader =>
+  async (...input) => {
+    const answer = await read(...input);
+    return answer.kind === "ok" && answer.withheld === true ? { kind: "unavailable" } : answer;
+  };
 
 function listRoute(id: string, param: string, read: Reader, withActor: WithActor): Route {
   const contract = ROUTES.find((route) => route.id === id);
@@ -45,14 +58,12 @@ function listRoute(id: string, param: string, read: Reader, withActor: WithActor
 }
 
 export function createTeacherRosterRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
+  const ofAssignment = (id: string, read: Reader) => listRoute(id, "assignmentId", read, withActor);
   return [
     listRoute("teacher.course-students.get", "courseId", readTeacherRoster, withActor),
-    listRoute("teacher.assignment-overview.get", "assignmentId", readAssignmentOverview, withActor),
-    listRoute(
-      "teacher.assignment-follow-up.get",
-      "assignmentId",
-      readAssignmentFollowUp,
-      withActor,
-    ),
+    ofAssignment("teacher.assignment-overview.get", refusingWithheld(readAssignmentOverview)),
+    ofAssignment("teacher.assignment-overview-second.get", readAssignmentOverview),
+    ofAssignment("teacher.assignment-follow-up.get", refusingWithheld(readAssignmentFollowUp)),
+    ofAssignment("teacher.assignment-follow-up-second.get", readAssignmentFollowUp),
   ];
 }

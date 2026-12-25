@@ -7,6 +7,7 @@ import { buildV4ReviewWork, V4_REVIEW } from "../../../test-support/v4-work/inde
 import { createDatabases, createLayers, startServer } from "../index.ts";
 
 import { createCommentRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const DOC = "izmisljeni-rad-v4";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000e3";
@@ -58,7 +59,10 @@ it("returns V4 tables and code from the submitted range and preserves the old re
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: createCommentRoutesFor({ withActor }, { payloads: { readImmutable } }),
+    routes: createCommentRoutesFor(
+      { withActor: withRefs(withActor) },
+      { payloads: { readImmutable } },
+    ),
   });
   try {
     const url =

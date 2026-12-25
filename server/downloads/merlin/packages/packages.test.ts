@@ -52,12 +52,23 @@ function body(text: string): string {
 function student(n: number, familyName: string, givenName: string, revision: number | null) {
   return {
     studentId: sid(n),
+    shownId: sid(n),
     familyName,
     givenName,
     work:
       revision === null
         ? null
-        : { documentId: `rad-${n}`, submitted: true, revision, body: body(`Izmišljeni rad ${n}`) },
+        : {
+            documentId: `rad-${n}`,
+            submitted: true,
+            revision,
+            body: body(`Izmišljeni rad ${n}`),
+            submission: {
+              requestedMinute: "2026-12-20T21:14:00.000Z",
+              citationStyle: "fpzg",
+              printVersion: 1,
+            },
+          },
   } satisfies SubmittedWorkSource;
 }
 const submission = (n: number, revision: number | null) => ({
@@ -77,6 +88,7 @@ async function roster(): Promise<MerlinRoster> {
       student(3, "Anić", "Demo", 2),
     ],
     LABELS.exportLabels,
+    false,
   );
 }
 
@@ -146,7 +158,10 @@ describe("buildMerlinPackageZip", () => {
   });
 
   it("carries only the CSV and the fingerprints without a submission", () => {
-    const zip = buildMerlinPackageZip({ rows: [], files: [], studentIds: [] }, LABELS);
+    const zip = buildMerlinPackageZip(
+      { rows: [], files: [], studentIds: [], withheld: false },
+      LABELS,
+    );
     expect(readZip(zip.bytes).map((e) => e.name)).toEqual([
       MERLIN_PACKAGE_CSV,
       MERLIN_PACKAGE_FINGERPRINTS,

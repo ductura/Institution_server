@@ -5,6 +5,7 @@
 // is a named gap, not a failure; nothing states who wrote the text and no
 // time per change is written. Every value is invented.
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
@@ -53,18 +54,20 @@ const options: OwnWorksPackageOptions = {
   docxLabels: merlinHr.exportLabels,
   convertPdf: null,
   readme: "Izmisljeni opis paketa.",
+  citationsNotPrinted: "Izmisljena oznaka o navodima.",
 };
 const fakePdf = async () => Buffer.from("%PDF-izmisljeni");
 
-async function contents(): Promise<OwnWorksPackageContents> {
+/** `submitted` is the text of the one submission, of WORK_A. */
+async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
   const digest = await digestSubmissionReceiptPayloadV2({
     ...PAYLOAD,
     documentId: WORK_A,
-    artifactSha256: sha(new TextEncoder().encode(BODY)),
+    artifactSha256: sha(new TextEncoder().encode(submitted)),
   });
   const source = await sourceOf(
-    { ...PAYLOAD, documentId: WORK_A, artifactSha256: sha(new TextEncoder().encode(BODY)) },
-    BODY,
+    { ...PAYLOAD, documentId: WORK_A, artifactSha256: sha(new TextEncoder().encode(submitted)) },
+    submitted,
   );
   expect(source.payloadDigestSha256).toBe(digest.sha256);
   return {
@@ -83,14 +86,16 @@ async function contents(): Promise<OwnWorksPackageContents> {
           segments: [
             {
               segmentHash: "b".repeat(64),
+              own: true,
               receipt: {
                 payload: JSON.stringify({ demo: "potvrda-segmenta" }),
                 signature: { demo: 1 },
               },
             },
-            { segmentHash: "c".repeat(64), receipt: null },
+            { segmentHash: "c".repeat(64), own: true, receipt: null },
           ],
         },
+        team: null,
       },
       {
         workId: WORK_A,
@@ -101,6 +106,7 @@ async function contents(): Promise<OwnWorksPackageContents> {
         academicYear: "2026/2027",
         latest: { revision: 7, body: BODY, savedAt: SAVED_AT },
         evidence: null,
+        team: null,
       },
     ],
     submissions: [
@@ -110,8 +116,8 @@ async function contents(): Promise<OwnWorksPackageContents> {
         assignmentId: PAYLOAD.assignmentId,
         revision: PAYLOAD.revision,
         requestedAt: REQUESTED_AT,
-        artifactSha256: sha(new TextEncoder().encode(BODY)),
-        body: BODY,
+        artifactSha256: sha(new TextEncoder().encode(submitted)),
+        body: submitted,
         receipt: {
           payload: source.receiptPayload,
           payloadDigestSha256: source.payloadDigestSha256,
@@ -153,13 +159,57 @@ const manifestOf = (files: Map<string, Uint8Array>) =>
       folder: string;
       workId: string;
       submissions: { folder: string; files: string[]; gaps: string[] }[];
+      sharedWork: boolean;
       latestVersion: { revision: number; files: string[] } | null;
+      evidenceFile: string | null;
       gaps: string[];
     }[];
     files: { name: string; bytes: number; sha256: string }[];
   };
 
+/** One of the shared examples (DAN-1678): a v4 work that cites. */
+const CITING = JSON.stringify(
+  (
+    JSON.parse(
+      readFileSync(new URL("../../domain/citation/examples.json", import.meta.url), "utf8"),
+    ) as { cases: { document: unknown }[] }
+  ).cases[0]!.document,
+);
+
 describe("buildOwnWorksPackage", () => {
+  it("says which work has files without its citations, and nothing for the others", async () => {
+    const c = await contents();
+    const [first, second] = c.works;
+    const citing = { ...first!, latest: { ...first!.latest!, body: CITING } };
+    const files = unzipStored((await built({ ...c, works: [citing, second!] })).bytes);
+    const manifest = manifestOf(files);
+    const marked = manifest.works.filter((work) => work.gaps.includes("citations_not_printed"));
+    expect(marked.map((work) => work.workId)).toEqual([WORK_B]);
+    expect(manifest.works.flatMap((work) => work.submissions.flatMap((s) => s.gaps))).not.toContain(
+      "citations_not_printed",
+    );
+    expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(
+      `${options.readme}\n\n${marked[0]!.folder}: ${options.citationsNotPrinted}\n`,
+    );
+    // The stored text still holds every citation.
+    expect(decoder.decode(files.get(`${marked[0]!.folder}/zadnja-verzija.json`)!)).toBe(CITING);
+  });
+
+  it("says it for a submission too, on that submission and once in the notice", async () => {
+    const files = unzipStored((await built(await contents(CITING))).bytes);
+    const manifest = manifestOf(files);
+    const [submitted, other] = [WORK_A, WORK_B].map((id) =>
+      manifest.works.find((work) => work.workId === id)!,
+    );
+    expect(submitted!.submissions.map((s) => s.gaps.includes("citations_not_printed"))).toEqual([
+      true,
+    ]);
+    expect(other!.gaps).not.toContain("citations_not_printed");
+    expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(
+      `${options.readme}\n\n${submitted!.folder}: ${options.citationsNotPrinted}\n`,
+    );
+  });
+
   it("holds the expected names, the same portable record bytes and a verifying signature", async () => {
     const c = await contents();
     const result = await built(c, { ...options, convertPdf: fakePdf });
@@ -225,8 +275,12 @@ describe("buildOwnWorksPackage", () => {
     ]);
     expect(manifest.works[1]!.latestVersion).toEqual({
       revision: 2,
-      files: ["evidencija.json", "zadnja-verzija.docx", "zadnja-verzija.json"],
+      files: ["zadnja-verzija.docx", "zadnja-verzija.json"],
     });
+    expect(manifest.works.map((w) => [w.sharedWork, w.evidenceFile, w.gaps])).toEqual([
+      [false, null, []],
+      [false, "evidencija.json", []],
+    ]);
     expect(manifest.files.map((f) => f.name)).toEqual(result.names.slice(1));
     for (const entry of manifest.files) {
       const bytes = files.get(entry.name)!;
@@ -300,6 +354,92 @@ describe("buildOwnWorksPackage", () => {
     expect(manifest.works[0]!.submissions[0]!.gaps).toContain(
       "portable_record_unavailable:key_missing",
     );
+  });
+
+  it("carries another member's segment as its hash alone and says so", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const evidence = workB!.evidence!;
+    const [mine] = evidence.segments;
+    const result = await built({
+      ...c,
+      works: [
+        workB!,
+        {
+          ...workA!,
+          latest: null,
+          evidence: {
+            ...evidence,
+            segments: [{ segmentHash: "e".repeat(64), own: false, receipt: null }, mine!],
+          },
+          team: { holder: false, submissionLeftOut: false },
+        },
+      ],
+      declarations: [],
+    });
+    const files = unzipStored(result.bytes);
+    // The submitted text of the team is there, also for a member who is not the holder.
+    expect(result.names).toContain("radovi/001/predaja-01/predani-tekst.json");
+    expect(result.names).toContain("radovi/001/predaja-01/prenosivi-zapis.zip");
+    expect(JSON.parse(decoder.decode(files.get("radovi/001/evidencija.json")!))).toEqual({
+      documentId: WORK_A,
+      evidencePackageId: "demo-paket-b",
+      evidenceDomainId: PAYLOAD.evidenceDomainId,
+      segments: [
+        { segmentHash: "e".repeat(64), otherMember: true },
+        {
+          segmentHash: "b".repeat(64),
+          receipt: { payload: { demo: "potvrda-segmenta" }, signature: { demo: 1 } },
+        },
+      ],
+    });
+    const [shared] = manifestOf(files).works;
+    expect(shared).toMatchObject({
+      sharedWork: true,
+      evidenceFile: "evidencija.json",
+      gaps: ["segments_of_other_members"],
+    });
+    expect(shared!.submissions[0]!.gaps).toContain("declaration_of_other_member");
+  });
+
+  it("keeps the evidence of shared work without a submission and names the text it leaves out", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const team = { holder: false, submissionLeftOut: false };
+    const result = await built({ ...c, works: [{ ...workB!, latest: null, team }, workA!] });
+    const work = manifestOf(unzipStored(result.bytes)).works[1]!;
+    expect(work).toMatchObject({
+      workId: WORK_B,
+      sharedWork: true,
+      submissions: [],
+      latestVersion: null,
+      evidenceFile: "evidencija.json",
+      gaps: ["shared_text_not_included"],
+    });
+    expect(result.names.filter((name) => name.startsWith("radovi/002/"))).toEqual([
+      "radovi/002/evidencija.json",
+      "radovi/002/rad.json",
+    ]);
+  });
+
+  it("says that shared work has a submission made without this person", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const team = { holder: true, submissionLeftOut: true };
+    const result = await built({ ...c, works: [{ ...workB!, team }, workA!] });
+    const work = manifestOf(unzipStored(result.bytes)).works[1]!;
+    expect(work.workId).toBe(WORK_B);
+    expect(work.sharedWork).toBe(true);
+    expect(work.latestVersion?.revision).toBe(2);
+    expect(work.gaps).toEqual(["submission_without_this_person"]);
+  });
+
+  it("writes the evidence of individual work only while it is not submitted", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const result = await built({ ...c, works: [workB!, { ...workA!, evidence: workB!.evidence }] });
+    expect(result.names).not.toContain("radovi/001/evidencija.json");
+    expect(manifestOf(unzipStored(result.bytes)).works[0]!.evidenceFile).toBeNull();
   });
 
   it("states no authorship and no time per change", async () => {

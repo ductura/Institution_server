@@ -5,7 +5,8 @@
 // app.record_revision_point: one name per revision, the first one stays.
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../../server/evidence/index.ts";
 
-import type { Handlers } from "./server.ts";
+import { requestKeyOf } from "./request-key.ts";
+import type { Context, Handlers } from "./server.ts";
 import type { Account, State, Work } from "./state.ts";
 import { readerOf } from "./state.ts";
 
@@ -96,71 +97,80 @@ function isSent(state: State, work: Work, revision: number): boolean {
   );
 }
 
-export const VERSIONS_HANDLERS: Handlers = {
-  "work.versions.get": ({ state, account, params, query }) => {
-    if (account === null) return { error: "unauthorized" };
-    const work = state.works.find((w) => w.documentId === params.documentId);
-    if (work === undefined || readerOf(state, work, account) === null)
-      return { error: "not_found" };
-    const before = query.beforeRevision === undefined ? null : Number(query.beforeRevision);
-    if (before !== null && before < 2) return { error: "invalid_input" };
-    const below = (revision: number) => before === null || revision < before;
-    const assignment = state.assignments.find((a) => a.id === work.assignmentId);
-    const saved = savedAtOf(state, work.documentId);
-    const restores = restoresOf(state, work.documentId);
-    // INT-27: every saved revision up to the current one is a checkpoint, newest first.
-    // The current revision keeps lastChangeAt (seeded works have no snapshots).
-    const revisions = new Set<number>();
-    if (work.revision > 0 && work.lastChangeAt !== null) revisions.add(work.revision);
-    for (const revision of work.versionSnapshots.keys()) {
-      if (revision > 0 && revision < work.revision && saved.has(revision)) revisions.add(revision);
+/** One page of the versions of a work; the fake never hides a name, so both versions are equal. */
+const listVersions = ({
+  state,
+  account,
+  params,
+  query,
+}: Context<"work.versions.get" | "work.versions-second.get">) => {
+  if (account === null) return { error: "unauthorized" } as const;
+  const work = state.works.find((w) => w.documentId === params.documentId);
+  if (work === undefined || readerOf(state, work, account) === null)
+    return { error: "not_found" } as const;
+  const before = query.beforeRevision === undefined ? null : Number(query.beforeRevision);
+  if (before !== null && before < 2) return { error: "invalid_input" } as const;
+  const below = (revision: number) => before === null || revision < before;
+  const assignment = state.assignments.find((a) => a.id === work.assignmentId);
+  const saved = savedAtOf(state, work.documentId);
+  const restores = restoresOf(state, work.documentId);
+  // INT-27: every saved revision up to the current one is a checkpoint, newest first.
+  // The current revision keeps lastChangeAt (seeded works have no snapshots).
+  const revisions = new Set<number>();
+  if (work.revision > 0 && work.lastChangeAt !== null) revisions.add(work.revision);
+  for (const revision of work.versionSnapshots.keys()) {
+    if (revision > 0 && revision < work.revision && saved.has(revision)) revisions.add(revision);
+  }
+  const ordered = [...revisions].filter(below).sort((a, b) => b - a);
+  const versions: (Submission | Checkpoint)[] = [];
+  let nextBeforeRevision: number | null = null;
+  for (const revision of ordered) {
+    const submitted =
+      work.submittedAt !== null && assignment !== undefined && revision === work.revision;
+    if (versions.length + (submitted ? 2 : 1) > PAGE_SIZE) {
+      nextBeforeRevision = revision + 1;
+      break;
     }
-    const ordered = [...revisions].filter(below).sort((a, b) => b - a);
-    const versions: (Submission | Checkpoint)[] = [];
-    let nextBeforeRevision: number | null = null;
-    for (const revision of ordered) {
-      const submitted =
-        work.submittedAt !== null && assignment !== undefined && revision === work.revision;
-      if (versions.length + (submitted ? 2 : 1) > PAGE_SIZE) {
-        nextBeforeRevision = revision + 1;
-        break;
-      }
-      if (submitted) {
-        versions.push({
-          kind: "submission" as const,
-          revision,
-          savedMinute: minuteOf(work.submittedAt!),
-          afterDeadline: work.submittedAt! > assignment!.content.dueAt,
-        });
-      }
-      const at = revision === work.revision ? work.lastChangeAt! : saved.get(revision)!;
-      const checkpoint: Checkpoint = {
-        kind: "checkpoint" as const,
-        revision,
-        savedMinute: minuteOf(at),
-      };
-      const restored = restores.get(revision);
-      if (restored !== undefined) checkpoint.restoredFromRevision = restored;
-      const named = pointsOf(state, work.documentId).get(revision);
-      if (named !== undefined) checkpoint.name = named;
-      versions.push(checkpoint);
-    }
-    // A submission at revision 0 or without lastChangeAt still lists itself, as before.
-    if (
-      work.submittedAt !== null &&
-      assignment !== undefined &&
-      !revisions.has(work.revision) &&
-      below(work.revision)
-    ) {
-      versions.unshift({
+    if (submitted) {
+      versions.push({
         kind: "submission" as const,
-        revision: work.revision,
-        savedMinute: minuteOf(work.submittedAt),
-        afterDeadline: work.submittedAt > assignment.content.dueAt,
+        revision,
+        savedMinute: minuteOf(work.submittedAt!),
+        afterDeadline: work.submittedAt! > assignment!.content.dueAt,
       });
     }
-    return { status: 200, body: { versions, nextBeforeRevision } };
-  },
+    const at = revision === work.revision ? work.lastChangeAt! : saved.get(revision)!;
+    const checkpoint: Checkpoint = {
+      kind: "checkpoint" as const,
+      revision,
+      savedMinute: minuteOf(at),
+    };
+    const restored = restores.get(revision);
+    if (restored !== undefined) checkpoint.restoredFromRevision = restored;
+    const named = pointsOf(state, work.documentId).get(revision);
+    if (named !== undefined) checkpoint.name = named;
+    versions.push(checkpoint);
+  }
+  // A submission at revision 0 or without lastChangeAt still lists itself, as before.
+  if (
+    work.submittedAt !== null &&
+    assignment !== undefined &&
+    !revisions.has(work.revision) &&
+    below(work.revision)
+  ) {
+    versions.unshift({
+      kind: "submission" as const,
+      revision: work.revision,
+      savedMinute: minuteOf(work.submittedAt),
+      afterDeadline: work.submittedAt > assignment.content.dueAt,
+    });
+  }
+  return { status: 200 as const, body: { versions, nextBeforeRevision } };
+};
+
+export const VERSIONS_HANDLERS: Handlers = {
+  "work.versions.get": listVersions,
+  "work.versions-second.get": listVersions,
   "work.version.get": ({ state, account, params, query }) => {
     if (account === null) return { error: "unauthorized" };
     const revision = Number(params.revision);
@@ -231,13 +241,29 @@ export const VERSIONS_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) !== "owner") {
       return { error: "not_found" };
     }
+    // ARH-S9b: a repeated request answers as the first did, with the revision it named.
+    const key = requestKeyOf(state, account.id, "work.checkpoints.post", body.requestKey, [
+      work.documentId,
+      body.name,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.outcomeId !== null) {
+      const [outcome, revision] = key.outcomeId.split(" ");
+      return {
+        status: 200,
+        body: {
+          outcome: outcome === "saved" ? ("saved" as const) : ("already_saved" as const),
+          revision: Number(revision),
+        },
+      };
+    }
+    // Nothing is kept yet, so the key stays free.
     if (work.revision < 1) return { status: 200, body: { outcome: "no_saved_revision" } };
     const points = pointsOf(state, work.documentId);
-    if (points.has(work.revision)) {
-      return { status: 200, body: { outcome: "already_saved", revision: work.revision } };
-    }
-    points.set(work.revision, body.name);
-    return { status: 200, body: { outcome: "saved", revision: work.revision } };
+    const outcome = points.has(work.revision) ? ("already_saved" as const) : ("saved" as const);
+    if (outcome === "saved") points.set(work.revision, body.name);
+    key.remember(`${outcome} ${work.revision}`);
+    return { status: 200, body: { outcome, revision: work.revision } };
   },
   // SRV-2004: the owner and the teacher get the same difference; only the teacher is held to sent revisions.
   "work.compare.get": ({ state, account, params, query }) => {

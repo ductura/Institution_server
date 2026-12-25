@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createCommentDelay } from "./comment-delay.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ID = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e01";
 const AT = new Date("2026-11-21T09:00:00.000Z");
@@ -22,7 +23,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
         return { rows, rowCount: rows.length };
       },
     } as never)) as WithActor;
-  return { port: createCommentDelay(withActor), calls };
+  return { port: createCommentDelay(withRefs(withActor)), calls };
 }
 /** A transaction that answers each query with the next list of rows. */
 function sequenced(...answers: Record<string, unknown>[][]) {
@@ -35,7 +36,7 @@ function sequenced(...answers: Record<string, unknown>[][]) {
         return { rows, rowCount: rows.length };
       },
     } as never)) as WithActor;
-  return { port: createCommentDelay(withActor), calls };
+  return { port: createCommentDelay(withRefs(withActor)), calls };
 }
 const ASSIGNMENT = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0a";
 const STUDENT = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0b";
@@ -118,6 +119,20 @@ describe("createCommentDelay", () => {
     const publish = scripted([{ published: 3 }]);
     expect(await publish.port.publish("t", "doc-a")).toEqual({ status: "ok", published: 3 });
     expect(publish.calls[0]!.values).toEqual(["doc-a"]);
+  });
+
+  it("marks the revision the teacher has seen, and calls the old function without one", async () => {
+    const seen = scripted([{ reviewedRevision: "3", reviewedAt: AT }]);
+    expect(await seen.port.markReviewed("t", "doc-a", 3)).toMatchObject({
+      status: "ok",
+      reviewedRevision: 3,
+    });
+    expect(seen.calls[0]!.text).toContain("collaboration.mark_work_reviewed_v2($1, $2::bigint)");
+    expect(seen.calls[0]!.values).toEqual(["doc-a", 3]);
+    const plain = scripted([{ reviewedRevision: "4", reviewedAt: AT }]);
+    await plain.port.markReviewed("t", "doc-a");
+    expect(plain.calls[0]!.text).toContain("collaboration.mark_work_reviewed($1)");
+    expect(plain.calls[0]!.values).toEqual(["doc-a"]);
   });
 
   it("marks a work reviewed and reads the review state with bigint columns as text", async () => {
@@ -284,7 +299,7 @@ describe("createCommentDelay", () => {
             return { rows, rowCount: rows.length };
           },
         } as never)) as WithActor;
-      return { port: createCommentDelay(withActor), calls, values };
+      return { port: createCommentDelay(withRefs(withActor)), calls, values };
     }
     const drafts = [DRAFT, { ...DRAFT, commentId: ID2, position: 2 }];
 

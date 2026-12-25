@@ -217,6 +217,7 @@ export function createMessagesRoutes(
         title?: string | null;
         body: string;
         context?: ConversationContext | null;
+        requestKey?: string;
       };
       const context = input.context ?? null;
       if (context?.kind === "work" && !isWorkId(context.workId)) {
@@ -228,6 +229,7 @@ export function createMessagesRoutes(
           title: input.title ?? null,
           body: input.body,
           context,
+          ...(input.requestKey === undefined ? {} : { requestKey: input.requestKey.toLowerCase() }),
         });
         if (refusalSent(response, result) || result.status !== "created") return;
         const answer = { conversation: result.conversation, message: result.message };
@@ -246,9 +248,9 @@ export function createMessagesRoutes(
       if (value === undefined) return;
       const conversationId = idOf(params?.conversationId);
       if (conversationId === null) return sendProblem(response, 404, "not_found");
-      const { body } = value as { body: string };
+      const { body, requestKey } = value as { body: string; requestKey?: string };
       await guarded(response, messagesConversationMessagesPost.id, async () => {
-        const result = await port.post(token, conversationId, body);
+        const result = await port.post(token, conversationId, body, requestKey?.toLowerCase());
         if (refusalSent(response, result) || result.status !== "created") return;
         const answer = { message: result.message };
         if (Value.Check(POSTED_BODY, answer)) return sendJson(response, 201, answer);

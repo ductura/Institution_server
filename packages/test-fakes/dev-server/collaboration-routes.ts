@@ -6,6 +6,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { applySuggestion, type CanonicalDocument } from "../../../server/domain/index.ts";
 import type { Operations } from "../../contracts/index.ts";
+import { contentOf, requestKeyOf } from "./request-key.ts";
 import type { Context, Handlers } from "./server.ts";
 import {
   readerOf,
@@ -208,14 +209,16 @@ export const COLLABORATION_HANDLERS: Handlers = {
   "collaboration.comments.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     // create also takes an optional revision (INT-15-SRV) and, with an
-    // anchor, an optional suggestion (ED-D-PRIJEDLOG-SRV).
+    // anchor, an optional suggestion (ED-D-PRIJEDLOG-SRV). create and reply take
+    // an optional requestKey (ARH-S9b).
     const keys: readonly string[] = COMMENT_KEYS[params.action];
     const given = Object.keys(body).filter(
-      (key) => key !== "revision" && key !== "suggestion" && key !== "kind",
+      (key) => !["revision", "suggestion", "kind", "requestKey"].includes(key),
     );
     if (
       !hasKeys(body, keys) &&
-      !(params.action === "create" && given.sort().join() === [...keys].sort().join())
+      !(params.action === "create" && given.sort().join() === [...keys].sort().join()) &&
+      !(params.action === "reply" && hasKeys(body, [...keys, "requestKey"]))
     )
       return { error: "invalid_input" };
     const input = body as Partial<Record<string, unknown>> & CommentBody;
@@ -230,10 +233,19 @@ export const COLLABORATION_HANDLERS: Handlers = {
     const reader = readerOf(state, work, account);
     if (reader === null) return { error: "forbidden" };
     const at = now.toISOString();
+    const key = requestKeyOf(
+      state,
+      account.id,
+      `collaboration.comments.${params.action}`,
+      typeof input.requestKey === "string" ? input.requestKey : undefined,
+      contentOf(body),
+    );
     switch (params.action) {
       case "create": {
         const kind = "kind" in body ? (body.kind ?? null) : null;
         if (kind && reader !== "teacher") return { error: "forbidden" };
+        if (key.use === "other") return { error: "conflict" };
+        if (key.outcomeId !== null) return { status: 200, body: { id: key.outcomeId } };
         // As create_revision_comment: a teacher must name a revision, which must
         // exist and be readable (here: 1 to the work's current revision).
         const revision = typeof input.revision === "number" ? input.revision : null;
@@ -271,9 +283,13 @@ export const COLLABORATION_HANDLERS: Handlers = {
           deletedAt: null,
         });
         state.threads.set(threadId, "open");
+        key.remember(threadId);
         return { status: 200, body: { id: threadId } };
       }
       case "reply": {
+        // A repeat is answered also after the thread was resolved.
+        if (key.use === "other") return { error: "conflict" };
+        if (key.outcomeId !== null) return { status: 200, body: { id: key.outcomeId } };
         const first = threadOf(input.threadId);
         if (first === undefined || state.threads.get(first.threadId) === "resolved")
           return { error: "conflict" };
@@ -290,6 +306,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
           deletedAt: null,
         });
         if (first.authorId !== account.id) state.threads.set(first.threadId, "answered");
+        key.remember(id);
         return { status: 200, body: { id } };
       }
       case "resolve":
@@ -328,6 +345,11 @@ export const COLLABORATION_HANDLERS: Handlers = {
               own.find((o) => o.threadId === c.threadId) === c
                 ? (state.threadPlaces.get(c.threadId) ?? [])
                 : [],
+            // ED-OGL-18-MJESTO-SRV: the title or node of the thread, on the opening comment.
+            place:
+              own.find((o) => o.threadId === c.threadId) === c
+                ? (state.threadPlace.get(c.threadId) ?? null)
+                : null,
             // ED-D-PRIJEDLOG-SRV: the thread's suggestion, on the opening comment.
             suggestion: suggestionOf(state, c, own),
           };
@@ -341,11 +363,17 @@ export const COLLABORATION_HANDLERS: Handlers = {
   },
   "collaboration.revision-requests.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
-    // create also takes an optional dueAt (a whole UTC minute later than now).
+    // create also takes an optional dueAt (a whole UTC minute later than now)
+    // and an optional requestKey (ARH-S9b).
     const revisionKeys: readonly string[] = REVISION_KEYS[params.action];
     if (
       !hasKeys(body, revisionKeys) &&
-      !(params.action === "create" && hasKeys(body, [...revisionKeys, "dueAt"]))
+      !(
+        params.action === "create" &&
+        [["dueAt"], ["requestKey"], ["dueAt", "requestKey"]].some((extra) =>
+          hasKeys(body, [...revisionKeys, ...extra]),
+        )
+      )
     )
       return { error: "invalid_input" };
     const input = body as Partial<Record<string, unknown>> & RevisionBody;
@@ -363,6 +391,26 @@ export const COLLABORATION_HANDLERS: Handlers = {
     }
     if (params.action === "create") {
       if (reader !== "teacher") return { error: "forbidden" };
+      const key = requestKeyOf(
+        state,
+        account.id,
+        "collaboration.revision-requests.create",
+        typeof input.requestKey === "string" ? input.requestKey : undefined,
+        contentOf(body),
+      );
+      if (key.use === "other") return { error: "not_allowed" };
+      const first = state.revisionRequests.find((r) => r.id === key.outcomeId);
+      if (first !== undefined)
+        return {
+          status: 200,
+          body: {
+            request_id: first.id,
+            row_seq: first.seq,
+            version: first.version,
+            state: first.state,
+            due_at: first.dueAt,
+          },
+        };
       let dueAt: string | null = null;
       if (input.dueAt !== undefined) {
         const due = input.dueAt;
@@ -392,6 +440,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
         closing: null,
       };
       state.revisionRequests.push(request);
+      key.remember(request.id);
       return {
         status: 200,
         body: {
@@ -521,6 +570,42 @@ export const COLLABORATION_HANDLERS: Handlers = {
     state.threadPlaces.set(first.threadId, [...places, input.anchor]);
     return { status: 204 };
   },
+  // ED-OGL-18-MJESTO-SRV: the teacher of the work comments on its title or on a
+  // whole node; the student owner and anybody else 403. The fake does not
+  // check the quote against the title or the text.
+  "collaboration.placed-comment.post": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === body.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "teacher")
+      return { error: "forbidden" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "collaboration.placed-comment",
+      body.requestKey,
+      contentOf(body),
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.outcomeId !== null) return { status: 200, body: { id: key.outcomeId } };
+    if (body.revision > work.revision) return { error: "invalid_input" };
+    const threadId = randomUUID();
+    state.comments.push({
+      id: randomUUID(),
+      threadId,
+      documentId: work.documentId,
+      authorId: account.id,
+      body: body.body,
+      anchor: null,
+      kind: body.kind ?? null,
+      revision: body.revision,
+      at: now.toISOString(),
+      deletedAt: null,
+    });
+    state.threads.set(threadId, "open");
+    state.threadPlace.set(threadId, body.place);
+    key.remember(threadId);
+    return { status: 200, body: { id: threadId } };
+  },
   // SRV-ED43-DORADA-POSALJI: the next round only when a request was opened or
   // reopened since the previous one; the teacher 403, anybody else 404.
   "collaboration.revision-send.post": ({ state, account, body }) => {
@@ -568,9 +653,24 @@ export const COLLABORATION_HANDLERS: Handlers = {
     const work = state.works.find((w) => w.documentId === body.documentId);
     const reader = readerOf(state, work, account);
     if (work === undefined || reader === null) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "collaboration.suggestions",
+      reader === "teacher" ? body.requestKey : undefined,
+      contentOf(body),
+    );
+    if (key.use === "other") return { error: "conflict" };
+    const first = state.suggestions.find((g) => g.suggestionId === key.outcomeId);
+    if (first !== undefined)
+      return {
+        status: 200,
+        body: { suggestionId: first.suggestionId, baseHash: first.baseHash },
+      };
     const made = makeSuggestion(state, work, account, reader, { ...body, now });
     if ("error" in made) return made;
     state.suggestions.push(made.suggestion);
+    key.remember(made.suggestion.suggestionId);
     const { suggestionId, baseHash } = made.suggestion;
     return { status: 200, body: { suggestionId, baseHash } };
   },

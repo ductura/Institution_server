@@ -5,12 +5,13 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { ROUTES, workIdFromPath } from "../contracts/index.ts";
 import {
-  type AssignmentSubmissionsReader,
-  createAssignmentSubmissionsReader,
   createMentoredWorksReader,
+  createShownSubmissionsReader,
   createTeacherAccessReader,
   type MentoredWorksReader,
   createTeacherCoursesReader,
+  type ShownAssignmentSubmission,
+  type ShownSubmissionsReader,
   type TeacherAccessReader,
   type TeacherCoursesReader,
 } from "../database/index.ts";
@@ -88,7 +89,7 @@ export function createTeacherAccessRoute(read: TeacherAccessReader): Route {
 
 export type TeacherReadOptions = {
   readonly mentored: MentoredWorksReader;
-  readonly submissions: AssignmentSubmissionsReader;
+  readonly submissions: ShownSubmissionsReader;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
@@ -148,9 +149,84 @@ export function parseAssignmentIdsBody(value: unknown): readonly string[] | null
     : null;
 }
 
+/**
+ * The first version of a submissions route has no shape for an assignment that hides the names, so
+ * it answers 503 when one is asked for; the second one sends its rows with labels.
+ */
+const refusingWithheld =
+  (read: ShownSubmissionsReader): ShownSubmissionsReader =>
+  async (token, assignmentIds) => {
+    const answer = await read(token, assignmentIds);
+    return answer.status === "ok" && answer.withheld.size > 0
+      ? { status: "unavailable", reason: "names_hidden" }
+      : answer;
+  };
+
+/** A row without its submission, for the routes whose contract does not name it. */
+const withoutSubmissionId = (row: ShownAssignmentSubmission): object =>
+  Object.fromEntries(Object.entries(row).filter(([name]) => name !== "submissionId"));
+
+const withSubmissionId = (row: ShownAssignmentSubmission): object => row;
+
+function submissionsRoute(
+  id: string,
+  read: ShownSubmissionsReader,
+  sent: (row: ShownAssignmentSubmission) => object,
+): Route {
+  return getRoute(id, async (token, params) => {
+    // Ductus: a malformed id is the same empty list as any refusal, without asking.
+    const assignmentId = workIdFromPath(params?.assignmentId ?? "") ?? "";
+    const answer = await read(token, [assignmentId]);
+    return answer.status === "ok"
+      ? {
+          ok: true,
+          body: {
+            submissions: (answer.submissions.get(assignmentId.toLowerCase()) ?? []).map(sent),
+          },
+        }
+      : { ok: false, status: answer.status };
+  });
+}
+
+function assignmentSubmissionsRoute(
+  id: string,
+  read: ShownSubmissionsReader,
+  timeoutMs: number,
+): Route {
+  const many = contract(id);
+  return {
+    contract: many,
+    async handle(request, response) {
+      const maxBytes = many.request.maxBodyBytes ?? 64;
+      const input = await readInstitutionJson(request, response, [], maxBytes, timeoutMs);
+      if (input === null) return;
+      const ids = parseAssignmentIdsBody(input.value);
+      if (ids === null) return sendProblem(response, 422, "invalid_input");
+      try {
+        const answer = await read(input.token, ids);
+        if (answer.status !== "ok") {
+          const known = FAILURE.get(answer.status);
+          const [status, code] = known ?? [503, "unavailable"];
+          return sendProblem(response, status, code);
+        }
+        // One entry per distinct lower-case id, in the order of first appearance.
+        const assignments = [...answer.submissions].map(([assignmentId, submissions]) => ({
+          assignmentId,
+          submissions: submissions.map(withoutSubmissionId),
+        }));
+        sendJson(response, 200, { assignments });
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), many.id);
+        return sendProblem(response, 503, "unavailable");
+      }
+    },
+  };
+}
+
 export function createTeacherReadRoutes(options: TeacherReadOptions): Route[] {
   const timeoutMs = options.timeoutMs ?? INSTITUTION_BODY_TIMEOUT_MS;
-  const many = contract("teacher.assignment-submissions.post");
+  const second = options.submissions;
+  const first = refusingWithheld(second);
   return [
     getRoute("teacher.mentorships.get", async (token) => {
       const read = await options.mentored.readMentoredWorks(token);
@@ -166,44 +242,10 @@ export function createTeacherReadRoutes(options: TeacherReadOptions): Route[] {
         ? { ok: true, body: { work: read.work } }
         : { ok: false, status: read.status };
     }),
-    getRoute("teacher.submissions.get", async (token, params) => {
-      // Ductus: a malformed id is the same empty list as any refusal, without asking.
-      const assignmentId = workIdFromPath(params?.assignmentId ?? "") ?? "";
-      const read = await options.submissions(token, [assignmentId]);
-      return read.status === "ok"
-        ? {
-            ok: true,
-            body: { submissions: read.submissions.get(assignmentId.toLowerCase()) ?? [] },
-          }
-        : { ok: false, status: read.status };
-    }),
-    {
-      contract: many,
-      async handle(request, response) {
-        const maxBytes = many.request.maxBodyBytes ?? 64;
-        const input = await readInstitutionJson(request, response, [], maxBytes, timeoutMs);
-        if (input === null) return;
-        const ids = parseAssignmentIdsBody(input.value);
-        if (ids === null) return sendProblem(response, 422, "invalid_input");
-        try {
-          const read = await options.submissions(input.token, ids);
-          if (read.status !== "ok") {
-            const known = FAILURE.get(read.status);
-            const [status, code] = known ?? [503, "unavailable"];
-            return sendProblem(response, status, code);
-          }
-          // One entry per distinct lower-case id, in the order of first appearance.
-          const assignments = [...read.submissions].map(([assignmentId, submissions]) => ({
-            assignmentId,
-            submissions,
-          }));
-          sendJson(response, 200, { assignments });
-        } catch (error) {
-          reportServerError("route", error, requestIdOf(response), many.id);
-          return sendProblem(response, 503, "unavailable");
-        }
-      },
-    },
+    submissionsRoute("teacher.submissions.get", first, withoutSubmissionId),
+    submissionsRoute("teacher.submissions-third.get", second, withSubmissionId),
+    assignmentSubmissionsRoute("teacher.assignment-submissions.post", first, timeoutMs),
+    assignmentSubmissionsRoute("teacher.assignment-submissions-second.post", second, timeoutMs),
   ];
 }
 
@@ -214,7 +256,7 @@ export function createTeacherReadRoutesFor(main: Pick<Databases["main"], "withAc
     createTeacherAccessRoute(createTeacherAccessReader(main.withActor)),
     ...createTeacherReadRoutes({
       mentored: createMentoredWorksReader(main.withActor),
-      submissions: createAssignmentSubmissionsReader(main.withActor),
+      submissions: createShownSubmissionsReader(main.withActor),
     }),
   ];
 }

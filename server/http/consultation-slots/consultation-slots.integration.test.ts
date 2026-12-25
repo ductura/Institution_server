@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createConsultationSlotRoutesFor } from "./index.ts";
 
@@ -12,6 +13,7 @@ const STRANGER = "x".repeat(43);
 const ID = "00000000-0000-4000-8000-000000000001";
 const PATH = "/api/v1/works/doc-izmisljeni/consultation-slots";
 const ITEM = `${PATH}/${ID}`;
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
 const START = "2026-12-04T12:00:00.000Z";
 const NEXT = "2026-12-05T13:00:00.000Z";
 const PROPOSED = "2026-11-20T11:11:00.000Z";
@@ -33,7 +35,7 @@ beforeAll(async () => {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createConsultationSlotRoutesFor({ withActor }),
+    routes: createConsultationSlotRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
 });
 afterAll(async () => server.close());
@@ -128,6 +130,26 @@ describe("work consultation slots", () => {
     });
   });
 
+  it("sends the request key in lowercase and reads a slot closed since then as requested (ARH-S9b)", async () => {
+    query.mockReturnValueOnce([{ id: ID }]).mockReturnValueOnce(dbSlot("withdrawn"));
+    const body = JSON.stringify({ startsAt: START, requestKey: REQUEST_KEY });
+    const repeated = await call("POST", PATH, STUDENT, body);
+    expect(repeated.status).toBe(201);
+    expect(await repeated.json()).toMatchObject({ id: ID, state: "requested" });
+    expect(query).toHaveBeenNthCalledWith(
+      1,
+      STUDENT,
+      expect.stringContaining("institution.request_consultation_slot_with_key("),
+      ["doc-izmisljeni", REQUEST_KEY.toLowerCase(), START, null],
+    );
+  });
+
+  it("refuses a request key that is not a UUID before the database (ARH-S9b)", async () => {
+    const body = JSON.stringify({ startsAt: START, requestKey: "nije-uuid" });
+    expect((await call("POST", PATH, STUDENT, body)).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it("answers 503, not a closed state, when the written slot is no longer open", async () => {
     query.mockReturnValueOnce([{ id: ID }]).mockReturnValueOnce([]);
     const response = await call("PATCH", ITEM, TEACHER, '{"action":"confirm"}');
@@ -163,7 +185,7 @@ describe("work consultation slots", () => {
 
   it.each([
     ["POST", PATH, undefined, "{}", 401],
-    ["GET", PATH.replace("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
+    ["GET", PATH.replaceAll("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
     ["PATCH", `${PATH}/neispravan-id`, TEACHER, "{}", 404],
     ["POST", PATH, STUDENT, "{", 400],
     ["POST", PATH, STUDENT, '{"startsAt":"2026-12-04"}', 422],
@@ -203,6 +225,15 @@ describe("work consultation slots", () => {
     ["GET", PATH, STRANGER, undefined, "ZD403", 403, "forbidden"],
     ["PATCH", ITEM, STUDENT, '{"action":"confirm"}', "ZD403", 403, "forbidden"],
     ["PATCH", ITEM, TEACHER, '{"action":"confirm"}', "ZD409", 409, "conflict"],
+    [
+      "POST",
+      PATH,
+      STUDENT,
+      JSON.stringify({ startsAt: START, requestKey: REQUEST_KEY }),
+      "ZD409",
+      422,
+      "invalid_input",
+    ],
     ["POST", PATH, STUDENT, '{"startsAt":"2026-02-30T12:00:00Z"}', "22008", 422, "invalid_input"],
   ] as const)(
     "uses the database refusal for %s %s",

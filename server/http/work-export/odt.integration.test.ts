@@ -4,7 +4,12 @@
 // failure as the contract's. Every value is invented.
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createWorkExportReader, type WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
+import {
+  createWorkExportReader,
+  type WithActor,
+  type WorkExportFormatReader,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createWorkExportOdtRoute, createWorkExportRoute } from "./index.ts";
 
@@ -60,13 +65,17 @@ async function serve(answer: object[] | Error) {
       },
     });
   };
-  const reader = createWorkExportReader(withActor);
+  const reader = createWorkExportReader(withRefs(withActor));
+  const format: WorkExportFormatReader = async () => async () => ({
+    faculty: null,
+    citationStyle: "fpzg",
+  });
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkExportOdtRoute(reader), createWorkExportRoute(reader)],
+    routes: [createWorkExportOdtRoute(reader, format), createWorkExportRoute(reader, format)],
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/works`;
   const url = (path = DOCUMENT, search = "") => `${base}/${path}/export/odt${search}`;

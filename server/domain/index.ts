@@ -103,3 +103,23 @@ export * from "./task-plan/index.ts";
 export * from "./writing-pace/index.ts";
 // SRV-PUSH: Web Push (switch, subscription check, RFC 8291 encryption, RFC 8292 VAPID, outcomes).
 export * from "./push/index.ts";
+// FAK-1-SRV: the faculty behind an AAI@EduHr home organisation.
+export * from "./faculty-directory/index.ts";
+// FAK-3-SRV: the Lekta profile a faculty has for a kind of work.
+export * from "./faculty-profiles/index.ts";
+
+// DAN-1678: what the exports print for the citations of a work, in every style of a faculty.
+export {
+  hasCitations,
+  isKnownPrintVersion,
+  KNOWN_PRINT_VERSIONS,
+  PRINTED_STYLE_IDS,
+  RECORDED_PRINT_VERSION,
+  printedReferences,
+  type CitationWords,
+  type CitingDocument,
+  type PrintedCitation,
+  type PrintedReferences,
+  type PrintedStyleId,
+} from "./citation/index.ts";
+export { EVIDENCE_READ_AHEAD, orderedReads } from "./ordered-reads.ts";

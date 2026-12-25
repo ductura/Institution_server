@@ -32,8 +32,10 @@ import {
   type JcsJsonValue,
   type MarkV5,
   type RichSchemaVersion,
+  TABLE_LOOK_FIELDS,
 } from "../../domain/index.ts";
 
+import { settleBlocks } from "./edit-steps-block-cache.ts";
 import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
 
 /**
@@ -41,8 +43,9 @@ import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-st
  * docs/contracts/document-schema-v4.md §9 and §11, "replay v4"), and of
  * `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2; docs/contracts/
  * document-schema-v5.md §9), which is v4 with the schema of v5: a paragraph
- * also has `align` and `indent`, and `strike` is a mark. Each version reads
- * only its own format and its own documents. Shared by
+ * also has `align` and `indent`, a table `columnWidths` and its look, an image `alt`,
+ * `wrap` and `chartSource` (ED-POB-64-SRV-2), and `strike` is a mark. Each
+ * version reads only its own format and its own documents. Shared by
  * any driver like the v1 to v3 rules: no Node module is imported here; the
  * driver checks each claim's hash (`edit-steps-v4-replayer.ts`).
  *
@@ -103,6 +106,19 @@ const optional = (names: readonly string[]) =>
 const attrsOf = (req: readonly string[], opt: readonly string[]) =>
   Object.fromEntries([...required(req), ...optional(["nodeId", ...opt])]);
 
+/** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.7), by node type. */
+const ADDED_ATOM_FIELDS_V5: Readonly<Record<"image" | "table", readonly string[]>> = {
+  image: ["alt", "chartSource", "wrap"],
+  table: ["columnWidths", ...TABLE_LOOK_FIELDS],
+};
+
+/** The added fields as clients got them: those of one group came into a schema together, all or none. */
+const ADDED_TOGETHER: readonly (readonly ["image" | "table", readonly string[]])[] = [
+  ...ADDED_ATOM_FIELDS_V5.image.map((field) => ["image", [field]] as const),
+  ["table", ["columnWidths"]],
+  ["table", TABLE_LOOK_FIELDS],
+];
+
 const schemas = new Map<RichSchemaVersion, Schema>();
 
 /**
@@ -118,6 +134,7 @@ export function editStepsV4Schema(): Schema {
 /**
  * The ProseMirror schema of document v5 (v5 §9 t. 1 and 4): that of v4, a
  * paragraph also with `align` and `indent` (default `null`, an absent field),
+ * a table and an image also with their added fields (the same default; §9 t. 5),
  * and `strike` after `underline`, in the order of `MARK_V5_ORDER`. The level
  * of a list item is an attribute as in v4; its range is the reader's to check.
  */
@@ -129,6 +146,7 @@ function richSchema(version: RichSchemaVersion): Schema {
   const cached = schemas.get(version);
   if (cached) return cached;
   const v5 = version === 5;
+  const added = (type: "image" | "table") => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
   const inlineAtom = (name: string) => ({
     group: "inline",
     inline: true,
@@ -167,11 +185,11 @@ function richSchema(version: RichSchemaVersion): Schema {
       pageBreak: blockAtom([]),
       table: blockAtom(
         ["header", "landscape", "rows", "stripes"],
-        ["cellFills", "headerFill", "merges", "source", "title"],
+        ["cellFills", "headerFill", "merges", "source", "title", ...added("table")],
       ),
       image: blockAtom(
         ["align", "landscape", "widthPercent"],
-        ["attachmentId", "attachmentSha256", "crop", "source", "title"],
+        ["attachmentId", "attachmentSha256", "crop", "source", "title", ...added("image")],
       ),
       text: { group: "inline" },
       citation: inlineAtom("citation"),
@@ -314,6 +332,52 @@ export function editStepJsonV4(pmJson: unknown): unknown {
     }
   }
   return copy;
+}
+
+// --- removed ranges signed before the fields of ED-POB-64 -------------------
+
+/**
+ * The forms a removed range may have been signed in besides `canonical`
+ * (v5 §11.1). ProseMirror writes every attribute its schema knows, so a
+ * range with a table or an image signed by a client whose schema lacks some
+ * of the added atom fields has no such key where this schema writes `null`:
+ * none of them in the first v5 clients, `alt` alone in the browser's, and
+ * no look of the table before TABLICA-POLJA-V5.
+ *
+ * One schema wrote the whole range, so a group of fields (`ADDED_TOGETHER`) is
+ * left out of every atom or of none, and only while it is `null` on all of them: a value the document
+ * holds is never dropped from the claim. That gives at most 2^5 forms, each
+ * the same content. A v4 range has none of these keys and gives no form.
+ */
+export function* olderRemovedRangeForms(canonical: string): Generator<string, void, void> {
+  type Atom = { type?: unknown; attrs?: Record<string, unknown> };
+  const range = JSON.parse(canonical) as { content?: Atom[] };
+  const { content } = range;
+  if (!Array.isArray(content)) return;
+  // The atoms are blocks of the top level (a box holds only paragraphs).
+  const held = ADDED_TOGETHER.map(([type, fields]) => ({
+    fields,
+    attrs: content.flatMap((node) =>
+      node.type === type && node.attrs && fields.every((field) => Object.hasOwn(node.attrs!, field))
+        ? [node.attrs]
+        : [],
+    ),
+  }));
+  const absent = held.filter(
+    ({ fields, attrs }) =>
+      attrs.length > 0 && attrs.every((own) => fields.every((field) => own[field] === null)),
+  );
+  for (let form = 1; form < 2 ** absent.length; form += 1) {
+    absent.forEach(({ fields, attrs }, i) => {
+      for (const own of attrs) {
+        for (const field of fields) {
+          if (form & (1 << i)) delete own[field];
+          else own[field] = null;
+        }
+      }
+    });
+    yield jcs(range);
+  }
 }
 
 // --- checks against the document --------------------------------------------
@@ -495,7 +559,7 @@ function* checkStep(document: PmNode, step: ContentStep): Generator<RemovedRange
   }
 }
 
-/** The document with the marks taken off every inline atom (v2 and v3 §3.1). */
+/** The block with the marks taken off every inline atom (v2 and v3 §3.1). */
 function unmarkAtoms(node: PmNode): PmNode {
   if (node.isInline) {
     return !node.isText && node.marks.length > 0 ? node.mark([]) : node;
@@ -568,9 +632,7 @@ function* applyContentStep(
   if (result.doc.eq(document)) {
     refuse("step_changes_nothing");
   }
-  const next = unmarkAtoms(result.doc);
-  next.check();
-  return next;
+  return settleBlocks(result.doc, unmarkAtoms);
 }
 
 function* applySourceStep(

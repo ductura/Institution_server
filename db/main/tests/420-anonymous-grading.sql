@@ -13,16 +13,18 @@ SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
 SELECT no_plan();
 
--- 1. Grants: the application calls the four functions and nothing else; nobody reads the table.
+-- 1. Grants: the application calls the five functions and nothing else; nobody reads the table.
 SELECT ok(has_function_privilege('ductus_app', f, 'EXECUTE'), 'the app role calls ' || f)
   FROM (VALUES ('collaboration.anonymous_grading_state(uuid)'),
                ('collaboration.set_anonymous_grading(uuid,boolean)'),
                ('collaboration.reveal_anonymous_grading(uuid)'),
+               ('collaboration.anonymous_grading_works_started(uuid)'),
                ('collaboration.anonymous_grading_hides(uuid)')) AS t(f);
 SELECT ok(NOT has_function_privilege(r, f, 'EXECUTE'), r || ' cannot call ' || f)
   FROM (VALUES ('collaboration.anonymous_grading_state(uuid)'),
                ('collaboration.set_anonymous_grading(uuid,boolean)'),
                ('collaboration.reveal_anonymous_grading(uuid)'),
+               ('collaboration.anonymous_grading_works_started(uuid)'),
                ('collaboration.anonymous_grading_hides(uuid)')) AS t(f)
   CROSS JOIN (VALUES ('ductus_worker'), ('public')) AS u(r);
 SELECT ok(NOT has_function_privilege('ductus_app', f, 'EXECUTE'), 'the app role cannot call ' || f)
@@ -64,6 +66,10 @@ CREATE FUNCTION pg_temp.hides(p_actor text, p_assignment text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT collaboration.anonymous_grading_hides(%s)::text', p_assignment))
 $$;
+CREATE FUNCTION pg_temp.started(p_actor text, p_assignment text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format('SELECT collaboration.anonymous_grading_works_started(%s)::text', p_assignment))
+$$;
 
 -- 2. Off by default: no row reads as off.
 SELECT is(pg_temp.state('vesna', pg_temp.z('z1')), 'off|-|-|0', 'Z1 starts off, nothing submitted');
@@ -76,6 +82,13 @@ SELECT is(pg_temp.reveal('anon', pg_temp.z('z1')), 'ZD401: not authenticated', '
 SELECT is(pg_temp.hides('anon', pg_temp.z('z1')), 'ZD401: not authenticated', 'the mask needs a session');
 SELECT is(pg_temp.state(a, pg_temp.z('z1')), 'ZD403: forbidden', a || ' cannot read the state of Z1')
   FROM (VALUES ('marko'), ('ana'), ('dora'), ('iva'), ('boris'), ('nina'), ('lea'), ('petra'), ('tomo')) AS t(a);
+SELECT is(pg_temp.started('anon', pg_temp.z('z1')), 'ZD401: not authenticated', 'whether works have started needs a session');
+SELECT is(pg_temp.started(a, pg_temp.z('z1')), 'ZD403: forbidden', a || ' is not told whether works of Z1 have started')
+  FROM (VALUES ('marko'), ('ana'), ('dora'), ('iva'), ('boris'), ('nina'), ('lea'), ('petra'), ('tomo')) AS t(a);
+SELECT is(pg_temp.started('vesna', pg_temp.z(z)), 'ZD403: forbidden', 'nor is Vesna about ' || z)
+  FROM (VALUES ('z2'), ('z3')) AS t(z);
+SELECT is(pg_temp.started(a, 'NULL'), want, 'the question needs an assignment: ' || a)
+  FROM (VALUES ('vesna', 'ZD422: invalid input'), ('anon', 'ZD401: not authenticated')) AS t(a, want);
 SELECT is(pg_temp.set(a, pg_temp.z('z1'), 'true'), 'ZD403: forbidden', a || ' cannot turn on Z1')
   FROM (VALUES ('marko'), ('ana'), ('dora'), ('iva'), ('boris'), ('nina'), ('lea'), ('petra'), ('tomo')) AS t(a);
 SELECT is(pg_temp.reveal(a, pg_temp.z('z1')), 'ZD403: forbidden', a || ' cannot reveal Z1')
@@ -118,6 +131,9 @@ SELECT is(pg_temp.state('marko', pg_temp.z('z1')), 'hidden|vesna|-|0', 'the grou
 SELECT is(pg_temp.hides('marko', pg_temp.z('z1')), 'true', 'and is masked');
 SELECT is(pg_temp.set('marko', pg_temp.z('z1'), 'false'), 'ZD403: forbidden', 'but does not turn it off');
 SELECT is(pg_temp.reveal('marko', pg_temp.z('z1')), 'ZD403: forbidden', 'nor reveal');
+SELECT is(pg_temp.started('vesna', pg_temp.z('z1')), 'true', 'the teacher learns that works on Z1 have started');
+SELECT is(pg_temp.started('marko', pg_temp.z('z1')), 'true', 'the group teacher learns the same');
+SELECT is(pg_temp.started('marko', pg_temp.z('z2')), 'false', 'no work has started on Z2');
 
 -- 5b. A team assignment is never graded anonymously (the teams list names every member): Marko,
 -- course teacher of K2, cannot turn it on for Z2 while teams are on, nor teams on while hidden.
@@ -139,6 +155,56 @@ SELECT is(pg_temp.teams('marko', 'true'), 'true', 'and teams can be on again');
 SELECT is((SELECT string_agg(e.kind, ' ' ORDER BY e.id) FROM collaboration.anonymous_grading_event e
             WHERE e.assignment_id = pg_temp.id('z2')),
   'enabled disabled', 'the refused change left no row');
+
+-- 5b2. Nor is an assignment whose teams exist while the team setting is off: a team with a member,
+-- or a shared work of a team, holds until it is gone. An empty team names nobody.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('ana'), 'student');
+INSERT INTO ref VALUES ('team_z2', pg_temp.ask('marko', 'SELECT app.teacher_create_team({z2})::text'));
+CREATE FUNCTION pg_temp.member(p_action text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask('marko', format('SELECT app.teacher_team_member({z2}, {team_z2}, {ana}, %L)::text', p_action))
+$$;
+-- The answer with one more row in place; the row itself is undone, both tables only grow.
+CREATE FUNCTION pg_temp.set_with(p_owner text, p_insert text) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v text;
+BEGIN
+  BEGIN
+    EXECUTE format('SET LOCAL ROLE %I', p_owner);
+    EXECUTE p_insert;
+    RESET ROLE;
+    v := pg_temp.set('marko', pg_temp.z('z2'), 'true');
+    RAISE EXCEPTION 'undo' USING ERRCODE = 'ZT001';
+  EXCEPTION WHEN SQLSTATE 'ZT001' THEN
+    NULL;
+  END;
+  RETURN v;
+END
+$$;
+SELECT is(pg_temp.member('add'), '', 'Marko puts Ana on a team of Z2');
+SELECT is(pg_temp.teams('marko', 'false'), 'false', 'Marko turns teams off with the team in place');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'ZD409: teams', 'no anonymous grading while a team has a member');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'false', 'off stays a retry with the team in place');
+SELECT is(pg_temp.state('marko', pg_temp.z('z2')) LIKE 'off|%', true, 'Z2 is not hidden');
+SELECT is((SELECT string_agg(e.kind, ' ' ORDER BY e.id) FROM collaboration.anonymous_grading_event e
+            WHERE e.assignment_id = pg_temp.id('z2')),
+  'enabled disabled', 'the refused change left no row');
+SELECT is(pg_temp.teams('marko', 'true'), 'true', 'Marko turns teams on');
+SELECT is(pg_temp.member('remove'), '', 'and takes Ana off the team');
+SELECT is(pg_temp.teams('marko', 'false'), 'false', 'Marko turns teams off again');
+SELECT is(pg_temp.set_with('ductus_identity', format(
+  'INSERT INTO institution.work_team_document (institution_id, assignment_id, team_id, created_by) VALUES (%s, %s, %L, %s)',
+  pg_temp.z('fak_a'), pg_temp.z('z2'), (SELECT val FROM ref WHERE name = 'team_z2'), pg_temp.z('ana'))),
+  'ZD409: teams', 'no anonymous grading with a shared text of a team, even without members');
+SELECT is(pg_temp.set_with('ductus_evidence', format(
+  'INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id) VALUES (%L, %s, %s, %L, %s)',
+  'doc-a', pg_temp.z('fak_a'), pg_temp.z('z2'), (SELECT val FROM ref WHERE name = 'team_z2'), pg_temp.z('ana'))),
+  'ZD409: teams', 'no anonymous grading with a shared work of a team, even without members');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'true', 'an empty team does not stop it');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'true', 'Marko turns anonymous grading of Z2 off');
+SELECT is(pg_temp.teams('marko', 'true'), 'true', 'and teams are on again');
 
 -- 5c. Nor is an assignment with a round of peer review (its overview names every author): with
 -- teams off again, a round cannot be set on Z2 while hidden, and Z2 with a round cannot be hidden.

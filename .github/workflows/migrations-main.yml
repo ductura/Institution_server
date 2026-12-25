@@ -1,0 +1,96 @@
+name: Migracije na mainu
+
+# CI-MAIN-JEDAN: ci.yml runs one push to main at a time and skips the ones that
+# a newer push overtakes, so the two checks that compare a push with an earlier
+# commit run here for every push to main, with no concurrency group.
+# The base is the newest commit of main that passed here, not the commit just
+# before the push: a bad migration then keeps main red until it is repaired,
+# also when its own run was cancelled or never started, and the repair is green.
+# The commands are those of ci.yml, word for word (scripts/ci/workflow.test.ts);
+# ci.yml keeps them for pull requests.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  # Only to list the earlier runs of this workflow.
+  actions: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  migrations:
+    name: Knjiga migracija i Squawk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the base must be an ancestor of this commit.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # A failed request fails the step: an unknown base is never a pass. Without
+      # an earlier success the base is the commit before the push.
+      - name: Osnovica usporedbe
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base="$PUSH_BEFORE"
+          passed="$(gh api "repos/$REPO/actions/workflows/migrations-main.yml/runs?branch=main&event=push&status=success&per_page=100" --jq '.workflow_runs[].head_sha')"
+          for sha in $passed; do
+            [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+            if [ "$sha" != "$HEAD_SHA" ] && git merge-base --is-ancestor "$sha" "$HEAD_SHA"; then
+              base="$sha"
+              break
+            fi
+          done
+          echo "Osnovica: $base"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+      - name: Knjiga migracija (D-91)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ steps.base.outputs.sha }}
+        run: |
+          base=""
+          if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"; elif [ "$EVENT_NAME" = push ]; then base="$PUSH_BEFORE"; fi
+          if [ -n "$base" ]; then
+            [[ "$base" =~ ^[a-f0-9]{40}$ ]]
+            git fetch --no-tags --depth=1 origin "$base"
+            node scripts/db/migrations-ledger.ts --base "$base"
+          else
+            node scripts/db/migrations-ledger.ts
+          fi
+      - name: Squawk lint novih migracija
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ steps.base.outputs.sha }}
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/squawk-2.70.0/squawk"
+          mkdir -p "$(dirname "$bin")"
+          curl -fsSL --proto '=https' --retry 3 -o "$bin" https://github.com/sbdchd/squawk/releases/download/v2.70.0/squawk-linux-x64
+          echo "836ba2ab0c0ec30ae02c9f2cec065b341ff853765ceaa3965c22109c2f53eb1c  $bin" | sha256sum -c -
+          chmod +x "$bin"
+          base=""
+          if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"; elif [ "$EVENT_NAME" = push ]; then base="$PUSH_BEFORE"; fi
+          if [ -n "$base" ]; then
+            [[ "$base" =~ ^[a-f0-9]{40}$ ]]
+            git fetch --no-tags --depth=1 origin "$base"
+            node scripts/db/squawk-migrations.ts --squawk "$bin" --base "$base"
+          else
+            node scripts/db/squawk-migrations.ts --squawk "$bin" --no-base
+          fi
+      # The base above can be older than several pushes; this compares them with each other.
+      - name: Knjiga za svaki push od osnovice
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: node scripts/db/migrations-history.ts --base "$BASE"

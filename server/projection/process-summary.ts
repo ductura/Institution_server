@@ -10,6 +10,7 @@ import type {
 import { readProcessSummary } from "./process-summary-reader.ts";
 import type { ProcessSummaryThresholds } from "../domain/projection/process-summary.ts";
 import type { WithActor } from "../database/with-actor.ts";
+import { withWork } from "../database/work-ref/index.ts";
 import { checkMutationRequest, readBodyWithLimit } from "../http/fetch-mutation-request.ts";
 
 /**
@@ -55,7 +56,7 @@ export type SourceRow = {
 };
 
 /** The row of a record source read (summary or replay) as the port's result. */
-export function sourceResult(rows: SourceRow[]): ProcessSummarySourceResult {
+export function sourceResult(rows: SourceRow[], documentId: string): ProcessSummarySourceResult {
   const malformed = { status: "unavailable", reason: "source_malformed" } as const;
   if (rows.length !== 1) return malformed;
   const {
@@ -89,6 +90,7 @@ export function sourceResult(rows: SourceRow[]): ProcessSummarySourceResult {
             segmentCount: segmentHashes.length,
           },
     segmentHashes,
+    documentId,
   };
 }
 
@@ -103,14 +105,14 @@ export function sessionProcessSummarySource(
 ): ProcessSummarySource {
   return {
     async readSource(documentId) {
-      let result;
       try {
-        result = await withActor(sessionToken, (tx) =>
-          tx.query<SourceRow>(
+        return await withWork(withActor, sessionToken, documentId, async (tx, { id }) => {
+          const { rows } = await tx.query<SourceRow>(
             "SELECT outcome, institution_id, evidence_package_id, segment_hashes FROM app.read_process_summary_source($1)",
-            [documentId],
-          ),
-        );
+            [id],
+          );
+          return sourceResult(rows, id);
+        });
       } catch (error) {
         // ZD401: no open session (DAN-85), as comments.ts reads it. Anything
         // else is rethrown; the reader turns it into unavailable, no message.
@@ -118,7 +120,6 @@ export function sessionProcessSummarySource(
         if (code === "ZD401") return { status: "unauthenticated" };
         throw error;
       }
-      return sourceResult(result.rows);
     },
   };
 }

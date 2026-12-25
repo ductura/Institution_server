@@ -4,6 +4,7 @@
 // follows from (NF-NAS-6-SRV). All values are invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createFacultyThresholds } from "./index.ts";
@@ -22,7 +23,7 @@ function port(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createFacultyThresholds(withActor), seen };
+  return { port: createFacultyThresholds(withRefs(withActor)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 // The database answers snake_case keys; built from pairs (naming-convention).

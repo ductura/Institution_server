@@ -23,6 +23,9 @@ const PROFILES = readdirSync(DIR)
   .sort();
 const KNOWN = PROFILES.filter((id) => LEKTA_PROFILE_IDS.includes(id));
 const UNKNOWN = PROFILES.filter((id) => !LEKTA_PROFILE_IDS.includes(id));
+// Rules of one course of the Faculty of Law. Lekta's index has no profile with these ids, so its
+// own check could not run on them, and an institution cannot choose one as its faculty's rules.
+const COURSE_PACKAGES = ["radno-socijalno-pravo", "sociologija", "trgovacko-pravo"];
 
 describe("Lekta package catalogue", () => {
   it("bundles every package file in paketi/ (add its import and JSON_IMPORTS entry)", () => {
@@ -47,9 +50,10 @@ describe("Lekta package catalogue", () => {
     for (const profile of KNOWN) expect(lektaPackageOf(profile)?.profil).toBe(profile);
   });
 
-  it("leaves out a package whose profile the settings do not list yet", () => {
+  it("serves every faculty's package: only the course packages are left out", () => {
     const unknown = LEKTA_CATALOG_SKIPPED.filter((s) => s.reason === "unknown_profile");
     expect(unknown.map((s) => s.profileId).sort()).toEqual(UNKNOWN);
+    expect(UNKNOWN).toEqual([...COURSE_PACKAGES]);
     for (const profile of UNKNOWN) expect(lektaPackageOf(profile)).toBeNull();
   });
 

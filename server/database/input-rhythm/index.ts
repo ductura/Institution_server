@@ -10,7 +10,8 @@
 // PIL-P1-RITAM-PREDMET-SRV (20261214120000): the switch also exists per course;
 // the assignment's, if set, holds before the course's, else the course's, else
 // on. Every state names the level it comes from (source).
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /** The most values the server keeps of one burst; longer bursts are thinned. */
 export const RHYTHM_MAX_GAPS_PER_BURST = 130;
@@ -30,9 +31,12 @@ export type RhythmSwitchChanger = {
 };
 
 /** The level a state comes from. */
-export type RhythmSwitchSource = "assignment" | "course" | "default";
+export type RhythmSwitchSource = "faculty" | "assignment" | "course" | "default";
 
-/** The state of the teacher's switch; changedBy and changedAt are null while the default holds. */
+/**
+ * The state of the teacher's switch; changedBy and changedAt are null while the default holds. While
+ * the faculty has the recording switched off (D-338), changedBy is null and changedAt is when.
+ */
 export type RhythmSwitch = {
   readonly enabled: boolean;
   readonly source: RhythmSwitchSource;
@@ -48,6 +52,8 @@ export type InputRhythm = {
     token: string,
     documentId: string,
     gapsMs: readonly number[],
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<{ readonly status: "ok"; readonly recorded: boolean } | Failure>;
   /** The teacher of the assignment switches the recording; answers the new state. */
   setEnabled(token: string, assignmentId: string, enabled: boolean): Promise<SwitchOutcome>;
@@ -61,11 +67,6 @@ export type InputRhythm = {
   readCourseEnabled(token: string, courseId: string): Promise<SwitchOutcome>;
   /** The owner and the readers of a work read the state that holds for its assignment. */
   state(token: string, documentId: string): Promise<SwitchOutcome>;
-  /** The student deletes the recorded rhythm of a work on request. */
-  remove(
-    token: string,
-    documentId: string,
-  ): Promise<{ readonly status: "ok"; readonly deleted: number } | Failure>;
   /** The bursts of a work for its owner and readers; none while the switch is off. */
   read(
     token: string,
@@ -111,7 +112,7 @@ function toBurst(row: Record<string, unknown>): RhythmBurst {
 }
 
 const SWITCH_COLUMNS = "enabled, source, changed_by_role, changed_by_name, changed_at";
-const SOURCES: readonly unknown[] = ["assignment", "course", "default"];
+const SOURCES: readonly unknown[] = ["faculty", "assignment", "course", "default"];
 
 function toSwitch(row: Record<string, unknown>): RhythmSwitch {
   const { enabled, source, changed_by_role: role, changed_by_name: name, changed_at: at } = row;
@@ -120,6 +121,10 @@ function toSwitch(row: Record<string, unknown>): RhythmSwitch {
   if (level === "default") {
     if (!enabled || role !== null || name !== null || at !== null) throw new Malformed();
     return { enabled, source: level, changedBy: null, changedAt: null };
+  }
+  if (level === "faculty") {
+    if (enabled || role !== null || name !== null || !(at instanceof Date)) throw new Malformed();
+    return { enabled, source: level, changedBy: null, changedAt: at.toISOString() };
   }
   if (
     (role !== "teacher" && role !== "mentor") ||
@@ -132,36 +137,44 @@ function toSwitch(row: Record<string, unknown>): RhythmSwitch {
 }
 
 export function createInputRhythm(withActor: WithActor): InputRhythm {
+  async function switchOf(tx: ActorTransaction, text: string, values: readonly unknown[]) {
+    const rows = (await tx.query<Record<string, unknown>>(text, [...values])).rows;
+    if (rows.length !== 1) throw new Malformed();
+    return { status: "ok" as const, ...toSwitch(rows[0]!) };
+  }
   async function oneSwitch(
     token: string,
     text: string,
     values: readonly unknown[],
   ): Promise<SwitchOutcome> {
     try {
-      return await withActor(token, async (tx) => {
-        const rows = (await tx.query<Record<string, unknown>>(text, [...values])).rows;
-        if (rows.length !== 1) throw new Malformed();
-        return { status: "ok" as const, ...toSwitch(rows[0]!) };
-      });
+      return await withActor(token, (tx) => switchOf(tx, text, values));
     } catch (thrown) {
       return failureOf(thrown);
     }
   }
   return {
-    async record(token, documentId, gapsMs) {
+    async record(token, documentId, gapsMs, requestKey) {
       try {
-        return await withActor(token, async (tx) => {
+        return await withWork(withActor, token, documentId, async (tx, { id }) => {
           const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT app.input_rhythm_record($1, $2::integer[]) AS recorded",
-              [documentId, [...gapsMs]],
-            )
+            requestKey === undefined
+              ? await tx.query<Record<string, unknown>>(
+                  "SELECT app.input_rhythm_record($1, $2::integer[]) AS recorded",
+                  [id, [...gapsMs]],
+                )
+              : await tx.query<Record<string, unknown>>(
+                  "SELECT recorded FROM app.input_rhythm_record_with_key($1, $2::uuid, $3::integer[])",
+                  [id, requestKey, [...gapsMs]],
+                )
           ).rows;
           const recorded = rows[0]?.recorded;
           if (rows.length !== 1 || typeof recorded !== "boolean") throw new Malformed();
           return { status: "ok" as const, recorded };
         });
       } catch (thrown) {
+        // ZD409 is only the request key with other content; the route declares no 409.
+        if (codeOf(thrown) === "ZD409") return { status: "invalid" };
         return failureOf(thrown);
       }
     },
@@ -187,32 +200,22 @@ export function createInputRhythm(withActor: WithActor): InputRhythm {
       oneSwitch(token, `SELECT ${SWITCH_COLUMNS} FROM app.input_rhythm_course_switch_read($1)`, [
         courseId,
       ]),
-    state: (token, documentId) =>
-      oneSwitch(token, `SELECT ${SWITCH_COLUMNS} FROM app.input_rhythm_state($1)`, [documentId]),
-    async remove(token, documentId) {
+    async state(token, documentId) {
       try {
-        return await withActor(token, async (tx) => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT app.input_rhythm_delete($1) AS deleted",
-              [documentId],
-            )
-          ).rows;
-          const deleted = rows[0]?.deleted;
-          if (rows.length !== 1 || typeof deleted !== "number") throw new Malformed();
-          return { status: "ok" as const, deleted };
-        });
+        return await withWork(withActor, token, documentId, (tx, { id }) =>
+          switchOf(tx, `SELECT ${SWITCH_COLUMNS} FROM app.input_rhythm_state($1)`, [id]),
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
     async read(token, documentId) {
       try {
-        return await withActor(token, async (tx) => {
+        return await withWork(withActor, token, documentId, async (tx, work) => {
           const rows = (
             await tx.query<Record<string, unknown>>(
               "SELECT id::text AS id, gaps_ms, recorded_at FROM app.input_rhythm_read($1)",
-              [documentId],
+              [work.id],
             )
           ).rows;
           return { status: "ok" as const, bursts: rows.map(toBurst) };

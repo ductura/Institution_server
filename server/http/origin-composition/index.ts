@@ -45,7 +45,7 @@ const RECORD = ROUTES.find((route) => route.id === "work.origin-segments.post")!
 const RECORD_BODY = RECORD.responses.find((response) => response.status === 201)!.body!;
 // PODRIJETLO-LEKTA-SRV: the write may carry the Lekta changes of the revision
 // (lektaEdits), recorded in the same call through
-// app.work_origin_segments_record_lekta; the read answers those of the
+// app.work_origin_segments_record_text; the read answers those of the
 // revision it answers. A change whose end is below its start, that replaces
 // nothing by nothing, whose replaced text is longer than 2000 code points, not
 // well formed or holds a control character other than a line break or tab
@@ -68,6 +68,12 @@ const CHANGE = ROUTES.find((route) => route.id === "work.origin-changes.post")!;
 const CHANGE_BODY = CHANGE.responses.find((response) => response.status === 201)!.body!;
 const EXPLAIN = ROUTES.find((route) => route.id === "work.origin-change-explanation.post")!;
 const EXPLAIN_BODY = EXPLAIN.responses.find((response) => response.status === 200)!.body!;
+// ORIG-UPIS (attack plan Ductus#2106, OU-1a): GET .../origin-shares, the shares of
+// one revision from its ranges, with the access, the 404 and the query of the
+// ranges. The server does not yet compare the ranges with the signed record of the
+// work, and says so in every answer.
+const SHARES = ROUTES.find((route) => route.id === "work.origin-shares.get")!;
+const SHARES_BODY = SHARES.responses.find((response) => response.status === 200)!.body!;
 const BODY_TIMEOUT_MS = 5_000;
 
 type JsonBody = { ok: true; value: unknown } | { ok: false };
@@ -228,6 +234,30 @@ export function createOriginCompositionRoutesFor(
       },
     },
     {
+      contract: SHARES,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const revision = revisionOf(request.url);
+        if (revision === undefined) return sendProblem(response, 422, "invalid_input");
+        const result = await origin.shares(token, documentId, revision);
+        if (result.status !== "ok") {
+          if (result.status === "unauthenticated")
+            return sendProblem(response, 401, "unauthorized");
+          if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+          if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
+          return unavailable(response, new Error("origin shares unavailable"), SHARES.id);
+        }
+        const body = { ...result.shares, comparedWithSignedRecord: false };
+        if (!Value.Check(SHARES_BODY, body)) {
+          return unavailable(response, new Error("invalid origin shares"), SHARES.id);
+        }
+        sendJson(response, 200, body);
+      },
+    },
+    {
       contract: RECORD,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
@@ -310,10 +340,20 @@ export function createOriginCompositionRoutesFor(
         if (token === undefined) return refuse(response, 401, "unauthorized");
         const json = await readContractBody(request, response, CHANGE);
         if (!json.ok) return;
-        const input = json.value as { kind: OriginRecordKind; characters: number };
+        const input = json.value as {
+          kind: OriginRecordKind;
+          characters: number;
+          requestKey?: string;
+        };
         const documentId = workIdFromPath(params?.documentId ?? "");
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const result = await origin.record(token, documentId, input.kind, input.characters);
+        const result = await origin.record(
+          token,
+          documentId,
+          input.kind,
+          input.characters,
+          input.requestKey?.toLowerCase(),
+        );
         if (result.status !== "ok") {
           if (result.status === "unauthenticated")
             return sendProblem(response, 401, "unauthorized");

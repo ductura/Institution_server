@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 import { createTeacherDeclarationConversationReader } from "./conversation.ts";
 
@@ -8,7 +9,7 @@ const S = "00000000-0000-4000-8000-0000000000b1";
 const C = "00000000-0000-4000-8000-0000000000c1";
 const SHA = "b".repeat(64);
 
-function setup(result: object[] | Error) {
+function setup(result: object[] | Error, labels = {}, withheld = false) {
   const calls: (readonly unknown[] | undefined)[] = [];
   const withActor: WithActor = async (_token, run) =>
     run({
@@ -18,7 +19,10 @@ function setup(result: object[] | Error) {
         return { rows: result as Row[], rowCount: result.length };
       },
     });
-  return { read: createTeacherDeclarationConversationReader(withActor), calls };
+  return {
+    read: createTeacherDeclarationConversationReader(withRefs(withActor, labels, withheld)),
+    calls,
+  };
 }
 
 const msg = (seq: number, role = "student_paragraph", through = 2) =>
@@ -42,6 +46,16 @@ it("returns the attached messages up to throughSeq", async () => {
   });
   expect(result.status === "ok" && result.body.messages.map((m) => m.seq)).toEqual([1, 2]);
   expect(calls).toEqual([[A, S, C]]);
+});
+
+it("reads for the student a label names, and nothing while the names are withheld", async () => {
+  const label = "00000000-0000-4000-8000-0000000000d1";
+  const told = setup([msg(1), msg(2, "provider_response")], { [label]: S });
+  expect(await told.read("session", A, label, C)).toMatchObject({ status: "ok" });
+  expect(told.calls).toEqual([[A, S, C]]);
+  const withheld = setup([msg(1)], { [label]: S }, true);
+  expect(await withheld.read("session", A, label, C)).toEqual({ status: "not_found" });
+  expect(withheld.calls).toEqual([]);
 });
 
 it("does not ask the database for an id that is not a uuid", async () => {

@@ -3,6 +3,8 @@ import { renderWorkOdt } from "./work-odt.ts";
 import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
 import { A4_PAGE, xmlEscape } from "./docx.ts";
 import { pageSetupOf } from "./faculty-page.ts";
@@ -16,6 +18,8 @@ const LABELS: ExportLabels = {
   image: "Figure",
   source: "Source:",
   imageUnavailable: "Image unavailable.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "Def",
     theorem: "Thm",
@@ -90,7 +94,7 @@ describe("numbered list (contract v4 §2.2)", () => {
   };
 
   it("numbers each run of items from 1 and a block between breaks the run", () => {
-    const kinds = buildExportModel(items, LABELS).blocks.map((block) =>
+    const kinds = buildExportModel(items, LABELS, { kind: "legacy" }).blocks.map((block) =>
       block.kind === "ordered" ? block.number : block.kind,
     );
     expect(kinds).toEqual([1, 2, "paragraph", 1]);
@@ -121,27 +125,27 @@ describe("list levels (contract v4 §2.3)", () => {
     ],
   };
 
-  it("numbers each level as Word's multilevel list and restarts the deeper levels", () => {
-    const markers = buildExportModel(levels, LABELS).blocks.map((block) =>
+  it("numbers each level as the editor does and restarts the deeper levels", () => {
+    const markers = buildExportModel(levels, LABELS, { kind: "legacy" }).blocks.map((block) =>
       block.kind === "ordered" || block.kind === "bullet" ? `${block.level}:${block.marker}` : "",
     );
     expect(markers).toEqual([
       "0:1.",
-      "1:a.",
-      "1:b.",
+      "1:a)",
+      "1:b)",
       "2:i.",
       "0:2.",
-      "1:a.",
+      "1:a)",
       "0:•",
       "1:◦",
       "2:▪",
       // A bullet broke the numbered run: the next item starts again.
-      "1:a.",
+      "1:a)",
     ]);
   });
 
   it("counts letters and roman numerals past the first few", () => {
-    expect([1, 26, 27, 28].map((n) => orderedMarker(1, n))).toEqual(["a.", "z.", "aa.", "bb."]);
+    expect([1, 26, 27, 28].map((n) => orderedMarker(1, n))).toEqual(["a)", "z)", "aa)", "bb)"]);
     expect([1, 4, 9, 14, 40].map((n) => orderedMarker(2, n))).toEqual([
       "i.",
       "iv.",
@@ -152,9 +156,9 @@ describe("list levels (contract v4 §2.3)", () => {
   });
 
   it("indents each level one step further in the DOCX", () => {
-    const xml = entries(renderDocx(buildExportModel(levels, LABELS), COVER)).get(
-      "word/document.xml",
-    )!;
+    const xml = entries(
+      renderDocx(buildExportModel(levels, LABELS, { kind: "legacy" }), COVER),
+    ).get("word/document.xml")!;
     expect(xml).toContain('<w:ind w:left="567" w:hanging="283"/>');
     expect(xml).toContain('<w:ind w:left="927" w:hanging="283"/>');
     expect(xml).toContain('<w:ind w:left="1287" w:hanging="283"/>');
@@ -182,7 +186,7 @@ function entries(zip: Uint8Array): Map<string, string> {
 }
 
 describe("buildExportModel", () => {
-  const model = buildExportModel(DOC, LABELS);
+  const model = buildExportModel(DOC, LABELS, { kind: "legacy" });
   it("derives title and numbers by kind", () => {
     expect(model.title).toBe('Kompost <1> & "gradovi"');
     expect(
@@ -214,12 +218,14 @@ describe("title", () => {
       level: 1 as const,
       children: [t("Second")],
     };
-    expect(buildExportModel({ ...DOC, nodes: [empty, later] }, LABELS).title).toBe("");
+    expect(
+      buildExportModel({ ...DOC, nodes: [empty, later] }, LABELS, { kind: "legacy" }).title,
+    ).toBe("");
   });
 });
 
 describe("renderDocx", () => {
-  const model = buildExportModel(DOC, LABELS);
+  const model = buildExportModel(DOC, LABELS, { kind: "legacy" });
   const bytes = renderDocx(model, COVER);
   const parts = entries(bytes);
   it("is byte-identical for the same input", () => {
@@ -247,6 +253,7 @@ describe("renderDocx", () => {
     const m = buildExportModel(
       { ...DOC, nodes: [{ type: "paragraph", id: id(20), children: [t("a\nb\tc")] }] },
       LABELS,
+      { kind: "legacy" },
     );
     const doc = entries(renderDocx(m, COVER)).get("word/document.xml") ?? "";
     expect(doc).toContain(
@@ -269,6 +276,7 @@ describe("stored DOCX v5", () => {
     labels: LABELS,
     revision: 7,
     savedAt: "2026-01-03T00:00:00Z",
+    citations: { kind: "legacy" as const },
   });
   const render = (work: ReturnType<typeof input>) => {
     const result = renderWorkDocx(work);
@@ -333,13 +341,17 @@ describe("stored DOCX v5", () => {
       '/numbering" Target="numbering.xml"',
     );
     expect([...xml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map((m) => Number(m[1]))).toEqual([
-      1, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+      1, 2, 1, 3, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ]);
     expect(numbering.match(/<w:lvl w:ilvl=/g)).toHaveLength(18);
     expect(numbering).toContain(
       '<w:lvl w:ilvl="8"><w:start w:val="1"/><w:numFmt w:val="lowerRoman"/><w:lvlText w:val="%9."/>',
     );
     expect(numbering).toContain('<w:lvlText w:val="▪"/>');
+    // The editor writes "1.", "a)" and "i.", and starts over at the fourth level.
+    expect(
+      Array.from(numbering.matchAll(/<w:lvlText w:val="(%[^"]+)"/gu), ([, text]) => text),
+    ).toEqual(["%1.", "%2)", "%3.", "%4.", "%5)", "%6.", "%7.", "%8)", "%9."]);
     expect(numbering).toContain('<w:ind w:left="3447" w:hanging="283"/>');
     expect(xml).not.toContain("1. </w:t>");
   });
@@ -577,6 +589,7 @@ describe("student print layout", () => {
     citationStyle: null,
     titlePageTemplateId: null,
     declarationId: null,
+    tableLines: "grid" as const,
     rules,
   });
   const start = rule("page-number-start-at-intro", true);
@@ -592,7 +605,9 @@ describe("student print layout", () => {
   });
   const br = (n: number) => ({ type: "pageBreak", id: id(n) }) as const;
   const print = (faculty: FacultyFormat | null, nodes: CanonicalDocumentV4["nodes"]) => {
-    const model = buildExportModel({ schemaVersion: 4, sources: [], nodes }, LABELS);
+    const model = buildExportModel({ schemaVersion: 4, sources: [], nodes }, LABELS, {
+      kind: "legacy",
+    });
     return entries(renderDocx(model, COVER, facultyPageSetup(faculty)));
   };
 

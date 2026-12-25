@@ -60,6 +60,7 @@ import type {
   ReplaySuggestionReader,
 } from "../database/index.ts";
 import {
+  orderedReads,
   canonicalizeJcs,
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
@@ -90,7 +91,8 @@ export const MAX_REPLAY_PAGE_SEGMENTS = 256;
 export const REPLAY_PAYLOAD_READ_LIMIT = 4;
 const DOCUMENT_ID_MAX = 256;
 // C0, DEL and C1 (Ductus src/domain/collaboration isDocumentId).
-const CONTROL = /\p{Cc}/u;
+// Half of a surrogate pair is no PostgreSQL text either, so no such document exists.
+const CONTROL = /[\p{Cc}\p{Cs}]/u;
 
 /**
  * Revision 0 of each document version, by its hash (SRV-33C): fixed bytes the
@@ -323,6 +325,10 @@ export async function readReplayPage(
   // Access first: a reader who may not see the document learns nothing of the pin.
   const source = await listing(deps.source, documentId);
   if (source.status !== "found") return source;
+  // The page is the exact stored bytes, and they name the work by its real id. While the caller
+  // knows the work only by its label the record stays closed, like a work that does not exist.
+  if (source.withheld) return { status: "not_found" };
+  const recordedId = source.documentId;
   if (pin !== null && !holds(source.segmentHashes, pin)) return { status: "record_changed" };
   const head = pin ?? source.head;
 
@@ -372,7 +378,7 @@ export async function readReplayPage(
     if (
       verified.sha256 !== hash ||
       verified.segment.predecessorSegmentHash !== (index === 0 ? null : hashes[index - 1]) ||
-      verified.segment.documentId !== documentId
+      verified.segment.documentId !== recordedId
     ) {
       return "segment_mismatch";
     }
@@ -393,20 +399,13 @@ export async function readReplayPage(
   // when read one by one: a read past the end of the page is never awaited.
   const first = from > 0 ? from - 1 : from;
   const last = Math.min(hashes.length, from + MAX_REPLAY_PAGE_SEGMENTS);
-  const reads = new Map<number, Promise<ReplayRecord | ReplayUnavailableReason>>();
-  let started = first;
-  function take(index: number): Promise<ReplayRecord | ReplayUnavailableReason> {
-    while (started < last && started < index + REPLAY_PAYLOAD_READ_LIMIT) {
-      const pending = read(started);
-      // A read left behind by a failure or the end of the page rejects unseen.
-      pending.catch(() => undefined);
-      reads.set(started, pending);
-      started++;
-    }
-    const pending = reads.get(index) as Promise<ReplayRecord | ReplayUnavailableReason>;
-    reads.delete(index);
-    return pending;
-  }
+  const take = orderedReads({
+    from: first,
+    to: last,
+    limit: REPLAY_PAYLOAD_READ_LIMIT,
+    firstAlone: false,
+    read,
+  });
 
   let previous: ReplayRecord | null = null;
   if (from > 0) {

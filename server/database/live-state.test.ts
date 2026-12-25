@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import {
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V2_SHA256,
@@ -33,7 +34,7 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { states: createLiveStates(withActor), seen };
+  return { states: createLiveStates(withRefs(withActor)), seen };
 }
 const REVISION_ZERO_SQL = `SELECT content_hash FROM evidence.document_revision
  WHERE document_id = $1 AND revision = 0`;
@@ -124,7 +125,7 @@ describe("publish: the version of the work", () => {
           return { rows, rowCount: rows.length };
         },
       } as unknown as ActorTransaction)) as WithActor;
-    return { states: createLiveStates(withActor), seen };
+    return { states: createLiveStates(withRefs(withActor)), seen };
   }
   const VERSIONS = [1, 2, 3, 4, 5] as const;
 

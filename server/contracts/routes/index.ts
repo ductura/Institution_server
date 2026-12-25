@@ -103,6 +103,9 @@ export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
 export { workExportOdtRoutes } from "./work-export-odt.ts";
+export { workExportTextRoutes } from "./work-export-text.ts";
+export { workExportRulesRoutes } from "./work-export-rules.ts";
+export { workPageShapeRoutes } from "./work-page-shape.ts";
 export { workExportSheetCsvRoutes } from "./work-export-sheet-csv.ts";
 export { workExportSheetXlsxRoutes } from "./work-export-sheet-xlsx.ts";
 export { workExportSlidesRoutes } from "./work-export-slides.ts";
@@ -304,6 +307,7 @@ export {
 } from "./milestone-template.ts";
 export {
   WORK_TEMPLATE_TYPES,
+  StyledWorkTemplateInput,
   WorkTemplateInput,
   WorkTemplateType,
   workTemplateRoutes,
@@ -314,18 +318,32 @@ export {
   studentAssignmentTitlePageGet,
 } from "./assignment-title-page.ts";
 export {
+  AnonymousGradingSecondView,
   AnonymousGradingView,
   anonymousGradingRoutes,
   teacherAnonymousGradingGet,
+  teacherAnonymousGradingSecondGet,
   teacherAnonymousGradingPut,
   teacherAnonymousGradingRevealPost,
 } from "./anonymous-grading.ts";
-export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
+export {
+  FormatRules,
+  FormatRulesV2,
+  FormatRulesV3,
+  formatRulesRoutes,
+  studentAssignmentFormatRulesGet,
+  studentAssignmentFormatRulesV2Get,
+  studentAssignmentFormatRulesV3Get,
+  studentAssignmentSubmissionCitationStylesGet,
+} from "./format-rules.ts";
 export {
   LektaProfileId,
   studentWorkRulesGet,
   studentWorkRulesPut,
   WORK_RULES_MODES,
+  WORK_RULES_REASONS,
+  WORK_RULES_SOURCES,
+  WorkRulesAnswer,
   WorkRulesChoice,
   WorkRulesChoiceInput,
   WorkRulesMode,
@@ -410,19 +428,25 @@ export {
 } from "./problem-report.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTION_KINDS_SECOND,
   ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
   ADMIN_ACTIONS_PAGE_SIZE,
   ADMIN_ACTOR_NAME_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MIN,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
   AdminActionPageEntry,
+  AdminActionSecondPageEntry,
   adminActionLogRoutes,
   adminActionsGet,
   adminActionsPageGet,
+  adminActionsSecondPageGet,
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceLookupUrlPost, sourceSearchPost } from "./source-lookup.ts";
+export { hrcakSearchPost } from "./hrcak-search.ts";
 export {
   citationCheckRoutes,
   citationEnrichGet,
@@ -440,11 +464,15 @@ export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
 export {
   institutionOperatorActionsGet,
+  institutionOperatorActionsSecondGet,
   InstitutionOperatorActionEntry,
+  InstitutionOperatorActionSecondEntry,
   OPERATOR_ACTION_OUTCOMES,
   OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_SECOND,
   OPERATOR_ACTIONS_PAGE,
   OperatorActionEntry,
+  OperatorActionSecondEntry,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -453,6 +481,7 @@ export {
   opsIncidentsPost,
   opsIncidentUpdatesPost,
   opsOperatorActionsGet,
+  opsOperatorActionsSecondGet,
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
@@ -470,7 +499,12 @@ export { consultationRecordsRoutes } from "./consultation-records.ts";
 export { eventDisputesRoutes } from "./event-disputes.ts";
 export { eventExplanationsRoutes } from "./event-explanations.ts";
 export { teacherSourcesRoutes } from "./teacher-sources.ts";
-export { teacherWorkRoutes } from "./teacher-work.ts";
+export {
+  teacherWorkCitationStyleGet,
+  teacherWorkCitationStyleV2Get,
+  teacherWorkRoutes,
+  teacherWorkSubmissionCitationStylesGet,
+} from "./teacher-work.ts";
 export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
 export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";
 export { assistantMatchRoutes } from "./assistant-match.ts";
@@ -525,7 +559,9 @@ export {
 export {
   PENDING_SUMMARY_LIMITS,
   PendingSummaryBody,
+  PendingSummaryV2Body,
   teacherPendingSummaryGet,
+  teacherPendingSummaryV2Get,
   teacherPendingSummaryRoutes,
 } from "./teacher-pending-summary.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
@@ -828,6 +864,26 @@ export {
   YearOpeningPreviewInput,
 } from "./course-openings.ts";
 export {
+  adminCourseUnitPut,
+  adminCourseUnitsGet,
+  CourseUnitInput,
+  courseUnitRoutes,
+} from "./course-units.ts";
+export {
+  adminAiRecordCheckPost,
+  adminAiRecordPut,
+  adminAiRecordsGet,
+  AiRecordCheckInput,
+  AiRecordInput,
+  aiRecordRoutes,
+} from "./ai-records.ts";
+export {
+  adminRhythmUnitPut,
+  adminRhythmUnitsGet,
+  RhythmUnitInput,
+  rhythmUnitRoutes,
+} from "./rhythm-units.ts";
+export {
   InstitutionConfigInput,
   InstitutionConfigVersion,
   InstitutionRules,
@@ -1011,9 +1067,12 @@ export {
   INSTITUTION_USER_ROLES,
   INSTITUTION_USER_STATES,
   INSTITUTION_USERS_PAGE,
+  INSTITUTION_USERS_SEARCH_NAME_MAX,
   InstitutionUser,
+  InstitutionUserFound,
   institutionUsersGet,
   institutionUsersRoutes,
+  institutionUsersSearchGet,
 } from "./institution-users.ts";
 export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,

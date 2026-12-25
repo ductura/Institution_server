@@ -21,7 +21,7 @@ type Service = {
   envVars: { key: string; [other: string]: unknown }[];
   [other: string]: unknown;
 };
-type Blueprint = { services: Service[]; databases: { region: string }[] };
+type Blueprint = { services: Service[]; databases?: { region: string }[] };
 
 const production = parse(read("render.yaml")) as Blueprint;
 const staging = parse(read("render.staging.yaml")) as Blueprint;
@@ -47,7 +47,11 @@ describe("the backup cron job of render.yaml", () => {
       dockerfilePath: "./infra/backup/Dockerfile",
       dockerContext: ".",
     });
-    for (const database of production.databases) expect(database.region).toBe(cron?.region);
+    // Production has its databases on Neon in the same city (infra/web/render-blueprint.test.ts).
+    expect(production.databases).toBeUndefined();
+    expect(cron?.region).toBe(production.services.find((s) => s.type === "web")?.region);
+    expect(staging.databases).toHaveLength(2);
+    for (const database of staging.databases ?? []) expect(database.region).toBe(cron?.region);
     // The image's own CMD runs it; no command here could drop --require-offsite.
     expect(Object.keys(cron ?? {})).not.toContain("dockerCommand");
     expect(Object.keys(cron ?? {})).not.toContain("disk");
@@ -85,12 +89,12 @@ describe("the backup cron job of render.yaml", () => {
 describe("the backup cron job of render.staging.yaml", () => {
   it("is the production job from main, its own name, never deployed by a push", () => {
     expect(cronOf(staging)).toHaveLength(1);
-    const { name, branch, autoDeployTrigger, ...job } = stagingCron ?? ({} as Service);
+    const { name, branch, ...job } = stagingCron ?? ({} as Service);
     const { name: productionName, ...productionJob } = cron ?? ({} as Service);
     expect(job).toEqual(productionJob);
     expect(name).toBe("ductura-institution-backup-staging");
     expect(name).not.toBe(productionName);
     expect(branch).toBe("main");
-    expect(autoDeployTrigger).toBe("off");
+    expect([job["autoDeployTrigger"], productionJob["autoDeployTrigger"]]).toEqual(["off", "off"]);
   });
 });

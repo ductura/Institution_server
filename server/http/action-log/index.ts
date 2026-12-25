@@ -13,6 +13,7 @@ import {
   createActionLogReader,
   type ActionLogQuery,
   type ActionLogReader,
+  type ActionLogRow,
   type ActionLogView,
   type ActionLogWindow,
   type WithActor,
@@ -44,6 +45,28 @@ export type ActionLogOptions = {
   /** KONZ-ZAPIS-SRV: the action record; without it no read is recorded. */
   readonly record?: ActionRecorder;
 };
+
+/**
+ * One page of the rows the caller may be shown. A row left out makes room for
+ * the next one, so a page is short only at the end of the window.
+ */
+async function shownPage(
+  reader: ActionLogReader,
+  token: string,
+  view: ActionLogView,
+  scope: Parameters<ActionLogReader["rows"]>[1],
+  window: ActionLogWindow,
+): Promise<ActionLogRow[]> {
+  const rows: ActionLogRow[] = [];
+  let after = window.after;
+  for (;;) {
+    const page = await reader.rows(view, scope, { ...window, after });
+    rows.push(...(await reader.shown(token, view, page)));
+    if (rows.length >= ACTION_LOG_PAGE) return rows.slice(0, ACTION_LOG_PAGE);
+    if (page.length < ACTION_LOG_PAGE) return rows;
+    after = page.at(-1)!.seq;
+  }
+}
 
 /**
  * The window of the query, or null: an unknown or repeated key, a value the
@@ -110,7 +133,7 @@ function createRoute(
             throw new Error(`action log: scope ${scoped.status}`);
         }
         const { scope } = scoped;
-        const rows = await reader.rows(view, scope, window);
+        const rows = await shownPage(reader, token, view, scope, window);
         const staff = rows.flatMap((row) =>
           row.actorKind === "account" && row.actorId !== null && row.actorRole !== "student"
             ? [row.actorId]
@@ -140,7 +163,7 @@ function createRoute(
           sessionId: row.sessionId,
           deviceLabel: row.deviceLabel,
         }));
-        const next = entries.length === ACTION_LOG_PAGE ? entries.at(-1)!.seq : null;
+        const next = rows.length === ACTION_LOG_PAGE ? rows.at(-1)!.seq : null;
         const body = { entries, next };
         if (!Value.Check(ActionLogPage, body))
           throw new Error("action log: page outside the contract");

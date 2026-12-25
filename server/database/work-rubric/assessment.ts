@@ -6,7 +6,9 @@
 // C-23), ZD409 conflict (not submitted, stale rubric version), ZD422 invalid, anything else
 // unavailable. A row of an unexpected shape is unavailable too. Nothing here reads or writes the
 // work, the submission or the evidence, and no number is computed from a level.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { resolveSubmissionRef, withWork, withWorks } from "../work-ref/index.ts";
 
 type Selection = { readonly criterionId: string; readonly level: 0 | 1 | 2 };
 
@@ -15,6 +17,10 @@ export type AssessmentPublicationInput = {
   readonly selectedLevels: readonly Selection[];
   readonly feedback: string | null;
 };
+/** ARH-C1: the submission the teacher was shown (null: none), compared when it is given. */
+type Shown = { readonly expectedSubmissionId?: string | null };
+/** ARH-S9b: the latest publication the teacher was shown (null: none), compared when it is given. */
+type ShownPublication = { readonly expectedPublicationId?: string | null };
 
 export type AssessmentPublicationRecord = AssessmentPublicationInput & {
   readonly id: string;
@@ -109,25 +115,70 @@ const COLUMNS =
   "id, rubric_version AS version, selected_levels AS levels, feedback, replaces_id AS replaces, published_at AS published";
 
 export function createAssessmentPublication(withActor: WithActor) {
-  async function run<T>(
-    token: string,
-    action: (tx: ActorTransaction) => Promise<T>,
-  ): Promise<Result<T>> {
+  async function settled<T>(call: () => Promise<T>): Promise<Result<T>> {
     try {
-      return { kind: "ok", value: await withActor(token, action) };
+      return { kind: "ok", value: await call() };
     } catch (error) {
       return { kind: error instanceof Malformed ? "unavailable" : refusal(error) };
     }
   }
 
+  const run = <T>(
+    token: string,
+    documentId: string,
+    action: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ) => settled(() => withWork(withActor, token, documentId, (tx, { id }) => action(tx, id)));
+
   return {
-    /** One work: the latest publication after this call. */
-    publish(token: string, documentId: string, input: AssessmentPublicationInput) {
-      return run(token, async (tx) => {
-        const { rows } = await tx.query<Row>(
-          `SELECT ${COLUMNS} FROM collaboration.publish_assessment($1, $2, $3::jsonb, $4)`,
-          [documentId, input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback],
-        );
+    /**
+     * One work: the latest publication after this call. ARH-S9b: the same requestKey again writes
+     * nothing and answers the publication of the first time; with other content it is conflict.
+     */
+    publish(
+      token: string,
+      documentId: string,
+      input: AssessmentPublicationInput & Shown & ShownPublication,
+      requestKey?: string,
+    ) {
+      return run(token, documentId, async (tx, workId) => {
+        const content = [input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback];
+        if (requestKey !== undefined || input.expectedPublicationId !== undefined) {
+          // null means "shown none" and an absent field "not compared", so each has its own flag.
+          const compared = [
+            input.expectedSubmissionId !== undefined,
+            input.expectedSubmissionId === undefined
+              ? null
+              : await resolveSubmissionRef(tx, workId, input.expectedSubmissionId),
+            input.expectedPublicationId !== undefined,
+            input.expectedPublicationId ?? null,
+          ];
+          const { rows } =
+            requestKey === undefined
+              ? await tx.query<Row>(
+                  `SELECT ${COLUMNS} FROM collaboration.publish_assessment_expecting($1, $2, $3::uuid, $4, $5::uuid, $6, $7::jsonb, $8)`,
+                  [workId, ...compared, ...content],
+                )
+              : await tx.query<Row>(
+                  `SELECT ${COLUMNS} FROM collaboration.publish_assessment_with_key($1, $2::uuid, $3, $4::uuid, $5, $6::uuid, $7, $8::jsonb, $9)`,
+                  [workId, requestKey, ...compared, ...content],
+                );
+          if (rows.length !== 1 || rows[0] === undefined) throw new Malformed();
+          return publicationOf(rows[0]);
+        }
+        const { rows } =
+          input.expectedSubmissionId === undefined
+            ? await tx.query<Row>(
+                `SELECT ${COLUMNS} FROM collaboration.publish_assessment($1, $2, $3::jsonb, $4)`,
+                [workId, ...content],
+              )
+            : await tx.query<Row>(
+                `SELECT ${COLUMNS} FROM collaboration.publish_assessment_for_submission($1, $2::uuid, $3, $4::jsonb, $5)`,
+                [
+                  workId,
+                  await resolveSubmissionRef(tx, workId, input.expectedSubmissionId),
+                  ...content,
+                ],
+              );
         if (rows.length !== 1 || rows[0] === undefined) throw new Malformed();
         return publicationOf(rows[0]);
       });
@@ -138,28 +189,58 @@ export function createAssessmentPublication(withActor: WithActor) {
       assignmentId: string,
       rubricVersion: number,
       works: readonly AssessmentDraftItem[],
+      /** ARH-C1: one for each work in the same order; compared when given. */
+      expectedSubmissionIds?: readonly (string | null)[],
+      /** ARH-S9b: a repeat with the same key writes nothing and answers the latest publications. */
+      requestKey?: string,
     ) {
-      return run(token, async (tx) => {
-        const { rows } = await tx.query<Row>(
-          `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
-          [assignmentId, rubricVersion, JSON.stringify(works)],
-        );
-        if (rows.length !== works.length) throw new Malformed();
-        return rows.map((row, index) => {
-          const { document, created } = row;
-          if (document !== works[index]?.documentId || typeof created !== "boolean") {
-            throw new Malformed();
+      const refs = works.map(({ documentId }) => documentId);
+      return settled(() =>
+        withWorks(withActor, token, refs, async (tx, resolved) => {
+          const items = works.map((work, index) => ({ ...work, documentId: resolved[index]!.id }));
+          let expected: (string | null)[] | undefined;
+          if (expectedSubmissionIds !== undefined) {
+            if (expectedSubmissionIds.length !== items.length) throw new Malformed();
+            expected = [];
+            for (const [index, { documentId }] of items.entries()) {
+              const shown = expectedSubmissionIds[index] ?? null;
+              expected.push(await resolveSubmissionRef(tx, documentId, shown));
+            }
           }
-          return { documentId: document, created, publication: publicationOf(row) };
-        });
-      });
+          const drafts = [assignmentId, rubricVersion, JSON.stringify(items)];
+          const { rows } =
+            requestKey !== undefined
+              ? await tx.query<Row>(
+                  `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts_with_key($1::uuid, $5::uuid, $2, $3::jsonb, $4::uuid[])`,
+                  [...drafts, expected ?? null, requestKey],
+                )
+              : expected === undefined
+                ? await tx.query<Row>(
+                    `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
+                    drafts,
+                  )
+                : await tx.query<Row>(
+                    `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts_for_submissions($1::uuid, $2, $3::jsonb, $4::uuid[])`,
+                    [...drafts, expected],
+                  );
+          if (rows.length !== works.length) throw new Malformed();
+          return rows.map((row, index) => {
+            const { document, created } = row;
+            const work = resolved[index];
+            if (work === undefined || document !== work.id || typeof created !== "boolean") {
+              throw new Malformed();
+            }
+            return { documentId: work.shownId, created, publication: publicationOf(row) };
+          });
+        }),
+      );
     },
     /** The student owner's latest publication of an own graded work, or null before any. */
     read(token: string, documentId: string) {
-      return run(token, async (tx) => {
+      return run(token, documentId, async (tx, workId) => {
         const { rows } = await tx.query<Row>(
           `SELECT ${COLUMNS}, criteria FROM collaboration.read_assessment_publication($1)`,
-          [documentId],
+          [workId],
         );
         if (rows.length > 1) throw new Malformed();
         const row = rows[0];

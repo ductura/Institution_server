@@ -7,7 +7,8 @@
 // versions at the submitted revision as app.read_work_versions does and writes
 // the teacher's row of the access log in the same transaction. Nothing here
 // writes. The row is checked before it leaves this folder.
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { type ResolvedWorkId, withWork } from "../work-ref/index.ts";
 
 export type WorkExportSource =
   | {
@@ -73,20 +74,29 @@ export function sourceOf(rows: readonly Row[], asked: number | null): WorkExport
   return { status: "found", revision, kind, body, savedAt: savedAt.toISOString() };
 }
 
+/** The source of one work within the caller's transaction, by the same function and circle (DAN-1683). */
+export async function readWorkExport(
+  tx: ActorTransaction,
+  id: ResolvedWorkId,
+  revision: number | null,
+): Promise<WorkExportSource> {
+  return sourceOf((await tx.query<Row>(SQL, [id, revision])).rows, revision);
+}
+
 /** The reader over main's application withActor; the token is only presented, never a parameter. */
 export function createWorkExportReader(withActor: WithActor): WorkExportReader {
   return async (token, documentId, revision) => {
     if (revision !== null && !(Number.isSafeInteger(revision) && revision >= 1)) {
       return { status: "invalid_input" };
     }
-    let rows: Row[];
     try {
-      rows = (await withActor(token, (tx) => tx.query<Row>(SQL, [documentId, revision]))).rows;
+      return await withWork(withActor, token, documentId, (tx, { id }) =>
+        readWorkExport(tx, id, revision),
+      );
     } catch (error) {
       // ZD401: no open session (DAN-85). Anything else is the route's 503.
       if (codeOf(error) === "ZD401") return { status: "unauthenticated" };
       throw error;
     }
-    return sourceOf(rows, revision);
   };
 }

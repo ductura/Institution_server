@@ -6,6 +6,7 @@
 // real rules are in migration 20261222000000.
 import type { Handlers } from "./server.ts";
 import { stateOf } from "./notification-archive-routes.ts";
+import { requestKeyOf } from "./request-key.ts";
 import { type Account, type Course, courseTeachers, IDS, type State } from "./state.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -123,6 +124,17 @@ export const COURSE_ANNOUNCEMENT_HANDLERS: Handlers = {
     }
     const list = announcementsOf(state);
     const correctsId = body.correctsId ?? null;
+    // ARH-S9b: a repeated request answers with the announcement it posted, before every limit.
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.course-announcements.post",
+      body.requestKey,
+      [course.id, groupId, body.title, body.body, correctsId],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    const posted = list.find((a) => a.announcementId === key.outcomeId);
+    if (posted !== undefined) return { status: 201, body: { announcement: view(posted) } };
     if (
       correctsId !== null &&
       !list.some(
@@ -147,6 +159,7 @@ export const COURSE_ANNOUNCEMENT_HANDLERS: Handlers = {
       createdAt: now.toISOString(),
     };
     list.push(created);
+    key.remember(created.announcementId);
     return { status: 201, body: { announcement: view(created) } };
   },
   "teacher.course-announcements.get": ({ state, account, params, query }) => {

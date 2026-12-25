@@ -8,6 +8,7 @@ import { messagesHr } from "../../../locales/index.ts";
 import { writeZip } from "../../../server/downloads/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
+import { citationStyleOf } from "./assignment-template-routes.ts";
 import type { Handlers } from "./server.ts";
 import {
   fakeJournalScope,
@@ -19,7 +20,9 @@ import {
   type Mentorship,
   type State,
 } from "./state.ts";
+import { submissionIdsOf } from "./submission-withdrawal-routes.ts";
 import { fakeConfirmationCode, processSummary, textBlocks } from "./work.ts";
+import { submissionChanged } from "./work-rubric-routes.ts";
 
 type FastPathStudent = Operations["teacher.fast-path.post"]["success"]["body"]["students"][number];
 
@@ -330,6 +333,216 @@ function criterionKey(state: State, account: Account, documentId: string, id: st
   return `${account.id}:${documentId}:${id}`;
 }
 
+const submissionReceipt: NonNullable<Handlers["teacher.submission-receipt.get"]> = ({
+  state,
+  account,
+  params,
+}) => {
+  if (account === null) return { error: "unauthorized" };
+  const assignment = taught(state, account, params.assignmentId);
+  const studentId = params.studentId.toLowerCase();
+  if (assignment === null || !studentsOf(state, account, assignment).includes(studentId))
+    return { error: "not_found" };
+  const work = state.works.find(
+    (item) => item.assignmentId === assignment.id && item.studentId === studentId,
+  );
+  if (work === undefined || work.submittedAt === null)
+    return { status: 200, body: { state: "none" } };
+  if (work.submissionReceipt === null)
+    return {
+      status: 200,
+      body: {
+        state: "ceka",
+        revision: work.revision,
+        requestedAt: `${work.submittedAt.slice(0, -1)}000Z`,
+      },
+    };
+  return { status: 200, body: { state: "potvrdeno", receipt: work.submissionReceipt } };
+};
+
+const submissionDetail: NonNullable<Handlers["teacher.submission-detail.get"]> = ({
+  state,
+  account,
+  params,
+  now,
+}) => {
+  if (account === null) return { error: "unauthorized" };
+  const assignment = taught(state, account, params.assignmentId);
+  const studentId = params.studentId.toLowerCase();
+  if (assignment === null || !studentsOf(state, account, assignment).includes(studentId)) {
+    return { error: "not_found" };
+  }
+  const work = state.works.find(
+    (item) => item.assignmentId === assignment.id && item.studentId === studentId,
+  );
+  if (work === undefined || work.submittedAt === null) return { error: "not_found" };
+  if (work.submittedDocument === null || work.submissionReceipt === null)
+    return { error: "unavailable" };
+  recordOpening(
+    state,
+    {
+      documentId: work.documentId,
+      readerId: account.id,
+      role: "teacher",
+      surface: "submitted_text",
+    },
+    now,
+  );
+  const { revision, afterDeadline } = work.submissionReceipt.payload;
+  return {
+    status: 200,
+    body: { studentId, revision, late: afterDeadline, document: work.submittedDocument },
+  };
+};
+
+const merlinRoster: NonNullable<Handlers["teacher.merlin-roster.get"]> = ({
+  state,
+  account,
+  params,
+}) => {
+  const assignment = taught(state, account, params.assignmentId);
+  if (assignment === null) return { error: "not_found" };
+  return {
+    status: 200,
+    body: { rows: merlinRows(state, account, assignment), extensionReasons: [] },
+  };
+};
+const assignmentOverview: NonNullable<Handlers["teacher.assignment-overview.get"]> = ({
+  state,
+  account,
+  params,
+}) => {
+  const assignment = taught(state, account, params.assignmentId);
+  const students = submissions(state, account, assignment).map((s) => {
+    const base = {
+      studentId: s.studentId,
+      ...names(state, s.studentId),
+      groupName: groupName(state, assignment?.courseId ?? "", s.studentId),
+    };
+    if (!s.submitted)
+      return {
+        ...base,
+        submitted: false,
+        requestedMinute: null,
+        afterDeadline: null,
+        evidenceRecord: null,
+      } as const;
+    const work = state.works.find(
+      (w) => w.assignmentId === assignment?.id && w.studentId === s.studentId,
+    );
+    return {
+      ...base,
+      submitted: true,
+      requestedMinute: s.requestedMinute,
+      afterDeadline: s.afterDeadline,
+      evidenceRecord: work?.submissionReceipt?.payload.evidenceRecord ?? null,
+    } as const;
+  });
+  return { status: 200, body: { students } };
+};
+
+// SRV-NF4-POTVRDE-DORADE: the overview's students; first read and latest
+// acknowledgment in UTC minutes, the request with the latest change in a
+// five-minute window (P-03). No text of a request, no access log.
+const assignmentFollowUp: NonNullable<Handlers["teacher.assignment-follow-up.get"]> = ({
+  state,
+  account,
+  params,
+}) => {
+  const assignment = taught(state, account, params.assignmentId);
+  const floor = (at: string, ms: number) =>
+    new Date(Math.floor(Date.parse(at) / ms) * ms).toISOString();
+  const students = submissions(state, account, assignment)
+    .map((s) => s.studentId)
+    .sort()
+    .map((studentId) => {
+      const reads = [...(assignment?.read ?? new Map<string, string>())]
+        .filter(([key]) => key.startsWith(`${studentId}:`))
+        .map(([, at]) => at)
+        .sort();
+      const ack = assignment?.acknowledged.get(studentId);
+      const documents = new Set(
+        state.works
+          .filter((w) => w.assignmentId === assignment?.id && w.studentId === studentId)
+          .map((w) => w.documentId),
+      );
+      const requests = state.revisionRequests
+        .filter((r) => documents.has(r.documentId))
+        .map((r) => {
+          const times = [r.openedAt, r.response?.at, r.closing?.at].filter(
+            (t): t is string => t !== undefined,
+          );
+          return { request: r, changedAt: times.sort().at(-1) ?? r.openedAt };
+        })
+        .sort((a, b) =>
+          a.changedAt === b.changedAt
+            ? b.request.seq - a.request.seq
+            : a.changedAt < b.changedAt
+              ? 1
+              : -1,
+        );
+      const latest = requests[0];
+      return {
+        studentId,
+        noticeReadAt: reads[0] === undefined ? null : floor(reads[0], 60_000),
+        ...(ack === undefined
+          ? { noticeAcknowledgedAt: null, noticeVersionNo: null }
+          : { noticeAcknowledgedAt: floor(ack.at, 60_000), noticeVersionNo: ack.version }),
+        ...(latest === undefined
+          ? { revisionState: null, revisionChangedAt: null }
+          : {
+              revisionState: FOLLOW_UP_STATES[latest.request.state],
+              revisionChangedAt: floor(latest.changedAt, 300_000),
+            }),
+        openRevisionCount: requests.filter(
+          (r) => r.request.state === "open" || r.request.state === "reopened",
+        ).length,
+      };
+    });
+  return { status: 200, body: { students } };
+};
+
+function saveWorkingCriterion(
+  state: State,
+  account: Account | null,
+  params: { documentId: string; criterionId: string },
+  body: Operations["teacher.working-criterion.put"]["body"],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const known = CRITERIA.find(([id]) => id === params.criterionId);
+  if (known === undefined || !taughtWork(state, account, params.documentId)) {
+    return { error: "not_found" as const };
+  }
+  const key = criterionKey(state, account, params.documentId, known[0]);
+  if (body.assessment === null && body.note === null) WORKING_CRITERIA.get(state)!.delete(key);
+  else WORKING_CRITERIA.get(state)!.set(key, { assessment: body.assessment, note: body.note });
+  return {
+    status: 200 as const,
+    body: { id: known[0], label: known[1], assessment: body.assessment, note: body.note },
+  };
+}
+
+function workCitationStyle(state: State, account: Account | null, documentId: string) {
+  if (account === null) return { error: "unauthorized" as const };
+  if (!taughtWork(state, account, documentId)) return { error: "not_found" as const };
+  const work = state.works.find((w) => w.documentId === documentId)!;
+  return {
+    status: 200 as const,
+    body: { citationStyle: citationStyleOf(state, work.assignmentId) },
+  };
+}
+
+/** The fake keeps no history of styles, so every submission has the one that holds now. */
+function workSubmissionCitationStyles(state: State, account: Account | null, documentId: string) {
+  const style = workCitationStyle(state, account, documentId);
+  if ("error" in style) return style;
+  const work = state.works.find((w) => w.documentId === documentId)!;
+  const submissions = submissionIdsOf(state, work.assignmentId, work.studentId).map(
+    (submissionId) => ({ submissionId, ...style.body }),
+  );
+  return { status: 200 as const, body: { submissions } };
+}
+
 export const TEACHER_HANDLERS: Handlers = {
   "course.aggregate.get": ({ state, account, params, header }) => {
     const site = header("sec-fetch-site");
@@ -426,36 +639,29 @@ export const TEACHER_HANDLERS: Handlers = {
     status: 200,
     body: { submissions: submissions(state, account, taught(state, account, params.assignmentId)) },
   }),
-  "teacher.submission-detail.get": ({ state, account, params, now }) => {
-    if (account === null) return { error: "unauthorized" };
-    const assignment = taught(state, account, params.assignmentId);
-    const studentId = params.studentId.toLowerCase();
-    if (assignment === null || !studentsOf(state, account, assignment).includes(studentId)) {
-      return { error: "not_found" };
-    }
-    const work = state.works.find(
-      (item) => item.assignmentId === assignment.id && item.studentId === studentId,
-    );
-    if (work === undefined || work.submittedAt === null) return { error: "not_found" };
-    if (work.submittedDocument === null || work.submissionReceipt === null)
-      return { error: "unavailable" };
-    recordOpening(
-      state,
-      {
-        documentId: work.documentId,
-        readerId: account.id,
-        role: "teacher",
-        surface: "submitted_text",
-      },
-      now,
-    );
-    const { revision, afterDeadline } = work.submissionReceipt.payload;
-    return {
-      status: 200,
-      body: { studentId, revision, late: afterDeadline, document: work.submittedDocument },
-    };
-  },
+  "teacher.submissions-third.get": ({ state, account, params }) => ({
+    status: 200,
+    body: {
+      submissions: submissions(state, account, taught(state, account, params.assignmentId)).map(
+        (row) => {
+          if (!row.submitted) return { ...row, submissionId: null };
+          const work = state.works.find((w) => w.documentId === row.documentId);
+          return { ...row, submissionId: work?.submissionReceipt?.payload.submissionId ?? null };
+        },
+      ),
+    },
+  }),
+  "teacher.submission-detail.get": submissionDetail,
+  "teacher.submission-detail-second.get": (ctx) => submissionDetail({ ...ctx }),
   "teacher.assignment-submissions.post": ({ state, account, body }) => {
+    const ids = [...new Set(body.assignmentIds.map((id) => id.toLowerCase()))];
+    const assignments = ids.map((assignmentId) => ({
+      assignmentId,
+      submissions: submissions(state, account, taught(state, account, assignmentId)),
+    }));
+    return { status: 200, body: { assignments } };
+  },
+  "teacher.assignment-submissions-second.post": ({ state, account, body }) => {
     const ids = [...new Set(body.assignmentIds.map((id) => id.toLowerCase()))];
     const assignments = ids.map((assignmentId) => ({
       assignmentId,
@@ -590,6 +796,13 @@ export const TEACHER_HANDLERS: Handlers = {
     else all.set(key, next);
     return { status: 200, body: readingProgressBody(next) };
   },
+  // ARH-E5: the style of the work's assignment, by its frozen template or the default.
+  "teacher.work-citation-style.get": ({ state, account, params }) =>
+    workCitationStyle(state, account, params.documentId),
+  "teacher.work-citation-style-second.get": ({ state, account, params }) =>
+    workCitationStyle(state, account, params.documentId),
+  "teacher.work-submission-citation-styles.get": ({ state, account, params }) =>
+    workSubmissionCitationStyles(state, account, params.documentId),
   // SRV-2003: one work by its document id and its neighbours in the assignment, among the works the caller may read.
   "teacher.work.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -643,19 +856,19 @@ export const TEACHER_HANDLERS: Handlers = {
       },
     };
   },
-  "teacher.working-criterion.put": ({ state, account, params, body }) => {
+  "teacher.working-criterion.put": ({ state, account, params, body }) =>
+    saveWorkingCriterion(state, account, params, body),
+  "teacher.working-criterion-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const known = CRITERIA.find(([id]) => id === params.criterionId);
-    if (known === undefined || !taughtWork(state, account, params.documentId)) {
+    if (
+      !taughtWork(state, account, params.documentId) ||
+      !CRITERIA.some(([id]) => id === params.criterionId)
+    )
       return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
-    const key = criterionKey(state, account, params.documentId, known[0]);
-    if (body.assessment === null && body.note === null) WORKING_CRITERIA.get(state)!.delete(key);
-    else WORKING_CRITERIA.get(state)!.set(key, { assessment: body.assessment, note: body.note });
-    return {
-      status: 200,
-      body: { id: known[0], label: known[1], assessment: body.assessment, note: body.note },
-    };
+    return saveWorkingCriterion(state, account, params, body);
   },
   "teacher.reading-progress.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -759,114 +972,13 @@ export const TEACHER_HANDLERS: Handlers = {
       }));
     return { status: 200, body: { students } };
   },
-  "teacher.assignment-overview.get": ({ state, account, params }) => {
-    const assignment = taught(state, account, params.assignmentId);
-    const students = submissions(state, account, assignment).map((s) => {
-      const base = {
-        studentId: s.studentId,
-        ...names(state, s.studentId),
-        groupName: groupName(state, assignment?.courseId ?? "", s.studentId),
-      };
-      if (!s.submitted)
-        return {
-          ...base,
-          submitted: false,
-          requestedMinute: null,
-          afterDeadline: null,
-          evidenceRecord: null,
-        } as const;
-      const work = state.works.find(
-        (w) => w.assignmentId === assignment?.id && w.studentId === s.studentId,
-      );
-      return {
-        ...base,
-        submitted: true,
-        requestedMinute: s.requestedMinute,
-        afterDeadline: s.afterDeadline,
-        evidenceRecord: work?.submissionReceipt?.payload.evidenceRecord ?? null,
-      } as const;
-    });
-    return { status: 200, body: { students } };
-  },
-  // SRV-NF4-POTVRDE-DORADE: the overview's students; first read and latest
-  // acknowledgment in UTC minutes, the request with the latest change in a
-  // five-minute window (P-03). No text of a request, no access log.
-  "teacher.assignment-follow-up.get": ({ state, account, params }) => {
-    const assignment = taught(state, account, params.assignmentId);
-    const floor = (at: string, ms: number) =>
-      new Date(Math.floor(Date.parse(at) / ms) * ms).toISOString();
-    const students = submissions(state, account, assignment)
-      .map((s) => s.studentId)
-      .sort()
-      .map((studentId) => {
-        const reads = [...(assignment?.read ?? new Map<string, string>())]
-          .filter(([key]) => key.startsWith(`${studentId}:`))
-          .map(([, at]) => at)
-          .sort();
-        const ack = assignment?.acknowledged.get(studentId);
-        const documents = new Set(
-          state.works
-            .filter((w) => w.assignmentId === assignment?.id && w.studentId === studentId)
-            .map((w) => w.documentId),
-        );
-        const requests = state.revisionRequests
-          .filter((r) => documents.has(r.documentId))
-          .map((r) => {
-            const times = [r.openedAt, r.response?.at, r.closing?.at].filter(
-              (t): t is string => t !== undefined,
-            );
-            return { request: r, changedAt: times.sort().at(-1) ?? r.openedAt };
-          })
-          .sort((a, b) =>
-            a.changedAt === b.changedAt
-              ? b.request.seq - a.request.seq
-              : a.changedAt < b.changedAt
-                ? 1
-                : -1,
-          );
-        const latest = requests[0];
-        return {
-          studentId,
-          noticeReadAt: reads[0] === undefined ? null : floor(reads[0], 60_000),
-          ...(ack === undefined
-            ? { noticeAcknowledgedAt: null, noticeVersionNo: null }
-            : { noticeAcknowledgedAt: floor(ack.at, 60_000), noticeVersionNo: ack.version }),
-          ...(latest === undefined
-            ? { revisionState: null, revisionChangedAt: null }
-            : {
-                revisionState: FOLLOW_UP_STATES[latest.request.state],
-                revisionChangedAt: floor(latest.changedAt, 300_000),
-              }),
-          openRevisionCount: requests.filter(
-            (r) => r.request.state === "open" || r.request.state === "reopened",
-          ).length,
-        };
-      });
-    return { status: 200, body: { students } };
-  },
+  "teacher.assignment-overview.get": assignmentOverview,
+  "teacher.assignment-follow-up.get": assignmentFollowUp,
+  "teacher.assignment-overview-second.get": (ctx) => assignmentOverview({ ...ctx }),
+  "teacher.assignment-follow-up-second.get": (ctx) => assignmentFollowUp({ ...ctx }),
   // P-5 (c.7010418731): no work content, so this read writes no access log.
-  "teacher.submission-receipt.get": ({ state, account, params }) => {
-    if (account === null) return { error: "unauthorized" };
-    const assignment = taught(state, account, params.assignmentId);
-    const studentId = params.studentId.toLowerCase();
-    if (assignment === null || !studentsOf(state, account, assignment).includes(studentId))
-      return { error: "not_found" };
-    const work = state.works.find(
-      (item) => item.assignmentId === assignment.id && item.studentId === studentId,
-    );
-    if (work === undefined || work.submittedAt === null)
-      return { status: 200, body: { state: "none" } };
-    if (work.submissionReceipt === null)
-      return {
-        status: 200,
-        body: {
-          state: "ceka",
-          revision: work.revision,
-          requestedAt: `${work.submittedAt.slice(0, -1)}000Z`,
-        },
-      };
-    return { status: 200, body: { state: "potvrdeno", receipt: work.submissionReceipt } };
-  },
+  "teacher.submission-receipt.get": submissionReceipt,
+  "teacher.submission-receipt-second.get": (ctx) => submissionReceipt({ ...ctx }),
   // Dizajn 27. 11., 1.1: the same code the student reads, for the same readers as the receipt.
   "teacher.submission-confirmation-code.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -982,14 +1094,8 @@ export const TEACHER_HANDLERS: Handlers = {
   },
   // SRV-1109: the Merlin roster from the fake submissions; a fingerprint is of
   // a stand-in text, since the fake renders no files.
-  "teacher.merlin-roster.get": ({ state, account, params }) => {
-    const assignment = taught(state, account, params.assignmentId);
-    if (assignment === null) return { error: "not_found" };
-    return {
-      status: 200,
-      body: { rows: merlinRows(state, account, assignment), extensionReasons: [] },
-    };
-  },
+  "teacher.merlin-roster.get": merlinRoster,
+  "teacher.merlin-roster-second.get": (ctx) => merlinRoster({ ...ctx }),
   "teacher.merlin-roster-csv.get": ({ state, account, params }) =>
     taught(state, account, params.assignmentId) === null
       ? { error: "not_found" }

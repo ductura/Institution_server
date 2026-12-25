@@ -3,6 +3,7 @@ import {
   createReplaySource,
   type ReplaySourceResult,
   type WithActor,
+  withWork,
   workVersionsPageOf,
 } from "../../database/index.ts";
 import { verifyCanonicalEvidencePayloadV2 } from "../../evidence/index.ts";
@@ -13,10 +14,13 @@ type Snapshots =
   | { status: "found"; snapshots: Snapshot[]; submittedHash?: string }
   | { status: "not_found" | "unauthenticated" | "unavailable" };
 
+// A present member of a team reads its shared document as its holder does.
 const VIEWER_SQL = `SELECT CASE
   WHEN EXISTS (SELECT 1 FROM evidence.document d
-                WHERE d.id = $1 AND d.principal_id = actor.user_id
-                  AND d.institution_id = actor.institution_id) THEN 'owner'
+                WHERE d.id = $1 AND d.institution_id = actor.institution_id
+                  AND (d.principal_id = actor.user_id
+                       OR d.id = ANY (app.evidence_visible_keys(
+                         actor.institution_id::text || '/' || actor.user_id::text, 't')))) THEN 'owner'
   WHEN EXISTS (
     SELECT 1 FROM institution.mentorship m
     JOIN institution.assignment a ON a.mentorship_id = m.id AND a.institution_id = m.institution_id
@@ -80,7 +84,6 @@ type ReplaySourceFound = Extract<ReplaySourceResult, { status: "found" }>;
 async function finalHashOf(
   payloads: InstitutionEvidencePayloadReader,
   source: ReplaySourceFound,
-  documentId: string,
   revision: number,
 ): Promise<string | null> {
   const segmentHash = source.segmentHashes[revision - 1];
@@ -95,7 +98,7 @@ async function finalHashOf(
   if (
     !verified.ok ||
     verified.sha256 !== segmentHash ||
-    verified.segment.documentId !== documentId ||
+    verified.segment.documentId !== source.documentId ||
     verified.segment.predecessorSegmentHash !== (source.segmentHashes[revision - 2] ?? null)
   ) {
     return null;
@@ -107,20 +110,21 @@ async function finalHashOf(
  * A version sent for review, for the mentor. With `submission` set, also the
  * hash of the submitted version, from the same verified chain: no read of the
  * submitted text, so no read of it is recorded that the mentor did not make.
+ * `ref` is the id the caller knows the work by: the source resolves it again.
  */
 async function reviewSnapshot(
   tx: ActorTransaction,
   payloads: InstitutionEvidencePayloadReader,
-  documentId: string,
+  ref: string,
   revision: number,
   submission: number | undefined,
 ): Promise<{ snapshot: Snapshot; submittedHash?: string } | null> {
   const replay = createReplaySource((_token, run) => run(tx), "");
-  const source = await replay.readSource(documentId);
+  const source = await replay.readSource(ref);
   if (source.status !== "found") return null;
-  const hash = await finalHashOf(payloads, source, documentId, revision);
+  const hash = await finalHashOf(payloads, source, revision);
   if (hash === null) return null;
-  const checkpoints = await replay.readCheckpoints(documentId, [hash]);
+  const checkpoints = await replay.readCheckpoints(ref, [hash]);
   const body = checkpoints.status === "found" ? checkpoints.texts.get(hash) : undefined;
   if (body === undefined) return null;
   if (submission === undefined) return { snapshot: { body, hash } };
@@ -128,7 +132,7 @@ async function reviewSnapshot(
   // be read or verified: the same store just served this version's segment, so
   // that is an outage, as for the owner's path below, never a silent "not the
   // submitted text" or a version shown without the answer it was asked for.
-  const submittedHash = await finalHashOf(payloads, source, documentId, submission);
+  const submittedHash = await finalHashOf(payloads, source, submission);
   return submittedHash === null ? null : { snapshot: { body, hash }, submittedHash };
 }
 
@@ -138,11 +142,11 @@ export function createTimeMachineStore(
 ) {
   async function read(
     token: string,
-    documentId: string,
+    ref: string,
     revisions: readonly number[],
   ): Promise<Snapshots> {
     try {
-      return await withActor(token, async (tx) => {
+      return await withWork(withActor, token, ref, async (tx, { id: documentId, shownId }) => {
         const viewer = await viewerOf(tx, documentId);
         if (typeof viewer !== "string") return viewer;
         const page = workVersionsPageOf((await tx.query(VERSIONS_SQL, [documentId])).rows, null);
@@ -170,7 +174,7 @@ export function createTimeMachineStore(
             const review = await reviewSnapshot(
               tx,
               payloads,
-              documentId,
+              shownId,
               revision,
               single ? submission : undefined,
             );

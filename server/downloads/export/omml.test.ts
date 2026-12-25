@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
 import { MATH_NS, MAX_TEX_LENGTH, texToOmml } from "./omml.ts";
@@ -9,6 +11,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "D",
     theorem: "T",
@@ -43,7 +47,7 @@ function wellFormed(xml: string): boolean {
 }
 
 function documentXml(doc: CanonicalDocumentV4): string {
-  const bytes = renderDocx(buildExportModel(doc, LABELS), COVER);
+  const bytes = renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let at = 0;
   while (view.getUint32(at, true) === 0x04034b50) {
@@ -214,5 +218,113 @@ describe("formulas in the DOCX", () => {
     });
     expect(plain).not.toContain("xmlns:m=");
     expect(plain).not.toContain("<m:");
+  });
+});
+
+// IZVOZ-WORD-ALIGN-TAG-SRV: aligned equations and `\tag`, which stayed raw LaTeX in Word.
+describe("aligned equations and tags", () => {
+  const GAP = "   ";
+  const lines = (xml: string): string[] =>
+    [...xml.matchAll(/<m:e>(.*?)<\/m:e>/g)].map((line) =>
+      [...line[1]!.matchAll(/<m:t[^>]*>([^<]*)<\/m:t>/g)].map((run) => run[1]).join(""),
+    );
+  const texts = (xml: string): string =>
+    [...xml.matchAll(/<m:t[^>]*>([^<]*)<\/m:t>/g)].map((run) => run[1]).join("");
+
+  it("writes align* as an equation array that aligns at &", () => {
+    const xml = texToOmml("\\begin{align*}a&=b\\\\c&=d\\end{align*}", false)!;
+    expect(xml).toMatch(/^<m:oMath><m:eqArr>.*<\/m:eqArr><\/m:oMath>$/);
+    expect(lines(xml)).toEqual(["a&amp;=b", "c&amp;=d"]);
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it("keeps one tag on the row that has it", () => {
+    const xml = texToOmml("\\begin{align*}a&=b\\\\c&=d\\tag{7}\\end{align*}", false)!;
+    expect(lines(xml)).toEqual(["a&amp;=b", `c&amp;=d${GAP}&amp;&amp;(7)`]);
+  });
+
+  it("keeps every tag on its own row, in order", () => {
+    const xml = texToOmml(
+      "\\begin{align*}a&=b\\tag{1}\\\\c&=d\\\\e&=f\\tag{2a}\\end{align*}",
+      false,
+    )!;
+    expect(lines(xml)).toEqual([
+      `a&amp;=b${GAP}&amp;&amp;(1)`,
+      "c&amp;=d",
+      `e&amp;=f${GAP}&amp;&amp;(2a)`,
+    ]);
+  });
+
+  it("aligns the tags of rows with a different number of columns", () => {
+    const xml = texToOmml("\\begin{align*}a&=b&c&=d\\tag{1}\\\\e&=f\\tag{2}\\end{align*}", false)!;
+    const marks = lines(xml).map((line) => line.split("&amp;").length - 1);
+    expect(marks).toEqual([5, 5]);
+  });
+
+  it.each([
+    ["\\begin{align*}a&=b\\tag{1}\\end{align*}", `a=b${GAP}(1)`],
+    ["x=1\\tag{3}", `x=1${GAP}(3)`],
+    ["x=1\\tag*{3a}", `x=1${GAP}3a`],
+    ["\\begin{equation*}a=b\\end{equation*}", "a=b"],
+  ])("writes the single row %s without an array", (source, text) => {
+    const xml = texToOmml(source, false)!;
+    expect(xml).not.toContain("<m:eqArr>");
+    expect(texts(xml)).toBe(text);
+  });
+
+  it("writes gather* rows without an alignment point", () => {
+    const xml = texToOmml("\\begin{gather*}a\\\\b\\tag{2}\\end{gather*}", false)!;
+    expect(lines(xml)).toEqual(["a", `b${GAP}(2)`]);
+  });
+
+  it("writes aligned inside a brace as an array inside the delimiter", () => {
+    const xml = texToOmml("\\left\\{\\begin{aligned}a&=b\\\\c&=d\\end{aligned}\\right.", false)!;
+    expect(xml).toMatch(/<m:begChr m:val="\{"\/>.*<m:eqArr>.*<\/m:eqArr><\/m:e><\/m:d>/);
+    expect(texts(xml)).toBe("a&amp;=bc&amp;=d");
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it.each([
+    "\\begin{align}a&=b\\\\c&=d\\end{align}",
+    "\\begin{alignat*}{2}a&=b&c&=d\\\\e&=f&g&=h\\end{alignat*}",
+    "\\begin{equation}a=b\\end{equation}",
+    "\\begin{multline*}a\\\\b\\end{multline*}",
+    "\\begin{split}a&=b\\\\&=c\\end{split}",
+    "\\begin{CD}A@>>>B\\end{CD}",
+  ])("writes the display environment %s as an equation", (source) => {
+    const xml = texToOmml(source, false);
+    expect(xml).not.toBeNull();
+    expect(texts(xml!)).not.toContain("\\");
+    expect(wellFormed(xml!)).toBe(true);
+  });
+
+  it("leaves matrices and cases a matrix object", () => {
+    for (const env of ["pmatrix", "cases", "dcases"]) {
+      const xml = texToOmml(`\\begin{${env}}1&2\\\\3&4\\end{${env}}`, false)!;
+      expect(xml).toContain("<m:m>");
+      expect(xml).not.toContain("<m:eqArr>");
+    }
+  });
+
+  it("keeps a literal & of a text as a character, not an alignment point", () => {
+    const xml = texToOmml("\\begin{align*}a&=\\text{R\\&D}\\\\c&=d\\tag{2}\\end{align*}", false)!;
+    expect(xml).not.toContain("<m:eqArr>");
+    expect(xml).toContain("R&amp;D");
+    expect(xml).toContain("(2)");
+  });
+
+  it("leaves no LaTeX of such a formula in the document", () => {
+    const formulas = [
+      "\\begin{align*}a&=b\\\\c&=d\\tag{7}\\end{align*}",
+      "\\begin{align*}a&=b\\tag{1}\\\\c&=d\\tag{2}\\end{align*}",
+    ];
+    const xml = documentXml({
+      schemaVersion: 4,
+      sources: [],
+      nodes: formulas.map((tex, n) => ({ type: "formula" as const, id: id(n + 1), tex })),
+    });
+    expect(xml.match(/<m:eqArr>/g)).toHaveLength(2);
+    expect(xml).not.toMatch(/\\(begin|end|tag)|align\*/);
+    expect(wellFormed(xml)).toBe(true);
   });
 });

@@ -16,6 +16,7 @@
 import {
   createEvidenceChainCheck,
   createProblemReportRetention,
+  createRequestKeyRetention,
   createPushQueue,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
@@ -24,6 +25,7 @@ import {
   createStudentDataExportWorker,
   closePools,
   logsChainCheck,
+  createUnknownPrintVersionsCount,
   createWorkerNightlyChainSource,
   readReceiptKeys,
   retentionDatabase,
@@ -77,10 +79,13 @@ import {
   createDailyRootWorker,
   createNightlyChainCheckWorker,
   createNightlyChainReader,
+  createPrintVersionCheckWorker,
   createPushWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createRetentionWorker,
+  PURGE_REQUEST_KEYS_JOB,
+  purgeRequestKeysJob,
   createSubmissionVerdictWorker,
   type ChainCheckWorker,
   type DailyRootWorker,
@@ -103,7 +108,7 @@ import {
   studentDataExportDirectory,
   studentDataExportStorage,
 } from "./student-data-export/index.ts";
-import { WORK_DOCX_LABELS } from "./work-export/index.ts";
+import { CITATIONS_NOT_PRINTED_NOTICE, WORK_DOCX_LABELS } from "./work-export/index.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -209,6 +214,8 @@ export type WorkerProcess = {
    * two read-only functions and the institution's storage.
    */
   readonly nightlyChainCheck: NightlyChainCheckWorker;
+  /** The nightly count of submissions without a known print version (DAN-1684). */
+  readonly printVersionCheck: RetentionWorker;
   /** The sender of Web Push (SRV-PUSH); off until the switch and the VAPID keys. */
   readonly push: PushWorker;
   /** Starts every worker: a pass now, then one every interval. */
@@ -457,6 +464,7 @@ export function createWorkerProcess(
         docxLabels: WORK_DOCX_LABELS,
         convertPdf: localPdfConverter(env.DUCTURA_PDF_RENDERER_ORIGIN) ?? null,
         readme: ownWorksExportNotice(),
+        citationsNotPrinted: CITATIONS_NOT_PRINTED_NOTICE,
       },
     },
     log,
@@ -471,14 +479,18 @@ export function createWorkerProcess(
         ? lazyRetentionPool()
         : null;
   const retentionJobs: RetentionJob[] = [];
-  if (retentionPool !== null)
+  if (retentionPool !== null) {
     registerPurgeProblemReports(
       (job) => retentionJobs.push(job),
       createProblemReportRetention(retentionPool),
     );
+    // ARH-C1: the request keys older than 24 hours, a dry run until the owner decides.
+    retentionJobs.push(purgeRequestKeysJob(createRequestKeyRetention(retentionPool)));
+  }
   const retention = createRetentionWorker({
     jobs: retentionJobs,
-    notConfigured: retentionPool === null ? [PURGE_PROBLEM_REPORTS_JOB] : [],
+    notConfigured:
+      retentionPool === null ? [PURGE_PROBLEM_REPORTS_JOB, PURGE_REQUEST_KEYS_JOB] : [],
     log,
   });
 
@@ -503,6 +515,10 @@ export function createWorkerProcess(
     ...nightlyChainCheckLogSinks(log),
   });
   const nightlyChainCheck = createNightlyChainCheckWorker({ job: nightlyJobs[0]!, log });
+  const printVersionCheck = createPrintVersionCheckWorker({
+    countUnknown: createUnknownPrintVersionsCount(db),
+    log,
+  });
   // SRV-PUSH: off until the owner turns the switch on with the VAPID keys in the environment.
   const pushConfig = options.push ?? pushConfigOf(env);
   const push = createPushWorker({
@@ -525,6 +541,7 @@ export function createWorkerProcess(
     studentDataExport,
     retention,
     nightlyChainCheck,
+    printVersionCheck,
     push,
   ] as const;
   let stopping: Promise<void> | null = null;
@@ -537,6 +554,7 @@ export function createWorkerProcess(
     studentDataExport,
     retention,
     nightlyChainCheck,
+    printVersionCheck,
     push,
     start() {
       for (const worker of workers) worker.start();

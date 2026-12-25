@@ -174,7 +174,10 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
         } else if (contract === responsePost) {
           result = await store.respond(token, assignmentId, reviewId, String(body.response));
         } else if (contract === samplePost) {
-          result = await store.addCalibrationSample(token, assignmentId, body as never);
+          result = await store.addCalibrationSample(token, assignmentId, {
+            ...body,
+            requestKey: (body as { requestKey?: string }).requestKey?.toLowerCase(),
+          } as never);
         } else if (contract === calibrationOverviewGet) {
           result = await store.calibrationOverview(token, assignmentId);
         } else if (contract === calibrationGet) {

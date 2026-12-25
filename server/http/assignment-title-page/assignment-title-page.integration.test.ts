@@ -40,6 +40,8 @@ async function serve(answer: Answer) {
     expect(token).toBe(TOKEN);
     return run({
       async query<Row>(sql: string, values?: readonly unknown[]) {
+        // LEKTA-PRAVILA-PRI-PREDAJI: a work in progress has no recorded rules.
+        if (sql.includes("app.my_submitted_rules(")) return { rows: [], rowCount: 0 };
         const rows = await query(sql, values);
         return { rows: rows as Row[], rowCount: rows.length };
       },

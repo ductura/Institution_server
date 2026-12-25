@@ -113,7 +113,9 @@ it.each([
   ["teacher.declaration-second.get", "declaration-v2", [LINK]],
 ] as const)("%s answers 200 with its recorded list", async (id, path, recorded) => {
   const answer = structuredClone({ ...bound, payload }) as unknown as TeacherDeclaration;
-  const read = vi.fn<TeacherDeclarationReader>().mockResolvedValue({ status: "ok", body: answer });
+  const read = vi
+    .fn<TeacherDeclarationReader>()
+    .mockResolvedValue({ status: "ok", withheld: false, body: answer });
   const base = await serve([createTeacherDeclarationRoute(read, id)]);
   const response = await fetch(
     `${base}/teacher/assignments/${ASSIGNMENT}/students/${STUDENT}/${path}`,

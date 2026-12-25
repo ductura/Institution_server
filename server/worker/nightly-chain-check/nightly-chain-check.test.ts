@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { WorkerSignedChainRead } from "../../database/index.ts";
 import type { LogLevel } from "../../log/index.ts";
+import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 
 import {
   createNightlyChainCheckWorker,
@@ -14,6 +15,7 @@ import {
   NIGHTLY_CHAIN_CHECK_RUN_EVENT,
   NIGHTLY_CHAIN_CHECK_STALLED_EVENT,
 } from "./index.ts";
+import { STORAGE_RECHECK_MS } from "./chain-reader.ts";
 
 const INSTITUTION = "c7a1e5d3-2b9f-4c86-a4e0-6d3b8f1c9e27";
 const H = (letter: string) => letter.repeat(64);
@@ -53,6 +55,7 @@ function reader(
     keys?: () => Promise<unknown>;
     maxBytes?: number;
     listed?: unknown;
+    now?: () => number;
   } = {},
 ) {
   const payloads = {
@@ -79,6 +82,7 @@ function reader(
       readKeys: (options.keys ?? (async () => ({ status: "ok", keys: KEYS }))) as never,
       payloads,
       ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
+      ...(options.now === undefined ? {} : { now: options.now }),
     }),
   };
 }
@@ -207,22 +211,21 @@ describe("createNightlyChainReader", () => {
     expect(await ports.readChain("pkg-a", signal())).toEqual({ status: "not_found" });
   });
 
-  it("is unavailable, for the slot to run again, when a retry may cure it", async () => {
+  it("is unavailable with a closed reason when the chain cannot be read", async () => {
     const cases: [string, ReturnType<typeof reader>][] = [
       ["database_source_failed", reader({ status: "unavailable", reason: "source_failed" })],
       [
-        "storage_unavailable",
+        "storage_not_answering",
         reader(chainRead(), { stored: () => ({ status: "unavailable", reason: "x" }) }),
       ],
       [
-        "storage_unavailable",
+        "storage_not_answering",
         reader(chainRead(), {
           stored: () => {
             throw new Error("veza je pukla");
           },
         }),
       ],
-      ["too_large", reader(chainRead(), { maxBytes: 7 })],
       [
         "keys_unavailable",
         reader(chainRead(), { keys: async () => ({ status: "unavailable", reason: "x" }) }),
@@ -245,6 +248,114 @@ describe("createNightlyChainReader", () => {
       status: "unavailable",
       reason: "aborted",
     });
+  });
+
+  describe("reads that end in reverse order", () => {
+    const hashes = Array.from({ length: 40 }, (_, i) => i.toString(16).padStart(4, "0").repeat(16));
+    const long = () =>
+      chainRead({
+        segments: hashes.map((segmentHash, i) => ({ segmentHash, receipt: RECEIPT(i + 1) })),
+      });
+    const reversed = (failures: Record<string, unknown> = {}) => {
+      const reads = reversedReads(
+        async (hash: string) =>
+          failures[hash] ?? {
+            status: "found",
+            bytes: new TextEncoder().encode(hash.slice(0, 4)),
+          },
+        (hash) => hash,
+      );
+      return { seen: reads.seen, reader: reader(long(), { stored: reads.read }) };
+    };
+
+    it("hands the segments over in the chain's order", async () => {
+      const { seen, reader: nightly } = reversed();
+      const read = await nightly.ports.readChain("pkg-a", signal());
+      expect(read).toEqual(await reader(long()).ports.readChain("pkg-a", signal()));
+      expect(read.status).toBe("found");
+      expect(seen.ended).not.toEqual(hashes);
+      expect(seen.peak).toBeGreaterThan(1);
+      expect(seen.peak).toBeLessThanOrEqual(32);
+    });
+
+    it("stops at the earliest failed segment with its reason", async () => {
+      const { reader: nightly } = reversed({
+        [hashes[5]!]: { status: "unavailable", reason: "storage_object_corrupt" },
+        [hashes[9]!]: { status: "unavailable", reason: "timeout" },
+      });
+      expect(await nightly.ports.readChain("pkg-a", signal())).toEqual({
+        status: "unavailable",
+        reason: "storage_object_invalid",
+      });
+    });
+
+    it("stops when it is aborted between two segments", async () => {
+      const stop = new AbortController();
+      const nightly = reader(long(), {
+        stored: (hash) => {
+          if (hash === hashes[6]) stop.abort();
+          return undefined;
+        },
+      });
+      expect(await nightly.ports.readChain("pkg-a", stop.signal)).toEqual({
+        status: "unavailable",
+        reason: "aborted",
+      });
+    });
+  });
+
+  it("proves an outage by asking for an object that cannot exist, not by counting works", async () => {
+    // Only the work's own object fails: the storage answers `not_found` for the impossible one.
+    const { ports, payloads } = reader(chainRead(), {
+      stored: (hash) =>
+        hash === "0".repeat(64)
+          ? { status: "not_found" }
+          : { status: "unavailable", reason: "timeout" },
+    });
+    const own = { status: "unavailable", reason: "storage_unavailable" };
+    expect(await ports.readChain("pkg-a", signal())).toEqual(own);
+    const reads = payloads.readImmutable.mock.calls.length;
+    // The storage answered, so the next work of the institution is read as usual.
+    expect(await ports.readChain("pkg-a", signal())).toEqual(own);
+    expect(payloads.readImmutable.mock.calls.length).toBe(2 * reads);
+  });
+
+  it("does not ask an institution's silent storage again for a minute", async () => {
+    let time = 0;
+    let silent = true;
+    const { ports, payloads } = reader(chainRead(), {
+      now: () => time,
+      stored: () => (silent ? { status: "unavailable", reason: "timeout" } : undefined),
+    });
+    const notAnswering = { status: "unavailable", reason: "storage_not_answering" };
+    expect(await ports.readChain("pkg-a", signal())).toEqual(notAnswering);
+    const reads = payloads.readImmutable.mock.calls.length;
+    silent = false;
+    time = STORAGE_RECHECK_MS - 1;
+    expect(await ports.readChain("pkg-a", signal())).toEqual(notAnswering);
+    expect(payloads.readImmutable.mock.calls.length).toBe(reads);
+    time = STORAGE_RECHECK_MS;
+    expect(await ports.readChain("pkg-a", signal())).toMatchObject({ status: "found" });
+  });
+
+  it("tells a work's own fault from storage that does not answer", async () => {
+    const cases: [string, ReturnType<typeof reader>][] = [
+      ["too_large", reader(chainRead(), { maxBytes: 7 })],
+      ["database_invalid_row", reader({ status: "unavailable", reason: "invalid_row" })],
+      ["database_invalid_request", reader({ status: "unavailable", reason: "invalid_request" })],
+      ...[
+        "storage_object_corrupt",
+        "storage_object_too_large",
+        "storage_get_encoded",
+        "storage_request_invalid",
+      ].map((reason): [string, ReturnType<typeof reader>] => [
+        "storage_object_invalid",
+        reader(chainRead(), { stored: () => ({ status: "unavailable", reason }) }),
+      ]),
+    ];
+    for (const [reason, { ports }] of cases) {
+      expect(await ports.readChain("pkg-a", signal())).toEqual({ status: "unavailable", reason });
+    }
   });
 
   it("lists the works of the window through the database and throws when it cannot", async () => {
@@ -331,7 +442,7 @@ describe("createNightlyChainCheckWorker", () => {
     ]);
   });
 
-  it("catches up the nights an outage left behind, oldest first, and resumes at the one that failed", async () => {
+  it("catches up the nights an outage left behind, oldest first, asking each open one at every wake", async () => {
     let now = new Date("2026-12-13T02:00:00.000Z");
     const failing = new Set(["2026-12-13", "2026-12-14"]);
     const asked: string[] = [];
@@ -358,17 +469,17 @@ describe("createNightlyChainCheckWorker", () => {
     expect(await worker.runPass()).toEqual([
       expect.objectContaining({ slot: "2026-12-15T00:00:00.000Z", count: 6, code: null }),
     ]);
-    // The 14th's wake starts again at the 13th, which still fails, so it never reaches the 14th.
-    expect(asked).toEqual(["2026-12-13", "2026-12-13", "2026-12-13", "2026-12-14", "2026-12-15"]);
+    // The 14th's wake asks the 13th again and, although it still fails, goes on to the 14th.
+    expect(asked.map((day) => day.slice(-2))).toEqual(["13", "13", "14", "13", "14", "15"]);
     // The next night runs only its own slot.
     now = new Date("2026-12-16T02:00:00.000Z");
     await worker.runPass();
     expect(asked.at(-1)).toBe("2026-12-16");
-    expect(asked).toHaveLength(6);
+    expect(asked).toHaveLength(7);
     expect(job.execute).not.toHaveBeenCalled();
   });
 
-  it("stops at the slot that fails and keeps the ones before it done", async () => {
+  it("never holds the later slots for one that fails, and asks only that one again", async () => {
     let now = new Date("2026-12-13T02:00:00.000Z");
     const asked: string[] = [];
     let failOn: string | null = "2026-12-13";
@@ -392,8 +503,8 @@ describe("createNightlyChainCheckWorker", () => {
       expect.objectContaining({ count: null, code: "chain_unavailable" }),
     ]);
     failOn = null;
-    expect(await worker.runPass()).toEqual([expect.objectContaining({ count: 2, code: null })]);
-    expect(asked).toEqual(["2026-12-13", "2026-12-13", "2026-12-14", "2026-12-14", "2026-12-15"]);
+    expect(await worker.runPass()).toEqual([expect.objectContaining({ count: 1, code: null })]);
+    expect(asked.map((day) => day.slice(-2))).toEqual(["13", "13", "14", "15", "14"]);
   });
 
   it("catches up at most a week of nights", async () => {

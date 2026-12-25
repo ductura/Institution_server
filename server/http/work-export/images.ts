@@ -6,6 +6,8 @@ export type ScopedImageLoader = (token: string, documentId: string) => WorkImage
 /** The caller must be allowed to read this exact work, not just some work
  * containing an attachment with the supplied id. The list is scoped to the
  * assignment and owner, and readBytes independently checks the session again.
+ * The work and its owner go by what the session was shown: the teacher port
+ * answers for exactly the work it was asked for, or not at all.
  */
 export function workImageLoader(
   attachments: Pick<WorkAttachments, "assignmentOfWork" | "list">,
@@ -19,7 +21,7 @@ export function workImageLoader(
     let studentId: string | null = null;
     if (assignmentId === null) {
       const result = await teacher.get(token, documentId);
-      if (result.status !== "ok" || result.work.documentId !== documentId) return images;
+      if (result.status !== "ok") return images;
       assignmentId = result.work.assignmentId;
       studentId = result.work.studentId;
     }
@@ -32,7 +34,9 @@ export function workImageLoader(
       if (file.mediaType !== "image/png" && file.mediaType !== "image/jpeg") continue;
       if (!requested.has(file.id + ":" + file.sha256)) continue;
       const bytes = await readBytes(token, file.id);
-      if (bytes && bytes.byteLength === file.byteSize) images.set(file.id, { bytes });
+      // Shorter than recorded when the reader is sent the image without its metadata.
+      if (bytes && bytes.byteLength > 0 && bytes.byteLength <= file.byteSize)
+        images.set(file.id, { bytes });
     }
     return images;
   };

@@ -4,6 +4,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createWorkConclusionRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // SRV-PREDANO-4: the HTTP adapter of the mentor's closing review. The database
 // is a fake withActor; who may is decided by the RPCs (pgTAP 356), so here the
@@ -41,7 +42,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkConclusionRoutesFor({ withActor }),
+    routes: createWorkConclusionRoutesFor({ withActor: withRefs(withActor) }),
   });
   const root = `http://127.0.0.1:${running.port}/api/v1`;
   return {
@@ -267,4 +268,93 @@ it("maps the database refusals to closed answers and a malformed row to 503", as
     ]),
   ]);
   expect((await fetch(student, { headers: { cookie: COOKIE } })).status).toBe(503);
+});
+
+// ARH-C1: the route for the submission the teacher saw. The comparison under the lock is in
+// db/main/tests/428-assessment-expected-submission.sql and in the race tests.
+const SEEN = "00000000-0000-4000-8000-000000000a01";
+/** The calls of the act itself, without the session's touch that follows a successful answer. */
+const acts = (spy: {
+  readonly mock: { readonly calls: readonly (readonly [string, ...unknown[]])[] };
+}) => spy.mock.calls.filter(([sql]) => !sql.includes("touch_current_session("));
+
+it("saves the draft for the submission the teacher saw, or for a work shown without one", async () => {
+  const text = "Izmišljeni osvrt.";
+  const { teacher, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("hold_shown_submission(")) {
+      if (values?.[1] !== SEEN && values?.[1] !== null) throw refusal("ZD409");
+      return [{}];
+    }
+    return [view([text, T1], null)];
+  });
+  const url = `${teacher}/submission`;
+  for (const expectedSubmissionId of [SEEN, null]) {
+    spy.mockClear();
+    const saved = await put(url, { text, expectedSubmissionId });
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({ draft: { text }, published: null });
+    expect(acts(spy)).toEqual([
+      [expect.stringContaining("hold_shown_submission("), [DOCUMENT, expectedSubmissionId]],
+      [expect.stringContaining("save_work_conclusion_draft("), [DOCUMENT, text]],
+    ]);
+  }
+
+  spy.mockClear();
+  const other = SEEN.replace("a01", "a02");
+  const outdated = await put(url, { text, expectedSubmissionId: other });
+  expect(outdated.status).toBe(409);
+  expect(((await outdated.json()) as { code: string }).code).toBe("conflict");
+  expect(acts(spy)).toHaveLength(1);
+
+  spy.mockClear();
+  expect((await put(teacher, { text, expectedSubmissionId: SEEN })).status).toBe(422);
+  expect((await put(url, { text })).status).toBe(422);
+  expect((await put(url, { text, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
+});
+
+// ARH-S9b: the key itself is tested in db/main/tests/490-request-key-work-conclusion-publication.sql.
+const KEY = "00000000-0000-4000-8000-00000000AB01";
+const postJson = (url: string, body: unknown) =>
+  fetch(url, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
+
+it("publishes once per request key, and answers the repeat even when the draft is gone", async () => {
+  const text = "Izmišljeni osvrt.";
+  let draft: [string, Date] | null = [text, T1];
+  const { publish, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("touch_current_session(")) return [];
+    if (values?.[2] !== SEEN) throw refusal("ZD409");
+    return [view(draft, [text, T2])];
+  });
+  const url = `${publish}/submission`;
+  const published = { text, publishedAt: T2.toISOString() };
+  const first = await postJson(url, { expectedSubmissionId: SEEN, requestKey: KEY });
+  expect(first.status).toBe(200);
+  expect(await first.json()).toMatchObject({ draft: { text }, published });
+  draft = null;
+  const again = await postJson(url, { expectedSubmissionId: SEEN, requestKey: KEY.toLowerCase() });
+  expect(again.status).toBe(200);
+  expect(await again.json()).toEqual({ draft: null, published });
+  const call = [
+    expect.stringContaining("publish_work_conclusion_for_submission_with_key("),
+    [DOCUMENT, KEY.toLowerCase(), SEEN],
+  ];
+  expect(acts(spy)).toEqual([call, call]);
+
+  const other = await postJson(url, {
+    expectedSubmissionId: SEEN.replace("a01", "a02"),
+    requestKey: KEY,
+  });
+  expect(other.status).toBe(409);
+  expect(((await other.json()) as { code: string }).code).toBe("conflict");
+
+  spy.mockClear();
+  for (const body of [
+    { expectedSubmissionId: SEEN, requestKey: "nije-uuid" },
+    { expectedSubmissionId: SEEN, requestKey: null },
+    { requestKey: KEY },
+  ]) {
+    expect((await postJson(url, body)).status).toBe(422);
+  }
+  expect(spy).not.toHaveBeenCalled();
 });

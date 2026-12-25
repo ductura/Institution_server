@@ -4,6 +4,7 @@
 // values are invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { createMessagesPort } from "./index.ts";
@@ -13,6 +14,7 @@ const OTHER = "00000000-0000-4000-8000-000000000102";
 const CONVERSATION = "00000000-0000-4000-8000-0000003510c1";
 const MESSAGE = "00000000-0000-4000-8000-0000003510a1";
 const AT = new Date("2026-12-12T08:00:00.123Z");
+const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
 const idOf = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 
 const conversationRow = (over: Record<string, unknown> = {}) => ({
@@ -50,6 +52,7 @@ function fakeWithActor(
   settings: Answer = NO_SETTINGS,
   away: Answer = NOBODY_AWAY,
   contexts: Answer = NO_CONTEXTS,
+  labels: Readonly<Record<string, string>> = {},
 ) {
   const withActor: WithActor = async (_token, run) =>
     run({
@@ -66,7 +69,7 @@ function fakeWithActor(
         return { rows, rowCount: rows.length };
       },
     });
-  return withActor;
+  return withRefs(withActor, labels);
 }
 const failing =
   (code: string): WithActor =>
@@ -135,6 +138,28 @@ describe("conversations", () => {
     ]);
     const asked = seen.filter((q) => q.sql.includes("my_conversation_contexts"));
     expect(asked.map((q) => q.args)).toEqual([[[CONVERSATION, idOf(2), idOf(3)]]]);
+  });
+
+  it("leaves out a work whose author the caller may not be told, its label too", async () => {
+    const port = createMessagesPort(
+      fakeWithActor(
+        () => [conversationRow(), conversationRow({ id: idOf(2) })],
+        [],
+        NO_SETTINGS,
+        NOBODY_AWAY,
+        () => [
+          { conversationId: CONVERSATION, courseId: null, workId: "skriveni-rad" },
+          { conversationId: idOf(2), courseId: null, workId: "izmisljeni-rad" },
+        ],
+        { "oznaka-rada": "skriveni-rad" },
+      ),
+    );
+    const result = await port.conversations("t", null);
+    expect(result.status === "read" && result.page.conversations.map((c) => c.context)).toEqual([
+      null,
+      { kind: "work", workId: "izmisljeni-rad" },
+    ]);
+    expect(JSON.stringify(result)).not.toMatch(/skriveni-rad|oznaka-rada/u);
   });
 
   it("PAR-POR-KONTEKST-SRV: throws on a context not asked for, twice, or with both or neither", async () => {
@@ -255,6 +280,7 @@ describe("messages", () => {
   it("maps every refusal to an outcome and rethrows anything else", async () => {
     const cases = [
       ["ZD401", "unauthorized"],
+      ["ZD403", "not_found"],
       ["ZD404", "not_found"],
       ["ZD422", "invalid_input"],
       ["ZD429", "too_many_attempts"],
@@ -427,6 +453,24 @@ describe("writes", () => {
       [idOf(9), null],
       [null, "izmisljeni-rad"],
     ]);
+  });
+
+  it("start about a label is refused as an unknown work and writes nothing", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(
+      fakeWithActor(() => [], seen, NO_SETTINGS, NOBODY_AWAY, NO_CONTEXTS, {
+        "oznaka-rada": "skriveni-rad",
+      }),
+    );
+    expect(
+      await port.start("t", {
+        participantIds: [OTHER],
+        title: null,
+        body: "x",
+        context: { kind: "work", workId: "oznaka-rada" },
+      }),
+    ).toEqual({ status: "not_found" });
+    expect(seen).toEqual([]);
   });
 
   it("PAR-POR-KONTEKST-SRV: start refuses a malformed course id before the database", async () => {
@@ -605,5 +649,49 @@ describe("mute and archive (POST-SRV-PORUKE-UTISAJ)", () => {
       const port = createMessagesPort(fakeWithActor(() => rows));
       await expect(port.mute("t", CONVERSATION, "always")).rejects.toThrow();
     }
+  });
+});
+
+describe("writes with a request key (ARH-S9b)", () => {
+  const answers: Answer = (sql) =>
+    sql.includes("start_conversation")
+      ? [{ conversationId: CONVERSATION, messageId: MESSAGE }]
+      : sql.includes("post_conversation_message")
+        ? [{ id: MESSAGE }]
+        : sql.includes("conversation_messages")
+          ? [messageRow(1, { id: MESSAGE })]
+          : [conversationRow()];
+  const DRAFT = { participantIds: [OTHER], title: null, body: "x" };
+
+  it("start asks the function with the key, the key first", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(answers, seen));
+    expect((await port.start("t", { ...DRAFT, requestKey: KEY })).status).toBe("created");
+    expect(seen[0]?.sql).toContain("institution.start_conversation_with_key(");
+    expect(seen[0]?.args).toEqual([KEY, [OTHER], null, "x", null, null]);
+  });
+
+  it("post asks the function with the key, the key after the conversation", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(answers, seen));
+    expect((await port.post("t", CONVERSATION, "x", KEY)).status).toBe("created");
+    expect(seen[0]?.sql).toContain("institution.post_conversation_message_with_key(");
+    expect(seen[0]?.args).toEqual([CONVERSATION, KEY, "x"]);
+  });
+
+  it("without a key both ask the functions they asked before", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(answers, seen));
+    await port.start("t", DRAFT);
+    await port.post("t", CONVERSATION, "x");
+    expect(seen.filter(({ sql }) => sql.includes("with_key"))).toEqual([]);
+  });
+
+  it("a key with other content (ZD409) is invalid_input; the routes declare no 409", async () => {
+    const port = createMessagesPort(failing("ZD409"));
+    expect(await port.start("t", { ...DRAFT, requestKey: KEY })).toEqual({
+      status: "invalid_input",
+    });
+    expect(await port.post("t", CONVERSATION, "x", KEY)).toEqual({ status: "invalid_input" });
   });
 });
