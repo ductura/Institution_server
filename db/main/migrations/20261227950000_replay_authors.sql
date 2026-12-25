@@ -32,7 +32,8 @@ AS $$
      AND w.evidence_package_id = s.evidence_package_id
      AND w.institution_id = s.institution_id
    WHERE p.document_id = p_document_id
-     AND s.segment_hash = ANY (p_segment_hashes)
+     -- A set, not = ANY: with a parameter that compares every pair.
+     AND s.segment_hash IN (SELECT h FROM pg_catalog.unnest(p_segment_hashes) h)
    ORDER BY s.sequence_from
 $$;
 REVOKE ALL ON FUNCTION app.replay_segment_authors(text, text[]) FROM PUBLIC;
