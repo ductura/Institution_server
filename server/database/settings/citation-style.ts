@@ -10,7 +10,7 @@ import { shownSubmissionIds, withWork, type ResolvedWorkId } from "../work-ref/i
 // (20261227380700, D-332). The lists give every submission the style of its own
 // moment, the withdrawn and returned ones too (20261227479000). With the style of
 // a submission comes the version of our printing it was made under (DAN-1684,
-// 20261227860000), read in the same statement.
+// 20261227870000), read in the same statement.
 const MINE = "SELECT app.my_citation_style($1::uuid) AS style";
 const MINE_SUBMITTED = "SELECT app.my_submitted_citation_style($1::uuid) AS style";
 const OF_WORK = "SELECT app.work_citation_style($1) AS style";
@@ -86,7 +86,7 @@ export type SubmissionCitationStyle = {
 export type SubmissionCitationStylesOutcome =
   { readonly status: "ok"; readonly submissions: readonly SubmissionCitationStyle[] } | Refused;
 
-/** The recorded number: 1 and above is a version, 0 is none (20261227860000). */
+/** The recorded number: 1 and above is a version, 0 is none (20261227870000). */
 export function printVersionOf(value: unknown): PrintVersion {
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
     throw new Error("a submission without a print version");
@@ -308,4 +308,71 @@ export async function readExportCitationStyle(
   const followed = rows.filter((row) => row.submissionId === submissionId);
   if (followed.length !== 1) throw new Error("export citation style: no submission");
   return submissionStyle(OF_WORK_SUBMISSIONS, followed[0]!).citationStyle;
+}
+
+// LEKTA-IZVOZ-STIL: one statement, so one snapshot. The revision asked for has to be the submitted
+// one; app.work_export_rules names the submission of that revision, and its style is the one the
+// work was submitted under.
+const OF_ASSIGNMENT = `SELECT w.student_id::text AS "studentId", s.requested_minute AS "requestedMinute",
+    r.submission_id::text AS "submissionId", c.citation_style AS style,
+    v.print_version AS "printVersion"
+  FROM unnest($2::uuid[], $3::text[], $4::bigint[]) AS w (student_id, document_id, revision)
+  JOIN app.assignment_submissions($1::uuid) s
+    ON s.student_id = w.student_id AND s.submitted AND s.revision = w.revision
+  CROSS JOIN LATERAL app.work_export_rules(w.document_id, w.revision) r
+  LEFT JOIN LATERAL app.work_submission_citation_styles(w.document_id) c
+    ON c.submission_id = r.submission_id
+  LEFT JOIN LATERAL app.work_submission_print_versions(w.document_id) v
+    ON v.submission_id = r.submission_id`;
+
+export type SubmittedRevision = {
+  readonly studentId: string;
+  readonly documentId: string;
+  readonly revision: number;
+};
+export type SubmittedRevisionStyle = {
+  /** ISO UTC, always on a whole minute, as in the list of the submissions. */
+  readonly requestedMinute: string;
+  readonly citationStyle: string;
+  readonly printVersion: PrintVersion;
+};
+
+/**
+ * The style of the submission of each given revision of an assignment, by student, for its
+ * teacher. A revision that is not the submitted one any more has no entry: the caller has the text
+ * of another submission. A submission without its style throws.
+ */
+export async function readSubmittedRevisionStyles(
+  tx: ActorTransaction,
+  assignmentId: string,
+  works: readonly SubmittedRevision[],
+): Promise<ReadonlyMap<string, SubmittedRevisionStyle>> {
+  const styles = new Map<string, SubmittedRevisionStyle>();
+  if (works.length === 0) return styles;
+  const { rows } = await tx.query<StyleRow & { studentId: unknown; requestedMinute: unknown }>(
+    OF_ASSIGNMENT,
+    [
+      assignmentId,
+      works.map((work) => work.studentId),
+      works.map((work) => work.documentId),
+      works.map((work) => work.revision),
+    ],
+  );
+  for (const row of rows) {
+    const { studentId, requestedMinute } = row;
+    const { citationStyle, printVersion } = submissionStyle(OF_WORK_SUBMISSIONS, row);
+    if (
+      typeof studentId !== "string" ||
+      styles.has(studentId) ||
+      !(requestedMinute instanceof Date) ||
+      !Number.isFinite(requestedMinute.getTime())
+    )
+      throw new Error("submitted revision style: row");
+    styles.set(studentId, {
+      requestedMinute: requestedMinute.toISOString(),
+      citationStyle,
+      printVersion,
+    });
+  }
+  return styles;
 }

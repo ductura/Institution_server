@@ -49,7 +49,7 @@ export type WorkExportFormatReader = (
 type Row = Record<string, unknown>;
 type Transaction = ActorTransaction;
 /** The submission an export follows; `rules` null: it has no record of them. */
-type Followed = { readonly submissionId: string; readonly rules: SubmittedRules | null };
+export type Followed = { readonly submissionId: string; readonly rules: SubmittedRules | null };
 
 const FORMAT_SQL =
   'SELECT outcome, mode, profile_id AS "profileId" FROM app.work_export_format($1)';
@@ -63,7 +63,7 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 const isTextOrNull = (value: unknown): value is string | null => value === null || isText(value);
 
 /** The submission the export of this version follows, or null for the rules of now. */
-async function readFollowed(
+export async function readFollowed(
   tx: Transaction,
   id: string,
   revision: number | null,
@@ -105,7 +105,7 @@ async function readProfileNow(tx: Transaction, id: string): Promise<string | nul
 }
 
 /** A style this server cannot print, from a newer setting, is FPZG, as on the sheet. */
-function printedStyleOf(style: string): PrintedStyleId {
+export function printedStyleOf(style: string): PrintedStyleId {
   return PRINTED_STYLE_IDS.find((id) => id === style) ?? "fpzg";
 }
 
@@ -121,7 +121,7 @@ async function readStyle(tx: Transaction, id: ResolvedWorkId, followed: Followed
 }
 
 /** Refuses a submission printed under a version this code does not know (0: none was recorded). */
-async function requireKnownPrintVersion(tx: Transaction, id: string, followed: Followed) {
+export async function requireKnownPrintVersion(tx: Transaction, id: string, followed: Followed) {
   const { rows } = await tx.query<Row>(PRINT_VERSION_SQL, [id, followed.submissionId]);
   if (rows.length !== 1 || !isKnownPrintVersion(printVersionOf(rows[0]?.printVersion)))
     throw new Error("work export print version: not known");

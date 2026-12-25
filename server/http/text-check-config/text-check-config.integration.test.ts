@@ -25,7 +25,8 @@ const COOKIE = (
 
 type Fake = {
   assignments: string[];
-  settings: { key: string | null; value: unknown }[];
+  /** The profile app.my_work_rules names; null: the work follows none. */
+  profileId: string | null;
   /** What app.my_submitted_citation_style answers (ARH-E5); the database applies the default. */
   style: unknown;
   disabledTextChecks?: string[];
@@ -34,30 +35,27 @@ type Fake = {
 const INSTITUTIONS: Record<string, Fake> = {
   [COOKIE.split("=")[1]!]: {
     assignments: [ID_A],
-    settings: [
-      { key: "lekta.profile", value: "agr-diplomski" },
-      { key: "citation.style", value: "apa" },
-    ],
+    profileId: "agr-diplomski",
     style: "apa",
   },
 };
 const SECOND = "izmisljeni-token-druge-ustanove-00000000000";
 INSTITUTIONS[SECOND] = {
   assignments: [ID_B],
-  settings: [{ key: null, value: null }],
+  profileId: null,
   style: "fpzg",
 };
 // A third institution whose stored style is outside the catalogue (a stale row).
 const THIRD = "izmisljeni-token-trece-ustanove-00000000000";
 INSTITUTIONS[THIRD] = {
   assignments: [ID_B],
-  settings: [{ key: "citation.style", value: "mla" }],
+  profileId: null,
   style: "fpzg",
   disabledTextChecks: ["lang", "cite"],
 };
 // A database answer the contract does not know.
 const FOURTH = "izmisljeni-token-cetvrte-ustanove-000000000";
-INSTITUTIONS[FOURTH] = { assignments: [ID_B], settings: [], style: "izmisljeni-stil" };
+INSTITUTIONS[FOURTH] = { assignments: [ID_B], profileId: null, style: "izmisljeni-stil" };
 
 const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) => {
   const fake = INSTITUTIONS[token];
@@ -68,7 +66,7 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
     async query(sql: string, params: string[] = []) {
       if (sql.includes("student_workspace"))
         return { rows: fake!.assignments.includes(params[0]!) ? [{ "?column?": 1 }] : [] };
-      if (sql.includes("read_institution_values")) return { rows: fake!.settings };
+      if (sql.includes("app.my_work_rules")) return { rows: [{ profileId: fake!.profileId }] };
       if (sql.includes("app.my_submitted_citation_style"))
         return { rows: [{ style: fake!.style }] };
       if (sql.includes("assignment_institution_config"))

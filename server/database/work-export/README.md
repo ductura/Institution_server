@@ -16,7 +16,7 @@ Isti čitač provjerava i **inačicu ispisa** te predaje (LEKTA-INACICA-ISPISA, 
 
 ## Tko ga zove
 
-`server/http/work-export` i, za pravila, `server/http/export` (PDF), s tokenom sesije iz kolačića.
+`server/http/work-export` i `server/http/export` (PDF: pravila za sve čitatelje, a tekst za nastavnika kroz `readWorkExport`, DAN-1683), s tokenom sesije iz kolačića.
 
 ## Koje podatke dira
 

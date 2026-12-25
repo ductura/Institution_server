@@ -6,7 +6,12 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
-import { createWorkExportFormatReader, type WithActor } from "../../database/index.ts";
+import {
+  createWorkExportFormatReader,
+  readAssignmentSubmissionCitationStyles,
+  readWorkSubmissionCitationStyles,
+  type WithActor,
+} from "../../database/index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 
@@ -106,4 +111,31 @@ it("makes no file when the work was submitted again between the two reads", asyn
   };
   expect(await exported("vesna", null, again)).toMatch(/meanwhile/u);
   expect(await exported("vesna")).toBe("fpzg");
+});
+
+it("gives every submission of the list its own version, to the student and to the teacher", async () => {
+  await submit(1, "5 hours", "1");
+  await withdraw();
+  await submit(2, "4 hours", "2");
+  await withdraw();
+  await submit(3, "3 hours", "0");
+  const tokenOf = (name: string) => one("SELECT token AS value FROM tok WHERE name = $1", [name]);
+  const valueOf = (name: string) => one("SELECT val AS value FROM ref WHERE name = $1", [name]);
+  const mine = await readAssignmentSubmissionCitationStyles(
+    withActor,
+    await tokenOf("ana"),
+    await valueOf("z1"),
+  );
+  const theirs = await readWorkSubmissionCitationStyles(
+    withActor,
+    await tokenOf("vesna"),
+    await valueOf("doc_ana"),
+  );
+  for (const list of [mine, theirs]) {
+    expect(list.status === "ok" && list.submissions.map((s) => s.printVersion)).toEqual([
+      1,
+      2,
+      null,
+    ]);
+  }
 });

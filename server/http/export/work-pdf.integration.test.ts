@@ -42,7 +42,7 @@ function sourceReader(
     (token: string | null | undefined, sql: string, args?: readonly unknown[]) => {
       if (sql.includes("read_live_state")) {
         expect(args).toEqual([ASSIGNMENT, "demo-work"]);
-        if (token === NO_ACCESS) return [{ outcome: null }];
+        if (token === NO_ACCESS) return [{ outcome: null, institution: "demo" }];
         return [
           {
             outcome,
@@ -55,6 +55,9 @@ function sourceReader(
           },
         ];
       }
+      // Not a teacher of the assignment either (DAN-1683).
+      if (sql.includes("app.origin_work_access("))
+        throw Object.assign(new Error("forbidden"), { code: "ZD403" });
       // LEKTA-PRAVILA-PRI-PREDAJI: the submitted work recorded the profile it follows; the rules
       // of releases are in submitted-rules.pg.integration.test.ts.
       if (sql.includes("app.work_export_rules(")) {
@@ -227,6 +230,148 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
         expect(convert.mock.lastCall?.[0].toString("utf8")).toContain("<w:strike");
       }
     }
+  } finally {
+    await running.close();
+  }
+});
+
+/** The teacher of the assignment, whom only app.read_work_export knows; `stored` is its row. */
+function teacherReader(
+  stored: Record<string, unknown>,
+  { style = "apa", after = "s1", work = {} as Record<string, unknown> | Error } = {},
+) {
+  const sent: string[] = [];
+  let looks = 0;
+  const withActor: WithActor = (_token, run) =>
+    run({
+      async query<Row>(sql: string) {
+        sent.push(sql);
+        const rows = answer(sql);
+        return { rows: rows as Row[], rowCount: rows.length };
+      },
+    });
+  function answer(sql: string): object[] {
+    if (sql.includes("read_live_state"))
+      return [{ outcome: null, title: null, institution: "Ogledni fakultet", student: null }];
+    if (sql.includes("app.origin_work_access(")) {
+      if (work instanceof Error) throw work;
+      return [{ assignmentId: ASSIGNMENT, isOwner: false, title: "Demo", ...work }];
+    }
+    if (sql.includes("app.read_work_export(")) return [stored];
+    if (sql.includes("app.work_export_rules("))
+      return [
+        {
+          outcome: "submitted",
+          submissionId: (looks += 1) === 1 ? "s1" : after,
+          source: "click",
+          release: null,
+          profileId: null,
+        },
+      ];
+    if (sql.includes("app.work_export_print_version(")) return [{ printVersion: 1 }];
+    if (sql.includes("app.work_submission_citation_styles("))
+      return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
+    if (sql.includes("app.work_citation_style(")) return [{ style }];
+    expect(sql).toContain("app.work_export_format(");
+    return [{ outcome: "found", mode: "free", profileId: null }];
+  }
+  return { read: readPdfSource(withRefs(withActor)), sent, looks: () => looks };
+}
+const stored = (body = BODY, kind = "submitted") => ({
+  outcome: "found",
+  revision: "3",
+  kind,
+  body,
+  savedAt: new Date("2026-12-01T10:00:00.000Z"),
+});
+const TEACHER = "G".repeat(43);
+
+it("gives the teacher the stored version, without a name", async () => {
+  const { read } = teacherReader(stored());
+  expect(await read(TEACHER, ASSIGNMENT, "demo-work")).toEqual({
+    status: "found",
+    kind: "submitted",
+    body: BODY,
+    title: "Demo",
+    institution: "Ogledni fakultet",
+    student: "",
+    faculty: null,
+    citationStyle: "apa",
+  });
+});
+
+it("asks for the text only for a teacher of this assignment", async () => {
+  const refused = Object.assign(new Error("forbidden"), { code: "ZD403" });
+  const other = { assignmentId: "00000000-0000-4000-8000-0000000000a2" };
+  for (const work of [refused, other, { isOwner: true }, { isOwner: null }]) {
+    const { read, sent } = teacherReader(stored(), { work });
+    expect(await read(TEACHER, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
+    expect(sent.filter((sql) => sql.includes("app.read_work_export("))).toEqual([]);
+  }
+  const none = teacherReader({ outcome: "not_found" });
+  expect(await none.read(TEACHER, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
+});
+
+it("gives no file when the work is submitted again between the reads, or a row is malformed", async () => {
+  for (const { read } of [
+    teacherReader(stored(), { after: "s2" }),
+    teacherReader({ ...stored(), body: "" }),
+    teacherReader({ ...stored(), revision: "0" }),
+    teacherReader(stored(), { work: { title: 7 } }),
+    teacherReader(stored(), { work: new Error("secret detail") }),
+  ])
+    expect(await read(TEACHER, ASSIGNMENT, "demo-work")).toEqual({ status: "unavailable" });
+});
+
+it("renders every kind of stored text for the teacher and frees the renderer after a failure", async () => {
+  // Versions 2 and 3 also carry the list of sources.
+  const text = (version: number) =>
+    BODY.replace('"schemaVersion":1', `"schemaVersion":${version},"sources":[]`);
+  let current = stored();
+  const read = (token: string, assignment: string, document: string) =>
+    teacherReader(current).read(token, assignment, document);
+  const convert = vi.fn(async (_docx: Buffer) => PDF);
+  const load = vi.fn(async () => new Map([[PHOTO_ID, { bytes: PHOTO }]]));
+  const images = vi.fn(() => load);
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute(read, convert, images)],
+  });
+  const url = `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf`;
+  const get = () => fetch(url, { headers: { cookie: `__Host-ductus_session=${TEACHER}` } });
+  try {
+    for (const body of [BODY, text(2), text(3), V5_BODY]) {
+      for (const kind of ["saved", "submitted"]) {
+        current = stored(body, kind);
+        const response = await get();
+        expect(response.status, `${body.slice(-40)} ${kind}`).toBe(200);
+        expect(await response.json()).toMatchObject({ pdfBase64: PDF.toString("base64") });
+      }
+    }
+    expect(images).toHaveBeenCalledWith(TEACHER, "demo-work");
+    expect(convert.mock.lastCall?.[0].includes(PHOTO)).toBe(true);
+    // The converter fails, runs out of time or returns too much: 503, and the next request works.
+    current = stored();
+    for (const message of ["PDF conversion failed", "timeout", "too many bytes"]) {
+      convert.mockRejectedValueOnce(new Error(message));
+      expect((await get()).status).toBe(503);
+      expect((await get()).status).toBe(200);
+    }
+    // One file at a time, whoever asks.
+    let finish = () => {};
+    convert.mockImplementationOnce(() => new Promise((resolve) => (finish = () => resolve(PDF))));
+    const calls = convert.mock.calls.length;
+    const first = get();
+    await vi.waitFor(() => expect(convert.mock.calls.length).toBe(calls + 1));
+    expect((await get()).status).toBe(503);
+    finish();
+    expect((await first).status).toBe(200);
+    expect((await get()).status).toBe(200);
+    current = stored('{"schemaVersion":99}');
+    expect((await get()).status).toBe(503);
   } finally {
     await running.close();
   }

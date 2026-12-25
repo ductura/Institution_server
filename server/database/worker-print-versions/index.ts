@@ -1,5 +1,5 @@
 // LEKTA-INACICA-ISPISA (DAN-1684): the worker's nightly count of the submissions recorded without a
-// known print version in [from, to), over app.worker_unknown_print_versions (20261227860000).
+// known print version in [from, to), over app.worker_unknown_print_versions (20261227870000).
 import type { Pool } from "pg";
 
 const COUNT_SQL =

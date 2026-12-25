@@ -4,7 +4,8 @@
 // JSON rows (a student without a submission). A cell a spreadsheet would read
 // as a formula (= + - @ or a tab or carriage return first) gets a leading
 // apostrophe; it is never evaluated.
-import type { ExportLabels } from "../../export/index.ts";
+
+import type { WorkFileLabels } from "../files/index.ts";
 
 import type { MerlinRosterRow } from "./roster.ts";
 
@@ -24,7 +25,7 @@ export type MerlinLabels = {
   ];
   readonly yes: string;
   readonly no: string;
-  readonly exportLabels: ExportLabels;
+  readonly exportLabels: WorkFileLabels;
 };
 
 function cell(value: string | boolean | null, labels: MerlinLabels): string {
@@ -33,7 +34,6 @@ function cell(value: string | boolean | null, labels: MerlinLabels): string {
   if (/^[=+\-@\t\r]/u.test(text)) text = `'${text}`;
   return /[",\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
-
 export function merlinRosterCsv(rows: readonly MerlinRosterRow[], labels: MerlinLabels): string {
   const at = (value: string | boolean | null) => cell(value, labels);
   const lines = [labels.csvHeader.map(at).join(",")];

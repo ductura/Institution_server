@@ -1012,6 +1012,7 @@ SELECT bag_eq(
     'calendar_feed_events(p_token_sha256 bytea) definer app',
     -- SRV-PRAVILA-FAKULTETA: the student's choice of rules for a work (346-work-rules-choice.sql).
     'work_rules_choice_of(p_assignment_id uuid) definer app',
+    'rules_student_of(p_assignment_id uuid, p_user_id uuid)',
     'work_rules_of(p_assignment_id uuid, p_principal_id uuid)',
     'save_work_rules_choice(p_assignment_id uuid, p_mode text, p_profile_id text) definer app',
     -- SRV-RAD-PROFIL-MIGRACIJA: the data and profile of a student's work (385-work-profile.sql).
@@ -6237,6 +6238,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_submitted_citation_style(uuid)'), ('app.work_submitted_citation_style(text)'),
   ('app.my_submission_citation_styles(uuid)'), ('app.work_submission_citation_styles(text)'),
   -- LEKTA-PRAVILA-PRI-PREDAJI: every actor and case is in 501-submission-format-rules.sql.
+  -- FAK-3-SRV: every actor and case is in 506-work-rules-readers.sql.
+  ('app.my_work_rules(uuid)'),
+  -- FAK-3-SRV: every actor and case is in 507-submission-rules-origin.sql.
+  ('app.my_submitted_rules_origin(uuid)'),
   ('app.my_submitted_rules(uuid)'), ('app.work_submitted_rules(text)'), ('app.work_export_rules(text,bigint)'),
   ('app.work_export_rules_state(text,bigint)'),
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
