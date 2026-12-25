@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11983);
+SELECT plan(11984);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -5511,6 +5511,15 @@ GRANT USAGE ON SCHEMA institution
 GRANT ALL ON ALL TABLES IN SCHEMA institution
   TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 
+-- An INSERT of DEFAULT VALUES into work_grant runs work_grant_binding_fill()
+-- as the caller. With a custom plan its NULL parameters fold the lookup away and
+-- RLS refuses the row; with a generic plan the executor first checks EXECUTE on
+-- role_in_force() and that refuses instead. PL/pgSQL may switch from the first to
+-- the second after five runs in a session, by cost, so the reason would depend on
+-- the statistics. The probes below fix the plan; the last assertion of this block
+-- holds the other one.
+SET LOCAL plan_cache_mode = force_custom_plan;
+
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
   CASE op WHEN 'INSERT' THEN 'refused by RLS' ELSE 'rows=0' END,
@@ -5528,6 +5537,12 @@ SELECT is(
   format('mistaken grant, Vesna as teacher of K1: %s on %s changes nothing', op, tbl)
 )
 FROM cell WHERE role = 'ductus_app' AND op <> 'SELECT' ORDER BY tbl_n, op_n;
+SET LOCAL plan_cache_mode = force_generic_plan;
+SELECT is(
+  pg_temp.probe('ductus_app', 'anon', 'work_grant', 'INSERT'),
+  '42501: permission denied for function role_in_force',
+  'mistaken grant, ductus_app: INSERT on work_grant is refused with a generic plan too');
+RESET plan_cache_mode;
 SELECT is(
   (SELECT concat_ws(' ', (SELECT count(*) FROM institution.institution_settings),
                          (SELECT count(*) FROM institution.institution_role),
