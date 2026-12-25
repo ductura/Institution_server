@@ -15,7 +15,7 @@ import {
   NIGHTLY_CHAIN_CHECK_RUN_EVENT,
   NIGHTLY_CHAIN_CHECK_STALLED_EVENT,
 } from "./index.ts";
-import { STORAGE_RECHECK_MS } from "./chain-reader.ts";
+import { STORAGE_RECHECK_MS } from "./stored-segments.ts";
 
 const INSTITUTION = "c7a1e5d3-2b9f-4c86-a4e0-6d3b8f1c9e27";
 const H = (letter: string) => letter.repeat(64);
