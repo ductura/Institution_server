@@ -7,6 +7,7 @@
 // With no package the page is A4_PAGE itself, so the file stays byte-equal to an export
 // without it.
 import type { FacultyFormat } from "../../domain/index.ts";
+import { statedAlign } from "./caption-align.ts";
 import { A4_PAGE, type PageSetup } from "./docx.ts";
 
 const TWIPS_PER_CM = 1440 / 2.54;
@@ -58,8 +59,15 @@ function captionsOf(format: FacultyFormat): PageSetup["captions"] {
   };
   const table = only("table", "below");
   const figure = only("figure", "above");
-  if (!table && !figure) return undefined;
-  return { ...(table ? { table: "below" } : {}), ...(figure ? { figure: "above" } : {}) };
+  const tableAlign = statedAlign(format, "table");
+  const figureAlign = statedAlign(format, "figure");
+  const captions = {
+    ...(table ? { table: "below" as const } : {}),
+    ...(figure ? { figure: "above" as const } : {}),
+    ...(tableAlign === undefined ? {} : { tableAlign }),
+    ...(figureAlign === undefined ? {} : { figureAlign }),
+  };
+  return Object.keys(captions).length === 0 ? undefined : captions;
 }
 
 /** The page of an export: A4_PAGE without the faculty's rules, else A4 with their shape. */

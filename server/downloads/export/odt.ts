@@ -3,6 +3,7 @@
 // numbered by first use). The package is plain ODF XML written here; LibreOffice, Word and
 // Google Docs read it, and no library is added.
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
+import type { CaptionAlign } from "./caption-align.ts";
 import { gridOf } from "./docx-table.ts";
 import type { ExportBlock, ExportModel, ExportRun, Layout } from "./model.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
@@ -238,19 +239,31 @@ function tableCell(
       : (merge.columnSpan > 1 ? ` table:number-columns-spanned="${merge.columnSpan}"` : "") +
         (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
   const text = b.rows[r]?.[c] ?? "";
-  const align = b.look?.columnAligns?.[c] ?? "left";
-  const props =
-    align === "left" ? {} : { props: ` fo:text-align="${align === "right" ? "end" : align}"` };
-  const inner = para(ctx, span(ctx, plainRun(text, inHeader)), props);
+  const inner = para(
+    ctx,
+    span(ctx, plainRun(text, inHeader)),
+    withProps(textAlign(b.look?.columnAligns?.[c] ?? "left")),
+  );
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }
 
+/** The side of a paragraph; left is how it stands without it. */
+const textAlign = (align: CaptionAlign): string =>
+  align === "left" ? "" : ` fo:text-align="${align === "right" ? "end" : align}"`;
+const withProps = (props: string) => (props === "" ? {} : { props });
+
 /** The caption of a table or a picture; `keep`: something of the same block follows it. */
-const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lead: Lead = {}) =>
+const captionXml = (
+  ctx: Context,
+  b: TableBlock | ImageBlock,
+  keep: boolean,
+  align: CaptionAlign,
+  lead: Lead = {},
+) =>
   para(ctx, numbered(ctx, b, b.caption), {
     ...lead,
     parent: "Caption",
-    ...(keep ? { props: ' fo:keep-with-next="always"' } : {}),
+    ...withProps((keep ? ' fo:keep-with-next="always"' : "") + textAlign(align)),
   });
 
 /** The least height of a row (v5 §2.10); a row without one is as tall as its text. */
@@ -278,7 +291,9 @@ function tableXml(
   widthTwips: number,
   lead: Lead,
   captionBelow: boolean,
+  captionAlign?: CaptionAlign,
 ): string {
+  const side = captionAlign ?? b.look?.align ?? "left";
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
   ctx.tableCount += 1;
@@ -320,7 +335,7 @@ function tableXml(
       { head: "", body: "" },
     );
   return (
-    (captionBelow ? "" : captionXml(ctx, b, true, lead)) +
+    (captionBelow ? "" : captionXml(ctx, b, true, side, lead)) +
     `<table:table table:name="Table${ctx.tableCount}" table:style-name="${tableStyle}">` +
     (b.columnWidths
       ? grid.map((column) => columnXml(column, 1)).join("")
@@ -328,9 +343,12 @@ function tableXml(
     (rows.head === "" ? "" : `<table:table-header-rows>${rows.head}</table:table-header-rows>`) +
     rows.body +
     "</table:table>" +
-    (captionBelow ? captionXml(ctx, b, b.source !== undefined) : "") +
+    (captionBelow ? captionXml(ctx, b, b.source !== undefined, side) : "") +
     (b.source
-      ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" })
+      ? para(ctx, span(ctx, plainRun(b.source)), {
+          parent: "Caption",
+          ...withProps(textAlign(side)),
+        })
       : captionBelow
         ? ""
         : para(ctx, ""))
@@ -348,17 +366,18 @@ function imageXml(
   widthTwips: number,
   lead: Lead,
   captionAbove: boolean,
+  captionAlign?: CaptionAlign,
 ): string {
-  const head = captionAbove ? captionXml(ctx, b, true, lead) : "";
+  const side = captionAlign ?? b.align;
+  const source = { parent: "Caption", ...withProps(textAlign(side)) };
+  const head = captionAbove ? captionXml(ctx, b, true, side, lead) : "";
   const own = captionAbove ? {} : lead;
   const tail =
-    (captionAbove ? "" : captionXml(ctx, b, b.source !== undefined)) +
-    (b.source ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" }) : "");
+    (captionAbove ? "" : captionXml(ctx, b, b.source !== undefined, side)) +
+    (b.source ? para(ctx, span(ctx, plainRun(b.source)), source) : "");
   const image = verifyImage(images, b.attachmentId, b.attachmentSha256);
   if (image === null) {
-    return (
-      head + para(ctx, span(ctx, plainRun(b.unavailable)), { ...own, parent: "Caption" }) + tail
-    );
+    return head + para(ctx, span(ctx, plainRun(b.unavailable)), { ...own, ...source }) + tail;
   }
   const crop = b.crop ?? { left: 0, right: 0, top: 0, bottom: 0 };
   const shownW = image.width * (1 - (crop.left + crop.right) / 100);
@@ -587,9 +606,17 @@ export function renderOdt(
     const width = textWidthOf(page, landscape);
     body.push(
       b.kind === "table"
-        ? tableXml(ctx, b, width, lead, page.captions?.table === "below")
+        ? tableXml(ctx, b, width, lead, page.captions?.table === "below", page.captions?.tableAlign)
         : b.kind === "image"
-          ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
+          ? imageXml(
+              ctx,
+              b,
+              images,
+              width,
+              lead,
+              page.captions?.figure === "above",
+              page.captions?.figureAlign,
+            )
           : block(ctx, b, lead),
     );
   }

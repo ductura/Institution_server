@@ -4,6 +4,7 @@ import type { ExportBlock } from "./model.ts";
 import { verifyImage, type ExportImages, type VerifiedImage } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
 import { numberedText } from "./docx-fields.ts";
+import type { CaptionAlign } from "./caption-align.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
@@ -15,12 +16,15 @@ const EMU_PER_TWIP = 635;
 const cellPara = (text: string, bold: boolean, keepNext: boolean, align = "left"): string =>
   `<w:p>${keepNext || align !== "left" ? `<w:pPr>${keepNext ? "<w:keepNext/>" : ""}${align === "left" ? "" : `<w:jc w:val="${align}"/>`}</w:pPr>` : ""}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
-/** `keepNext`: something of the same block follows the caption, on the same page. */
-const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
-  `<w:p><w:pPr><w:pStyle w:val="Caption"/>${keepNext ? "<w:keepNext/>" : ""}</w:pPr>${b.seq ? numberedText(b.caption, b.seq, b.anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(b.caption)}</w:t></w:r>`}</w:p>`;
+/** The side of a caption and of the source: what the faculty states, else that of the block. */
+const jcOf = (align: CaptionAlign): string => (align === "left" ? "" : `<w:jc w:val="${align}"/>`);
 
-const sourcePara = (text: string): string =>
-  `<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+/** `keepNext`: something of the same block follows the caption, on the same page. */
+const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean, align: CaptionAlign): string =>
+  `<w:p><w:pPr><w:pStyle w:val="Caption"/>${keepNext ? "<w:keepNext/>" : ""}${jcOf(align)}</w:pPr>${b.seq ? numberedText(b.caption, b.seq, b.anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(b.caption)}</w:t></w:r>`}</w:p>`;
+
+const sourcePara = (text: string, align: CaptionAlign): string =>
+  `<w:p><w:pPr><w:pStyle w:val="Caption"/>${jcOf(align)}</w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
 const sum = (widths: readonly number[]): number => widths.reduce((all, width) => all + width, 0);
 
@@ -59,7 +63,13 @@ const line = (side: "top" | "bottom"): string =>
  * Table: columns, merged areas, fills and stripes, three lines. The caption is above, or below
  * where the faculty asks for it (NATPIS-SRV); the source is last.
  */
-export function tableXml(b: TableBlock, textWidthTwips: number, captionBelow: boolean): string {
+export function tableXml(
+  b: TableBlock,
+  textWidthTwips: number,
+  captionBelow: boolean,
+  captionAlign?: CaptionAlign,
+): string {
+  const side = captionAlign ?? b.look?.align ?? "left";
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
   const tops = new Map(b.merges.map((m) => [`${m.row},${m.column}`, m]));
@@ -111,10 +121,10 @@ export function tableXml(b: TableBlock, textWidthTwips: number, captionBelow: bo
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
   return (
-    (captionBelow ? "" : captionPara(b, true)) +
+    (captionBelow ? "" : captionPara(b, true, side)) +
     `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/>${b.look?.align ? `<w:jc w:val="${b.look.align}"/>` : ""}<w:tblBorders>${line("top")}${line("bottom")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
-    (captionBelow ? captionPara(b, b.source !== undefined) : "") +
-    (b.source ? sourcePara(b.source) : captionBelow ? "" : "<w:p></w:p>")
+    (captionBelow ? captionPara(b, b.source !== undefined, side) : "") +
+    (b.source ? sourcePara(b.source, side) : captionBelow ? "" : "<w:p></w:p>")
   );
 }
 
@@ -138,16 +148,18 @@ export function imageXml(
   cache: ImageCache,
   n: number,
   captionAbove: boolean,
+  captionAlign?: CaptionAlign,
 ): string {
-  const head = captionAbove ? captionPara(b, true) : "";
+  const side = captionAlign ?? b.align;
+  const head = captionAbove ? captionPara(b, true, side) : "";
   const tail =
-    (captionAbove ? "" : captionPara(b, b.source !== undefined)) +
-    (b.source ? sourcePara(b.source) : "");
+    (captionAbove ? "" : captionPara(b, b.source !== undefined, side)) +
+    (b.source ? sourcePara(b.source, side) : "");
   const key = b.attachmentId + ":" + b.attachmentSha256;
   const prior = cache.get(key);
   const image: VerifiedImage | null =
     prior?.image ?? verifyImage(images, b.attachmentId, b.attachmentSha256);
-  if (image === null) return head + sourcePara(b.unavailable) + tail;
+  if (image === null) return head + sourcePara(b.unavailable, side) + tail;
   const crop = b.crop ?? { left: 0, right: 0, top: 0, bottom: 0 };
   const shownW = image.width * (1 - (crop.left + crop.right) / 100);
   const shownH = image.height * (1 - (crop.top + crop.bottom) / 100);

@@ -304,9 +304,18 @@ export function renderDocx(
   const numbering = model.nativeLists ? createNumbering() : undefined;
   const render = (b: ExportBlock, width: number) =>
     b.kind === "table"
-      ? tableXml(b, width, page.captions?.table === "below")
+      ? tableXml(b, width, page.captions?.table === "below", page.captions?.tableAlign)
       : b.kind === "image"
-        ? imageXml(b, images, width, parts, cache, ++drawing, page.captions?.figure === "above")
+        ? imageXml(
+            b,
+            images,
+            width,
+            parts,
+            cache,
+            ++drawing,
+            page.captions?.figure === "above",
+            page.captions?.figureAlign,
+          )
         : block(b, links, notes, width, numbering);
   let mainBody: string;
   let hasFooter = false;
