@@ -22,12 +22,14 @@ const withActor: WithActor = (token, run) =>
     },
   } as ActorTransaction);
 const refuse = (code: string, message = "refused") => Object.assign(new Error(message), { code });
-const row = (id: string, name: string, order: number) => ({
+const PARENT = "00000000-0000-4000-8000-0000000018a2";
+const row = (id: string, name: string, order: number, parentId: string | null = null) => ({
   id,
   name,
   description: "",
   order,
   segmentCount: 7,
+  parentId,
 });
 
 let running: Running;
@@ -75,15 +77,15 @@ it("answers a missing session with 401 and never reads the database", async () =
 it("lists the codebook in its own order and without the count of passages", async () => {
   query.mockReturnValueOnce([
     row(ID, "Odnos", 1),
-    row("00000000-0000-4000-8000-0000000018a2", "Rok", 2),
+    row("00000000-0000-4000-8000-0000000018a2", "Rok", 2, ID),
   ]);
   const response = await call("GET", BASE);
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.json()).toEqual({
     codes: [
-      { id: ID, name: "Odnos", description: "", order: 1 },
-      { id: "00000000-0000-4000-8000-0000000018a2", name: "Rok", description: "", order: 2 },
+      { id: ID, name: "Odnos", description: "", order: 1, parentId: null },
+      { id: PARENT, name: "Rok", description: "", order: 2, parentId: ID },
     ],
   });
   expect(query.mock.calls[0]?.[0]).toContain("ORDER BY ord");
@@ -107,6 +109,8 @@ it.each([
   ["a name over 80 characters", { name: "x".repeat(81) }],
   ["an unknown field", { name: "Kod", extra: 1 }],
   ["no name", { description: "Opis" }],
+  ["a malformed parent", { name: "Kod", parentId: "nije-uuid" }],
+  ["an empty parent", { name: "Kod", parentId: "" }],
 ])("refuses %s with 422 before the database", async (_what, input) => {
   expect(await problem(await call("POST", BASE, input))).toEqual({
     status: 422,
@@ -119,7 +123,13 @@ it("adds a code and answers it with its place; a name already there is a conflic
   query.mockReturnValueOnce([{ id: ID }]).mockReturnValueOnce([row(ID, "Odnos", 1)]);
   const created = await call("POST", BASE, { name: "Odnos" });
   expect(created.status).toBe(201);
-  expect(await created.json()).toEqual({ id: ID, name: "Odnos", description: "", order: 1 });
+  expect(await created.json()).toEqual({
+    id: ID,
+    name: "Odnos",
+    description: "",
+    order: 1,
+    parentId: null,
+  });
   query.mockImplementationOnce(() => {
     throw refuse("ZD409", "conflict");
   });
@@ -127,6 +137,56 @@ it("adds a code and answers it with its place; a name already there is a conflic
     status: 409,
     code: "conflict",
   });
+});
+
+it("adds a code under another one in the same transaction; a refused parent is 422", async () => {
+  query
+    .mockReturnValueOnce([{ id: ID }])
+    .mockReturnValueOnce([])
+    .mockReturnValueOnce([row(PARENT, "Rok", 1), row(ID, "Odnos", 2, PARENT)]);
+  const created = await call("POST", BASE, { name: "Odnos", parentId: PARENT });
+  expect([created.status, ((await created.json()) as { parentId: string }).parentId]).toEqual([
+    201,
+    PARENT,
+  ]);
+  expect(query.mock.calls[1]).toEqual([
+    expect.stringContaining("app.set_qual_code_parent"),
+    [ID, PARENT],
+  ]);
+  query.mockReturnValueOnce([{ id: ID }]).mockImplementationOnce(() => {
+    throw refuse("ZD422", "invalid input");
+  });
+  expect(await problem(await call("POST", BASE, { name: "Odnos", parentId: PARENT }))).toEqual({
+    status: 422,
+    code: "invalid_input",
+  });
+});
+
+it("puts a code under another, back to the top, and writes nothing when it is there already", async () => {
+  query
+    .mockReturnValueOnce([row(ID, "Odnos", 1), row(PARENT, "Rok", 2)])
+    .mockReturnValueOnce([])
+    .mockReturnValueOnce([row(ID, "Odnos", 1, PARENT), row(PARENT, "Rok", 2)]);
+  const under = await call("PATCH", `${BASE}/${ID}`, { parentId: PARENT });
+  expect([under.status, ((await under.json()) as { parentId: string }).parentId]).toEqual([
+    200,
+    PARENT,
+  ]);
+  expect(query.mock.calls[1]?.[1]).toEqual([ID, PARENT]);
+  query.mockReset();
+  query
+    .mockReturnValueOnce([row(ID, "Odnos", 1, PARENT), row(PARENT, "Rok", 2)])
+    .mockReturnValueOnce([])
+    .mockReturnValueOnce([row(ID, "Odnos", 1), row(PARENT, "Rok", 2)]);
+  expect((await call("PATCH", `${BASE}/${ID}`, { parentId: null })).status).toBe(200);
+  expect(query.mock.calls[1]?.[1]).toEqual([ID, null]);
+  query.mockReset();
+  query.mockReturnValue([row(ID, "Odnos", 1)]);
+  expect((await call("PATCH", `${BASE}/${ID}`, { parentId: null })).status).toBe(200);
+  expect(query.mock.calls.map((c) => String(c[0]).match(/app\.\w+/u)?.[0])).toEqual([
+    "app.qual_codes",
+    "app.qual_codes",
+  ]);
 });
 
 it("refuses a change that changes nothing and a place beyond the codebook, writing nothing", async () => {
@@ -152,7 +212,7 @@ it("answers a code that is not in the caller's codebook with 404 and writes noth
   expect(query).toHaveBeenCalledTimes(1);
 });
 
-it("renames, then moves, and answers the code as it now is", async () => {
+it("moves and renames, the lock of the codebook first, and answers the code as it now is", async () => {
   query
     .mockReturnValueOnce([
       row(ID, "Odnos", 1),
@@ -165,15 +225,21 @@ it("renames, then moves, and answers the code as it now is", async () => {
       row(ID, "Veza", 2),
     ]);
   const response = await call("PATCH", `${BASE}/${ID.toUpperCase()}`, { name: "Veza", order: 2 });
-  expect(await response.json()).toEqual({ id: ID, name: "Veza", description: "", order: 2 });
+  expect(await response.json()).toEqual({
+    id: ID,
+    name: "Veza",
+    description: "",
+    order: 2,
+    parentId: null,
+  });
   expect(query.mock.calls.map((c) => String(c[0]).match(/app\.\w+/u)?.[0])).toEqual([
     "app.qual_codes",
-    "app.update_qual_code",
     "app.move_qual_code",
+    "app.update_qual_code",
     "app.qual_codes",
   ]);
-  expect(query.mock.calls[1]?.[1]).toEqual([ID, "Veza", ""]);
-  expect(query.mock.calls[2]?.[1]).toEqual([ID, 2]);
+  expect(query.mock.calls[1]?.[1]).toEqual([ID, 2]);
+  expect(query.mock.calls[2]?.[1]).toEqual([ID, "Veza", ""]);
 });
 
 it("deletes only with confirmation when the code has passages, and only the one query is allowed", async () => {
