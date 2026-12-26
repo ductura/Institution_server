@@ -112,6 +112,21 @@ export type EvidenceExportNotice = {
     readonly rules: string;
     readonly empty: string;
     readonly shortened: string;
+    /** R-73: the submissions of the work and what each was taken under. */
+    readonly submissions: {
+      readonly title: string;
+      readonly none: string;
+      readonly notListed: string;
+      readonly shortened: string;
+      readonly submission: string;
+      readonly api: string;
+      readonly components: string;
+      readonly citationStyle: string;
+      readonly printVersion: string;
+      readonly release: string;
+      readonly profile: string;
+      readonly notRecorded: string;
+    };
   };
   readonly notSubmission: string;
   readonly integrity: string;

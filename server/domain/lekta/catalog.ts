@@ -72,6 +72,8 @@ import efstSpecijalisticki from "./paketi/efst-specijalisticki.json" with { type
 import efstZavrsni from "./paketi/efst-zavrsni.json" with { type: "json" };
 import efzgDiplomski from "./paketi/efzg-diplomski.json" with { type: "json" };
 import efzgDoktorski from "./paketi/efzg-doktorski.json" with { type: "json" };
+import efzgIntegriraniDiplomski from "./paketi/efzg-integrirani-diplomski.json" with { type: "json" };
+import efzgIntegriraniSeminarski from "./paketi/efzg-integrirani-seminarski.json" with { type: "json" };
 import efzgSeminarski from "./paketi/efzg-seminarski.json" with { type: "json" };
 import efzgSpecijalisticki from "./paketi/efzg-specijalisticki.json" with { type: "json" };
 import efzgStrucniRacunovodstvo from "./paketi/efzg-strucni-racunovodstvo.json" with { type: "json" };
@@ -158,6 +160,7 @@ import fhsZavrsni from "./paketi/fhs-zavrsni.json" with { type: "json" };
 import fipuDiplomski from "./paketi/fipu-diplomski.json" with { type: "json" };
 import fipuZavrsni from "./paketi/fipu-zavrsni.json" with { type: "json" };
 import fizosDiplomski from "./paketi/fizos-diplomski.json" with { type: "json" };
+import fizosZavrsni from "./paketi/fizos-zavrsni.json" with { type: "json" };
 import fizriDiplomski from "./paketi/fizri-diplomski.json" with { type: "json" };
 import fizriDoktorski from "./paketi/fizri-doktorski.json" with { type: "json" };
 import fizriZavrsni from "./paketi/fizri-zavrsni.json" with { type: "json" };
@@ -172,6 +175,7 @@ import foiZavrsni from "./paketi/foi-zavrsni.json" with { type: "json" };
 import foozosDiplomski from "./paketi/foozos-diplomski.json" with { type: "json" };
 import foozosDoktorski from "./paketi/foozos-doktorski.json" with { type: "json" };
 import foozosVuoouSpecijalisticki from "./paketi/foozos-vuoou-specijalisticki.json" with { type: "json" };
+import foozosZavrsni from "./paketi/foozos-zavrsni.json" with { type: "json" };
 import foozpuDiplomski from "./paketi/foozpu-diplomski.json" with { type: "json" };
 import foozpuSeminarski from "./paketi/foozpu-seminarski.json" with { type: "json" };
 import foozpuZavrsni from "./paketi/foozpu-zavrsni.json" with { type: "json" };
@@ -235,6 +239,7 @@ import kbfZavrsni from "./paketi/kbf-zavrsni.json" with { type: "json" };
 import kbfdjDiplomski from "./paketi/kbfdj-diplomski.json" with { type: "json" };
 import kbfstDiplomski from "./paketi/kbfst-diplomski.json" with { type: "json" };
 import kbfstDoktorski from "./paketi/kbfst-doktorski.json" with { type: "json" };
+import kbfstZavrsni from "./paketi/kbfst-zavrsni.json" with { type: "json" };
 import kemosDiplomski from "./paketi/kemos-diplomski.json" with { type: "json" };
 import kemosZavrsni from "./paketi/kemos-zavrsni.json" with { type: "json" };
 import kifDiplomski from "./paketi/kif-diplomski.json" with { type: "json" };
@@ -244,6 +249,7 @@ import kifosDiplomski from "./paketi/kifos-diplomski.json" with { type: "json" }
 import kifosZavrsni from "./paketi/kifos-zavrsni.json" with { type: "json" };
 import kifstDiplomski from "./paketi/kifst-diplomski.json" with { type: "json" };
 import kifstDoktorski from "./paketi/kifst-doktorski.json" with { type: "json" };
+import kifstZavrsni from "./paketi/kifst-zavrsni.json" with { type: "json" };
 import ktfstDiplomski from "./paketi/ktfst-diplomski.json" with { type: "json" };
 import ktfstDoktorski from "./paketi/ktfst-doktorski.json" with { type: "json" };
 import ktfstZavrsni from "./paketi/ktfst-zavrsni.json" with { type: "json" };
@@ -265,6 +271,7 @@ import medriDoktorski from "./paketi/medri-doktorski.json" with { type: "json" }
 import medriFarmacijaDiplomski from "./paketi/medri-farmacija-diplomski.json" with { type: "json" };
 import medriMedicinaDiplomski from "./paketi/medri-medicina-diplomski.json" with { type: "json" };
 import medriMenadzmentZdravstvoSpecijalisticki from "./paketi/medri-menadzment-zdravstvo-specijalisticki.json" with { type: "json" };
+import medriMldZavrsni from "./paketi/medri-mld-zavrsni.json" with { type: "json" };
 import medriPromocijaZdravljaSpecijalisticki from "./paketi/medri-promocija-zdravlja-specijalisticki.json" with { type: "json" };
 import medriPsihijatrijaSpecijalisticki from "./paketi/medri-psihijatrija-specijalisticki.json" with { type: "json" };
 import medriSanitarnoDiplomski from "./paketi/medri-sanitarno-diplomski.json" with { type: "json" };
@@ -295,6 +302,7 @@ import parDiplomski from "./paketi/par-diplomski.json" with { type: "json" };
 import parZavrsni from "./paketi/par-zavrsni.json" with { type: "json" };
 import pbfDiplomski from "./paketi/pbf-diplomski.json" with { type: "json" };
 import pbfDoktorski from "./paketi/pbf-doktorski.json" with { type: "json" };
+import pbfZavrsni from "./paketi/pbf-zavrsni.json" with { type: "json" };
 import pfriDiplomski from "./paketi/pfri-diplomski.json" with { type: "json" };
 import pfriDoktorski from "./paketi/pfri-doktorski.json" with { type: "json" };
 import pfriSeminarski from "./paketi/pfri-seminarski.json" with { type: "json" };
@@ -336,6 +344,7 @@ import pravriOpciAkademskiRad from "./paketi/pravri-opci-akademski-rad.json" wit
 import pravriSpecijalisticki from "./paketi/pravri-specijalisticki.json" with { type: "json" };
 import pravriZavrsni from "./paketi/pravri-zavrsni.json" with { type: "json" };
 import ptfosDiplomski from "./paketi/ptfos-diplomski.json" with { type: "json" };
+import ptfosZavrsni from "./paketi/ptfos-zavrsni.json" with { type: "json" };
 import pvzgSpecijalisticki from "./paketi/pvzg-specijalisticki.json" with { type: "json" };
 import pvzgZavrsni from "./paketi/pvzg-zavrsni.json" with { type: "json" };
 import radnoSocijalnoPravo from "./paketi/radno-socijalno-pravo.json" with { type: "json" };
@@ -369,6 +378,8 @@ import ttfDizajnDiplomski from "./paketi/ttf-dizajn-diplomski.json" with { type:
 import ttfDizajnZavrsni from "./paketi/ttf-dizajn-zavrsni.json" with { type: "json" };
 import ttfDoktorski from "./paketi/ttf-doktorski.json" with { type: "json" };
 import ttfZavrsni from "./paketi/ttf-zavrsni.json" with { type: "json" };
+import tvzDiplomski from "./paketi/tvz-diplomski.json" with { type: "json" };
+import tvzZavrsni from "./paketi/tvz-zavrsni.json" with { type: "json" };
 import uaosDiplomski from "./paketi/uaos-diplomski.json" with { type: "json" };
 import uaosKmmSeminarski from "./paketi/uaos-kmm-seminarski.json" with { type: "json" };
 import uaosOdnosiSJavnoscuSpecijalisticki from "./paketi/uaos-odnosi-s-javnoscu-specijalisticki.json" with { type: "json" };
@@ -558,6 +569,8 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "efst-zavrsni": efstZavrsni,
   "efzg-diplomski": efzgDiplomski,
   "efzg-doktorski": efzgDoktorski,
+  "efzg-integrirani-diplomski": efzgIntegriraniDiplomski,
+  "efzg-integrirani-seminarski": efzgIntegriraniSeminarski,
   "efzg-seminarski": efzgSeminarski,
   "efzg-specijalisticki": efzgSpecijalisticki,
   "efzg-strucni-racunovodstvo": efzgStrucniRacunovodstvo,
@@ -644,6 +657,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "fipu-diplomski": fipuDiplomski,
   "fipu-zavrsni": fipuZavrsni,
   "fizos-diplomski": fizosDiplomski,
+  "fizos-zavrsni": fizosZavrsni,
   "fizri-diplomski": fizriDiplomski,
   "fizri-doktorski": fizriDoktorski,
   "fizri-zavrsni": fizriZavrsni,
@@ -658,6 +672,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "foozos-diplomski": foozosDiplomski,
   "foozos-doktorski": foozosDoktorski,
   "foozos-vuoou-specijalisticki": foozosVuoouSpecijalisticki,
+  "foozos-zavrsni": foozosZavrsni,
   "foozpu-diplomski": foozpuDiplomski,
   "foozpu-seminarski": foozpuSeminarski,
   "foozpu-zavrsni": foozpuZavrsni,
@@ -722,6 +737,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "kbfdj-diplomski": kbfdjDiplomski,
   "kbfst-diplomski": kbfstDiplomski,
   "kbfst-doktorski": kbfstDoktorski,
+  "kbfst-zavrsni": kbfstZavrsni,
   "kemos-diplomski": kemosDiplomski,
   "kemos-zavrsni": kemosZavrsni,
   "kif-diplomski": kifDiplomski,
@@ -731,6 +747,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "kifos-zavrsni": kifosZavrsni,
   "kifst-diplomski": kifstDiplomski,
   "kifst-doktorski": kifstDoktorski,
+  "kifst-zavrsni": kifstZavrsni,
   "ktfst-diplomski": ktfstDiplomski,
   "ktfst-doktorski": ktfstDoktorski,
   "ktfst-zavrsni": ktfstZavrsni,
@@ -752,6 +769,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "medri-farmacija-diplomski": medriFarmacijaDiplomski,
   "medri-medicina-diplomski": medriMedicinaDiplomski,
   "medri-menadzment-zdravstvo-specijalisticki": medriMenadzmentZdravstvoSpecijalisticki,
+  "medri-mld-zavrsni": medriMldZavrsni,
   "medri-promocija-zdravlja-specijalisticki": medriPromocijaZdravljaSpecijalisticki,
   "medri-psihijatrija-specijalisticki": medriPsihijatrijaSpecijalisticki,
   "medri-sanitarno-diplomski": medriSanitarnoDiplomski,
@@ -782,6 +800,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "par-zavrsni": parZavrsni,
   "pbf-diplomski": pbfDiplomski,
   "pbf-doktorski": pbfDoktorski,
+  "pbf-zavrsni": pbfZavrsni,
   "pfri-diplomski": pfriDiplomski,
   "pfri-doktorski": pfriDoktorski,
   "pfri-seminarski": pfriSeminarski,
@@ -823,6 +842,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "pravri-specijalisticki": pravriSpecijalisticki,
   "pravri-zavrsni": pravriZavrsni,
   "ptfos-diplomski": ptfosDiplomski,
+  "ptfos-zavrsni": ptfosZavrsni,
   "pvzg-specijalisticki": pvzgSpecijalisticki,
   "pvzg-zavrsni": pvzgZavrsni,
   "radno-socijalno-pravo": radnoSocijalnoPravo,
@@ -856,6 +876,8 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "ttf-dizajn-zavrsni": ttfDizajnZavrsni,
   "ttf-doktorski": ttfDoktorski,
   "ttf-zavrsni": ttfZavrsni,
+  "tvz-diplomski": tvzDiplomski,
+  "tvz-zavrsni": tvzZavrsni,
   "uaos-diplomski": uaosDiplomski,
   "uaos-kmm-seminarski": uaosKmmSeminarski,
   "uaos-odnosi-s-javnoscu-specijalisticki": uaosOdnosiSJavnoscuSpecijalisticki,

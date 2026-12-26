@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "vkjs",
   "profil": "vkjs-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vkjs/drafts/vkjs-diplomski.json",
-      "sha256": "f00e7f2038840db5549d21433c9bcaecb93b022389f3276ae34ee15f2fc60985"
+      "sha256": "250424ca260156817cbf22e705c096162c65772b5cb2457ef9a65c32969866a2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
@@ -213,6 +213,26 @@
       "quote": "Ispod sažetka pišu se ključne riječi kojih treba biti najmanje tri, a najviše šest.",
       "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
       "sourcePage": "2.4. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vkjs-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "PDF str. 6"
+      },
+      "ruleId": "vkjs-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak: na hrvatskom jeziku od 200 do 250 riječi kojim se na skraćeni način predstavlja sadržaj rada, opći prikaz teme, metodologija rada, postavljene teze i sl.",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "PDF str. 6",
       "scored": true
     },
     {

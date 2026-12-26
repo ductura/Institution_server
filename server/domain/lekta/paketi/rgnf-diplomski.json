@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rgnf/drafts/rgnf-diplomski.json",
-      "sha256": "5620a6e5555afc14ef565942f9988bbfe16be6d4762864d025c8932f34699a3d"
+      "sha256": "021c37f6a65185c8235e0e252009e21d0dfded3cdbe073bd2ae85ae821d445cd"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
@@ -180,7 +180,8 @@
       "podrucje": "scope",
       "opis": "Sažetak do 2500 znakova",
       "vrijednost": {
-        "hrMaxChars": 2500
+        "hrMaxChars": 2500,
+        "spaces": "included"
       },
       "status": "potvrdeno",
       "izvor": {
@@ -195,6 +196,29 @@
       "quote": "Najviše 2500 znakova ubrajajući i razmake.",
       "sourceId": "rgnf-predlozak-2022",
       "sourcePage": "Predložak, Kartica sažetka",
+      "scored": true
+    },
+    {
+      "id": "rgnf-diplomski--abstract-length-en",
+      "podrucje": "scope",
+      "opis": "Sažetak na engleskom do 2500 znakova",
+      "vrijednost": {
+        "enMaxChars": 2500,
+        "spaces": "included"
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "lokator": "Predložak, kartica sažetka na engleskom jeziku (3. stranica)"
+      },
+      "ruleId": "rgnf-diplomski--abstract-length-en",
+      "checkId": "abstract-length",
+      "label": "Sažetak na engleskom do 2500 znakova",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Maximum 2500 characters with spaces.",
+      "sourceId": "rgnf-predlozak-2022",
+      "sourcePage": "Predložak, kartica sažetka na engleskom jeziku (3. stranica)",
       "scored": true
     },
     {

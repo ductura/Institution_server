@@ -9,6 +9,7 @@
 // rule 10), the receipt keys and the student's own explanations, to the
 // minute. Never the per-change timing class, the live view or the student's
 // own history of the work (rule 7). The same input gives the same bytes.
+import type { SubmittedUnder } from "../../database/index.ts";
 import {
   canonicalizeJcs,
   verifyCanonicalEvidencePayloadV2,
@@ -52,6 +53,8 @@ export type EvidenceExportInput = {
   readonly notes: readonly EvidenceExportNoteInput[];
   /** The canonical starting document when the record does not start at a revision 0. */
   readonly initialDocument: string | null;
+  /** What every submission was taken under, the oldest first; null: the list is not available. */
+  readonly submissions: readonly SubmittedUnder[] | null;
   readonly notice: EvidenceExportNotice;
 };
 
@@ -83,6 +86,46 @@ export function noticeText(notice: EvidenceExportNotice): string {
   return `${[notice.notSubmission, notice.integrity, notice.times, notice.contents, notice.check].join("\n\n")}\n`;
 }
 
+/** The most bytes the submissions take in the notice, so the rules of the segments keep their place. */
+const MAX_SUBMISSIONS_BYTES = 6 * 1024;
+const PLAIN = /^[a-zA-Z0-9._-]+$/u;
+
+/**
+ * R-73: one line for each submission, the latest first, so a shortened list
+ * loses the oldest. A value that is not a plain identifier is never printed.
+ */
+function submissionLines(
+  submissions: readonly SubmittedUnder[] | null,
+  labels: EvidenceExportNotice["versions"]["submissions"],
+): string {
+  if (submissions === null) return `${labels.notListed}\n`;
+  if (submissions.length === 0) return `${labels.none}\n`;
+  const shown = (value: string | null) =>
+    value !== null && PLAIN.test(value) ? value : labels.notRecorded;
+  let text = `${labels.title}\n`;
+  for (const submission of submissions.toReversed()) {
+    const { rules } = submission;
+    const facts = [
+      `${labels.submission} ${shown(submission.submissionId)}`,
+      `${labels.api} ${shown(submission.apiVersion)}`,
+      `${labels.components} ${shown(submission.componentsSha256)}`,
+      `${labels.citationStyle} ${shown(submission.citationStyle)}`,
+      `${labels.printVersion} ${shown(submission.printVersion?.toString() ?? null)}`,
+      ...(rules === null
+        ? []
+        : [
+            `${labels.release} ${shown(rules.release)}`,
+            `${labels.profile} ${shown(rules.profileId)}`,
+          ]),
+    ];
+    const line = `${facts.join("; ")}\n`;
+    if (utf8.encode(text + line).byteLength > MAX_SUBMISSIONS_BYTES)
+      return `${text}${labels.shortened}\n`;
+    text += line;
+  }
+  return text;
+}
+
 // Keep each observed combination together, in first occurrence order. The
 // profile id can contain arbitrary text. Only print plain identifiers here.
 // The builder still checks the entire chain and its receipts before release.
@@ -96,6 +139,7 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
       `${labels.api} ${notice.apiVersion}`,
       `${labels.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`,
       labels.unknownClient,
+      submissionLines(input.submissions, labels.submissions).trimEnd(),
       segments.length ? labels.rules : labels.empty,
     ].join("\n") + "\n";
   const lines = new Set<string>();
@@ -105,7 +149,7 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
     const verified = await verifyCanonicalEvidencePayloadV2(bytes);
     if (!verified.ok) return null;
     const { evidenceSchema, captureContext, evidenceProfileId } = verified.segment;
-    if (!/^[a-zA-Z0-9._-]+$/u.test(evidenceProfileId)) {
+    if (!PLAIN.test(evidenceProfileId)) {
       shortened = true;
       continue;
     }

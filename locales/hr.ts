@@ -2167,6 +2167,21 @@ export const hr = {
         "Pravila zabilježena u potvrđenim odsječcima (shema odsječka / format promjena / profil bilježenja)",
       empty: "Nema potvrđenih odsječaka.",
       shortened: "Popis je skraćen. Sve su oznake u pojedinačnim odsječcima.",
+      // R-73: what every submission of the work was taken under, one line each.
+      submissions: {
+        title: "Predaje ovog rada i verzije pod kojima su zaprimljene, od najnovije:",
+        none: "Rad nije predan, pa nema verzije ni pravila predaje.",
+        notListed: "Popis predaja nije dostupan u ovom izvozu. To ne znači da rad nije predan.",
+        shortened: "Popis predaja je skraćen. Starije predaje nisu navedene.",
+        submission: "Predaja",
+        api: "verzija API-ja",
+        components: "otisak popisa komponenti (SHA-256)",
+        citationStyle: "stil navođenja",
+        printVersion: "inačica ispisa",
+        release: "izdanje pravila oblikovanja",
+        profile: "profil pravila",
+        notRecorded: "nije zabilježeno",
+      },
     },
     notSubmission:
       "Ovo nije predaja. Datoteka sadrži zapis Vašeg rada do zadnje revizije koju je poslužitelj potvrdio. Rad se predaje samo u aplikaciji.",

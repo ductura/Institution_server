@@ -68,6 +68,8 @@ efst-specijalisticki
 efst-zavrsni
 efzg-diplomski
 efzg-doktorski
+efzg-integrirani-diplomski
+efzg-integrirani-seminarski
 efzg-seminarski
 efzg-specijalisticki
 efzg-strucni-racunovodstvo
@@ -154,6 +156,7 @@ fhs-zavrsni
 fipu-diplomski
 fipu-zavrsni
 fizos-diplomski
+fizos-zavrsni
 fizri-diplomski
 fizri-doktorski
 fizri-zavrsni
@@ -168,6 +171,7 @@ foi-zavrsni
 foozos-diplomski
 foozos-doktorski
 foozos-vuoou-specijalisticki
+foozos-zavrsni
 foozpu-diplomski
 foozpu-seminarski
 foozpu-zavrsni
@@ -232,6 +236,7 @@ kbf-zavrsni
 kbfdj-diplomski
 kbfst-diplomski
 kbfst-doktorski
+kbfst-zavrsni
 kemos-diplomski
 kemos-zavrsni
 kif-diplomski
@@ -241,6 +246,7 @@ kifos-diplomski
 kifos-zavrsni
 kifst-diplomski
 kifst-doktorski
+kifst-zavrsni
 ktfst-diplomski
 ktfst-doktorski
 ktfst-zavrsni
@@ -262,6 +268,7 @@ medri-doktorski
 medri-farmacija-diplomski
 medri-medicina-diplomski
 medri-menadzment-zdravstvo-specijalisticki
+medri-mld-zavrsni
 medri-promocija-zdravlja-specijalisticki
 medri-psihijatrija-specijalisticki
 medri-sanitarno-diplomski
@@ -292,6 +299,7 @@ par-diplomski
 par-zavrsni
 pbf-diplomski
 pbf-doktorski
+pbf-zavrsni
 pfri-diplomski
 pfri-doktorski
 pfri-seminarski
@@ -333,6 +341,7 @@ pravri-opci-akademski-rad
 pravri-specijalisticki
 pravri-zavrsni
 ptfos-diplomski
+ptfos-zavrsni
 pvzg-specijalisticki
 pvzg-zavrsni
 rgnf-diplomski
@@ -363,6 +372,8 @@ ttf-dizajn-diplomski
 ttf-dizajn-zavrsni
 ttf-doktorski
 ttf-zavrsni
+tvz-diplomski
+tvz-zavrsni
 uaos-diplomski
 uaos-kmm-seminarski
 uaos-odnosi-s-javnoscu-specijalisticki

@@ -1,0 +1,338 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "kifst",
+  "profil": "kifst-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "kifst-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kifst/drafts/kifst-zavrsni.json",
+      "sha256": "6496590aac4569d10b84ab9efc37349ac73e4cd1ae65c2170c4ba5000686ca6f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+      "sha256": "2f750f7792e7e01c0e9e16d0352e40848accdab69a35a4f607143c88cb20bb82",
+      "sourceId": "kifst-upute-strucna-tema-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kifst-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Izgled završnog/diplomskog rada"
+      },
+      "ruleId": "kifst-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font- tekst : Times New Roman 12 pt",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Izgled završnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Izgled završnog/diplomskog rada"
+      },
+      "ruleId": "kifst-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font- tekst : Times New Roman 12 pt",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Izgled završnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Izgled završnog/diplomskog rada"
+      },
+      "ruleId": "kifst-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblikovanje teksta - koristiti prored 1,5",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Izgled završnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Izgled završnog/diplomskog rada"
+      },
+      "ruleId": "kifst-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti poravnan od ruba do ruba",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Izgled završnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Izgled završnog/diplomskog rada"
+      },
+      "ruleId": "kifst-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Izgled završnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblik naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "size": 14,
+            "bold": true
+          },
+          "2": {
+            "size": 14
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Izgled završnog/diplomskog rada"
+      },
+      "ruleId": "kifst-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblik naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Font – naslovi: Times New Roman 14pt BOLD",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Izgled završnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Druga stranica, Sadržaj"
+      },
+      "ruleId": "kifst-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ostale su stranice označene rednim brojem koji se nalazi u sredini na dnu stranice.",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Druga stranica, Sadržaj",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--page-number-title-suppression",
+      "podrucje": "format",
+      "opis": "Naslovnica i sadržaj bez broja",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Druga stranica, Sadržaj"
+      },
+      "ruleId": "kifst-zavrsni--page-number-title-suppression",
+      "checkId": "page-number-title-suppression",
+      "label": "Naslovnica i sadržaj bez broja",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovna stranica i stranica na kojoj se nalazi sadržaj nisu numerirane.",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Druga stranica, Sadržaj",
+      "scored": false
+    },
+    {
+      "id": "kifst-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Druga stranica, Sadržaj"
+      },
+      "ruleId": "kifst-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Nakon naslovne stranice navodi se sadržaj.",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Druga stranica, Sadržaj",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja",
+      "vrijednost": [
+        "uvod",
+        "zakljucak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Ostale cjeline rada"
+      },
+      "ruleId": "kifst-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Zaključak te popis literature (Literatura) i drugih izvora podataka koji su korišteni u izradi završnog/diplomskog rada i to navedenim redoslijedom",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Ostale cjeline rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 300 riječi i sažetak na engleskom",
+      "vrijednost": {
+        "hrMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Primjer rada, Sažetak i Abstract"
+      },
+      "ruleId": "kifst-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 300 riječi i sažetak na engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora sadržavati do maksimalno 300 riječi.",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Primjer rada, Sažetak i Abstract",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Opis tablice iznad, opis slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Izgled završnog/diplomskog rada"
+      },
+      "ruleId": "kifst-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Opis tablice iznad, opis slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kratak opis slike ili grafikona stavlja se ispod slike odnosno grafikona, a opis tablice stavlja se neposredno iznad tablice.",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Izgled završnog/diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Primjer rada, Literatura"
+      },
+      "ruleId": "kifst-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "CITIRANJE I NAVOĐENJE IZVORA PO APA STANDARDU",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Primjer rada, Literatura",
+      "scored": true
+    },
+    {
+      "id": "kifst-zavrsni--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz doslovni navod",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+        "lokator": "Navođenje literature, Literatura u tekstu"
+      },
+      "ruleId": "kifst-zavrsni--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz doslovni navod",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "citat treba staviti u navodnike i napisati na kojoj stranici izvornika se nalazi",
+      "sourceId": "kifst-upute-strucna-tema-2026",
+      "sourcePage": "Navođenje literature, Literatura u tekstu",
+      "scored": true
+    }
+  ]
+}
