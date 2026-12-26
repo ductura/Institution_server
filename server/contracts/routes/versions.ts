@@ -210,12 +210,16 @@ export const workCheckpointsPost = defineRoute({
   summary:
     "The student who owns the work names the revision the work is saved at now (the editor's save point): the body is exactly {name}, 1 to 80 code points, NFC, without a control character, a bidi control or a space at either end. The server takes the current revision of the work, never one the client names, and keeps one name per revision; a name is never changed. Answers 200 {outcome, revision}: saved (the name is kept against that revision) or already_saved (that revision already has a name, which stays; a retry reads this), or 200 {outcome} with no_saved_revision (nothing is saved yet; nothing is kept). The name shows on that checkpoint in work.versions.get, for the owner and the teacher of the assignment. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
   description:
-    "The body also takes an optional requestKey (ARH-S9b). A retry with the same requestKey answers as the first request did, with the revision it named, and names no later one; the key with another name is 422 invalid_input. A retry without a requestKey reads already_saved, as the summary says.",
+    "The body can additionally include expectedRevision, a precondition on the current revision, never a choice of historical revision. A different or absent saved revision is 422 invalid_input and no name is kept. This condition cannot be combined with requestKey. Alternatively the body takes an optional requestKey (ARH-S9b). A retry with the same requestKey answers as the first request did, with the revision it named, and names no later one; the key with another name is 422 invalid_input. A retry without a requestKey reads already_saved, as the summary says.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ name: PointName, requestKey: RequestKeyWithoutConflict }),
+    body: closed({
+      name: PointName,
+      requestKey: RequestKeyWithoutConflict,
+      expectedRevision: Type.Optional(Revision),
+    }),
   },
   responses: [
     {

@@ -1,4 +1,4 @@
--- R-155 (20261228240000): the student's click binds the thresholds of origin in force to the request,
+-- R-155 (20261228270000): the student's click binds the thresholds of origin in force to the request,
 -- whole and for good, and the comparison of a submitted work follows them, not those of today. The
 -- teacher and the student get one answer. Requests from before the record are in
 -- tests/db/submission-origin-rules-migration.integration.test.ts. Everything is invented.
@@ -186,6 +186,21 @@ SELECT pg_temp.both('unknown', 'and nothing is compared');
 SELECT is(pg_get_function_result('app.work_origin_comparison(text)'::regprocedure),
   'TABLE(basis text, differs boolean, kind text, status text, measured_percent numeric, threshold_percent numeric)',
   'the answer gives no time, which could tell whose work it is while the names are hidden');
+ROLLBACK TO SAVEPOINT bare;
+
+-- 10. Another institution, student or assignment never mixes in.
+SELECT is(pg_temp.ask('lea', format('SELECT app.origin_threshold_put(%L, %s, ''hard'')::text', k, p)), 'true', 'another faculty sets ' || k)
+  FROM (VALUES ('pasted_unknown', 3), ('assistant_match', 7)) AS other (k, p);
+SELECT pg_temp.both('current', 'its rules are not those of this faculty');
+SELECT is((SELECT in_force_since FROM app.origin_rules_in_force(pg_temp.id('fak_a'))), NULL, 'nor is the time of its change');
+SELECT is(pg_temp.put(15), 'true', 'this faculty allows 15');
+SELECT pg_temp.both('current pasted_unknown in_line 10.0 15.0', 'only its own rule is applied');
+SELECT is(pg_temp.click(), 'requested', 'Ana submits');
+SELECT is(pg_temp.bound(), '1: pasted_unknown 15 hard', 'and only its own rule is bound');
+SELECT is(pg_temp.ask_as('ductus_identity', actor, format('SELECT outcome FROM app.origin_rules_at_click({%s}, {%s})', assignment, student)),
+          expected, format('%s asks for %s and %s', actor, assignment, student))
+  FROM (VALUES ('ana', 'z1', 'ana', 'bound'), ('ana', 'z1', 'dora', 'not_submitted'), ('ana', 'z2', 'ana', 'not_submitted'),
+               ('lea', 'z1', 'ana', 'not_submitted')) AS q (actor, assignment, student, expected);
 
 SELECT * FROM finish();
 ROLLBACK;

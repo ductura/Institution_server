@@ -17,11 +17,11 @@ import {
 } from "../index.ts";
 
 // The name of a saved point over HTTP (SRV-ED-VERZIJA-TOCKA, B74 "Spremi točku"):
-//   POST /api/v1/works/{documentId}/checkpoints  {name, requestKey?}
+//   POST /api/v1/works/{documentId}/checkpoints  {name, requestKey?} or {name, expectedRevision}
 // The session decides who asks; app.record_revision_point decides whether the
 // caller owns the work and which revision the name is kept against (the one
 // the work is at). Another's, an unknown and a malformed work read the same
-// 404 (C-23). The body never names a revision, and the answer is checked against
+// 404 (C-23). The body cannot select a past revision, and the answer is checked against
 // its contract before it leaves.
 const found = ROUTES.find((route) => route.id === "work.checkpoints.post");
 const ANSWER = found?.responses.find((response) => response.status === 200)?.body;
@@ -32,7 +32,7 @@ const SCHEMA = ANSWER;
 
 const BODY_TIMEOUT_MS = 5_000;
 
-type Body = { name: string; requestKey?: string };
+type Body = { name: string; requestKey?: string; expectedRevision?: number };
 
 /** The JSON body exactly as the contract says, or a refusal already sent. */
 async function bodyOf(
@@ -71,8 +71,13 @@ export function createRevisionPointRoute(record: RevisionPoint): Route {
       if (!parsed.ok) return;
       const id = workIdFromPath(params?.documentId ?? "");
       if (id === null || !isWorkId(id)) return sendProblem(response, 404, "not_found");
-      const { name, requestKey } = parsed.value;
-      const result = await record(token, id, name, requestKey?.toLowerCase());
+      const { name, requestKey, expectedRevision } = parsed.value;
+      if (requestKey !== undefined && expectedRevision !== undefined)
+        return sendProblem(response, 422, "invalid_input");
+      const result =
+        expectedRevision === undefined
+          ? await record(token, id, name, requestKey?.toLowerCase())
+          : await record(token, id, name, undefined, expectedRevision);
       if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
       if (result.status === "not_found") return sendProblem(response, 404, "not_found");
       if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");

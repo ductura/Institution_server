@@ -257,7 +257,5 @@ it("only the named exports still print the citations as before", () => {
     "server/downloads/export/work-docx.ts",
     // The exact text is not an export in the style of the work: it only lists what is stored.
     "server/downloads/export/work-text.ts",
-    // Until it takes the style (DAN-1679).
-    "server/downloads/student-data-export/own-package.ts",
   ]);
 });

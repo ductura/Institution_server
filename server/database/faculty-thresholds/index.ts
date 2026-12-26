@@ -18,7 +18,7 @@
 // of the role, so it is handed to the database and not refused here, clear still
 // removes one from before, and no reader answers it.
 //
-// R-155 (20261228240000): the comparison of a submitted work follows the
+// R-155 (20261228270000): the comparison of a submitted work follows the
 // thresholds that held at the student's click on submission, and says so.
 // app.work_origin_comparison answers at least one row, each with the same rules;
 // a row without a kind says that nothing is compared.

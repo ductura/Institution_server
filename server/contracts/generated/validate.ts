@@ -667,7 +667,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['assignmentId'] === 'string') &&
       local0.test(value['assignmentId']) &&
       (value['start'] !== undefined ? ((typeof value['start'] === 'boolean')) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['assignmentId', 'start'].includes(key))
+      (value['maxWorkSchemaVersion'] !== undefined ? ((((value['maxWorkSchemaVersion'] === 4)) || ((value['maxWorkSchemaVersion'] === 5)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['assignmentId', 'start', 'maxWorkSchemaVersion'].includes(key))
     )
   }
   })(),
@@ -2043,6 +2044,28 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.role-expiries.get:query": (() => {
+  const local0 = /^[1-9]\d{0,4}(?![\s\S])/;
+  const local1 = /^(?:[1-9]\d?|[12]\d{2}|3[0-5]\d|36[0-6])(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local0.test(value['page'])) : true) &&
+      (value['days'] !== undefined ? ((typeof value['days'] === 'string') && local1.test(value['days'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['page', 'days'].includes(key))
+    )
+  }
+  })(),
+  "institution.role-expiry.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['userId'] === 'string') &&
+      value['userId'].length >= 1 &&
+      (typeof value['role'] === 'string') &&
+      value['role'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
   "institution.role-expiry.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2637,6 +2660,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 4
     )
   }),
+  "institution.work-without-role.get:query": (() => {
+  const local0 = /^[1-9]\d{0,4}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local0.test(value['page'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['page'].includes(key))
+    )
+  }
+  })(),
   "institution.work-work-language.get:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const local1 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
@@ -10212,7 +10245,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['name'] === 'string') &&
       local0.test(value['name']) &&
       (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['name', 'requestKey'].includes(key))
+      (value['expectedRevision'] !== undefined ? ((typeof value['expectedRevision'] === 'number' && Number.isInteger(value['expectedRevision'])) && value['expectedRevision'] <= 9007199254740991 && value['expectedRevision'] >= 1) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'requestKey', 'expectedRevision'].includes(key))
     )
   }
   })(),

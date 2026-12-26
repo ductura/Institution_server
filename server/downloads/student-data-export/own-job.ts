@@ -18,6 +18,7 @@ import {
   type OwnWorksDeclaration,
   type OwnWorksKey,
   type OwnWorksPackageOptions,
+  type OwnWorksPrint,
   type OwnWorksSubmission,
 } from "./own-package.ts";
 
@@ -35,6 +36,7 @@ export type OwnStudentDataExportJobPort = Pick<StudentDataExportJobPort, "conten
             submissionId: string;
             documentId: string;
             artifactSha256: string;
+            print: OwnWorksPrint;
           }[];
           declarations: readonly OwnWorksDeclaration[];
           keys: readonly OwnWorksKey[];
@@ -108,6 +110,7 @@ async function prepare(
       requestedAt: submission.requestedAt,
       artifactSha256: document.artifactSha256,
       body: submission.body,
+      print: document.print,
       receipt: submission.receipt,
       confirmationCode: submission.confirmationCode,
     });

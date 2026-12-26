@@ -11,6 +11,8 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
 \ir fixtures/mentorship.inc
 SELECT no_plan();
+-- These teachers are no students (IDN-17-SRV); a person who is both is in 520.
+DELETE FROM identity.student_affiliation WHERE user_id IN (pg_temp.id('vesna'), pg_temp.id('marko'), pg_temp.id('petra'));
 
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
@@ -95,7 +97,7 @@ SELECT is(pg_temp.ask('dora', $$ SELECT (mentor_id = {vesna} AND assignment_id I
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(opened_by, ',') FROM app.student_mentorships() $$), 'request',
   'a mentorship the operator or an approval made reads as begun by a request');
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM app.student_mentorships() $$), 'ZD403: forbidden',
-  'a teacher has no student side of mentorships');
+  'a teacher without the student status has no student side of mentorships');
 SELECT matches(pg_temp.ask('anon', $$ SELECT count(*) FROM app.student_mentorships() $$), '^ZD401', 'no session reads none');
 SELECT is(pg_temp.ask('dora', $$ SELECT format('%s|%s|%s', mentorship_id = {mo1}, work_type, read_at IS NULL)
                                   FROM institution.list_mentorship_notifications(NULL) $$),
@@ -117,7 +119,7 @@ FROM (VALUES
   ('iva', '{dora}', 'bachelor_thesis', NULL, 'ZD403: forbidden', 'the administrator opens none'),
   ('petra', '{dora}', 'bachelor_thesis', NULL, 'ZD403: forbidden', 'a teacher of another institution opens none'),
   ('vesna', '{tomo}', 'bachelor_thesis', NULL, 'ZD403: forbidden', 'a student of another institution reads as none'),
-  ('vesna', '{marko}', 'bachelor_thesis', NULL, 'ZD403: forbidden', 'a confirmed teacher is no student'),
+  ('vesna', '{marko}', 'bachelor_thesis', NULL, 'ZD403: forbidden', 'a teacher without the student status is no student'),
   ('vesna', '{vesna}', 'bachelor_thesis', NULL, 'ZD403: forbidden', 'nobody mentors oneself'),
   ('vesna', '''eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee''', 'bachelor_thesis', NULL, 'ZD403: forbidden', 'an unknown account reads as none'),
   ('vesna', '{boris}', 'essay', NULL, 'ZD422: invalid input', 'an essay is no kind of mentored work'),

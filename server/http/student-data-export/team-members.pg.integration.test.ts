@@ -196,7 +196,7 @@ const OWN_OPTIONS = {
   docxLabels: WORK_DOCX_LABELS,
   convertPdf: null,
   readme: "Izmišljena obavijest paketa.",
-  citationsNotPrinted: "Izmišljena oznaka o navodima.",
+  notPrinted: "Izmišljena oznaka o ispisu.",
 };
 
 async function submissionIdOf(db: TestDatabase): Promise<(request: string) => string> {

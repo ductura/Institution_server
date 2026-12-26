@@ -122,7 +122,7 @@ SELECT bag_eq(
             ('app.request_submission(text,bigint)'), ('app.record_submission(uuid,text)'),
             -- ED-OGL-6-SRV: the click with the student's message to the mentor (410).
             ('app.request_submission(text,bigint,text)'),
-            ('app.open_student_work(uuid,boolean)'), ('app.evidence_commit_context(text,text)'),
+            ('app.open_student_work(uuid,boolean,integer)'), ('app.evidence_commit_context(text,text)'),
             ('app.read_submission_record(uuid)'), ('app.prepare_submission_receipt(uuid,text,text)'),
             ('app.assignment_works(uuid)'), ('app.work_submitted(uuid)'), ('app.fast_path_works(uuid)'),
             ('app.assignment_submissions(uuid)'), ('app.teacher_assignment_names(uuid)'),
@@ -176,23 +176,25 @@ SELECT bag_eq(
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p
       CROSS JOIN unnest(ARRAY['ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_identity']) AS r
-      WHERE p.oid IN ('app.open_student_work(uuid,boolean)'::regprocedure, 'app.evidence_commit_context(text,text)'::regprocedure,
+      WHERE p.oid IN ('app.open_student_work(uuid,boolean,integer)'::regprocedure, 'app.evidence_commit_context(text,text)'::regprocedure,
                       'evidence.revision_zero_document()'::regprocedure, 'evidence.seal_document_checkpoint()'::regprocedure)
         AND has_function_privilege(r, p.oid, 'EXECUTE') $$,
   'no other runtime role executes the new functions');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
-      WHERE p.oid IN ('app.open_student_work(uuid,boolean)'::regprocedure, 'app.evidence_commit_context(text,text)'::regprocedure)
+      WHERE p.oid IN ('app.open_student_work(uuid,boolean,integer)'::regprocedure, 'app.evidence_commit_context(text,text)'::regprocedure)
         AND (NOT p.prosecdef OR p.proowner <> 'ductus_evidence'::regrole OR NOT 'search_path=""' = ANY (p.proconfig)) $$,
   'both RPCs are SECURITY DEFINER functions of the evidence role with an empty search_path');
-SELECT is(pg_get_function_arguments('app.open_student_work(uuid,boolean)'::regprocedure),
-  'p_assignment_id uuid, p_start boolean DEFAULT true',
-  'opening takes no person or institution: they come from the session; only whether to start');
+SELECT is(pg_get_function_arguments('app.open_student_work(uuid,boolean,integer)'::regprocedure),
+  'p_assignment_id uuid, p_start boolean DEFAULT true, p_max_schema_version integer DEFAULT 4',
+  'opening takes no person or institution: they come from the session; only whether to start and the newest version the caller writes');
 SELECT hasnt_function('app', 'open_student_work', ARRAY['uuid'],
   'the one-argument opening is gone; a call with one argument takes the default (DAN-331)');
+SELECT hasnt_function('app', 'open_student_work', ARRAY['uuid', 'boolean'],
+  'nor is there a two-argument one: a call with two arguments takes the default version (20261228210000)');
 SELECT is(pg_get_function_arguments('app.evidence_commit_context(text,text)'::regprocedure),
   'p_document_id text, p_client_transaction_id text', 'the context takes no person or institution');
-SELECT is(pg_get_function_result('app.open_student_work(uuid,boolean)'::regprocedure),
+SELECT is(pg_get_function_result('app.open_student_work(uuid,boolean,integer)'::regprocedure),
   'TABLE(outcome text, document_id text, evidence_profile_id text, current_revision bigint, document_hash text, head_segment_hash text, last_sequence_to bigint, snapshot text)',
   'opening returns no package, institution or person');
 

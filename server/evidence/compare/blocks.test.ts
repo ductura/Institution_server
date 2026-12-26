@@ -50,6 +50,51 @@ describe("blocksOf", () => {
     ).toStrictEqual([p("Prije poslije")]);
   });
 
+  it("shows every block of v4 and v5 with no kind of its own as text, one block for one node", () => {
+    const line = (value: string) => ({ type: "paragraph", id: ID, children: [text(value)] });
+    const nodes = [
+      { type: "orderedItem", id: ID, level: 1, children: [text("Prvi korak")] },
+      { type: "codeBlock", id: ID, caption: "Ispis", children: [text("a\nb")] },
+      { type: "codeBlock", id: ID, children: [text("c")] },
+      { type: "box", id: ID, kind: "note", children: [line("Prvi"), line("Drugi")] },
+      {
+        type: "table",
+        id: ID,
+        title: "Naslov",
+        rows: [
+          ["A", "B"],
+          ["1", ""],
+        ],
+        source: "Izvor",
+      },
+      { type: "formula", id: ID, tex: "a^2" },
+      { type: "image", id: ID, title: "Slika", alt: "Opis" },
+      { type: "pageBreak", id: ID },
+    ];
+    expect(blocksOf(doc(nodes))).toStrictEqual([
+      { kind: "bulletItem", text: "Prvi korak" },
+      p("Ispis\na\nb"),
+      p("c"),
+      p("Prvi\nDrugi"),
+      p("Naslov\nA\tB\n1\t\nIzvor"),
+      p("a^2"),
+      p("Slika\nOpis"),
+      p(""),
+    ]);
+    expect(blockIdsOf(doc(nodes))).toHaveLength(nodes.length);
+  });
+
+  it.each([
+    ["a kind no version has", { type: "video", id: ID, children: [] }],
+    ["a table with a cell that is no text", { type: "table", id: ID, rows: [["A"], [1]] }],
+    ["a box without its paragraphs", { type: "box", id: ID, children: [text("A")] }],
+    ["a formula without its text", { type: "formula", id: ID }],
+    ["a numbered item without children", { type: "orderedItem", id: ID }],
+    ["a code block without children", { type: "codeBlock", id: ID }],
+  ])("refuses the whole document for %s", (_, node) => {
+    expect(blocksOf(doc([{ type: "paragraph", id: ID, children: [text("A")] }, node]))).toBeNull();
+  });
+
   it.each([
     ["not JSON", "{"],
     ["no nodes", JSON.stringify({ schemaVersion: 1 })],
@@ -263,9 +308,20 @@ describe("structuredBlocksOf", () => {
     });
   });
 
-  it("refuses a malformed cell and refuses an unsupported block without issuing a partial projection", () => {
+  it("shows a block with no kind of its own as text beside a table", () => {
+    const item = { id: otherId, type: "orderedItem", children: [text("Korak")] };
+    expect(structuredBlocksOf(asV4([table, item]))).toStrictEqual({
+      ids: [ID, otherId],
+      blocks: [
+        { kind: "table", rows: [["A", "B"]], header: true, stripes: false, landscape: false },
+        { kind: "bulletItem", text: "Korak" },
+      ],
+    });
+  });
+
+  it("refuses a malformed cell and an unknown block without issuing a partial projection", () => {
     expect(structuredBlocksOf(asV4([{ ...table, rows: [[123]] }]))).toBeNull();
-    expect(structuredBlocksOf(asV4([table, { id: otherId, type: "pageBreak" }]))).toBeNull();
+    expect(structuredBlocksOf(asV4([table, { id: otherId, type: "video" }]))).toBeNull();
   });
 });
 
@@ -342,5 +398,60 @@ describe("diffStructuredBlocks with node ids (SRV-V21-BLOKID)", () => {
       ["removed", id(2)],
       ["added", id(2)],
     ]);
+  });
+});
+
+describe("another picture is a difference", () => {
+  const id = (n: number) => `aaaaaaaa-0000-4000-8000-00000000000${n}`;
+  const image = (sha: string, texts: object = {}) => ({
+    type: "image",
+    id: id(2),
+    attachmentId: id(9),
+    attachmentSha256: sha.repeat(64),
+    widthPercent: 100,
+    align: "center",
+    landscape: false,
+    ...texts,
+  });
+  const work = (node: object) =>
+    JSON.stringify({
+      schemaVersion: 4,
+      nodes: [{ type: "paragraph", id: id(1), children: [text("Prije")] }, node],
+      sources: [],
+    });
+  const changesOf = (before: object, after: object) => {
+    const [a, b] = [work(before), work(after)];
+    const [c, d] = [structuredBlocksOf(a)!, structuredBlocksOf(b)!];
+    const shown = [
+      diffBlocks(blocksOf(a)!, blocksOf(b)!),
+      diffStructuredBlocks(c.blocks, d.blocks),
+    ];
+    expect(shown[1]).toStrictEqual(shown[0]);
+    expect(JSON.stringify(shown)).not.toMatch(/a{64}|b{64}/);
+    return {
+      changes: shown[0]!.map((entry) => entry.change),
+      moves: moveSummary(blocksOf(a)!, blocksOf(b)!, blockIdsOf(a)!, blockIdsOf(b)!).map(
+        (move) => move.state,
+      ),
+    };
+  };
+  const replaced = { changes: ["unchanged", "removed", "added"], moves: ["changed"] };
+  const same = { changes: ["unchanged", "unchanged"], moves: [] };
+  const titled = { title: "Graf", source: "Izvor" };
+
+  it.each([
+    ["without texts", image("a"), image("b"), replaced],
+    ["with the same texts", image("a", titled), image("b", titled), replaced],
+    ["for a page break", image("a"), { type: "pageBreak", id: id(2) }, replaced],
+    [
+      "for an empty paragraph",
+      image("a"),
+      { type: "paragraph", id: id(2), children: [] },
+      replaced,
+    ],
+    ["and not the same picture", image("a", titled), image("a", titled), same],
+    ["and not its width", image("a"), { ...image("a"), widthPercent: 50 }, same],
+  ])("%s", (_, before, after, expected) => {
+    expect(changesOf(before, after)).toStrictEqual(expected);
   });
 });
