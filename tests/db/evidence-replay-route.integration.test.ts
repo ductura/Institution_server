@@ -423,6 +423,59 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     expect(page.text).toBe(canonicalizeJcs(page.body));
   });
 
+  it("R-98: a teacher opening is recorded even if replay fails, and retrying leaves the same revisions", async () => {
+    const request = { documentId, from: 0 };
+    const head = { segmentHash: sha256(segment), segmentCount: 1 };
+    const versions = async () =>
+      (
+        await admin.query(
+          `SELECT p.head_segment_hash AS head, d.current_revision::int AS current_revision,
+                r.revision::int AS revision, r.content_hash
+           FROM evidence.document d
+           JOIN evidence.package p ON p.document_id = d.id
+           JOIN evidence.document_revision r ON r.document_id = d.id
+          WHERE d.id = $1 AND d.institution_id = $2 ORDER BY r.revision`,
+          [documentId, id.a],
+        )
+      ).rows;
+    const openings = async () =>
+      (
+        await admin.query(
+          `SELECT id FROM audit.access_log
+          WHERE document_id = $1 AND institution_id = $2 AND reader_id = $3 AND owner_id = $4
+            AND reader_role = 'teacher' AND surface = 'replay'`,
+          [documentId, id.a, id.vesna, id.ana],
+        )
+      ).rows;
+
+    const before = await versions();
+    expect(before).toContainEqual(
+      expect.objectContaining({ head: head.segmentHash, current_revision: 1, revision: 1 }),
+    );
+    // This is the first teacher read of Ana's work. Check the opening before any successful read.
+    expect(await openings()).toEqual([]);
+    corruptBytes = new TextEncoder().encode(segment.replace("sesija-", "sesijA-"));
+    try {
+      expect(await replay(request, tokens.vesna)).toMatchObject({
+        status: 503,
+        body: { status: "unavailable", stage: "storage" },
+      });
+    } finally {
+      corruptBytes = null;
+    }
+    const failed = await openings();
+    expect(failed).toHaveLength(1);
+    expect(await versions()).toEqual(before);
+
+    expect(await replay(request, tokens.vesna)).toMatchObject({
+      status: 200,
+      body: { head, segments: [segment] },
+    });
+    // The retry may cross an access window. Never infer the outcome from the number of openings.
+    expect(await openings()).toEqual(expect.arrayContaining(failed));
+    expect(await versions()).toEqual(before);
+  });
+
   it("A3: the teacher of the assignment gets the same bytes (PRODUCT §5 rule 5)", async () => {
     const owner = await replay({ documentId, from: 0 }, tokens.ana);
     const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
