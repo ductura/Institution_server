@@ -40,7 +40,7 @@ Odbijanja slijede rute uz koje stoje. Tuđe mentorstvo, tuđi zapisnik i tuđi z
 Tijelo `{ studentId, workType, topic? }`. `workType` je jedna od četiri vrste završnih radova, a `topic` ima 1 do 300 znakova i nije prazan. Mentorstvo, njegov zadatak i prva verzija nastaju u istoj transakciji, kao pri odobrenju zahtjeva. Student dobiva jednu obavijest vrste `mentorship_opened`. Otvaranje se ne mijenja ni ne briše (`institution.mentorship_opening`).
 
 - 404: pozivatelj nije potvrđen nastavnik; student ne postoji, iz druge je ustanove, nema studentski status ili je sam pozivatelj.
-- Studentski status daje zadnja prijava (`identity.student_affiliation`), kao kod upisa kodom. Osoba koja uz njega ima i nastavničku ulogu (asistent na doktoratu) dobiva mentora kao svaki student (IDN-17-SRV, migracija `20261228140000_mentorship_student_status.sql`). Sažetak rute u ugovoru još govori o osobi s nastavničkom ulogom, jer `contracts:breaking` promjenu `summary` odbija; vrijedi ovaj dokument.
+- Studentski status daje zadnja prijava (`identity.student_affiliation`), kao kod upisa kodom. Osoba koja uz njega ima i nastavničku ulogu (asistent na doktoratu) dobiva mentora kao svaki student (IDN-17-SRV, migracija `20261228180000_mentorship_student_status.sql`). Sažetak rute u ugovoru još govori o osobi s nastavničkom ulogom, jer `contracts:breaking` promjenu `summary` odbija; vrijedi ovaj dokument.
 - 409: student već ima otvoreno mentorstvo te vrste.
 - 503: fakultet nema pravilo za tu vrstu rada.
 
