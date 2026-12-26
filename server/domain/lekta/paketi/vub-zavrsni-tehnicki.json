@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-zavrsni-tehnicki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vub/drafts/vub-zavrsni-tehnicki.json",
-      "sha256": "9414b3967833d39960b1f46c6f62f77b97097b86c821194fda0c3c559f28f815"
+      "sha256": "ea98341be8f6814f80ac8767980be8b6b612844b59140fe2a7e96ac2f4e9ff5e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
@@ -215,6 +215,26 @@
       "quote": "Ključne riječi navode se ispod sažetka (3 do 5 riječi koje najbolje opisuju vaš rad)",
       "sourceId": "vub-tehnicki-upute-zavrsni",
       "sourcePage": "1. Struktura završnog rada, točka 10. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "Poglavlje 1., točka 11."
+      },
+      "ruleId": "vub-zavrsni-tehnicki--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak, naslov i ključne riječi na engleskom jeziku (Abstract, Title, Keywords).",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "Poglavlje 1., točka 11.",
       "scored": true
     },
     {

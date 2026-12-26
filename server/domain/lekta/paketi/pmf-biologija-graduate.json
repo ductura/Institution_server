@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-biologija-graduate",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf-biologija-graduate.json",
-      "sha256": "c050660110b7598a12bded2e359eaf49617755d0ea714dfb74c6b4f65f9fe25e"
+      "sha256": "273a62b7ac140c3b18748d6b90cf6ff1fa970ea5dadc82b908a628050392c92e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
@@ -259,6 +259,26 @@
       "quote": "od 3 do 6 pojmova, navode se ispod sažetka",
       "sourceId": "pmf-biol-upute-diplomski-2026",
       "sourcePage": "odjeljak Dijelovi diplomskog rada, 5) Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "pmf-biologija-graduate--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "BASIC DOCUMENTATION CARD - sadrži iste podatke kao Temeljna dokumentacijska kartica, ali na engleskom jeziku.",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "PDF str. 9",
       "scored": true
     },
     {

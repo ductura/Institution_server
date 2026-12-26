@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-kroatistika-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-kroatistika-zavrsni.json",
-      "sha256": "1cff39b53c57e0862aaa25fc1927fb3a442491b8136679d20018567e4c29b46d"
+      "sha256": "af3a53ac477ee79ec7cf7ba79679d03bdfe7896cb750667ea15475a7835b188a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
@@ -53,24 +53,23 @@
     {
       "id": "ffri-kroatistika-zavrsni--font-size",
       "podrucje": "format",
-      "opis": "Velicina slova (tijelo, 14pt - odstupa od opce FFRI vrijednosti)",
+      "opis": "Veličina slova (Upute Odsjeka 14 pt, Pravilnik 12 pt)",
       "vrijednost": [
         14
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--font-size",
       "checkId": "font-size",
-      "label": "Velicina slova (tijelo, 14pt - odstupa od opce FFRI vrijednosti)",
+      "label": "Veličina slova (Upute Odsjeka 14 pt, Pravilnik 12 pt)",
       "category": "format",
-      "modality": "directive",
-      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "quote": "Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguća je uporaba i drugih fontova)",
       "sourceId": "ffri-hjk-upute-zavrsni",
       "sourcePage": "Postava stranice",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ffri-kroatistika-zavrsni--line-spacing",

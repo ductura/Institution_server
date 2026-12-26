@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "evtos",
   "profil": "evtos-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/evtos/drafts/evtos-zavrsni.json",
-      "sha256": "6f947ad54f792d4155fa3f095ec6d29f5c495729801e44592615723b546aec97"
+      "sha256": "e327dd78675dab36bd174f1a4b2a3866461b1265749c6e0b9c0c9b31aa1339e0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
@@ -282,6 +282,26 @@
       "quote": "Na drugoj stranici završnog rada treba biti sažetak od 250 riječi i 3 do 5 ključnih riječi (sve na jeziku rada).",
       "sourceId": "evtos-pravilnik-zavrsni-diplomski",
       "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "evtos-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "work",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "evtos-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad treba sadržavati sljedeće cjeline: sažetak i ključne riječi na jeziku na kojem je rad napisan, uvod, glavni dio i literaturu, i to navedenim redoslijedom.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "PDF str. 7",
       "scored": true
     },
     {

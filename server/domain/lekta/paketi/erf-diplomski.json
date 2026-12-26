@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "erf",
   "profil": "erf-diplomski",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/erf/drafts/erf.json",
-      "sha256": "299b3e2cd9cb473a44968833b1e0cc30b43c3914411243e41b5d1a4b85b0fa59"
+      "sha256": "f694bdc9eb86d36939f74940a061bb9eb9bbec9444ae3f0fc09207d0a2cee2ed"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
       "sha256": "ba5b786114e83db3df96ae9994c4a00bce4ff2197f6ac43e1a68821d64402896",
       "sourceId": "erf-upute-diplomski"
+    },
+    {
+      "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.pdf",
+      "sha256": "83ef61bce799cbe94074f4b5555908c28571106045a66e63b9edede1a0556290",
+      "sourceId": "erf-upute-sazetak-diplomski"
     }
   ],
   "pravila": [
@@ -170,6 +175,93 @@
       "quote": "Citiranje literature: po propozicijama casopisa Hrvatska revija za rehabilitacijska istrazivanja ili",
       "sourceId": "erf-upute-diplomski",
       "sourcePage": "str. 3, redak 'Citiranje literature'"
+    },
+    {
+      "id": "erf-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "erf-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "najviše do 5 ključnih riječi",
+      "sourceId": "erf-upute-sazetak-diplomski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMaxChars": 2500,
+        "spaces": "included"
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "erf-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "do 2500 znakova s razmacima",
+      "sourceId": "erf-upute-sazetak-diplomski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--abstract-bilingual",
+      "podrucje": "structure",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 1, A) Istraživački rad, i str. 2, B) Pregledni rad"
+      },
+      "ruleId": "erf-diplomski--abstract-bilingual",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sažetak i ključne riječi na engleskom jeziku",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 1, A) Istraživački rad, i str. 2, B) Pregledni rad",
+      "scored": true
+    },
+    {
+      "id": "erf-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezici ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "lokator": "str. 1, A) Istraživački rad, i str. 2, B) Pregledni rad"
+      },
+      "ruleId": "erf-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezici ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak i ključne riječi na engleskom jeziku",
+      "sourceId": "erf-upute-diplomski",
+      "sourcePage": "str. 1, A) Istraživački rad, i str. 2, B) Pregledni rad",
+      "scored": true
     }
   ]
 }

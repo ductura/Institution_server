@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "veleri",
   "profil": "veleri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/veleri/drafts/veleri-zavrsni.json",
-      "sha256": "21d73b8809b61b89fb219e2cf6e794d2a0390b6892998c2e2c01bc86b8a1fb1f"
+      "sha256": "cd97702dde7671175e02292f3256d172a9ac7e065db717c435274eeb1f86e29a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/veleri/veleri.pdf",
@@ -290,6 +290,26 @@
       "quote": "Na kraju sažetka navode se ključne riječi u radu (najviše pet ključnih riječi).",
       "sourceId": "veleri-upute-formalni-izgled",
       "sourcePage": "odjeljak 4. Sažetak rada i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "veleri-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "work",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "veleri-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni/diplomski rad sastoji se od: - korica završnog/diplomskog rada - druge unutarnje stranice - sažetka i ključnih riječi - sadržaja - uvoda - razrade teme - zaključka - popisa literature i drugih izvora podataka koji su korišteni u izradi rada",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "PDF str. 1",
       "scored": true
     },
     {

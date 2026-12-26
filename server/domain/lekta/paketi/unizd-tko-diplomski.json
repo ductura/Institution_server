@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-tko-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-tko-diplomski.json",
-      "sha256": "6a2bcc25b4fda32570a467571f5e14b54bb5ec2f24979b9b21b66728bffea200"
+      "sha256": "ebe2e55dc958f74090069017e0907c7b717fd793c0c02d9a87ec0e1430cea5b1"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
@@ -329,6 +329,10 @@
       "podrucje": "structure",
       "opis": "Obvezne cjeline diplomskog rada",
       "vrijednost": {
+        "place": {
+          "summary-hr": "before-references",
+          "abstract": "before-references"
+        },
         "order": [
           "summary-hr",
           "abstract",

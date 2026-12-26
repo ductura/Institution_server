@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-sociologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-sociologija-diplomski.json",
-      "sha256": "fff1b3b5a6dea857c009bb02007514a62d88593e35ff7c643ba051e4f8fecd7e"
+      "sha256": "fade0c844b616e63a9159b067c50ace9841f3b948f42083bbc79c60152f05b0e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
@@ -238,6 +238,26 @@
       "quote": "Ključne riječi: (na hrvatskom, 3-5 pojmova, obostrano poravnanje)",
       "sourceId": "unizd-sociologija-upute-dipr-2014",
       "sourcePage": "Odjeljak 5, Treći list",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "unizd-sociologija-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Key words: (na engleskom, 3-5 pojmova, obostrano poravnanje)",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "PDF str. 7",
       "scored": true
     },
     {

@@ -1,0 +1,117 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "pbf-final",
+  "fakultet": "pbf",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Prehrambeno-biotehnološki fakultet: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.pbf.unizg.hr/_download/repository/Predlo%C5%BEak%20za%20pisanje%20ZR_teorijski.docx",
+  "sourcePage": 1,
+  "zadaniFont": "Arial",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "fixedText": "Sveučilište u Zagrebu"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "fixedText": "Prehrambeno-biotehnološki fakultet"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Sveučilišni prijediplomski studij"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Arial",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Arial",
+      "sizePt": 18,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Arial",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "ZAVRŠNI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "left",
+      "font": "Arial",
+      "sizePt": 12,
+      "label": "Mentor:"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Arial",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Zagreb, godina."
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
+    },
+    {
+      "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+      "sha256": "4e9a0722c13751966aa004229d0dfc48d43e2c6ef55d693fc2805ba04dd1beef",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026"
+    },
+    {
+      "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-eksperimentalni-2026.docx",
+      "sha256": "5ea964410702d9dde12380e0069334698816f25f790a3cf1359898c6ac3da493",
+      "sourceId": "pbf-predlozak-zavrsni-eksperimentalni-2026"
+    }
+  ],
+  "lokator": "pbf-final"
+}

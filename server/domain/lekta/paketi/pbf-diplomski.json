@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "pbf",
   "profil": "pbf-diplomski",
@@ -10,16 +10,26 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pbf/drafts/pbf.json",
-      "sha256": "66a558ad5172415f66d858d40c9d655f7de843116789e8122ae81a388885dfa0"
+      "sha256": "56dee479633ee9035e1c557eb4f1ac158d252ec33f2e222b7b767fc265da4869"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
       "sha256": "86cfde9d825c1f68330a1a24c213b74e24f408e3d2d845329ef7433582510860",
       "sourceId": "pbf-upute-diplomski-2018"
+    },
+    {
+      "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+      "sha256": "97216b80c5c25688330a9bbe2e247c8f4b7969a98b37390727e480656432511b",
+      "sourceId": "pbf-predlozak-diplomski-2026"
+    },
+    {
+      "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.docx",
+      "sha256": "3ce7686f5c2a4bbffc2897f980993f05753e08af881de555c455b6846f05780c",
+      "sourceId": "pbf-upute-diplomski-2025"
     }
   ],
   "pravila": [
@@ -30,7 +40,7 @@
       "vrijednost": [
         "Times New Roman"
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
@@ -43,14 +53,14 @@
       "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
       "vrijednost": 12,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
@@ -63,14 +73,14 @@
       "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--line-spacing",
       "podrucje": "format",
       "opis": "Prored",
       "vrijednost": 1.5,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
@@ -83,14 +93,14 @@
       "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--paper-size",
       "podrucje": "format",
       "opis": "Format papira",
       "vrijednost": "A4",
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
@@ -103,14 +113,14 @@
       "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--page-numbers",
       "podrucje": "format",
       "opis": "Numeracija stranica",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.3. Numeracija stranica i oznacavanje poglavlja"
@@ -123,14 +133,14 @@
       "quote": "Numeracija diplomskog rada zapocinje tekstom u poglavlju Uvod, a zavrsava zadnjom stranicom",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.3. Numeracija stranica i oznacavanje poglavlja",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--toc",
       "podrucje": "structure",
       "opis": "Sadrzaj",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.2. Uvodne stranice"
@@ -143,7 +153,7 @@
       "quote": "Diplomski rad mora sadrzavati uvodne stranice napisane i navedene redom",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.2. Uvodne stranice",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--required-sections",
@@ -160,7 +170,7 @@
         "zakljucci",
         "literatura"
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.4. Glavni dijelovi diplomskog rada"
@@ -173,7 +183,7 @@
       "quote": "Diplomski rad mora sadržavati sljedeća poglavlja ili dijelove",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.4. Glavni dijelovi diplomskog rada",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--page-count",
@@ -183,7 +193,7 @@
         "min": 40,
         "max": 80
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
@@ -196,7 +206,7 @@
       "quote": "Diplomski rad ima najmanje 40 stranica, a ne vise od 80 stranica teksta bez Priloga",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--citation-style",
@@ -214,7 +224,8 @@
       "category": "citation",
       "quote": "Literaturni navodi svrstavaju se prema harvardskom sustavu ili numerickom sustavu u poglavlju",
       "sourceId": "pbf-upute-diplomski-2018",
-      "sourcePage": "odjeljak 5.7. Citiranje literaturnih navoda"
+      "sourcePage": "odjeljak 5.7. Citiranje literaturnih navoda",
+      "scored": false
     },
     {
       "id": "pbf-diplomski--abstract-length",
@@ -224,7 +235,7 @@
         "hrMax": 150,
         "bilingual": true
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.2. Uvodne stranice"
@@ -237,7 +248,7 @@
       "quote": "Sažetak se piše jasno i koncizno, a ima 100 do 150 riječi",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.2. Uvodne stranice",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--keywords",
@@ -247,7 +258,7 @@
         "min": 3,
         "max": 5
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.2. Uvodne stranice"
@@ -260,7 +271,7 @@
       "quote": "Potrebno je navesti 3 do 5 ključnih riječi",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.2. Uvodne stranice",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--element-caption-rules",
@@ -272,7 +283,7 @@
           "figure": "below"
         }
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.5. Tablice i slike"
@@ -285,14 +296,14 @@
       "quote": "Nazivi svih tablica unutar rada pišu se iznad tablica. Nazivi svih slikovnih prikaza unutar rada pišu se ispod slika.",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.5. Tablice i slike",
-      "scored": true
+      "scored": false
     },
     {
       "id": "pbf-diplomski--element-sources",
       "podrucje": "format",
       "opis": "Literaturni navod uz preuzetu tablicu ili sliku",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
         "lokator": "odjeljak 5.5. Tablice i slike"
@@ -305,7 +316,436 @@
       "quote": "Svaka tablica i slika mora imati naveden literaturni navod",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.5. Tablice i slike",
+      "scored": false
+    },
+    {
+      "id": "pbf-diplomski--font-2026",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Arial"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.1. Jezik"
+      },
+      "ruleId": "pbf-diplomski--font-2026",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan razmakom od 1,5 (1.5 Lines), u formatu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.1. Jezik",
       "scored": true
+    },
+    {
+      "id": "pbf-diplomski--font-size-2026",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        11
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.1. Jezik"
+      },
+      "ruleId": "pbf-diplomski--font-size-2026",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan razmakom od 1,5 (1.5 Lines), u formatu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.1. Jezik",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--line-spacing-2026",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.1. Jezik"
+      },
+      "ruleId": "pbf-diplomski--line-spacing-2026",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan razmakom od 1,5 (1.5 Lines), u formatu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.1. Jezik",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--paper-size-2026",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.1. Jezik"
+      },
+      "ruleId": "pbf-diplomski--paper-size-2026",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan razmakom od 1,5 (1.5 Lines), u formatu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.1. Jezik",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--justify-2026",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.1. Jezik"
+      },
+      "ruleId": "pbf-diplomski--justify-2026",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst je potrebno obostrano poravnati. Iznimka su osobe s poremećajem čitanja koje mogu poravnati tekst s lijeve strane.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.1. Jezik",
+      "scored": false
+    },
+    {
+      "id": "pbf-diplomski--margins-2026",
+      "podrucje": "format",
+      "opis": "Margine glavnog teksta u predlošku",
+      "vrijednost": {
+        "top": 2.54,
+        "bottom": 2.54,
+        "left": 2.54,
+        "right": 2.54
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.docx",
+        "lokator": "odjeljak Pisanje diplomskog rada"
+      },
+      "ruleId": "pbf-diplomski--margins-2026",
+      "checkId": "margins",
+      "label": "Margine glavnog teksta u predlošku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U predlošku su definirani font, prored, poravnanje teksta i margine koji se moraju koristiti i te postavke se ne smiju mijenjati.",
+      "sourceId": "pbf-upute-diplomski-2025",
+      "sourcePage": "odjeljak Pisanje diplomskog rada",
+      "scored": false
+    },
+    {
+      "id": "pbf-diplomski--page-numbers-2026",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-diplomski--page-numbers-2026",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj stranice treba pozicionirati u sredini, font Arial 10.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--page-number-start-at-intro-2026",
+      "podrucje": "format",
+      "opis": "Numeracija od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-diplomski--page-number-start-at-intro-2026",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeracija od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeracija diplomskog rada započinje tekstom u poglavlju Uvod, a završava zadnjom stranicom poglavlja Literatura.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--toc-2026",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-diplomski--toc-2026",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Ne numeriraju se uvodne stranice diplomskog rada (naslovna stranica identična koricama, stranica s naslovom diplomskog rada, stranica na kojoj je navedeno gdje je rad izrađen te imena mentora i asistenta koji su pomogli pri njegovoj izradi, stranica sa zahvalom), temeljna dokumentacijska kartica (TDK) na hrvatskom i engleskom jeziku, sadržaj te prilozi.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--page-number-title-suppression-2026",
+      "podrucje": "format",
+      "opis": "Bez broja na naslovnoj stranici",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-diplomski--page-number-title-suppression-2026",
+      "checkId": "page-number-title-suppression",
+      "label": "Bez broja na naslovnoj stranici",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ne numeriraju se uvodne stranice diplomskog rada (naslovna stranica identična koricama, stranica s naslovom diplomskog rada, stranica na kojoj je navedeno gdje je rad izrađen te imena mentora i asistenta koji su pomogli pri njegovoj izradi, stranica sa zahvalom), temeljna dokumentacijska kartica (TDK) na hrvatskom i engleskom jeziku, sadržaj te prilozi.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja",
+      "scored": false
+    },
+    {
+      "id": "pbf-diplomski--heading-rules-2026",
+      "podrucje": "structure",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "size": 14,
+            "bold": true,
+            "uppercase": true
+          },
+          "2": {
+            "size": 12,
+            "bold": true,
+            "uppercase": true
+          },
+          "3": {
+            "size": 11
+          },
+          "4": {
+            "size": 11,
+            "italic": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-diplomski--heading-rules-2026",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Unutar samog rada, navođenje naslova glavnih poglavlja i potpoglavlja mora biti ujednačeno:",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.2. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--required-sections-2026",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja diplomskog rada",
+      "vrijednost": [
+        "uvod",
+        "teorijski dio",
+        "eksperimentalni dio",
+        "rezultati i rasprava",
+        "zakljucci",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.docx",
+        "lokator": "odjeljak Pisanje diplomskog rada"
+      },
+      "ruleId": "pbf-diplomski--required-sections-2026",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad se sastoji od sljedećih poglavlja",
+      "sourceId": "pbf-upute-diplomski-2025",
+      "sourcePage": "odjeljak Pisanje diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--page-count-2026",
+      "podrucje": "scope",
+      "opis": "Najmanje 40 stranica (bez priloga)",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 2.1. Jezik"
+      },
+      "ruleId": "pbf-diplomski--page-count-2026",
+      "checkId": "page-count",
+      "label": "Najmanje 40 stranica (bez priloga)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad ima najmanje 40 stranica (bez priloga)",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 2.1. Jezik",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--citation-style-2026",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski ili numerički)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "poglavlje Literatura"
+      },
+      "ruleId": "pbf-diplomski--citation-style-2026",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski ili numerički)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "potrebno je koristiti jedan od dva ponuđena stila: harvardski ili numerički",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "poglavlje Literatura",
+      "scored": false
+    },
+    {
+      "id": "pbf-diplomski--abstract-length-2026",
+      "podrucje": "scope",
+      "opis": "Sažetak do 150 riječi (hrvatski i engleski)",
+      "vrijednost": {
+        "hrMax": 150,
+        "enMax": 150,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "pbf-diplomski--abstract-length-2026",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 150 riječi (hrvatski i engleski)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "do 150 riječi; sažetak sadrži osnovne informacije o radu",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--keywords-2026",
+      "podrucje": "scope",
+      "opis": "Najviše pet ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "pbf-diplomski--keywords-2026",
+      "checkId": "keywords",
+      "label": "Najviše pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "do 5 ključnih riječi poredanih po važnosti",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "Basic documentation card"
+      },
+      "ruleId": "pbf-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Keywords: (up to 5 words)",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "Basic documentation card",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--element-caption-rules-2026",
+      "podrucje": "format",
+      "opis": "Naziv tablice iznad, naziv slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 4.1. Tablice i slike"
+      },
+      "ruleId": "pbf-diplomski--element-caption-rules-2026",
+      "checkId": "element-caption-rules",
+      "label": "Naziv tablice iznad, naziv slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Nazivi svih tablica unutar rada pišu se iznad tablica (font Arial 11, prored 1). Nazivi svih slikovnih prikaza unutar rada pišu se ispod slika (font Arial 11, prored 1).",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 4.1. Tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--element-sources-2026",
+      "podrucje": "format",
+      "opis": "Literaturni navod uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+        "lokator": "odjeljak 4.1. Tablice i slike"
+      },
+      "ruleId": "pbf-diplomski--element-sources-2026",
+      "checkId": "element-sources",
+      "label": "Literaturni navod uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica i slika mora imati naveden literaturni navod rada iz kojeg su preuzeti, a koji odgovara izvoru informacije, osim onih koje prikazuju eksperimentalne uvjete i rezultate istraživanja ili su studentovo vlastito autorsko djelo.",
+      "sourceId": "pbf-predlozak-diplomski-2026",
+      "sourcePage": "odjeljak 4.1. Tablice i slike",
+      "scored": false
     }
   ]
 }

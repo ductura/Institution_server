@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-sestrinstvo-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vub/drafts/vub-sestrinstvo-seminarski.json",
-      "sha256": "6e81efcd964f61568dff7ecda9a7f42be0ad3c3aeba0c7b67e5aa21e7ae2ffc3"
+      "sha256": "ba8579797b715e333429ef36432c3447f724ca101d9a593cc205f16096b692af"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
@@ -253,6 +253,26 @@
       "quote": "Ključne riječi navode se ispod sažetka (3 do 5 riječi koje najbolje opisuju vaš rad).",
       "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
       "sourcePage": "3. Struktura seminarskog rada, točka 10. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vub-sestrinstvo-seminarski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "lokator": "Točka 11."
+      },
+      "ruleId": "vub-sestrinstvo-seminarski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak i Ključne riječi na engleskom jeziku (Summary/keywords).",
+      "sourceId": "vub-sestrinstvo-upute-seminarski-2022",
+      "sourcePage": "Točka 11.",
       "scored": true
     },
     {
