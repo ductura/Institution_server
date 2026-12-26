@@ -50,6 +50,12 @@ type TestDatabase = Awaited<ReturnType<typeof createTestDatabase>>;
 
 /** The shared fixture and the import routes on the real RPCs, for doc-a. */
 async function serveImports(db: TestDatabase) {
+  // Another suite may have committed its own imports to this database. Every
+  // other row, of any work, is written by this test and has to be accounted for.
+  const { rows } = await db.query<{ ids: string[] }>(
+    "SELECT coalesce(array_agg(import_id::text), '{}') AS ids FROM collaboration.import_event",
+  );
+  const earlier = rows[0]!.ids;
   await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
   await db.exec(
     readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
@@ -89,7 +95,7 @@ async function serveImports(db: TestDatabase) {
       },
       body: JSON.stringify(body),
     });
-  return { server, url, post, withActor };
+  return { server, url, post, withActor, earlier };
 }
 
 async function checkImport(fileFormat: "docx" | "pdf") {
@@ -104,7 +110,7 @@ async function checkImport(fileFormat: "docx" | "pdf") {
       : [{ type: "paragraph", children: [{ text: "Izmisljeni PDF odlomak." }] }];
   const db = await createTestDatabase("main", { authority: true });
   try {
-    const { server, url, post } = await serveImports(db);
+    const { server, url, post, earlier } = await serveImports(db);
     try {
       // (4) the preview: imported text over the database's revision.
       const prepared = await post(STUDENT, url, { fileBase64, fileName });
@@ -126,7 +132,8 @@ async function checkImport(fileFormat: "docx" | "pdf") {
         fileName: string;
         fileFormat: string;
       }>(
-        'SELECT manifest_sha256 AS "manifestSha256", file_name AS "fileName", file_format AS "fileFormat" FROM collaboration.import_event',
+        'SELECT manifest_sha256 AS "manifestSha256", file_name AS "fileName", file_format AS "fileFormat" FROM collaboration.import_event WHERE import_id::text <> ALL($1::text[])',
+        [earlier],
       );
       expect(stored.rows).toEqual([
         { manifestSha256: preview.manifestSha256, fileName, fileFormat },
@@ -152,7 +159,8 @@ async function checkImport(fileFormat: "docx" | "pdf") {
       });
       expect(mismatch.status).toBe(409);
       const events = await db.query<{ n: number }>(
-        "SELECT count(*)::integer AS n FROM collaboration.import_confirmation",
+        "SELECT count(*)::integer AS n FROM collaboration.import_confirmation WHERE import_id::text <> ALL($1::text[])",
+        [earlier],
       );
       expect(events.rows).toEqual([{ n: 1 }]);
 
@@ -173,7 +181,8 @@ async function checkImport(fileFormat: "docx" | "pdf") {
       expect(refused.status).toBe(403);
       expect(await refused.json()).toMatchObject({ error: "import_not_allowed" });
       const count = await db.query<{ n: number }>(
-        "SELECT count(*)::integer AS n FROM collaboration.import_event",
+        "SELECT count(*)::integer AS n FROM collaboration.import_event WHERE import_id::text <> ALL($1::text[])",
+        [earlier],
       );
       expect(count.rows).toEqual([{ n: 1 }]);
     } finally {
@@ -268,15 +277,18 @@ it.each(["docx", "pdf"] as const)(
 it("refuses the DOCX preview on a submitted work and writes nothing", async () => {
   const db = await createTestDatabase("main", { authority: true });
   try {
-    const { server, url, post } = await serveImports(db);
+    const { server, url, post, earlier } = await serveImports(db);
     try {
       const file = { fileBase64: DOCX, fileName: "Esej.docx" };
       const state = async () =>
         (
-          await db.query(`SELECT
+          await db.query(
+            `SELECT
             (SELECT to_jsonb(d) FROM evidence.document d WHERE d.id = 'doc-a') AS document,
-            (SELECT count(*)::integer FROM collaboration.import_event) AS prepared,
-            (SELECT count(*)::integer FROM collaboration.import_confirmation) AS confirmed`)
+            (SELECT count(*)::integer FROM collaboration.import_event WHERE import_id::text <> ALL($1::text[])) AS prepared,
+            (SELECT count(*)::integer FROM collaboration.import_confirmation WHERE import_id::text <> ALL($1::text[])) AS confirmed`,
+            [earlier],
+          )
         ).rows[0];
 
       // An open work: the preview reads the file and stores nothing.
