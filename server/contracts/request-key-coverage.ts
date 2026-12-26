@@ -290,6 +290,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "teacher.extension-request-decision.post",
       "teacher.fast-path.post",
       "teacher.mentorship-request-decision.post",
+      "teacher.questionnaire-results.post",
       "teacher.questionnaire-state.post",
       "teacher.submission-withdrawal.post",
       "teacher.work-team-member.post",
