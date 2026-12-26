@@ -1,13 +1,20 @@
-import { deriveBibliography, formatCitation, type CitationStyle } from "../citation/index.ts";
+import {
+  deriveBibliography,
+  formatCitation,
+  groupedCitation,
+  type CitationStyle,
+  type LocatorWords,
+} from "../citation/index.ts";
 
 import { textBlockNodesV4 } from "./consumers-v4.ts";
-import type {
-  CanonicalDocument,
-  CanonicalDocumentV2,
-  CanonicalDocumentV3,
-  CanonicalDocumentV4,
-  CanonicalDocumentV5,
-  InlineNodeV5,
+import {
+  citedSourcesOf,
+  type CanonicalDocument,
+  type CanonicalDocumentV2,
+  type CanonicalDocumentV3,
+  type CanonicalDocumentV4,
+  type CanonicalDocumentV5,
+  type InlineNodeV5,
 } from "./schema.ts";
 
 /**
@@ -35,8 +42,12 @@ export type CitationRenderingV3 = CitationRendering & { viaJoiner: string };
 /**
  * A v5 source may lack a field (contract v5 §2.12): `incompleteMark` stands in
  * its citation where the year would, as in the printed work.
+ * `locatorWords` stand before a locator of a kind (§2.13).
  */
-export type CitationRenderingV5 = CitationRenderingV3 & { incompleteMark: string };
+export type CitationRenderingV5 = CitationRenderingV3 & {
+  incompleteMark: string;
+  locatorWords: LocatorWords;
+};
 
 /**
  * The text of a document as blocks: a heading of any level is a heading, and
@@ -85,7 +96,8 @@ export function textBlocksOf(
   let text: (child: InlineNodeV5) => string = (child) => (child.type === "text" ? child.text : "");
   if (document.schemaVersion !== 1 && rendering !== undefined) {
     const { style, orphanMark } = rendering;
-    const incomplete = "incompleteMark" in rendering ? rendering.incompleteMark : undefined;
+    const { incompleteMark: incomplete, locatorWords } =
+      "incompleteMark" in rendering ? rendering : { incompleteMark: undefined };
     // Citations stand only in text blocks, so in v4 the bibliography is read
     // over those, with the paragraphs of a box in place (contract v4 §11).
     const bibliography = deriveBibliography(
@@ -99,12 +111,19 @@ export function textBlocksOf(
     text = (child) => {
       if (child.type === "text") return child.text;
       if (child.type !== "citation") return "";
-      const shown = formatCitation(child, bibliography, style, incomplete) ?? orphanMark;
-      if (!("via" in child) || child.via === undefined) return shown;
+      const parts = citedSourcesOf(child).map((cited) => {
+        const shown = formatCitation(cited, bibliography, style, incomplete, locatorWords);
+        const text = withVia(shown ?? orphanMark, cited.via);
+        return shown === undefined ? { text } : { ...cited, text };
+      });
+      return groupedCitation(parts, style);
+    };
+    const withVia = (shown: string, via: string | undefined): string => {
+      if (via === undefined) return shown;
       const open = style.inText.open;
       return shown.startsWith(open)
-        ? `${open}${child.via}${joiner}${shown.slice(open.length)}`
-        : `${child.via}${joiner}${shown}`;
+        ? `${open}${via}${joiner}${shown.slice(open.length)}`
+        : `${via}${joiner}${shown}`;
     };
   }
   const nodes = rich ? textBlockNodesV4(document) : document.nodes;

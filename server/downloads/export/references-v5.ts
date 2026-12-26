@@ -1,11 +1,12 @@
 import type {
   CanonicalDocumentV5,
-  CitationNodeV3,
+  CitationNodeV5,
+  CitedSourceV5,
   DocumentSourceV5,
   PageSetup,
   SourceAuthor,
 } from "../../domain/index.ts";
-import { missingSourceFields } from "../../domain/index.ts";
+import { citedSourcesOf, missingSourceFields } from "../../domain/index.ts";
 import { printHeadingNumberer } from "./docx-pages.ts";
 import type { ExportLabels } from "./model.ts";
 
@@ -80,20 +81,29 @@ export function referencesOf(
     /** The bookmark of a target in the DOCX; none for a missing target. */
     anchor: (id: string) => anchors.get(id),
     entries: () => entries,
-    citation(c: CitationNodeV3): string {
-      const s = sources.get(c.sourceId);
-      if (s && !cited.has(s.id)) {
-        const number = entries.length + 1;
-        cited.set(s.id, number);
-        const lead = [s.authors?.map(author).join("; "), s.year && `(${s.year})`]
-          .filter(Boolean)
-          .join(" ");
-        const parts = [lead, s.title, details(s)].filter(Boolean).join(". ");
-        const mark = missingSourceFields(s).length > 0 ? ` ${labels.citations.incomplete}` : "";
-        entries.push(`[${number}] ${parts}${mark}`);
-      }
-      const number = cited.get(c.sourceId) ?? "?";
-      return `[${c.via ? c.via + " → " : ""}${number}${c.locator ? ", " + c.locator : ""}]`;
+    citation(c: CitationNodeV5): string {
+      return `[${citedSourcesOf(c).map(one).join("; ")}]`;
     },
   };
+
+  /** One cited source inside the brackets: its number, and what the citation says of it. */
+  function one(c: CitedSourceV5): string {
+    const s = sources.get(c.sourceId);
+    if (s && !cited.has(s.id)) {
+      const number = entries.length + 1;
+      cited.set(s.id, number);
+      const lead = [s.authors?.map(author).join("; "), s.year && `(${s.year})`]
+        .filter(Boolean)
+        .join(" ");
+      const parts = [lead, s.title, details(s)].filter(Boolean).join(". ");
+      const mark = missingSourceFields(s).length > 0 ? ` ${labels.citations.incomplete}` : "";
+      entries.push(`[${number}] ${parts}${mark}`);
+    }
+    const number = cited.get(c.sourceId) ?? "?";
+    const { locators, pages } = labels.citations;
+    const word = c.locatorKind && { page: pages, ...locators }[c.locatorKind];
+    const locator = word && !c.locator!.startsWith(word) ? `${word} ${c.locator}` : c.locator;
+    const text = `${c.via ? c.via + " → " : ""}${number}${locator ? ", " + locator : ""}`;
+    return `${c.prefix ? c.prefix + " " : ""}${text}${c.suffix ? ", " + c.suffix : ""}`;
+  }
 }

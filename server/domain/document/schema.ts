@@ -471,6 +471,44 @@ export function isCrossReferenceTarget(value: unknown): value is NodeId {
 /** The v2 citation with the optional `via` (§3.2) and `rq`. */
 export type CitationNodeV3 = CitationNode & { via?: string; rq?: RequestId };
 
+/** What a locator counts, in v5 (v5 §2.13): str., pogl., čl., st., t. */
+export const CITATION_LOCATOR_KINDS = ["page", "chapter", "article", "paragraph", "point"] as const;
+export type CitationLocatorKind = (typeof CITATION_LOCATOR_KINDS)[number];
+/** Longest `prefix` and `suffix` of a cited source, in code points (v5 §2.13). */
+export const MAX_CITATION_AFFIX_CODE_POINTS = 200;
+/** Most sources beside the first in one citation (v5 §2.13). */
+export const MAX_CITATION_ALSO = 19;
+
+/**
+ * One source of a v5 citation (v5 §2.13) and how it is shown. The fields of
+ * the first one stand on the citation itself, so a v4 citation is unchanged.
+ */
+export type CitedSourceV5 = {
+  sourceId: SourceId;
+  locator?: string;
+  locatorKind?: CitationLocatorKind;
+  prefix?: string;
+  suffix?: string;
+  /** The text already names the author; absent means the citation does. */
+  suppressAuthor?: true;
+  via?: string;
+};
+export type CitationNodeV5 = CitationNodeV3 & CitedSourceV5 & { also?: CitedSourceV5[] };
+
+/** The optional fields v5 adds to a citation; those of an item of `also` are all but `also`. */
+export const CITATION_ADDED_FIELDS_V5 = [
+  "also",
+  "locatorKind",
+  "prefix",
+  "suffix",
+  "suppressAuthor",
+] as const;
+
+/** Every source a citation names, in its order. A citation up to v4 names one. */
+export function citedSourcesOf(citation: CitationNodeV5): readonly CitedSourceV5[] {
+  return [citation, ...(citation.also ?? [])];
+}
+
 /** Plain text, no marks, one position (§3.3). Its number is derived. */
 export type FootnoteNode = { type: "footnote"; text: string };
 
@@ -586,7 +624,8 @@ export type InlineFormulaNode = { type: "inlineFormula"; tex: string };
 export const FOOTNOTE_CONTENT_MARKS = ["bold", "italic", "link"] as const;
 /** Most nodes of one footnote's `content`. */
 export const MAX_FOOTNOTE_CONTENT_NODES = 200;
-export type FootnoteContentNode = TextNodeV4 | CitationNodeV3;
+// The fields v5 adds to a citation are optional; the validator refuses them under v4.
+export type FootnoteContentNode = TextNodeV4 | CitationNodeV5;
 export type FootnoteNodeV4 = FootnoteNode & { content?: FootnoteContentNode[] };
 
 /**
@@ -833,7 +872,7 @@ export function markV5Type(mark: MarkV5): MarkV5Type {
 
 export type TextNodeV5 = { type: "text"; text: string; marks: MarkV5[] };
 export type InlineNodeV5 =
-  TextNodeV5 | CitationNodeV3 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
+  TextNodeV5 | CitationNodeV5 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
 
 export type ParagraphNodeV5 = {
   type: "paragraph";

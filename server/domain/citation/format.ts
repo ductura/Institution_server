@@ -1,4 +1,4 @@
-import { missingSourceFields } from "../document/index.ts";
+import { missingSourceFields, type CitationLocatorKind } from "../document/index.ts";
 import { listComparer } from "./order.ts";
 import type { CitationStyle } from "./style.ts";
 import { CitationInputError, type Author, type IncompleteSource, type Person } from "./types.ts";
@@ -84,6 +84,54 @@ export function normalizePages(pages: string, style: CitationStyle): string {
     .replace(/(?:(?<!\s)\s+)?–\s*/g, style.rangeDash);
 }
 
+/**
+ * The word before a locator of each kind (document v5 §2.13); interface text, so the caller brings
+ * it from locales/. A page has the word of the style, as a locator without a kind.
+ */
+export type LocatorWords = Readonly<Record<Exclude<CitationLocatorKind, "page">, string>>;
+
+/** The word of `kind`, or undefined where the style prints its own word for a page, or none. */
+export function locatorWord(
+  kind: CitationLocatorKind | undefined,
+  words: LocatorWords | undefined,
+): string | undefined {
+  return kind === undefined || kind === "page" ? undefined : words?.[kind];
+}
+
+/** A locator as shown, with its word unless it already starts with it. One of white space only is shown as stored. */
+export function shownLocator(locator: string, style: CitationStyle, word?: string): string {
+  if (locator.trim() === "") return locator;
+  const shown = normalizePages(locator, style);
+  return word === undefined || shown.startsWith(word) ? shown : `${word} ${shown}`;
+}
+
+type Affixes = { readonly prefix?: string | undefined; readonly suffix?: string | undefined };
+type Bracketed = Affixes & { readonly text: string };
+
+/**
+ * One citation from the texts of its sources (document v5 §2.13): `prefix` before and `suffix` after
+ * each one, all in one bracket of the style, "(usp. Alfa, 2020: 3; Beta, 1973)". A single source
+ * without either is its own text. The mark of a missing source loses only a bracket
+ * that is also the style's.
+ */
+export function groupedCitation(parts: readonly Bracketed[], style: CitationStyle): string {
+  const [first] = parts;
+  if (first && parts.length === 1 && first.prefix === undefined && first.suffix === undefined)
+    return first.text;
+  const { open, close } = style.numeric ?? style.inText;
+  const bare = (text: string) =>
+    text.startsWith(open) && text.endsWith(close)
+      ? text.slice(open.length, text.length - close.length)
+      : text;
+  const inner = parts.map(({ text, prefix, suffix }) => affixed(bare(text), { prefix, suffix }));
+  return `${open}${inner.join("; ")}${close}`;
+}
+
+/** `prefix`, a space, the text, a comma and `suffix`; what is not there leaves nothing. */
+export function affixed(text: string, { prefix, suffix }: Affixes): string {
+  return `${prefix === undefined ? "" : `${prefix} `}${text}${suffix === undefined ? "" : `, ${suffix}`}`;
+}
+
 function joinList(items: readonly string[], lastJoiner: string): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")}${lastJoiner}${items[items.length - 1]}`;
@@ -119,24 +167,35 @@ export function formatInText(
  * locator that `normalizePages` refuses because it is only white space (`" "`,
  * U+2028, U+2029) is valid in a document and is shown exactly as stored.
  * With `incomplete`, a source without authors is named by its title and the
- * mark stands where the year would.
+ * mark stands where the year would. `shownAs` holds what v5 §2.13 adds: the
+ * word of the locator, and that the text already names the author.
  */
 export function formatCitationInText(
   source: IncompleteSource,
   style: CitationStyle,
   locator?: string,
   incomplete?: string,
+  shownAs: ShownAs = {},
 ): string {
   const shown = () =>
-    locator === undefined || locator.trim() === "" ? locator : normalizePages(locator, style);
-  return inText(source, style, shown, incomplete);
+    locator === undefined ? undefined : shownLocator(locator, style, shownAs.locatorWord);
+  return inText(source, style, shown, incomplete, shownAs);
 }
+
+export type ShownAs = {
+  readonly locatorWord?: string | undefined;
+  readonly suppressAuthor?: boolean | undefined;
+};
+
+/** What divides the year from a locator with a word of its own: ", str. " of a style is then ", ". */
+const withoutPageLabel = (separator: string): string => separator.replace(/\p{L}+\.? ?$/u, "");
 
 function inText(
   source: IncompleteSource,
   style: CitationStyle,
   pages: () => string | undefined,
   incomplete?: string,
+  { locatorWord: word, suppressAuthor }: ShownAs = {},
 ): string {
   fieldReader(source, incomplete);
   const t = style.inText;
@@ -147,8 +206,10 @@ function inText(
       ? joinList(names, t.twoAuthorsJoiner)
       : `${names[0]}${t.manyAuthorsSuffix}`;
   const shown = pages();
-  const pagePart = shown === undefined ? "" : `${t.pageSeparator}${shown}`;
-  return `${t.open}${authors}${t.authorYearSeparator}${year}${pagePart}${t.close}`;
+  const separator = word === undefined ? t.pageSeparator : withoutPageLabel(t.pageSeparator);
+  const pagePart = shown === undefined ? "" : `${separator}${shown}`;
+  const lead = suppressAuthor ? "" : `${authors}${t.authorYearSeparator}`;
+  return `${t.open}${lead}${year}${pagePart}${t.close}`;
 }
 
 function listName(author: Author): string {
@@ -250,21 +311,19 @@ function numericOf(style: CitationStyle): NonNullable<CitationStyle["numeric"]> 
   return style.numeric;
 }
 
-/** `[3]` or `[3, str. 12]`: the number of the source by first citation, then the locator. */
+/** `[3]`, `[3, str. 12]` or `[3, pogl. 2]`: the number of the source by first citation, then the locator. */
 export function formatNumericCitation(
   number: number,
   style: CitationStyle,
   locator?: string,
+  word?: string,
 ): string {
   const n = numericOf(style);
   // As formatCitationInText: a whitespace-only locator is valid and shown as stored.
-  const shown =
+  const page =
     locator === undefined || locator === ""
-      ? undefined
-      : locator.trim() === ""
-        ? locator
-        : normalizePages(locator, style);
-  const page = shown === undefined ? "" : `${n.pageSeparator}${n.pageLabel}${shown}`;
+      ? ""
+      : `${n.pageSeparator}${word === undefined ? n.pageLabel : ""}${shownLocator(locator, style, word)}`;
   return `${n.open}${number}${page}${n.close}`;
 }
 
