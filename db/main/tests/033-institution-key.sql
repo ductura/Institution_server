@@ -233,7 +233,7 @@ SELECT is_empty(
          AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                          WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
        )
-       -- 20261228190000 (R-155): the thresholds of an institution, bound at the click on submission.
+       -- 20261228240000 (R-155): the thresholds of an institution, bound at the click on submission.
        AND NOT (
          p.oid = 'app.origin_rules_in_force(uuid)'::regprocedure
          AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
