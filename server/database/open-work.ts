@@ -99,12 +99,24 @@ export type OpenWorkResult = Result<OpenedWork>;
 
 /** The port server/http opens a work through; one call is one transaction. */
 export type WorkOpener = {
-  openWork(token: string, assignmentId: string, start: boolean): Promise<OpenWorkResult>;
+  /**
+   * `maxSchemaVersion` is the newest document version the caller can write. It counts only when
+   * this call makes a text work: 5 begins it as v5, 4 or none as v4 (contract v5 §11 t. 3).
+   */
+  openWork(
+    token: string,
+    assignmentId: string,
+    start: boolean,
+    maxSchemaVersion?: NewWorkSchemaVersion,
+  ): Promise<OpenWorkResult>;
 };
+
+/** A version a new text work may begin in. */
+export type NewWorkSchemaVersion = 4 | 5;
 
 const OPEN_SQL = `SELECT outcome, document_id, evidence_profile_id, current_revision, document_hash,
        head_segment_hash, last_sequence_to, snapshot
-  FROM app.open_student_work($1::uuid, $2::boolean)`;
+  FROM app.open_student_work($1::uuid, $2::boolean, $3::integer)`;
 // Under RLS the session sees only its own institution's own documents; the kind is written
 // once, when the work starts, and never updated.
 const KIND_SQL = "SELECT document_kind FROM evidence.document WHERE id = $1";
@@ -216,8 +228,9 @@ async function open(
   tx: ActorTransaction,
   assignmentId: string,
   start: boolean,
+  maxSchemaVersion: NewWorkSchemaVersion,
 ): Promise<OpenWorkResult> {
-  const { rows } = await tx.query<Row>(OPEN_SQL, [assignmentId, start]);
+  const { rows } = await tx.query<Row>(OPEN_SQL, [assignmentId, start, maxSchemaVersion]);
   const row = rows.length === 1 ? rows[0] : undefined;
   const outcome = row?.outcome;
   const refusal = REFUSALS.get(outcome);
@@ -300,9 +313,9 @@ function isProgrammingError(thrown: unknown): boolean {
 
 export function createWorkOpener(withActor: WithActor): WorkOpener {
   return {
-    async openWork(token, assignmentId, start) {
+    async openWork(token, assignmentId, start, maxSchemaVersion = 4) {
       try {
-        return await withActor(token, (tx) => open(tx, assignmentId, start));
+        return await withActor(token, (tx) => open(tx, assignmentId, start, maxSchemaVersion));
       } catch (thrown) {
         if (isProgrammingError(thrown)) throw thrown;
         return fail(OPEN_WORK_DATABASE_ERROR);

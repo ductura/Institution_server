@@ -4,6 +4,7 @@
 // place for shutdown. It may import only http, settings and config
 // (docs/server-map.md §2); it never opens a database connection itself.
 import {
+  COMPONENTS_SHA256,
   appOrigin,
   environmentProblems,
   EXIT_CONFIGURATION,
@@ -256,6 +257,7 @@ import {
   createPersonOffboardingRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
   createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
@@ -624,6 +626,8 @@ async function main(): Promise<void> {
     timeStamping: submissionTimeStampingFor(process.env, evidenceDeps.payloads, (url, init) =>
       fetch(url, init),
     ),
+    // R-189: the build recorded with every submission.
+    build: { commit: releaseOf(process.env).commit, componentsSha256: COMPONENTS_SHA256 },
   };
   // One reader of session idle limits per process: the idle tracker reads
   // through it and the network engineer's cache_clear empties its cache.
@@ -767,6 +771,8 @@ async function main(): Promise<void> {
       ...createPersonOffboardingRoutesFor(databases.main),
       // PRISTUP-ROK-SRV: the end date of a role.
       ...createRoleExpiryRoutesFor(databases.main),
+      // NAS-ROK-1-SRV: the end of a role and the work of people without one.
+      ...createRoleEndsRoutesFor(databases.main, consoleLog),
       // IDN-1-SRV: the institution confirms a student's study status.
       ...createStudyConfirmationRoutesFor(databases.main, consoleLog),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
