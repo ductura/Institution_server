@@ -143,6 +143,45 @@ export const teacherWorkRubricPassagesForSubmissionPut = defineRoute({
   ],
 });
 
+export const teacherWorkRubricPassagesForVersionPut = defineRoute({
+  id: "teacher.work-rubric-passages-for-version.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/passages/submission/version",
+  inventory:
+    "app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/version/route.ts",
+  access: "course_teacher",
+  summary:
+    "OC-50: replace the linked passages only for the shown submission (null if none) and the rubricVersion returned by teacher.work-rubric-aids.get (0 for the default rubric). A changed submission or rubric returns 409 conflict without a write, even if the criterion id is unchanged. Only the teacher of the work. An unknown work, no relationship and an unknown criterion of the expected version all give 404.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: CriterionId }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({
+      passages: Passages,
+      expectedSubmissionId: ShownSubmissionId,
+      expectedRubricVersion: Type.Integer({ minimum: 0, maximum: 2_147_483_647 }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved aid",
+      body: WorkRubricAid,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const teacherWorkRubricExamplesPut = defineRoute({
   id: "teacher.work-rubric-examples.put",
   method: "PUT",
@@ -214,6 +253,7 @@ export const workRubricAidRoutes = [
   teacherWorkRubricAidsGet,
   teacherWorkRubricPassagesPut,
   teacherWorkRubricPassagesForSubmissionPut,
+  teacherWorkRubricPassagesForVersionPut,
   teacherWorkRubricExamplesPut,
   teacherWorkRubricExamplesForSubmissionPut,
 ] as const;
