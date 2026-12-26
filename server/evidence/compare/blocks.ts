@@ -6,7 +6,8 @@
 // a footnote) is not a difference here. The blocks of v4 and v5 that are not
 // one of those four are shown as text too, one block for one node, so a table
 // or a numbered list never makes a whole comparison unreadable and a client
-// that knows only the four kinds can show it. Pure: no I/O and no identity.
+// that knows only the four kinds can show it. Another picture is a difference
+// even when its texts are the same (IMAGES). Pure: no I/O and no identity.
 
 import {
   canonicalizeJcs,
@@ -90,6 +91,14 @@ export function blocksOf(canonical: string): CompareBlock[] | null {
   return blocks;
 }
 
+/**
+ * The picture (`attachmentSha256`) of each block that shows an image. The text
+ * of an image cannot tell two pictures apart, and an image without texts looks
+ * like an empty paragraph, so the difference reads the picture from here. It
+ * is kept beside the block and not in it: the answer never carries it.
+ */
+const IMAGES = new WeakMap<StructuredCompareBlock, string>();
+
 /** The lines of a plain block that are present, one under another. */
 const linesOf = (...lines: unknown[]): CompareBlock => ({
   kind: "paragraph",
@@ -132,8 +141,11 @@ function plainBlockOf(value: unknown): CompareBlock | null {
     }
     case "formula":
       return typeof value.tex === "string" ? linesOf(value.tex) : null;
-    case "image":
-      return linesOf(value.title, value.alt, value.source);
+    case "image": {
+      const block = linesOf(value.title, value.alt, value.source);
+      if (typeof value.attachmentSha256 === "string") IMAGES.set(block, value.attachmentSha256);
+      return block;
+    }
     case "pageBreak":
       return linesOf();
     default:
@@ -197,7 +209,12 @@ export function structuredBlocksOf(canonical: string): {
 const keyOf = (block: StructuredCompareBlock) =>
   block.kind === "table" || block.kind === "codeBlock"
     ? canonicalizeJcs(block)
-    : JSON.stringify([block.kind, block.kind === "heading" ? block.level : 0, block.text]);
+    : JSON.stringify([
+        block.kind,
+        block.kind === "heading" ? block.level : 0,
+        block.text,
+        IMAGES.get(block) ?? null,
+      ]);
 
 const entry = <T extends StructuredCompareBlock>(
   block: T,

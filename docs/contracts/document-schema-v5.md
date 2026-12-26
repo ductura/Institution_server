@@ -201,18 +201,20 @@ Blokovi koda, okviri, formule, unakrsne poveznice i naslovnica pišu se kao u ug
 
 Čisti potrošači domene čitaju v5 kao v4:
 
-| Potrošač                         | Ishod u v5                                                                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `normalizeDocument`              | kao v4; `align`, `indent`, `level` i polja iz odjeljaka 2.4 do 2.7 ostaju bajt-jednaki; spajanje susjednog teksta uspoređuje i `strike`      |
-| `documentsEqual`, `contentEqual` | kao v4; obje strane moraju biti iste verzije, pa v4 i v5 nikad nisu jednaki; odsutno nije jednako zadanom (odjeljak 2.2)                     |
-| `textBlocksOf`                   | kao v4; poravnanje, uvlaka i razina ne mijenjaju tekst                                                                                       |
-| `documentWordCount`              | kao v4                                                                                                                                       |
-| `consumers-v4.ts`                | kao v4; kanonske oznake po `MARK_V5_ORDER`, pa se `strike` ne gubi                                                                           |
-| prijedlozi suradnje (`apply.ts`) | čista funkcija: izmjenu primjenjuje na dokument iste verzije i ponovno ga provjerava po toj verziji; od PR-a 2 i ruta prima živi dokument v5 |
+| Potrošač                         | Ishod u v5                                                                                                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `normalizeDocument`              | kao v4; `align`, `indent`, `level` i polja iz odjeljaka 2.4 do 2.7 ostaju bajt-jednaki; spajanje susjednog teksta uspoređuje i `strike`                                                 |
+| `documentsEqual`, `contentEqual` | kao v4; obje strane moraju biti iste verzije, pa v4 i v5 nikad nisu jednaki; odsutno nije jednako zadanom (odjeljak 2.2)                                                                |
+| `textBlocksOf`                   | kao v4; poravnanje, uvlaka i razina ne mijenjaju tekst; navod nepotpunog izvora čita se kao u ispisu (2.12), npr. `(Naslov, [nepotpuno]: 7)`, pa takav rad ne ruši brzi pregled zadatka |
+| `documentWordCount`              | kao v4                                                                                                                                                                                  |
+| `consumers-v4.ts`                | kao v4; kanonske oznake po `MARK_V5_ORDER`, pa se `strike` ne gubi                                                                                                                      |
+| prijedlozi suradnje (`apply.ts`) | čista funkcija: izmjenu primjenjuje na dokument iste verzije i ponovno ga provjerava po toj verziji; od PR-a 2 i ruta prima živi dokument v5                                            |
 
 Od PR-a 2 (odjeljak 11) rad v5 čitaju kao rad v4: replay (`ductus-edit-steps-v5`, revizija nula v5) i rekonstrukcija, provjera lanca i noćna provjera, usporedba verzija, komentari, zapis predaje, riječi po sesiji, otvaranje evidencije (`workSchemaVersion: 5`; rad koji se smije uređivati nosi isto zaglavlje `ductura-underline: v4` kao rad v4), prihvat uživo, prijedlog i prihvaćanje prijedloga nad živim dokumentom v5, brzi put nastavnika i dodavanje uvezenog dokumenta v4 na kraj rada v5 (rad ostaje v5). Verzija se i dalje uzima iz rada.
 
-Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbijaju, kao prije: dijeljenje podrijetla (`unsupported_format`, kao v4) i uvoz, koji gradi samo v4. Nijedan od njih v5 ne skraćuje tiho na v4.
+Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija, kao prije, dijeljenje podrijetla (`unsupported_format`, kao v4); v5 ne skraćuje tiho na v4.
+
+**Uvoz u rad v5** radi kao u rad v4. Datoteka se čita u blokove v2 (`work.imports.post`) ili v4 (`work.imports.preview.post`), neovisno o verziji rada. Ti su blokovi bez promjene valjani i u v5, pa ih uređivač dodaje u rad kao običnu izmjenu, a rad ostaje svoje verzije. ODT se ni u jednoj verziji ne uvozi u tekst rada (`422 invalid_document`), nego samo kao verzija uz kontrolnu točku, spremljena kao v2. Provjerava `tests/db/student-work-versions-e2e.integration.test.ts` za v4 i v5.
 
 **Polja iz odjeljaka 2.4 do 2.7.** Tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 zna sva četiri polja (odjeljak 11.1). Izvoz u Word i ODT piše širine stupaca i opis slike; ostalo u izvozu (`wrap`, `chartSource`) ide zasebnim zadacima (ED-POB-65-SRV, ED-POB-66-SRV). Usporedba verzija (`server/evidence/compare/blocks.ts`) tablicu prenosi sa svim poljima, pa je tablica kojoj su se promijenile samo širine promijenjena tablica (stara uklonjena, nova dodana, `changed` u `moves`). Odgovor rute `work.changes-since-review-structured.get` nosi neobavezno `columnWidths` tablice (cijeli brojevi od `10`, barem jedan; ugovor API-ja 1.431.0); odsutno znači jednake širine.
 
@@ -321,7 +323,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Zapis s poljem i bez njega daje dva hasha za isti prikaz (odjeljak 2.2), kao `level: 0` u v4.
 - Slika bez `alt` ne kaže je li ukrasna ili joj opis samo nedostaje.
 - Brisanje ili kopiranje tablice pod novim `id` ostavlja `chartSource` bez cilja; to je valjan dokument.
-- Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku ni precrtano; uvoz i dalje gradi v4.
+- Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku ni precrtano; pročitani blokovi su v2 ili v4 (odjeljak 8), i u radu v5.
 
 ## Otvorena pitanja
 
