@@ -149,7 +149,7 @@ export const workSimilarityPost = defineRoute({
     ...MUTATION_GUARD,
     error(401, "unauthorized"),
     error(404, "not_found"),
-    error(429, "too_many_requests"),
+    error(429, "too_many_attempts"),
     error(503, "unavailable"),
   ],
 });

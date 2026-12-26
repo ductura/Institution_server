@@ -165,7 +165,7 @@ export function createWorkSimilarityRoutes(deps: WorkSimilarityDeps): Route[] {
       const started = await found.client.start(await found.subject(), gone);
       if (started.status === "too_soon") {
         response.setHeader("Retry-After", String(started.retryAfter));
-        return refuse(response, 429, "too_many_requests");
+        return refuse(response, 429, "too_many_attempts");
       }
       response.writeHead(202, { "cache-control": "no-store", "content-length": "0" }).end();
     }),

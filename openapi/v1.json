@@ -444363,7 +444363,7 @@
             }
           },
           "429": {
-            "description": "too_many_requests",
+            "description": "too_many_attempts",
             "content": {
               "application/json": {
                 "schema": {
@@ -444372,15 +444372,15 @@
                   "required": ["error"],
                   "properties": {
                     "error": {
-                      "const": "too_many_requests",
+                      "const": "too_many_attempts",
                       "type": "string"
                     },
                     "code": {
-                      "const": "too_many_requests",
+                      "const": "too_many_attempts",
                       "type": "string"
                     },
                     "messageKey": {
-                      "const": "errors.tooManyRequests",
+                      "const": "errors.tooManyAttempts",
                       "type": "string"
                     },
                     "status": {
@@ -444484,8 +444484,8 @@
           },
           {
             "status": 429,
-            "code": "too_many_requests",
-            "key": "errors.too_many_requests"
+            "code": "too_many_attempts",
+            "key": "errors.too_many_attempts"
           },
           {
             "status": 503,
