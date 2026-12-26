@@ -1053,6 +1053,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173573927",
   },
+  // STE-UPI-1-SRV: a teacher publishes the results of a questionnaire, its students read the totals; Ductus has no such route.
+  "app/api/teacher/questionnaires/[id]/results/route.ts": {
+    methods: ["GET", "POST", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
+  "app/api/student/questionnaire-results/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
+  "app/api/student/questionnaires/[id]/results/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
   // PIL-P1-RITAM-PREDMET-SRV (Ductus#2052 c.7091841764): the switch of the rhythm per course; Ductus has no such route.
   "app/api/teacher/courses/[courseId]/input-rhythm/route.ts": {
     methods: ["GET", "PUT"],
@@ -1334,6 +1347,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/revision-due/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7196662679",
+  },
+  "app/api/works/[documentId]/retention/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2084",
   },
   // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run; no Ductus route.
   "app/api/institution/retention/route.ts": {
