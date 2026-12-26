@@ -35,6 +35,7 @@ type Cell = {
   readonly width: number;
   readonly lines: readonly string[];
   readonly fill?: string;
+  readonly align?: "center" | "right";
   /** The area begins, or ends, in this row. */
   readonly begins: boolean;
   readonly ends: boolean;
@@ -46,6 +47,7 @@ export type TableLayout = {
   readonly rows: readonly Row[];
   readonly header: boolean;
   readonly width: number;
+  readonly offset?: number;
   readonly size: number;
   readonly line: number;
 };
@@ -113,7 +115,8 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
         (striped ? STRIPE_FILL : undefined);
       const wide = edges[c + columnSpan]! - edges[c]!;
       const room = Math.max(1, wide - 2 * padOf(wide));
-      return [{ r, rowSpan, x: edges[c]!, wide, room, fill, text: writer.printable(text) }];
+      const align = block.columnAligns?.[c];
+      return [{ r, rowSpan, x: edges[c]!, wide, room, fill, align, text: writer.printable(text) }];
     }),
   );
   const size = sizeOf(writer.font, cells);
@@ -122,7 +125,9 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
     lines: writer.wrap(cell.text, size, cell.room),
   }));
 
-  const counts = block.rows.map(() => 1);
+  const counts = block.rows.map((_row, r) =>
+    Math.max(1, Math.ceil(((block.rowHeights?.[r] ?? 0) - 2 * PAD) / (size * LINE_HEIGHT))),
+  );
   // The text of an area that starts in the heading row stays in it, so it is repeated whole.
   const alone = (cell: { r: number; rowSpan: number }) =>
     cell.rowSpan === 1 || (block.header && cell.r === 0);
@@ -145,6 +150,7 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
         width: cell.wide,
         lines: cell.lines.slice(from, to),
         ...(cell.fill === undefined ? {} : { fill: cell.fill }),
+        ...(cell.align && cell.align !== "left" ? { align: cell.align } : {}),
         begins: r === cell.r,
         ends: r === cell.r + cell.rowSpan - 1,
       });
@@ -155,6 +161,9 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
     rows,
     header: block.header,
     width: edges.at(-1)!,
+    ...(block.align
+      ? { offset: (width - edges.at(-1)!) * (block.align === "center" ? 0.5 : 1) }
+      : {}),
     size,
     line: size * LINE_HEIGHT,
   };
@@ -201,7 +210,8 @@ type Part = {
 
 /** Draws the parts of the table that stand on one page. */
 function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: readonly Part[]): void {
-  const { page, left } = sheet;
+  const { page } = sheet;
+  const left = sheet.left + (table.offset ?? 0);
   const { size, line } = table;
   const stroke = (x: number, y: number, toX: number, toY: number) =>
     page.drawLine({
@@ -247,7 +257,20 @@ function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: reado
   for (const { cell, top, lines } of written.values()) {
     // One text of all its lines: drawn one by one they would make the file many times larger.
     const text = lines.join("\n");
-    if (text !== "")
+    if (cell.align) {
+      for (const [i, value] of lines.entries()) {
+        if (value === "") continue;
+        const pad = padOf(cell.width);
+        const free = Math.max(0, cell.width - 2 * pad - writer.font.widthOfTextAtSize(value, size));
+        page.drawText(value, {
+          x: left + cell.x + pad + free * (cell.align === "center" ? 0.5 : 1),
+          y: top - PAD - size - i * line,
+          size,
+          font: writer.font,
+          color: writer.ink,
+        });
+      }
+    } else if (text !== "")
       page.drawText(text, {
         x: left + cell.x + padOf(cell.width),
         y: top - PAD - size,

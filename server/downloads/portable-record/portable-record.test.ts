@@ -3,6 +3,7 @@
 // text fails, and the QR of the PDF carries only the submission id and the
 // SHA-256 of the text in the fragment, never a name, an e-mail or the text.
 // Every value is invented (portable-record.fixture.ts).
+import { V5_RELEASE_BODY } from "../../../test-support/v5-release/index.ts";
 import { createHash } from "node:crypto";
 import { inflateSync } from "node:zlib";
 
@@ -450,5 +451,20 @@ describe("the QR of the record's PDF (acceptance 3)", () => {
     expect(routePdf.equals(Buffer.from(await renderReceiptPdf(receipt, ORIGIN, LABELS)))).toBe(
       false,
     );
+  });
+});
+
+it("preserves the exact signed v5 bytes and refuses a changed byte even with a rewritten manifest", async () => {
+  const source = await sourceOf(
+    { ...PAYLOAD, artifactSha256: createSha(encoder.encode(V5_RELEASE_BODY)) },
+    V5_RELEASE_BODY,
+  );
+  const files = unzipStored((await built(source)).bytes);
+  expect(files.get(FILES.text)).toEqual(encoder.encode(V5_RELEASE_BODY));
+  expect(await verifyPortableRecord(files, fakeCheck)).toMatchObject({ ok: true });
+  const changed = remanifested(flipped(files, FILES.text, V5_RELEASE_BODY.indexOf("V5PARAGRAPH")));
+  expect(await verifyPortableRecord(changed, fakeCheck)).toEqual({
+    ok: false,
+    problem: "text_mismatch",
   });
 });

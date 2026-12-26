@@ -1,5 +1,10 @@
 // SRV-1109: the Merlin roster, its CSV and the read behind both routes. All
 // names, texts and ids are invented.
+import {
+  V4_RELEASE_BODY,
+  V5_RELEASE_BODY,
+  V5_RELEASE_TOKENS,
+} from "../../../../test-support/v5-release/index.ts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -446,4 +451,28 @@ describe("createMerlinRosterReader", () => {
     });
     await expect(read("izmisljeni-token", A)).rejects.toThrow();
   });
+});
+
+it("exports a mixed v4/v5 Merlin roster without changing the old work or its fingerprints", async () => {
+  const old = { ...STUDENTS[2]!, work: { ...STUDENTS[2]!.work!, body: V4_RELEASE_BODY } };
+  const newer = { ...STUDENTS[0]!, work: { ...STUDENTS[0]!.work!, body: V5_RELEASE_BODY } };
+  const baseline = await buildMerlinRoster([SUBMISSIONS[2]!], [old], MERLIN_EXPORT_LABELS, false);
+  const mixed = await buildMerlinRoster(
+    [SUBMISSIONS[2]!, SUBMISSIONS[0]!],
+    [old, newer],
+    MERLIN_EXPORT_LABELS,
+    false,
+  );
+  const oldRow = mixed.rows.find((row) => row.familyName === null)!;
+  const newRow = mixed.rows.find((row) => row.familyName === newer.familyName)!;
+  expect(oldRow).toEqual(baseline.rows[0]);
+  for (const file of baseline.files)
+    expect(mixed.files.find((candidate) => candidate.name === file.name)).toEqual(file);
+  const docx = mixed.files.find((file) => file.name === newRow.docxName)!;
+  const pdf = mixed.files.find((file) => file.name === newRow.pdfName)!;
+  expect(sha256Hex(docx.bytes)).toBe(newRow.docxSha256);
+  expect(sha256Hex(pdf.bytes)).toBe(newRow.pdfSha256);
+  const markup = Buffer.from(docx.bytes).toString("utf8");
+  for (const token of V5_RELEASE_TOKENS) expect(markup).toContain(token);
+  expect(markup).toContain("<w:strike/>");
 });

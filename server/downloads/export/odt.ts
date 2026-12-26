@@ -67,6 +67,7 @@ type Context = {
   readonly cells: StyleBook;
   readonly tables: StyleBook;
   readonly columns: StyleBook;
+  readonly rows: StyleBook;
   readonly frames: StyleBook;
   readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
   /** v5: the bookmarks this work prints; a reference to any other target stays plain text. */
@@ -243,7 +244,12 @@ function tableCell(
       : (merge.columnSpan > 1 ? ` table:number-columns-spanned="${merge.columnSpan}"` : "") +
         (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
   const text = b.rows[r]?.[c] ?? "";
-  const inner = para(ctx, span(ctx, plainRun(text, inHeader)));
+  const align = b.columnAligns?.[c];
+  const inner = para(
+    ctx,
+    span(ctx, plainRun(text, inHeader)),
+    align && align !== "left" ? layoutProps({ align }) : {},
+  );
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }
 
@@ -291,9 +297,9 @@ function tableXml(
     (own.breakBefore ? ' fo:break-before="page"' : "") +
     (captionBelow && b.rows.length <= KEPT_ROWS ? ' fo:keep-with-next="always"' : "");
   const tableStyle = ctx.tables.get(
-    `${width} ${own.master ?? ""}${flow}`,
+    `${width} ${own.master ?? ""}${flow}${b.align ?? ""}`,
     (name) =>
-      `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(width)}" table:align="left"${flow}/></style:style>`,
+      `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(width)}" table:align="${b.align ?? "left"}"${flow}/></style:style>`,
   );
   const rows = b.rows
     .map((_row, r) => {
@@ -302,7 +308,19 @@ function tableXml(
       const cells = Array.from({ length: columns }, (_, c) =>
         tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines),
       ).join("");
-      return { inHeader, xml: `<table:table-row>${cells}</table:table-row>` };
+      const minHeight = b.rowHeights?.[r] ?? 0;
+      const style =
+        minHeight > 0
+          ? ctx.rows.get(
+              String(minHeight),
+              (name) =>
+                `<style:style style:name="${name}" style:family="table-row"><style:table-row-properties style:min-row-height="${minHeight}pt"/></style:style>`,
+            )
+          : undefined;
+      return {
+        inHeader,
+        xml: `<table:table-row${style ? ` table:style-name="${style}"` : ""}>${cells}</table:table-row>`,
+      };
     })
     .reduce(
       (acc, row) =>
@@ -553,6 +571,7 @@ export function renderOdt(
     cells: new StyleBook("C"),
     tables: new StyleBook("Tbl"),
     columns: new StyleBook("Col"),
+    rows: new StyleBook("Row"),
     frames: new StyleBook("Fr"),
     images: [],
     anchors: printedAnchors(model.blocks),
@@ -586,7 +605,7 @@ export function renderOdt(
   const content =
     `${HEAD}<office:document-content ${NS}>` +
     '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
-    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
+    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.rows.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
     `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
   const manifest =
     `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +
