@@ -92,5 +92,11 @@ SELECT is((SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute
         'sequence_from', 'sequence_to', 'accepted_at', 'received_offline'],
   'the view exposes the mark, never the delay or the descriptor');
 
+-- R-132: replay uses the very same flag even within one acceptance minute.
+SELECT is(pg_temp.ask_as('ductus_identity', 'ana', $$
+  SELECT string_agg(left(segment_hash, 1) || '=' || received_offline::text, ',' ORDER BY segment_hash)
+    FROM app.replay_arrival_flags('doc-ana', ARRAY[repeat('c', 64), repeat('2', 64)]) $$),
+  '2=true,c=false', 'the replay preserves the exact threshold and one microsecond above it');
+
 SELECT * FROM finish();
 ROLLBACK;

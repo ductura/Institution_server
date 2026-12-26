@@ -275,6 +275,39 @@ export type EvidenceSegmentV4 = Omit<EvidenceSegmentV2, "evidenceSchema" | "even
   events: EvidenceEventV4[];
 };
 
+// EVID-LEKTA-IZVOR-SRV: opt-in syntax only. Descriptors, receipts and the
+// normal payload reader stay at v2–v4 until acceptance can verify the links.
+export const EVIDENCE_SEGMENT_SCHEMA_V5 = "ductus-evidence-segment-v5" as const;
+export const EVIDENCE_SOURCES_V5 = [...EVIDENCE_SOURCES_V4, "lekta"] as const;
+export type EvidenceSourceV5 = (typeof EVIDENCE_SOURCES_V5)[number];
+export const LEKTA_EVENT_TEXT_MAX = 2000;
+
+export type LektaSuggestion = {
+  suggestionId: string;
+  profileId: string;
+  packageVersion: string;
+  ruleId: string;
+  textSha256: string;
+};
+
+type LektaReplacement = EvidenceStepV2 & {
+  stepType: "replace";
+  slice?: { content: { type: "text"; text: string }[] };
+};
+
+export type EvidenceEventV5 =
+  | EvidenceEventV4
+  | (Omit<EvidenceEventBaseV4, "steps"> & {
+      source: "lekta";
+      lektaSuggestion: LektaSuggestion;
+      steps: [LektaReplacement];
+    });
+
+export type EvidenceSegmentV5 = Omit<EvidenceSegmentV2, "evidenceSchema" | "events"> & {
+  evidenceSchema: typeof EVIDENCE_SEGMENT_SCHEMA_V5;
+  events: EvidenceEventV5[];
+};
+
 /** A segment of any accepted version. */
 export type EvidenceSegment = EvidenceSegmentV2 | EvidenceSegmentV3 | EvidenceSegmentV4;
 
@@ -293,19 +326,19 @@ function isV4Event(event: { source: unknown }): boolean {
   );
 }
 
-/**
- * The schema a segment with these events is written in (contract #896, P1;
- * v4 contract, A6): v4 when an event uses a v4 feature, else v3 when an event
- * is `citation-form`, else v2, so a segment without v4 features keeps its
- * bytes.
- */
-export function evidenceSchemaForEvents(
-  events: readonly {
-    source: EvidenceSourceV4;
-    pasteOrigin?: EvidencePasteOriginV4;
-    pasteExternal?: EvidencePasteExternalV4;
-  }[],
-): EvidenceSegmentSchema {
+type SchemaInput = {
+  source: EvidenceSourceV4;
+  pasteOrigin?: EvidencePasteOriginV4;
+  pasteExternal?: EvidencePasteExternalV4;
+};
+type SchemaInputV5 = SchemaInput | { source: "lekta" };
+type SchemaWithLekta = EvidenceSegmentSchema | typeof EVIDENCE_SEGMENT_SCHEMA_V5;
+
+/** Pick the earliest compatible schema. Old writers keep their closed return type. */
+export function evidenceSchemaForEvents(events: readonly SchemaInput[]): EvidenceSegmentSchema;
+export function evidenceSchemaForEvents(events: readonly SchemaInputV5[]): SchemaWithLekta;
+export function evidenceSchemaForEvents(events: readonly SchemaInputV5[]): SchemaWithLekta {
+  if (events.some((event) => event.source === "lekta")) return EVIDENCE_SEGMENT_SCHEMA_V5;
   if (events.some(isV4Event)) return EVIDENCE_SEGMENT_SCHEMA_V4;
   return events.some((event) => event.source === "citation-form")
     ? EVIDENCE_SEGMENT_SCHEMA_V3
@@ -369,12 +402,14 @@ const SHA256_HEX = /^[0-9a-f]{64}$/;
 const WHOLE_MINUTE_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/;
 const MAX_ID_LENGTH = 256;
 const MAX_EVENTS = 5000;
-/** One accepted version: its closed set of sources, and whether it is v4. */
+/** One accepted version: its closed set of sources, and whether it permits v4 bindings. */
 type SegmentVersion = { sources: ReadonlySet<string>; v4: boolean };
 type VersionsBySchema = ReadonlyMap<string, SegmentVersion>;
 const V2: SegmentVersion = { sources: new Set<string>(EVIDENCE_SOURCES_V2), v4: false };
 const V3: SegmentVersion = { sources: new Set<string>(EVIDENCE_SOURCES_V3), v4: false };
 const V4: SegmentVersion = { sources: new Set<string>(EVIDENCE_SOURCES_V4), v4: true };
+const V5: SegmentVersion = { sources: new Set<string>(EVIDENCE_SOURCES_V5), v4: true };
+const ONLY_V5: VersionsBySchema = new Map([[EVIDENCE_SEGMENT_SCHEMA_V5, V5]]);
 const ONLY_V2: VersionsBySchema = new Map([[EVIDENCE_SEGMENT_SCHEMA_V2, V2]]);
 const ANY_VERSION: VersionsBySchema = new Map([
   [EVIDENCE_SEGMENT_SCHEMA_V2, V2],
@@ -514,6 +549,7 @@ function hasEventKeys(value: Record<string, unknown>, version: SegmentVersion): 
   return Object.keys(value).every(
     (key) =>
       EVENT_KEYS.has(key) ||
+      (version === V5 && value.source === "lekta" && key === "lektaSuggestion") ||
       (version.v4 && PASTE_KEYS_V4.has(key) && value.source === "paste") ||
       own?.includes(key) === true,
   );
@@ -535,12 +571,57 @@ function hasV4Fields(value: Record<string, unknown>): boolean {
   return !origin || isPasteOrigin(value.pasteOrigin);
 }
 
+const LEKTA_KEYS = new Set(["suggestionId", "profileId", "packageVersion", "ruleId", "textSha256"]);
+
+function isLektaSuggestion(value: unknown): value is LektaSuggestion {
+  return (
+    isPlainObject(value) &&
+    hasOnlyKeys(value, LEKTA_KEYS) &&
+    isUuidV4(value.suggestionId) &&
+    typeof value.profileId === "string" &&
+    value.profileId.length <= 120 &&
+    /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value.profileId) &&
+    typeof value.packageVersion === "string" &&
+    value.packageVersion.length <= 40 &&
+    /^\d+\.\d+\.\d+$/.test(value.packageVersion) &&
+    typeof value.ruleId === "string" &&
+    /^[a-z0-9][a-z0-9._-]{0,127}$/.test(value.ruleId) &&
+    isSha256(value.textSha256)
+  );
+}
+
+// After the format-specific reader: only a closed slice of inline text or
+// a plain deletion. A range crossing a block boundary in the old document
+// cannot be excluded from positions alone. The writer must check that range.
+function isLektaReplacement(steps: EvidenceStepV2[]): steps is [LektaReplacement] {
+  const step = steps[0];
+  if (
+    steps.length !== 1 ||
+    step?.stepType !== "replace" ||
+    step.structure ||
+    typeof step.from !== "number" ||
+    step.from < 1
+  )
+    return false;
+  const slice = step.slice;
+  if (slice === undefined) return true;
+  if (!isPlainObject(slice) || slice.openStart || slice.openEnd || !Array.isArray(slice.content))
+    return false;
+  let length = 0;
+  for (const part of slice.content) {
+    if (!isPlainObject(part) || part.type !== "text" || typeof part.text !== "string") return false;
+    length += part.text.length;
+    if (length > LEKTA_EVENT_TEXT_MAX) return false;
+  }
+  return length > 0;
+}
+
 function isEvent(
   value: unknown,
   expectedSequence: number,
   version: SegmentVersion,
   format: EvidenceSegmentTransactionFormat,
-): value is EvidenceEvent {
+): value is EvidenceEventV5 {
   if (!isPlainObject(value) || !hasEventKeys(value, version)) return false;
   if (
     value.sequence !== expectedSequence ||
@@ -558,6 +639,13 @@ function isEvent(
   }
   if (value.touchedNodeIds !== undefined && !isSortedUniqueStrings(value.touchedNodeIds)) {
     return false;
+  }
+  if (value.source === "lekta") {
+    return (
+      isLektaSuggestion(value.lektaSuggestion) &&
+      (value.touchedNodeIds === undefined || value.touchedNodeIds.length === 1) &&
+      isLektaReplacement(value.steps)
+    );
   }
   return true;
 }
@@ -584,6 +672,15 @@ export function isEvidenceSegmentV2(value: unknown): value is EvidenceSegmentV2 
 export function isEvidenceSegment(value: unknown): value is EvidenceSegment {
   try {
     return isSegmentUnguarded(value, ANY_VERSION);
+  } catch {
+    return false;
+  }
+}
+
+/** Local v5 syntax check only. No claim about profile, text hash or prior acceptances. */
+export function isEvidenceSegmentV5(value: unknown): value is EvidenceSegmentV5 {
+  try {
+    return isSegmentUnguarded(value, ONLY_V5);
   } catch {
     return false;
   }
@@ -647,7 +744,8 @@ function isSegmentUnguarded(value: unknown, schemas: VersionsBySchema): boolean 
   if (previousAfter !== value.finalDocumentHash) return false;
   // A v4 header around content an older version can carry is refused, so the
   // same content never has two schemas (and two hashes).
-  if (version.v4 && !value.events.some(isV4Event)) return false;
+  if (version === V4 && !value.events.some(isV4Event)) return false;
+  if (version === V5 && !value.events.some((event) => event.source === "lekta")) return false;
 
   try {
     canonicalizeJcs(value);

@@ -1,6 +1,7 @@
 // SRV-V18-KODIRANJE-BAZA (Ductus#2055; val 18): the adapter of qualitative
 // coding. Every call is one withActor transaction with the app.* RPCs of
-// migration 20261219390000 (qualitative_coding): the client never writes a table.
+// migrations 20261219390000 (qualitative_coding) and 20261228100000 (STE-KOD-2-SRV,
+// the code a code stands under): the client never writes a table.
 // The material, the codebook and the marked passages are the caller's own and
 // nobody else's: who may do what is decided by the RPCs from the owner relation,
 // never from a role alone, so another person's, an unknown and a malformed id all
@@ -40,7 +41,14 @@ export type QualMaterial = {
   segmentCount: number;
   locked: boolean;
 };
-export type QualCode = CodebookEntry & { segmentCount: number };
+/** `parentId` is the code of the same codebook it stands under, null at the top. */
+export type QualCode = CodebookEntry & { segmentCount: number; parentId: string | null };
+/** What changes of a code: what is left out stays. */
+export type QualCodeChange = {
+  parentId?: string | null;
+  position?: number;
+  text?: { name: string; description: string };
+};
 export type QualSegment = {
   id: string;
   codeId: string;
@@ -61,10 +69,12 @@ const READ_MATERIAL = `SELECT id, title, kind, body AS text, to_char(created_on,
   FROM app.qual_material($1::uuid)`;
 const DELETE_MATERIAL = "SELECT app.delete_qual_material($1::uuid)";
 const CREATE_CODE = "SELECT app.create_qual_code($1::text, $2::text) AS id";
-const LIST_CODES = `SELECT id, name, description, ord AS "order", segment_count AS "segmentCount"
+const LIST_CODES = `SELECT id, name, description, ord AS "order", segment_count AS "segmentCount",
+    parent_id AS "parentId"
   FROM app.qual_codes() ORDER BY ord`;
 const UPDATE_CODE = "SELECT app.update_qual_code($1::uuid, $2::text, $3::text)";
 const MOVE_CODE = "SELECT app.move_qual_code($1::uuid, $2::integer)";
+const SET_CODE_PARENT = "SELECT app.set_qual_code_parent($1::uuid, $2::uuid)";
 const DELETE_CODE = "SELECT app.delete_qual_code($1::uuid, $2::boolean) AS removed";
 const CREATE_SEGMENT = `SELECT app.create_qual_segment($1::uuid, $2::uuid, $3::integer, $4::integer, $5::integer,
     $6::text, $7::text) AS id`;
@@ -91,7 +101,7 @@ type ExportSegment = {
   quote: string;
   memo: string | null;
 };
-type ExportItem = QualCode | ExportSegment;
+type ExportItem = CodebookEntry | ExportSegment;
 
 /** The refusal the RPCs give for an input they would not accept, so a route answers 422 before a round trip. */
 function invalidInput(): never {
@@ -104,6 +114,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 function idOf(value: string): string {
   if (typeof value === "string" && UUID.test(value)) return value;
   throw Object.assign(new Error("not found"), { code: "ZD404" });
+}
+
+/** A parent that cannot be one, a malformed id too, is refused input, whoever's it is; null is the top. */
+function parentOf(value: string | null): string | null {
+  return value === null || (typeof value === "string" && UUID.test(value)) ? value : invalidInput();
 }
 
 const isPosition = (value: unknown): value is number => Number.isInteger(value);
@@ -120,6 +135,28 @@ export function createQualitativeCodingStore(withActor: WithActor) {
       if (rows.length !== 1 || !rows[0]) throw new Error(`expected one ${what}`);
       return rows[0];
     });
+
+  /**
+   * Changes a code in one transaction: all of it or nothing. The parent and the
+   * place go first, since they take the lock of the codebook; the text only holds
+   * the row, so taking it first could wait on a move that waits on it.
+   */
+  const changeCode = async (token: string, id: string, change: QualCodeChange): Promise<void> => {
+    const { parentId, position, text } = change;
+    if (
+      (position !== undefined && (!isPosition(position) || position < 1)) ||
+      (text !== undefined && (!isCodeName(text.name) || !isCodeDescription(text.description)))
+    ) {
+      return invalidInput();
+    }
+    const parent = parentId === undefined ? undefined : parentOf(parentId);
+    return withActor(token, async (tx) => {
+      const code = idOf(id);
+      if (parent !== undefined) await tx.query(SET_CODE_PARENT, [code, parent]);
+      if (position !== undefined) await tx.query(MOVE_CODE, [code, position]);
+      if (text !== undefined) await tx.query(UPDATE_CODE, [code, text.name, text.description]);
+    });
+  };
 
   return {
     /** Keeps a text; the line breaks of a paste are turned into \n. Returns the id. */
@@ -148,27 +185,34 @@ export function createQualitativeCodingStore(withActor: WithActor) {
       withActor(token, async (tx) => {
         await tx.query(DELETE_MATERIAL, [idOf(id)]);
       }),
-    /** Adds a code to the end of the codebook (ZD409 for a name it already has, the case aside). */
-    createCode: async (token: string, name: string, description = "") => {
+    /**
+     * Adds a code to the end of the codebook (ZD409 for a name it already has, the
+     * case aside), under another code of it or at the top. A refused parent (ZD422)
+     * takes the new code back with it.
+     */
+    createCode: async (
+      token: string,
+      name: string,
+      description = "",
+      parentId: string | null = null,
+    ) => {
       if (!isCodeName(name) || !isCodeDescription(description)) return invalidInput();
-      return (await one<{ id: string }>(token, CREATE_CODE, [name, description], "code id")).id;
+      const parent = parentOf(parentId);
+      return withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ id: string }>(CREATE_CODE, [name, description]);
+        if (rows.length !== 1 || !rows[0]) throw new Error("expected one code id");
+        if (parent !== null) await tx.query(SET_CODE_PARENT, [rows[0].id, parent]);
+        return rows[0].id;
+      });
     },
     /** The codebook in its own order, never by use. */
     listCodes: (token: string) =>
       withActor(token, async (tx) => (await tx.query<QualCode>(LIST_CODES, [])).rows),
-    updateCode: async (token: string, id: string, name: string, description = "") => {
-      if (!isCodeName(name) || !isCodeDescription(description)) return invalidInput();
-      return withActor(token, async (tx) => {
-        await tx.query(UPDATE_CODE, [idOf(id), name, description]);
-      });
-    },
+    changeCode,
+    updateCode: (token: string, id: string, name: string, description = "") =>
+      changeCode(token, id, { text: { name, description } }),
     /** Moves a code to a place (1 = first); the others keep their order. */
-    moveCode: async (token: string, id: string, position: number) => {
-      if (!isPosition(position) || position < 1) return invalidInput();
-      return withActor(token, async (tx) => {
-        await tx.query(MOVE_CODE, [idOf(id), position]);
-      });
-    },
+    moveCode: (token: string, id: string, position: number) => changeCode(token, id, { position }),
     /**
      * Deletes a code. With marked passages it is refused (ZD409 confirm_required)
      * unless `confirm` is true, and then they go with it. Returns how many went.
@@ -229,7 +273,9 @@ export function createQualitativeCodingStore(withActor: WithActor) {
           EXPORT_ALL,
           [materialId === undefined ? null : idOf(materialId)],
         );
-        const codebook = rows.flatMap((row) => (row.kind === "code" ? [row.item as QualCode] : []));
+        const codebook = rows.flatMap((row) =>
+          row.kind === "code" ? [row.item as CodebookEntry] : [],
+        );
         const segments = rows.flatMap((row) =>
           row.kind === "segment" ? [row.item as ExportSegment] : [],
         );
