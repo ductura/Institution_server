@@ -4,7 +4,7 @@ import type { Node as PmNode } from "@tiptap/pm/model";
 
 import { EDIT_STEP_FORMAT_V1 } from "../../domain/document/edit-step.ts";
 import type { EvidenceStepReplayerV2 } from "../../domain/forensics/evidence-replay-v2.ts";
-import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
+import type { EvidenceEventV5 } from "../../domain/forensics/evidence-segment-v2.ts";
 
 import { blockwiseDigest } from "./edit-steps-digest.ts";
 import {
@@ -43,11 +43,11 @@ const digestV1 = blockwiseDigest<PmNode>({
 });
 
 /** Replayer of `ductus-edit-steps-v1` for `replayEvidenceSegmentsV2`. */
-export function createEditStepsV1Replayer(): EvidenceStepReplayerV2<PmNode> {
+export function createEditStepsV1Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V1,
     load: loadEditStepsV1Document,
-    apply(document: PmNode, event: EvidenceEventV3): PmNode {
+    apply(document: PmNode, event: EvidenceEventV5): PmNode {
       const run = runEditStepsV1(document, event);
       for (let next = run.next(); ; next = run.next()) {
         if (next.done) {
@@ -60,5 +60,5 @@ export function createEditStepsV1Replayer(): EvidenceStepReplayerV2<PmNode> {
     },
     toCanonical: editStepsV1Canonical,
     digest: digestV1,
-  };
+  } satisfies EvidenceStepReplayerV2<PmNode>;
 }

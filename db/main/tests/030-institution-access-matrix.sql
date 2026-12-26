@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11994);
+SELECT plan(12005);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3373,20 +3373,30 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.read_replay_sessions(text)']) f
+     CROSS JOIN unnest(ARRAY['app.read_replay_sessions(text)', 'app.read_replay_sessions_with_arrivals(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.replay_segment_sessions(text,text[])']) f
+     CROSS JOIN unnest(ARRAY['app.replay_segment_sessions(text,text[])', 'app.replay_arrival_flags(text,text[])']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'REPRO-SESIJE-SRV: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
 );
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_sessions('doc-nema') $$), 1, 9),
   c.outcome, format('REPRO-SESIJE-SRV: %s reads the sessions of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_sessions_with_arrivals('doc-nema') $$), 1, 9),
+  c.outcome, format('REPRO-SESIJE-SRV: %s reads the arrivals of a missing work: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
@@ -5518,6 +5528,11 @@ GRANT USAGE ON SCHEMA institution
   TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 GRANT ALL ON ALL TABLES IN SCHEMA institution
   TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
+-- A row trigger runs before RLS, and that of work_grant asks institution.role_in_force. A generic
+-- plan checks the right to it at once, a plan for the values only when a row can match, so without
+-- the right the answer would depend on the plan. With it, RLS alone refuses under either.
+GRANT EXECUTE ON FUNCTION institution.role_in_force(institution.institution_role)
+  TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
@@ -5536,6 +5551,8 @@ SELECT is(
   format('mistaken grant, Vesna as teacher of K1: %s on %s changes nothing', op, tbl)
 )
 FROM cell WHERE role = 'ductus_app' AND op <> 'SELECT' ORDER BY tbl_n, op_n;
+REVOKE EXECUTE ON FUNCTION institution.role_in_force(institution.institution_role)
+  FROM ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 SELECT is(
   (SELECT concat_ws(' ', (SELECT count(*) FROM institution.institution_settings),
                          (SELECT count(*) FROM institution.institution_role),

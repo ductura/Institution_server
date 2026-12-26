@@ -26096,6 +26096,27 @@
                           }
                         }
                       }
+                    },
+                    "arrivals": {
+                      "additionalProperties": false,
+                      "description": "Per segment hash on this page, every one of them: `receivedAt`, the whole UTC minute in which the server accepted the segment, and `late`, true when it came more than five minutes after the recording minute on the device. The device minute is in the segment. A fact of transport, never of the writer: no delay is named, and the order of the record is that of the chain. The same for owner and teacher. Since 1.472.0.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["receivedAt", "late"],
+                          "properties": {
+                            "receivedAt": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                              "type": "string"
+                            },
+                            "late": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
