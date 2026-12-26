@@ -121,6 +121,16 @@ describe("work.checkpoints.post", () => {
     ]);
   });
 
+  it("passes the revision precondition to the owner transaction and reports stale input", async () => {
+    reply = async () => ({ status: "invalid" });
+    const got = await post(await start(), "izmisljeni-rad-0001", {
+      headers: STUDENT,
+      body: JSON.stringify({ name: NAME, expectedRevision: 3 }),
+    });
+    expect(got.status).toBe(422);
+    expect(calls[0]!.slice(2)).toEqual([NAME, undefined, 3]);
+  });
+
   it("ARH-S9b: passes the request key lower-cased", async () => {
     reply = async () => ({ status: "ok", outcome: "saved", revision: 4 });
     const base = await start();
@@ -134,6 +144,13 @@ describe("work.checkpoints.post", () => {
 
   it.each([
     ["a revision the client claims for itself", { name: NAME, revision: 3 }],
+    ["zero expected revision", { name: NAME, expectedRevision: 0 }],
+    ["fractional expected revision", { name: NAME, expectedRevision: 1.5 }],
+    ["unsafe expected revision", { name: NAME, expectedRevision: 2 ** 53 }],
+    [
+      "two conditions",
+      { name: NAME, expectedRevision: 3, requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab" },
+    ],
     ["no name", {}],
     ["an empty name", { name: "" }],
     ["a space at either end", { name: " Uvod " }],

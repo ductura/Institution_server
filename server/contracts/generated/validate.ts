@@ -10162,7 +10162,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['name'] === 'string') &&
       local0.test(value['name']) &&
       (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['name', 'requestKey'].includes(key))
+      (value['expectedRevision'] !== undefined ? ((typeof value['expectedRevision'] === 'number' && Number.isInteger(value['expectedRevision'])) && value['expectedRevision'] <= 9007199254740991 && value['expectedRevision'] >= 1) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'requestKey', 'expectedRevision'].includes(key))
     )
   }
   })(),
