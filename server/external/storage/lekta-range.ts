@@ -1,5 +1,21 @@
 import type { Node as PmNode, ResolvedPos } from "@tiptap/pm/model";
 
+type ParsedRangeStep = { stepType: string; from?: number; to?: number; structure?: true };
+
+/** Checks the range of the single replacement after the format-specific reader. */
+export function hasLektaReplacementRange(
+  document: PmNode,
+  steps: readonly ParsedRangeStep[],
+): boolean {
+  const step = steps[0];
+  return (
+    steps.length === 1 &&
+    step?.stepType === "replace" &&
+    step.structure !== true &&
+    isLektaRangeWithinTextblock(document, step.from, step.to)
+  );
+}
+
 /** Checks a Lekta replacement against the document immediately before the event. */
 export function isLektaRangeWithinTextblock(document: PmNode, from: unknown, to: unknown): boolean {
   if (

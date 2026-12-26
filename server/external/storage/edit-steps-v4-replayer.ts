@@ -5,7 +5,7 @@ import { Fragment } from "@tiptap/pm/model";
 import {
   EDIT_STEP_FORMAT_V4,
   EDIT_STEP_FORMAT_V5,
-  type EvidenceEventV3,
+  type EvidenceEventV5,
   type EvidenceStepReplayerV2,
 } from "../../domain/index.ts";
 
@@ -44,16 +44,16 @@ const digestV4 = digestOf(editStepsV4Canonical);
 const digestV5 = digestOf(editStepsV5Canonical);
 
 /** Replayer of `ductus-edit-steps-v4` for `replayEvidenceSegmentsV2`. */
-export function createEditStepsV4Replayer(): EvidenceStepReplayerV2<EditStepsV4Document> {
+export function createEditStepsV4Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V4,
     load: loadEditStepsV4Document,
-    apply(state, event: EvidenceEventV3) {
+    apply(state, event: EvidenceEventV5) {
       return applyRun(runEditStepsV4(state, event));
     },
     toCanonical: editStepsV4Canonical,
     digest: digestV4,
-  };
+  } satisfies EvidenceStepReplayerV2<EditStepsV4Document>;
 }
 
 /**
@@ -61,11 +61,11 @@ export function createEditStepsV4Replayer(): EvidenceStepReplayerV2<EditStepsV4D
  * §9): the v4 rules over the schema of v5. It loads only a document v5 and
  * reads only steps of v5, as the v4 replayer only v4.
  */
-export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4Document> {
+export function createEditStepsV5Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V5,
     load: loadEditStepsV5Document,
-    apply(state, event: EvidenceEventV3) {
+    apply(state, event: EvidenceEventV5) {
       if (!browserParagraphDefaults(event)) return applyRun(runEditStepsV5(state, event));
       // Browser v5 writes indent:0 even on an unindented paragraph. Apply
       // its exact PM defaults for boundary checks and removed-range hashes.
@@ -81,7 +81,7 @@ export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4D
     },
     toCanonical: editStepsV5Canonical,
     digest: digestV5,
-  };
+  } satisfies EvidenceStepReplayerV2<EditStepsV4Document>;
 }
 
 /** Runs one event, checking each claim's hash at the point the rules ask for it. */
@@ -109,7 +109,7 @@ function claimHolds({ canonical, recorded }: RemovedRangeClaim): boolean {
   return false;
 }
 
-function browserParagraphDefaults(event: EvidenceEventV3): boolean {
+function browserParagraphDefaults(event: EvidenceEventV5): boolean {
   return event.steps.some(
     ({ slice, stepType, removedSha256 }) =>
       (stepType === "replace" && typeof removedSha256 === "string") ||
