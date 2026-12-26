@@ -2,9 +2,9 @@
 // the year at the end, vol./no./pp., "[Online]. Available" for web sources), so it is a separate function
 // and the shared formatter in ./format stays untouched: Vancouver and FPZG lines are byte-identical.
 // The rules are written in our own words from the public IEEE Reference Guide (IEEE Author Center).
-import { normalizePages } from "./format.ts";
+import { fieldReader, marked, normalizePages, publishedAt, spaced } from "./format.ts";
 import type { CitationStyle } from "./style.ts";
-import { CitationInputError, type Author, type Person, type Source } from "./types.ts";
+import { CitationInputError, type Author, type IncompleteSource, type Person } from "./types.ts";
 
 /** Labels fixed by the style itself (not by the Croatian interface): they stay in English. */
 const IEEE_LABELS = {
@@ -103,39 +103,61 @@ function quoted(title: string, closing: "," | "."): string {
   return /[.?!]$/.test(title) ? `"${title}"` : `"${title}${closing}"`;
 }
 
+const listed = (parts: readonly string[]): string => parts.filter(Boolean).join(", ");
+
 /** The IEEE line of one source, without the list number. */
-export function formatIeeeBibliographyEntry(source: Source, style: CitationStyle): string {
-  if (source.authors.length === 0) throw new CitationInputError("at least one author is required");
-  if (!Number.isInteger(source.year) || source.year < 1000 || source.year > 9999) {
-    throw new CitationInputError("year must be a four-digit integer");
-  }
-  const authors = authorList(source.authors);
+export function formatIeeeBibliographyEntry(
+  source: IncompleteSource,
+  style: CitationStyle,
+  incomplete?: string,
+): string {
+  const read = fieldReader(source, incomplete);
+  const lead = source.authors === undefined ? "" : `${authorList(source.authors)}, `;
   const title = required(source.title, "title");
+  const year = source.year === undefined ? "" : String(source.year);
+  const pages = source.pages === undefined ? "" : pagesPart(source.pages, style);
+  /** The quoted title and what is known after it. */
+  const after = (rest: string): string =>
+    marked(`${lead}${quoted(title, rest ? "," : ".")}${rest && ` ${rest}.`}`, read, incomplete);
   switch (source.type) {
-    case "book":
-      return `${authors}, ${title}. ${required(source.place, "place")}: ${required(source.publisher, "publisher")}, ${source.year}.`;
-    case "article": {
-      const parts = [
-        required(source.journal, "journal"),
-        source.volume?.trim() ? `${IEEE_LABELS.volume} ${source.volume.trim()}` : "",
-        source.issue?.trim() ? `${IEEE_LABELS.issue} ${source.issue.trim()}` : "",
-        source.pages === undefined ? "" : pagesPart(source.pages, style),
-        String(source.year),
-      ].filter((part) => part !== "");
-      return `${authors}, ${quoted(title, ",")} ${parts.join(", ")}.`;
+    case "book": {
+      const rest = listed([publishedAt(source, read), year]);
+      return marked(`${lead}${title}.${rest && ` ${rest}.`}`, read, incomplete);
     }
+    case "article":
+      return after(
+        listed([
+          read(source.journal, "journal"),
+          source.volume?.trim() ? `${IEEE_LABELS.volume} ${source.volume.trim()}` : "",
+          source.issue?.trim() ? `${IEEE_LABELS.issue} ${source.issue.trim()}` : "",
+          pages,
+          year,
+        ]),
+      );
     case "chapter": {
-      if (source.editors.length === 0)
-        throw new CitationInputError("at least one editor is required");
-      const editors = `${joinNames(source.editors.map(editorName))}, ${source.editors.length > 1 ? IEEE_LABELS.editors : IEEE_LABELS.editor}`;
-      const where = `${required(source.place, "place")}: ${required(source.publisher, "publisher")}`;
-      const tail = [
-        `${where}, ${source.year}`,
-        ...(source.pages === undefined ? [] : [pagesPart(source.pages, style)]),
-      ].join(", ");
-      return `${authors}, ${quoted(title, ",")} ${IEEE_LABELS.in} ${required(source.bookTitle, "book title")}, ${editors} ${tail}.`;
+      const names = source.editors ?? [];
+      const editors = read(joinNames(names.map(editorName)), "editor");
+      const book = listed([
+        read(source.bookTitle, "book title"),
+        editors && `${editors}, ${names.length > 1 ? IEEE_LABELS.editors : IEEE_LABELS.editor}`,
+      ]);
+      const tail = listed([publishedAt(source, read), year, pages]);
+      const inBook = book && `${IEEE_LABELS.in} ${book}`;
+      // The label of the editors closes their part; the title of the book alone does not.
+      return after(editors ? spaced([inBook, tail]) : listed([inBook, tail]));
     }
-    case "web":
-      return `${authors}, ${quoted(title, ",")} ${source.year}. ${IEEE_LABELS.online} ${required(source.url, "url")}. ${IEEE_LABELS.accessed} ${accessedDate(source.accessed)}.`;
+    case "web": {
+      const url = read(source.url, "url");
+      const accessed = read(source.accessed, "accessed");
+      return after(
+        [
+          year,
+          url && `${IEEE_LABELS.online} ${url}`,
+          accessed && `${IEEE_LABELS.accessed} ${accessedDate(accessed)}`,
+        ]
+          .filter(Boolean)
+          .join(". "),
+      );
+    }
   }
 }

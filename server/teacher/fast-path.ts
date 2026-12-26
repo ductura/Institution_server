@@ -47,6 +47,8 @@ const CITATION_RENDERING = {
   style: parseCitationStyle(fpzgCitation),
   orphanMark: "[?]",
   viaJoiner: workExportHr.citationViaJoiner,
+  // The mark of the printed work, so the teacher reads the same citation in both.
+  incompleteMark: workExportHr.incompleteSource,
 };
 
 // ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously

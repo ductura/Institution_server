@@ -4,7 +4,8 @@ import data from "./document-format-v5.json" with { type: "json" };
  * The constants of document v5 an editor needs (ED-OGL-POPISI-SRV,
  * docs/contracts/document-schema-v5.md): the version, the step format, the
  * paragraph alignments, the deepest paragraph indent, the number of list
- * levels, the bounds of the optional table and image fields (ED-POB-64-SRV)
+ * levels, the bounds of the optional table and image fields (ED-POB-64-SRV),
+ * the fields of a source (ED-POB-26-SRV)
  * and the canonical mark order. The data @ductura/contracts publishes
  * as document/format-v5.json; read strictly here, so a stray key or a value
  * of another shape fails at load. tests/contracts/document-format-domain.test.ts
@@ -30,8 +31,22 @@ export type DocumentFormatV5 = {
   readonly columnAlignments: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
+  /** The fields every source must have; all others may be absent (ED-POB-26-SRV). */
+  readonly sourceRequired: readonly string[];
+  /** The optional fields of every source, whatever its type. */
+  readonly sourceOptional: readonly string[];
+  /**
+   * Per type: `complete` are the fields a complete source has (one that lacks
+   * any is shown as incomplete), `other` its own fields that are never missed.
+   */
+  readonly sourceTypeFields: Readonly<Record<string, SourceTypeFields>>;
+  readonly maxSourceEditionCodePoints: number;
+  readonly maxSourceSeriesCodePoints: number;
+  readonly maxSourceDoiLength: number;
+  readonly maxSourceTranslators: number;
   readonly markOrder: readonly string[];
 };
+type SourceTypeFields = { readonly complete: readonly string[]; readonly other: readonly string[] };
 
 const KEYS = [
   "chartKinds",
@@ -43,11 +58,18 @@ const KEYS = [
   "maxImageAltCodePoints",
   "maxParagraphIndent",
   "maxRowHeightPt",
+  "maxSourceDoiLength",
+  "maxSourceEditionCodePoints",
+  "maxSourceSeriesCodePoints",
+  "maxSourceTranslators",
   "minColumnWidth",
   "minTableColumnPercent",
   "minTableWidthPercent",
   "paragraphAlignments",
   "schemaVersion",
+  "sourceOptional",
+  "sourceRequired",
+  "sourceTypeFields",
   "stepFormat",
   "tableAlignments",
 ].join(",");
@@ -74,6 +96,31 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
       new Set(list).size === list.length;
     return ok ? Object.freeze([...(list as string[])]) : fail(key);
   };
+  const names = (list: unknown, key: string): readonly string[] =>
+    Array.isArray(list) &&
+    list.every((name) => typeof name === "string" && /^[a-z]+(?:[A-Z][a-z]+)*$/u.test(name)) &&
+    new Set(list).size === list.length
+      ? Object.freeze([...(list as string[])])
+      : fail(key);
+  const typeFields = (key: string): Readonly<Record<string, SourceTypeFields>> => {
+    const types = value[key];
+    if (typeof types !== "object" || types === null || Object.keys(types).length === 0) {
+      return fail(key);
+    }
+    return Object.freeze(
+      Object.fromEntries(
+        Object.entries(types).map(([type, own]: [string, unknown]) => {
+          if (typeof own !== "object" || own === null) return fail(key);
+          if (Object.keys(own).sort().join(",") !== "complete,other") fail(key);
+          const { complete, other } = own as Record<string, unknown>;
+          return [
+            type,
+            Object.freeze({ complete: names(complete, key), other: names(other, key) }),
+          ];
+        }),
+      ),
+    );
+  };
   const count = (key: string, min: number): number => {
     const n = value[key];
     return typeof n === "number" && Number.isSafeInteger(n) && n >= min ? n : fail(key);
@@ -93,6 +140,13 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxRowHeightPt: count("maxRowHeightPt", 1),
     columnAlignments: words("columnAlignments"),
     chartKinds: words("chartKinds"),
+    sourceRequired: names(value.sourceRequired, "sourceRequired"),
+    sourceOptional: names(value.sourceOptional, "sourceOptional"),
+    sourceTypeFields: typeFields("sourceTypeFields"),
+    maxSourceEditionCodePoints: count("maxSourceEditionCodePoints", 1),
+    maxSourceSeriesCodePoints: count("maxSourceSeriesCodePoints", 1),
+    maxSourceDoiLength: count("maxSourceDoiLength", 1),
+    maxSourceTranslators: count("maxSourceTranslators", 1),
     markOrder: words("markOrder"),
   });
 }

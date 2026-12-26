@@ -52,6 +52,29 @@ export type WebSource = SourceBase & {
 
 export type Source = BookSource | ArticleSource | ChapterSource | WebSource;
 
+/**
+ * A source that may lack fields its type asks for (document v5 §2.12). Every
+ * `Source` is one. The formatters refuse a missing field unless they are given
+ * the mark of an incomplete source; then they leave it out and add the mark.
+ */
+export type IncompleteSource = {
+  type: Source["type"];
+  title: string;
+  authors?: readonly Author[];
+  year?: number;
+  yearSuffix?: string;
+  place?: string;
+  publisher?: string;
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
+  editors?: readonly Person[];
+  bookTitle?: string;
+  url?: string;
+  accessed?: string;
+};
+
 export class CitationInputError extends Error {
   constructor(message: string) {
     super(message);

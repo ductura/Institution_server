@@ -6,7 +6,7 @@ import type {
   CanonicalDocumentV2,
   CanonicalDocumentV3,
   CitationNodeV3,
-  DocumentSource,
+  DocumentSourceV5,
   RichDocument,
 } from "../document/index.ts";
 import { footnoteNotes, type CitationWords, type Cited } from "./footnote-notes.ts";
@@ -20,7 +20,7 @@ import {
 import { formatNumberedBibliographyEntry } from "./numbered.ts";
 import type { CitationStyle } from "./style.ts";
 import { PRINTED_STYLES, type PrintedStyleId } from "./styles.ts";
-import { CitationInputError, type Source } from "./types.ts";
+import { CitationInputError, type IncompleteSource } from "./types.ts";
 
 export type PrintedCitation = {
   readonly text: string;
@@ -80,7 +80,7 @@ function formatted(format: () => string): string | null {
   }
 }
 
-function sourceWithoutId({ id: _id, ...source }: DocumentSource): Source {
+function sourceWithoutId({ id: _id, ...source }: DocumentSourceV5): IncompleteSource {
   return source;
 }
 
@@ -112,11 +112,17 @@ type Listed = {
 };
 
 /** Numbers by first citation, in the text and in the list. */
-function numbered(cited: ReadonlyMap<string, Source>, style: CitationStyle): Listed {
+function numbered(
+  cited: ReadonlyMap<string, IncompleteSource>,
+  style: CitationStyle,
+  incomplete: string,
+): Listed {
   const numbers = new Map<string, number>();
   const entries: string[] = [];
   for (const [id, source] of cited) {
-    const entry = formatted(() => formatNumberedBibliographyEntry(numbers.size + 1, source, style));
+    const entry = formatted(() =>
+      formatNumberedBibliographyEntry(numbers.size + 1, source, style, incomplete),
+    );
     if (entry === null) continue;
     numbers.set(id, numbers.size + 1);
     entries.push(entry);
@@ -137,13 +143,15 @@ function numbered(cited: ReadonlyMap<string, Source>, style: CitationStyle): Lis
  * text shows too; a note in the footnote system names the work, so its list has none.
  */
 function byAuthor(
-  cited: ReadonlyMap<string, Source>,
+  cited: ReadonlyMap<string, IncompleteSource>,
   style: CitationStyle,
   letters: boolean,
+  incomplete: string,
 ): Listed {
+  const entryOf = (source: IncompleteSource) => formatBibliographyEntry(source, style, incomplete);
   // By id first, so that the letters do not depend on the order of the citations (as the sheet).
   const keyed = [...cited]
-    .filter(([, source]) => formatted(() => formatBibliographyEntry(source, style)) !== null)
+    .filter(([, source]) => formatted(() => entryOf(source)) !== null)
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([id, source]) => ({ id, ...source }));
   // The letters also order works of one author and year, so the list without them reads the same.
@@ -152,20 +160,23 @@ function byAuthor(
   );
   const byId = new Map(ordered.map((source) => [source.id, source]));
   return {
-    entries: ordered.map((source) => formatBibliographyEntry(source, style)),
+    entries: ordered.map(entryOf),
     inText: (id, locator) => {
       const source = byId.get(id);
       return source === undefined
         ? null
-        : formatted(() => formatCitationInText(source, style, locator));
+        : formatted(() => formatCitationInText(source, style, locator, incomplete));
     },
   };
 }
 
 /** The sources by first citation, without the ones the document does not have. */
-function citedSources(document: CitingDocument, places: readonly Place[]): Map<string, Source> {
+function citedSources(
+  document: CitingDocument,
+  places: readonly Place[],
+): Map<string, IncompleteSource> {
   const byId = new Map(document.sources.map((source) => [String(source.id), source]));
-  const cited = new Map<string, Source>();
+  const cited = new Map<string, IncompleteSource>();
   for (const place of places) {
     if (place.kind !== "citation") continue;
     const source = byId.get(place.node.sourceId);
@@ -178,13 +189,14 @@ function citedSources(document: CitingDocument, places: readonly Place[]): Map<s
 /** Every citation in the footnote system: a note of its own, or text of the note it stands in. */
 function inFootnotes(
   places: readonly Place[],
-  cited: ReadonlyMap<string, Source>,
+  cited: ReadonlyMap<string, IncompleteSource>,
   style: CitationStyle,
   words: CitationWords,
 ): PrintedCitation[] {
   const known = new Map(
     [...cited].filter(
-      ([, source]) => formatted(() => formatBibliographyEntry(source, style)) !== null,
+      ([, source]) =>
+        formatted(() => formatBibliographyEntry(source, style, words.incomplete)) !== null,
     ),
   );
   const notes = footnoteNotes(style, words, known);
@@ -217,10 +229,13 @@ export function printedReferences(
   const places = placesOf(document);
   const cited = citedSources(document, places);
   if (styleId === "fusnote") {
-    const { entries } = byAuthor(cited, style, false);
+    const { entries } = byAuthor(cited, style, false, words.incomplete);
     return { citations: inFootnotes(places, cited, style, words), entries };
   }
-  const list = style.style === "numeric" ? numbered(cited, style) : byAuthor(cited, style, true);
+  const list =
+    style.style === "numeric"
+      ? numbered(cited, style, words.incomplete)
+      : byAuthor(cited, style, true, words.incomplete);
   const inText = places.filter((place) => place.kind === "citation");
   const texts = joined(
     inText.map(({ node }) => {
