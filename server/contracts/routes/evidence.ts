@@ -401,6 +401,24 @@ export const commitPaste = defineRoute({
   errors: COMMIT_ERRORS,
 });
 
+export const commitImport = defineRoute({
+  id: "evidence.commit-import.post",
+  method: "POST",
+  path: "/api/v1/evidence/commit/import",
+  inventory: "app/api/evidence/commit/import/route.ts",
+  access: "student_owner",
+  summary:
+    "evidence.commit-paste.post with one additional v4 event allowed at the start of the segment. " +
+    "An ordinary file import must name a confirmed keyed M8 v1 preview of the same student, " +
+    "document and base revision by importId and importManifestSha256. The replayed insertion " +
+    "must match the complete plain paragraph content in order. A missing or mismatched binding " +
+    "is 422 invalid. Only an identical retry can reuse an accepted import. The request, " +
+    "protocols and answers are unchanged.",
+  request: COMMIT_REQUEST,
+  responses: commitResponses(SignedReceiptV4),
+  errors: COMMIT_ERRORS,
+});
+
 // Port of Ductus 078c780 src/server/evidence/submission-route.ts and submission.ts
 // (B-12): the same guards and {status: <code>} answers as open and commit.
 
@@ -911,6 +929,7 @@ export const evidenceRoutes = [
   commit,
   commitV4,
   commitPaste,
+  commitImport,
   submit,
   submitV2,
   submitV3,

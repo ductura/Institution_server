@@ -13,8 +13,8 @@ import { FALLBACK, ROUTES, defineRoute, error, type RouteContract } from "./inde
 import { INVENTORY, PENDING, SERVER_SOURCES } from "./inventory.ts";
 
 // An import or export specifier. Not a quoted key or a word inside one: a
-// property named "from" (a minute span) is data, not an import.
-const IMPORT_RE = /(?<![\w"'.$])(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
+// property named "from" or the last part of a "/commit/import" URL is data.
+const IMPORT_RE = /(?<![\w"'.$])(?<!\/commit\/)(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
 const CONTRACTS_DIR = dirname(fileURLToPath(import.meta.url));
 // Fixed here, not read from the contract, so the fallback cannot be moved to hide a route.
 const FALLBACK_FILE = "app/api/[...path]/route.ts";
@@ -121,6 +121,7 @@ describe("route inventory", () => {
       "profile.isvu-sync.get: app/api/me/isvu-sync/route.ts is not in the inventory",
       "evidence.commit-four.post: app/api/evidence/commit/v4/route.ts is not in the inventory",
       "evidence.commit-paste.post: app/api/evidence/commit/paste/route.ts is not in the inventory",
+      "evidence.commit-import.post: app/api/evidence/commit/import/route.ts is not in the inventory",
       "submission.submit-second.post: app/api/submission/v2/route.ts is not in the inventory",
       "submission.submit-third.post: app/api/submission/v3/route.ts is not in the inventory",
       "submission.submit-fourth.post: app/api/submission/v4/route.ts is not in the inventory",

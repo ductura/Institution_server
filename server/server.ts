@@ -885,6 +885,8 @@ async function main(): Promise<void> {
       // PASTE-IZVOR-SRV: the same commit on /api/v1/evidence/commit/paste, the
       // v4 path that also accepts the source of a paste.
       createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
+      // R-48: a confirmed ordinary M8 import only on the import path.
+      createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true, true),
       // DAN-818: one replay page, read from the same storage as commit writes.
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
       createTeamChangesRouteFor(databases.main, evidenceDeps),

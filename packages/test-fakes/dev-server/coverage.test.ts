@@ -1987,6 +1987,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "evidence.commit-paste.post": {
     request: { ...commit("izmisljena-transakcija-1", 0), path: "/api/v1/evidence/commit/paste" },
   },
+  "evidence.commit-import.post": {
+    request: { ...commit("izmisljena-transakcija-1", 0), path: "/api/v1/evidence/commit/import" },
+  },
   "evidence.open.post": {
     request: {
       path: "/api/v1/evidence/open",

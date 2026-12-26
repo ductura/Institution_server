@@ -178,6 +178,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "evidence.commit.post",
       "evidence.commit-four.post",
       "evidence.commit-paste.post",
+      "evidence.commit-import.post",
       "student.assistant-request.post",
       "student.practice-feedback.post",
     ],

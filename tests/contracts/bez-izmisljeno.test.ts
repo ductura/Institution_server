@@ -56,6 +56,7 @@ const HASH_PINNED_ROUTES = new Set([
   "evidence.commit.post",
   "evidence.commit-four.post",
   "evidence.commit-paste.post",
+  "evidence.commit-import.post",
   "evidence.open.post",
 ]);
 const HASH_PINNED_FILES = new Set([...HASH_PINNED_ROUTES].map((r: string) => `${r}.json`));

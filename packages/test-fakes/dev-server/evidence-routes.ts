@@ -265,6 +265,8 @@ export const EVIDENCE_HANDLERS: Handlers = {
   // PASTE-IZVOR-SRV: the paste source path answers as the v4 path; the same body.
   "evidence.commit-paste.post": (ctx) =>
     commitEvidence(ctx as unknown as Context<"evidence.commit.post">),
+  "evidence.commit-import.post": (ctx) =>
+    commitEvidence(ctx as unknown as Context<"evidence.commit.post">),
   "evidence.replay.post": ({ state, account, body, now }) => {
     const work = state.works.find((w) => w.documentId === body.documentId);
     const reader = readerOf(state, work, account);

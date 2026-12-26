@@ -200,13 +200,15 @@ export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplaye
  * storage. `segmentFour` is evidence.commit-four.post, the path that
  * accepts a v4 segment (ED-D-AITRANSFER-SRV); absent is evidence.commit.post.
  * With it, `pasteSource` is evidence.commit-paste.post, which also accepts the
- * source of a paste (PASTE-IZVOR-SRV).
+ * source of a paste (PASTE-IZVOR-SRV). Only the fourth path, with all three
+ * flags set, also admits verified ordinary M8 imports (R-48).
  */
 export function createEvidenceCommitRouteFor(
   main: Databases["main"],
   deps: EvidenceIngestDependencies,
   segmentFour = false,
   pasteSource = false,
+  ordinaryImport = false,
 ): Route {
   const committer = createEvidenceCommitter(main.withActor, deps.signer);
   return createEvidenceCommitRoute({
@@ -219,10 +221,12 @@ export function createEvidenceCommitRouteFor(
       textReplayerOf,
       acceptV4: segmentFour,
       acceptPasteSource: segmentFour && pasteSource,
+      acceptOrdinaryImport: segmentFour && pasteSource && ordinaryImport,
     }),
     asyncSigning: deps.asyncSigning === true,
     segmentFour,
     pasteSource: segmentFour && pasteSource,
+    ordinaryImport: segmentFour && pasteSource && ordinaryImport,
   });
 }
 

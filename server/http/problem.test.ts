@@ -92,6 +92,7 @@ const CODE_IN_STATUS = new Set([
   "evidence.commit-four.post",
   // PASTE-IZVOR-SRV: the paste source path answers as evidence.commit-four.post.
   "evidence.commit-paste.post",
+  "evidence.commit-import.post",
   "submission.submit.post",
   // PIL-K-IZJAVA-SRV: the second major of the submission answers as the first.
   "submission.submit-second.post",

@@ -35,6 +35,7 @@ describe("the routes outside the check", () => {
       "client.context.post",
       "client.error.post",
       "evidence.commit-four.post",
+      "evidence.commit-import.post",
       "evidence.commit-paste.post",
       "evidence.commit.post",
       "evidence.open.post",
