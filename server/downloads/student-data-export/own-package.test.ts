@@ -22,9 +22,12 @@ import {
 import {
   digestSubmissionReceiptPayloadV2,
   isSignedSubmissionReceiptV2,
+  KNOWN_PRINT_VERSIONS,
   REVISION_ZERO_V4_JCS,
+  type PrintedStyleId,
   verifySignedSubmissionReceiptV2,
 } from "../../domain/index.ts";
+import { renderWorkDocx } from "../export/index.ts";
 import {
   buildPortableRecord,
   PENDING_DAILY_ROOT,
@@ -37,6 +40,7 @@ import {
   type OwnWorksPackageContents,
   type OwnWorksPackageOptions,
 } from "./index.ts";
+import type { OwnWorksPrint } from "./own-package.ts";
 
 const decoder = new TextDecoder();
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -47,6 +51,7 @@ const BODY = REVISION_ZERO_V4_JCS;
 const CODE = "DK7M-4Q9P-X2HT-R8VN";
 const REQUESTED_AT = "2026-11-20T10:58:00.123Z";
 const SAVED_AT = "2026-11-18T08:00:00.000Z";
+const PRINT: OwnWorksPrint = { citationStyle: "fpzg", printVersion: 1 };
 
 const options: OwnWorksPackageOptions = {
   origin: ORIGIN,
@@ -54,7 +59,7 @@ const options: OwnWorksPackageOptions = {
   docxLabels: merlinHr.exportLabels,
   convertPdf: null,
   readme: "Izmisljeni opis paketa.",
-  citationsNotPrinted: "Izmisljena oznaka o navodima.",
+  notPrinted: "Izmisljena oznaka o ispisu.",
 };
 const fakePdf = async () => Buffer.from("%PDF-izmisljeni");
 
@@ -96,6 +101,7 @@ async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
           ],
         },
         team: null,
+        print: PRINT,
       },
       {
         workId: WORK_A,
@@ -107,6 +113,7 @@ async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
         latest: { revision: 7, body: BODY, savedAt: SAVED_AT },
         evidence: null,
         team: null,
+        print: PRINT,
       },
     ],
     submissions: [
@@ -118,6 +125,7 @@ async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
         requestedAt: REQUESTED_AT,
         artifactSha256: sha(new TextEncoder().encode(submitted)),
         body: submitted,
+        print: PRINT,
         receipt: {
           payload: source.receiptPayload,
           payloadDigestSha256: source.payloadDigestSha256,
@@ -167,48 +175,91 @@ const manifestOf = (files: Map<string, Uint8Array>) =>
     files: { name: string; bytes: number; sha256: string }[];
   };
 
-/** One of the shared examples (DAN-1678): a v4 work that cites. */
-const CITING = JSON.stringify(
-  (
-    JSON.parse(
-      readFileSync(new URL("../../domain/citation/examples.json", import.meta.url), "utf8"),
-    ) as { cases: { document: unknown }[] }
-  ).cases[0]!.document,
-);
+/** The shared examples (DAN-1678): v4 works that cite, with what each style prints. */
+const { cases } = JSON.parse(
+  readFileSync(new URL("../../domain/citation/examples.json", import.meta.url), "utf8"),
+) as { cases: { document: { schemaVersion: number } }[] };
+const CITING = JSON.stringify(cases[0]!.document);
+/** The work's own export of the same text, the one the package has to match. */
+const ownExport = (body: string, revision: number, savedAt: string, style: PrintedStyleId) => {
+  const docx = renderWorkDocx({
+    body,
+    revision,
+    savedAt,
+    labels: options.docxLabels,
+    citations: { kind: "styled", style },
+  });
+  if (docx.status !== "rendered") throw new Error(docx.reason);
+  return sha(docx.bytes);
+};
 
 describe("buildOwnWorksPackage", () => {
-  it("says which work has files without its citations, and nothing for the others", async () => {
-    const c = await contents();
-    const [first, second] = c.works;
-    const citing = { ...first!, latest: { ...first!.latest!, body: CITING } };
-    const files = unzipStored((await built({ ...c, works: [citing, second!] })).bytes);
-    const manifest = manifestOf(files);
-    const marked = manifest.works.filter((work) => work.gaps.includes("citations_not_printed"));
-    expect(marked.map((work) => work.workId)).toEqual([WORK_B]);
-    expect(manifest.works.flatMap((work) => work.submissions.flatMap((s) => s.gaps))).not.toContain(
-      "citations_not_printed",
+  it.each([4, 5])("prints a v%i work as its own export, in the style of each text", async (v) => {
+    const body = JSON.stringify({ ...cases[0]!.document, schemaVersion: v });
+    const c = await contents(body);
+    const [last, submitted] = c.works;
+    const files = unzipStored(
+      (
+        await built({
+          ...c,
+          works: [
+            {
+              ...last!,
+              latest: { ...last!.latest!, body },
+              print: { citationStyle: "ieee", printVersion: 1 },
+            },
+            // The style of now does not reach the submission.
+            { ...submitted!, print: { citationStyle: "ieee", printVersion: 1 } },
+          ],
+          submissions: [{ ...c.submissions[0]!, print: { citationStyle: "apa", printVersion: 1 } }],
+        })
+      ).bytes,
     );
-    expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(
-      `${options.readme}\n\n${marked[0]!.folder}: ${options.citationsNotPrinted}\n`,
-    );
-    // The stored text still holds every citation.
-    expect(decoder.decode(files.get(`${marked[0]!.folder}/zadnja-verzija.json`)!)).toBe(CITING);
+    const { works } = manifestOf(files);
+    const folder = (id: string) => works.find((work) => work.workId === id)!.folder;
+    const ofLast = sha(files.get(`${folder(WORK_B)}/zadnja-verzija.docx`)!);
+    const ofSubmission = sha(files.get(`${folder(WORK_A)}/predaja-01/rad.docx`)!);
+    expect(ofLast).toBe(ownExport(body, 2, SAVED_AT, "ieee"));
+    expect(ofLast).not.toBe(ownExport(body, 2, SAVED_AT, "apa"));
+    expect(ofSubmission).toBe(ownExport(body, PAYLOAD.revision, REQUESTED_AT, "apa"));
+    expect(ofSubmission).not.toBe(ownExport(body, PAYLOAD.revision, REQUESTED_AT, "ieee"));
+    expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(`${options.readme}\n`);
   });
 
-  it("says it for a submission too, on that submission and once in the notice", async () => {
-    const files = unzipStored((await built(await contents(CITING))).bytes);
-    const manifest = manifestOf(files);
-    const [submitted, other] = [WORK_A, WORK_B].map((id) =>
-      manifest.works.find((work) => work.workId === id)!,
-    );
-    expect(submitted!.submissions.map((s) => s.gaps.includes("citations_not_printed"))).toEqual([
-      true,
-    ]);
-    expect(other!.gaps).not.toContain("citations_not_printed");
-    expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(
-      `${options.readme}\n\n${submitted!.folder}: ${options.citationsNotPrinted}\n`,
-    );
-  });
+  it.each([[null], [KNOWN_PRINT_VERSIONS.at(-1)! + 1]])(
+    "under the print version %s gives the exact text only, and says so on that work",
+    async (printVersion) => {
+      const c = await contents(CITING);
+      const files = unzipStored(
+        (
+          await built(
+            {
+              ...c,
+              submissions: [
+                { ...c.submissions[0]!, print: { citationStyle: "apa", printVersion } },
+              ],
+            },
+            { ...options, convertPdf: fakePdf },
+          )
+        ).bytes,
+      );
+      const { works } = manifestOf(files);
+      const [submitted, other] = [WORK_A, WORK_B].map((id) => works.find((w) => w.workId === id)!);
+      const [submission] = submitted!.submissions;
+      expect(submission!.gaps).toEqual(["print_version_unknown"]);
+      expect(submission!.files).toEqual([
+        "izjava.json",
+        "predani-tekst.json",
+        "prenosivi-zapis.zip",
+      ]);
+      expect(decoder.decode(files.get(`${submission!.folder}/predani-tekst.json`)!)).toBe(CITING);
+      expect(other!.gaps).toEqual([]);
+      expect(other!.latestVersion!.files).toContain("zadnja-verzija.docx");
+      expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(
+        `${options.readme}\n\n${submitted!.folder}: ${options.notPrinted}\n`,
+      );
+    },
+  );
 
   it("holds the expected names, the same portable record bytes and a verifying signature", async () => {
     const c = await contents();

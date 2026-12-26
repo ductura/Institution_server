@@ -233,7 +233,7 @@ describe("createStudentDataExportJobWorker with own exports", () => {
     docxLabels: {} as never,
     convertPdf: null,
     readme: "Izmišljena obavijest.",
-    citationsNotPrinted: "Izmišljena oznaka.",
+    notPrinted: "Izmišljena oznaka.",
   };
 
   it("prepares, stores and marks ready an own export without a delivery channel", async () => {
@@ -316,6 +316,7 @@ describe("createStudentDataExportJobWorker with own exports", () => {
               submissionId: "00000000-0000-4000-8000-00000000e0c1",
               documentId: "izmisljeni-rad",
               artifactSha256: "a".repeat(64),
+              print: { citationStyle: "fpzg" as const, printVersion: 1 },
             },
           ],
           declarations: [],

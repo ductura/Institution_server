@@ -161,7 +161,7 @@ it("asks, prepares and hands out a person's package of all their works once", as
           docxLabels: WORK_DOCX_LABELS,
           convertPdf: null,
           readme: "Izmišljena obavijest paketa.",
-          citationsNotPrinted: "Izmišljena oznaka o navodima.",
+          notPrinted: "Izmišljena oznaka o ispisu.",
         },
       });
     try {
