@@ -7,6 +7,7 @@ import {
   isEvidenceSegmentSchema,
   isEvidenceSegmentV5,
 } from "./evidence-segment-v2.ts";
+import { verifyLektaEventHashes } from "./evidence-segment-v5.ts";
 import { canonicalizeJcs } from "./jcs.ts";
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -195,5 +196,86 @@ describe("Lekta segment v5 (T1–T4, T10, T13)", () => {
       ],
     ])
       expect(valid({ steps })).toBe(false);
+  });
+});
+
+describe("T5: Lekta event text and suggestion hashes", () => {
+  // Independent answers from Python hashlib over UTF-8 and sorted compact JSON
+  // (ASCII keys and values only in these suggestion objects).
+  it.each([
+    ["č", "33a45fa2a5242d3ac2511e58db70d6b38b0f3f4d63b5bc88c2f2ee114f3ffbe9"],
+    ["c\u030c", "f9dac19e13e68f80bbc561f87d1830af9bc805a0402383fd271acc5607b28984"],
+    ["", "fdf8a1ed9a1690505409d6190280335771a4736ecf1e6d91025fcb4067555cb3"],
+  ] as const)(
+    "checks the exact inserted text %j, including a deletion",
+    async (text, suggestionSha256) => {
+      const deletion = { stepType: "replace", from: 1, to: 2, removedSha256: sha("x") };
+      const steps = [text ? { ...replace(text), ...deletion } : deletion];
+      const event = {
+        source: "lekta",
+        steps,
+        lektaSuggestion: { ...suggestion, textSha256: sha(text) },
+      };
+      expect(await verifyLektaEventHashes(segment({ source: "editor" }, event))).toEqual({
+        ok: true,
+        links: [{ sequence: 2, suggestionId: suggestion.suggestionId, suggestionSha256 }],
+      });
+      const wrong = {
+        ...event,
+        lektaSuggestion: { ...suggestion, textSha256: sha(text === "č" ? "c\u030c" : "č") },
+      };
+      expect(isEvidenceSegmentV5(segment(wrong))).toBe(true);
+      expect(await verifyLektaEventHashes(segment(wrong))).toEqual({
+        ok: false,
+        reason: "invalid",
+      });
+    },
+  );
+
+  it("joins adjacent text runs across marks without adding separators", async () => {
+    const step = {
+      ...replace(""),
+      slice: {
+        content: [
+          { type: "text", text: "A" },
+          { type: "text", text: "🙂", marks: [{ type: "bold" }] },
+        ],
+      },
+    };
+    const event = {
+      ...accepted,
+      steps: [step],
+      lektaSuggestion: { ...suggestion, textSha256: sha("A🙂") },
+    };
+    expect(await verifyLektaEventHashes(segment(event))).toEqual({
+      ok: true,
+      links: [
+        {
+          sequence: 1,
+          suggestionId: suggestion.suggestionId,
+          suggestionSha256: "ab8d991a11713d9d4373218d2ae13a6ce147f02a363125dc5d868eab40384df7",
+        },
+      ],
+    });
+  });
+
+  it("rejects a later mismatch as a whole and checks syntax even for a matching digest", async () => {
+    const other = { ...suggestion, suggestionId: "aaaaaaaa-aaaa-4000-8000-000000000002" };
+    const batch = segment(accepted, { ...accepted, lektaSuggestion: other });
+    const result = verifyLektaEventHashes(batch);
+    other.textSha256 = sha("different");
+    expect(await result).toMatchObject({ ok: true, links: [{ sequence: 1 }, { sequence: 2 }] });
+    expect(await verifyLektaEventHashes(batch)).toEqual({ ok: false, reason: "invalid" });
+    for (const text of ["🙂".repeat(1000), "🙂".repeat(1000) + "!"]) {
+      const item = {
+        ...accepted,
+        steps: [replace(text)],
+        lektaSuggestion: { ...suggestion, textSha256: sha(text) },
+      };
+      expect((await verifyLektaEventHashes(segment(item))).ok).toBe(text.length === 2000);
+    }
+    expect(
+      await verifyLektaEventHashes(segment({ ...accepted, suggestionSha256: sha("claimed") })),
+    ).toEqual({ ok: false, reason: "invalid" });
   });
 });

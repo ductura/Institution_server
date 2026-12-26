@@ -290,8 +290,18 @@ export type LektaSuggestion = {
   textSha256: string;
 };
 
+type LektaReplacement = EvidenceStepV2 & {
+  stepType: "replace";
+  slice?: { content: { type: "text"; text: string }[] };
+};
+
 export type EvidenceEventV5 =
-  EvidenceEventV4 | (EvidenceEventBaseV4 & { source: "lekta"; lektaSuggestion: LektaSuggestion });
+  | EvidenceEventV4
+  | (Omit<EvidenceEventBaseV4, "steps"> & {
+      source: "lekta";
+      lektaSuggestion: LektaSuggestion;
+      steps: [LektaReplacement];
+    });
 
 export type EvidenceSegmentV5 = Omit<EvidenceSegmentV2, "evidenceSchema" | "events"> & {
   evidenceSchema: typeof EVIDENCE_SEGMENT_SCHEMA_V5;
@@ -583,7 +593,7 @@ function isLektaSuggestion(value: unknown): value is LektaSuggestion {
 // After the format-specific reader: only a closed slice of inline text or
 // a plain deletion. A range crossing a block boundary in the old document
 // cannot be excluded from positions alone. The writer must check that range.
-function isLektaReplacement(steps: EvidenceStepV2[]): boolean {
+function isLektaReplacement(steps: EvidenceStepV2[]): steps is [LektaReplacement] {
   const step = steps[0];
   if (
     steps.length !== 1 ||
