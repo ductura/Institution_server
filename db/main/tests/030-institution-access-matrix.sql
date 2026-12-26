@@ -6352,7 +6352,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.input_rhythm_switch_clear(uuid)'), ('app.input_rhythm_switch_read(uuid)'),
   ('app.manual_questionnaire_response(uuid,jsonb)'), ('app.move_qual_code(uuid,integer)'), ('app.my_account()'),
   ('app.my_submission_history(uuid)'), ('app.my_withdrawal_terms(uuid)'), ('app.open_mentorship(uuid,text,text)'),
-  ('app.open_practice_placement(uuid,text,date,date)'), ('app.open_student_work(uuid,boolean)'),
+  ('app.open_practice_placement(uuid,text,date,date)'), ('app.open_student_work(uuid,boolean,integer)'),
   ('app.origin_threshold_clear(text)'), ('app.origin_threshold_put(text,numeric,text)'),
   ('app.origin_thresholds_read()'), ('app.origin_work_access(text,boolean)'), ('app.peer_review_work(uuid)'),
   ('app.place_legal_hold(text,text,text)'), ('app.practice_entries(uuid)'), ('app.practice_placements()'),

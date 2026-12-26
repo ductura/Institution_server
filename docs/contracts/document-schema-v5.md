@@ -204,7 +204,7 @@ Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:
 5. **Neobavezna polja atoma.** `alt`, `wrap` i `chartSource` na `image` te `columnWidths`, `widthPercent`, `align`, `rowHeights` i `columnAligns` na `table` su atributi istog imena. Kao svako neobavezno polje atoma u v4, odsutno polje se u koraku izostavlja, a `null` daje `invalid_value`. Nevaljana vrijednost daje `invalid_value` s putem atributa, polje na drugom čvoru i višak ključa u `chartSource` `unknown_field`. Promjena polja je zamjena cijelog atoma s istim `nodeId` (ugovor v4, odjeljak 9, točka 3).
 6. **Izbor formata.** `parseEditSteps` prima pet formata (`ductus-edit-steps-v1` do `-v5`) i za nepoznat vraća `unsupported_format`. Format v4 i dalje odbija `align` i `indent` odlomka te polja iz točke 5 (`unknown_field`), `strike` (`invalid_mark`) i razinu iznad 2 (`invalid_value`). Replay nad radom v5 prima samo `ductus-edit-steps-v5`, a nad radom v4 samo `-v4` (PR 2); shema replaya v5 je zasebna, pa stanje jedne verzije ne prolazi replayer druge (`invalid_document`).
 
-## 10. v5 revizija nula; nijedan rad se još ne otvara kao v5
+## 10. v5 revizija nula i otvaranje rada kao v5
 
 Struktura kao u v4, uz `schemaVersion: 5`:
 
@@ -213,7 +213,9 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 ```
 
 - SHA-256 tih 121 UTF-8 bajta je `f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba` (izračunato izvan koda, `sha256sum`; istim postupkom dobiva se i zapisani hash v4). Test ga uspoređuje sa zapisanim heksom. Dodaju se `REVISION_ZERO_V5_JCS` i `REVISION_ZERO_V5_SHA256`; konstante v1 do v4 se ne mijenjaju.
-- **PR 1 ne mijenja bazu, rute ni ugovore ruta.** PR 2 dodaje funkciju `evidence.revision_zero_document_v5()` (migracija `20261225440000`), tip baze (`server/database/evidence-work-version.ts`) zna verzije 1 do 5, a ruta otvaranja evidencije može vratiti `workSchemaVersion: 5`. Nijedan put još ne stvara rad v5: `app.open_student_work` upisuje reviziju nula kakvu danas upisuje dok je ne promijeni PR 3, a okidač iste verzije odbija svaku snimku čija se verzija razlikuje od verzije revizije nula.
+- **PR 1 ne mijenja bazu, rute ni ugovore ruta.** PR 2 dodaje funkciju `evidence.revision_zero_document_v5()` (migracija `20261225440000`), tip baze (`server/database/evidence-work-version.ts`) zna verzije 1 do 5, a ruta otvaranja evidencije može vratiti `workSchemaVersion: 5`. Rad v5 stvara samo klijent koji to zatraži (sljedeća točka), a okidač iste verzije odbija svaku snimku čija se verzija razlikuje od verzije revizije nula.
+- **Početak rada (ED-POB-63-SRV, migracija `20261228210000`).** `POST /api/v1/evidence/open` prima neobavezno `maxWorkSchemaVersion` (4 ili 5): najnoviju verziju koju klijent zna pisati. Čita se samo kad zahtjev započinje tekstni rad: 5 ga započinje kao v5, a 4 ili izostavljeno polje kao v4. Postojeći rad, i zajednički rad tima, zadržava svoju verziju. Druga vrijednost je `422 invalid`.
+- **Preglednik koji ne zna v5.** Verziju dobiva u odgovoru otvaranja (`workSchemaVersion: 5`, bez `schemaVersion`) prije prvog upisa. Njegov upis v4 poslužitelj odbija i ništa ne sprema: predaja segmenta je `422 {"status":"invalid"}`, a stanje uživo `422 invalid_document`. Isto vrijedi za svakog člana tima. Klijent zadržava lokalni tekst i traži osvježavanje stranice po verziji iz odgovora otvaranja, ne po šifri odbijanja.
 - Prihvat evidencije (`server/evidence/service.ts`) odbija snimku čija verzija nije verzija rada iz konteksta, a prihvat uživo (`server/database/live-state.ts`, `versionAllowed`) prima samo verziju rada (ili v1 ako je ne može pročitati). Izričito odbijanje v5 na ruti uživo (PR 1) uklonio je PR 2. Verzija se uvijek uzima iz rada, nikad od klijenta.
 - Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5. Brzi put nastavnika od PR-a 2 čita v5 kao v4.
 - Nema pretvorbe rada v4 u v5.
@@ -222,7 +224,7 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 
 1. **Domena** (ovaj PR): shema, validator, oznaka, potrošači iz odjeljka 8, revizija nula, format koraka, datoteka konstanti za klijenta, ovaj ugovor.
 2. **Evidencija, replay i ruta:** replay v5, rekonstrukcija, otvaranje i prihvat; `Literal(5)` u ugovoru rute je glavna promjena (6.0.0, odobreno); migracija s funkcijom v5 revizije nula, pgTAP i test koji veže migraciju za konstante iz odjeljka 10.
-3. **Izvoz i otvaranje:** DOCX (`strike`, `w:ind` i `w:jc`, numeriranje), ODT; migracija kojom `app.open_student_work` novi rad otvara kao v5. Spaja se tek kad je WEB editor v5 spojen.
+3. **Izvoz i otvaranje:** DOCX (`strike`, `w:ind` i `w:jc`, numeriranje), ODT; migracija kojom `app.open_student_work` novi rad otvara kao v5 na zahtjev klijenta (odjeljak 10). WEB šalje 5 tek kad su editor v5 i zaštita starog preglednika spojeni.
 
 ### 11.1 Neobavezna polja tablice i slike
 

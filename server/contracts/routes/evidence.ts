@@ -201,6 +201,10 @@ export const open = defineRoute({
         pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
       }),
       start: Type.Optional(Type.Boolean()),
+      // ED-POB-63-SRV (docs/contracts/document-schema-v5.md §11): the newest document version
+      // this client can write. Read only when this request makes a text work: 5 begins it as v5,
+      // 4 or no field as v4. A work that exists keeps its version, whatever is sent here.
+      maxWorkSchemaVersion: Type.Optional(Type.Union([Type.Literal(4), Type.Literal(5)])),
     }),
   },
   responses: [
