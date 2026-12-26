@@ -98,6 +98,7 @@ import {
   createTeacherSubmissionVersionRoutesFor,
   createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkRetentionRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceBibliographyRoutesFor,
@@ -255,6 +256,7 @@ import {
   createPersonOffboardingRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -329,6 +331,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createProcessSummaryRouteFor,
@@ -731,6 +734,7 @@ async function main(): Promise<void> {
       ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
+      ...createWorkRetentionRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
       ...createWorkConclusionRoutesFor(databases.main),
       ...createSourceLookupRoutesFor(databases.main, process.env),
@@ -763,6 +767,8 @@ async function main(): Promise<void> {
       ...createPersonOffboardingRoutesFor(databases.main),
       // PRISTUP-ROK-SRV: the end date of a role.
       ...createRoleExpiryRoutesFor(databases.main),
+      // IDN-1-SRV: the institution confirms a student's study status.
+      ...createStudyConfirmationRoutesFor(databases.main, consoleLog),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
@@ -982,6 +988,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireResponsesRoutesFor(databases.main),
       // SRV-V18-UPITNIK-IZVOZ: the author reads the answers as questionnaire-export-v1.
       ...createQuestionnaireExportRoutesFor(databases.main),
+      // STE-UPI-1-SRV: a teacher publishes the results of a closed questionnaire; its students read the totals.
+      ...createQuestionnaireResultsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-GRADIVO: the student's own material for qualitative coding.
       ...createQualitativeMaterialsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-OZNAKE: the passages a student marks and the export of the coding.

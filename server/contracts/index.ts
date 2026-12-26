@@ -15,6 +15,7 @@ import {
   personOffboardingRoutes,
   institutionAppointmentRoutes,
   roleExpiryRoutes,
+  studyConfirmationRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -135,6 +136,7 @@ import {
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
   workRevisionDueRoutes,
+  workRetentionRoutes,
   workRubricRoutes,
   workRubricAidRoutes,
   teacherSourcesRoutes,
@@ -161,6 +163,7 @@ import {
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
+  questionnaireResultsRoutes,
   collaborationSuggestionsRoutes,
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
@@ -707,6 +710,8 @@ export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
 export { institutionAppointmentRoutes } from "./routes/index.ts";
 // PRISTUP-ROK-SRV: for server/http/role-expiry.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
+// IDN-1-SRV: for server/http/study-confirmation.
+export { studyStatusGet, studyStatusPost } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -1304,6 +1309,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,
   ...workRevisionDueRoutes,
+  ...workRetentionRoutes,
   ...workRubricRoutes,
   ...workRubricAidRoutes,
   courseAggregateGet,
@@ -1368,6 +1374,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...personOffboardingRoutes,
   ...institutionAppointmentRoutes,
   ...roleExpiryRoutes,
+  ...studyConfirmationRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -1478,6 +1485,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,
+  ...questionnaireResultsRoutes,
   ...collaborationSuggestionsRoutes,
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,

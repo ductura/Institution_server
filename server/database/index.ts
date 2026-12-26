@@ -102,6 +102,12 @@ export {
 } from "./person-offboarding/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
+// IDN-1-SRV: the institution's confirmation of a student's study status.
+export {
+  createStudyConfirmationStore,
+  type StudyConfirmationStore,
+  type StudyValues,
+} from "./study-confirmation/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
@@ -1586,6 +1592,7 @@ export {
 } from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+export { createWorkRetention, type WorkRetention } from "./work-retention/index.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work.
 export {
   createWorkConclusions,

@@ -1053,6 +1053,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173573927",
   },
+  // STE-UPI-1-SRV: a teacher publishes the results of a questionnaire, its students read the totals; Ductus has no such route.
+  "app/api/teacher/questionnaires/[id]/results/route.ts": {
+    methods: ["GET", "POST", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
+  "app/api/student/questionnaire-results/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
+  "app/api/student/questionnaires/[id]/results/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
   // PIL-P1-RITAM-PREDMET-SRV (Ductus#2052 c.7091841764): the switch of the rhythm per course; Ductus has no such route.
   "app/api/teacher/courses/[courseId]/input-rhythm/route.ts": {
     methods: ["GET", "PUT"],
@@ -1334,6 +1347,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/revision-due/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7196662679",
+  },
+  "app/api/works/[documentId]/retention/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2084",
   },
   // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run; no Ductus route.
   "app/api/institution/retention/route.ts": {
@@ -3283,6 +3300,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/admin/people/[userId]/roles/[role]/expiry/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
+  },
+  // IDN-1-SRV: the institution confirms a student's study status; no Ductus route.
+  "app/api/institution/admin/people/[userId]/study-status/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github#297 (IDN-1-SRV)",
   },
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {

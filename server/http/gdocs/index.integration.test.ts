@@ -4,6 +4,7 @@
 // version as a Google document and the refusals. The provider is the fake of
 // test-support/cloud-drive-fake; Drive's upload is a scripted fetch. All
 // values are invented.
+import { V5_RELEASE_BODY, V5_RELEASE_TOKENS } from "../../../test-support/v5-release/index.ts";
 import { readFileSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -490,4 +491,21 @@ describe("createGdocsUpload", () => {
       reason: "unavailable",
     });
   });
+});
+
+it("exports a saved v5 document through the fake Google upload without text loss", async () => {
+  await connect();
+  read.mockResolvedValue({
+    status: "found",
+    revision: 7,
+    kind: "submitted",
+    body: V5_RELEASE_BODY,
+    savedAt: SAVED,
+  });
+  expect((await exportWork({})).status).toBe(200);
+  expect(upload).toHaveBeenCalledTimes(1);
+  const docx = Buffer.from(upload.mock.calls[0]![2]).toString("utf8");
+  for (const token of V5_RELEASE_TOKENS) expect(docx).toContain(token);
+  expect(docx).toContain("<w:strike/>");
+  expect(docx).toContain('w:jc w:val="both"');
 });
