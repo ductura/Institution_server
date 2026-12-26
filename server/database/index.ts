@@ -1586,6 +1586,7 @@ export {
 } from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+export { createWorkRetention, type WorkRetention } from "./work-retention/index.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work.
 export {
   createWorkConclusions,

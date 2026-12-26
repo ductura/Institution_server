@@ -123,6 +123,7 @@ export {
   createTeacherConsultationMinutesRoutesFor,
 } from "./teacher-consultation-minutes/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
+export { createWorkRetentionRoutesFor } from "./work-retention/index.ts";
 export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
 export {

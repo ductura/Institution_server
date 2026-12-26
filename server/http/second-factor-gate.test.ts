@@ -430,6 +430,7 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "support.network-tools.get",
       "support.problem-report-status.post",
       "support.problem-reports.get",
+      "work.retention.get",
     ]);
     expect([...SIGNED_IN_TEACHER_ROUTE_IDS].sort()).toEqual([
       "course.weekly-plan-material.get",
@@ -450,6 +451,7 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "support.problem-reports.get",
       "teacher.course-action-log.get",
       "work.export-pdf.get",
+      "work.retention.get",
     ]);
   });
 });
