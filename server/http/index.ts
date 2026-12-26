@@ -142,6 +142,8 @@ export {
 } from "./institution-appointments/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+export { createRoleEndsRoutes, createRoleEndsRoutesFor } from "./role-ends/index.ts";
 // IDN-1-SRV: the institution confirms a student's study status.
 export {
   createStudyConfirmationRoutes,
