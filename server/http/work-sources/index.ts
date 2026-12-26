@@ -2,8 +2,19 @@ import type { ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
 
-import { ROUTES, workIdFromPath, WorkSourceRecord } from "../../contracts/index.ts";
-import { createWorkSources, type WithActor, type WorkSourceInput } from "../../database/index.ts";
+import {
+  ROUTES,
+  workIdFromPath,
+  WorkSourceRecord,
+  WorkSourceRecordV5,
+} from "../../contracts/index.ts";
+import {
+  createWorkSources,
+  type WithActor,
+  type WorkSourceInput,
+  type WorkSourceRecordSave,
+  type WorkSourceSave,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -23,6 +34,8 @@ export { createWorkSourceExistenceRouteFor } from "./existence.ts";
 
 const LIST = ROUTES.find((route) => route.id === "student.work-sources.get")!;
 const SAVE = ROUTES.find((route) => route.id === "student.work-sources.put")!;
+const RECORDS = ROUTES.find((route) => route.id === "student.work-source-records.get")!;
+const SAVE_RECORD = ROUTES.find((route) => route.id === "student.work-source-records.put")!;
 const REMOVE = ROUTES.find((route) => route.id === "student.work-sources.delete")!;
 
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
@@ -48,8 +61,52 @@ function unavailable(response: ServerResponse, route: string, error: unknown): v
   sendProblem(response, 503, "unavailable");
 }
 
+type Saving = Promise<WorkSourceSave | WorkSourceRecordSave> | undefined;
+
 export function createWorkSourceRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
   const workSources = createWorkSources(withActor);
+  /** The two PUT routes differ only in the record they take and the port method they call. */
+  const saving = (
+    contract: typeof SAVE,
+    save: (token: string, assignmentId: string, sourceId: string, body: unknown) => Saving,
+  ): Route => ({
+    contract,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return refuse(response, 401, "unauthorized");
+      const types = request.headersDistinct["content-type"];
+      if (types?.length !== 1 || !JSON_MEDIA_TYPE.test(types[0] ?? "")) {
+        return refuse(response, 415, "unsupported_media_type");
+      }
+      const raw = await readBodyWithLimit(
+        request,
+        contract.request.maxBodyBytes ?? 0,
+        BODY_TIMEOUT_MS,
+      );
+      if (!raw.ok) return refuse(response, raw.status, raw.reason);
+      const json = parseJson(raw.bytes);
+      if (!json.ok) return sendProblem(response, 400, "invalid_json");
+      const assignmentId = pathId(params?.assignmentId);
+      const sourceId = pathId(params?.sourceId, SOURCE_ID);
+      if (assignmentId === undefined || sourceId === undefined) {
+        return sendRefusal(response, "not_found");
+      }
+      if (!Value.Check(contract.request.body!, json.value)) {
+        return sendRefusal(response, "invalid_input");
+      }
+      const saved = save(token, assignmentId, sourceId, json.value);
+      if (saved === undefined) return sendRefusal(response, "invalid_input");
+      try {
+        const result = await saved;
+        if (result.status !== "saved") return sendRefusal(response, result.status);
+        sendJson(response, 200, result.source);
+      } catch (error) {
+        return unavailable(response, contract.id, error);
+      }
+      void recordActivity(token, withActor).catch(() => undefined);
+    },
+  });
+
   return [
     {
       contract: LIST,
@@ -67,45 +124,33 @@ export function createWorkSourceRoutesFor({ withActor }: { withActor: WithActor 
         }
       },
     },
+    saving(SAVE, (token, assignmentId, sourceId, body) => {
+      const input = body as Omit<WorkSourceInput, "assignmentId">;
+      if (!Value.Check(WorkSourceRecord, input.record) || input.record.id !== sourceId)
+        return undefined;
+      return workSources.save(token, { ...input, assignmentId });
+    }),
     {
-      contract: SAVE,
+      contract: RECORDS,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
-        if (token === undefined) return refuse(response, 401, "unauthorized");
-        const types = request.headersDistinct["content-type"];
-        if (types?.length !== 1 || !JSON_MEDIA_TYPE.test(types[0] ?? "")) {
-          return refuse(response, 415, "unsupported_media_type");
-        }
-        const raw = await readBodyWithLimit(
-          request,
-          SAVE.request.maxBodyBytes ?? 0,
-          BODY_TIMEOUT_MS,
-        );
-        if (!raw.ok) return refuse(response, raw.status, raw.reason);
-        const json = parseJson(raw.bytes);
-        if (!json.ok) return sendProblem(response, 400, "invalid_json");
+        if (token === undefined) return sendRefusal(response, "unauthorized");
         const assignmentId = pathId(params?.assignmentId);
-        const sourceId = pathId(params?.sourceId, SOURCE_ID);
-        if (assignmentId === undefined || sourceId === undefined) {
-          return sendRefusal(response, "not_found");
-        }
-        if (!Value.Check(SAVE.request.body!, json.value)) {
-          return sendRefusal(response, "invalid_input");
-        }
-        const input = json.value as Omit<WorkSourceInput, "assignmentId">;
-        if (!Value.Check(WorkSourceRecord, input.record) || input.record.id !== sourceId) {
-          return sendRefusal(response, "invalid_input");
-        }
+        if (assignmentId === undefined) return sendRefusal(response, "not_found");
         try {
-          const result = await workSources.save(token, { ...input, assignmentId });
-          if (result.status !== "saved") return sendRefusal(response, result.status);
-          sendJson(response, 200, result.source);
+          const result = await workSources.listRecords(token, assignmentId);
+          if (result.status !== "read") return sendRefusal(response, result.status);
+          sendJson(response, 200, { sources: result.sources });
         } catch (error) {
-          return unavailable(response, SAVE.id, error);
+          unavailable(response, RECORDS.id, error);
         }
-        void recordActivity(token, withActor).catch(() => undefined);
       },
     },
+    saving(SAVE_RECORD, (token, assignmentId, sourceId, body) => {
+      const { record } = body as { record: unknown };
+      if (!Value.Check(WorkSourceRecordV5, record) || record.id !== sourceId) return undefined;
+      return workSources.saveRecord(token, { assignmentId, record });
+    }),
     {
       contract: REMOVE,
       async handle(request, response, params) {

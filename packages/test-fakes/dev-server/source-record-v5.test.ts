@@ -1,0 +1,67 @@
+import { Value } from "@sinclair/typebox/value";
+import { describe, expect, it } from "vitest";
+
+import { WorkSourceRecordV5, WorkSourceV5 } from "../../../server/contracts/index.ts";
+import {
+  missingSourceFields,
+  SOURCE_TYPES,
+  validateSources,
+  type ValidationError,
+} from "../../../server/domain/index.ts";
+
+const SOURCE = "00000000-0000-4000-8000-00000000c0a1";
+
+// ED-POB-26-SRV: here because an area under server/ may import only one of the two; the contract and the validator of document v5 accept the same records.
+describe("the v5 source record of a work", () => {
+  const PERSON = { kind: "person", family: "Izmišljeni", given: "Autor" };
+  const ORGANIZATION = { kind: "organization", name: "Izmišljena udruga" };
+  const people = (count: number) => Array.from({ length: count }, () => PERSON);
+  const VALUES: Record<string, readonly unknown[]> = {
+    title: ["a", "a".repeat(1000), "a".repeat(1001), "", " a", "a\u202eb", 1],
+    authors: [[PERSON], [ORGANIZATION], people(50), people(51), [], [{ kind: "person" }]],
+    year: [1000, 9999, 999, 10000, 2024.5, "2024"],
+    pages: ["1", "1".repeat(50), "1".repeat(51)],
+    accessed: ["2024-02-29", "2026-02-29", ""],
+    doi: ["10.1234/x", "10.1234/X", `10.1234/${"x".repeat(292)}`, `10.1234/${"x".repeat(293)}`],
+    // The check digit is the server's, as for the DOI and ISBN fields of student.work-sources.put.
+    isbn: ["9780000000002", "123", "978-0-0"],
+    edition: ["2.", "a".repeat(100), "a".repeat(101)],
+    translator: [[PERSON], people(20), people(21), [], [ORGANIZATION]],
+    series: ["a".repeat(300), "a".repeat(301)],
+    place: ["a".repeat(200), "a".repeat(201)],
+    publisher: ["a".repeat(300), "a".repeat(301)],
+    journal: ["a".repeat(500), "a".repeat(501)],
+    volume: ["a".repeat(50), "a".repeat(51)],
+    issue: ["a".repeat(50), "a".repeat(51)],
+    bookTitle: ["a".repeat(1000), "a".repeat(1001)],
+    editors: [[PERSON], people(20), people(21), [], [ORGANIZATION]],
+    url: ["https://izvor.example.invalid", "ftp://x"],
+    missing: [[]],
+  };
+  const inDomain = (record: object) => {
+    const errors: ValidationError[] = [];
+    validateSources([record], errors, 5);
+    return errors.length === 0;
+  };
+
+  it.each(SOURCE_TYPES)(
+    "agrees on every field of a %s, absent, at its bound and past it",
+    (type) => {
+      const bare = { id: SOURCE, type, title: "Izmišljeni naslov" };
+      expect(Value.Check(WorkSourceRecordV5, bare)).toBe(true);
+      expect(inDomain(bare)).toBe(true);
+      for (const [field, values] of Object.entries(VALUES)) {
+        for (const value of values) {
+          const record = { ...bare, [field]: value };
+          const label = `${field} ${JSON.stringify(value).slice(0, 60)}`;
+          expect(Value.Check(WorkSourceRecordV5, record), label).toBe(inDomain(record));
+        }
+      }
+      expect(Value.Check(WorkSourceRecordV5, { id: bare.id, type })).toBe(false);
+      const at = "2026-11-20T10:00:00.000Z";
+      const missing = missingSourceFields(bare);
+      const source = { id: bare.id, record: bare, missing, requirement: null };
+      expect(Value.Check(WorkSourceV5, { ...source, createdAt: at, updatedAt: at })).toBe(true);
+    },
+  );
+});

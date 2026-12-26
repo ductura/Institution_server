@@ -246,7 +246,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Izgled tablice (2.8 do 2.11, 2.13 i 2.14).** Tekst, broj riječi, podjela na blokove i hash tablice iza grafikona (2.7) ga ne čitaju. Replay v5 zna svih šest polja. Usporedba verzija ih prenosi, a odgovor rute `work.changes-since-review-structured.get` nosi ih kao neobavezna polja (ugovor API-ja 1.460.0, a `verticalAlign` i `cellAligns` 1.491.0). Izvoz u Word, ODT i PDF i datoteke za Merlin pišu polja 2.8 do 2.11; u PDF-u za Merlin najmanja visina retka zaokružuje se naviše na cijeli broj redaka teksta. `verticalAlign` i `cellAligns` izvoz još ne piše; to je zaseban zadatak i mora ući prije nego što ih klijent počne slati.
 
-**Izvori (2.12).** Ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin i tekstni izvoz pišu nepotpun izvor s oznakom. Replay v5 čita i piše zapis izvora doslovno. Biblioteka izvora i uvoz literature nisu dio dokumenta i zasad primaju samo potpune zapise.
+**Izvori (2.12).** Ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin i tekstni izvoz pišu nepotpun izvor s oznakom. Replay v5 čita i piše zapis izvora doslovno. Biblioteka izvora nije dio dokumenta. Zapis iz ovog odjeljka prima i vraća kroz `student.work-source-records.get` i `.put` (ugovor API-ja 1.486.0), a stare rute popisa i nastavnikov pregled vraćaju samo zapise koje i v2 može držati. Uvoz i izvoz literature zasad rade samo s potpunim zapisima.
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 
@@ -289,7 +289,8 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 3. **ED-POB-64-USPOREDBA-SRV:** odgovor usporedbe verzija poznaje `columnWidths` (odjeljak 8).
 4. **ED-POB-64 (WEB)** i slanje opisa slike kreću tek kad su koraci 2 i 3 spojeni. Klijent prije toga ne šalje nijedno od četiri polja.
 5. **TABLICA-POLJA-V5:** izgled tablice (2.8 do 2.11): validator, čitač koraka, replay, usporedba verzija, konstante, zlatni vektori i ovaj tekst. U shemu klijenta sva četiri polja ulaze odjednom: replay prima uklonjeni raspon potpisan bez njih samo ako nedostaju sva četiri.
-6. **TABLICA-PORAVNANJE-V5:** poravnanje ćelija (2.13 i 2.14), isti dijelovi. U shemu klijenta oba polja ulaze odjednom. Prvo ih mora primati poslužitelj, zatim ih klijent smije slati. Klijent koji u dokumentu v5 naiđe na polje koje ne poznaje ne otvara rad za uređivanje i ne ispušta to polje; isto vrijedi za svako buduće polje v5. Radnje nad tablicom (retci, stupci, spajanje, zalijepljeno) ulaze u klijenta zajedno s poljima, ne poslije.
+6. **Fusnota.** Shema klijenta nema `content` fusnote, pa replay prima i raspon potpisan bez njega, po pravilu iz ugovora v4, odjeljak 9, točka 4. `level` stavke popisa klijent v5 zna, pa raspon bez njega u v5 nije valjan.
+7. **TABLICA-PORAVNANJE-V5:** poravnanje ćelija (2.13 i 2.14), isti dijelovi. U shemu klijenta oba polja ulaze odjednom. Prvo ih mora primati poslužitelj, zatim ih klijent smije slati. Klijent koji u dokumentu v5 naiđe na polje koje ne poznaje ne otvara rad za uređivanje i ne ispušta to polje; isto vrijedi za svako buduće polje v5. Radnje nad tablicom (retci, stupci, spajanje, zalijepljeno) ulaze u klijenta zajedno s poljima, ne poslije.
 
 ### 11.2 Nepotpun izvor: v5, bez v6
 

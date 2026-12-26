@@ -143,6 +143,97 @@ describe("save", () => {
   });
 });
 
+// ED-POB-26-SRV: the list as document v5 holds it.
+describe("listRecords and saveRecord", () => {
+  const INCOMPLETE = { id: SOURCE, type: "book", title: "Kućno kompostiranje", series: "Vrt" };
+  const HELD = { ...ROW, isbn: null, undated: true, record: INCOMPLETE };
+
+  it("puts the DOI and the ISBN in the record, drops the year of an undated one, names what lacks", async () => {
+    const { port, seen } = fake([
+      { ...ROW, doi: "10.1000/x" },
+      { ...ROW, isbn: null, undated: true, requirement: "required" },
+      HELD,
+    ]);
+    const undated: Partial<typeof RECORD> = { ...RECORD };
+    delete undated.year;
+    const outcome = await port.listRecords(TOKEN, ASSIGNMENT);
+    expect(outcome.status === "read" && outcome.sources).toMatchObject([
+      { record: { ...RECORD, doi: "10.1000/x", isbn: ROW.isbn }, missing: [], requirement: null },
+      { record: undated, missing: ["year"], requirement: "required" },
+      { record: INCOMPLETE, missing: ["authors", "year", "place", "publisher"] },
+    ]);
+    expect(outcome.status === "read" && outcome.sources[1]?.record).not.toHaveProperty("year");
+    expect(seen).toEqual([
+      { sql: expect.stringContaining("institution.work_source_records("), values: [ASSIGNMENT] },
+    ]);
+  });
+
+  it("refuses a bad id and maps the refusals; a row that is no v5 source throws", async () => {
+    const { port, seen } = fake(coded("ZD401"), coded("ZD403"), [
+      { ...HELD, record: { ...INCOMPLETE, note: "x" } },
+    ]);
+    expect(await port.listRecords(TOKEN, "nije-uuid")).toEqual({ status: "not_found" });
+    expect(seen).toEqual([]);
+    expect(await port.listRecords(TOKEN, ASSIGNMENT)).toEqual({ status: "unauthorized" });
+    expect(await port.listRecords(TOKEN, ASSIGNMENT)).toEqual({ status: "not_found" });
+    await expect(port.listRecords(TOKEN, ASSIGNMENT)).rejects.toThrow("invalid work source row");
+  });
+
+  it.each([
+    ["an incomplete one is extended", INCOMPLETE, [null, null, true, true]],
+    [
+      "one with a field only v5 has is extended",
+      { ...RECORD, edition: "2. izdanje" },
+      [null, null, false, true],
+    ],
+    [
+      "one v2 can hold stays a v2 record beside its DOI and ISBN",
+      { ...RECORD, doi: "10.1000/x", isbn: "9789530000001" },
+      ["10.1000/x", "9789530000001", false, false],
+    ],
+  ])("saves a v5 record: %s", async (_label, record, rest) => {
+    const {
+      doi = null,
+      isbn = null,
+      ...held
+    } = { doi: null, isbn: null, ...record } as Record<string, unknown>;
+    const { port, seen } = fake([{ ...ROW, record: held, doi, isbn, undated: rest[2] }]);
+    expect(await port.saveRecord(TOKEN, { assignmentId: ASSIGNMENT, record })).toMatchObject({
+      status: "saved",
+      source: { id: SOURCE, record },
+    });
+    expect(seen[0]?.sql).toContain("institution.save_work_source_record(");
+    expect(JSON.parse(String(seen[0]?.values[1]))).toEqual(held);
+    expect(seen[0]?.values).toEqual([ASSIGNMENT, expect.any(String), ...rest]);
+  });
+
+  it.each([
+    ["no title", { id: SOURCE, type: "book" }],
+    ["a field of another type", { ...INCOMPLETE, journal: "Vrt" }],
+    ["a stored mark", { ...INCOMPLETE, missing: ["authors"] }],
+    ["an empty author list", { ...INCOMPLETE, authors: [] }],
+    ["an ISBN with a wrong check digit", { ...INCOMPLETE, isbn: "9789530000000" }],
+  ])("refuses %s before the database", async (_label, record) => {
+    const { port, seen } = fake();
+    expect(await port.saveRecord(TOKEN, { assignmentId: ASSIGNMENT, record })).toEqual({
+      status: "invalid_input",
+    });
+    expect(seen).toEqual([]);
+  });
+
+  it("compares an imported entry with the incomplete sources too", async () => {
+    const other = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const { port, seen } = fake([], [HELD]);
+    expect(
+      await port.importSource(TOKEN, {
+        assignmentId: ASSIGNMENT,
+        record: { ...RECORD, id: other },
+      }),
+    ).toMatchObject({ status: "duplicate" });
+    expect(seen).toHaveLength(2);
+  });
+});
+
 describe("saveForStudent", () => {
   it("sends the student and the requirement through save_teacher_work_source", async () => {
     const { port, seen } = fake([{ ...ROW, requirement: "required" }]);

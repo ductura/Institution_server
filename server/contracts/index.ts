@@ -987,6 +987,8 @@ export {
   SourceProof,
   WORKING_CRITERION_IDS,
   WorkSourceRecord,
+  WorkSourceRecordV5,
+  WorkSourceV5,
 } from "./routes/index.ts";
 export {
   AssignmentRubricInput,

@@ -6,7 +6,7 @@ import {
   verdictFromCandidates,
   type ReferenceToCheck,
   type WithActor,
-  type WorkSource,
+  type WorkSourceRecordV5,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { createSourceSearch, parseSourceQuery } from "../../source-lookup/index.ts";
@@ -33,23 +33,20 @@ function pathId(segment: string | undefined, pattern: RegExp): string | undefine
 
 /**
  * The reference the domain verdict reads, from the stored record: title, family names (or the
- * name of an organization) and the year unless the source is undated. Publisher, place and
+ * name of an organization) and the year, each when the source has it. Publisher, place and
  * journal only tell a domestic source from a foreign one; referenceQuery never sends them.
  */
-export function referenceOfSource(
-  source: Pick<WorkSource, "record" | "undated">,
-): ReferenceToCheck {
+export function referenceOfSource(source: Pick<WorkSourceRecordV5, "record">): ReferenceToCheck {
   const record = source.record;
-  const authors = record.authors.map((author) =>
+  const authors = (record.authors ?? []).map((author) =>
     author.kind === "person" ? author.family : author.name,
   );
-  const publisher =
-    "publisher" in record ? record.publisher : "journal" in record ? record.journal : undefined;
-  const place = "place" in record ? record.place : undefined;
+  const publisher = record.publisher ?? record.journal;
+  const { place, year } = record;
   return {
     title: record.title,
     authors,
-    ...(source.undated ? {} : { year: record.year }),
+    ...(year === undefined ? {} : { year }),
     ...(publisher === undefined ? {} : { publisher }),
     ...(place === undefined ? {} : { place }),
   };
@@ -92,13 +89,13 @@ export function createWorkSourceExistenceRouteFor(
         return sendProblem(response, 404, "not_found");
       }
       try {
-        const list = await workSources.list(token, assignmentId, null);
+        const list = await workSources.listRecords(token, assignmentId);
         if (list.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
         if (list.status !== "read") return sendProblem(response, 404, "not_found");
         const source = list.sources.find((candidate) => candidate.id === sourceId);
         if (source === undefined) return sendProblem(response, 404, "not_found");
 
-        if (source.doi !== null || source.isbn !== null) {
+        if (source.record.doi !== undefined || source.record.isbn !== undefined) {
           return sendJson(response, 200, { sourceId, outcome: "has_identifier" });
         }
         const reference = referenceOfSource(source);
