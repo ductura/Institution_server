@@ -50,6 +50,51 @@ describe("blocksOf", () => {
     ).toStrictEqual([p("Prije poslije")]);
   });
 
+  it("shows every block of v4 and v5 with no kind of its own as text, one block for one node", () => {
+    const line = (value: string) => ({ type: "paragraph", id: ID, children: [text(value)] });
+    const nodes = [
+      { type: "orderedItem", id: ID, level: 1, children: [text("Prvi korak")] },
+      { type: "codeBlock", id: ID, caption: "Ispis", children: [text("a\nb")] },
+      { type: "codeBlock", id: ID, children: [text("c")] },
+      { type: "box", id: ID, kind: "note", children: [line("Prvi"), line("Drugi")] },
+      {
+        type: "table",
+        id: ID,
+        title: "Naslov",
+        rows: [
+          ["A", "B"],
+          ["1", ""],
+        ],
+        source: "Izvor",
+      },
+      { type: "formula", id: ID, tex: "a^2" },
+      { type: "image", id: ID, title: "Slika", alt: "Opis" },
+      { type: "pageBreak", id: ID },
+    ];
+    expect(blocksOf(doc(nodes))).toStrictEqual([
+      { kind: "bulletItem", text: "Prvi korak" },
+      p("Ispis\na\nb"),
+      p("c"),
+      p("Prvi\nDrugi"),
+      p("Naslov\nA\tB\n1\t\nIzvor"),
+      p("a^2"),
+      p("Slika\nOpis"),
+      p(""),
+    ]);
+    expect(blockIdsOf(doc(nodes))).toHaveLength(nodes.length);
+  });
+
+  it.each([
+    ["a kind no version has", { type: "video", id: ID, children: [] }],
+    ["a table with a cell that is no text", { type: "table", id: ID, rows: [["A"], [1]] }],
+    ["a box without its paragraphs", { type: "box", id: ID, children: [text("A")] }],
+    ["a formula without its text", { type: "formula", id: ID }],
+    ["a numbered item without children", { type: "orderedItem", id: ID }],
+    ["a code block without children", { type: "codeBlock", id: ID }],
+  ])("refuses the whole document for %s", (_, node) => {
+    expect(blocksOf(doc([{ type: "paragraph", id: ID, children: [text("A")] }, node]))).toBeNull();
+  });
+
   it.each([
     ["not JSON", "{"],
     ["no nodes", JSON.stringify({ schemaVersion: 1 })],
@@ -263,9 +308,20 @@ describe("structuredBlocksOf", () => {
     });
   });
 
-  it("refuses a malformed cell and refuses an unsupported block without issuing a partial projection", () => {
+  it("shows a block with no kind of its own as text beside a table", () => {
+    const item = { id: otherId, type: "orderedItem", children: [text("Korak")] };
+    expect(structuredBlocksOf(asV4([table, item]))).toStrictEqual({
+      ids: [ID, otherId],
+      blocks: [
+        { kind: "table", rows: [["A", "B"]], header: true, stripes: false, landscape: false },
+        { kind: "bulletItem", text: "Korak" },
+      ],
+    });
+  });
+
+  it("refuses a malformed cell and an unknown block without issuing a partial projection", () => {
     expect(structuredBlocksOf(asV4([{ ...table, rows: [[123]] }]))).toBeNull();
-    expect(structuredBlocksOf(asV4([table, { id: otherId, type: "pageBreak" }]))).toBeNull();
+    expect(structuredBlocksOf(asV4([table, { id: otherId, type: "video" }]))).toBeNull();
   });
 });
 
