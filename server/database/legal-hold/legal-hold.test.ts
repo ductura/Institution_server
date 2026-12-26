@@ -111,6 +111,7 @@ it.each([
   ["ZD409", "conflict"],
   ["ZD422", "invalid"],
   ["57014", "unavailable"],
+  ["55P03", "unavailable"],
 ])("maps %s to %s on every call", async (code, status) => {
   const { holds } = setup(coded(code));
   expect(await holds.list("session")).toEqual({ status });
@@ -156,4 +157,9 @@ it("ARH-S9b: with a request key asks the function with the key", async () => {
 it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
   const { holds } = setup(coded("ZD409"));
   await expect(holds.place("session", PLACE_WITH_KEY)).resolves.toEqual({ status: "invalid" });
+});
+
+it("reports a busy sweep as unavailable even with a request key", async () => {
+  const { holds } = setup(coded("55P03"));
+  await expect(holds.place("session", PLACE_WITH_KEY)).resolves.toEqual({ status: "unavailable" });
 });
