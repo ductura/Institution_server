@@ -101,7 +101,7 @@ describe("which tables surely fit a page (TABLICA-CIJELA)", () => {
   });
 
   it("keeps a table whole in Word only when each of its rows surely fits a page", () => {
-    const page = { ...A4_PAGE, tableWhole: true };
+    const page: PageSetup = { ...A4_PAGE, tableWhole: true };
     const kept = (tall: string) =>
       tableXml(
         table(

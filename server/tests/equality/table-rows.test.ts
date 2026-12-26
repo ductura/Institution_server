@@ -157,6 +157,10 @@ const PAGES: readonly (readonly [string, PageSetup])[] = [
     { ...A4_PAGE, text: { ...TEXT, font: "Arial", halfPoints: 22 }, tableWhole: true },
   ],
 ];
+const BESIDE_MERGED: typeof PAGES = [
+  ["Times New Roman, 1.5", { ...A4_PAGE, text: TEXT }],
+  ["Times New Roman, 1.5, whole tables", { ...A4_PAGE, text: TEXT, tableWhole: true }],
+];
 
 if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
   describe("the words of tall rows in the PDF (TABLICA-CIJELA)", () => {
@@ -175,13 +179,9 @@ if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
     );
 
     it.each(
-      [
-        { name: "Times New Roman, 1.5", page: { ...A4_PAGE, text: TEXT } },
-        {
-          name: "Times New Roman, 1.5, whole tables",
-          page: { ...A4_PAGE, text: TEXT, tableWhole: true },
-        },
-      ].flatMap((one) => [false, true].map((landscape) => ({ ...one, landscape }))),
+      BESIDE_MERGED.flatMap(([name, page]) =>
+        [false, true].map((landscape) => ({ name, landscape, page })),
+      ),
     )(
       "are all there beside a merged area: $name, landscape: $landscape",
       async ({ page, landscape }) => {
