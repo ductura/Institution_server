@@ -154,5 +154,11 @@ UPDATE institution.course_member SET member_to = now() WHERE role = 'teacher' AN
 UPDATE institution.course_holder SET valid_to = now() WHERE user_id IN (pg_temp.id('marko'), pg_temp.id('vesna'));
 SELECT is(pg_temp.holders('iva'), '0', 'nobody once everything has ended');
 
+-- 7. An administrator whose own role has ended is no administrator.
+UPDATE institution.institution_role SET confirmed_at = now() - interval '9 days', expires_at = now() - interval '1 second'
+ WHERE user_id = pg_temp.id('iva') AND role = 'admin';
+SELECT is(pg_temp.ask('iva', 'SELECT count(*)::text FROM app.' || c.call), 'ZD403: forbidden', 'an ended administrator role: ' || c.call)
+FROM (VALUES ('role_expiry({marko}, ''teacher'')'), ('role_expiries(1, 30)'), ('work_without_role(1)')) AS c (call);
+
 SELECT * FROM finish();
 ROLLBACK;
