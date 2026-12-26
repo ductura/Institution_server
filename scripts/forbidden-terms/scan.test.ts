@@ -82,8 +82,8 @@ describe("scanLocales on locales/", () => {
       "hr.json": 151,
       "receipt-pdf.ts": 13,
       "interview-pdf.ts": 25,
-      "merlin.ts": 45,
-      "work-export.ts": 3,
+      "merlin.ts": 49,
+      "work-export.ts": 7,
       "teacher-questions.ts": 7,
     });
   });
@@ -113,8 +113,8 @@ describe("invariant 1: every leaf is read", () => {
       "hr.json": 151,
       "receipt-pdf.ts": 13,
       "interview-pdf.ts": 25,
-      "merlin.ts": 45,
-      "work-export.ts": 3,
+      "merlin.ts": 49,
+      "work-export.ts": 7,
       "teacher-questions.ts": 7,
     });
   });

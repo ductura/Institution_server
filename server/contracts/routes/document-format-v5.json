@@ -32,6 +32,10 @@
   "maxSourceSeriesCodePoints": 300,
   "maxSourceDoiLength": 300,
   "maxSourceTranslators": 20,
+  "citationAddedFields": ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
+  "citationLocatorKinds": ["page", "chapter", "article", "paragraph", "point"],
+  "maxCitationAffixCodePoints": 200,
+  "maxCitationAlso": 19,
   "markOrder": [
     "bold",
     "italic",
