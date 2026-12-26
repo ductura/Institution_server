@@ -33,7 +33,7 @@ Graditelj provjerava potpis prije pisanja; bez valjanog potpisa nema ZIP-a. `ver
 
 ## Devet pitanja za fakultet
 
-Za jednu predaju zabilježite oznaku predaje, datum provjere, verziju alata i [izlaz naredbe `--record`](../../../scripts/evidence-verify/README.md#kako-fakultet-čita-rezultat). Nalaz čuvajte izvan raspakirane mape. Za svako pitanje iz okvira ALCOA+ navedite što ste provjerili, uočeno odstupanje ili „nije provjereno”. Kod 0 sam po sebi ne daje devet potvrdnih odgovora.
+Za jednu predaju zabilježite oznaku predaje, datum provjere, verziju alata i [izlaz naredbe `--record`](../../../scripts/evidence-verify/README.md#kako-fakultet-čita-rezultat). Nalaz čuvajte izvan raspakirane mape. Za svako pitanje iz okvira ALCOA+ navedite što ste provjerili, uočeno odstupanje ili „nije provjereno”. Kod 0 sam po sebi ne daje devet potvrdnih odgovora. Izvoz evidencije (`evidencija-rada.zip`) istih devet odgovora o svojem zapisu nosi u datoteci `procitaj-me.txt`, uz izbrojene praznine (R-35, `server/evidence/evidence-export/build.ts`).
 
 | Svojstvo     | Što provjeriti na kopiji                                                                                          | Granica nalaza                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
