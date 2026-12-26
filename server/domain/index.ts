@@ -86,6 +86,7 @@ export { parseFormula, type FormulaNode } from "./sheet/formula/index.ts";
 // SRV-V14-SHEET-EVIDENCE: the steps of a spreadsheet work and its snapshot bytes, for the evidence branch.
 export {
   MAX_SHEET_SNAPSHOT_BYTES,
+  SHEET_REVISION_ZERO_SHA256,
   SHEET_STEP_FORMAT_V1,
   applySheetSteps,
   parseSheetSteps,

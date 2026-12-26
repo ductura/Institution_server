@@ -183,6 +183,11 @@ describe("student.evidence-export.get", () => {
       `${under.submission} 5b1c7a90-3f42-4e6d-9a18-0c2d4e6f8a10; ${under.api} 1.480.0;`,
     );
     expect(notice).toContain(`${under.release} 0123456789ab; ${under.profile} fpzg`);
+    // R-35: the nine answers in the words of the catalogue, with the counted gaps.
+    const { quality } = messagesHr.evidenceExport;
+    expect(notice).toContain(`${quality.title}\n${quality.attributable}\n`);
+    expect(notice).toContain(`${quality.complete} ${quality.gaps} 0.\n`);
+    expect(notice).toContain(`${quality.available}\n`);
     expect(notice).toContain("ductus-evidence-segment-v2 / ductus-edit-steps-v1 / standard-v1");
     expect(files.has(EVIDENCE_EXPORT_FILES.initialDocument)).toBe(false);
   });
