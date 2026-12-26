@@ -8,7 +8,12 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
-import { createQualitativeCodingStore, type QualCode, type WithActor } from "../database/index.ts";
+import {
+  createQualitativeCodingStore,
+  type QualCode,
+  type QualCodeChange,
+  type WithActor,
+} from "../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../session/index.ts";
 
 import {
@@ -55,9 +60,15 @@ function refusalOf(error: unknown): readonly [number, string] | undefined {
 }
 
 /** The code as the contract shows it: the segment count is the codebook's own business, not the wire's. */
-const wire = ({ id, name, description, order }: QualCode) => ({ id, name, description, order });
+const wire = ({ id, name, description, order, parentId }: QualCode) => ({
+  id,
+  name,
+  description,
+  order,
+  parentId,
+});
 
-type Json = { name?: string; description?: string; order?: number };
+type Json = { name?: string; description?: string; order?: number; parentId?: string | null };
 
 export function createQualitativeCodesRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
   const store = createQualitativeCodingStore(withActor);
@@ -127,7 +138,12 @@ export function createQualitativeCodesRoutesFor({ withActor }: { withActor: With
         if (contract === studentQualCodesGet) {
           body = { codes: (await store.listCodes(token)).map(wire) };
         } else if (contract === studentQualCodesPost) {
-          const created = await store.createCode(token, input.name!, input.description ?? "");
+          const created = await store.createCode(
+            token,
+            input.name!,
+            input.description ?? "",
+            input.parentId ?? null,
+          );
           const code = (await store.listCodes(token)).find((entry) => entry.id === created);
           if (code === undefined) throw new Error("created code not in the codebook");
           body = wire(code);
@@ -137,17 +153,21 @@ export function createQualitativeCodesRoutesFor({ withActor }: { withActor: With
           if (before === undefined) throw notFound();
           // The place is checked before anything is written, so a refusal leaves the code as it was.
           if (input.order !== undefined && input.order > codebook.length) throw invalid();
-          if (input.name !== undefined || input.description !== undefined) {
-            await store.updateCode(
-              token,
-              id,
-              input.name ?? before.name,
-              input.description ?? before.description,
-            );
+          const change: QualCodeChange = {};
+          if (input.parentId !== undefined && input.parentId !== before.parentId) {
+            change.parentId = input.parentId;
           }
           if (input.order !== undefined && input.order !== before.order) {
-            await store.moveCode(token, id, input.order);
+            change.position = input.order;
           }
+          if (input.name !== undefined || input.description !== undefined) {
+            change.text = {
+              name: input.name ?? before.name,
+              description: input.description ?? before.description,
+            };
+          }
+          // One transaction, so a name taken or a parent refused leaves the whole code as it was.
+          if (Object.keys(change).length > 0) await store.changeCode(token, id, change);
           const after = (await store.listCodes(token)).find((entry) => entry.id === id);
           if (after === undefined) throw notFound();
           body = wire(after);

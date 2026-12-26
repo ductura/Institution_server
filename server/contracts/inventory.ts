@@ -1053,6 +1053,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173573927",
   },
+  // STE-UPI-1-SRV: a teacher publishes the results of a questionnaire, its students read the totals; Ductus has no such route.
+  "app/api/teacher/questionnaires/[id]/results/route.ts": {
+    methods: ["GET", "POST", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
+  "app/api/student/questionnaire-results/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
+  "app/api/student/questionnaires/[id]/results/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
   // PIL-P1-RITAM-PREDMET-SRV (Ductus#2052 c.7091841764): the switch of the rhythm per course; Ductus has no such route.
   "app/api/teacher/courses/[courseId]/input-rhythm/route.ts": {
     methods: ["GET", "PUT"],
@@ -3281,8 +3294,22 @@ export const SERVER_SOURCES: Readonly<
   },
   // PRISTUP-ROK-SRV: the end date of a role; no Ductus route.
   "app/api/institution/admin/people/[userId]/roles/[role]/expiry/route.ts": {
-    methods: ["POST"],
+    methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
+  },
+  // NAS-ROK-1-SRV: the roles that end soon and the work of people without a role; no Ductus route.
+  "app/api/institution/admin/role-expiries/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server (NAS-ROK-1-SRV)",
+  },
+  "app/api/institution/admin/work-without-role/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server (NAS-ROK-1-SRV)",
+  },
+  // IDN-1-SRV: the institution confirms a student's study status; no Ductus route.
+  "app/api/institution/admin/people/[userId]/study-status/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github#297 (IDN-1-SRV)",
   },
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {

@@ -56,9 +56,13 @@ SELECT is_empty(
       WHERE has_table_privilege(r, 'evidence.segment', p) $$,
   'no runtime role writes evidence.segment directly; the read adds no right');
 
--- 1. A record of no segment has no session.
+-- 1. A record of no segment has no session. Discard its opening so it cannot
+-- satisfy the log assertions for either reader below.
+SAVEPOINT empty_record;
 SELECT is(pg_temp.sessions(a.name), '-', a.name || ' reads no session of a work without segments')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+
+ROLLBACK TO SAVEPOINT empty_record;
 
 -- 2. Three segments: the first opening (session a), a second (b), the first again (a).
 SELECT is(pg_temp.call('ana', 'pkg-a', 'r-1', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64),
@@ -74,6 +78,21 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'r-3',
     pg_temp.descriptor(p_segment => 'segment-a-3', p_sequence_from => 3, p_sequence_to => 3,
                        p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: segment 3 of session a');
+
+-- R-132: exercise the arrivals reader before any other replay can log this opening.
+SAVEPOINT arrivals;
+CREATE FUNCTION pg_temp.arrivals(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, $q$ SELECT count(received_offline)::text
+    FROM app.read_replay_sessions_with_arrivals('doc-a') $q$)
+$$;
+SELECT is(pg_temp.arrivals('ana'), '3', 'the owner sees the three arrival flags');
+SELECT is(pg_temp.arrivals('dora'), '0', 'a classmate sees no arrival flags');
+SELECT is(pg_temp.replay_log(), ARRAY[]::text[], 'neither the owner nor the refused read logs a replay');
+SELECT is(pg_temp.arrivals('vesna'), '3', 'the teacher sees the three arrival flags');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'the arrivals read logs one teacher opening');
+SELECT is(pg_temp.arrivals('vesna'), '3', 'the teacher reads the arrivals again');
+SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'no duplicate in the same five-minute interval');
+ROLLBACK TO SAVEPOINT arrivals;
 
 -- 3. The read: the owner and the teacher, nobody else.
 SELECT is(pg_temp.sessions(a.name), 'b:capture-session-a,c:capture-session-b,9:capture-session-a',
@@ -122,6 +141,20 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%
 SELECT is(pg_temp.sessions(a.name), 'b:capture-session-a,c:capture-session-b',
   a.name || ' reads only the sessions up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+
+-- R-132: same cut and viewers. The helper is private to the two owner roles.
+SELECT ok(NOT has_function_privilege('ductus_app', 'app.replay_arrival_flags(text,text[])', 'EXECUTE'),
+  'the web role cannot query arrival flags directly');
+SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1), ',' ORDER BY ordinality)
+  FROM app.read_replay_sessions_with_arrivals('doc-a') WITH ORDINALITY
+  WHERE received_offline IS NOT NULL AND accepted_at ~ ':00[.]000Z$' $$),
+  'b,c', a.name || ' reads arrival flags only through the submitted revision')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.ask(a.name, $$ SELECT count(*)::text FROM app.read_replay_sessions_with_arrivals('doc-a') $$),
+  '0', a.name || ' sees no arrivals')
+FROM (VALUES ('dora'), ('marko'), ('tomo')) AS a (name);
+SELECT is(pg_temp.ask('anon', $$ SELECT count(*)::text FROM app.read_replay_sessions_with_arrivals('doc-a') $$),
+  'ZD401: not authenticated', 'no arrivals without a session');
 
 SELECT * FROM finish();
 ROLLBACK;

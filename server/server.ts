@@ -255,6 +255,8 @@ import {
   createPersonOffboardingRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -329,6 +331,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createProcessSummaryRouteFor,
@@ -763,6 +766,10 @@ async function main(): Promise<void> {
       ...createPersonOffboardingRoutesFor(databases.main),
       // PRISTUP-ROK-SRV: the end date of a role.
       ...createRoleExpiryRoutesFor(databases.main),
+      // NAS-ROK-1-SRV: the end of a role and the work of people without one.
+      ...createRoleEndsRoutesFor(databases.main, consoleLog),
+      // IDN-1-SRV: the institution confirms a student's study status.
+      ...createStudyConfirmationRoutesFor(databases.main, consoleLog),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
@@ -982,6 +989,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireResponsesRoutesFor(databases.main),
       // SRV-V18-UPITNIK-IZVOZ: the author reads the answers as questionnaire-export-v1.
       ...createQuestionnaireExportRoutesFor(databases.main),
+      // STE-UPI-1-SRV: a teacher publishes the results of a closed questionnaire; its students read the totals.
+      ...createQuestionnaireResultsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-GRADIVO: the student's own material for qualitative coding.
       ...createQualitativeMaterialsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-OZNAKE: the passages a student marks and the export of the coding.

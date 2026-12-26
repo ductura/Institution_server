@@ -20,6 +20,8 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
@@ -297,6 +299,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
@@ -3522,6 +3525,37 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // STE-UPI-1-SRV: a live session with no such questionnaire gets 404, and an empty list.
+  "teacher.questionnaire-results.post": {
+    method: "POST",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.questionnaire-results.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.questionnaire-results.list.get": {
+    method: "GET",
+    path: "/api/v1/student/questionnaire-results",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/student/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V18-KODIRANJE-GRADIVO: the student's own material; an id that is not theirs is 404.
   "student.qual-materials.get": {
     method: "GET",
@@ -4709,6 +4743,37 @@ const SESSION_ROUTES = {
   "institution.role-expiry.post": {
     path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
     body: () => ({ expiresAt: null, reason: null }),
+    live: 403,
+  },
+  // NAS-ROK-1-SRV: nor does it read the end of a role or either list.
+  "institution.role-expiry.get": {
+    method: "GET",
+    path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.role-expiries.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/role-expiries",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.work-without-role.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/work-without-role",
+    body: () => undefined,
+    live: 403,
+  },
+  // IDN-1-SRV: the account is no administrator, so both are 403.
+  "institution.study-status.get": {
+    method: "GET",
+    body: () => undefined,
+    path: `/api/v1/institution/admin/people/${STUDENT}/study-status`,
+    live: 403,
+  },
+  "institution.study-status.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/study-status`,
+    body: () => ({ studyLevel: "undergraduate", yearOfStudy: 3, programYears: 3 }),
     live: 403,
   },
   "mentorship.mentor-changes.list.get": {
@@ -6449,6 +6514,8 @@ const FACTORIES = [
   "createMentorshipTransferRoutesFor",
   "createPersonOffboardingRoutesFor",
   "createRoleExpiryRoutesFor",
+  "createRoleEndsRoutesFor",
+  "createStudyConfirmationRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
@@ -6567,6 +6634,7 @@ const FACTORIES = [
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
   "createQuestionnaireExportRoutesFor",
+  "createQuestionnaireResultsRoutesFor",
   "createQualitativeMaterialsRoutesFor",
   "createQualitativeSegmentsRoutesFor",
   "createProcessSummaryRouteFor",
@@ -6786,6 +6854,8 @@ const MOUNTED = [
   ...createMentorshipTransferRoutesFor(databases.main),
   ...createPersonOffboardingRoutesFor(databases.main),
   ...createRoleExpiryRoutesFor(databases.main),
+  ...createRoleEndsRoutesFor(databases.main),
+  ...createStudyConfirmationRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
@@ -6932,6 +7002,7 @@ const MOUNTED = [
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),
   ...createQuestionnaireExportRoutesFor(databases.main),
+  ...createQuestionnaireResultsRoutesFor(databases.main),
   ...createQualitativeMaterialsRoutesFor(databases.main),
   ...createQualitativeSegmentsRoutesFor(databases.main),
   createProcessSummaryRouteFor(databases.main, evidenceDeps, ENV),

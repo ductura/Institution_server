@@ -574,6 +574,7 @@ export {
 } from "./evidence-log.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
+export { questionnaireResultsRoutes } from "./questionnaire-results.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
 export { qualitativeMaterialsRoutes } from "./qualitative-materials.ts";
 export {
@@ -953,6 +954,17 @@ export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding
 export { institutionAppointmentRoutes } from "./institution-appointments.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+export {
+  ROLE_ENDS_PAGE,
+  ROLE_EXPIRIES_DAYS,
+  roleEndsRoutes,
+  roleExpiriesGet,
+  roleExpiryGet,
+  workWithoutRoleGet,
+} from "./role-ends.ts";
+// IDN-1-SRV: the institution confirms a student's study status.
+export { studyConfirmationRoutes, studyStatusGet, studyStatusPost } from "./study-confirmation.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,

@@ -72,7 +72,11 @@ export { createMentorNotesStore } from "./mentor-notes/index.ts";
 export { createMentorWorkingStyleStore } from "./mentor-working-style/index.ts";
 export { createPracticeJournalStore } from "./practice-journal/index.ts";
 export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnaire/index.ts";
-export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
+export {
+  createQualitativeCodingStore,
+  type QualCode,
+  type QualCodeChange,
+} from "./qualitative-coding.ts";
 export {
   createWorkTeamStore,
   type ContributionSource,
@@ -98,6 +102,14 @@ export {
 } from "./person-offboarding/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+export { createRoleEndsStore, type RoleEndsStore } from "./role-ends/index.ts";
+// IDN-1-SRV: the institution's confirmation of a student's study status.
+export {
+  createStudyConfirmationStore,
+  type StudyConfirmationStore,
+  type StudyValues,
+} from "./study-confirmation/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,

@@ -64,13 +64,14 @@ const restoreRow = (hash: string, revision: unknown, from: unknown): Row =>
     ["revision", revision],
     ["restored_from_revision", from],
   ]);
-// REPRO-SESIJE-SRV: what app.read_replay_sessions answers for this session.
+// REPRO-SESIJE-SRV: what app.read_replay_sessions_with_arrivals answers for this session.
 let sessions: Row[] | Error = [];
 const sessionRow = (hash: string, session: unknown, minute: unknown): Row =>
   Object.fromEntries([
     ["segment_hash", hash],
     ["session_id", session],
     ["accepted_at", minute],
+    ["received_offline", false],
   ]);
 const MINUTE = "2026-10-12T08:03:00.000Z";
 // SRV-PRIJEDLOG-DNEVNIK: what app.read_replay_suggestions answers for this session.
@@ -115,7 +116,7 @@ const withActor = (async (token, fn) => {
         if (suggestions instanceof Error) throw suggestions;
         return { rows: suggestions as never[], rowCount: suggestions.length };
       }
-      if (text.includes("read_replay_sessions")) {
+      if (text.includes("read_replay_sessions_with_arrivals")) {
         if (sessions instanceof Error) throw sessions;
         return { rows: sessions as never[], rowCount: sessions.length };
       }
@@ -258,7 +259,7 @@ describe("A. access comes from the session and the database only", () => {
     expect(queries[3]?.text).toContain("read_replay_restores");
     expect(queries[3]?.values).toEqual([DOC]);
     // REPRO-SESIJE-SRV: the sessions after them, by the document id only.
-    expect(queries[4]?.text).toContain("read_replay_sessions");
+    expect(queries[4]?.text).toContain("read_replay_sessions_with_arrivals");
     expect(queries[4]?.values).toEqual([DOC]);
     // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions last, by the document id only.
     expect(queries[5]?.text).toContain("read_replay_suggestions");
@@ -507,6 +508,7 @@ describe("REPRO-SESIJE-SRV: the writing sessions of the record on the first page
     const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
     expect(answer.status).toBe(200);
     const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body.arrivals).toEqual({ [HASH]: { receivedAt: MINUTE, late: false } });
     expect(body.sessions).toEqual([
       { number: 1, firstIndex: 0, lastIndex: 0, startedAt: MINUTE, endedAt: MINUTE },
     ]);
@@ -520,7 +522,7 @@ describe("REPRO-SESIJE-SRV: the writing sessions of the record on the first page
     const answer = await post(JSON.stringify({ documentId: "dokument-izmisljeni-zv-2", from: 0 }));
     expect(answer.status).toBe(200);
     expect((JSON.parse(answer.body) as Record<string, unknown>).sessions).toEqual([]);
-    expect(queries.some((q) => q.text.includes("read_replay_sessions"))).toBe(false);
+    expect(queries.some((q) => q.text.includes("read_replay_sessions_with_arrivals"))).toBe(false);
   });
 
   for (const [label, rows] of [
