@@ -208,10 +208,12 @@ it("keeps the private aids out of every student-facing and export contract", () 
     "teacher.work-rubric-aids.get",
     "teacher.work-rubric-passages.put",
     "teacher.work-rubric-passages-for-submission.put",
+    "teacher.work-rubric-passages-for-version.put",
     "teacher.work-rubric-examples.put",
     "teacher.work-rubric-examples-for-submission.put",
   ];
   expect(ROUTES.filter((route) => ids.includes(route.id)).map((route) => route.access)).toEqual([
+    "course_teacher",
     "course_teacher",
     "course_teacher",
     "course_teacher",
@@ -276,3 +278,43 @@ it.each(["passages", "examples"] as const)(
     expect(spy).not.toHaveBeenCalled();
   },
 );
+
+it("checks both the shown submission and rubric version before replacing passages", async () => {
+  let version = 0;
+  let writes = 0;
+  const { passages, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("hold_shown_submission(")) {
+      if (values?.[1] !== SEEN) throw refusal("ZD409");
+      return [{}];
+    }
+    if (sql.includes("list_work_rubric_aid(")) return [row("topic", [], [], version)];
+    if (sql.includes("save_work_rubric_aid(")) writes++;
+    return [row("topic", ["blok-1"], [], version)];
+  });
+  const old = passages("topic") + "/submission";
+  const url = old + "/version";
+  const body = { passages: ["blok-1"], expectedSubmissionId: SEEN };
+  for (const expectedRubricVersion of [null, -1, 0.1, 2_147_483_648, "0", undefined]) {
+    expect((await put(url, { ...body, expectedRubricVersion })).status).toBe(422);
+  }
+  expect((await put(url, { passages: [], expectedRubricVersion: 0 })).status).toBe(422);
+  expect((await put(old, { ...body, expectedRubricVersion: 0 })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
+  expect((await put(url, { ...body, expectedRubricVersion: 0 })).status).toBe(200);
+  expect(acts(spy).map(([sql]) => sql)).toEqual([
+    expect.stringContaining("hold_shown_submission("),
+    expect.stringContaining("list_work_rubric_aid("),
+    expect.stringContaining("save_work_rubric_aid("),
+  ]);
+  version = 1;
+  const stale = await put(url, { ...body, expectedRubricVersion: 0 });
+  expect(stale.status).toBe(409);
+  expect(await stale.json()).toMatchObject({ code: "conflict" });
+  expect(
+    (await put(url, { ...body, expectedSubmissionId: null, expectedRubricVersion: 1 })).status,
+  ).toBe(409);
+  expect(writes).toBe(1);
+  expect((await put(url, { ...body, expectedRubricVersion: 1 })).status).toBe(200);
+  expect((await put(old, body)).status).toBe(200);
+  expect(writes).toBe(3);
+});

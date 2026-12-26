@@ -1183,6 +1183,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "server/contracts/routes/work-rubric-aid.ts",
   },
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/version/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric-aid.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts": {
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
