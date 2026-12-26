@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "biolos-final",
@@ -79,7 +79,7 @@
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
+      "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     }
   ],
   "lokator": "biolos-final"

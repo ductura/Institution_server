@@ -2180,6 +2180,21 @@ const en = {
         "Rules recorded in confirmed segments (segment schema / transaction format / capture profile)",
       empty: "There are no confirmed segments.",
       shortened: "The list is shortened. The individual segments contain all the identifiers.",
+      submissions: {
+        title: "Submissions of this work and the versions they were taken under, the latest first:",
+        none: "The work has not been submitted, so there is no version or rules of a submission.",
+        notListed:
+          "The list of submissions is not available in this export. This does not mean that the work was not submitted.",
+        shortened: "The list of submissions is shortened. Earlier submissions are not listed.",
+        submission: "Submission",
+        api: "API version",
+        components: "fingerprint of the list of components (SHA-256)",
+        citationStyle: "citation style",
+        printVersion: "print version",
+        release: "release of the formatting rules",
+        profile: "rules profile",
+        notRecorded: "not recorded",
+      },
     },
     notSubmission:
       "This is not a submission. The file holds the record of your work up to the last revision the server confirmed. A work is submitted only in the application.",

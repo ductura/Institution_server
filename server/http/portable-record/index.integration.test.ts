@@ -8,7 +8,9 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  listSigner,
   PAYLOAD,
+  RECEIPT_KEY,
   sourceOf,
   SUBMISSION_ID,
   TEXT,
@@ -31,7 +33,7 @@ import {
   type SubmissionConfirmationCode,
 } from "../index.ts";
 
-import { createPortableRecordRoute, type PortableRecordRouteDeps } from "./index.ts";
+import { createPortableRecordRoute, listSignerOf, type PortableRecordRouteDeps } from "./index.ts";
 
 const ORIGIN = "https://demo-fakultet.invalid";
 /** An invented confirmation code bound to the receipt (Dizajn 1.1). */
@@ -296,6 +298,55 @@ describe("student.portable-record.get", () => {
       const lines = error.mock.calls.map((call) => String(call[0]));
       expect(lines.some((line) => line.includes('"reason":"text_mismatch"'))).toBe(true);
       expect(lines.join("\n")).not.toContain(SUBMISSION_ID);
+    } finally {
+      error.mockRestore();
+    }
+  });
+});
+
+// R-25: the same record with its list of files signed.
+describe("student.portable-record-second.get", () => {
+  const SECOND = (id: string) => `${PATH(id)}/v2`;
+
+  it("gives the owner the record with a signed list, and everybody else the same 404", async () => {
+    const host = await start({ signList: listSigner() });
+    const answer = await fetch(host + SECOND(SUBMISSION_ID), { headers: cookie(TOKEN_A) });
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("private, no-store");
+    const files = unzipStored(new Uint8Array(await answer.arrayBuffer()));
+    expect(await verifyPortableRecord(files, noDailyRoot)).toMatchObject({
+      ok: true,
+      submissionId: SUBMISSION_ID,
+      listKeyId: RECEIPT_KEY.keyId,
+    });
+    for (const [id, token] of [
+      [SUBMISSION_ID, TOKEN_B],
+      ["00000000-0000-4000-8000-000000000009", TOKEN_A],
+      ["nije-uuid", TOKEN_A],
+    ] as const) {
+      expect((await fetch(host + SECOND(id), { headers: cookie(token) })).status).toBe(404);
+    }
+    expect((await fetch(host + SECOND(SUBMISSION_ID))).status).toBe(401);
+    const crossSite = { ...cookie(TOKEN_A), "sec-fetch-site": "cross-site" };
+    expect((await fetch(host + SECOND(SUBMISSION_ID), { headers: crossSite })).status).toBe(403);
+  });
+
+  it("is 503, never a record with an unsigned list, when the signer does not sign", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const refused = { ok: false, error: { code: "signing_key_unavailable" } } as never;
+    const thrown = async () => Promise.reject(new Error("signing_key_unavailable"));
+    try {
+      for (const signer of [
+        { sign: async () => refused, publicVerificationKey: async () => refused },
+        { sign: thrown, publicVerificationKey: thrown },
+      ]) {
+        const host = await start({ signList: listSignerOf(signer) });
+        const answer = await fetch(host + SECOND(SUBMISSION_ID), { headers: cookie(TOKEN_A) });
+        expect(answer.status).toBe(503);
+        await running?.close();
+        running = undefined;
+      }
+      expect(error.mock.calls.flat().join()).toContain("list_signature_unavailable");
     } finally {
       error.mockRestore();
     }

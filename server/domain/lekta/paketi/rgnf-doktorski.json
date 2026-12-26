@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rgnf/drafts/rgnf-doktorski.json",
-      "sha256": "d5fc38d886e805bb6708fc70f3a3ecc92f3d138e16f643c2a3cfff3f8c47028b"
+      "sha256": "394e559b7612089bec1f3ba17571b83c16b79ed6a35df496b3f7d072f78240ec"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -301,7 +301,9 @@
       "opis": "Sažetak na jednoj kartici, hrvatski i engleski",
       "vrijednost": {
         "hrMaxChars": 1500,
-        "bilingual": true
+        "bilingual": true,
+        "enMaxChars": 1500,
+        "spaces": "included"
       },
       "status": "potvrdeno",
       "izvor": {

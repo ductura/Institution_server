@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "biolos",
   "profil": "biolos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/biolos/drafts/biolos-diplomski.json",
-      "sha256": "bf42ef87403303603ea2e7e745fda9bb6ddae7600fdf9feb565ab1f0f13a86a5"
+      "sha256": "238913292b1b2e393eb28a53153c4125841d25a87cd4d8c1403c6389a8958af0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
@@ -215,6 +215,26 @@
       "quote": "odabrati do 5 ključnih riječi vezanih za problematiku koja se obrađuje u diplomskom radu.",
       "sourceId": "biolos-pravilnik-diplomski-2023",
       "sourcePage": "Upute: Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "biolos-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sadrži iste podatke kao i Temeljna dokumentacijska kartica, ali na engleskom jeziku.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "PDF str. 7",
       "scored": true
     },
     {

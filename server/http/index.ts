@@ -837,6 +837,7 @@ export {
 export {
   createPortableRecordRoute,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
 } from "./portable-record/index.ts";
 export {
   createEvidenceExportRoute,

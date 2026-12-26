@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "efos",
   "profil": "efos-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efos/drafts/efos-seminarski.json",
-      "sha256": "70352a47c642d51ef343085704da9eb69d7ce99befa511a58d931d63723647e8"
+      "sha256": "356176e75ccb7e59ba4497b4db112ae23788dfb362eb5fd50afa8db47e0e633a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
@@ -313,6 +313,26 @@
       "quote": "Sažetak (200-250 riječi) i ključne riječi (3-5 riječi) na jeziku na kojem je rad napisan",
       "sourceId": "efos-upute-studentski-2023",
       "sourcePage": "Seminarski rad",
+      "scored": true
+    },
+    {
+      "id": "efos-seminarski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "work",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Seminarski rad, popis obveznih dijelova"
+      },
+      "ruleId": "efos-seminarski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak (200-250 riječi) i ključne riječi (3-5 riječi) na jeziku na kojem je rad napisan",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Seminarski rad, popis obveznih dijelova",
       "scored": true
     },
     {

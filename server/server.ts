@@ -124,6 +124,7 @@ import {
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
@@ -920,6 +921,8 @@ async function main(): Promise<void> {
       createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
       // SRV-1312: the portable record of the student's own submission, a checked deterministic ZIP.
       createPortableRecordRouteFor(databases.main, APP_ORIGIN),
+      // R-25: the same record with its list of files signed (format v2), over the one signer.
+      createSignedPortableRecordRouteFor(databases.main, APP_ORIGIN, evidenceDeps.signer),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
       // NF-PORTFELJ: the student's process portfolio across the whole study.

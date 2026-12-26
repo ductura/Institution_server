@@ -1,0 +1,104 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "medri-final",
+  "fakultet": "medri",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Medicinski fakultet u Rijeci: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://medri.uniri.hr/wp-content/uploads/2024/06/3.-Upute-o-pisanju-zavrsnog-rada-MLD-2023-24.pdf",
+  "sourcePage": 3,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "Sveučilište u Rijeci"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "Medicinski fakultet"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Sveučilišni prijediplomski studij i naziv studija"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Mjesto, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
+    },
+    {
+      "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+      "sha256": "e3b71218b4508c630df6066191f46d3dcd039351bc49391e7dad74603368cbbf",
+      "sourceId": "medri-mld-upute-zavrsni-2024"
+    }
+  ],
+  "lokator": "medri-final"
+}

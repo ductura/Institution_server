@@ -117005,7 +117005,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.482.0",
+        "apiVersion": "1.486.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -117021,7 +117021,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.482.0",
+        "apiVersion": "1.486.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -128458,6 +128458,8 @@
               "efst-zavrsni",
               "efzg-diplomski",
               "efzg-doktorski",
+              "efzg-integrirani-diplomski",
+              "efzg-integrirani-seminarski",
               "efzg-seminarski",
               "efzg-specijalisticki",
               "efzg-strucni-racunovodstvo",
@@ -128544,6 +128546,7 @@
               "fipu-diplomski",
               "fipu-zavrsni",
               "fizos-diplomski",
+              "fizos-zavrsni",
               "fizri-diplomski",
               "fizri-doktorski",
               "fizri-zavrsni",
@@ -128558,6 +128561,7 @@
               "foozos-diplomski",
               "foozos-doktorski",
               "foozos-vuoou-specijalisticki",
+              "foozos-zavrsni",
               "foozpu-diplomski",
               "foozpu-seminarski",
               "foozpu-zavrsni",
@@ -128622,6 +128626,7 @@
               "kbfdj-diplomski",
               "kbfst-diplomski",
               "kbfst-doktorski",
+              "kbfst-zavrsni",
               "kemos-diplomski",
               "kemos-zavrsni",
               "kif-diplomski",
@@ -128631,6 +128636,7 @@
               "kifos-zavrsni",
               "kifst-diplomski",
               "kifst-doktorski",
+              "kifst-zavrsni",
               "ktfst-diplomski",
               "ktfst-doktorski",
               "ktfst-zavrsni",
@@ -128652,6 +128658,7 @@
               "medri-farmacija-diplomski",
               "medri-medicina-diplomski",
               "medri-menadzment-zdravstvo-specijalisticki",
+              "medri-mld-zavrsni",
               "medri-promocija-zdravlja-specijalisticki",
               "medri-psihijatrija-specijalisticki",
               "medri-sanitarno-diplomski",
@@ -128682,6 +128689,7 @@
               "par-zavrsni",
               "pbf-diplomski",
               "pbf-doktorski",
+              "pbf-zavrsni",
               "pfri-diplomski",
               "pfri-doktorski",
               "pfri-seminarski",
@@ -128723,6 +128731,7 @@
               "pravri-specijalisticki",
               "pravri-zavrsni",
               "ptfos-diplomski",
+              "ptfos-zavrsni",
               "pvzg-specijalisticki",
               "pvzg-zavrsni",
               "rgnf-diplomski",
@@ -128753,6 +128762,8 @@
               "ttf-dizajn-zavrsni",
               "ttf-doktorski",
               "ttf-zavrsni",
+              "tvz-diplomski",
+              "tvz-zavrsni",
               "uaos-diplomski",
               "uaos-kmm-seminarski",
               "uaos-odnosi-s-javnoscu-specijalisticki",
@@ -160468,6 +160479,139 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-00000000705b"
+      }
+    }
+  },
+  {
+    "route": "student.portable-record-second.get",
+    "name": "zip",
+    "request": {
+      "params": {
+        "submissionId": "c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-disposition": "attachment; filename=\"prenosivi-zapis.zip\"",
+        "cache-control": "private, no-store",
+        "x-content-sha256": "6a1f0c3e5b7d9a2c4e6f8a0b1c3d5e7f9a1b2c3d4e5f60718293a4b5c6d7e8f9"
+      }
+    }
+  },
+  {
+    "route": "student.portable-record-second.get",
+    "name": "no-session",
+    "request": {
+      "params": {
+        "submissionId": "c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000001611"
+      }
+    }
+  },
+  {
+    "route": "student.portable-record-second.get",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "submissionId": "c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000001612"
+      }
+    }
+  },
+  {
+    "route": "student.portable-record-second.get",
+    "name": "another-students-submission",
+    "request": {
+      "params": {
+        "submissionId": "c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-b-00000000000002"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000001613"
+      }
+    }
+  },
+  {
+    "route": "student.portable-record-second.get",
+    "name": "malformed-id",
+    "request": {
+      "params": {
+        "submissionId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000001614"
+      }
+    }
+  },
+  {
+    "route": "student.portable-record-second.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "submissionId": "c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000001615"
       }
     }
   },

@@ -1,0 +1,357 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "medri",
+  "profil": "medri-mld-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "medri-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/medri/drafts/medri-mld-zavrsni.json",
+      "sha256": "294e4f68198aaf1f9b0ee8bce6f92f59ea562690ac79751343048f17e8e70d52"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+      "sha256": "e3b71218b4508c630df6066191f46d3dcd039351bc49391e7dad74603368cbbf",
+      "sourceId": "medri-mld-upute-zavrsni-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "medri-mld-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "medri-mld-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti pripremljen u pisanom obliku na računalu standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i s proredom 1,5.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "medri-mld-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti pripremljen u pisanom obliku na računalu standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i s proredom 1,5.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "medri-mld-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad treba biti pripremljen u pisanom obliku na računalu standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i s proredom 1,5.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "medri-mld-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Potrebno je rabiti Times New Roman pismo veličine 12 tipografskih točaka",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "medri-mld-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Potrebno je rabiti Times New Roman pismo veličine 12 tipografskih točaka",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "medri-mld-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve stranice moraju biti numerirane, tj. označene brojevima (donji desno kut).",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Arapski brojevi od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 4"
+      },
+      "ruleId": "medri-mld-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Arapski brojevi od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prva stranica Uvoda i pregleda područja istraživanja prva je stranica numerirana arapskim brojevima, koji slijede do kraja rada",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 4",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg u stranicama",
+      "vrijednost": {
+        "min": 35,
+        "max": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "medri-mld-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg u stranicama",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad ne može sadržavati manje od 35 niti više od 60 stranica.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 4"
+      },
+      "ruleId": "medri-mld-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj završnog rada navodi poglavlja i brojeve stranica na kojima poglavlja započinju.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 4",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja",
+      "vrijednost": [
+        "uvod",
+        "cilj rada",
+        "ispitanici i postupci",
+        "rezultati",
+        "rasprava",
+        "zakljucak",
+        "literatura",
+        "zivotopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 5"
+      },
+      "ruleId": "medri-mld-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Svaki od navedenih dijelova rada treba započeti na novoj stranici.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 5",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 6"
+      },
+      "ruleId": "medri-mld-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Summary se nalazi iza hrvatskog sažetka, a prijevod je sažetka na engleski jezik.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 6",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 6"
+      },
+      "ruleId": "medri-mld-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka navode se ključne riječi (ne više od 6).",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 6",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike i tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 9"
+      },
+      "ruleId": "medri-mld-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike i tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika nalaze se uvijek ispod tijela slika, a naslovi tablica nalaze se uvijek iznad tijela tablica.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 9",
+      "scored": true
+    },
+    {
+      "id": "medri-mld-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu sliku i tablicu",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 9"
+      },
+      "ruleId": "medri-mld-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu sliku i tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "obvezno je u tom slučaju navesti točan izvor",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 9",
+      "scored": false
+    },
+    {
+      "id": "medri-mld-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
+        "lokator": "pogl. 7"
+      },
+      "ruleId": "medri-mld-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U području biomedicine i zdravstva najčešći je Vancouverski stil koji se koristi i na našem fakultetu.",
+      "sourceId": "medri-mld-upute-zavrsni-2024",
+      "sourcePage": "pogl. 7",
+      "scored": false
+    }
+  ]
+}

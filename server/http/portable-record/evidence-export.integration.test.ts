@@ -50,6 +50,8 @@ function fakeDatabase(record: SignedRecord): WithActor {
         if (sql.includes("app.current_user_id()")) {
           const known = [OWNER, OTHER_STUDENT, TEACHER].includes(token ?? "");
           rows = [{ userId: known ? "2a7e9c41-8b5d-4f36-a1c2-3d4e5f6a7b8c" : null }];
+        } else if (sql.includes("evidence.project")) {
+          if (token === OWNER) rows = [{ assignmentId: "7c1e5b20-4d3a-4f68-9b71-2a3c4d5e6f70" }];
         } else if (sql.includes("FROM evidence.package")) {
           if (token === OWNER && values?.[0] === record.documentId) {
             rows = [
@@ -83,6 +85,19 @@ function fakeDatabase(record: SignedRecord): WithActor {
               ]),
             );
           }
+        } else if (sql.includes("app.my_submission_builds")) {
+          rows = [
+            {
+              submissionId: "5b1c7a90-3f42-4e6d-9a18-0c2d4e6f8a10",
+              citationStyle: "apa",
+              printVersion: 3,
+              apiVersion: "1.480.0",
+              componentsSha256: "c".repeat(64),
+              holds: true,
+              release: "0123456789ab",
+              profileId: "fpzg",
+            },
+          ];
         } else if (sql.includes("app.work_event_explanations")) {
           rows = [];
         } else {
@@ -163,6 +178,11 @@ describe("student.evidence-export.get", () => {
     expect(notice).toContain(`${labels.server} ${NOTICE.serverVersion}`);
     expect(notice).toContain(`${labels.api} ${NOTICE.apiVersion}`);
     expect(notice).toContain(labels.unknownClient);
+    const under = labels.submissions;
+    expect(notice).toContain(
+      `${under.submission} 5b1c7a90-3f42-4e6d-9a18-0c2d4e6f8a10; ${under.api} 1.480.0;`,
+    );
+    expect(notice).toContain(`${under.release} 0123456789ab; ${under.profile} fpzg`);
     expect(notice).toContain("ductus-evidence-segment-v2 / ductus-edit-steps-v1 / standard-v1");
     expect(files.has(EVIDENCE_EXPORT_FILES.initialDocument)).toBe(false);
   });

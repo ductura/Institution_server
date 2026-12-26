@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "foi",
   "profil": "foi-diplomski",
@@ -10,16 +10,16 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foi/drafts/foi-diplomski.json",
-      "sha256": "3070dd15ca4ddd82649891ed2cf8cde0072d11d62b58573eb6688574356a896d"
+      "sha256": "45051bca6662e005fa8db2634d6669a94ee24ae41b72909d6078714270bc0df6"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
-      "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
-      "sha256": "57551d6b28d3af1046aaad67a04b54001ccaa92a9ac5f509d9b8bc806ec38358",
-      "sourceId": "foi-predlozak-zavrsni-diplomski"
+      "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+      "sha256": "a016a04193a3d14b5d32490ab509abf675ffef4601799f352fead7bfa547531c",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026"
     },
     {
       "datoteka": "data/sources/foi/foi-pravilnik-zavrsni-diplomski-2021.pdf",
@@ -38,63 +38,63 @@
       "podrucje": "format",
       "opis": "Vrsta slova",
       "vrijednost": [
-        "Times New Roman"
+        "Arial"
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
-        "lokator": "word/styles.xml, stil Normal"
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--font",
       "checkId": "font",
       "label": "Vrsta slova",
       "category": "format",
-      "modality": "obligation",
-      "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
-      "sourcePage": "word/styles.xml, stil Normal",
+      "modality": "directive",
+      "quote": "u pisanju teksta koristite font Arial 11 pt, s proredom 1,5 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka, pri čemu je prvi redak uvučen za 1,25 cm",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": true
     },
     {
       "id": "foi-diplomski--font-size",
       "podrucje": "format",
-      "opis": "Velicina slova",
+      "opis": "Veličina slova",
       "vrijednost": [
-        12
+        11
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
-        "lokator": "word/styles.xml, stil Normal"
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--font-size",
       "checkId": "font-size",
-      "label": "Velicina slova",
+      "label": "Veličina slova",
       "category": "format",
-      "modality": "obligation",
-      "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
-      "sourcePage": "word/styles.xml, stil Normal",
+      "modality": "directive",
+      "quote": "u pisanju teksta koristite font Arial 11 pt, s proredom 1,5 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka, pri čemu je prvi redak uvučen za 1,25 cm",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": true
     },
     {
       "id": "foi-diplomski--paper-size",
       "podrucje": "format",
-      "opis": "A4 format",
+      "opis": "Format papira A4",
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
-        "lokator": "word/document.xml, sectPr"
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--paper-size",
       "checkId": "paper-size",
-      "label": "A4 format",
+      "label": "Format papira A4",
       "category": "format",
-      "modality": "obligation",
-      "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgSz w:w=11906 w:h=16838 (210x297 mm = A4 format).",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
-      "sourcePage": "word/document.xml, sectPr",
+      "modality": "directive",
+      "quote": "veličina i oblik papira je A4, okomito usmjerenje, margine 2,5 cm na svakoj strani",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": true
     },
     {
@@ -104,17 +104,17 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
-        "lokator": "word/document.xml, sectPr"
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--page-numbers",
       "checkId": "page-numbers",
       "label": "Numeriranje stranica",
       "category": "format",
-      "modality": "obligation",
-      "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgNumType (predtekst rimski, tijelo arapski od 1) - stranice se numeriraju.",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
-      "sourcePage": "word/document.xml, sectPr",
+      "modality": "directive",
+      "quote": "od 1. poglavlja nadalje, stranice se numeriraju arapskim brojevima",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": true
     },
     {
@@ -187,7 +187,7 @@
       "label": "Obvezni dijelovi rada",
       "category": "structure",
       "modality": "directive",
-      "quote": "Zavrsni/diplomski rad sastoji se od naslovne stranice, izjave o izvornosti rada, sazetka, kljucnih rijeci, sadrzaja, uvoda, obrade teme, zakljucka, popisa literature i drugih izvora podataka koji su koristeni u izradi zavrsnog/diplomskog rada te priloga (ako postoje).",
+      "quote": "Završni/diplomski rad sastoji se od naslovne stranice, izjave o izvornosti rada, sažetka, ključnih riječi, sadržaja, uvoda, obrade teme, zaključka, popisa literature i drugih izvora podataka koji su korišteni u izradi završnog/diplomskog rada te priloga (ako postoje).",
       "sourceId": "foi-pravilnik-zavrsni-diplomski-2021",
       "sourcePage": "Clanak 10. stavak 1.",
       "scored": true
@@ -204,16 +204,16 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
-        "lokator": "word/document.xml, sectPr (tijelo)"
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--margins",
       "checkId": "margins",
       "label": "Margine",
       "category": "format",
-      "quote": "Obavezni predlozak, word/document.xml sectPr (tijelo): w:pgMar left/top/right/bottom=1417 twips (2,5 cm); predtekst ima lijevu marginu 1701 (3,0 cm) pa margine ostaju advisory.",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
-      "sourcePage": "word/document.xml, sectPr (tijelo)",
+      "quote": "veličina i oblik papira je A4, okomito usmjerenje, margine 2,5 cm na svakoj strani",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": false
     },
     {
@@ -244,7 +244,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
         "lokator": "Predložak, stranica Sažetak"
       },
       "ruleId": "foi-diplomski--abstract-length",
@@ -253,7 +253,7 @@
       "category": "scope",
       "modality": "directive",
       "quote": "Opsega od 100 do 300 riječi.",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
       "sourcePage": "Predložak, stranica Sažetak",
       "scored": true
     },
@@ -267,7 +267,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
         "lokator": "Predložak, stranica Sažetak"
       },
       "ruleId": "foi-diplomski--keywords",
@@ -276,7 +276,7 @@
       "category": "scope",
       "modality": "recommendation",
       "quote": "Obuhvaća 7+/-2 ključna pojma koji su glavni predmet rasprave u radu.",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
       "sourcePage": "Predložak, stranica Sažetak",
       "scored": false
     },
@@ -291,7 +291,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
         "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--element-caption-rules-figure",
@@ -300,7 +300,7 @@
       "category": "format",
       "modality": "directive",
       "quote": "naziv slike navedite ispod slike uz numeraciju",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
       "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": true
     },
@@ -315,7 +315,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
         "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--element-caption-rules-table",
@@ -324,7 +324,7 @@
       "category": "format",
       "modality": "recommendation",
       "quote": "naziv tablice navedite iznad slike",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
       "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": false
     },
@@ -335,7 +335,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
         "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
       },
       "ruleId": "foi-diplomski--element-sources",
@@ -344,7 +344,7 @@
       "category": "format",
       "modality": "directive",
       "quote": "ako je slika preuzeta iz drugog izvora, nakon navođenja naziva slike u zagradi navedite izvor",
-      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
       "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": true
     },
@@ -386,6 +386,123 @@
       "quote": "Navođenje broja (brojeva) stranica obavezno je kod doslovnih citata.",
       "sourceId": "foi-preporuke-citiranja-apa",
       "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "foi-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "u pisanju teksta koristite font Arial 11 pt, s proredom 1,5 te razmakom 0 pt prije i razmakom 6 pt poslije odlomka, pri čemu je prvi redak uvučen za 1,25 cm",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "word/document.xml, odlomci osnovnog teksta"
+      },
+      "ruleId": "foi-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "word/document.xml, odlomci osnovnog teksta",
+      "scored": false
+    },
+    {
+      "id": "foi-diplomski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Arapski brojevi od prvog poglavlja",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "foi-diplomski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Arapski brojevi od prvog poglavlja",
+      "category": "format",
+      "modality": "directive",
+      "quote": "od 1. poglavlja nadalje, stranice se numeriraju arapskim brojevima",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--page-number-title-suppression",
+      "podrucje": "format",
+      "opis": "Naslovnica bez broja stranice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "foi-diplomski--page-number-title-suppression",
+      "checkId": "page-number-title-suppression",
+      "label": "Naslovnica bez broja stranice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "naslovna stranica rada se ne numerira",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "foi-diplomski--heading-rules",
+      "podrucje": "format",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "size": 18,
+            "bold": true
+          },
+          "2": {
+            "size": 16,
+            "bold": true
+          },
+          "3": {
+            "size": 14,
+            "bold": true
+          },
+          "4": {
+            "size": 12,
+            "bold": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski-2026.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "foi-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "u naslovima prve razine „3. Razrada teme“ koristite font Arial 18 pt, podebljano",
+      "sourceId": "foi-predlozak-zavrsni-diplomski-2026",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
       "scored": true
     }
   ]

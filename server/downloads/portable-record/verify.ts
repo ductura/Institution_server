@@ -25,9 +25,11 @@ import {
   PORTABLE_RECORD_FILES as FILES,
   PORTABLE_RECORD_FORMAT,
   sha256Hex,
+  SIGNED_PORTABLE_RECORD_FORMAT,
   submissionLogEntry,
   type PortableRecordFileName,
 } from "./format.ts";
+import { listSignatureHolds, readListSignature } from "./list-signature.ts";
 
 export type PortableRecordProblem =
   | "manifest_malformed"
@@ -35,6 +37,9 @@ export type PortableRecordProblem =
   | "file_unexpected"
   | "file_too_large"
   | "file_mismatch"
+  | "list_signature_malformed"
+  | "list_signature_invalid"
+  | "list_key_unconfirmed"
   | "receipt_malformed"
   | "receipt_invalid"
   | "text_mismatch"
@@ -59,6 +64,8 @@ export type PortableRecordVerification =
       receiptKeyId: string;
       /** Null while the record says the day's root was pending. */
       dailyRoot: { day: string; keyId: string } | null;
+      /** Null for v1, whose list of files is not signed: a changed PDF with its changed line passes there. */
+      listKeyId: string | null;
     }
   | { ok: false; problem: PortableRecordProblem };
 
@@ -87,19 +94,31 @@ function canonicalJson(bytes: Uint8Array): unknown {
   }
 }
 
-type Manifest = { submissionId: string; dailyRoot: "included" | "pending"; names: string[] };
+type Manifest = {
+  submissionId: string;
+  dailyRoot: "included" | "pending";
+  names: string[];
+  /** v2: the list has its signature in potpis-popisa.json. */
+  signed: boolean;
+};
+
+/** The files of the record that no line of the manifest names. */
+const unlisted = (signed: boolean): readonly string[] =>
+  signed ? [FILES.manifest, FILES.listSignature] : [FILES.manifest];
 
 function readManifest(value: unknown): Manifest | null {
   if (!isPlainObject(value) || !hasOnlyKeys(value, MANIFEST_KEYS)) return null;
   const { format, submissionId, dailyRoot, files } = value;
-  if (format !== PORTABLE_RECORD_FORMAT || typeof submissionId !== "string") return null;
+  const signed = format === SIGNED_PORTABLE_RECORD_FORMAT;
+  if ((format !== PORTABLE_RECORD_FORMAT && !signed) || typeof submissionId !== "string")
+    return null;
   if ((dailyRoot !== "included" && dailyRoot !== "pending") || !Array.isArray(files)) return null;
   const names: string[] = [];
   for (const line of files as unknown[]) {
     if (!isPlainObject(line) || !hasOnlyKeys(line, LINE_KEYS) || Object.keys(line).length !== 3)
       return null;
     const { name, sha256, bytes } = line;
-    if (typeof name !== "string" || !KNOWN.has(name) || name === FILES.manifest) return null;
+    if (typeof name !== "string" || !KNOWN.has(name) || unlisted(true).includes(name)) return null;
     if (typeof sha256 !== "string" || !HEX64.test(sha256) || !Number.isSafeInteger(bytes))
       return null;
     if (names.length > 0 && names[names.length - 1]! >= name) return null;
@@ -109,7 +128,7 @@ function readManifest(value: unknown): Manifest | null {
   if (optional !== (dailyRoot === "included" ? DAILY_ROOT_FILES.length : 0)) return null;
   const required = [FILES.receipt, FILES.receiptKey, FILES.text, FILES.pdf];
   if (!required.every((name) => names.includes(name))) return null;
-  return { submissionId, dailyRoot, names };
+  return { submissionId, dailyRoot, names, signed };
 }
 
 /** Every listed file has its listed size and SHA-256; nothing unlisted is there. */
@@ -119,7 +138,8 @@ function filesMatch(
   lines: readonly { name: string; sha256: string; bytes: number }[],
 ): PortableRecordProblem | null {
   for (const name of files.keys()) {
-    if (name !== FILES.manifest && !manifest.names.includes(name)) return "file_unexpected";
+    if (!unlisted(manifest.signed).includes(name) && !manifest.names.includes(name))
+      return "file_unexpected";
   }
   for (const line of lines) {
     const bytes = files.get(line.name);
@@ -161,10 +181,35 @@ async function proofHolds(
   });
 }
 
-/** The check of the files of one unpacked record, by name. */
+/**
+ * R-25: the list is signed by the receipt's own key, or by one of the keys the
+ * institution publishes (after a key change the old receipt keeps its old key).
+ * Any other key proves nothing: whoever changed a file could have made it.
+ */
+function listProblem(
+  manifest: Uint8Array,
+  value: unknown,
+  receiptKey: Record<string, unknown>,
+  publishedKeys: readonly string[],
+): { problem: PortableRecordProblem } | { keyId: string } {
+  const list = readListSignature(value);
+  if (list === null) return { problem: "list_signature_malformed" };
+  if (!listSignatureHolds(manifest, list)) return { problem: "list_signature_invalid" };
+  const { keyBase64Url, keyId } = list.key;
+  if (keyBase64Url !== receiptKey.keyBase64Url && !publishedKeys.includes(keyBase64Url)) {
+    return { problem: "list_key_unconfirmed" };
+  }
+  return { keyId };
+}
+
+/**
+ * The check of the files of one unpacked record, by name. `publishedKeys` are
+ * the institution's public keys (SPKI DER, base64url), got apart from the record.
+ */
 export async function verifyPortableRecord(
   files: ReadonlyMap<string, Uint8Array>,
   checkDailyRoot: DailyRootCheck,
+  publishedKeys: readonly string[] = [],
 ): Promise<PortableRecordVerification> {
   try {
     for (const [name, bytes] of files) {
@@ -195,6 +240,14 @@ export async function verifyPortableRecord(
           : "receipt_invalid",
       );
     }
+    let listKeyId: string | null = null;
+    if (manifest.signed) {
+      const signature = files.get(FILES.listSignature);
+      if (signature === undefined) return fail("file_missing");
+      const list = listProblem(manifestBytes, canonicalJson(signature), key, publishedKeys);
+      if ("problem" in list) return fail(list.problem);
+      listKeyId = list.keyId;
+    }
     if (sha256Hex(files.get(FILES.text)!) !== receipt.payload.artifactSha256) {
       return fail("text_mismatch");
     }
@@ -217,6 +270,7 @@ export async function verifyPortableRecord(
       signedAt: receipt.payload.signedAt,
       receiptKeyId: receipt.signature.keyId,
       dailyRoot,
+      listKeyId,
     };
   } catch {
     return fail("verification_unavailable");

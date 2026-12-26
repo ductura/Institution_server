@@ -181,6 +181,7 @@ import {
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
   createProcessPortfolioRouteFor,
   createProblemReportInboxRoutesFor,
@@ -908,6 +909,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => [createWorkExportSlidesRouteFor(STAND_IN, {}, process.cwd())],
   ],
   ["createPortableRecordRouteFor", () => [createPortableRecordRouteFor(STAND_IN, STAND_IN)]],
+  [
+    "createSignedPortableRecordRouteFor",
+    () => [createSignedPortableRecordRouteFor(STAND_IN, STAND_IN, STAND_IN)],
+  ],
   [
     "createEvidenceExportRouteFor",
     () => [createEvidenceExportRouteFor(STAND_IN, STAND_IN, STAND_IN)],

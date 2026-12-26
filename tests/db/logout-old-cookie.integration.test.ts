@@ -119,6 +119,7 @@ import {
   createSheetXlsxRouteFor,
   createWorkExportSlidesRouteFor,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
@@ -1487,6 +1488,13 @@ const SESSION_ROUTES = {
   "student.portable-record.get": {
     method: "GET",
     path: `/api/v1/student/submissions/${randomUUID()}/portable-record`,
+    body: () => undefined,
+    live: 404,
+  },
+  // R-25: the same record with a signed list, the same 404.
+  "student.portable-record-second.get": {
+    method: "GET",
+    path: `/api/v1/student/submissions/${randomUUID()}/portable-record/v2`,
     body: () => undefined,
     live: 404,
   },
@@ -6611,6 +6619,7 @@ const FACTORIES = [
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
   "createPortableRecordRouteFor",
+  "createSignedPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
   "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
@@ -6980,6 +6989,7 @@ const MOUNTED = [
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
+  createSignedPortableRecordRouteFor(databases.main, ORIGIN, evidenceDeps.signer),
   createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),

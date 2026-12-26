@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ferit",
   "profil": "ferit-zavrsni",
@@ -10,16 +10,16 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ferit/drafts/ferit-zavrsni.json",
-      "sha256": "5d1f6012b71b8270fe5253a2b66b634575b91f01f4fb81061a748867a27e4efa"
+      "sha256": "c358c4c5d0e28159096638691b475acd2cf7cb6f7bc7337475ab653a54f9b007"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
-      "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-      "sha256": "e0d591463e3e452f77ddec8d9f66c25a834acc573f7b4ca72fb2bb397390e9ca",
-      "sourceId": "ferit-upute-zavrsni-2010"
+      "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+      "sha256": "2b1400e9375251a1cb3487c99657997e7091bb4cbb68e0bcc660dec1763f40c0",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024"
     }
   ],
   "pravila": [
@@ -30,8 +30,8 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-        "lokator": "t. 2.1"
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.1., PDF str. 33"
       },
       "ruleId": "ferit-zavrsni--paper-size",
       "checkId": "paper-size",
@@ -39,8 +39,8 @@
       "category": "format",
       "modality": "directive",
       "quote": "Format rada je A4 (210 x 297 mm).",
-      "sourceId": "ferit-upute-zavrsni-2010",
-      "sourcePage": "t. 2.1",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.1., PDF str. 33",
       "scored": true
     },
     {
@@ -50,17 +50,17 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-        "lokator": "t. 2.4"
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.4., PDF str. 33"
       },
       "ruleId": "ferit-zavrsni--line-spacing",
       "checkId": "line-spacing",
       "label": "Prored",
       "category": "format",
       "modality": "directive",
-      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
-      "sourceId": "ferit-upute-zavrsni-2010",
-      "sourcePage": "t. 2.4",
+      "quote": "Tekst napisati nekim od programa za obradu teksta na računalu (preporuča se MS Word) uz prored od 1,5.",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.4., PDF str. 33",
       "scored": true
     },
     {
@@ -72,37 +72,37 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-        "lokator": "t. 2.4"
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.4., PDF str. 33"
       },
       "ruleId": "ferit-zavrsni--font",
       "checkId": "font",
       "label": "Vrsta slova",
       "category": "format",
       "modality": "directive",
-      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
-      "sourceId": "ferit-upute-zavrsni-2010",
-      "sourcePage": "t. 2.4",
+      "quote": "Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.4., PDF str. 33",
       "scored": true
     },
     {
       "id": "ferit-zavrsni--font-size",
       "podrucje": "format",
-      "opis": "Velicina slova",
+      "opis": "Veličina slova",
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-        "lokator": "t. 2.4"
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.4., PDF str. 33"
       },
       "ruleId": "ferit-zavrsni--font-size",
       "checkId": "font-size",
-      "label": "Velicina slova",
+      "label": "Veličina slova",
       "category": "format",
       "modality": "directive",
-      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
-      "sourceId": "ferit-upute-zavrsni-2010",
-      "sourcePage": "t. 2.4",
+      "quote": "Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.4., PDF str. 33",
       "scored": true
     },
     {
@@ -117,8 +117,8 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-        "lokator": "t. 2.4"
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.4., PDF str. 33"
       },
       "ruleId": "ferit-zavrsni--margins",
       "checkId": "margins",
@@ -126,8 +126,8 @@
       "category": "format",
       "modality": "directive",
       "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
-      "sourceId": "ferit-upute-zavrsni-2010",
-      "sourcePage": "t. 2.4",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.4., PDF str. 33",
       "scored": true
     },
     {
@@ -135,28 +135,58 @@
       "podrucje": "structure",
       "opis": "Obvezni dijelovi rada",
       "vrijednost": [
-        "Uvod",
-        "Glavni dio",
-        "Zaključak",
-        "Popis upotrijebljene literature",
-        "Sažetak",
-        "Životopis",
-        "Prilozi"
+        {
+          "key": "sadrzaj",
+          "label": "sadržaj",
+          "terms": [
+            "sadržaj"
+          ]
+        },
+        {
+          "key": "uvod",
+          "label": "uvod",
+          "terms": [
+            "uvod"
+          ]
+        },
+        {
+          "key": "zakljucak",
+          "label": "zaključak",
+          "terms": [
+            "zaključak"
+          ]
+        },
+        {
+          "key": "literatura",
+          "label": "literatura",
+          "terms": [
+            "literatura",
+            "popis literature",
+            "popis upotrijebljene literature"
+          ]
+        },
+        {
+          "key": "sazetak",
+          "label": "sažetak",
+          "terms": [
+            "sažetak"
+          ]
+        }
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-        "lokator": "2.4."
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, odjeljak 1., PDF str. 30 do 32"
       },
       "ruleId": "ferit-zavrsni--required-sections",
       "checkId": "required-sections",
       "label": "Obvezni dijelovi rada",
       "category": "structure",
-      "modality": "recommendation",
-      "quote": "Rad mora sadržavati:",
-      "sourceId": "ferit-upute-zavrsni-2010",
-      "sourcePage": "2.4.",
-      "scored": false
+      "modality": "directive",
+      "quote": "Završni rad treba sadržavati:",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, odjeljak 1., PDF str. 30 do 32",
+      "scored": true
     },
     {
       "id": "ferit-zavrsni--element-caption-rules",
@@ -170,8 +200,8 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-        "lokator": "2.6."
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.6., PDF str. 33"
       },
       "ruleId": "ferit-zavrsni--element-caption-rules",
       "checkId": "element-caption-rules",
@@ -179,8 +209,207 @@
       "category": "format",
       "modality": "directive",
       "quote": "Numerička oznaka i opis slike pišu se neposredno ispod slike, a numerička oznaka i opis tablice iznad tablice",
-      "sourceId": "ferit-upute-zavrsni-2010",
-      "sourcePage": "2.6.",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.6., PDF str. 33",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 1.3., PDF str. 30"
+      },
+      "ruleId": "ferit-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj završnog rada s naslovima poglavlja i potpoglavlja, pri čemu su početne stranice poglavlja i potpoglavlja upisane uz desni rub stranice.",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 1.3., PDF str. 30",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.2., PDF str. 33"
+      },
+      "ruleId": "ferit-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice treba numerirati uz desnu marginu (prvo poglavlje započinje sa str. 1.).",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.2., PDF str. 33",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Prvo poglavlje počinje stranicom 1",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.2., PDF str. 33"
+      },
+      "ruleId": "ferit-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Prvo poglavlje počinje stranicom 1",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice treba numerirati uz desnu marginu (prvo poglavlje započinje sa str. 1.).",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.2., PDF str. 33",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--heading-rules",
+      "podrucje": "format",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "size": 14,
+            "bold": true
+          },
+          "2": {
+            "size": 14,
+            "bold": true
+          },
+          "3": {
+            "size": 12,
+            "bold": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.6., PDF str. 33"
+      },
+      "ruleId": "ferit-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi poglavlja pišu se velikim slovima (14 pt, bold, razmak 12 do 16 pt) i numeriraju arapskim rednim brojevima (s točkom), počevši brojem 1 za uvod, a posljednjim brojem zaključak.",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.6., PDF str. 33",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 1.10., PDF str. 32"
+      },
+      "ruleId": "ferit-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak s ključnim riječima na hrvatskom jeziku (do 5, poredanih abecedno).",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 1.10., PDF str. 32",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezici ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 1.10. i 1.11., PDF str. 32"
+      },
+      "ruleId": "ferit-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezici ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Naslov i sažetak s ključnim riječima na engleskom jeziku.",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 1.10. i 1.11., PDF str. 32",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Brojčano navođenje u uglatim zagradama",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.9. i 2.10., PDF str. 34 do 35"
+      },
+      "ruleId": "ferit-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Brojčano navođenje u uglatim zagradama",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Na literaturu broj 2 poziva se: prema [2].",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.9. i 2.10., PDF str. 34 do 35",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 2.9., PDF str. 34"
+      },
+      "ruleId": "ferit-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "[datum zadnje posjete stranici]",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 2.9., PDF str. 34",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--abstract-bilingual",
+      "podrucje": "structure",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Upute za izradu završnog rada, t. 1.11., PDF str. 32"
+      },
+      "ruleId": "ferit-zavrsni--abstract-bilingual",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Naslov i sažetak s ključnim riječima na engleskom jeziku.",
+      "sourceId": "ferit-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Upute za izradu završnog rada, t. 1.11., PDF str. 32",
       "scored": true
     }
   ]

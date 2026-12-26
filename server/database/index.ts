@@ -896,6 +896,9 @@ export {
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {
   createEvidenceExportReader,
+  createSubmittedUnderReader,
+  type SubmittedUnder,
+  type SubmittedUnderReader,
   type EvidenceExportReader,
   type EvidenceExportSegmentRow,
   type EvidenceExportSource,
