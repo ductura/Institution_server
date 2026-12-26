@@ -43,6 +43,33 @@ export const studentPortableRecordGet = defineRoute({
   ],
 });
 
+// R-25: the record above with its list of files signed. In v1 nothing signs
+// manifest.json, so the PDF could be changed together with its line. A new
+// path, because a reader of v1 refuses a file and a format it does not know.
+export const studentPortableRecordSecondGet = defineRoute({
+  id: "student.portable-record-second.get",
+  method: "GET",
+  path: "/api/v1/student/submissions/{submissionId}/portable-record/v2",
+  inventory: "app/api/student/submissions/[submissionId]/portable-record/v2/route.ts",
+  access: "student_owner",
+  summary:
+    "Download the portable record of the caller's own submission with a signed list of files, as application/zip (prenosivi-zapis.zip). It is the record of student.portable-record.get with format ductura.portable-record.v2 in manifest.json and one file more, potpis-popisa.json: { schema ductura.portable-record-list.v1, key (the public Ed25519 key, SPKI DER in base64url), signature } over the schema, LF and the raw SHA-256 of the bytes of manifest.json. The manifest names every other file with its size and SHA-256, but not potpis-popisa.json. A reader trusts the signature only when the key is the receipt's own (kljuc-potvrde.json) or one the institution publishes (evidence.log-keys.get), so a file changed together with its line of the list is found. The same submission gives the same bytes while the server signs with the same key; X-Content-SHA256 is the SHA-256 of the ZIP. Another's, an unknown or a malformed submission, and one without a signed receipt, return 404; 503 also when the list cannot be signed.",
+  request: { params: closed({ submissionId: SubmissionId }) },
+  responses: [
+    {
+      status: 200,
+      description: "ZIP bytes (application/zip); the contract format has no binary body",
+      headers: ["content-disposition", "cache-control", "x-content-sha256"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 // NF-S-EVID-IZVOZ-SRV (PRODUCT §6 Student 11): the student exports their own
 // evidence at any time, before a submission too, in the form of the portable
 // record: a deterministic ZIP whose manifest names every file with its
@@ -129,6 +156,7 @@ export const studentProcessPortfolioPost = defineRoute({
 
 export const portableRecordRoutes = [
   studentPortableRecordGet,
+  studentPortableRecordSecondGet,
   studentEvidenceExportGet,
   studentProcessPortfolioPost,
 ] as const;

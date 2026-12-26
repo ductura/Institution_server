@@ -16,9 +16,11 @@ import {
   PENDING_DAILY_ROOT,
   PORTABLE_RECORD_FILES as FILES,
   type PortableDailyRootSource,
+  type PortableListSigner,
 } from "../../server/downloads/portable-record/index.ts";
 import {
   LABELS,
+  listSigner,
   ORIGIN,
   sourceOf,
   SUBMISSION_ID,
@@ -88,7 +90,11 @@ const signedDay: PortableDailyRootSource = async (entry) => {
 
 let base: string;
 
-async function unpacked(name: string, dailyRoot: PortableDailyRootSource): Promise<string> {
+async function unpacked(
+  name: string,
+  dailyRoot: PortableDailyRootSource,
+  signList?: PortableListSigner,
+): Promise<string> {
   const built = await buildPortableRecord({
     submissionId: SUBMISSION_ID,
     source: await sourceOf(),
@@ -96,6 +102,7 @@ async function unpacked(name: string, dailyRoot: PortableDailyRootSource): Promi
     origin: ORIGIN,
     labels: LABELS,
     confirmationCode: null,
+    ...(signList === undefined ? {} : { signList }),
   });
   if (built.status !== "built") throw new Error(built.reason);
   const dir = join(base, name);
@@ -134,7 +141,7 @@ describe("evidence-verify --record", () => {
       const result = spawnSync(process.execPath, [CLI, "--record", dir], { encoding: "utf8" });
       expect(result.status).toBe(0);
       expect(result.stdout).toBe(
-        `ISPRAVNO: predaja ${SUBMISSION_ID}, kljuc potvrde izmisljeni-kljuc, ${day}\n`,
+        `ISPRAVNO: predaja ${SUBMISSION_ID}, kljuc potvrde izmisljeni-kljuc, ${day}, popis datoteka nije potpisan\n`,
       );
     }
   });
@@ -178,6 +185,35 @@ describe("evidence-verify --record", () => {
     });
     expect(await runPortableRecordVerify(["--record"], io)).toMatchObject({ problem: "usage" });
     expect(await runPortableRecordVerify(["--record", pending, "x"], io)).toMatchObject({
+      problem: "usage",
+    });
+  });
+
+  it("says who signed the list of files, and takes another key only from --keys", async () => {
+    const own = await unpacked("potpisan-popis", PENDING_DAILY_ROOT, listSigner());
+    const result = spawnSync(process.execPath, [CLI, "--record", own], { encoding: "utf8" });
+    expect(result.stdout).toBe(
+      `ISPRAVNO: predaja ${SUBMISSION_ID}, kljuc potvrde izmisljeni-kljuc, dnevni korijen jos nije zatvoren, popis datoteka potpisan (kljuc izmisljeni-kljuc)\n`,
+    );
+    const pair = generateKeyPairSync("ed25519");
+    const dir = await unpacked("noviji-kljuc", PENDING_DAILY_ROOT, listSigner(pair));
+    expect(await run(dir)).toMatchObject({ exitCode: 1, problem: "list_key_unconfirmed" });
+    const signature = JSON.parse(readFileSync(join(dir, FILES.listSignature), "utf8")) as {
+      key: unknown;
+    };
+    const keys = join(base, "kljucevi.json");
+    const withKeys = () => runPortableRecordVerify(["--record", dir, "--keys", keys], io);
+    expect(await withKeys()).toMatchObject({ problem: "file_unreadable" });
+    for (const [text, problem] of [
+      ["nije json", "keys_malformed"],
+      [JSON.stringify({ keys: [{}] }), "keys_malformed"],
+      [JSON.stringify({ keys: [] }), "list_key_unconfirmed"],
+      [JSON.stringify({ keys: [signature.key] }), null],
+    ] as const) {
+      writeFileSync(keys, text);
+      expect(await withKeys()).toMatchObject({ problem });
+    }
+    expect(await runPortableRecordVerify(["--record", dir, "--kljuc", keys], io)).toMatchObject({
       problem: "usage",
     });
   });
