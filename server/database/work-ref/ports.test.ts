@@ -226,6 +226,7 @@ const ACTS: readonly Act[] = [
     get: (s) => s.get("t", LABEL),
     "add a question": (s) => s.addQuestion("t", LABEL, null, "Izmišljeno pitanje?"),
     "remove a question": (s) => s.removeQuestion("t", LABEL, ID),
+    "close a question": (s) => s.closeQuestion("t", LABEL, ID, false, "Izmišljeni razlog."),
     invite: (s) => s.invite("t", LABEL),
     "set the appointment": (s) => s.setAppointment("t", LABEL, { place: "Dvorana 1", at: AT }),
     "mark as held": (s) => s.markHeld("t", LABEL, "2026-10-01"),

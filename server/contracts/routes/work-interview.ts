@@ -33,6 +33,15 @@ const Text = (maxLength: number) => Type.String({ minLength: 1, maxLength });
 /** The interview is kept 30 days without an invitation (O1); one constant, in SQL. */
 export const WORK_INTERVIEW_DRAFT_DAYS = 30;
 
+/**
+ * How a question was closed (OC-55): whether the cause was a system error, checked first, and the
+ * reason in the teacher's words. Closing is final and says nothing about the work itself.
+ */
+const Closing = closed({
+  closedAt: Instant,
+  systemError: Type.Boolean(),
+  reason: Text(2000),
+});
 const Question = closed({
   id: Id,
   /** The paragraph the question is about; null is a general question. */
@@ -41,6 +50,8 @@ const Question = closed({
   createdAt: Instant,
   /** True for the caller's own question: before the invitation only those are read. */
   mine: Type.Boolean(),
+  /** Present only on a closed question. */
+  closing: Type.Optional(Closing),
 });
 const Explanation = closed({
   id: Id,
@@ -145,6 +156,23 @@ export const workInterviewRoutes = [
     request: { params: closed({ documentId: DocumentId, questionId: Id }) },
     responses: [{ status: 204, description: "removed" }],
     errors: [...errors, ...originGuard],
+  }),
+  defineRoute({
+    id: "work.interview-question-close.post",
+    method: "POST",
+    path: `${PATH}/questions/{questionId}/close`,
+    inventory: "app/api/works/[documentId]/interview/questions/[questionId]/close/route.ts",
+    access: "owner_or_course_teacher",
+    summary:
+      "A teacher of the work closes a question after the invitation, once, with a reason. The first step is the check whether the cause is a system error, so systemError is required and has no default. The student reads the closing and may still explain. Before the invitation, and for a question already closed, 409; an unknown question 403. A closed question is not removed (403).",
+    request: {
+      contentType: "application/json",
+      maxBodyBytes: 16_384,
+      params: closed({ documentId: DocumentId, questionId: Id }),
+      body: closed({ systemError: Type.Boolean(), reason: Text(2000) }),
+    },
+    responses: [{ status: 200, description: "the closed question", body: Question }],
+    errors: [...mutationErrors, error(409, "conflict")],
   }),
   defineRoute({
     id: "work.interview-invite.post",

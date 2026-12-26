@@ -117,6 +117,48 @@ describe("work interview preparation", () => {
     );
   });
 
+  it("closes a question with the answer to the check and a reason", async () => {
+    const closing = {
+      closedAt: "2026-12-05T10:00:00.25+01:00",
+      systemError: false,
+      reason: "Objašnjenje je dovoljno.",
+    };
+    query.mockReturnValueOnce([{ result: { ...dbQuestion, closing } }]);
+    const closed = await call(
+      "POST",
+      `${PATH}/questions/${ID}/close`,
+      TEACHER,
+      JSON.stringify({ systemError: false, reason: closing.reason }),
+    );
+    expect(closed.status).toBe(200);
+    expect(await closed.json()).toEqual({
+      ...apiQuestion,
+      closing: { ...closing, closedAt: "2026-12-05T09:00:00.250Z" },
+    });
+    expect(query).toHaveBeenCalledWith(
+      TEACHER,
+      expect.stringContaining(
+        "institution.close_work_interview_question($1, $2::uuid, $3::boolean, $4)",
+      ),
+      ["doc-izmisljeni", ID, false, closing.reason],
+    );
+  });
+
+  it.each([
+    ["without the answer to the check", { reason: "Razlog." }],
+    ["without a reason", { systemError: true }],
+    ["with an empty reason", { systemError: true, reason: "" }],
+  ])("refuses a closing %s before the database (422)", async (_what, body) => {
+    const response = await call(
+      "POST",
+      `${PATH}/questions/${ID}/close`,
+      TEACHER,
+      JSON.stringify(body),
+    );
+    expect(response.status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it("passes a general question as no paragraph", async () => {
     query.mockReturnValueOnce([{ result: { ...dbQuestion, paragraphRef: null } }]);
     await call("POST", `${PATH}/questions`, TEACHER, '{"questionText":"Što bi promijenio/la?"}');

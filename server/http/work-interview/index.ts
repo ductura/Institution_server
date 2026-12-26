@@ -19,6 +19,7 @@ const route = (id: string) => ROUTES.find((contract) => contract.id === id)!;
 const GET = route("work.interview.get");
 const ADD_QUESTION = route("work.interview-questions.post");
 const REMOVE_QUESTION = route("work.interview-questions.delete");
+const CLOSE_QUESTION = route("work.interview-question-close.post");
 const INVITE = route("work.interview-invite.post");
 const APPOINTMENT = route("work.interview-appointment.put");
 const HELD = route("work.interview-held.post");
@@ -43,6 +44,8 @@ type Input = {
   place?: string;
   at?: string;
   date?: string;
+  systemError?: boolean;
+  reason?: string;
   questionId?: string | null;
   text?: string;
   fileName?: string;
@@ -90,6 +93,11 @@ export function createWorkInterviewRoutesFor({ withActor }: { withActor: WithAct
         ADD_QUESTION.id,
         () => store.addQuestion(token, documentId, input.paragraphRef ?? null, input.questionText!),
       ],
+      [
+        CLOSE_QUESTION.id,
+        () =>
+          store.closeQuestion(token, documentId, questionId!, input.systemError!, input.reason!),
+      ],
       [INVITE.id, () => store.invite(token, documentId)],
       [
         APPOINTMENT.id,
@@ -127,78 +135,86 @@ export function createWorkInterviewRoutesFor({ withActor }: { withActor: WithAct
     return actions.get(contract.id)!();
   };
 
-  return [GET, ADD_QUESTION, REMOVE_QUESTION, INVITE, APPOINTMENT, HELD, EXPLAIN, NOTE].map(
-    (contract) => {
-      const success = contract.responses[0]!;
-      return {
-        contract,
-        async handle(request, response, params) {
-          const token = liveSessionTokenFromCookie(request.headers.cookie);
-          if (token === undefined) return refuse(response, 401, "unauthorized");
-          const documentId = workIdFromPath(params?.documentId ?? "");
-          const questionId = params?.questionId;
-          if (
-            documentId === null ||
-            !Value.Check(contract.request.params!, {
-              documentId,
-              ...(questionId === undefined ? {} : { questionId }),
-            })
-          ) {
-            return refuse(response, 404, "not_found");
-          }
+  return [
+    GET,
+    ADD_QUESTION,
+    REMOVE_QUESTION,
+    CLOSE_QUESTION,
+    INVITE,
+    APPOINTMENT,
+    HELD,
+    EXPLAIN,
+    NOTE,
+  ].map((contract) => {
+    const success = contract.responses[0]!;
+    return {
+      contract,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        const questionId = params?.questionId;
+        if (
+          documentId === null ||
+          !Value.Check(contract.request.params!, {
+            documentId,
+            ...(questionId === undefined ? {} : { questionId }),
+          })
+        ) {
+          return refuse(response, 404, "not_found");
+        }
 
-          let input: Input = {};
-          if (contract.request.body !== undefined) {
-            const types = request.headersDistinct["content-type"];
-            if (types?.length !== 1 || !JSON_MEDIA_TYPE.test(types[0] ?? "")) {
-              return refuse(response, 415, "unsupported_media_type");
-            }
-            const raw = await readBodyWithLimit(
-              request,
-              contract.request.maxBodyBytes!,
-              BODY_TIMEOUT_MS,
-            );
-            if (!raw.ok) return refuse(response, raw.status, raw.reason);
-            const json = parseJson(raw.bytes);
-            if (!json.ok) return sendProblem(response, 400, "invalid_json");
-            if (!Value.Check(contract.request.body, json.value)) {
-              return sendProblem(response, 422, "invalid_input");
-            }
-            input = json.value as Input;
+        let input: Input = {};
+        if (contract.request.body !== undefined) {
+          const types = request.headersDistinct["content-type"];
+          if (types?.length !== 1 || !JSON_MEDIA_TYPE.test(types[0] ?? "")) {
+            return refuse(response, 415, "unsupported_media_type");
           }
-          let content: Uint8Array | null = null;
-          if (contract === NOTE) {
-            content = noteContent(input.mediaType!, input.contentBase64!);
-            if (content === null) return sendProblem(response, 422, "invalid_input");
+          const raw = await readBodyWithLimit(
+            request,
+            contract.request.maxBodyBytes!,
+            BODY_TIMEOUT_MS,
+          );
+          if (!raw.ok) return refuse(response, raw.status, raw.reason);
+          const json = parseJson(raw.bytes);
+          if (!json.ok) return sendProblem(response, 400, "invalid_json");
+          if (!Value.Check(contract.request.body, json.value)) {
+            return sendProblem(response, 422, "invalid_input");
           }
+          input = json.value as Input;
+        }
+        let content: Uint8Array | null = null;
+        if (contract === NOTE) {
+          content = noteContent(input.mediaType!, input.contentBase64!);
+          if (content === null) return sendProblem(response, 422, "invalid_input");
+        }
 
-          try {
-            if (contract === REMOVE_QUESTION) {
-              await store.removeQuestion(token, documentId, questionId!);
-              response.writeHead(204, { "cache-control": "no-store" });
-              response.end();
-            } else {
-              const body = await run(contract, token, documentId, questionId, input, content);
-              if (!Value.Check(success.body!, body))
-                throw new Error("invalid work interview response");
-              sendJson(response, success.status, body);
-            }
-          } catch (error) {
-            const code =
-              error && typeof error === "object" && "code" in error ? error.code : undefined;
-            // The explanation declares no 409: a request key used for another explanation is an
-            // input the caller must change. Only the key raises ZD409 on this route.
-            if (contract === EXPLAIN && code === "ZD409") {
-              return sendProblem(response, 422, "invalid_input");
-            }
-            const refusal = typeof code === "string" ? REFUSALS.get(code) : undefined;
-            if (refusal !== undefined) return sendProblem(response, ...refusal);
-            reportServerError("route", error, requestIdOf(response), contract.id);
-            return sendProblem(response, 503, "unavailable");
+        try {
+          if (contract === REMOVE_QUESTION) {
+            await store.removeQuestion(token, documentId, questionId!);
+            response.writeHead(204, { "cache-control": "no-store" });
+            response.end();
+          } else {
+            const body = await run(contract, token, documentId, questionId, input, content);
+            if (!Value.Check(success.body!, body))
+              throw new Error("invalid work interview response");
+            sendJson(response, success.status, body);
           }
-          if (contract !== GET) void recordActivity(token, withActor).catch(() => undefined);
-        },
-      };
-    },
-  );
+        } catch (error) {
+          const code =
+            error && typeof error === "object" && "code" in error ? error.code : undefined;
+          // The explanation declares no 409: a request key used for another explanation is an
+          // input the caller must change. Only the key raises ZD409 on this route.
+          if (contract === EXPLAIN && code === "ZD409") {
+            return sendProblem(response, 422, "invalid_input");
+          }
+          const refusal = typeof code === "string" ? REFUSALS.get(code) : undefined;
+          if (refusal !== undefined) return sendProblem(response, ...refusal);
+          reportServerError("route", error, requestIdOf(response), contract.id);
+          return sendProblem(response, 503, "unavailable");
+        }
+        if (contract !== GET) void recordActivity(token, withActor).catch(() => undefined);
+      },
+    };
+  });
 }

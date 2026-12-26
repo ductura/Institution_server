@@ -98,11 +98,34 @@ export const WORK_INTERVIEW_HANDLERS: Handlers = {
     ) {
       return { error: "forbidden" };
     }
+    if (entry.questions[found]!.question.closing !== undefined) return { error: "forbidden" };
     entry.questions.splice(found, 1);
     for (const explanation of entry.explanations) {
       if (explanation.questionId === params.questionId) explanation.questionId = null;
     }
     return { status: 204 };
+  },
+  "work.interview-question-close.post": ({ state, account, params, body, now }) => {
+    const entry = state.workInterviews.get(params.documentId);
+    const found = entry?.questions.find(({ question }) => question.id === params.questionId);
+    if (
+      role(state, params.documentId, account) !== "teacher" ||
+      account === null ||
+      entry === undefined ||
+      found === undefined ||
+      (entry.invitedAt === null && found.authorId !== account.id)
+    ) {
+      return { error: "forbidden" };
+    }
+    if (body.reason.trim() === "") return { error: "invalid_input" };
+    if (entry.invitedAt === null || found.question.closing !== undefined)
+      return { error: "conflict" };
+    found.question.closing = {
+      closedAt: now.toISOString(),
+      systemError: body.systemError,
+      reason: body.reason,
+    };
+    return { status: 200, body: { ...found.question, mine: found.authorId === account.id } };
   },
   "work.interview-invite.post": ({ state, account, params, now }) => {
     if (role(state, params.documentId, account) !== "teacher" || account === null)

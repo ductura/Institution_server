@@ -470,6 +470,7 @@ describe("route inventory", () => {
       "work.interview.get: app/api/works/[documentId]/interview/route.ts is not in the inventory",
       "work.interview-questions.post: app/api/works/[documentId]/interview/questions/route.ts is not in the inventory",
       "work.interview-questions.delete: app/api/works/[documentId]/interview/questions/[questionId]/route.ts is not in the inventory",
+      "work.interview-question-close.post: app/api/works/[documentId]/interview/questions/[questionId]/close/route.ts is not in the inventory",
       "work.interview-invite.post: app/api/works/[documentId]/interview/invite/route.ts is not in the inventory",
       "work.interview-appointment.put: app/api/works/[documentId]/interview/appointment/route.ts is not in the inventory",
       "work.interview-held.post: app/api/works/[documentId]/interview/held/route.ts is not in the inventory",

@@ -4,7 +4,7 @@ Generator PDF-a pripreme za razgovor (SRV-1531, N-14) u području [preuzimanja](
 
 ## Što radi
 
-Iz pripreme rada koju vidi student nakon poziva izrađuje A4 dokument od jedne ili više stranica: natpis „Ovo je priprema za razgovor, ne optužba ni disciplinski postupak.”, termin, datum održanog razgovora, pitanja i objašnjenja studenta. Nema polja za ishod, ocjenu, sankciju ni sumnju. Isti ulaz i natpisi daju iste bajtove.
+Iz pripreme rada koju vidi student nakon poziva izrađuje A4 dokument od jedne ili više stranica: natpis „Ovo je priprema za razgovor, ne optužba ni disciplinski postupak.”, termin, datum održanog razgovora, pitanja (uz zatvoreno i vrijeme, je li uzrok greška sustava i razlog) i objašnjenja studenta. Nema polja za ishod, ocjenu, sankciju ni sumnju. Isti ulaz i natpisi daju iste bajtove.
 
 ## Tko ga zove
 
