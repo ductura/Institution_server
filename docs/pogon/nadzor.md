@@ -33,7 +33,15 @@ Kanal 1 ne zamjenjuje nijedan od njih: javlja greške koda, ne stanje infrastruk
 
 Uz njih, zapisi razine `error` u logu koje treba pratiti dok ne dobiju svoj kanal (SIG-ODJAVA-SRV): `session_close_failed` (odjava nije zatvorila sesiju u bazi; slijedi ponovni pokušaj), `session_close_abandoned` (ponovni pokušaji su iscrpljeni) i `session_close_retry_dropped` (red ponovnih pokušaja je pun).
 
-## 4. Što ostaje Danielu
+## 4. Dostupnost stranica reprodukcije
+
+U postojećem operatorskom čitanju `GET /api/v1/ops/events` odaberi vremenski prozor do 24 sata i prođi sve stranice prema vrijednosti `next`. Izdvoji događaje `traffic.request` s metodom `POST` i zasebno zbroji statuse za `/api/v1/evidence/replay` i `/api/v1/evidence/team-changes`. Za zbroj koristi samo predložak rute, metodu i status. Čitanje zahtijeva postojeće operatorske ovlasti i konfigurirane baze zapisa za pisanje i čitanje.
+
+Za svaku rutu udio tehnički nedostupnih odgovora je broj odgovora 503 podijeljen sa zbrojem odgovora 200 i 503. Prazan nazivnik znači da nema podataka. Odgovore 401, 404, 409 i 422 zadrži odvojeno od tog omjera. Prozor u kojem zapisi nisu dostupni ili su nepotpuni ne prikazuj kao razdoblje bez grešaka.
+
+Ovaj omjer mjeri odgovore po zahtjevu za stranicu. Obuhvaća i pokušaje ponovnog čitanja, a ne razlikuje uzroke 503 niti vidi izgubljene sesije ili neslaganje koje otkrije preglednik. Za ovaj signal još nisu određeni SLO, dopušteni udio pogrešaka ili uvjet za stanku znakova.
+
+## 5. Što ostaje Danielu
 
 - račun GlitchTip EU ili Sentry i projekt;
 - `SENTRY_DSN` u Renderu ([DEPLOY.md](../DEPLOY.md));

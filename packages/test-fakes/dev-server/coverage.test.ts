@@ -2321,6 +2321,22 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.work-without-role.get": {
     request: { path: "/api/v1/institution/admin/work-without-role", as: "administrator" },
   },
+  // IDN-1-SRV: the administrator reads and confirms the student's study status.
+  "institution.study-status.get": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.student}/study-status`,
+      as: "administrator",
+    },
+  },
+  "institution.study-status.post": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.student}/study-status`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { studyLevel: "undergraduate", yearOfStudy: 3, programYears: 3 },
+    },
+  },
   // PRISTUP-ROK-SRV: the administrator gives the second teacher's role an end date.
   "institution.role-expiry.post": {
     request: {
@@ -4337,6 +4353,38 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/teacher/questionnaires/b0000000-0000-4000-8000-000000000001/export",
       as: "nastavnik",
+    },
+  },
+  // STE-UPI-1-SRV
+  "teacher.questionnaire-results.post": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000002/results",
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "teacher.questionnaire-results.delete": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "teacher.questionnaire-results.get": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "nastavnik",
+    },
+  },
+  "student.questionnaire-results.list.get": {
+    request: { path: "/api/v1/student/questionnaire-results", as: "student" },
+  },
+  "student.questionnaire-results.get": {
+    request: {
+      path: "/api/v1/student/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "student",
     },
   },
   "teacher.course-assistant.get": {
@@ -7415,6 +7463,45 @@ describe("dev fake server covers the whole contract", () => {
       expect(contractProblems(route, answer, code), code).toEqual([]);
     }
   });
+});
+
+// STE-KOD-2-SRV: the hierarchy of the codebook, as the database keeps it.
+it("puts a code under another without a loop, and lifts what stood under a deleted one", async () => {
+  const state = createState();
+  const send = async (method: string, path: string, body?: unknown) =>
+    (
+      await run(state, {
+        path: `${QUAL_CODES}${path}`,
+        as: "student",
+        method,
+        headers: ORIGIN,
+        body,
+      })
+    ).json as { id: string; parentId: string | null; code: string };
+  const a = await send("POST", "", { name: "A" });
+  const b = await send("POST", "", { name: "B", parentId: a.id });
+  const c = await send("POST", "", { name: "C", parentId: b.id });
+  expect([a.parentId, b.parentId, c.parentId]).toEqual([null, a.id, b.id]);
+  for (const parentId of [a.id, b.id, c.id, "00000000-0000-4000-8000-0000000000ff"]) {
+    expect(await send("PATCH", `/${a.id}`, { parentId })).toMatchObject({ code: "invalid_input" });
+  }
+  expect(
+    (
+      await run(state, {
+        path: `${QUAL_CODES}/${b.id}`,
+        as: "student",
+        method: "DELETE",
+        headers: ORIGIN,
+      })
+    ).status,
+  ).toBe(204);
+  expect((await run(state, { path: QUAL_CODES, as: "student" })).json).toMatchObject({
+    codes: [
+      { id: a.id, parentId: null, order: 1 },
+      { id: c.id, parentId: a.id, order: 2 },
+    ],
+  });
+  expect(await send("PATCH", `/${c.id}`, { parentId: null })).toMatchObject({ parentId: null });
 });
 
 it("lists the grades of a course, without an assignment graded anonymously", async () => {

@@ -11,7 +11,7 @@
 //   functions that reach a content table are exactly those below, each of
 //   WORK_READ_PATHS reaches the writer with its surfaces, and a teacher's read
 //   writes the row while the owner's does not;
-// - work-read-paths.test.ts checks that the callers in server/ are exactly
+// - access-log.test.ts checks that the callers in server/ are exactly
 //   those named here, so a new adapter over a listed function is not missed.
 // A new content read is either added to WORK_READ_PATHS with its row, or to
 // NOT_A_PERSON_READ with the reason no person other than the owner reads text.
@@ -130,7 +130,16 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
   },
   {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
+    // Still executable by the web role, now called from SQL by the arrivals reader.
     fn: "app.read_replay_sessions",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/327-replay-sessions.sql",
+    callers: [],
+  },
+  {
+    // R-132: the original reader logs the opening before the arrival flags are joined.
+    fn: "app.read_replay_sessions_with_arrivals",
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/327-replay-sessions.sql",

@@ -26,7 +26,8 @@
           "id": "00000000-0000-4000-8000-00000000c101",
           "name": "Odnos prema mentoru",
           "description": "Odlomci o odnosu s mentorom.",
-          "order": 1
+          "order": 1,
+          "parentId": null
         }
       }
     },
@@ -54,7 +55,38 @@
           "id": "00000000-0000-4000-8000-00000000c102",
           "name": "Vrijeme i rokovi",
           "description": "",
-          "order": 2
+          "order": 2,
+          "parentId": null
+        }
+      }
+    },
+    {
+      "name": "created-under",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-kodiranje-0000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Odgađanje",
+          "parentId": "00000000-0000-4000-8000-00000000c101"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "00000000-0000-4000-8000-00000000c103",
+          "name": "Odgađanje",
+          "description": "",
+          "order": 3,
+          "parentId": "00000000-0000-4000-8000-00000000c101"
         }
       }
     },

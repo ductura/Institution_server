@@ -574,6 +574,7 @@ export {
 } from "./evidence-log.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
+export { questionnaireResultsRoutes } from "./questionnaire-results.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
 export { qualitativeMaterialsRoutes } from "./qualitative-materials.ts";
 export {
@@ -962,6 +963,8 @@ export {
   roleExpiryGet,
   workWithoutRoleGet,
 } from "./role-ends.ts";
+// IDN-1-SRV: the institution confirms a student's study status.
+export { studyConfirmationRoutes, studyStatusGet, studyStatusPost } from "./study-confirmation.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,

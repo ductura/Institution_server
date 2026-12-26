@@ -151,3 +151,5 @@ SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.work_without_role(integer);
 DROP FUNCTION app.role_expiries(integer, integer);
 DROP FUNCTION app.role_expiry(uuid, text);
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;

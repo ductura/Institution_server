@@ -27,7 +27,7 @@ import {
   type EditStepMarkV5,
   type EditStepSliceV5,
   type EditStepV5,
-  type EvidenceEventV3,
+  type EvidenceEventV5,
   type InlineNodeV5,
   type JcsJsonValue,
   type MarkV5,
@@ -37,6 +37,7 @@ import {
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
 import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
+import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
  * Rules of the `ductus-edit-steps-v4` replayer (KR-V4-SRV; contract
@@ -730,19 +731,19 @@ function namesUnknownType(known: ReadonlySet<string>, steps: unknown): boolean {
 }
 
 /** The steps of `event` applied to `state` in order, one claim per removed range or record. */
-export function runEditStepsV4(state: EditStepsV4Document, event: EvidenceEventV3): EditStepsV4Run {
+export function runEditStepsV4(state: EditStepsV4Document, event: EvidenceEventV5): EditStepsV4Run {
   return runRichEditSteps(4, state, event);
 }
 
 /** As `runEditStepsV4`, for `ductus-edit-steps-v5` over a document v5 (v5 §9). */
-export function runEditStepsV5(state: EditStepsV4Document, event: EvidenceEventV3): EditStepsV4Run {
+export function runEditStepsV5(state: EditStepsV4Document, event: EvidenceEventV5): EditStepsV4Run {
   return runRichEditSteps(5, state, event);
 }
 
 function* runRichEditSteps(
   version: RichSchemaVersion,
   state: EditStepsV4Document,
-  event: EvidenceEventV3,
+  event: EvidenceEventV5,
 ): EditStepsV4Run {
   const schema = richSchema(version);
   // A state is read only by the replayer of the version that loaded it.
@@ -758,6 +759,9 @@ function* runRichEditSteps(
       throw new EvidenceContentNotSupportedV2(parsed.code);
     }
     refuse(parsed.code);
+  }
+  if (event.source === "lekta" && !hasLektaReplacementRange(state.doc, parsed.steps)) {
+    refuse("lekta_range");
   }
   let { doc, sources, cover } = state;
   for (const step of parsed.steps) {

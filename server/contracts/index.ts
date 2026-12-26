@@ -16,6 +16,7 @@ import {
   institutionAppointmentRoutes,
   roleExpiryRoutes,
   roleEndsRoutes,
+  studyConfirmationRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -162,6 +163,7 @@ import {
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
+  questionnaireResultsRoutes,
   collaborationSuggestionsRoutes,
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
@@ -717,6 +719,8 @@ export {
   roleExpiryGet,
   workWithoutRoleGet,
 } from "./routes/index.ts";
+// IDN-1-SRV: for server/http/study-confirmation.
+export { studyStatusGet, studyStatusPost } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -1379,6 +1383,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionAppointmentRoutes,
   ...roleExpiryRoutes,
   ...roleEndsRoutes,
+  ...studyConfirmationRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -1489,6 +1494,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,
+  ...questionnaireResultsRoutes,
   ...collaborationSuggestionsRoutes,
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,

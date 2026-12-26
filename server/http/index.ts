@@ -143,6 +143,11 @@ export {
 export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
 // NAS-ROK-1-SRV: the end of a role and the work of people without one.
 export { createRoleEndsRoutes, createRoleEndsRoutesFor } from "./role-ends/index.ts";
+// IDN-1-SRV: the institution confirms a student's study status.
+export {
+  createStudyConfirmationRoutes,
+  createStudyConfirmationRoutesFor,
+} from "./study-confirmation/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,
@@ -505,6 +510,11 @@ export {
   createQuestionnaireExportRoutesFor,
   type QuestionnaireExportPort,
 } from "./questionnaire-export.ts";
+export {
+  createQuestionnaireResultsRoutes,
+  createQuestionnaireResultsRoutesFor,
+  type QuestionnaireResultsPort,
+} from "./questionnaire-results.ts";
 export {
   createDeclarationQuestionRoutes,
   createDeclarationQuestionRoutesFor,
