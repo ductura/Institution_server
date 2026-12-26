@@ -33,9 +33,12 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA audit, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
+-- The list of sources only grows, so no row and no client loses anything.
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE identity.student_study_status DROP CONSTRAINT student_study_status_source_check;
 ALTER TABLE identity.student_study_status ADD CONSTRAINT student_study_status_source_check
   CHECK (source IN ('aai', 'isvu', 'institution')) NOT VALID;
+-- squawk-ignore constraint-missing-not-valid
 ALTER TABLE identity.student_study_status VALIDATE CONSTRAINT student_study_status_source_check;
 
 CREATE TABLE audit.study_confirmation_event (
