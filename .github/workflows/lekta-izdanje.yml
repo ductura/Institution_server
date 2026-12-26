@@ -7,9 +7,13 @@ name: Lektino izdanje
 #   izmjene.md     what changed for each faculty, in Croatian, for the pull request
 #   cuvari.txt     what the tests said
 # Nothing is pushed, opened or merged: the rules decide how a student's work is checked, so a person
-# reviews them in a pull request. A failed test keeps the run red. It usually means a new profile (add
-# it to LEKTA_PROFILE_IDS, with a migration for institution.rules_profile) or a reviewed profile whose
-# source changed (server/domain/faculty-profiles/README.md). The token only reads public data.
+# reviews them in a pull request. A failed test keeps the run red. It usually means one of two things:
+#   a new profile: add it to LEKTA_PROFILE_IDS, with a migration for institution.rules_profile and the
+#   catalogue in server/contracts/vectors/settings.catalogue.get.json (then pnpm contracts:generate).
+#   history.json in the patch does not know the new id, so do not apply the patch: take the same release
+#   again from a clean tree with `node scripts/lekta-izdanje.ts --oznaka vX.Y.Z`;
+#   a reviewed profile whose source changed: server/domain/faculty-profiles/README.md.
+# A green run with a new release says so in a warning. The token only reads public data.
 on:
   schedule:
     - cron: "11 5 * * *"
@@ -71,6 +75,7 @@ jobs:
           out="$RUNNER_TEMP/lekta-izdanje"
           result=prošli
           pnpm exec vitest run --project unit tests/unit/lekta server/domain/faculty-profiles \
+            tests/contracts/settings-catalogue.test.ts \
             server/domain/settings 2>&1 | tee "$out/cuvari.txt" || result=pali
           pnpm exec vitest run --project integration server/database/work-rules/rules-profile \
             2>&1 | tee -a "$out/cuvari.txt" || result=pali
@@ -113,3 +118,4 @@ jobs:
           GUARDS: ${{ steps.cuvari.outputs.result }}
         run: |
           [ "$GUARDS" = "prošli" ] || { echo "::error::Test je pao; cuvari.txt u artefaktu kaže što treba pregledati."; exit 1; }
+          echo "::warning::Novo izdanje Lekte čeka pregled; zakrpa je u artefaktu."
