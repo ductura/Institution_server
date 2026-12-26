@@ -1,0 +1,767 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { request as httpRequest } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { Node as PmNode } from "@tiptap/pm/model";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  createActorReader,
+  createSecondFactorStatusReader,
+  createSettingsWriter,
+  createWebAuthnCredentials,
+  createWithActor,
+  createWorkOpener,
+  totpAuth,
+} from "../../server/database/index.ts";
+import {
+  canonicalizeJcs,
+  type EvidenceEventV5,
+  evidenceTransactionFormatOfWork,
+  type JcsJsonValue,
+  REVISION_ZERO_JCS,
+  REVISION_ZERO_V2_JCS,
+  REVISION_ZERO_V3_JCS,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V5_JCS,
+} from "../../server/domain/index.ts";
+import {
+  DEV_SIGNING_KEY_FILE,
+  PersistentDevelopmentEd25519SigningKeyProvider,
+} from "../../server/external/keys/index.ts";
+import {
+  createEditStepsV1OnV2Replayer,
+  createEditStepsV1Replayer,
+  createEditStepsV3Replayer,
+  createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
+  InMemoryEvidencePayloadStore,
+} from "../../server/external/storage/index.ts";
+import {
+  createCollaborationCommentsRouteFor,
+  createDatabases,
+  createEvidenceCommitRouteFor,
+  createEvidenceOpenRoute,
+  createEvidenceReplayRouteFor,
+  createLayers,
+  createSubmissionRouteFor,
+  createTeacherSubmittedVersionRoutesFor,
+  createWorkCompareRouteFor,
+  createWorkExportOdtRouteFor,
+  createWorkExportRouteFor,
+  createWorkVersionRouteFor,
+  type Running,
+  startServer,
+} from "../../server/http/index.ts";
+
+// ED-POB-63-SRV and EF-48: a text work of every document version, v1 to v5,
+// end to end through a real server over real PostgreSQL with RLS and a
+// ductus_app login: open, commit, reopen, commit again, replay, submit (the
+// server rebuilds the text from the record before it signs), read, comment,
+// compare and export. The same checks for every version. An old work keeps
+// the version and the bytes it began with: nothing converts it (decision of
+// 19 December 2026). Every person, token, text, source and key is random or
+// invented; the login exists only while this file runs. Test only.
+const ADMIN_URL =
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
+const APP_LOGIN = "it_work_versions_e2e_app";
+const ORIGIN = "https://ductura.example.invalid";
+const ROOT = join(import.meta.dirname, "../..");
+const password = randomBytes(24).toString("hex");
+const suffix = randomBytes(4).toString("hex");
+const STUDENTS = ["ana", "bruno"] as const;
+type Student = (typeof STUDENTS)[number];
+/** Who asks: a student, or the teacher of the course. */
+type Caller = Student | "vesna";
+const VERSIONS = [1, 2, 3, 4, 5] as const;
+type Version = (typeof VERSIONS)[number];
+/** The version app.open_student_work begins a new text work in. */
+const OPENED_VERSION: Version = 4;
+const id = {
+  a: randomUUID(),
+  adminA: randomUUID(),
+  vesna: randomUUID(),
+  k1: randomUUID(),
+  domainA: randomUUID(),
+};
+const assignments = Object.fromEntries(VERSIONS.map((v) => [v, randomUUID()])) as Record<
+  Version,
+  string
+>;
+const user = Object.fromEntries(STUDENTS.map((s) => [s, randomUUID()])) as Record<Student, string>;
+const token = Object.fromEntries(
+  [...STUDENTS, "vesna"].map((s) => [s, randomBytes(32).toString("base64url")]),
+) as Record<Caller, string>;
+const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
+
+// The seed lives outside the repository, as the signer demands.
+const seedDir = mkdtempSync(join(tmpdir(), "work-versions-"));
+const SEED = join(seedDir, "seed");
+writeFileSync(SEED, randomBytes(32), { mode: 0o600 });
+const signer = new PersistentDevelopmentEd25519SigningKeyProvider(
+  { NODE_ENV: "test", [DEV_SIGNING_KEY_FILE]: SEED },
+  ROOT,
+);
+const payloads = new InMemoryEvidencePayloadStore();
+
+type GoldenSegment = Record<string, unknown> & { events: Record<string, unknown>[] };
+const { chain } = JSON.parse(
+  readFileSync(join(ROOT, "server/domain/forensics/golden-vectors/evidence-v2.json"), "latin1"),
+) as { chain: { segments: { segment: GoldenSegment }[] } };
+
+const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
+let app: pg.Pool;
+let server: Running;
+
+async function fixture(): Promise<void> {
+  const q = (text: string, values: unknown[] = []) => admin.query(text, values);
+  await q("BEGIN");
+  await q("INSERT INTO identity.institution (id, slug) VALUES ($1, $2)", [
+    id.a,
+    `it-versions-${suffix}`,
+  ]);
+  await q(
+    `INSERT INTO institution.institution_settings
+       (institution_id, display_name, enrollment_attempt_limit, enrollment_attempt_window)
+     VALUES ($1, 'Izmišljeni fakultet (test)', 5, '15 minutes')`,
+    [id.a],
+  );
+  const accounts: [string, string][] = [
+    [id.adminA, "adminA"],
+    [id.vesna, "vesna"],
+    ...STUDENTS.map((s) => [user[s], s] as [string, string]),
+  ];
+  for (const [account, name] of accounts) {
+    await q(
+      `INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
+       VALUES ($1, $2, 'https://issuer.example.invalid', $3, $4)`,
+      [account, id.a, `sub-${name}-${suffix}`, `${name}-${suffix}@fak.invalid`],
+    );
+  }
+  for (const s of [...STUDENTS, "vesna"] as const) {
+    await q(
+      `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
+       VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
+      [token[s], s === "vesna" ? id.vesna : user[s], id.a],
+    );
+  }
+  await q("SELECT institution.appoint_institution_admin($1, $2)", [id.adminA, `Zahtjev ${suffix}`]);
+  await q(
+    `INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_by, confirmed_at)
+     VALUES ($1, $2, 'teacher', $3, now())`,
+    [id.a, id.vesna, id.adminA],
+  );
+  await q(
+    `INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by)
+     VALUES ($1, $2, 'Izmišljeni kolegij (test)', '2026/2027', 'partially_allowed', $3)`,
+    [id.k1, id.a, id.vesna],
+  );
+  await q(
+    `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+     SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
+       RETURNING user_id, institution_id, role)
+       -- F4S-V4-STUDENT: every student's last login released the student affiliation.
+       INSERT INTO identity.student_affiliation (user_id, institution_id)
+       SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
+    [id.k1, id.a, id.vesna, STUDENTS.map((s) => user[s])],
+  );
+  for (const assignment of Object.values(assignments)) {
+    await q(
+      `INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+       VALUES ($1, $2, $3, 1, $4)`,
+      [assignment, id.k1, id.a, id.vesna],
+    );
+    await q(
+      `INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type,
+         opens_at, due_at, ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+       VALUES ($1, 1, 'Izmišljeni zadatak (test)', 'Upute za izmišljeni zadatak.', 'essay', now(),
+         now() + interval '30 days', 'partially_allowed', '{proofreading}', 'basic', true, $2)`,
+      [assignment, id.vesna],
+    );
+    await q(
+      `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+       SELECT $1::uuid, 1, unnest($2::uuid[]), $3::uuid`,
+      [assignment, STUDENTS.map((s) => user[s]), id.a],
+    );
+  }
+  await q(
+    "INSERT INTO evidence.domain (id, institution_id, region) VALUES ($1, $2, 'eu-central-1')",
+    [id.domainA, id.a],
+  );
+  const key = await signer.publicVerificationKey();
+  if (!key.ok) throw new Error("development key");
+  await q(
+    `INSERT INTO evidence.signing_key
+       (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+     VALUES ($1, $2, $3, $4, 'receipt', 'Ed25519', $5, date_trunc('minute', now()) - interval '1 day')`,
+    [key.value.keyId, key.value.keyVersion, id.domainA, id.a, key.value.keyBase64Url],
+  );
+  await q("COMMIT");
+}
+
+beforeAll(async () => {
+  await admin.query(`DROP ROLE IF EXISTS ${APP_LOGIN}`);
+  const ddl = await admin.query<{ ddl: string }>(
+    "SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD %L IN ROLE ductus_app', $1::text, $2::text) AS ddl",
+    [APP_LOGIN, password],
+  );
+  await admin.query(ddl.rows[0]!.ddl);
+  await fixture();
+  const url = new URL(ADMIN_URL);
+  url.username = APP_LOGIN;
+  url.password = password;
+  app = new pg.Pool({ connectionString: url.href, max: 4 });
+  const withActor = createWithActor(app);
+  const main = {
+    withActor,
+    actorReader: createActorReader(withActor),
+    workOpener: createWorkOpener(withActor),
+    settingsWriter: createSettingsWriter(withActor),
+    webauthnCredentials: createWebAuthnCredentials(withActor),
+    // The TOTP port is lazy and these routes never call it.
+    totp: { ...totpAuth, status: createSecondFactorStatusReader(withActor) },
+  };
+  server = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    databases: createDatabases(),
+    routes: [
+      createEvidenceOpenRoute(main),
+      createEvidenceCommitRouteFor(main, { signer, payloads }),
+      createEvidenceReplayRouteFor(main, { payloads }),
+      createSubmissionRouteFor(main, { signer, payloads }),
+      createWorkVersionRouteFor(main, { payloads }),
+      ...createTeacherSubmittedVersionRoutesFor(main),
+      createCollaborationCommentsRouteFor(main),
+      createWorkCompareRouteFor(main, { payloads }),
+      createWorkExportRouteFor(main),
+      createWorkExportOdtRouteFor(main),
+    ],
+  });
+});
+
+afterAll(async () => {
+  await server?.close();
+  await app?.end();
+  await admin.query(`DROP ROLE IF EXISTS ${APP_LOGIN}`);
+  await admin.end();
+  rmSync(seedDir, { recursive: true, force: true });
+});
+
+type Answer = {
+  status: number;
+  bytes: Buffer;
+  text: string;
+  body: Record<string, unknown>;
+  headers: Record<string, unknown>;
+};
+function call(
+  method: "GET" | "POST",
+  path: string,
+  who: Caller | null,
+  body?: unknown,
+): Promise<Answer> {
+  const text = body === undefined ? undefined : JSON.stringify(body);
+  return new Promise((resolve, reject) => {
+    const req = httpRequest(
+      {
+        host: "127.0.0.1",
+        port: server.port,
+        method,
+        path,
+        headers: {
+          origin: ORIGIN,
+          "sec-fetch-site": "same-origin",
+          ...(text === undefined
+            ? {}
+            : {
+                "content-type": "application/json",
+                "ductus-protocol": "1",
+                "content-length": String(Buffer.byteLength(text)),
+              }),
+          ...(who === null ? {} : { cookie: `__Host-ductus_session=${token[who]}` }),
+        },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        res.on("end", () => {
+          const bytes = Buffer.concat(chunks);
+          const decoded = bytes.toString("utf8");
+          let parsed: Record<string, unknown> = {};
+          try {
+            parsed = JSON.parse(decoded) as Record<string, unknown>;
+          } catch {
+            // An export is not JSON; the bytes are what is read then.
+          }
+          resolve({
+            status: res.statusCode ?? 0,
+            bytes,
+            text: decoded,
+            body: parsed,
+            headers: res.headers,
+          });
+        });
+      },
+    );
+    req.on("error", reject);
+    req.end(text);
+  });
+}
+const post = (path: string, body: unknown, who: Student) => call("POST", path, who, body);
+const get = (path: string, who: Caller) => call("GET", path, who);
+
+const REVISION_ZERO: Record<Version, string> = {
+  1: REVISION_ZERO_JCS,
+  2: REVISION_ZERO_V2_JCS,
+  3: REVISION_ZERO_V3_JCS,
+  4: REVISION_ZERO_V4_JCS,
+  5: REVISION_ZERO_V5_JCS,
+};
+/** The v1 replayer's state is the ProseMirror document itself. */
+type State = PmNode | { doc: PmNode };
+const docOf = (state: State): PmNode => ("doc" in state ? state.doc : state);
+/** What the test uses of a replayer, whatever its document state is. */
+type Replayer = {
+  load(document: JcsJsonValue): State;
+  apply(state: State, event: EvidenceEventV5): State;
+  toCanonical(state: State): JcsJsonValue;
+};
+const replayerOf = (version: Version) =>
+  ({
+    1: createEditStepsV1Replayer,
+    2: createEditStepsV1OnV2Replayer,
+    3: createEditStepsV3Replayer,
+    4: createEditStepsV4Replayer,
+    5: createEditStepsV5Replayer,
+  })[version]() as unknown as Replayer;
+
+/**
+ * A work begun before the server moved to a later version, or, for v5, before
+ * the server begins one: the rows app.open_student_work writes, in its order,
+ * with that version's revision 0. No trigger is off, so what the database
+ * checks of a new work it checks here.
+ */
+async function begin(version: Version): Promise<void> {
+  const [project, document] = [randomUUID(), randomUUID()];
+  const body = REVISION_ZERO[version];
+  const client = await admin.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES ($1, $2, $3, $4)",
+      [project, id.a, assignments[version], user.ana],
+    );
+    await client.query(
+      `INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_revision,
+         current_content_hash, document_kind) VALUES ($1, $2, $3, $4, 0, $5, 'text')`,
+      [document, id.a, project, user.ana, sha256(body)],
+    );
+    await client.query(
+      `INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+       VALUES ($1, $2, 0, $3, $4)`,
+      [document, id.a, user.ana, sha256(body)],
+    );
+    await client.query(
+      "INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body) VALUES ($1, $2, 0, $3)",
+      [document, id.a, body],
+    );
+    await client.query(
+      `INSERT INTO evidence.package (id, institution_id, evidence_domain_id, document_id, project_id,
+         principal_id, evidence_profile_id, max_payload_bytes)
+       VALUES ($1, $2, $3, $4, $5, $6, 'standard-v1', 2097152)`,
+      [randomUUID(), id.a, id.domainA, document, project, user.ana],
+    );
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+const FIRST = "00000000-0000-4000-8000-000000000000";
+const TABLE = randomUUID();
+const SOURCE = randomUUID();
+const source = {
+  id: SOURCE,
+  authors: [{ kind: "person", family: "Izmisljenic", given: "Iva" }],
+  year: 2020,
+  title: "Izmisljena knjiga",
+  type: "book",
+  place: "Zagreb",
+  publisher: "Izmisljeni nakladnik",
+};
+const TABLE_LOOK = {
+  widthPercent: 60,
+  align: "center",
+  rowHeights: [0, 24],
+  columnAligns: ["left", "right"],
+};
+const ROWS = [
+  ["Grad", "Broj"],
+  ["Izmisljeni grad", "12"],
+];
+/** The versions whose record can hold a citation: v2 records v1 steps, which have none. */
+const cites = (version: Version) => version >= 3;
+
+const insertText = (at: number, text: string) => ({
+  stepType: "replace",
+  from: at,
+  to: at,
+  slice: { content: [{ type: "text", text }] },
+});
+type Edit = (doc: PmNode) => unknown[];
+
+/** The first sitting: a sentence and, where the version has them, a source and its citation. */
+const firstEdits = (version: Version): Edit[] => [
+  () => [insertText(1, "Prvi odlomak rada .")],
+  ...(cites(version)
+    ? [
+        () => [{ stepType: "sourceSet", source }],
+        () => [
+          {
+            stepType: "replace",
+            from: 19,
+            to: 19,
+            slice: { content: [{ type: "citation", sourceId: SOURCE }] },
+          },
+        ],
+      ]
+    : []),
+];
+
+/** The second sitting: a replaced word and a mark. */
+const secondEdits: readonly Edit[] = [
+  (doc) => [
+    {
+      ...insertText(1, "Drugi"),
+      to: 5,
+      removedSha256: sha256(canonicalizeJcs(doc.slice(1, 5).toJSON() as JcsJsonValue)),
+    },
+  ],
+  () => [{ stepType: "addMark", from: 1, to: 6, mark: { type: "bold" } }],
+];
+
+/** The third sitting: what v4 and v5 added; one more sentence in an older work. */
+const thirdEdits = (version: Version): Edit[] => [
+  ...(version < 4 ? [(doc: PmNode) => [insertText(doc.content.size - 1, " Kraj.")]] : []),
+  ...(version >= 4
+    ? [
+        (doc: PmNode) => [
+          {
+            stepType: "replace",
+            from: doc.content.size,
+            to: doc.content.size,
+            slice: {
+              content: [
+                {
+                  type: "table",
+                  attrs: {
+                    nodeId: null,
+                    rows: ROWS,
+                    header: true,
+                    stripes: false,
+                    landscape: false,
+                    ...(version === 5 ? TABLE_LOOK : {}),
+                  },
+                },
+              ],
+            },
+          },
+          { stepType: "attr", pos: doc.content.size, attr: "nodeId", value: TABLE },
+        ],
+      ]
+    : []),
+  ...(version === 5
+    ? [
+        (doc: PmNode) => {
+          const end = doc.firstChild!.nodeSize;
+          return [
+            { stepType: "addMark", from: 7, to: 14, mark: { type: "strike" } },
+            {
+              stepType: "replaceAround",
+              from: 0,
+              to: end,
+              gapFrom: 1,
+              gapTo: end - 1,
+              insert: 1,
+              slice: {
+                content: [
+                  { type: "paragraph", attrs: { nodeId: FIRST, align: "justify", indent: 2 } },
+                ],
+              },
+              structure: true,
+            },
+          ];
+        },
+      ]
+    : []),
+];
+
+type Work = {
+  documentId: string;
+  opened: Record<string, unknown>;
+  segments: string[];
+  documents: string[];
+  revisions: number[];
+  /** The last event committed. */
+  sequence: number;
+};
+
+const open = (version: Version, start: boolean) =>
+  post("/api/v1/evidence/open", { assignmentId: assignments[version], start }, "ana");
+
+/** Commits the edits as one segment that goes on from the last one. */
+async function commit(version: Version, work: Work, edits: readonly Edit[]): Promise<void> {
+  const replayer = replayerOf(version);
+  const initial = work.documents.at(-1)!;
+  let state = replayer.load(JSON.parse(initial) as JcsJsonValue);
+  let text = initial;
+  let sequence = work.sequence;
+  const events = edits.map((edit) => {
+    sequence += 1;
+    const event = { sequence, source: "editor", steps: edit(docOf(state)) };
+    const beforeDocumentHash = sha256(text);
+    state = replayer.apply(state, {
+      ...event,
+      beforeDocumentHash,
+      afterDocumentHash: "",
+    } as unknown as EvidenceEventV5);
+    text = canonicalizeJcs(replayer.toCanonical(state));
+    return { ...event, beforeDocumentHash, afterDocumentHash: sha256(text) };
+  });
+  const segment = canonicalizeJcs({
+    ...chain.segments[0]!.segment,
+    documentId: work.documentId,
+    sessionId: `sesija-${version}-${suffix}`,
+    segmentId: `segment-${version}-${suffix}-${work.segments.length + 1}`,
+    sequenceFrom: work.sequence + 1,
+    sequenceTo: sequence,
+    initialDocumentHash: sha256(initial),
+    finalDocumentHash: sha256(text),
+    predecessorSegmentHash: work.segments.length === 0 ? null : sha256(work.segments.at(-1)!),
+    evidenceProfileId: work.opened.evidenceProfileId,
+    events,
+    captureContext: {
+      editorModel: "prosemirror",
+      transactionFormat: evidenceTransactionFormatOfWork(version),
+    },
+  } as unknown as JcsJsonValue);
+  const answer = await post(
+    "/api/v1/evidence/commit",
+    {
+      documentId: work.documentId,
+      clientTransactionId: `tx-${version}-${suffix}-${work.segments.length + 1}`,
+      baseRevision: work.revisions.at(-1) ?? 0,
+      segments: [Buffer.from(segment, "utf8").toString("base64")],
+      document: Buffer.from(text, "utf8").toString("base64"),
+    },
+    "ana",
+  );
+  expect(answer.status, answer.text).toBe(200);
+  expect(answer.body).toMatchObject({ status: "committed", receipt: { status: "signed" } });
+  work.sequence = sequence;
+  work.segments.push(segment);
+  work.documents.push(text);
+  work.revisions.push(answer.body.revision as number);
+}
+
+const decoded = (value: unknown) => Buffer.from(value as string, "base64").toString("utf8");
+
+/** One stored entry of an exported ZIP, as text. */
+function entry(zip: Buffer, wanted: string): string {
+  for (let at = 0; zip.readUInt32LE(at) === 0x04034b50;) {
+    const [size, name] = [zip.readUInt32LE(at + 22), zip.readUInt16LE(at + 26)];
+    const start = at + 30 + name + zip.readUInt16LE(at + 28);
+    if (zip.toString("utf8", at + 30, at + 30 + name) === wanted) {
+      return zip.toString("utf8", start, start + size);
+    }
+    at = start + size;
+  }
+  throw new Error(`no ${wanted} in the export`);
+}
+const words = (xml: string) => xml.replace(/<[^>]*>/gu, "");
+
+it("a new text work begins in the version the server opens", async () => {
+  const opened = await open(OPENED_VERSION, true);
+  expect(opened.status, opened.text).toBe(200);
+  expect(decoded(opened.body.document)).toBe(REVISION_ZERO[OPENED_VERSION]);
+});
+
+describe.each(VERSIONS)("a work of document v%i, from the first open to the export", (version) => {
+  let work: Work;
+
+  beforeAll(async () => {
+    if (version === OPENED_VERSION) await open(version, true);
+    else await begin(version);
+    const opened = await open(version, false);
+    expect(opened.status, opened.text).toBe(200);
+    work = {
+      documentId: opened.body.documentId as string,
+      opened: opened.body,
+      segments: [],
+      documents: [REVISION_ZERO[version]],
+      revisions: [],
+      sequence: 0,
+    };
+    await commit(version, work, firstEdits(version));
+    // The second sitting starts from what the server gives back, not from memory.
+    const again = await open(version, true);
+    expect(again.status, again.text).toBe(200);
+    expect(again.body).toMatchObject({
+      documentId: work.documentId,
+      currentRevision: work.revisions.at(-1),
+      workSchemaVersion: version,
+    });
+    expect(decoded(again.body.document)).toBe(work.documents.at(-1));
+    await commit(version, work, secondEdits);
+    await commit(version, work, thirdEdits(version));
+  });
+
+  const path = (rest: string) => `/api/v1/works/${work.documentId}/${rest}`;
+
+  it("opens in its own version, with the bytes of its revision 0", () => {
+    expect(work.opened).toMatchObject({
+      currentRevision: 0,
+      documentHash: sha256(REVISION_ZERO[version]),
+      workSchemaVersion: version,
+    });
+    expect(decoded(work.opened.document)).toBe(REVISION_ZERO[version]);
+  });
+
+  it("holds what was written, in its own version", () => {
+    const written = JSON.parse(work.documents.at(-1)!) as {
+      schemaVersion: number;
+      nodes: Record<string, unknown>[];
+      sources?: unknown[];
+    };
+    expect(written.schemaVersion).toBe(version);
+    const [paragraph, table] = written.nodes;
+    const children = paragraph!.children as Record<string, unknown>[];
+    expect(children[0]).toEqual({ type: "text", text: "Drugi", marks: ["bold"] });
+    expect(children.some((child) => child.type === "citation")).toBe(cites(version));
+    expect(written.sources ?? []).toEqual(cites(version) ? [source] : []);
+    if (version >= 4) expect(table).toMatchObject({ type: "table", id: TABLE, rows: ROWS });
+    if (version === 5) {
+      expect(paragraph).toMatchObject({ align: "justify", indent: 2 });
+      expect(children).toContainEqual({ type: "text", text: "odlomak", marks: ["strike"] });
+      expect(table).toMatchObject(TABLE_LOOK);
+    }
+  });
+
+  it("the replay gives the committed segments, and they rebuild every saved document", async () => {
+    const page = await post(
+      "/api/v1/evidence/replay",
+      { documentId: work.documentId, from: 0 },
+      "ana",
+    );
+    expect(page.status, page.text).toBe(200);
+    expect(page.body).toMatchObject({ segmentCount: 3, next: null, segments: work.segments });
+    const replayer = replayerOf(version);
+    let state = replayer.load(JSON.parse(page.body.startDocument as string) as JcsJsonValue);
+    const rebuilt = [canonicalizeJcs(replayer.toCanonical(state))];
+    for (const text of page.body.segments as string[]) {
+      for (const event of (JSON.parse(text) as { events: EvidenceEventV5[] }).events) {
+        state = replayer.apply(state, event);
+      }
+      rebuilt.push(canonicalizeJcs(replayer.toCanonical(state)));
+    }
+    expect(rebuilt).toEqual(work.documents);
+  });
+
+  it("submits the last revision with a signed receipt, and the submitted bytes are the saved ones", async () => {
+    const revision = work.revisions.at(-1)!;
+    const answer = await post(
+      "/api/v1/submission",
+      { documentId: work.documentId, revision },
+      "ana",
+    );
+    expect(answer.status, answer.text).toBe(200);
+    expect(answer.body).toMatchObject({
+      status: "submitted",
+      receipt: {
+        payload: {
+          documentId: work.documentId,
+          revision,
+          assignmentId: assignments[version],
+          evidenceRecord: "continuous",
+        },
+      },
+    });
+    const own = await get(path(`versions/${revision}`), "ana");
+    expect(own.status, own.text).toBe(200);
+    expect(own.body).toMatchObject({ revision, document: work.documents.at(-1) });
+    const read = await get(
+      `/api/v1/teacher/works/${work.documentId}/submitted-versions/${revision}`,
+      "vesna",
+    );
+    expect(read.status, read.text).toBe(200);
+    expect(read.body).toMatchObject({ revision, document: work.documents.at(-1) });
+  });
+
+  it("keeps a teacher's comment on the words it was written about, for both sides", async () => {
+    const revision = work.revisions.at(-1)!;
+    const anchor = {
+      nodeId: FIRST,
+      quote: "odlomak",
+      prefix: "Drugi ",
+      suffix: " rada",
+      startHint: 6,
+      endHint: 13,
+    };
+    const comment = { documentId: work.documentId, body: "Dopuni izvor.", anchor, revision };
+    const created = await call("POST", "/api/v1/comments/create", "vesna", comment);
+    expect(created.status, created.text).toBe(200);
+    // Words that are not there take no comment, so the anchor above was checked.
+    const elsewhere = { ...comment, anchor: { ...anchor, quote: "nacrtak" } };
+    expect((await call("POST", "/api/v1/comments/create", "vesna", elsewhere)).status).toBe(409);
+    for (const who of ["ana", "vesna"] as const) {
+      const listed = await call("POST", "/api/v1/comments/list", who, {
+        documentId: work.documentId,
+      });
+      expect(listed.status, listed.text).toBe(200);
+      expect(listed.body.comments).toMatchObject([{ body: "Dopuni izvor.", anchor, revision }]);
+    }
+  });
+
+  // The text revisions only: this route answers 503 for a revision with a table,
+  // in a v4 work as in a v5 one, since its answer has no block for a table.
+  it("compares two revisions of its text from the record", async () => {
+    const [from, to] = work.revisions;
+    const answer = await get(path(`compare?from=${from}&to=${to}`), "ana");
+    expect(answer.status, answer.text).toBe(200);
+    expect(answer.body).toMatchObject({ from, to });
+    expect(answer.text).toContain("Prvi odlomak rada");
+    expect(answer.text).toContain("Drugi odlomak rada");
+  });
+
+  it.each([
+    ["Word", "export?format=docx", "word/document.xml"],
+    ["ODT", "export/odt", "content.xml"],
+  ])("exports the submitted text and its citation to %s", async (_, route, part) => {
+    const exported = await get(path(route), "ana");
+    expect(exported.status, exported.text.slice(0, 300)).toBe(200);
+    const xml = entry(exported.bytes, part);
+    expect(words(xml)).toContain("Drugi");
+    expect(words(xml)).toContain("odlomak");
+    expect(words(xml).includes("Izmisljena knjiga")).toBe(cites(version));
+    if (cites(version)) expect(words(xml)).toMatch(/rada \([^)]*Izmisljenic[^)]*2020\)/u);
+    expect(words(xml).includes("Izmisljeni grad")).toBe(version >= 4);
+    expect((await get(path(route), "bruno")).status).toBe(404);
+  });
+
+  it("is still of its own version after all of it: nothing converted it", async () => {
+    const { rows } = await admin.query<{ revision: string; body: string }>(
+      `SELECT revision, body FROM evidence.document_checkpoint WHERE document_id = $1 ORDER BY revision`,
+      [work.documentId],
+    );
+    expect(rows.map((row) => row.body)).toEqual(work.documents);
+    expect(rows.map((row) => Number(row.revision))).toEqual([0, ...work.revisions]);
+  });
+});
