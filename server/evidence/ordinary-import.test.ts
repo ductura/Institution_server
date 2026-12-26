@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
 import {
+  newNodeId,
   revisionZeroDocumentV4,
   revisionZeroDocumentV5,
   REVISION_ZERO_NODE_ID,
@@ -180,3 +181,77 @@ it.each([4, 5])(
     }
   },
 );
+
+// 21 UTF-16 units (including the surrogate pair) and five block boundaries
+// put the append at 26, exactly the position in the captured browser steps.
+const title = {
+  type: "heading" as const,
+  level: 1 as const,
+  id: newNodeId(() => "11111111-1111-4111-8111-111111111111"),
+  children: [{ type: "text" as const, text: "Naslov", marks: ["bold" as const] }],
+};
+const intro = {
+  type: "paragraph" as const,
+  id: newNodeId(() => "22222222-2222-4222-8222-222222222222"),
+  children: [{ type: "text" as const, text: "Uvod 📚", marks: ["italic" as const] }],
+};
+const tail = {
+  type: "paragraph" as const,
+  id: REVISION_ZERO_NODE_ID,
+  children: [
+    { type: "text" as const, text: "Dio ", marks: [] },
+    { type: "text" as const, text: "dva.", marks: ["bold" as const] },
+  ],
+};
+
+function stepsV5() {
+  const steps = structuredClone(captured);
+  for (const block of steps[0]!.slice!.content)
+    Object.assign(block.attrs, { align: null, indent: null });
+  return steps;
+}
+
+it.each([4, 5])("preserves styled text and headings before a plain import in v%i", (version) => {
+  const before = version === 4 ? revisionZeroDocumentV4() : revisionZeroDocumentV5();
+  before.nodes = [title, intro, tail];
+  if (before.schemaVersion === 5) before.nodes[1] = { ...intro, align: "center", indent: 2 };
+  const steps = version === 4 ? captured : stepsV5();
+  expect(replay(before, steps)).toMatchObject({
+    nodes: [
+      ...before.nodes,
+      { children: [{ text: first, marks: [] }] },
+      { children: [{ text: second, marks: [] }] },
+    ],
+  });
+  expect(ordinaryImportContentSha256({ ...artifact, before, steps })).toBe(artifact.contentSha256);
+  const misplaced = structuredClone(steps);
+  Object.assign(misplaced[0]!, { from: 25, to: 25 });
+  expect(ordinaryImportContentSha256({ ...artifact, before, steps: misplaced })).toBeNull();
+});
+
+it("refuses unsupported base blocks even at the same append position", () => {
+  const before = revisionZeroDocumentV5();
+  const steps = stepsV5();
+  for (const nodes of [
+    [title, intro, { ...tail, align: "left" }],
+    [title, intro, { ...tail, indent: 0 }],
+    [title, intro, { ...tail, variantGroup: "a" }],
+    [title, { ...intro, variantGroup: "a" }, tail],
+    [title, intro, { ...tail, type: "heading", level: 2 }],
+    [{ ...intro, type: "bulletItem" }, title, tail],
+    [title, { ...intro, children: [...intro.children, { type: "inlineFormula", tex: "x" }] }, tail],
+    [
+      { ...title, children: [] },
+      intro,
+      { ...tail, children: [...title.children, ...tail.children] },
+    ],
+    [
+      title,
+      { ...intro, children: [...intro.children, ...tail.children] },
+      { ...tail, children: [] },
+    ],
+  ] satisfies (typeof before.nodes)[]) {
+    before.nodes = nodes;
+    expect(ordinaryImportContentSha256({ ...artifact, before, steps })).toBeNull();
+  }
+});

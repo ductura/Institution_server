@@ -24,29 +24,32 @@ type Input = {
 type Row = Record<string, unknown>;
 const row = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
 
-// PM measures text in UTF-16 units. Restrict the base to plain paragraphs so that
-// the append position is unambiguous. Only revision zero can lose an empty block.
+// Text marks do not affect UTF-16 positions. Only the last block joins the
+// open slice, so its paragraph attributes must match the plain wrapper.
 function appendPosition(before: RichDocument): number | null {
   const zero = before.schemaVersion === 4 ? REVISION_ZERO_V4_JCS : REVISION_ZERO_V5_JCS;
   const only = before.nodes.length === 1 ? before.nodes[0] : undefined;
   if (only?.type === "paragraph" && !only.children.length && canonicalizeJcs(before) === zero)
     return 0;
+  const last = before.nodes.at(-1);
+  if (
+    last?.type !== "paragraph" ||
+    ("align" in last && last.align !== undefined) ||
+    ("indent" in last && last.indent !== undefined)
+  )
+    return null;
   let size = 0;
   for (const node of before.nodes) {
-    if (node.type !== "paragraph" || node.children.length === 0 || node.variantGroup !== undefined)
-      return null;
-    if (
-      ("align" in node && node.align !== undefined) ||
-      ("indent" in node && node.indent !== undefined)
-    )
-      return null;
+    if (node.type !== "paragraph" && node.type !== "heading") return null;
+    if ("variantGroup" in node && node.variantGroup !== undefined) return null;
+    if (!node.children.length) return null;
     for (const run of node.children) {
-      if (run.type !== "text" || run.marks.length !== 0) return null;
+      if (run.type !== "text" || !run.text.length) return null;
       size += run.text.length;
     }
     size += 2;
   }
-  return size > 0 ? size - 1 : null;
+  return size - 1;
 }
 
 /**
