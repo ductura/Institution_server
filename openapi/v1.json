@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.486.0",
+    "version": "1.487.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -204851,7 +204851,7 @@
         ],
         "responses": {
           "200": {
-            "description": "ZIP bytes (application/zip); the contract format has no binary body. procitaj-me.txt also lists every submission of the work, the withdrawn ones too, with the API version and the components it was taken under, its citation style and print version and, for the submission that holds, the release and the profile of the formatting rules; what a submission did not record is said to be not recorded.",
+            "description": "ZIP bytes (application/zip); the contract format has no binary body. procitaj-me.txt also lists every submission of the work, the withdrawn ones too, with the API version and the components it was taken under, its citation style and print version and, for the submission that holds, the release and the profile of the formatting rules; what a submission did not record is said to be not recorded. It answers nine questions about the quality of the record (ALCOA+), each with what the answer does not show, and counts the gaps of the record; an export with no segment says that nothing was checked.",
             "headers": {
               "content-disposition": {
                 "schema": {
