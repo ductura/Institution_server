@@ -5,13 +5,14 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { Value } from "@sinclair/typebox/value";
 
-import { WorkSourceRecord } from "../../../server/contracts/index.ts";
+import { WorkSourceRecord, WorkSourceRecordV5 } from "../../../server/contracts/index.ts";
 import {
   documentWordCount,
   enabledCheckIdsFor,
   EXPORT_FILE_NAMES,
   lektaProfileOf,
   MAX_IMPORT_TEXT_LENGTH,
+  missingSourceFields,
   planImport,
   serializeBibliography,
   validateVersionedDocument,
@@ -27,6 +28,7 @@ import {
   visibleStudents,
   type Account,
   type Assignment,
+  type ExtendedSource,
   type SourceProof,
   type State,
   type WorkSource,
@@ -47,10 +49,36 @@ export function ownAssignment(state: State, account: Account, id: string): Assig
   );
 }
 
+const missingOf = (record: ExtendedSource["record"]) =>
+  missingSourceFields(record) as ExtendedSource["missing"];
+
+/** ED-POB-26-SRV: every source of a student's work as document v5 holds it, oldest first. */
+function sourceRecords(state: State, assignmentId: string, studentId: string) {
+  const own = (s: { assignmentId: string; studentId: string }) =>
+    s.assignmentId === assignmentId && s.studentId === studentId;
+  const old = state.workSources.filter(own).map((s) => {
+    const { year, ...rest } = s.record;
+    const record = {
+      ...rest,
+      ...(s.undated ? {} : { year }),
+      ...(s.doi === null ? {} : { doi: s.doi }),
+      ...(s.isbn === null ? {} : { isbn: s.isbn }),
+    } as ExtendedSource["record"];
+    const { id, requirement, createdAt, updatedAt } = s;
+    return { id, record, missing: missingOf(record), requirement, createdAt, updatedAt };
+  });
+  const extended = state.extendedSources
+    .filter(own)
+    .map(({ assignmentId: _a, studentId: _s, ...source }) => source);
+  return [...old, ...extended].sort(
+    (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
+  );
+}
+
 /** A source of the caller's own work (one the caller added or a teacher's), or undefined. */
 function ownSource(state: State, account: Account, assignmentId: string, sourceId: string) {
   const assignment = ownAssignment(state, account, assignmentId);
-  return state.workSources.find(
+  return [...state.workSources, ...state.extendedSources].find(
     (s) =>
       s.assignmentId === assignment?.id &&
       s.studentId === account.id &&
@@ -525,9 +553,14 @@ export const STUDENT_HANDLERS: Handlers = {
     const mine = state.workSources.filter(
       (s) => s.assignmentId === assignment.id && s.studentId === account.id,
     );
+    const extended = state.extendedSources.filter(
+      (s) => s.assignmentId === assignment.id && s.studentId === account.id,
+    );
     const old = mine.find((s) => s.id === params.sourceId);
-    if (old?.requirement != null) return { error: "not_found" };
-    if (old === undefined && mine.length >= 500) return { error: "invalid_input" };
+    if (old?.requirement != null || extended.some((s) => s.id === params.sourceId))
+      return { error: "not_found" };
+    if (old === undefined && mine.length + extended.length >= 500)
+      return { error: "invalid_input" };
     const at = now.toISOString();
     const source = {
       id: params.sourceId,
@@ -544,18 +577,55 @@ export const STUDENT_HANDLERS: Handlers = {
     state.workSources.push({ ...source, assignmentId: assignment.id, studentId: account.id });
     return { status: 200 as const, body: source };
   },
+  // ED-POB-26-SRV: every source as document v5 holds it, also those the two routes above leave out.
+  "student.work-source-records.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    return { status: 200, body: { sources: sourceRecords(state, assignment.id, account.id) } };
+  },
+  "student.work-source-records.put": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    if (!Value.Check(WorkSourceRecordV5, body.record) || body.record.id !== params.sourceId)
+      return { error: "invalid_input" };
+    const mine = sourceRecords(state, assignment.id, account.id);
+    const old = mine.find((s) => s.id === params.sourceId);
+    if (old !== undefined && old.requirement !== null) return { error: "not_found" };
+    if (old === undefined && mine.length >= 500) return { error: "invalid_input" };
+    const kept = <T extends { assignmentId: string; studentId: string; id: string }>(s: T) =>
+      s.assignmentId !== assignment.id || s.studentId !== account.id || s.id !== params.sourceId;
+    state.workSources = state.workSources.filter(kept);
+    state.extendedSources = state.extendedSources.filter(kept);
+    const at = now.toISOString();
+    const held = { id: params.sourceId, createdAt: old?.createdAt ?? at, updatedAt: at };
+    const owner = { assignmentId: assignment.id, studentId: account.id };
+    const { doi = null, isbn = null, ...record } = body.record;
+    // A record v2 can hold is kept as one, as on the server.
+    if (Value.Check(WorkSourceRecord, record)) {
+      const source = { ...held, record, doi, isbn, undated: false, requirement: null };
+      state.workSources.push({ ...source, ...owner });
+    } else {
+      const missing = missingOf(body.record);
+      const source = { ...held, record: body.record, missing, requirement: null };
+      state.extendedSources.push({ ...source, ...owner });
+    }
+    const saved = sourceRecords(state, assignment.id, account.id).find((s) => s.id === held.id);
+    return { status: 200 as const, body: saved! };
+  },
   // NF-IZVORI-PROVJERA: the fake has no catalogue, so a source with a DOI or ISBN is "found".
   "student.work-sources.check.post": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
-    const source = state.workSources.find(
-      (s) =>
-        s.assignmentId === assignment.id && s.studentId === account.id && s.id === params.sourceId,
+    const source = sourceRecords(state, assignment.id, account.id).find(
+      (s) => s.id === params.sourceId,
     );
     if (source === undefined) return { error: "not_found" };
+    const { doi, isbn } = source.record;
     const via =
-      source.doi !== null ? ("doi" as const) : source.isbn !== null ? ("isbn" as const) : null;
+      doi !== undefined ? ("doi" as const) : isbn !== undefined ? ("isbn" as const) : null;
     return {
       status: 200 as const,
       body: {
@@ -572,12 +642,11 @@ export const STUDENT_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
-    const source = state.workSources.find(
-      (s) =>
-        s.assignmentId === assignment.id && s.studentId === account.id && s.id === params.sourceId,
+    const source = sourceRecords(state, assignment.id, account.id).find(
+      (s) => s.id === params.sourceId,
     );
     if (source === undefined) return { error: "not_found" };
-    const identified = source.doi !== null || source.isbn !== null;
+    const identified = source.record.doi !== undefined || source.record.isbn !== undefined;
     return {
       status: 200 as const,
       body: identified
@@ -652,12 +721,13 @@ export const STUDENT_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
-    const old = state.workSources.find(
+    const old = [...state.workSources, ...state.extendedSources].find(
       (s) =>
         s.assignmentId === assignment.id && s.studentId === account.id && s.id === params.sourceId,
     );
     if (old === undefined || old.requirement !== null) return { error: "not_found" };
     state.workSources = state.workSources.filter((s) => s !== old);
+    state.extendedSources = state.extendedSources.filter((s) => s !== old);
     state.sourceNotes.delete(`${old.assignmentId}:${old.studentId}:${old.id}`);
     state.sourceAnnotations.delete(`${old.assignmentId}:${old.studentId}:${old.id}`);
     // The proofs of the source go with it, as institution.delete_work_source removes them.

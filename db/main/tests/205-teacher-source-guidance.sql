@@ -99,6 +99,13 @@ SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(requirement, ',') FROM institu
   'the student of the work sees the recommendation (the work source list)');
 SELECT is(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-a')->'sources'->0->>'proofCount' $$), '0', 'the guidance counts the proofs of a source');
 SELECT is(pg_temp.ask('marko', $$ SELECT app.teacher_source_guidance('doc-a')->'sources'->0->>'requirement' $$), 'required', 'a collaborator reads it');
+-- ED-POB-26-SRV: a source only document v5 can hold is not in the guidance, whose record is v2's.
+SELECT is(pg_temp.ask('ana', $$ SELECT 'ok' FROM institution.save_work_source_record({z1},
+    '{"id": "00000000-0000-4000-8000-000000000099", "type": "book", "title": "Nepotpun"}'::jsonb, NULL, NULL, true, true) $$), 'ok',
+  'fixture: Ana has an incomplete source');
+SELECT is(pg_temp.ask('vesna', $$ SELECT jsonb_array_length(app.teacher_source_guidance('doc-a')->'sources')::text $$), '1',
+  'the guidance leaves it out');
+SELECT is(pg_temp.ask('ana', format('SELECT institution.delete_work_source({z1}, %L)::text', pg_temp.sid(99))), 'true', 'fixture: removed');
 
 -- 4. s2Req / s2ReqDel: the request for a proof, with an instruction and a deadline.
 SELECT is(pg_temp.ask('vesna', format($q$ SELECT app.teacher_proof_request_put('doc-a', %L, 'Priložite stranicu 14.', now() + interval '7 days')->>'closedAt' $q$, pg_temp.sid(1))),
