@@ -4318,6 +4318,18 @@ const SESSION_ROUTES = {
     body: () => ({ record: WORK_SOURCE }),
     live: 404,
   },
+  "student.work-source-records.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/source-records`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.work-source-records.put": {
+    method: "PUT",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/source-records/${WORK_SOURCE.id}`,
+    body: () => ({ record: WORK_SOURCE }),
+    live: 404,
+  },
   "student.work-sources.delete": {
     method: "DELETE",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/sources/${WORK_SOURCE.id}`,
