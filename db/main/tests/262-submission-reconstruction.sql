@@ -168,6 +168,8 @@ SELECT is_empty(
 
 SELECT is(pg_temp.bind(pg_temp.id('s1')::text), 'attached', 'fixture: the receipt of S1 is bound');
 SELECT is(pg_temp.confirmed(pg_temp.id('s1')::text), 'match match found', 'the live S1 is confirmed by pair, by code and to Ana');
+CREATE TEMP TABLE first_receipt AS
+  SELECT * FROM evidence.submission_receipt WHERE submission_id = pg_temp.id('s1');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.withdraw_submission({z1}::uuid, 'key-a', '1') $$),
   'withdrawn', 'Ana withdraws S1');
 SELECT is(pg_temp.ask('ana', format($$ SELECT outcome FROM app.attach_withdrawal_receipt(
@@ -181,6 +183,42 @@ SELECT is(pg_temp.ask('anon', format($$ SELECT string_agg(outcome, ';') FROM app
 SELECT is(pg_temp.mine('ana', format('%L::uuid', pg_temp.id('z1'))), 'not_found -',
   'every attempt withdrawn: the state reads not_found, not the old verdict');
 SELECT is((SELECT count(*)::text FROM evidence.submission_receipt), '1', 'the receipt of S1 stays stored');
+
+-- R-194, R-96: two attempts with identical content and revision, separated by a withdrawal.
+-- The student alone reads the new verdict. Both readers still see the signed history.
+SAVEPOINT same_revision;
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$),
+  'requested', 'Ana requests the unchanged revision after withdrawal');
+SELECT is(pg_temp.ask('ana', format($$ SELECT outcome FROM app.record_submission(
+    (SELECT id FROM evidence.submission_request WHERE attempt = 2), %L) $$, pg_temp.h('d'))),
+  'recorded', 'the same revision can be submitted as a new attempt');
+INSERT INTO ref SELECT 'same_rev', s.id::text FROM evidence.submission s
+  JOIN evidence.submission_request q ON q.id = s.submission_request_id WHERE q.attempt = 2;
+SELECT isnt(pg_temp.id('same_rev'), pg_temp.id('s1'), 'the submissions have separate identities');
+SELECT is(pg_temp.mine('ana', '{z1}'), 'found pending', 'the new attempt does not inherit the earlier mismatch');
+SELECT is(pg_temp.bind(pg_temp.id('same_rev')::text), 'attached', 'the second attempt has its own receipt');
+SELECT is(pg_temp.record_verdict(:'d1', pg_temp.id('same_rev')::text, repeat('a', 64)), 'mismatch',
+  'the worker records a mismatch on the new attempt');
+SELECT is(pg_temp.mine('ana', '{z1}'), 'found mismatch', 'the student reads the current mismatch');
+SELECT is(pg_temp.mine('vesna', '{z1}'), 'not_found -', 'the teacher cannot read the private verdict');
+SELECT is(pg_temp.ask('vesna', $$ SELECT concat_ws(' ', submitted, revision, after_deadline)
+  FROM app.assignment_submissions({z1}) WHERE student_id = {ana} $$), 't 1 f',
+  'the teacher still sees an on-time submission of revision one');
+SELECT is(pg_temp.confirmed(pg_temp.id('same_rev')::text), 'match match found',
+  'the mismatch does not invalidate the current receipt');
+SELECT is(pg_temp.confirmed(pg_temp.id('s1')::text), 'no_match no_match not_found',
+  'submitting the same revision does not revive the withdrawn receipt');
+SELECT results_eq($$ SELECT * FROM evidence.submission_receipt WHERE submission_id = pg_temp.id('s1') $$,
+  $$ SELECT * FROM first_receipt $$, 'the original receipt remains unchanged');
+SELECT is(pg_temp.ask(actor, format(
+  $$ SELECT string_agg(concat_ws(':', kind, attempt, revision, submission_id, signature IS NOT NULL), ' ')
+       FROM %s $$, history)),
+  format('submission:1:1:%s:t withdrawal:1:1:%s:t submission:2:1:%s:t',
+    pg_temp.id('s1'), pg_temp.id('s1'), pg_temp.id('same_rev')),
+  actor || ' sees the withdrawal bound to the first attempt and both signed submissions')
+FROM (VALUES ('ana', 'app.my_submission_history({z1})'),
+             ('vesna', 'app.teacher_submission_history({z1}, {ana})')) AS readers(actor, history);
+ROLLBACK TO SAVEPOINT same_revision;
 
 -- S2: the next attempt reads its own state, never the verdict of S1.
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-2',

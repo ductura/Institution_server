@@ -1838,6 +1838,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: [
       "student.calendar-feed.get",
       "student.calendar-feed.post",
+      "student.calendar-feed-courses.post",
       "student.calendar-feed.delete",
       "public.calendar-feed.get",
     ],
@@ -2452,6 +2453,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.pending-summary-second.get",
       "student.calendar-feed.get",
       "student.calendar-feed.post",
+      "student.calendar-feed-courses.post",
       "student.calendar-feed.delete",
       "public.calendar-feed.get",
       "evidence.log-inclusion.get",
