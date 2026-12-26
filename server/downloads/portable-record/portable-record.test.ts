@@ -4,7 +4,7 @@
 // SHA-256 of the text in the fragment, never a name, an e-mail or the text.
 // Every value is invented (portable-record.fixture.ts).
 import { V5_RELEASE_BODY } from "../../../test-support/v5-release/index.ts";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import { inflateSync } from "node:zlib";
 
 import { encode } from "uqr";
@@ -26,11 +26,13 @@ import {
   verifyPortableRecord,
   type DailyRootCheck,
   type PortableDailyRootSource,
+  type PortableListSigner,
   type PortableLogEntry,
   type PortableRecordSource,
 } from "./index.ts";
 import {
   LABELS,
+  listSigner,
   ORIGIN,
   PAYLOAD,
   RECEIPT_KEY,
@@ -291,6 +293,7 @@ describe("verifyPortableRecord", () => {
       signedAt: PAYLOAD.signedAt,
       receiptKeyId: RECEIPT_KEY.keyId,
       dailyRoot: null,
+      listKeyId: null,
     });
     const included = await verifyPortableRecord(
       unzipStored((await builtWithRoot()).bytes),
@@ -466,5 +469,155 @@ it("preserves the exact signed v5 bytes and refuses a changed byte even with a r
   expect(await verifyPortableRecord(changed, fakeCheck)).toEqual({
     ok: false,
     problem: "text_mismatch",
+  });
+});
+
+// R-25: a PDF changed together with its line of the manifest.
+describe("the signed list of files (format v2)", () => {
+  const record = async (
+    signList: PortableListSigner = listSigner(),
+    dailyRoot = PENDING_DAILY_ROOT,
+  ) =>
+    buildPortableRecord({
+      submissionId: SUBMISSION_ID,
+      source: await sourceOf(),
+      dailyRoot,
+      origin: ORIGIN,
+      labels: LABELS,
+      confirmationCode: null,
+      signList,
+    });
+  const filesOf = async (signList?: PortableListSigner) => {
+    const result = await record(signList);
+    if (result.status !== "built") throw new Error(result.reason);
+    return unzipStored(result.bytes);
+  };
+  const verify = (files: Map<string, Uint8Array>, published?: string[]) =>
+    verifyPortableRecord(files, fakeCheck, published);
+  const signatureOf = (files: Map<string, Uint8Array>) =>
+    JSON.parse(new TextDecoder().decode(files.get(FILES.listSignature))) as {
+      schema: string;
+      key: Record<string, string>;
+      signature: Record<string, string>;
+    };
+  const withSignature = (files: Map<string, Uint8Array>, value: unknown) =>
+    new Map(files).set(FILES.listSignature, encoder.encode(canonicalizeJcs(value)));
+  const other = generateKeyPairSync("ed25519");
+
+  it("finds a PDF changed together with its line, which v1 lets through", async () => {
+    const v1 = unzipStored((await built()).bytes);
+    expect(await verify(remanifested(flipped(v1, FILES.pdf, 100)))).toMatchObject({
+      ok: true,
+      listKeyId: null,
+    });
+    const files = await filesOf();
+    expect(await verify(files)).toMatchObject({ ok: true, listKeyId: RECEIPT_KEY.keyId });
+    expect(await verify(flipped(files, FILES.pdf, 100))).toEqual({
+      ok: false,
+      problem: "file_mismatch",
+    });
+    expect(await verify(remanifested(flipped(files, FILES.pdf, 100)))).toEqual({
+      ok: false,
+      problem: "list_signature_invalid",
+    });
+  });
+
+  it("does not take a list signed again with a key nobody confirms", async () => {
+    // Whoever changed the PDF signs the new list with a key of their own.
+    const forged = await filesOf(listSigner(other));
+    expect(await verify(forged)).toEqual({ ok: false, problem: "list_key_unconfirmed" });
+    // The name of the receipt's key does not help, and neither does the key's own bytes alone.
+    expect(signatureOf(forged).key.keyId).toBe(RECEIPT_KEY.keyId);
+    const own = signatureOf(forged);
+    expect(
+      await verify(
+        withSignature(forged, {
+          ...own,
+          key: { ...own.key, keyBase64Url: RECEIPT_KEY.keyBase64Url },
+        }),
+      ),
+    ).toEqual({ ok: false, problem: "list_signature_invalid" });
+    // The same key, published by the institution: the server changed its key after the receipt.
+    expect(await verify(forged, [own.key.keyBase64Url!])).toMatchObject({ ok: true });
+  });
+
+  it("has the files of v1 and one more, second in the ZIP and not in the list", async () => {
+    const seen: Uint8Array[] = [];
+    const first = await record(listSigner(undefined, seen));
+    const second = await record();
+    if (first.status !== "built" || second.status !== "built") throw new Error("refused");
+    expect(Buffer.from(first.bytes).equals(Buffer.from(second.bytes))).toBe(true);
+    const v1 = await built();
+    expect(first.names).toEqual([FILES.manifest, FILES.listSignature, ...v1.names.slice(1)]);
+    const files = unzipStored(first.bytes);
+    const old = unzipStored(v1.bytes);
+    for (const name of v1.names.slice(1)) expect(files.get(name)).toEqual(old.get(name));
+    const manifest = files.get(FILES.manifest)!;
+    const text = new TextDecoder().decode(manifest);
+    expect(text).toBe(
+      new TextDecoder().decode(old.get(FILES.manifest)).replace("record.v1", "record.v2"),
+    );
+    expect(seen).toHaveLength(1);
+    expect(Buffer.from(seen[0]!)).toEqual(
+      Buffer.concat([
+        Buffer.from("ductura.portable-record-list.v1\n"),
+        createHash("sha256").update(manifest).digest(),
+      ]),
+    );
+  });
+
+  it("verifies with a daily root too", async () => {
+    const source = await sourceOf();
+    const result = await record(listSigner(), await dayWith(source));
+    if (result.status !== "built") throw new Error(result.reason);
+    expect(await verify(unzipStored(result.bytes))).toMatchObject({
+      ok: true,
+      dailyRoot: { day: "2026-11-20" },
+      listKeyId: RECEIPT_KEY.keyId,
+    });
+  });
+
+  it("refuses a missing, malformed or listed signature, and one left in a v1 record", async () => {
+    const files = await filesOf();
+    const without = new Map(files);
+    without.delete(FILES.listSignature);
+    expect(await verify(without)).toEqual({ ok: false, problem: "file_missing" });
+    const good = signatureOf(files);
+    for (const bad of [
+      { ...good, schema: "ductura.portable-record-list.v0" },
+      { ...good, extra: 1 },
+      { ...good, key: { ...good.key, keyVersion: "2" } },
+      { ...good, key: { ...good.key, algorithm: "ECDSA_P256_SHA256" } },
+      { key: good.key, schema: good.schema },
+      null,
+    ]) {
+      expect(await verify(withSignature(files, bad))).toEqual({
+        ok: false,
+        problem: "list_signature_malformed",
+      });
+    }
+    // The old format over the signed files is not a way around the signature.
+    const manifest = new TextDecoder().decode(files.get(FILES.manifest));
+    const downgraded = new Map(files).set(
+      FILES.manifest,
+      encoder.encode(manifest.replace("record.v2", "record.v1")),
+    );
+    expect(await verify(downgraded)).toEqual({ ok: false, problem: "file_unexpected" });
+    const listed = JSON.parse(manifest) as { files: { name: string }[] };
+    listed.files.push({ ...listed.files[0]!, name: FILES.listSignature });
+    listed.files.sort((a, b) => (a.name < b.name ? -1 : 1));
+    const selfListed = new Map(files).set(FILES.manifest, encoder.encode(canonicalizeJcs(listed)));
+    expect(await verify(selfListed)).toEqual({ ok: false, problem: "manifest_malformed" });
+  });
+
+  it("gives no ZIP when the list cannot be signed or its signature does not hold", async () => {
+    expect(await record(async () => null)).toEqual({
+      status: "refused",
+      reason: "list_signature_unavailable",
+    });
+    expect(await record(async () => listSigner()(encoder.encode("other")))).toEqual({
+      status: "refused",
+      reason: "list_signature_unverified",
+    });
   });
 });
