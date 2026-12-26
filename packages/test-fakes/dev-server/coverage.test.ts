@@ -4335,6 +4335,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "teacher.questionnaire-results.delete": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
   "teacher.questionnaire-results.get": {
     request: {
       path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",

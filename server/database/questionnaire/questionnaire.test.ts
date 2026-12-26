@@ -96,6 +96,9 @@ describe("questionnaire store", () => {
     expect(seen[0]!.values).toEqual([ID]);
     await expect(publishing.resultsDay(TOKEN, ID)).resolves.toBe("2026-12-01");
     expect(seen[1]!.text).toContain("app.teacher_questionnaire(");
+    await expect(publishing.withdrawResults(TOKEN, ID)).resolves.toBeUndefined();
+    expect(seen[2]!.text).toContain("app.withdraw_questionnaire_results(");
+    expect(seen[2]!.values).toEqual([ID]);
     const head = { id: ID, courseId: COURSE, title: "Naslov", publishedOn: "2026-12-01" };
     const none = { answerCount: null, options: null, steps: null, mean: null };
     const row = { ...head, responseCount: 6, order: 1, kind: "text", text: "Primjedba?", ...none };

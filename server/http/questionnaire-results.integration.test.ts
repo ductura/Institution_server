@@ -30,15 +30,15 @@ const QUESTION = {
   order: 1,
   kind: "scale",
   text: "Koliko vam je važno?",
-  answerCount: 5,
+  answerCount: 12,
   options: null,
   steps: [
-    { value: 1, count: 2 },
-    { value: 2, count: 3 },
+    { value: 1, count: 5 },
+    { value: 2, count: 7 },
   ],
-  mean: 1.6,
+  mean: 1.58,
 };
-const RESULTS = { ...ITEM, responseCount: 6, questions: [QUESTION] };
+const RESULTS = { ...ITEM, responseCount: 12, questions: [QUESTION] };
 
 let running: Running | undefined;
 const calls: unknown[][] = [];
@@ -55,6 +55,7 @@ async function start(): Promise<string> {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     routes: createQuestionnaireResultsRoutes({
       publishResults: record("publishResults"),
+      withdrawResults: record("withdrawResults"),
       resultsDay: record("resultsDay"),
       resultsForStudent: record("resultsForStudent"),
       readResultsForStudent: record("readResultsForStudent"),
@@ -76,7 +77,7 @@ const send = (url: string, method: string, headers: Record<string, string> = {},
     headers: {
       cookie: COOKIE,
       "sec-fetch-site": "same-origin",
-      ...(method === "POST" ? { origin: ORIGIN } : {}),
+      ...(method === "GET" ? {} : { origin: ORIGIN }),
       ...headers,
     },
     ...(body === undefined ? {} : { body }),
@@ -87,16 +88,23 @@ const ROUTES = [
   ["GET", PUBLISH],
   ["GET", LIST],
   ["GET", READ],
+  ["DELETE", PUBLISH],
 ] as const;
 
 describe("the published results of a questionnaire", () => {
-  it("publishes, lists and reads as the store answers, without caching", async () => {
+  it("publishes, withdraws, lists and reads as the store answers, without caching", async () => {
     const base = await start();
     reply = async () => "2026-12-01";
     const published = await send(`${base}${PUBLISH.replace(ID, ID.toUpperCase())}`, "POST");
     expect(published.status).toBe(200);
     expect(published.headers.get("cache-control")).toBe("no-store");
     expect(await published.json()).toEqual({ id: ID, publishedOn: "2026-12-01" });
+
+    reply = async () => undefined;
+    const withdrawn = await send(`${base}${PUBLISH}`, "DELETE");
+    expect(withdrawn.status).toBe(200);
+    expect(withdrawn.headers.get("cache-control")).toBe("no-store");
+    expect(await withdrawn.json()).toEqual({ id: ID, publishedOn: null });
 
     for (const day of ["2026-12-01", null]) {
       reply = async () => day;
@@ -116,6 +124,7 @@ describe("the published results of a questionnaire", () => {
     expect(await read.json()).toEqual(RESULTS);
     expect(calls).toEqual([
       ["publishResults", TOKEN, ID],
+      ["withdrawResults", TOKEN, ID],
       ["resultsDay", TOKEN, ID],
       ["resultsDay", TOKEN, ID],
       ["resultsForStudent", TOKEN],
@@ -138,18 +147,21 @@ describe("the published results of a questionnaire", () => {
 
   it("a malformed id is 404 and reaches no store", async () => {
     const base = await start();
-    for (const [method, path] of [ROUTES[0], ROUTES[1], ROUTES[3]]) {
+    for (const [method, path] of [ROUTES[0], ROUTES[1], ROUTES[3], ROUTES[4]]) {
       expect((await send(`${base}${path.replace(ID, "nije-uuid")}`, method)).status).toBe(404);
     }
     expect(calls).toEqual([]);
   });
 
-  it("a publication with a body is refused and reaches no store", async () => {
-    const base = await start();
-    const type = { "content-type": "application/json" };
-    expect((await send(`${base}${PUBLISH}`, "POST", type, "{}")).status).toBe(413);
-    expect(calls).toEqual([]);
-  });
+  it.each(["POST", "DELETE"])(
+    "a %s with a body is refused and reaches no store",
+    async (method) => {
+      const base = await start();
+      const type = { "content-type": "application/json" };
+      expect((await send(`${base}${PUBLISH}`, method, type, "{}")).status).toBe(413);
+      expect(calls).toEqual([]);
+    },
+  );
 
   it.each([
     ["ZD401", 401],
@@ -170,6 +182,13 @@ describe("the published results of a questionnaire", () => {
     [
       "fewer answers than the least number",
       { ...RESULTS, questions: [{ ...QUESTION, answerCount: 4 }] },
+    ],
+    [
+      "a small count of a step",
+      {
+        ...RESULTS,
+        questions: [{ ...QUESTION, steps: [QUESTION.steps[0], { value: 2, count: 4 }] }],
+      },
     ],
     ["a text of an answer", { ...RESULTS, questions: [{ ...QUESTION, answers: ["Nemam vrt."] }] }],
   ])("an answer with %s is 503", async (_name, answer) => {

@@ -913,6 +913,7 @@ describe("route inventory", () => {
       "teacher.questionnaire-manual-responses.post: app/api/teacher/questionnaires/[id]/responses/manual/route.ts is not in the inventory",
       "teacher.questionnaire-export.get: app/api/teacher/questionnaires/[id]/export/route.ts is not in the inventory",
       "teacher.questionnaire-results.post: app/api/teacher/questionnaires/[id]/results/route.ts is not in the inventory",
+      "teacher.questionnaire-results.delete: app/api/teacher/questionnaires/[id]/results/route.ts is not in the inventory",
       "teacher.questionnaire-results.get: app/api/teacher/questionnaires/[id]/results/route.ts is not in the inventory",
       "student.questionnaire-results.list.get: app/api/student/questionnaire-results/route.ts is not in the inventory",
       "student.questionnaire-results.get: app/api/student/questionnaires/[id]/results/route.ts is not in the inventory",

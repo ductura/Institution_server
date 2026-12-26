@@ -1,14 +1,15 @@
 // The published results of a questionnaire (STE-UPI-1-SRV; docs/contracts/questionnaire-results-v1.md):
 //
-//   POST /api/v1/teacher/questionnaires/{id}/results   a teacher of the course publishes them, once
+//   POST /api/v1/teacher/questionnaires/{id}/results   a teacher of the course publishes them
+//   DELETE  the same path                              and takes the publication back
 //   GET  the same path                                 for them: the day of the publication, or null
 //   GET  /api/v1/student/questionnaire-results         those the student may read
 //   GET  /api/v1/student/questionnaires/{id}/results   one of them, only as totals
 //
 // The session decides who asks, the database whether the relation holds and what may be shown
 // (the questionnaire store, migration 20261228010000); another's, an unknown, a malformed and a
-// not published questionnaire read the same 404 (C-23). The origin of the POST is checked by the
-// pipeline and it takes no body. Every answer is checked against its contract before it leaves,
+// not published questionnaire read the same 404 (C-23). The origin of the POST and the DELETE is
+// checked by the pipeline and they take no body. Every answer is checked against its contract before it leaves,
 // so nothing next to the totals gets out; one outside it is 503 and reported.
 import type { IncomingMessage } from "node:http";
 
@@ -30,7 +31,11 @@ const BODY_TIMEOUT_MS = 5_000;
 
 export type QuestionnaireResultsPort = Pick<
   ReturnType<typeof createQuestionnaireStore>,
-  "publishResults" | "resultsDay" | "resultsForStudent" | "readResultsForStudent"
+  | "publishResults"
+  | "withdrawResults"
+  | "resultsDay"
+  | "resultsForStudent"
+  | "readResultsForStudent"
 >;
 
 /** The refusals the database functions give, by code; anything else is a failure (503). */
@@ -69,7 +74,7 @@ function route(
         return sendProblem(response, 404, "not_found");
       }
       try {
-        if (contract.method === "POST") {
+        if (contract.method !== "GET") {
           const raw = await readBodyWithLimit(request, 0, BODY_TIMEOUT_MS);
           if (!raw.ok) return refuse(response, raw.status, raw.reason);
         }
@@ -96,6 +101,10 @@ export function createQuestionnaireResultsRoutes(port: QuestionnaireResultsPort)
       id,
       publishedOn: await port.publishResults(token, id),
     })),
+    route(contractOf("teacher.questionnaire-results.delete"), async (token, id) => {
+      await port.withdrawResults(token, id);
+      return { id, publishedOn: null };
+    }),
     route(contractOf("teacher.questionnaire-results.get"), async (token, id) => ({
       id,
       publishedOn: await port.resultsDay(token, id),

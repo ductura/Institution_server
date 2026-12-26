@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12016);
+SELECT plan(12028);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -98,6 +98,8 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
                ('assistant', 'ai_transfer', 'ai_transfer_owner'),
                -- PROC-RAZGOVOR-SRV: the cost rows of the suggested conversation questions (326).
                ('assistant', 'interview_suggestion_request', 'interview_suggestion_request_owner'),
+               -- STE-UPI-1-SRV: who published the results of a questionnaire and who took them back (513).
+               ('audit', 'questionnaire_results_event', 'questionnaire_results_event_owner'),
                ('audit', 'assistant_tool_setting_event', 'assistant_tool_setting_event_owner')) t(nsp, rel, policy)
   LEFT JOIN pg_class c ON c.oid = to_regclass(t.nsp || '.' || t.rel);
 SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = 'ductus_identity'::regrole
@@ -1253,6 +1255,7 @@ SELECT bag_eq(
     'questionnaire_answers_valid(p_id uuid, p_answers jsonb)',
     'questionnaire_add_response(p_id uuid, p_answers jsonb)',
     'questionnaire_meant_for(p_id uuid, p_user_id uuid)',
+    'questionnaire_counts_safe(p_responses integer, p_answers integer, p_counts integer[])',
     'qual_text_valid(p_value text, p_max integer, p_multiline boolean)',
     'qual_body_valid(p_body text)',
     'qual_normalize_body(p_body text)',
@@ -3939,6 +3942,12 @@ FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('ana', '
              ('boris', 'ZD404'), ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'),
              ('anon', 'ZD401')) AS c (actor, result);
 SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT 1 FROM app.withdraw_questionnaire_results(gen_random_uuid())'), 1, 5), c.result,
+  format('STE-UPI-1-SRV: %s withdraws the results of an unknown questionnaire: %s', c.actor, c.result))
+FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('ana', 'ZD404'), ('dora', 'ZD404'),
+             ('boris', 'ZD404'), ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'),
+             ('anon', 'ZD401')) AS c (actor, result);
+SELECT is(
   substr(pg_temp.ask(c.actor, 'SELECT 1 FROM app.student_questionnaire_results(gen_random_uuid())'), 1, 5), c.result,
   format('STE-UPI-1-SRV: %s reads the results of an unknown questionnaire: %s', c.actor, c.result))
 FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('ana', 'ZD404'), ('dora', 'ZD404'),
@@ -5040,13 +5049,13 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.create_questionnaire(uuid,text,jsonb)', 'app.update_questionnaire(uuid,text,jsonb)', 'app.set_questionnaire_state(uuid,text)', 'app.teacher_questionnaires(uuid)', 'app.teacher_questionnaire(uuid)', 'app.student_questionnaires()', 'app.student_questionnaire(uuid)', 'app.submit_questionnaire_response(uuid,jsonb)', 'app.manual_questionnaire_response(uuid,jsonb)', 'app.questionnaire_answer_rows(uuid)', 'app.questionnaire_response_ids(uuid)',
-       'app.publish_questionnaire_results(uuid)', 'app.student_questionnaire_results_list()', 'app.student_questionnaire_results(uuid)']) f
+       'app.publish_questionnaire_results(uuid)', 'app.withdraw_questionnaire_results(uuid)', 'app.student_questionnaire_results_list()', 'app.student_questionnaire_results(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-V18-UPITNIK-BAZA: only ductus_app and the owner execute the questionnaire RPCs'
 );
 SELECT ok((SELECT bool_and(has_function_privilege('ductus_app', f, 'EXECUTE') AND p.prosecdef)
              FROM unnest(ARRAY['app.create_questionnaire(uuid,text,jsonb)', 'app.update_questionnaire(uuid,text,jsonb)', 'app.set_questionnaire_state(uuid,text)', 'app.teacher_questionnaires(uuid)', 'app.teacher_questionnaire(uuid)', 'app.student_questionnaires()', 'app.student_questionnaire(uuid)', 'app.submit_questionnaire_response(uuid,jsonb)', 'app.manual_questionnaire_response(uuid,jsonb)', 'app.questionnaire_answer_rows(uuid)', 'app.questionnaire_response_ids(uuid)',
-       'app.publish_questionnaire_results(uuid)', 'app.student_questionnaire_results_list()', 'app.student_questionnaire_results(uuid)']) f
+       'app.publish_questionnaire_results(uuid)', 'app.withdraw_questionnaire_results(uuid)', 'app.student_questionnaire_results_list()', 'app.student_questionnaire_results(uuid)']) f
              JOIN pg_proc p ON p.oid = f::regprocedure),
   'SRV-V18-UPITNIK-BAZA: the web role calls the questionnaire RPCs, all SECURITY DEFINER');
 SELECT is_empty(
@@ -6389,7 +6398,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.set_work_thesis_stage(text,text,timestamp with time zone)'), ('app.set_work_thesis_topic(text,text,text)'),
   ('app.sign_practice_entries(uuid,date,text)'), ('app.student_mentored_workspace()'), ('app.student_mentorships()'),
   ('app.student_proof_requests(uuid)'), ('app.student_questionnaire(uuid)'), ('app.student_questionnaire_results(uuid)'),
-  ('app.publish_questionnaire_results(uuid)'), ('app.student_withdrawal_terms(uuid)'),
+  ('app.publish_questionnaire_results(uuid)'), ('app.withdraw_questionnaire_results(uuid)'), ('app.student_withdrawal_terms(uuid)'),
   ('app.student_workspace()'), ('app.submit_questionnaire_response(uuid,jsonb)'),
   ('app.submit_work_milestone(text,uuid)'), ('app.teacher_assignment_names(uuid)'),
   -- AI-IZJAVA-UVIJEK-SRV: every actor and case is in 413-declaration-always-reflection.sql;

@@ -23,24 +23,24 @@
           "courseId": "00000000-0000-4000-8000-0000000000c1",
           "title": "Istraživanje: navike kompostiranja",
           "publishedOn": "2026-12-01",
-          "responseCount": 6,
+          "responseCount": 12,
           "questions": [
             {
               "id": "00000000-0000-4000-8000-0000000000f1",
               "order": 1,
               "kind": "single",
               "text": "Kompostirate li kod kuće?",
-              "answerCount": 6,
+              "answerCount": 12,
               "options": [
                 {
                   "code": "da",
                   "label": "Da",
-                  "count": 4
+                  "count": 7
                 },
                 {
                   "code": "ne",
                   "label": "Ne",
-                  "count": 2
+                  "count": 5
                 }
               ],
               "steps": null,
@@ -51,17 +51,17 @@
               "order": 2,
               "kind": "multiple",
               "text": "Što kompostirate?",
-              "answerCount": 5,
+              "answerCount": 12,
               "options": [
                 {
                   "code": "kora",
                   "label": "Kora voća",
-                  "count": 5
+                  "count": 7
                 },
                 {
                   "code": "lisce",
                   "label": "Lišće",
-                  "count": 3
+                  "count": 6
                 }
               ],
               "steps": null,
@@ -72,7 +72,7 @@
               "order": 3,
               "kind": "scale",
               "text": "Koliko vam je kompostiranje važno?",
-              "answerCount": 6,
+              "answerCount": 12,
               "options": null,
               "steps": [
                 {
@@ -81,22 +81,22 @@
                 },
                 {
                   "value": 2,
-                  "count": 1
+                  "count": 0
                 },
                 {
                   "value": 3,
-                  "count": 1
+                  "count": 5
                 },
                 {
                   "value": 4,
-                  "count": 2
+                  "count": 0
                 },
                 {
                   "value": 5,
-                  "count": 2
+                  "count": 7
                 }
               ],
-              "mean": 3.83
+              "mean": 4.17
             },
             {
               "id": "00000000-0000-4000-8000-0000000000f4",
@@ -113,7 +113,7 @@
               "order": 5,
               "kind": "text",
               "text": "Što vas sprječava?",
-              "answerCount": 5,
+              "answerCount": 12,
               "options": null,
               "steps": null,
               "mean": null

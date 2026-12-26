@@ -36,7 +36,7 @@ type Sent = {
 export const FAKE_QUESTIONNAIRE_ID = "b1000000-0000-4000-8000-000000000001";
 
 /**
- * STE-UPI-1-SRV: two closed questionnaires with six invented sheets each. The results of the first
+ * STE-UPI-1-SRV: two closed questionnaires with twelve invented sheets each. The results of the first
  * are published, those of the second a teacher can publish.
  */
 export const RESULTS_QUESTIONNAIRE_ID = "b2000000-0000-4000-8000-000000000001";
@@ -68,17 +68,20 @@ function closedWithResults(id: string, title: string, publishedOn: string | null
 /** The day the results of a questionnaire were published; none when they are not. */
 const publishedDays = new WeakMap<Questionnaire, string>();
 
-/** The totals of the six invented sheets; two answer the text question, which is too few to show. */
+/**
+ * The totals of the twelve invented sheets. Every count is one the real server would show; the text
+ * question is one whose number of answers it would not.
+ */
 function totalsOf({ id, order, kind, text, options }: Question) {
   return {
     id,
     order,
     kind,
     text,
-    answerCount: kind === "text" ? null : 6,
-    options: options?.map((option, i) => ({ ...option, count: i === 0 ? 4 : 2 })) ?? null,
-    steps: kind === "scale" ? [1, 2, 3].map((value) => ({ value, count: value })) : null,
-    mean: kind === "scale" ? 2.33 : null,
+    answerCount: kind === "text" ? null : 12,
+    options: options?.map((option, i) => ({ ...option, count: i === 0 ? 7 : 5 })) ?? null,
+    steps: kind === "scale" ? [0, 5, 7].map((count, i) => ({ value: i + 1, count })) : null,
+    mean: kind === "scale" ? 2.58 : null,
   };
 }
 
@@ -309,6 +312,12 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
     publishedDays.set(found, publishedOn);
     return { status: 200, body: { id: found.id, publishedOn } };
   },
+  "teacher.questionnaire-results.delete": ({ state, account, params }) => {
+    const found = reach(state, account, params.id);
+    if (typeof found === "string") return { error: found };
+    publishedDays.delete(found);
+    return { status: 200, body: { id: found.id, publishedOn: null } };
+  },
   "teacher.questionnaire-results.get": ({ state, account, params }) => {
     const found = reach(state, account, params.id);
     if (typeof found === "string") return { error: found };
@@ -333,7 +342,7 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
         courseId,
         title,
         publishedOn,
-        responseCount: 6,
+        responseCount: 12,
         questions: questions.map(totalsOf),
       },
     };

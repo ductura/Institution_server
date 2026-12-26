@@ -57,7 +57,7 @@ export type PublishedResultsItem = {
   title: string;
   publishedOn: string;
 };
-/** STE-UPI-1-SRV: the totals of one question; every number is null below the least number of answers. */
+/** STE-UPI-1-SRV: the totals of one question; a number the database does not show is null. */
 export type QuestionResults = {
   id: string;
   order: number;
@@ -115,6 +115,7 @@ const SHEET_IDS = `SELECT response_id AS "responseId" FROM app.questionnaire_res
 const RESULTS_DAY = `SELECT to_char(results_published_on, 'YYYY-MM-DD') AS day
   FROM app.teacher_questionnaire($1::uuid) LIMIT 1`;
 const PUBLISH_RESULTS = `SELECT to_char(app.publish_questionnaire_results($1::uuid), 'YYYY-MM-DD') AS day`;
+const WITHDRAW_RESULTS = "SELECT app.withdraw_questionnaire_results($1::uuid)";
 const STUDENT_RESULTS_LIST = `SELECT id, course_id AS "courseId", title,
     to_char(published_on, 'YYYY-MM-DD') AS "publishedOn"
   FROM app.student_questionnaire_results_list()`;
@@ -223,13 +224,18 @@ export function createQuestionnaireStore(withActor: WithActor) {
       withActor(token, async (tx) => formOf((await tx.query<FormRow>(STUDENT_FORM, [id])).rows)),
     /**
      * STE-UPI-1-SRV (migration 20261228010000): publishes the results of a closed questionnaire
-     * with enough sheets; there is no way back. A repeat answers with the first day.
+     * with enough sheets. A repeat answers with the day of the publication.
      */
     publishResults: (token: string, id: string) =>
       withActor(token, async (tx) => {
         const { rows } = await tx.query<{ day: string }>(PUBLISH_RESULTS, [id]);
         if (rows.length !== 1 || !rows[0]) throw new Error("expected one day");
         return rows[0].day;
+      }),
+    /** Takes the publication back; without one it changes nothing. */
+    withdrawResults: (token: string, id: string) =>
+      withActor(token, async (tx) => {
+        await tx.query(WITHDRAW_RESULTS, [id]);
       }),
     /** For a teacher of the course: the day the results were published, null when they are not. */
     resultsDay: (token: string, id: string) =>
