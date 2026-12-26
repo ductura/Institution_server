@@ -164,11 +164,13 @@ BEGIN
     FROM (SELECT p_user_id AS user_id) x
     LEFT JOIN identity.student_study_status t
       ON t.user_id = x.user_id AND t.institution_id = v_actor.institution_id
-    -- The confirmation the row comes from: the newest one, and only while the row is one.
+    -- The confirmation the row comes from, found by its time: when two administrators confirm at
+    -- once, the newest event need not be the one whose values the row kept.
     LEFT JOIN LATERAL (
       SELECT c.actor_id FROM audit.study_confirmation_event c
        WHERE t.source = 'institution' AND c.user_id = t.user_id AND c.institution_id = t.institution_id
-       ORDER BY c.occurred_at DESC LIMIT 1
+         AND c.occurred_at = t.recorded_at
+       LIMIT 1
     ) e ON true
     LEFT JOIN identity.person_name n
       ON n.user_id = e.actor_id AND n.institution_id = v_actor.institution_id;

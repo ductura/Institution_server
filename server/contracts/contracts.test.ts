@@ -286,6 +286,7 @@ describe("route inventory", () => {
       "teacher.questionnaire.patch: app/api/teacher/questionnaires/[id]/route.ts is not in the inventory",
       "teacher.questionnaire-state.post: app/api/teacher/questionnaires/[id]/state/route.ts is not in the inventory",
       "work.revision-due.get: app/api/works/[documentId]/revision-due/route.ts is not in the inventory",
+      "work.retention.get: app/api/works/[documentId]/retention/route.ts is not in the inventory",
       "teacher.work-rubric.get: app/api/teacher/works/[documentId]/rubric/route.ts is not in the inventory",
       "teacher.work-rubric-mark.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/route.ts is not in the inventory",
       "teacher.work-rubric-mark-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts is not in the inventory",
