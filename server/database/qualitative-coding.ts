@@ -1,6 +1,6 @@
 // SRV-V18-KODIRANJE-BAZA (Ductus#2055; val 18): the adapter of qualitative
 // coding. Every call is one withActor transaction with the app.* RPCs of
-// migrations 20261219390000 (qualitative_coding) and 20261228000000 (STE-KOD-2-SRV,
+// migrations 20261219390000 (qualitative_coding) and 20261228100000 (STE-KOD-2-SRV,
 // the code a code stands under): the client never writes a table.
 // The material, the codebook and the marked passages are the caller's own and
 // nobody else's: who may do what is decided by the RPCs from the owner relation,
