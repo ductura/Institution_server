@@ -12,7 +12,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // (institution.questionnaire_counts_safe); here they are null, never with a reason. No sheet, no
 // person and no free text is in an answer here. Access comes only from the relation (C-23).
 // Database: app.publish_questionnaire_results, app.withdraw_questionnaire_results,
-// app.student_questionnaire_results_list and app.student_questionnaire_results (20261228010000).
+// app.student_questionnaire_results_list and app.student_questionnaire_results (20261228110000).
 
 const Uuid = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",

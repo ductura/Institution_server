@@ -1,6 +1,6 @@
 # Rezultati upitnika za studente v1
 
-Zadatak: STE-UPI-1-SRV (nalog orkestratora, Ductus#2083). Status: **aditivno, unatrag kompatibilno** (API minor 1.472.0; pet novih ruta, bez promjene postojećih i bez novih kodova grešaka). Migracija: `db/main/migrations/20261228010000_questionnaire_results.sql`. Objave rezultata dosad nije bilo: upitnik je imao samo stanja `draft`, `open` i `closed`.
+Zadatak: STE-UPI-1-SRV (nalog orkestratora, Ductus#2083). Status: **aditivno, unatrag kompatibilno** (API minor 1.474.0; pet novih ruta, bez promjene postojećih i bez novih kodova grešaka). Migracija: `db/main/migrations/20261228110000_questionnaire_results.sql`. Objave rezultata dosad nije bilo: upitnik je imao samo stanja `draft`, `open` i `closed`.
 
 ## Načela
 

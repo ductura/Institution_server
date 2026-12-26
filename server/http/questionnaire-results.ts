@@ -7,7 +7,7 @@
 //   GET  /api/v1/student/questionnaires/{id}/results   one of them, only as totals
 //
 // The session decides who asks, the database whether the relation holds and what may be shown
-// (the questionnaire store, migration 20261228010000); another's, an unknown, a malformed and a
+// (the questionnaire store, migration 20261228110000); another's, an unknown, a malformed and a
 // not published questionnaire read the same 404 (C-23). The origin of the POST and the DELETE is
 // checked by the pipeline and they take no body. Every answer is checked against its contract before it leaves,
 // so nothing next to the totals gets out; one outside it is 503 and reported.

@@ -223,7 +223,7 @@ export function createQuestionnaireStore(withActor: WithActor) {
     readForStudent: (token: string, id: string) =>
       withActor(token, async (tx) => formOf((await tx.query<FormRow>(STUDENT_FORM, [id])).rows)),
     /**
-     * STE-UPI-1-SRV (migration 20261228010000): publishes the results of a closed questionnaire
+     * STE-UPI-1-SRV (migration 20261228110000): publishes the results of a closed questionnaire
      * with enough sheets. A repeat answers with the day of the publication.
      */
     publishResults: (token: string, id: string) =>
