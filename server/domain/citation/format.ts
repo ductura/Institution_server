@@ -1,6 +1,7 @@
+import { missingSourceFields } from "../document/index.ts";
 import { listComparer } from "./order.ts";
 import type { CitationStyle } from "./style.ts";
-import { CitationInputError, type Author, type Person, type Source } from "./types.ts";
+import { CitationInputError, type Author, type IncompleteSource, type Person } from "./types.ts";
 
 function required(value: string | undefined, field: string): string {
   const trimmed = value?.trim() ?? "";
@@ -10,11 +11,37 @@ function required(value: string | undefined, field: string): string {
   return trimmed;
 }
 
-function checkSource(source: Source): void {
-  if (source.authors.length === 0) {
+/** Reads a field a style prints: `required`, or `optional` for a source that will carry the mark. */
+export type ReadField = (value: string | undefined, field: string) => string;
+const optional: ReadField = (value) => value?.trim() ?? "";
+
+/** `optional` only when there is a mark to print and the source lacks a field of its type. */
+export function fieldReader(source: IncompleteSource, incomplete: string | undefined): ReadField {
+  if (incomplete !== undefined && missingSourceFields(source).length > 0) return optional;
+  checkSource(source);
+  return required;
+}
+
+/** The parts that are there, one space between them. */
+export const spaced = (parts: readonly string[]): string => parts.filter(Boolean).join(" ");
+
+export function publishedAt(source: IncompleteSource, read: ReadField): string {
+  return [read(source.place, "place"), read(source.publisher, "publisher")]
+    .filter(Boolean)
+    .join(": ");
+}
+
+/** The entry, and the mark after it when the source lacks a field. */
+export function marked(entry: string, read: ReadField, incomplete: string | undefined): string {
+  return read === optional ? `${entry} ${incomplete}` : entry;
+}
+
+export function checkSource(source: IncompleteSource): void {
+  if (source.authors === undefined || source.authors.length === 0) {
     throw new CitationInputError("at least one author is required");
   }
-  if (!Number.isInteger(source.year) || source.year < 1000 || source.year > 9999) {
+  const year = source.year;
+  if (year === undefined || !Number.isInteger(year) || year < 1000 || year > 9999) {
     throw new CitationInputError("year must be a four-digit integer");
   }
   if (source.yearSuffix !== undefined && !/^[a-z]+$/.test(source.yearSuffix)) {
@@ -72,12 +99,16 @@ function inTextName(author: Author): string {
   return author.acronym?.trim() || required(author.name, "organization name");
 }
 
-function yearLabel(source: Source): string {
+function yearLabel(source: IncompleteSource): string {
   return `${source.year}${source.yearSuffix ?? ""}`;
 }
 
 /** In-text citation, e.g. `(Becker, 2007: 9)`. Omit `page` when citing the work as a whole. */
-export function formatInText(source: Source, style: CitationStyle, page?: string): string {
+export function formatInText(
+  source: IncompleteSource,
+  style: CitationStyle,
+  page?: string,
+): string {
   return inText(source, style, () =>
     page === undefined ? undefined : normalizePages(page, style),
   );
@@ -87,27 +118,37 @@ export function formatInText(source: Source, style: CitationStyle, page?: string
  * In-text citation of a stored locator (contract document-schema-v2 §9.1). A
  * locator that `normalizePages` refuses because it is only white space (`" "`,
  * U+2028, U+2029) is valid in a document and is shown exactly as stored.
+ * With `incomplete`, a source without authors is named by its title and the
+ * mark stands where the year would.
  */
 export function formatCitationInText(
-  source: Source,
+  source: IncompleteSource,
   style: CitationStyle,
   locator?: string,
+  incomplete?: string,
 ): string {
-  if (locator === undefined || locator.trim() !== "") return formatInText(source, style, locator);
-  return inText(source, style, () => locator);
+  const shown = () =>
+    locator === undefined || locator.trim() === "" ? locator : normalizePages(locator, style);
+  return inText(source, style, shown, incomplete);
 }
 
-function inText(source: Source, style: CitationStyle, pages: () => string | undefined): string {
-  checkSource(source);
+function inText(
+  source: IncompleteSource,
+  style: CitationStyle,
+  pages: () => string | undefined,
+  incomplete?: string,
+): string {
+  fieldReader(source, incomplete);
   const t = style.inText;
-  const names = source.authors.map(inTextName);
+  const names = source.authors?.map(inTextName) ?? [source.title];
+  const year = source.year === undefined ? incomplete : yearLabel(source);
   const authors =
     names.length <= t.maxNamedAuthors
       ? joinList(names, t.twoAuthorsJoiner)
       : `${names[0]}${t.manyAuthorsSuffix}`;
   const shown = pages();
   const pagePart = shown === undefined ? "" : `${t.pageSeparator}${shown}`;
-  return `${t.open}${authors}${t.authorYearSeparator}${yearLabel(source)}${pagePart}${t.close}`;
+  return `${t.open}${authors}${t.authorYearSeparator}${year}${pagePart}${t.close}`;
 }
 
 function listName(author: Author): string {
@@ -137,43 +178,71 @@ function formatAccessed(iso: string, label: string): string {
   return `(${label} ${+match[3]!}. ${+match[2]!}. ${match[1]!}.)`;
 }
 
-function body(source: Source, style: CitationStyle): string {
+/** What follows the year; `title` is empty when the title already leads the entry. */
+function body(
+  source: IncompleteSource,
+  style: CitationStyle,
+  read: ReadField,
+  title: string,
+): string {
   const b = style.bibliography;
-  const title = sentence(required(source.title, "title"));
+  const pages = source.pages === undefined ? "" : normalizePages(source.pages, style);
   switch (source.type) {
     case "book":
-      return `${title} ${required(source.place, "place")}: ${required(source.publisher, "publisher")}.`;
+      return spaced([title, ended(publishedAt(source, read))]);
     case "article": {
       const volume = source.volume?.trim();
       const issue = source.issue?.trim();
       const numbering = [volume, issue].filter(Boolean).join("/");
-      const journal = required(source.journal, "journal");
-      const head = numbering ? `${journal} ${numbering}` : journal;
-      return source.pages === undefined
-        ? `${title} ${sentence(head)}`
-        : `${title} ${head}: ${normalizePages(source.pages, style)}.`;
+      const head = spaced([read(source.journal, "journal"), numbering]);
+      return spaced([title, pages === "" ? head && sentence(head) : ended(withPages(head, pages))]);
     }
     case "chapter": {
-      if (source.editors.length === 0) {
-        throw new CitationInputError("at least one editor is required");
-      }
-      const editors = joinList(source.editors.map(editorName), b.authorJoiner);
-      const where = `${required(source.place, "place")}: ${required(source.publisher, "publisher")}`;
-      const pages = source.pages === undefined ? "" : `: ${normalizePages(source.pages, style)}`;
-      return `${title} ${b.inLabel} ${editors} (${b.editorLabel}) ${sentence(required(source.bookTitle, "book title"))} ${where}${pages}.`;
+      const editors = read(
+        joinList((source.editors ?? []).map(editorName), b.authorJoiner),
+        "editor",
+      );
+      const book = read(source.bookTitle, "book title");
+      return spaced([
+        title,
+        editors || book ? b.inLabel : "",
+        editors && `${editors} (${b.editorLabel})`,
+        book && sentence(book),
+        ended(withPages(publishedAt(source, read), pages)),
+      ]);
     }
     case "web":
-      return `${title} ${required(source.url, "url")} ${formatAccessed(source.accessed, b.accessedLabel)}`;
+      return spaced([
+        title,
+        read(source.url, "url"),
+        source.accessed === undefined && read === optional
+          ? ""
+          : formatAccessed(required(source.accessed, "accessed"), b.accessedLabel),
+      ]);
   }
 }
 
+/** A period, unless there is nothing to end. */
+const ended = (text: string): string => text && `${text}.`;
+const withPages = (text: string, pages: string): string => [text, pages].filter(Boolean).join(": ");
+
 /** One bibliography entry, e.g. `Šiber, Ivan (2003) Politički marketing. Zagreb: Politička kultura.` */
-export function formatBibliographyEntry(source: Source, style: CitationStyle): string {
-  checkSource(source);
+export function formatBibliographyEntry(
+  source: IncompleteSource,
+  style: CitationStyle,
+  incomplete?: string,
+): string {
+  const read = fieldReader(source, incomplete);
   const b = style.bibliography;
-  const authors = joinList(source.authors.map(listName), b.authorJoiner);
-  const year = `(${yearLabel(source)})${b.periodAfterYear ? "." : ""}`;
-  return `${authors} ${year} ${body(source, style)}`;
+  const title = required(source.title, "title");
+  const authors = joinList((source.authors ?? []).map(listName), b.authorJoiner);
+  const year =
+    source.year === undefined ? "" : `(${yearLabel(source)})${b.periodAfterYear ? "." : ""}`;
+  // Without authors the title leads, before the year; without a year a period stands in its place.
+  const entry = authors
+    ? [year ? authors : sentence(authors), year, body(source, style, read, sentence(title))]
+    : [year ? title : sentence(title), year, body(source, style, read, "")];
+  return marked(spaced(entry), read, incomplete);
 }
 
 function numericOf(style: CitationStyle): NonNullable<CitationStyle["numeric"]> {
@@ -202,11 +271,12 @@ export function formatNumericCitation(
 /** A list entry led by its number: `[3] ...` or `3. ...`. */
 export function formatNumberedBibliographyEntry(
   number: number,
-  source: Source,
+  source: IncompleteSource,
   style: CitationStyle,
+  incomplete?: string,
 ): string {
   const marker = numericOf(style).listMarker === "bracket" ? `[${number}]` : `${number}.`;
-  return `${marker} ${formatBibliographyEntry(source, style)}`;
+  return `${marker} ${formatBibliographyEntry(source, style, incomplete)}`;
 }
 
 function sortKey(author: Author): string {
@@ -215,14 +285,24 @@ function sortKey(author: Author): string {
     : (author.acronym ?? author.name);
 }
 
-function compareSources(a: Source, b: Source, inList: ReturnType<typeof listComparer>): number {
-  const length = Math.min(a.authors.length, b.authors.length);
+/** A source without authors stands in the list by its title, as it is printed. */
+const sortKeys = (source: IncompleteSource): string[] =>
+  source.authors?.map(sortKey) ?? [source.title];
+
+function compareSources(
+  a: IncompleteSource,
+  b: IncompleteSource,
+  inList: ReturnType<typeof listComparer>,
+): number {
+  const [x, y] = [sortKeys(a), sortKeys(b)];
+  const length = Math.min(x.length, y.length);
   for (let i = 0; i < length; i++) {
-    const byName = inList(sortKey(a.authors[i]!), sortKey(b.authors[i]!));
+    const byName = inList(x[i]!, y[i]!);
     if (byName !== 0) return byName;
   }
-  if (a.authors.length !== b.authors.length) return a.authors.length - b.authors.length;
-  if (a.year !== b.year) return a.year - b.year;
+  if (x.length !== y.length) return x.length - y.length;
+  // A source without a year comes after the dated ones.
+  if (a.year !== b.year) return (a.year ?? Infinity) - (b.year ?? Infinity);
   return compareYearSuffixes(a.yearSuffix ?? "", b.yearSuffix ?? "");
 }
 
@@ -245,7 +325,7 @@ function yearSuffixAt(index: number): string {
 }
 
 /** Alphabetical by family name (Croatian collation), then chronological. Does not mutate the input. */
-export function sortBibliography<T extends Source>(sources: readonly T[]): T[] {
+export function sortBibliography<T extends IncompleteSource>(sources: readonly T[]): T[] {
   const inList = listComparer();
   return [...sources].sort((a, b) => compareSources(a, b, inList));
 }
@@ -256,10 +336,12 @@ export function sortBibliography<T extends Source>(sources: readonly T[]): T[] {
  * so it never throws. Suffixes already present are kept and never reused.
  * Does not mutate the input.
  */
-export function assignYearSuffixes<T extends Source>(sources: readonly T[]): T[] {
-  const groupKey = (s: Source) => `${s.authors.map(sortKey).join("|")}#${s.year}`;
+export function assignYearSuffixes<T extends IncompleteSource>(sources: readonly T[]): T[] {
+  const groupKey = (s: IncompleteSource) => `${sortKeys(s).join("|")}#${s.year}`;
   const groups = new Map<string, T[]>();
   for (const source of sources) {
+    // No year, so no letter after it.
+    if (source.year === undefined) continue;
     const key = groupKey(source);
     groups.set(key, [...(groups.get(key) ?? []), source]);
   }

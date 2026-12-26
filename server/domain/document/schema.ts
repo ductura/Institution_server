@@ -318,6 +318,14 @@ export const SOURCE_TEXT_FIELD_MAX = {
   issue: 50,
   pages: 50,
 } as const;
+/** The same for a source of v5, with its new text fields (v5 §2.12). */
+export const SOURCE_TEXT_FIELD_MAX_V5 = {
+  ...SOURCE_TEXT_FIELD_MAX,
+  edition: 100,
+  series: 300,
+} as const;
+/** Longest DOI of a source, in characters (v5 §2.12). */
+export const MAX_SOURCE_DOI_LENGTH = 300;
 
 /**
  * Inline atom pointing at a source (D-134, D-226). No marks, no text: it takes
@@ -376,6 +384,40 @@ export type DocumentSource =
 export const SOURCE_TYPES = ["book", "article", "chapter", "web"] as const;
 
 export type SourceType = (typeof SOURCE_TYPES)[number];
+
+/**
+ * A source record of document v5 (v5 §2.12, ED-POB-26-SRV): only `id`, `type`
+ * and `title` must be there. A field its type asks for may be absent, and the
+ * source is then incomplete (`missingSourceFields`); nothing is stored about
+ * that. Every `DocumentSource` is one, with the same bytes.
+ */
+export type DocumentSourceV5 = {
+  id: SourceId;
+  type: SourceType;
+  title: string;
+  authors?: SourceAuthor[];
+  year?: number;
+  /** Of a book and a chapter. */
+  place?: string;
+  publisher?: string;
+  /** Of an article. */
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  /** Of a chapter. */
+  editors?: SourcePerson[];
+  bookTitle?: string;
+  /** Of a web page. */
+  url?: string;
+  /** Of every type. */
+  pages?: string;
+  accessed?: string;
+  doi?: string;
+  isbn?: string;
+  edition?: string;
+  translator?: SourcePerson[];
+  series?: string;
+};
 
 export type CanonicalDocumentV2 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V2;
@@ -839,6 +881,6 @@ export type DocumentNodeV5 =
 export type CanonicalDocumentV5 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;
   nodes: DocumentNodeV5[];
-  sources: DocumentSource[];
+  sources: DocumentSourceV5[];
   cover?: DocumentCover;
 };

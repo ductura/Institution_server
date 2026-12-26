@@ -1,6 +1,8 @@
 /**
  * Validation of the `sources` of a document v2
- * (docs/contracts/document-schema-v2.md §1 and §2).
+ * (docs/contracts/document-schema-v2.md §1 and §2), and of a document v5
+ * (document-schema-v5.md §2.12), where a source may lack a field its type asks
+ * for and has more optional fields. v2 to v4 keep the rules of v2.
  *
  * Same rules as the node validator: nothing is trusted, unknown fields are
  * refused, nothing is trimmed or repaired, every error is collected, and the
@@ -13,20 +15,23 @@
 
 import { isAllowedTrimmedText } from "./forbidden.ts";
 import {
+  DOCUMENT_SCHEMA_VERSION_V5,
   MAX_DOCUMENT_SOURCES,
   MAX_SOURCE_AUTHORS,
+  MAX_SOURCE_DOI_LENGTH,
   MAX_SOURCE_EDITORS,
   MAX_SOURCE_URL_LENGTH,
-  SOURCE_TEXT_FIELD_MAX,
+  SOURCE_TEXT_FIELD_MAX_V5,
   SOURCE_TYPES,
   isSourceId,
   type DocumentSource,
+  type DocumentSourceV5,
   type SourceAuthor,
   type SourceId,
   type SourcePerson,
   type SourceType,
 } from "./schema.ts";
-import type { ValidationError } from "./validate.ts";
+import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 import { isPlainObject } from "../json/index.ts";
 
 export function checkUnknownFields(
@@ -42,7 +47,7 @@ export function checkUnknownFields(
   }
 }
 
-type TextField = keyof typeof SOURCE_TEXT_FIELD_MAX;
+type TextField = keyof typeof SOURCE_TEXT_FIELD_MAX_V5;
 
 const COMMON_REQUIRED = ["id", "type", "authors", "year", "title"] as const;
 
@@ -63,6 +68,37 @@ const SOURCE_FIELDS: ReadonlyMap<SourceType, ReadonlySet<string>> = new Map(
   ]),
 );
 
+/** What every source of v5 must have; the rest of its type's fields may be absent (v5 §2.12). */
+export const SOURCE_REQUIRED_V5 = ["id", "type", "title"] as const;
+/** The optional fields of every source of v5, whatever its type. */
+export const SOURCE_COMMON_OPTIONAL_V5 = [
+  "accessed",
+  "doi",
+  "edition",
+  "isbn",
+  "pages",
+  "series",
+  "translator",
+] as const;
+
+const SOURCE_FIELDS_V5: ReadonlyMap<SourceType, ReadonlySet<string>> = new Map(
+  [...SOURCE_FIELDS].map(([type, own]) => [type, new Set([...own, ...SOURCE_COMMON_OPTIONAL_V5])]),
+);
+
+/**
+ * The fields a complete source of its type has and this one lacks, in the
+ * order of the contract; empty for a complete source, so for every source of
+ * v2 to v4. The mark "incomplete" is always derived from this, never stored.
+ */
+export function missingSourceFields(source: {
+  readonly type: SourceType;
+  readonly [field: string]: unknown;
+}): string[] {
+  return ["authors", "year", "title", ...TYPE_FIELDS[source.type].required].filter(
+    (field) => source[field] === undefined,
+  );
+}
+
 const COMMON_FIELDS: ReadonlySet<string> = new Set(COMMON_REQUIRED);
 const SOURCE_RECORD_TEXT_FIELDS: readonly TextField[] = [
   "title",
@@ -73,6 +109,8 @@ const SOURCE_RECORD_TEXT_FIELDS: readonly TextField[] = [
   "bookTitle",
   "place",
   "publisher",
+  "edition",
+  "series",
 ];
 
 const PERSON_FIELDS = new Set(["kind", "family", "given"]);
@@ -109,12 +147,47 @@ function isAccessedDate(value: unknown): value is string {
   return date.getUTCMonth() === +match[2]! - 1 && date.getUTCDate() === +match[3]!;
 }
 
+const DOI = /^10\.[0-9]{4,9}\/[\x21-\x7e]+$/u;
+const ISBN = /^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})$/u;
+
+/** A DOI in its one spelling: lowercase, printable ASCII, at most 300. */
+export function isSourceDoi(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= MAX_SOURCE_DOI_LENGTH &&
+    DOI.test(value) &&
+    value === value.toLowerCase()
+  );
+}
+
+/** An ISBN-10 or ISBN-13 as its digits, with a valid check digit. */
+export function isSourceIsbn(value: unknown): value is string {
+  if (typeof value !== "string" || !ISBN.test(value)) return false;
+  const digits = [...value].map((c) => (c === "X" ? 10 : Number(c)));
+  if (digits.length === 10) return digits.reduce((sum, d, i) => sum + d * (10 - i), 0) % 11 === 0;
+  return digits.reduce((sum, d, i) => sum + d * (i % 2 === 0 ? 1 : 3), 0) % 10 === 0;
+}
+
 /**
- * Validates `value`, the `sources` of a document v2 (`undefined` when the key
- * is absent). Errors go to `errors`; the copy is meaningful only when none
- * were added.
+ * Validates `value`, the `sources` of a document of `version` (`undefined`
+ * when the key is absent). Errors go to `errors`; the copy is meaningful only
+ * when none were added.
  */
-export function validateSources(value: unknown, errors: ValidationError[]): DocumentSource[] {
+export function validateSources(
+  value: unknown,
+  errors: ValidationError[],
+  version?: 2 | 3 | 4,
+): DocumentSource[];
+export function validateSources(
+  value: unknown,
+  errors: ValidationError[],
+  version: 1 | 2 | 3 | 4 | 5,
+): DocumentSourceV5[];
+export function validateSources(
+  value: unknown,
+  errors: ValidationError[],
+  version: number = 2,
+): DocumentSourceV5[] {
   if (!Array.isArray(value)) {
     errors.push({ path: "$.sources", code: "SOURCES_NOT_ARRAY" });
     return [];
@@ -124,10 +197,10 @@ export function validateSources(value: unknown, errors: ValidationError[]): Docu
   }
 
   const seenIds = new Set<string>();
-  const sources: DocumentSource[] = [];
+  const sources: DocumentSourceV5[] = [];
   // Array.from turns holes into `undefined`, so a sparse array is refused.
   Array.from(value).forEach((raw, index) => {
-    const source = validateSource(raw, `$.sources[${index}]`, seenIds, errors);
+    const source = validateSource(raw, `$.sources[${index}]`, seenIds, errors, version);
     if (source) sources.push(source);
   });
   return sources;
@@ -138,7 +211,10 @@ function validateSource(
   path: string,
   seenIds: Set<string>,
   errors: ValidationError[],
-): DocumentSource | null {
+  version: number,
+): DocumentSourceV5 | null {
+  const v5 = version === DOCUMENT_SCHEMA_VERSION_V5;
+  const fieldsOf = v5 ? SOURCE_FIELDS_V5 : SOURCE_FIELDS;
   if (!isPlainObject(raw)) {
     errors.push({ path, code: "SOURCE_NOT_OBJECT" });
     return null;
@@ -146,7 +222,7 @@ function validateSource(
 
   const start = errors.length;
   const type = raw.type;
-  let required: readonly string[] = COMMON_REQUIRED;
+  let required: readonly string[] = v5 ? SOURCE_REQUIRED_V5 : COMMON_REQUIRED;
   if (!Object.hasOwn(raw, "type")) {
     errors.push({ path: `${path}.type`, code: "SOURCE_FIELD_MISSING" });
   } else if (!isSourceType(type)) {
@@ -154,8 +230,8 @@ function validateSource(
     // common fields are checked and no field is reported as unknown.
     errors.push({ path: `${path}.type`, code: "SOURCE_TYPE_INVALID" });
   } else {
-    checkUnknownFields(raw, SOURCE_FIELDS.get(type)!, path, errors);
-    required = [...COMMON_REQUIRED, ...TYPE_FIELDS[type].required];
+    checkUnknownFields(raw, fieldsOf.get(type)!, path, errors);
+    if (!v5) required = [...COMMON_REQUIRED, ...TYPE_FIELDS[type].required];
   }
 
   for (const field of required) {
@@ -183,7 +259,7 @@ function validateSource(
 
   // Text fields of the source itself; those of a person or an organization
   // are checked with the author. A field of another type is UNKNOWN_FIELD only.
-  const fields: ReadonlySet<string> = isSourceType(type) ? SOURCE_FIELDS.get(type)! : COMMON_FIELDS;
+  const fields: ReadonlySet<string> = isSourceType(type) ? fieldsOf.get(type)! : COMMON_FIELDS;
   for (const field of SOURCE_RECORD_TEXT_FIELDS) {
     if (fields.has(field) && has(field)) {
       checkText(raw[field], field, `${path}.${field}`, errors);
@@ -196,19 +272,33 @@ function validateSource(
   if (type === "chapter" && has("editors")) {
     editors = validateEditors(raw.editors, `${path}.editors`, errors);
   }
-  if (type === "web") {
-    if (has("url") && !isSourceUrl(raw.url)) {
-      errors.push({ path: `${path}.url`, code: "SOURCE_URL_INVALID" });
+  if (type === "web" && has("url") && !isSourceUrl(raw.url)) {
+    errors.push({ path: `${path}.url`, code: "SOURCE_URL_INVALID" });
+  }
+  if (fields.has("accessed") && has("accessed") && !isAccessedDate(raw.accessed)) {
+    errors.push({ path: `${path}.accessed`, code: "SOURCE_ACCESSED_INVALID" });
+  }
+  let translator: SourcePerson[] | null = null;
+  if (v5 && isSourceType(type)) {
+    if (has("doi") && !isSourceDoi(raw.doi)) {
+      errors.push({ path: `${path}.doi`, code: "SOURCE_DOI_INVALID" });
     }
-    if (has("accessed") && !isAccessedDate(raw.accessed)) {
-      errors.push({ path: `${path}.accessed`, code: "SOURCE_ACCESSED_INVALID" });
+    if (has("isbn") && !isSourceIsbn(raw.isbn)) {
+      errors.push({ path: `${path}.isbn`, code: "SOURCE_ISBN_INVALID" });
+    }
+    if (has("translator")) {
+      translator = validateEditors(
+        raw.translator,
+        `${path}.translator`,
+        errors,
+        "SOURCE_TRANSLATOR_INVALID",
+      );
     }
   }
 
-  if (errors.length > start || id === null || authors === null || !isSourceType(type)) {
-    return null;
-  }
-  return copySource(raw, type, id, authors, editors);
+  if (errors.length > start || id === null || !isSourceType(type)) return null;
+  if (v5) return copySourceV5(raw, fields, { id, type, authors, editors, translator });
+  return authors === null ? null : copySource(raw, type, id, authors, editors);
 }
 
 function checkText(
@@ -217,7 +307,7 @@ function checkText(
   path: string,
   errors: ValidationError[],
 ): boolean {
-  if (isAllowedTrimmedText(value, SOURCE_TEXT_FIELD_MAX[field])) return true;
+  if (isAllowedTrimmedText(value, SOURCE_TEXT_FIELD_MAX_V5[field])) return true;
   errors.push({ path, code: "SOURCE_FIELD_INVALID" });
   return false;
 }
@@ -260,6 +350,25 @@ function copySource(
   }
 }
 
+/** The fields of v5 that are there and no other; called, as `copySource`, only without errors. */
+function copySourceV5(
+  raw: Record<string, unknown>,
+  fields: ReadonlySet<string>,
+  read: { id: SourceId; type: SourceType } & Record<
+    "authors" | "editors" | "translator",
+    unknown[] | null
+  >,
+): DocumentSourceV5 {
+  const copy: Record<string, unknown> = {};
+  for (const field of fields) {
+    if (Object.hasOwn(raw, field)) copy[field] = raw[field];
+  }
+  for (const [field, value] of Object.entries(read)) {
+    if (value !== null) copy[field] = value;
+  }
+  return copy as DocumentSourceV5;
+}
+
 /** `authors` (§2.2): 1 to 50 persons or organizations. */
 function validateAuthors(
   value: unknown,
@@ -284,26 +393,27 @@ function validateAuthors(
   return ok ? authors : null;
 }
 
-/** `editors` of a chapter (§2.2): 1 to 20 persons, never an organization. */
+/** `editors` of a chapter (§2.2), `translator` of v5: 1 to 20 persons, never an organization. */
 function validateEditors(
   value: unknown,
   path: string,
   errors: ValidationError[],
+  code: ValidationErrorCode = "EDITORS_INVALID",
 ): SourcePerson[] | null {
   if (!Array.isArray(value)) {
-    errors.push({ path, code: "EDITORS_INVALID" });
+    errors.push({ path, code });
     return null;
   }
   let ok = true;
   if (value.length < 1 || value.length > MAX_SOURCE_EDITORS) {
-    errors.push({ path, code: "EDITORS_INVALID" });
+    errors.push({ path, code });
     ok = false;
   }
   const editors: SourcePerson[] = [];
   Array.from(value).forEach((raw, index) => {
     const itemPath = `${path}[${index}]`;
     if (isPlainObject(raw) && raw.kind === "organization") {
-      errors.push({ path: itemPath, code: "EDITORS_INVALID" });
+      errors.push({ path: itemPath, code });
       ok = false;
       return;
     }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "sumfak",
   "profil": "sumfak-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/sumfak/drafts/sumfak.json",
-      "sha256": "11356b08c59345cc3a8c69bfa9948f52a088e63e59df853825b60ee65a0fcaca"
+      "sha256": "091a072814d9c20bb4737e79466a627bd31f1b8220c0e9192287e4c456aeaa91"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
@@ -266,7 +266,8 @@
       "podrucje": "scope",
       "opis": "Opseg sažetka",
       "vrijednost": {
-        "hrMaxChars": 1000
+        "hrMaxChars": 1000,
+        "spaces": "included"
       },
       "status": "potvrdeno",
       "izvor": {
@@ -276,6 +277,29 @@
       "ruleId": "sumfak-diplomski--abstract-length",
       "checkId": "abstract-length",
       "label": "Opseg sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg je sažetka do 1000 znakova s razmacima.",
+      "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+      "sourcePage": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "sumfak-diplomski--abstract-length-en",
+      "podrucje": "scope",
+      "opis": "Opseg sažetka na engleskom",
+      "vrijednost": {
+        "enMaxChars": 1000,
+        "spaces": "included"
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
+      },
+      "ruleId": "sumfak-diplomski--abstract-length-en",
+      "checkId": "abstract-length",
+      "label": "Opseg sažetka na engleskom",
       "category": "scope",
       "modality": "directive",
       "quote": "Opseg je sažetka do 1000 znakova s razmacima.",

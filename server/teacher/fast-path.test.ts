@@ -267,6 +267,61 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     });
   });
 
+  it("shows a citation of an incomplete V5 source with the mark, beside the work of another student (ED-POB-26)", async () => {
+    const source = "cccccccc-cccc-4ccc-8ccc-000000000001";
+    const citing = (record: object) =>
+      canonicalizeJcs({
+        schemaVersion: 5,
+        sources: [{ id: source, ...record }],
+        nodes: [
+          {
+            type: "paragraph",
+            id: NODE(1),
+            children: [
+              { type: "text", text: "Tvrdnja ", marks: [] },
+              { type: "citation", sourceId: source, locator: "7" },
+            ],
+          },
+        ],
+      });
+    const complete = {
+      type: "book",
+      authors: [{ kind: "person", family: "Izmišljeni", given: "Autor" }],
+      title: "Knjiga",
+      year: 2020,
+      place: "Zagreb",
+      publisher: "Primjer",
+    };
+    const noPlace: Partial<typeof complete> = { ...complete };
+    delete noPlace.place;
+    for (const [record1, shown] of [
+      [complete, "Tvrdnja (Izmišljeni, 2020: 7)"],
+      [noPlace, "Tvrdnja (Izmišljeni, 2020: 7)"],
+      [{ type: "book", title: "Samo naslov" }, "Tvrdnja (Samo naslov, [nepotpuno]: 7)"],
+    ] as const) {
+      const first = await record("doc-1", undefined, EDIT_STEP_FORMAT_V5);
+      const second = await record("doc-2", first.store);
+      const db = database([
+        work(1, first.hashes, { body: citing(record1) }),
+        work(2, second.hashes, { given_name: "Branka" }),
+      ]);
+      const { lines, log } = logger();
+      const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+        payloads: first.store,
+        thresholds: THRESHOLDS,
+        log,
+      });
+      expect(lines).toStrictEqual([]);
+      expect(read).toMatchObject({
+        kind: "ok",
+        students: [
+          { documentId: "doc-1", record: { blocks: [{ kind: "paragraph", text: shown }] } },
+          { documentId: "doc-2", record: { blocks: [{ text: "Uvod" }, {}] } },
+        ],
+      });
+    }
+  });
+
   it("gives each student, the text as blocks and the four-line record, in Croatian surname order", async () => {
     const { store, hashes } = await record("doc-1");
     const db = database([

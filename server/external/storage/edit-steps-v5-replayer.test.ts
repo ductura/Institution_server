@@ -581,3 +581,38 @@ describe("removed images and tables signed by an older schema (ED-POB-64-SRV-2)"
     }
   });
 });
+
+describe("an incomplete source (§2.12)", () => {
+  const S1 = "cccccccc-cccc-4ccc-8ccc-000000000001";
+  const first = { id: S1, type: "book", title: "Samo naslov" };
+  const then = {
+    ...first,
+    year: 2020,
+    doi: "10.1234/primjer",
+    translator: [{ kind: "person", family: "Prevoditelj", given: "Iva" }],
+  };
+  const hash = (value: unknown) => sha256(canonicalizeJcs(value as JcsJsonValue));
+
+  it("is added, filled in over the hash of its bytes, and removed", () => {
+    const added = replayer.apply(zero(), event([{ stepType: "sourceSet", source: first }]));
+    expect(added.sources).toEqual([first]);
+    const filled = replayer.apply(
+      added,
+      event([{ stepType: "sourceSet", source: then, removedSha256: hash(first) }]),
+    );
+    const canonical = replayer.toCanonical(filled);
+    expect(validateDocumentV5(canonical)).toMatchObject({ ok: true, doc: { sources: [then] } });
+    expect(replayer.load(canonical).sources).toEqual([then]);
+    const removed = replayer.apply(
+      filled,
+      event([{ stepType: "sourceRemove", sourceId: S1, removedSha256: hash(then) }]),
+    );
+    expect(removed.sources).toEqual([]);
+  });
+
+  it("is refused by the replay of v4", () => {
+    const v4 = createEditStepsV4Replayer();
+    const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+    expect(() => v4.apply(state, event([{ stepType: "sourceSet", source: first }]))).toThrow();
+  });
+});

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-povijest-umjetnosti-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-povijest-umjetnosti-diplomski.json",
-      "sha256": "2d3525b5df5ac5ca58c07cdd0493e2a3a772b16bef427826e2ec46bc8cd380b3"
+      "sha256": "8d0e523f8149d7231f1ab1593de5206e1f102b71dcea4eabfcd22cb28140ccd9"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
@@ -284,6 +284,11 @@
       "podrucje": "structure",
       "opis": "Redoslijed dijelova strukture diplomskog rada",
       "vrijednost": {
+        "place": {
+          "summary-hr": "end",
+          "abstract": "end",
+          "keywords-en": "end"
+        },
         "order": [
           "originality-statement",
           "appendices",
@@ -302,7 +307,7 @@
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
-        "lokator": "str. 5-6, odjeljak 7.1. Struktura rada"
+        "lokator": "str. 6-7, odjeljak 7.1. Struktura rada"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--required-section-rules",
       "checkId": "required-section-rules",
@@ -310,7 +315,7 @@
       "category": "structure",
       "quote": "IZJAVA O AUTENTIČNOSTI RADA sadrži tekst kojim student vlastoručnim potpisom potvrđuje da niti jedan dio diplomskog rada nije izravno preuzet iz literature bez navođenja korištenih izvora... PRILOZI podrazumijevaju sav materijal koji je potrebno priložiti u svrhu cjelovitosti diplomskoga rada... POPIS SLIKOVNIH PRILOGA je numerirani popis svih reprodukcija, ilustracija i shema korištenih u diplomskome radu... Na kraju rada donosi se SUMMARY (sažetak na engleskom jeziku) ispod kojega se navode KEY WORDS (ključne riječi na engleskom jeziku).",
       "sourceId": "ffzg-povum-diplomski-2016",
-      "sourcePage": "str. 5-6, odjeljak 7.1. Struktura rada",
+      "sourcePage": "str. 6-7, odjeljak 7.1. Struktura rada",
       "scored": false
     },
     {

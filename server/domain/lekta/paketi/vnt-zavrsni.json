@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "vnt",
   "profil": "vnt-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vnt/drafts/vnt-zavrsni.json",
-      "sha256": "9fcab6afa5a5bd5e96626eae6f031abcd0150274ad62030ace4f52f01b52dc48"
+      "sha256": "7a0d52d984a8b5f88c75d931b814129a8a4858f5a82750fdef55924017c67ac3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
@@ -252,7 +252,8 @@
       "podrucje": "scope",
       "opis": "Najveća duljina sažetka",
       "vrijednost": {
-        "hrMaxChars": 1200
+        "hrMaxChars": 1200,
+        "spaces": "included"
       },
       "status": "potvrdeno",
       "izvor": {
