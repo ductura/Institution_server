@@ -291,6 +291,23 @@ describe("captions by the faculty's rules", () => {
     );
   });
 
+  it.each([
+    [10, true],
+    [11, false],
+  ])("lets a long table with its caption below break over the pages in ODT: %i rows", (n, kept) => {
+    const rows = Array.from({ length: n }, (_, i) => [`redak ${i}`]);
+    const odt = entries(renderOdt(model(rows), COVER, setup(below))).get("content.xml") ?? "";
+    const style = /style:family="table"[^>]*><style:table-properties [^>]*>/u.exec(odt)?.[0];
+    expect(style?.includes("fo:keep-with-next")).toBe(kept);
+  });
+
+  it("turns the page for a landscape table with its caption below in ODT", () => {
+    const blocks = [...MODEL.blocks, { ...table([["prva"], ["zadnja"]]), landscape: true }];
+    const odt = entries(renderOdt({ title: "N", blocks }, COVER, setup(below))).get("content.xml");
+    // The table comes before its caption, so it is the one that names the page.
+    expect(odt).toMatch(/style:family="table" style:master-page-name="Landscape"/u);
+  });
+
   it.each([[[["prva"], ["zadnja"]]], [[["jedina"]]]])(
     "starts a page before a table with its caption below: %j",
     (rows) => {
