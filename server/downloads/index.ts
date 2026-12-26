@@ -95,6 +95,7 @@ export {
   verifyPortableRecord,
   type DailyRootCheck,
   type PortableDailyRootSource,
+  type PortableListSigner,
   type PortableRecordBuild,
   type PortableRecordProblem,
   type PortableRecordSource,

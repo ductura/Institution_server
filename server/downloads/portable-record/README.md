@@ -25,6 +25,12 @@ Unos predaje u dnevniku evidencije je `{ receiptId: submissionId, acceptedAt: si
 
 Dnevni korijen daje izvor `PortableDailyRootSource`. [Ruta preuzimanja](../../http/portable-record/index.ts) trenutačno koristi `PENDING_DAILY_ROOT`, pa manifest kaže `pending`. Graditelj podržava i `included` kada dobije dnevni dokaz.
 
+### Potpisan popis datoteka, format v2 (R-25)
+
+U formatu v1 manifest nije potpisan, pa se PDF može promijeniti zajedno sa svojim retkom. S ulazom `signList` graditelj piše `ductura.portable-record.v2`: iste datoteke i `potpis-popisa.json`, JCS `{ schema, key, signature }`. Potpis je Ed25519 nad `ductura.portable-record-list.v1`, LF i sirovim SHA-256 bajtova `manifest.json` (`listSigningInput`). Manifest tu datoteku ne navodi jer ne može nositi otisak vlastitog potpisa.
+
+Graditelj provjerava potpis prije pisanja; bez valjanog potpisa nema ZIP-a. `verifyPortableRecord` prihvaća popis samo ako ga je potpisao ključ potvrde ili ključ iz `publishedKeys`, inače vraća `list_key_unconfirmed`. Za v1 vraća `listKeyId: null`. Granica: cijeli zapis prepisan u v1 bez potpisa popisa i dalje prolazi kao v1, zato se taj podatak ispisuje.
+
 ## Devet pitanja za fakultet
 
 Za jednu predaju zabilježite oznaku predaje, datum provjere, verziju alata i [izlaz naredbe `--record`](../../../scripts/evidence-verify/README.md#kako-fakultet-čita-rezultat). Nalaz čuvajte izvan raspakirane mape. Za svako pitanje iz okvira ALCOA+ navedite što ste provjerili, uočeno odstupanje ili „nije provjereno”. Kod 0 sam po sebi ne daje devet potvrdnih odgovora. Izvoz evidencije (`evidencija-rada.zip`) istih devet odgovora o svojem zapisu nosi u datoteci `procitaj-me.txt`, uz izbrojene praznine (R-35, `server/evidence/evidence-export/build.ts`).
@@ -43,7 +49,7 @@ Za jednu predaju zabilježite oznaku predaje, datum provjere, verziju alata i [i
 
 ## Tko ga zove
 
-Ruta `student.portable-record.get` (`server/http/portable-record`) i CLI `scripts/evidence-verify`.
+Rute `student.portable-record.get` (v1) i `student.portable-record-second.get` (v2) (`server/http/portable-record`) i CLI `scripts/evidence-verify`.
 
 ## Koje podatke dira
 
@@ -51,7 +57,7 @@ Samo ulaz funkcija. Ne otvara bazu, pohranu ni mrežu.
 
 ## Što izvozi
 
-`buildPortableRecord`, `verifyPortableRecord`, `submissionLogEntry`, `logEntryDay`, `PENDING_DAILY_ROOT`, konstante imena i granica (`PORTABLE_RECORD_FILES`, `PORTABLE_RECORD_FILENAME`, `PORTABLE_RECORD_FORMAT`, `DAILY_ROOT_FILES`, `MAX_PORTABLE_RECORD_FILE_BYTES`) i tipove (`index.ts`).
+`buildPortableRecord`, `verifyPortableRecord`, `submissionLogEntry`, `logEntryDay`, `PENDING_DAILY_ROOT`, konstante imena i granica (`PORTABLE_RECORD_FILES`, `PORTABLE_RECORD_FILENAME`, `PORTABLE_RECORD_FORMAT`, `SIGNED_PORTABLE_RECORD_FORMAT`, `DAILY_ROOT_FILES`, `MAX_PORTABLE_RECORD_FILE_BYTES`) i tipove (`index.ts`).
 
 ## Što ne smije uvoziti
 

@@ -27,14 +27,19 @@ import {
   logEntryDay,
   PORTABLE_RECORD_FILES as FILES,
   PORTABLE_RECORD_FORMAT,
+  PORTABLE_RECORD_LIST_SCHEMA,
+  listSigningInput,
   sha256Hex,
+  SIGNED_PORTABLE_RECORD_FORMAT,
   submissionLogEntry,
+  type PortableListSigner,
   type PortableDailyRoot,
   type PortableDailyRootSource,
   type PortableLogEntry,
   type PortableRecordFileName,
   type PortableRecordManifest,
 } from "./format.ts";
+import { listSignatureHolds, readListSignature } from "./list-signature.ts";
 
 /** What the database gave for one submission of the caller. */
 export type PortableRecordSource = {
@@ -54,6 +59,8 @@ export type PortableRecordRefusal =
   | "text_mismatch"
   | "daily_root_unavailable"
   | "daily_root_mismatch"
+  | "list_signature_unavailable"
+  | "list_signature_unverified"
   | "verification_unavailable";
 
 export type PortableRecordBuild =
@@ -82,6 +89,8 @@ export type PortableRecordInput = {
    * bytes student.receipt-pdf.get gives; null only for a receipt without one.
    */
   readonly confirmationCode: string | null;
+  /** R-25: signs the list of files, and the record is v2; absent is v1, whose list is not signed. */
+  readonly signList?: PortableListSigner;
 };
 
 const KEY_FIELDS = [
@@ -212,7 +221,7 @@ export async function buildPortableRecord(
 
   const names = [...files.keys()].sort();
   const manifest: PortableRecordManifest = {
-    format: PORTABLE_RECORD_FORMAT,
+    format: input.signList === undefined ? PORTABLE_RECORD_FORMAT : SIGNED_PORTABLE_RECORD_FORMAT,
     submissionId: input.submissionId,
     dailyRoot: day.status,
     files: names.map((name) => {
@@ -220,10 +229,25 @@ export async function buildPortableRecord(
       return { name, sha256: sha256Hex(bytes), bytes: bytes.byteLength };
     }),
   };
-  const entries = [
-    { name: FILES.manifest, data: encoder.encode(canonicalizeJcs(manifest)) },
-    ...names.map((name) => ({ name, data: files.get(name)! })),
+  const manifestBytes = encoder.encode(canonicalizeJcs(manifest));
+  const list: { name: string; data: Uint8Array }[] = [
+    { name: FILES.manifest, data: manifestBytes },
   ];
+  if (input.signList !== undefined) {
+    const signed = await input.signList(listSigningInput(manifestBytes));
+    if (signed === null) return refuse("list_signature_unavailable");
+    const { key: listKey, signature } = signed;
+    const read = readListSignature({
+      schema: PORTABLE_RECORD_LIST_SCHEMA,
+      key: listKey,
+      signature,
+    });
+    if (read === null || !listSignatureHolds(manifestBytes, read)) {
+      return refuse("list_signature_unverified");
+    }
+    list.push({ name: FILES.listSignature, data: encoder.encode(canonicalizeJcs(read)) });
+  }
+  const entries = [...list, ...names.map((name) => ({ name, data: files.get(name)! }))];
   const bytes = writeZip(entries);
   return {
     status: "built",
