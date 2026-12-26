@@ -49,7 +49,7 @@ evidence.segment_arrival (
 - Oznaka je samo da ili ne o prijenosu. Iz vremena se ne računa ni ne izlaže trajanje, brzina, stanka ni bilo kakva mjera (pr. 4).
 - Nema procjene ponašanja studenta. Oznaka ne blokira, ne ulazi u ocjenu i ne rangira.
 
-## U reprodukciji (R-132, R-169, API 1.471.0)
+## U reprodukciji (R-132, R-169, API 1.472.0)
 
 Uz svaki odsječak stranice `evidence.replay.post` vraća `arrivals[segmentHash] = { receivedAt, late }`. Polje `receivedAt` sadrži cijelu UTC minutu primitka. Polje `late` preuzima oznaku `received_offline` iz pogleda `evidence.segment_arrival` prije zaokruživanja vremena. Dva primitka u istoj minuti mogu imati različite oznake.
 

@@ -825,7 +825,7 @@ export const replay = defineRoute({
                 "more than five minutes after the recording minute on the device. " +
                 "The device minute is in the segment. A fact " +
                 "of transport, never of the writer: no delay is named, and the order of the " +
-                "record is that of the chain. The same for owner and teacher. Since 1.471.0.",
+                "record is that of the chain. The same for owner and teacher. Since 1.472.0.",
             },
           ),
         ),
