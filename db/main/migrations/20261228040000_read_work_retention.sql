@@ -9,21 +9,22 @@ SET LOCAL ROLE ductus_evidence;
 -- revision, whose rule still holds until the next click. A withdrawal leaves
 -- no rule, not even that of an earlier returned attempt. A click without a
 -- rule (including one before C2) never falls back to the faculty's setting.
-CREATE FUNCTION app.document_retention_at_click(p_document_id text, p_institution_id uuid)
+CREATE FUNCTION app.document_retention_at_click(p_document_id text)
 RETURNS TABLE (outcome text, kind text, years integer, starts text, list_name text, list_mark text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   WITH latest AS (
-    SELECT q.id
-      FROM evidence.submission_request q
-     WHERE q.document_id = p_document_id AND q.institution_id = p_institution_id
+    SELECT q.id, q.institution_id
+      FROM app.current_actor() a
+      JOIN evidence.submission_request q ON q.institution_id = a.institution_id
+     WHERE q.document_id = p_document_id
      ORDER BY q.attempt DESC LIMIT 1
   ), holding AS (
-    SELECT l.id FROM latest l
+    SELECT l.id, l.institution_id FROM latest l
      WHERE NOT EXISTS (
        SELECT 1 FROM evidence.submission s
        JOIN evidence.submission_withdrawal w ON w.submission_id = s.id
-       WHERE s.submission_request_id = l.id AND s.institution_id = p_institution_id
+       WHERE s.submission_request_id = l.id AND s.institution_id = l.institution_id
      )
   )
   SELECT CASE WHEN h.id IS NULL THEN 'not_submitted'
@@ -32,10 +33,10 @@ AS $$
     FROM (VALUES (1)) AS one(n)
     LEFT JOIN holding h ON true
     LEFT JOIN evidence.submission_request_retention r
-      ON r.request_id = h.id AND r.institution_id = p_institution_id
+      ON r.request_id = h.id AND r.institution_id = h.institution_id
 $$;
-REVOKE ALL ON FUNCTION app.document_retention_at_click(text, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.document_retention_at_click(text, uuid) TO ductus_identity;
+REVOKE ALL ON FUNCTION app.document_retention_at_click(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.document_retention_at_click(text) TO ductus_identity;
 
 SET LOCAL ROLE ductus_identity;
 CREATE FUNCTION app.read_work_retention(p_document_id text)
@@ -56,7 +57,7 @@ BEGIN
   IF institution.actor_has_role('admin')
      OR audit.reader_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id) IS NOT NULL
      OR app.my_submission_principal(v_scope.assignment_id) = v_scope.principal_id THEN
-    RETURN QUERY SELECT * FROM app.document_retention_at_click(p_document_id, v_actor.institution_id);
+    RETURN QUERY SELECT * FROM app.document_retention_at_click(p_document_id);
   END IF;
 END
 $$;
@@ -71,5 +72,5 @@ RESET ROLE;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.read_work_retention(text);
 SET LOCAL ROLE ductus_evidence;
-DROP FUNCTION app.document_retention_at_click(text, uuid);
+DROP FUNCTION app.document_retention_at_click(text);
 RESET ROLE;

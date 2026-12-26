@@ -28,7 +28,7 @@ SELECT is(pg_get_function_result('app.read_work_retention(text)'::regprocedure),
   'only the rule, never the work, the owner, the administrator or a date');
 SELECT is_empty($$
   SELECT r, f FROM unnest(ARRAY['public', 'ductus_app', 'ductus_auth', 'ductus_worker', 'ductus_retention']) r
-  CROSS JOIN unnest(ARRAY['app.document_retention_at_click(text,uuid)', 'app.read_work_retention(text)']) f
+  CROSS JOIN unnest(ARRAY['app.document_retention_at_click(text)', 'app.read_work_retention(text)']) f
   WHERE has_function_privilege(r, f, 'EXECUTE') <> (r = 'ductus_app' AND f = 'app.read_work_retention(text)')
 $$, 'only the checked reader is public to the application');
 SELECT matches(pg_temp.read_rule('closed'), '^ZD401:', 'closed session');
