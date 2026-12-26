@@ -1008,6 +1008,8 @@ SELECT bag_eq(
     -- SRV-KALENDAR-VEZA: the caller's calendar feed; the public read has no session (343-student-calendar-feed.sql).
     'calendar_feed_state() definer app',
     'calendar_feed_rotate(p_token_sha256 bytea) definer app',
+    -- STE-KAL-1-SRV: the same link for chosen courses (511-calendar-feed-courses.sql).
+    'calendar_feed_rotate_courses(p_token_sha256 bytea, p_course_ids uuid[]) definer app',
     'calendar_feed_revoke() definer app',
     'calendar_feed_events(p_token_sha256 bytea) definer app',
     -- SRV-PRAVILA-FAKULTETA: the student's choice of rules for a work (346-work-rules-choice.sql).
@@ -6755,6 +6757,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-KALENDAR-VEZA: every session, input and token cell is in 343-student-calendar-feed.sql.
   ('institution.calendar_feed_state()'), ('institution.calendar_feed_rotate(bytea)'),
   ('institution.calendar_feed_revoke()'), ('institution.calendar_feed_events(bytea)'),
+  -- STE-KAL-1-SRV: every session, input, relation and institution cell is in 511-calendar-feed-courses.sql.
+  ('institution.calendar_feed_rotate_courses(bytea,uuid[])'),
   -- SRV-PRAVILA-FAKULTETA: every relation, input and institution cell is in 346-work-rules-choice.sql.
   ('institution.work_rules_choice_of(uuid)'), ('institution.save_work_rules_choice(uuid,text,text)'), ('app.my_lekta_profile()'),
   -- FAK-5-SRV: every session and institution cell is in 494-my-home-org.sql.

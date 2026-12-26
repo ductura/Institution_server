@@ -1157,6 +1157,7 @@ export {
 export {
   calendarFeedEventOf,
   createCalendarFeedStore,
+  type CalendarFeedCoursesRotated,
   type CalendarFeedEvent,
   type CalendarFeedStore,
 } from "./calendar-feed.ts";
