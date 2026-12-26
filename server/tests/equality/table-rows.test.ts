@@ -115,6 +115,29 @@ function rowsBesideMerged(landscape: boolean) {
   return { document: checked.doc as CanonicalDocumentV4, count };
 }
 
+/** One table of five rows and columns: the area merged over the last three rows of the first column,
+ * and the only text, 665 characters, in the last cell of the fourth row. */
+function oneRowBesideMerged() {
+  const text = words(95, () => "tekstq").padEnd(665, ".");
+  const checked = validateVersionedDocument({
+    schemaVersion: 4,
+    nodes: [
+      {
+        type: "table",
+        id: id(1),
+        header: true,
+        stripes: false,
+        landscape: false,
+        rows: Array.from({ length: 5 }, (_row, r) => ["", "", "", "", r === 3 ? text : ""]),
+        merges: [{ row: 2, column: 0, rowSpan: 3, columnSpan: 1 }],
+      },
+    ],
+    sources: [],
+  });
+  if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
+  return { document: checked.doc as CanonicalDocumentV4, count: 95 };
+}
+
 /** The document has as many words as its PDF. Only the counted words have the letter q. */
 async function expectAllWords(
   { document, count }: { document: CanonicalDocumentV4; count: number },
@@ -186,6 +209,14 @@ if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
       "are all there beside a merged area: $name, landscape: $landscape",
       async ({ page, landscape }) => {
         await expectAllWords(rowsBesideMerged(landscape), page);
+      },
+      180_000,
+    );
+
+    it.each(BESIDE_MERGED)(
+      "are all there in one table with a tall row beside a merged area: %s",
+      async (_name, page) => {
+        await expectAllWords(oneRowBesideMerged(), page);
       },
       180_000,
     );
