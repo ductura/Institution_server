@@ -67,6 +67,8 @@ SELECT is_empty('SELECT * FROM collaboration.import_event', 'invalid previews le
 SELECT is(pg_temp.prepare(1, who => who), 'ZD403: forbidden', 'no preparation by ' || who)
 FROM (VALUES ('vesna'),('dora'),('tomo')) x(who);
 SELECT is(pg_temp.prepare(1), 'prepared0', 'the owner prepares the preview');
+SELECT is((SELECT institution_id FROM collaboration.import_preview_nodes WHERE import_id = pg_temp.key(1)),
+  pg_temp.id('fak_a'), 'the projection takes the institution of the authenticated owner');
 SELECT is(pg_temp.lookup(1), NULL, 'unconfirmed IDs are unavailable');
 SELECT is(pg_temp.prepare(1), 'prepared0', 'a retry returns the same preparation');
 SELECT is(pg_temp.prepare(1,ARRAY[pg_temp.key(7),pg_temp.key(8)]), 'ZD409: conflict', 'order is immutable');
@@ -84,6 +86,10 @@ FROM (VALUES ('closed'),('expired'),('anon')) x(who);
 
 SELECT is(pg_temp.ask('ana',format('SELECT outcome FROM collaboration.prepare_import_once(%L,%L,%L,%L,NULL)',
   'doc-a',pg_temp.key(2),pg_temp.manifest(2),pg_temp.sha(pg_temp.manifest(2)))), 'prepared', 'legacy preparation');
+-- A legacy event has no projection, so it cannot hide a bad foreign key behind a duplicate ID.
+SELECT throws_ok($$ INSERT INTO collaboration.import_preview_nodes(import_id,institution_id,document_id,owner_id,node_ids)
+  VALUES (pg_temp.key(2),pg_temp.id('fak_b'),'doc-a',pg_temp.id('ana'),pg_temp.nodes()) $$,
+  '23503', NULL, 'the same import ID cannot bind the preview to a different institution');
 SELECT is(pg_temp.confirm(2),'confirmed','legacy confirmation still works');
 SELECT is(pg_temp.prepare(2),'prepared0','a legacy request retried after rollout still succeeds');
 SELECT is(pg_temp.prepare(2,hash => repeat('3',64)),'ZD409: conflict','legacy retries must still match the manifest');
