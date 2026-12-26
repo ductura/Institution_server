@@ -2308,6 +2308,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { reason: "Izmisljeni odlazak s ustanove." },
     },
   },
+  // NAS-ROK-1-SRV: the administrator reads the end of a role and the two lists.
+  "institution.role-expiry.get": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.teacher2}/roles/teacher/expiry`,
+      as: "administrator",
+    },
+  },
+  "institution.role-expiries.get": {
+    request: { path: "/api/v1/institution/admin/role-expiries", as: "administrator" },
+  },
+  "institution.work-without-role.get": {
+    request: { path: "/api/v1/institution/admin/work-without-role", as: "administrator" },
+  },
   // IDN-1-SRV: the administrator reads and confirms the student's study status.
   "institution.study-status.get": {
     request: {

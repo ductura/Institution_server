@@ -6383,6 +6383,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.offboard_person(uuid,text)'),
   -- PRISTUP-ROK-SRV: every actor and case is in 397-role-expiry.sql.
   ('app.set_role_expiry(uuid,text,timestamp with time zone,text)'),
+  -- NAS-ROK-1-SRV: every actor and case of the three reads is in 519-role-ends-and-open-work.sql.
+  ('app.role_expiry(uuid,text)'), ('app.role_expiries(integer,integer)'), ('app.work_without_role(integer)'),
   -- IDN-1-SRV: the institution's confirmation of a study status is covered by 518-study-confirmation.
   ('app.confirm_study_status(uuid,text,integer,integer)'),
   ('app.institution_study_status(uuid)'),
