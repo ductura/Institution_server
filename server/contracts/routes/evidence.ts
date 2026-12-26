@@ -811,6 +811,24 @@ export const replay = defineRoute({
             },
           ),
         ),
+        // R-132, R-169: per segment on this page, when the server accepted it. Optional for
+        // clients of older versions; this server always sends it.
+        arrivals: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ receivedAt: ReplayMinute, late: Type.Boolean() }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page, every one of them: `receivedAt`, the whole UTC " +
+                "minute in which the server accepted the segment, and `late`, true when it came " +
+                "more than five minutes after the recording minute on the device. " +
+                "The device minute is in the segment. A fact " +
+                "of transport, never of the writer: no delay is named, and the order of the " +
+                "record is that of the chain. The same for owner and teacher. Since 1.463.0.",
+            },
+          ),
+        ),
       }),
     },
   ],

@@ -123,5 +123,19 @@ SELECT is(pg_temp.sessions(a.name), 'b:capture-session-a,c:capture-session-b',
   a.name || ' reads only the sessions up to the submitted revision')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
 
+-- R-132: same cut and viewers. The helper is private to the two owner roles.
+SELECT ok(NOT has_function_privilege('ductus_app', 'app.replay_arrival_flags(text,text[])', 'EXECUTE'),
+  'the web role cannot query arrival flags directly');
+SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1), ',' ORDER BY ordinality)
+  FROM app.read_replay_sessions_with_arrivals('doc-a') WITH ORDINALITY
+  WHERE received_offline IS NOT NULL AND accepted_at ~ ':00[.]000Z$' $$),
+  'b,c', a.name || ' reads arrival flags only through the submitted revision')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.ask(a.name, $$ SELECT count(*)::text FROM app.read_replay_sessions_with_arrivals('doc-a') $$),
+  '0', a.name || ' sees no arrivals')
+FROM (VALUES ('dora'), ('marko'), ('tomo')) AS a (name);
+SELECT is(pg_temp.ask('anon', $$ SELECT count(*)::text FROM app.read_replay_sessions_with_arrivals('doc-a') $$),
+  'ZD401: not authenticated', 'no arrivals without a session');
+
 SELECT * FROM finish();
 ROLLBACK;
