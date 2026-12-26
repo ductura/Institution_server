@@ -365,6 +365,7 @@ ALTER TABLE evidence.submission_return DISABLE TRIGGER evidence_submission_retur
 ALTER TABLE evidence.submission_acceptance DISABLE TRIGGER evidence_submission_acceptance_no_truncate;
 -- The record of an import (SRV-1803) references the assignment; it is append only.
 ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
+ALTER TABLE collaboration.import_preview_nodes DISABLE TRIGGER import_preview_nodes_immutable;
 ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
 ALTER TABLE collaboration.studio_import DISABLE TRIGGER studio_import_immutable;
 ALTER TABLE collaboration.studio_import_block DISABLE TRIGGER studio_import_block_immutable;
@@ -529,6 +530,7 @@ ALTER TABLE declaration.statement ENABLE TRIGGER statement_no_truncate;
 ALTER TABLE declaration.external_attachment ENABLE TRIGGER attachment_no_truncate;
 ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_attachment_no_truncate;
 ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
+ALTER TABLE collaboration.import_preview_nodes ENABLE TRIGGER import_preview_nodes_immutable;
 ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
 ALTER TABLE collaboration.studio_import ENABLE TRIGGER studio_import_immutable;
 ALTER TABLE collaboration.studio_import_block ENABLE TRIGGER studio_import_block_immutable;
