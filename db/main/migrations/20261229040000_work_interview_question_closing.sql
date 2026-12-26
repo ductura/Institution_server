@@ -24,13 +24,20 @@ ALTER TABLE institution.work_interview_question
   ADD COLUMN closed_by uuid,
   ADD COLUMN closed_system_error boolean,
   ADD COLUMN closed_reason text CHECK (closed_reason IS NULL OR collaboration.is_comment_body(closed_reason)),
+  -- The columns are new and empty, so there is nothing to check.
+  -- squawk-ignore constraint-missing-not-valid, adding-foreign-key-constraint
   ADD CONSTRAINT work_interview_question_closed_by_fkey
     FOREIGN KEY (closed_by, institution_id) REFERENCES identity.user_account (id, institution_id),
   -- the whole closing or none of it
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT work_interview_question_closing_check
     CHECK (num_nulls(closed_at, closed_by, closed_system_error, closed_reason) IN (0, 4));
 
+-- The list of kinds only grows, so no row and no client loses anything; the check scans the
+-- few rows of a preparation once.
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE audit.work_interview_event DROP CONSTRAINT work_interview_event_kind_check;
+-- squawk-ignore constraint-missing-not-valid
 ALTER TABLE audit.work_interview_event ADD CONSTRAINT work_interview_event_kind_check
   CHECK (kind IN ('invited', 'scheduled', 'held', 'note_attached', 'question_closed'));
 

@@ -24,9 +24,15 @@ SET LOCAL ROLE ductus_identity;
 ALTER TABLE institution.work_interview_question
   ADD COLUMN rubric_version integer CHECK (rubric_version >= 0),
   ADD COLUMN criterion_id text CHECK (criterion_id ~ '^[a-z0-9][a-z0-9_-]{0,31}$'),
+  -- The columns are new and empty, so there is nothing to check.
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT work_interview_question_criterion_check CHECK ((rubric_version IS NULL) = (criterion_id IS NULL));
 
+-- The list of kinds only grows, so no row and no client loses anything; the check scans the
+-- few rows of a preparation once.
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE audit.work_interview_event DROP CONSTRAINT work_interview_event_kind_check;
+-- squawk-ignore constraint-missing-not-valid
 ALTER TABLE audit.work_interview_event ADD CONSTRAINT work_interview_event_kind_check
   CHECK (kind IN ('invited', 'scheduled', 'held', 'note_attached', 'question_closed',
                   'criterion_linked', 'criterion_unlinked'));
