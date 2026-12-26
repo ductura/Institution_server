@@ -20,6 +20,7 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
@@ -4750,6 +4751,18 @@ const SESSION_ROUTES = {
     body: () => ({ expiresAt: null, reason: null }),
     live: 403,
   },
+  // IDN-1-SRV: the account is no administrator, so both are 403.
+  "institution.study-status.get": {
+    method: "GET",
+    body: () => undefined,
+    path: `/api/v1/institution/admin/people/${STUDENT}/study-status`,
+    live: 403,
+  },
+  "institution.study-status.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/study-status`,
+    body: () => ({ studyLevel: "undergraduate", yearOfStudy: 3, programYears: 3 }),
+    live: 403,
+  },
   "mentorship.mentor-changes.list.get": {
     method: "GET",
     path: "/api/v1/notifications/mentor-changes",
@@ -6489,6 +6502,7 @@ const FACTORIES = [
   "createMentorshipTransferRoutesFor",
   "createPersonOffboardingRoutesFor",
   "createRoleExpiryRoutesFor",
+  "createStudyConfirmationRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
@@ -6828,6 +6842,7 @@ const MOUNTED = [
   ...createMentorshipTransferRoutesFor(databases.main),
   ...createPersonOffboardingRoutesFor(databases.main),
   ...createRoleExpiryRoutesFor(databases.main),
+  ...createStudyConfirmationRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
