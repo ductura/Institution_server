@@ -1,5 +1,5 @@
 -- NAS-ROK-1-SRV: an administrator reads the end of a role, the roles that end soon and the people
--- without a teacher role who still hold work (20261228130000_role_ends_and_open_work.sql).
+-- without a teacher role who still hold work (20261228170000_role_ends_and_open_work.sql).
 -- Personas of institution.inc and mentorship.inc, all invented: Iva administers fak-a, Lea fak-b; Marko mentors Ana
 -- (ms1); Vesna teaches; Nina's teacher role is pending; Petra teaches at fak-b.
 BEGIN;

@@ -1,6 +1,6 @@
 // NAS-ROK-1-SRV: the end of a role and the open work of people without one, only through
 // app.role_expiry, app.role_expiries and app.work_without_role (migration
-// 20261228130000_role_ends_and_open_work.sql). The reads decide who may (a confirmed administrator in
+// 20261228170000_role_ends_and_open_work.sql). The reads decide who may (a confirmed administrator in
 // force of the session's institution) and raise ZD401, ZD403 or ZD422; this file only checks the
 // shape of their rows, and a row it cannot vouch for makes the whole read fail, never a shorter
 // page. Each read also returns whose session it was, for the record of the read (log_read).
