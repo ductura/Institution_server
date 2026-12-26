@@ -18,6 +18,7 @@ import {
   createEvidenceCommitHistory,
   createEventExplanations,
   createEvidenceExportReader,
+  createSubmittedUnderReader,
 } from "../../database/index.ts";
 import { writeZip } from "../../downloads/index.ts";
 import {
@@ -117,6 +118,7 @@ export function createEvidenceExportRouteFor(
     read: createEvidenceExportReader(main.withActor),
     documentAt: (token, documentId, hash) => history.documentAt(token, documentId, hash),
     notes: (token, documentId) => explanations.listForWork(token, documentId),
+    submittedUnder: createSubmittedUnderReader(main.withActor),
     payloads: storage.payloads,
     notice: { ...messagesHr.evidenceExport, serverVersion, apiVersion: API_VERSION },
   });
