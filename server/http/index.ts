@@ -504,6 +504,11 @@ export {
   type QuestionnaireExportPort,
 } from "./questionnaire-export.ts";
 export {
+  createQuestionnaireResultsRoutes,
+  createQuestionnaireResultsRoutesFor,
+  type QuestionnaireResultsPort,
+} from "./questionnaire-results.ts";
+export {
   createDeclarationQuestionRoutes,
   createDeclarationQuestionRoutesFor,
 } from "./declaration-question.ts";
