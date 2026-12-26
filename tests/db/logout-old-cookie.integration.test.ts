@@ -1661,6 +1661,7 @@ const SESSION_ROUTES = {
     live: 403,
   },
   "work.interview-question-criterion.put": {
+    method: "PUT",
     path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}/criterion`,
     body: () => ({ criterion: null }),
     live: 403,
