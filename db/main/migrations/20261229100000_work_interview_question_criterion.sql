@@ -71,7 +71,7 @@ AS $$
   ), '{}'::jsonb)
 $$;
 
--- As in 20261229040000, with the criterion.
+-- As in 20261229090000, with the criterion.
 CREATE OR REPLACE FUNCTION institution.work_interview_question_json(q institution.work_interview_question, p_actor_id uuid)
 RETURNS jsonb
 LANGUAGE sql STABLE SET search_path = ''

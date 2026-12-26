@@ -1,5 +1,5 @@
 {
-  "about": "Segments written by the editor capture of ductura/Institution_front_web_chrome (packages/editor-core, EvidenceRecorder) at 43a6b4433d9d. Invented text only.",
+  "about": "Segments written by the editor capture of ductura/Institution_front_web_chrome (packages/editor-core, EvidenceRecorder) at 43a6b4433d9d; those that delete a footnote at 537e6cb5a220. Invented text only.",
   "recordings": [
     {
       "name": "insert image",
@@ -3188,6 +3188,538 @@
             "id": "fe883382-9eb7-451f-b49b-1eb19e485d03",
             "kind": "theorem",
             "type": "box"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "delete text with a footnote",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "eddd61201950be2cb5dc9b96e7fd85e837953f3f7311b2670b9bd38fe6f1bd6d",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "b59daa38-c2e7-4226-adc4-4879aa4bd217"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "62fc412f038a2f91894c230a8999a219f247022ab0164ca849f3b2ce74a4b0c1",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 13,
+                "slice": { "content": [{ "text": "Izmišljena bilješka.", "type": "footnote" }] },
+                "stepType": "replace",
+                "to": 13
+              }
+            ],
+            "beforeDocumentHash": "62fc412f038a2f91894c230a8999a219f247022ab0164ca849f3b2ce74a4b0c1",
+            "afterDocumentHash": "09748dab426d236faffe6cf1164919fa9acba24744cc68a65d08d42fecf3c56f",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "removedSha256": "c2dff81b77f12148141bba8442e6a0e1210842b00887719e1540fe47b4992528",
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "09748dab426d236faffe6cf1164919fa9acba24744cc68a65d08d42fecf3c56f",
+            "afterDocumentHash": "eddd61201950be2cb5dc9b96e7fd85e837953f3f7311b2670b9bd38fe6f1bd6d",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi ", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "children": [{ "marks": [], "text": "dru", "type": "text" }],
+            "id": "b59daa38-c2e7-4226-adc4-4879aa4bd217",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "delete a list item with a footnote",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "253621ea21872b83109aa2d797be25e249199b48fc9251059fcc43e07a03b961",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "ddffe9a3-3844-4a8e-98ee-f8f5d87a8152"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "97aecd78ce9d274f0e806a59924d178c1e0b59fe00feb1c9c7314b88135c1a1b",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 13,
+                "slice": { "content": [{ "text": "Izmišljena bilješka.", "type": "footnote" }] },
+                "stepType": "replace",
+                "to": 13
+              }
+            ],
+            "beforeDocumentHash": "97aecd78ce9d274f0e806a59924d178c1e0b59fe00feb1c9c7314b88135c1a1b",
+            "afterDocumentHash": "67930ec7436f87fb6f270d57dc8a8be363daf4368cfde9156dd4411369106f31",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 7,
+                "gapFrom": 8,
+                "gapTo": 14,
+                "insert": 1,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": { "nodeId": "ddffe9a3-3844-4a8e-98ee-f8f5d87a8152" },
+                      "type": "bulletItem"
+                    }
+                  ]
+                },
+                "stepType": "replaceAround",
+                "structure": true,
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "67930ec7436f87fb6f270d57dc8a8be363daf4368cfde9156dd4411369106f31",
+            "afterDocumentHash": "d1dd6bedec66b004010460b290b955cea87f89fdee8c541fb54584f37034f2d8",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 7,
+                "removedSha256": "b839b306febf7d549446bd1aa673708346714877848e9413748fd2c9e6aafe75",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "d1dd6bedec66b004010460b290b955cea87f89fdee8c541fb54584f37034f2d8",
+            "afterDocumentHash": "253621ea21872b83109aa2d797be25e249199b48fc9251059fcc43e07a03b961",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi ", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "delete text with a footnote",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "7c1aabad7246c58814172dc955c7e7cfe0bfcc0206cf0767393e22d5de99cf9d",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": null,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": null,
+                        "nodeId": null,
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "05a8a777-bdac-49c5-8b2f-596f5ef51247"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "a8f99f142cb0274f3e6f08465f22c8fd0e3546f74fe79e96091fdec51aa5150d",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 13,
+                "slice": { "content": [{ "text": "Izmišljena bilješka.", "type": "footnote" }] },
+                "stepType": "replace",
+                "to": 13
+              }
+            ],
+            "beforeDocumentHash": "a8f99f142cb0274f3e6f08465f22c8fd0e3546f74fe79e96091fdec51aa5150d",
+            "afterDocumentHash": "31a9d3d00983e9c37c6cae6d0c25eee5a6405db8befa1d74bc72c29eff24105a",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "removedSha256": "c2dff81b77f12148141bba8442e6a0e1210842b00887719e1540fe47b4992528",
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "31a9d3d00983e9c37c6cae6d0c25eee5a6405db8befa1d74bc72c29eff24105a",
+            "afterDocumentHash": "7c1aabad7246c58814172dc955c7e7cfe0bfcc0206cf0767393e22d5de99cf9d",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi ", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "children": [{ "marks": [], "text": "dru", "type": "text" }],
+            "id": "05a8a777-bdac-49c5-8b2f-596f5ef51247",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "delete a list item with a footnote",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "589b3f1e309ed0ef61f9f7ffcd68f286be6529d3b88bf867f27cb6671c6302f6",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": null,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": null,
+                        "nodeId": null,
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "26d680e6-6aa8-450d-b83c-82c331c2da4b"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "78b9f38c3320cd26fb73595d03c07ee34e087ad515433e7ed014a9798f2aa598",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 13,
+                "slice": { "content": [{ "text": "Izmišljena bilješka.", "type": "footnote" }] },
+                "stepType": "replace",
+                "to": 13
+              }
+            ],
+            "beforeDocumentHash": "78b9f38c3320cd26fb73595d03c07ee34e087ad515433e7ed014a9798f2aa598",
+            "afterDocumentHash": "d8010c60227a96313d48cd35af7933047d2af1efb4c1f944ba51f405106d5271",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 7,
+                "gapFrom": 8,
+                "gapTo": 14,
+                "insert": 1,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": { "level": null, "nodeId": "26d680e6-6aa8-450d-b83c-82c331c2da4b" },
+                      "type": "bulletItem"
+                    }
+                  ]
+                },
+                "stepType": "replaceAround",
+                "structure": true,
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "d8010c60227a96313d48cd35af7933047d2af1efb4c1f944ba51f405106d5271",
+            "afterDocumentHash": "48b25f4af86ff91a84eb6bb043b2a0363e88cc1b82fc0a0872b6abb1cad5d48f",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 7,
+                "removedSha256": "2aa54ca73b7886240073b181bb6386d72aba16b8df30f7db86766ad6799a8a51",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "48b25f4af86ff91a84eb6bb043b2a0363e88cc1b82fc0a0872b6abb1cad5d48f",
+            "afterDocumentHash": "589b3f1e309ed0ef61f9f7ffcd68f286be6529d3b88bf867f27cb6671c6302f6",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi ", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
           }
         ],
         "schemaVersion": 5,
