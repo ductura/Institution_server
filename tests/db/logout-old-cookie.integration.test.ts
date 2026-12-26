@@ -1652,6 +1652,11 @@ const SESSION_ROUTES = {
     body: () => ({ systemError: false, reason: "Izmišljeni razlog." }),
     live: 403,
   },
+  "work.interview-question-criterion.put": {
+    path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}/criterion`,
+    body: () => ({ criterion: null }),
+    live: 403,
+  },
   "work.interview-invite.post": {
     path: `/api/v1/works/${randomUUID()}/interview/invite`,
     body: () => undefined,

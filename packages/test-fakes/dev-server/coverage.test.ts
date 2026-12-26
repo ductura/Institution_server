@@ -1657,6 +1657,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { systemError: false, reason: "Izmišljeni razlog." },
     },
   },
+  "work.interview-question-criterion.put": {
+    before: [ADD_QUESTION],
+    request: {
+      method: "PUT",
+      path: `${INTERVIEW}/questions/${INTERVIEW_QUESTION_ID}/criterion`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { criterion: { rubricVersion: 0, criterionId: "sources" } },
+    },
+  },
   "work.interview-invite.post": { before: [ADD_QUESTION], request: INVITE },
   // PROC-RAZGOVOR-SRV: no provider in the dev server, so the teacher reads ai_disabled.
   "work.interview-question-suggestions.post": {

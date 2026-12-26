@@ -20,6 +20,7 @@ const GET = route("work.interview.get");
 const ADD_QUESTION = route("work.interview-questions.post");
 const REMOVE_QUESTION = route("work.interview-questions.delete");
 const CLOSE_QUESTION = route("work.interview-question-close.post");
+const CRITERION = route("work.interview-question-criterion.put");
 const INVITE = route("work.interview-invite.post");
 const APPOINTMENT = route("work.interview-appointment.put");
 const HELD = route("work.interview-held.post");
@@ -46,6 +47,7 @@ type Input = {
   date?: string;
   systemError?: boolean;
   reason?: string;
+  criterion?: { rubricVersion: number; criterionId: string } | null;
   questionId?: string | null;
   text?: string;
   fileName?: string;
@@ -98,6 +100,7 @@ export function createWorkInterviewRoutesFor({ withActor }: { withActor: WithAct
         () =>
           store.closeQuestion(token, documentId, questionId!, input.systemError!, input.reason!),
       ],
+      [CRITERION.id, () => store.setCriterion(token, documentId, questionId!, input.criterion!)],
       [INVITE.id, () => store.invite(token, documentId)],
       [
         APPOINTMENT.id,
@@ -140,6 +143,7 @@ export function createWorkInterviewRoutesFor({ withActor }: { withActor: WithAct
     ADD_QUESTION,
     REMOVE_QUESTION,
     CLOSE_QUESTION,
+    CRITERION,
     INVITE,
     APPOINTMENT,
     HELD,

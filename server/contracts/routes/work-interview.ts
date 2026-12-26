@@ -42,6 +42,18 @@ const Closing = closed({
   systemError: Type.Boolean(),
   reason: Text(2000),
 });
+const CriterionId = Type.String({ pattern: "^[a-z0-9][a-z0-9_-]{0,31}$" });
+const RubricVersion = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+/**
+ * The rubric criterion a teacher linked the question to by hand (OC-54). It says only which
+ * criterion the question is about. At rubricVersion 0 the title is the message key
+ * workingCriteria.<id>, as in the student's rubric.
+ */
+const Criterion = closed({
+  rubricVersion: RubricVersion,
+  criterionId: CriterionId,
+  title: Type.String({ minLength: 1, maxLength: 120 }),
+});
 const Question = closed({
   id: Id,
   /** The paragraph the question is about; null is a general question. */
@@ -52,6 +64,8 @@ const Question = closed({
   mine: Type.Boolean(),
   /** Present only on a closed question. */
   closing: Type.Optional(Closing),
+  /** Present only on a linked question, and to the student only while the criterion is in the rubric they read. */
+  criterion: Type.Optional(Criterion),
 });
 const Explanation = closed({
   id: Id,
@@ -172,6 +186,28 @@ export const workInterviewRoutes = [
       body: closed({ systemError: Type.Boolean(), reason: Text(2000) }),
     },
     responses: [{ status: 200, description: "the closed question", body: Question }],
+    errors: [...mutationErrors, error(409, "conflict")],
+  }),
+  defineRoute({
+    id: "work.interview-question-criterion.put",
+    method: "PUT",
+    path: `${PATH}/questions/{questionId}/criterion`,
+    inventory: "app/api/works/[documentId]/interview/questions/[questionId]/criterion/route.ts",
+    access: "owner_or_course_teacher",
+    summary:
+      "A teacher of the work links a question to one criterion of the assignment's rubric by hand, or removes the link with null. The link is about the conversation only: it changes no mark and no published assessment, and nothing is linked automatically. The criterion is one of the rubric version in force (version 0 are the six default criteria), otherwise 422. Before the invitation only the author of the question links it; a closed question is 409, an unknown one 403. The student reads the criterion only while it is in the rubric they read; otherwise the question carries none.",
+    request: {
+      contentType: "application/json",
+      maxBodyBytes: 1_024,
+      params: closed({ documentId: DocumentId, questionId: Id }),
+      body: closed({
+        criterion: Type.Union([
+          closed({ rubricVersion: RubricVersion, criterionId: CriterionId }),
+          Type.Null(),
+        ]),
+      }),
+    },
+    responses: [{ status: 200, description: "the question", body: Question }],
     errors: [...mutationErrors, error(409, "conflict")],
   }),
   defineRoute({
