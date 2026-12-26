@@ -105,6 +105,8 @@ export type EvidenceCommitDependencies = {
    * or false refuses both, as evidence.commit-four.post always has.
    */
   acceptPasteSource?: boolean;
+  /** Only the M8-specific commit route can accept a confirmed ordinary import. */
+  acceptOrdinaryImport?: boolean;
 };
 
 /** A bound of the step check: a limit in milliseconds and the clock it is read on. */
@@ -405,6 +407,7 @@ async function prepareAndCommit(
   const ordinary = studio === null && first?.source === "import" ? first : null;
   let ordinaryImport: EvidenceCommitInput["ordinaryImport"];
   if (ordinary) {
+    if (deps.acceptOrdinaryImport !== true || deps.acceptV4 !== true) return { status: "invalid" };
     const format = s.captureContext.transactionFormat;
     if (
       kind !== "text" ||

@@ -1508,7 +1508,12 @@ describe("M8 confirmed file insert", () => {
     canonicalizeJcs({ ...original, events: [event], finalDocumentHash: hash }),
   );
   const request = { segment, document, documentId: "doc-a", baseRevision: 0 };
-  const testCommit = (receipt: typeof preview | null | "unavailable", transactionKnown = false) =>
+  const testCommit = (
+    receipt: typeof preview | null | "unavailable",
+    transactionKnown = false,
+    acceptOrdinaryImport = true,
+    acceptPasteSource = true,
+  ) =>
     setup(
       {
         ...CONTEXT_ROW,
@@ -1524,6 +1529,8 @@ describe("M8 confirmed file insert", () => {
       {
         now: () => Date.parse("2026-12-19T16:00:00.000Z"),
         acceptV4: true,
+        acceptOrdinaryImport,
+        acceptPasteSource,
         textReplayerOf: () => createEditStepsV4Replayer(),
         history: {
           confirmedImport: async () => receipt,
@@ -1532,6 +1539,12 @@ describe("M8 confirmed file insert", () => {
         },
       },
     );
+  it.each([false, true])("keeps M8 closed on the existing routes, paste=%s", async (paste) => {
+    const { run, queries, payloads } = testCommit(preview, false, false, paste);
+    expect(await run(request)).toEqual({ status: "invalid" });
+    expect(queries.map((q) => q.kind)).toEqual(["context"]);
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+  });
   it.each([false, true])(
     "rechecks the preview under the actor transaction before commit, retry=%s",
     async (known) => {
