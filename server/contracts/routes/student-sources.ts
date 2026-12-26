@@ -1,4 +1,4 @@
-import { Type } from "@sinclair/typebox";
+import { Type, type TSchema } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
@@ -412,6 +412,27 @@ export const BIBLIOGRAPHY_REJECTIONS = [
 export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
 const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
 
+const importAnswer = <Source extends TSchema>(source: Source) =>
+  closed({
+    imported: Type.Array(source, { maxItems: 500 }),
+    duplicates: Type.Array(
+      closed({
+        index: Type.Integer({ minimum: 0, maximum: 499 }),
+        of: SourceId,
+        by: Type.Union([Type.Literal("doi"), Type.Literal("title")]),
+      }),
+      { maxItems: 500 },
+    ),
+    rejected: Type.Array(
+      closed({
+        index: Type.Integer({ minimum: 0, maximum: 499 }),
+        reason: literals(BIBLIOGRAPHY_REJECTIONS),
+        field: Type.Optional(Type.String({ minLength: 1, maxLength: 20 })),
+      }),
+      { maxItems: 500 },
+    ),
+  });
+
 export const studentWorkSourcesImportPost = defineRoute({
   id: "student.work-sources.import.post",
   method: "POST",
@@ -433,25 +454,41 @@ export const studentWorkSourcesImportPost = defineRoute({
     {
       status: 200,
       description: "what was added, what was skipped as a duplicate and what was rejected",
-      body: closed({
-        imported: Type.Array(WorkSource, { maxItems: 500 }),
-        duplicates: Type.Array(
-          closed({
-            index: Type.Integer({ minimum: 0, maximum: 499 }),
-            of: SourceId,
-            by: Type.Union([Type.Literal("doi"), Type.Literal("title")]),
-          }),
-          { maxItems: 500 },
-        ),
-        rejected: Type.Array(
-          closed({
-            index: Type.Integer({ minimum: 0, maximum: 499 }),
-            reason: literals(BIBLIOGRAPHY_REJECTIONS),
-            field: Type.Optional(Type.String({ minLength: 1, maxLength: 20 })),
-          }),
-          { maxItems: 500 },
-        ),
-      }),
+      body: importAnswer(WorkSource),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    ...READ_ERRORS,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+  ],
+});
+
+// ED-POB-26-SRV: the same file, also for a caller that knows the records of document v5.
+export const studentWorkSourceRecordsImportPost = defineRoute({
+  id: "student.work-source-records.import.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/bibliography-records",
+  inventory: "app/api/student/assignments/[assignmentId]/bibliography-records/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Adds the entries of a BibTeX, RIS or CSL JSON file as student.work-sources.import.post does, each as document v5 holds a source: an entry with a title and a known type is kept with what the file has (also its edition, translators, series, pages and access date), nothing is made up for what it lacks, and missing names the fields that are not there. An entry with no title, of an unknown type or with a value that cannot be kept whole is rejected. The sources are read with student.work-source-records.get; the incomplete ones and those with fields only v5 has are not in student.work-sources.get, and student.work-sources.export.get writes them all. Duplicates, the bound of 500 sources, a file that cannot be read (422), an inaccessible assignment (404) and a repeat after a 503 are as in that route.",
+  request: {
+    params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 6_000_000,
+    body: closed({
+      format: BibliographyFormat,
+      text: Type.String({ minLength: 1, maxLength: BIBLIOGRAPHY_TEXT_MAX }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "what was added, what was skipped as a duplicate and what was rejected",
+      body: importAnswer(WorkSourceV5),
     },
   ],
   errors: [
@@ -499,5 +536,6 @@ export const studentSourcesRoutes = [
   studentWorkSourceCheckPost,
   studentWorkSourceExistencePost,
   studentWorkSourcesImportPost,
+  studentWorkSourceRecordsImportPost,
   studentWorkSourcesExportGet,
 ] as const;

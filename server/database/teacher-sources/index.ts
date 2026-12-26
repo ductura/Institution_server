@@ -17,7 +17,7 @@ import {
   SOURCE_PROOF_PAGE_MAX,
   type SourceProof,
 } from "../source-proofs/index.ts";
-import { isWorkSourceDoi, isWorkSourceIsbn } from "../work-sources/index.ts";
+import { heldV5Of, isWorkSourceDoi, isWorkSourceIsbn } from "../work-sources/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
@@ -105,6 +105,13 @@ function checkedOf(input: SourceGuidanceInput): Checked | undefined {
   return { record: JSON.stringify(input.record), doi, isbn, undated };
 }
 
+/** A source of the guidance as v5 holds it; the RPC leaves out the requirement of the student's own. */
+function guidanceRecordOf(source: unknown) {
+  if (!isRecord(source)) throw new Error("invalid guidance source");
+  const { id, record, doi, isbn, undated, requirement = null, ...rest } = source;
+  return { ...heldV5Of({ id, record, doi, isbn, undated }), requirement, ...rest };
+}
+
 type ProofRow = { id: unknown; page: unknown; note: unknown };
 
 function proofOf(row: ProofRow): SourceProof {
@@ -186,6 +193,17 @@ export function createTeacherSources(withActor: WithActor) {
           "answer",
         ),
       ),
+    /** ED-POB-26-SRV: the same with every source of the work as document v5 holds it. */
+    guidanceRecords: (token: string, documentId: string) =>
+      readWork(token, documentId, async (tx, workId) => {
+        const { rows } = await tx.query<Record<string, unknown>>(
+          "SELECT app.teacher_source_guidance_records($1::text) AS answer",
+          [workId],
+        );
+        const answer = jsonOf(rows, "answer");
+        if (!Array.isArray(answer.sources)) throw new Error("unexpected answer of answer");
+        return { ...answer, sources: answer.sources.map(guidanceRecordOf) };
+      }),
     /** The writer recommends or requires a source on the work (s2Rec). */
     recommend(token: string, documentId: string, input: RecommendationInput) {
       const checked = checkedOf(input);

@@ -11,7 +11,7 @@ import { ROUTES } from "../../contracts/index.ts";
 import { createTestDatabase } from "../../../test-support/database/index.ts";
 import type { WithActor } from "../../database/index.ts";
 
-import { createTeacherSources } from "../../database/index.ts";
+import { createTeacherSources, createWorkSources } from "../../database/index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const text = (name: string) => readFileSync(new URL(name, FIXTURES), "utf8");
@@ -148,6 +148,32 @@ it("answers as the closed contracts say, writes only as the holder and refuses t
       proofRequests: [{}],
       literatureSeenAt: expect.any(String),
     });
+
+    // ED-POB-26-SRV: an incomplete source of the student is in the records alone.
+    const incomplete = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const kept = await createWorkSources(withActor).importRecord(ANA, {
+      assignmentId: Z1,
+      record: { id: incomplete, type: "web", title: "Mrežna stranica" },
+    });
+    expect(kept).toMatchObject({ status: "saved", source: { id: incomplete } });
+    for (const [token, writes] of [
+      [VESNA, true],
+      [MARKO, false],
+    ] as const) {
+      const records = await sources.guidanceRecords(token, DOC);
+      if (records.status !== "ok") throw new Error("records");
+      expect(Value.Check(bodyOf("teacher.source-guidance-records.get"), records.value)).toBe(true);
+      expect(records.value).toMatchObject({
+        canWrite: writes,
+        sources: [
+          { id: SOURCE, missing: [], requirement: "required", proofCount: 1 },
+          { id: incomplete, requirement: null, proofCount: 0 },
+        ],
+      });
+    }
+    expect(await sources.guidance(MARKO, DOC)).toEqual(full);
+    for (const token of [ANA, DORA])
+      expect(await sources.guidanceRecords(token, DOC)).toEqual({ status: "not_found" });
 
     const course = await sources.putCourseSource(VESNA, K1, {
       record,
