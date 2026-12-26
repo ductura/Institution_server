@@ -161,4 +161,4 @@ REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
 
 -- migrate:down
 -- Forward only: a way down would have to delete the sources only v5 can hold.
-DO $$ BEGIN RAISE EXCEPTION '20261228230000 is forward only'; END $$;
+DO $$ BEGIN RAISE EXCEPTION '20261228260000 is forward only'; END $$;
