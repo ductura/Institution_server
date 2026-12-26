@@ -2158,6 +2158,16 @@ export const hr = {
   // NF-S-EVID-IZVOZ-SRV: the notice file of the student's evidence export
   // (server/evidence/evidence-export, procitaj-me.txt), one paragraph each.
   evidenceExport: {
+    versions: {
+      server: "Verzija poslužitelja pri izvozu",
+      api: "Verzija API-ja pri izvozu",
+      chain: "Format lanca",
+      unknownClient: "Verzija aplikacije u kojoj je rad pisan nije poznata.",
+      rules:
+        "Pravila zabilježena u potvrđenim odsječcima (shema odsječka / format promjena / profil bilježenja)",
+      empty: "Nema potvrđenih odsječaka.",
+      shortened: "Popis je skraćen. Sve su oznake u pojedinačnim odsječcima.",
+    },
     notSubmission:
       "Ovo nije predaja. Datoteka sadrži zapis Vašeg rada do zadnje revizije koju je poslužitelj potvrdio. Rad se predaje samo u aplikaciji.",
     integrity:
