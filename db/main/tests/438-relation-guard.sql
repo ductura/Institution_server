@@ -383,10 +383,25 @@ SELECT w.who, w.target, f.name, w.reason FROM (VALUES
   ('goran', 'dora', 'the ids and sizes of the teams a student may join', 'app.student_team'),
   ('marko', 'ana', 'the mentor''s own substitutions name the mentorship', 'app.mentor_substitutions'),
   ('zlata', 'ana', 'the substitute''s own substitutions name the mentorship', 'app.mentor_substitutions'),
+  -- Ductus#2084 §4.5-6, §7.7 and §9: the administrator of this institution
+  -- reads the retention rule only. Here none of the works has a submission.
+  ('iva', 'ana', 'retention of a work in the institution', 'app.read_work_retention'),
+  ('iva', 'dora', 'retention of a work in the institution', 'app.read_work_retention'),
+  ('iva', 'goran', 'retention of a work in the institution', 'app.read_work_retention'),
+  ('iva', 'hana', 'retention of the same team work', 'app.read_work_retention'),
+  ('iva', 'thesis', 'retention of a thesis in the institution', 'app.read_work_retention'),
   ('iva', 'thesis', 'the administrator keeps the topic, stage, committee and consent of a thesis',
    'app.read_work_mentor_consent app.read_work_thesis_committee app.read_work_thesis_stage app.read_work_thesis_topic
     app.set_work_thesis_committee app.set_work_thesis_form_state app.set_work_thesis_stage')
 ) AS w (who, target, reason, names) CROSS JOIN LATERAL regexp_split_to_table(w.names, '\s+') f (name);
+
+-- Compare every column of every returned row, including nulls. A second row
+-- or an extra field (identity, title, time or anything else) must fail.
+SELECT is(pg_temp.try(o.who, format('SELECT jsonb_agg(r)::text FROM app.read_work_retention(%L) r', pg_temp.val(t.doc))),
+          '[{"outcome":"not_submitted","kind":null,"years":null,"starts":null,"list_name":null,"list_mark":null}]'::jsonb::text,
+          format('%s receives only the unsubmitted retention state for %s', o.who, o.target))
+  FROM told o JOIN target t ON t.name = o.target
+ WHERE o.name = 'app.read_work_retention' ORDER BY o.who, o.target;
 
 -- An answer about a work with the ids of its student, document and team, and
 -- those of Tena, written the same way.
