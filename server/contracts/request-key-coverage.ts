@@ -371,6 +371,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "work.attachments.post",
       "work.imports.studio.post",
       "work.interview-notes.post",
+      "work.similarity.post",
     ],
   ],
   [

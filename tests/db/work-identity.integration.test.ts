@@ -346,6 +346,7 @@ const ANSWER_THE_LABEL = [
   "work.revision-plan-marks.get",
   "work.revision-plans.get",
   "work.seen-by-student.get",
+  "work.similarity.get",
   "work.studio-assessments.get",
   "work.studio-exchange.get",
   "work.submission-acceptance.get",

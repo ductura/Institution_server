@@ -1,0 +1,8 @@
+# work-similarity
+
+Port provjere podudarnosti (PODUDARNOST-SRV, D-260). `createSimilarityWorkReader(withActor)` u jednoj transakciji, bez novih prava i bez migracije, daje najnoviju inačicu rada i odnos osobe koja pita:
+
+- `app.origin_work_access`: vlasnik rada ili nastavnik; bez odnosa je `not_found` (C-23);
+- `app.read_work_export`: tekst najnovije inačice, odrezan na predanoj, uz redak nastavnikova čitanja u `audit.access_log`.
+
+Nastavnik dobiva tekst samo kad je predan; inače je odgovor `not_submitted`, bez teksta. Stvarni id rada ide samo servisu, nikad u odgovor. Test: `work-similarity.test.ts`.

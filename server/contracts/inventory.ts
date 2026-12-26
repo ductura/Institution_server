@@ -1613,6 +1613,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // PODUDARNOST-SRV (D-260): the similarity check by the separate service; Ductus has no such route.
+  "app/api/works/[documentId]/similarity/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",
+  },
+  "app/api/works/[documentId]/similarity/sources/[sourceId]/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",
+  },
   // LTI13-SRV: the LTI 1.3 tool for Merlin and Moodle; Ductus has no such route.
   "app/api/lti/initiation/route.ts": {
     methods: ["GET", "POST"],

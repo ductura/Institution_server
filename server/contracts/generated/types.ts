@@ -6259,6 +6259,27 @@ export type Operations = {
     success: { status: 200; body: { "note": { "text": string; "place": { "nodeId": string; "offset": number } | null; "updatedAt": string } | null; "readingPlace": { "place": { "nodeId": string; "offset": number }; "updatedAt": string } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
+  "work.similarity-source.get": {
+    params: { "documentId": string; "sourceId": string };
+    query: { "part"?: "page" | "pdf" };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "work.similarity.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "state": "off" } | { "state": "not_submitted" } | { "state": "none"; "revision": number; "submitted": boolean } | { "state": "running"; "revision": number; "submitted": boolean } | { "state": "failed"; "revision": number; "submitted": boolean } | { "state": "outdated"; "revision": number; "submitted": boolean } | { "state": "unreadable"; "revision": number; "submitted": boolean; "reason": "too_little_text" | "not_readable" } | { "state": "done"; "revision": number; "submitted": boolean; "report": { "text": string; "percent": number; "matchedWords": number; "countedWords": number; "checkedAt": string; "sources": ({ "id": string; "title": string; "author": string | null; "year": number | null; "url": string | null; "words": number; "readAt": string | null })[]; "matches": ({ "sourceId": string; "category": "correctly-cited" | "cited-without-quotes" | "uncited" | "own-earlier"; "start": number; "end": number; "same": ({ "start": number; "end": number })[]; "words": number; "source": { "before": string; "text": string; "after": string; "same": ({ "start": number; "end": number })[]; "page": number | null } | null; "copy": { "part": "page" | "pdf"; "fragment": string } | null })[]; "notCompared": ({ "kind": "bibliography" | "footnote" | "template"; "start": number; "end": number })[]; "internet": { "passages": number; "notSearched": number; "pages": number; "wholeWeb": boolean } | null } }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.similarity.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 202; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "too_many_requests" | "unavailable" | "forbidden";
+  };
   "work.source-annotations.delete": {
     params: { "id": string; "sourceId": string };
     query: { "annotationId": string };

@@ -299,6 +299,15 @@ const ASSISTANT_MATCH_POST: Step = {
     text: "Kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
   },
 };
+const SIMILARITY = `/api/v1/works/${IDS.document}/similarity`;
+const START_SIMILARITY: Step = {
+  method: "POST",
+  path: SIMILARITY,
+  as: "student",
+  headers: ORIGIN,
+};
+/** The check runs for one reading and is then done. */
+const READ_SIMILARITY: Step = { path: SIMILARITY, as: "student" };
 const LTI_LINK: Step = {
   path: "/api/v1/lti/launches/000000c1-0000-4000-8000-000000000001/resource-link",
   as: "nastavnik",
@@ -4253,6 +4262,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
   },
   "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
+  // PODUDARNOST-SRV: a saved work, its check asked for, run and read.
+  "work.similarity.get": {
+    before: [commit("izmisljena-transakcija-1", 0), START_SIMILARITY, READ_SIMILARITY],
+    request: READ_SIMILARITY,
+  },
+  "work.similarity.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: START_SIMILARITY,
+  },
+  "work.similarity-source.get": {
+    before: [commit("izmisljena-transakcija-1", 0), START_SIMILARITY, READ_SIMILARITY],
+    request: { path: `${SIMILARITY}/sources/1f43cecceb48b245`, as: "student" },
+  },
   "lti.initiation.get": { request: { path: "/api/v1/lti/initiation" } },
   "lti.initiation.post": {
     request: {

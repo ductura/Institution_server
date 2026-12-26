@@ -1,0 +1,222 @@
+// The similarity check on the dev fake server (work.similarity.get, .post and
+// work.similarity-source.get, PODUDARNOST-SRV, D-260). The report is one
+// invented report over an invented text, the same for every work, so the page
+// can be built and shown without the service. The rules of who reads what are
+// the real ones: the owner at any time, a teacher only a submitted work. A
+// check runs for one reading and is then done. All people, titles and addresses
+// are invented.
+import type { Handlers } from "./server.ts";
+import { type Account, readerOf, type State } from "./state.ts";
+
+type Kind = "uncited" | "cited-without-quotes" | "correctly-cited";
+type Passage = {
+  readonly source: string;
+  readonly category: Kind;
+  /** The passage in the work; |…| marks words that differ from the source. */
+  readonly text: string;
+  readonly original: string;
+  readonly before: string;
+  readonly after: string;
+};
+
+const SOURCES = [
+  {
+    id: "1f43cecceb48b245",
+    title: "Javni prijevoz i navike građana u srednje velikim gradovima",
+    author: "Horvatić, Lada; Perković, Niko",
+    year: 2021,
+    url: "https://casopis.example.invalid/promet-1",
+  },
+  {
+    id: "711fd6d9781015cb",
+    title: "Zašto građani čekaju autobus",
+    author: "vijesti.example.invalid",
+    year: null,
+    url: "https://vijesti.example.invalid/autobus",
+  },
+  {
+    id: "d372e68e49dccc70",
+    title: "Gradska mobilnost: pregled europskih iskustava",
+    author: "Barišić, Tena",
+    year: 2019,
+    url: "https://repozitorij.example.invalid/mobilnost.pdf",
+  },
+] as const;
+
+const PASSAGES: readonly Passage[] = [
+  {
+    source: "1f43cecceb48b245",
+    category: "uncited",
+    text: "Građani srednje velikih gradova sve rjeđe koriste autobus za svakodnevne odlaske na posao, a najčešći razlog koji navode jest nepouzdan vozni red",
+    original:
+      "Građani srednje velikih gradova sve rjeđe koriste autobus za svakodnevne odlaske na posao, a najčešći razlog koji navode jest nepouzdan vozni red",
+    before: "Anketa je provedena u četiri grada. ",
+    after: ". Cijena karte pritom ima manju ulogu.",
+  },
+  {
+    source: "711fd6d9781015cb",
+    category: "cited-without-quotes",
+    text: "Ispitanici su spremni platiti |višu cijenu| ako znaju da će stići na vrijeme",
+    original: "Ispitanici su spremni platiti |skuplju kartu| ako znaju da će stići na vrijeme",
+    before: "",
+    after: ", pokazalo je istraživanje.",
+  },
+  {
+    source: "d372e68e49dccc70",
+    category: "correctly-cited",
+    text: "Zasebna traka za autobuse najjeftiniji je način da se skrati vrijeme putovanja u gradskom središtu",
+    original:
+      "Zasebna traka za autobuse najjeftiniji je način da se skrati vrijeme putovanja u gradskom središtu",
+    before: "Iskustva sedam gradova slažu se u jednome. ",
+    after: ".",
+  },
+];
+
+const [FIRST, SECOND, THIRD] = PASSAGES.map(({ text }) => text.replaceAll("|", ""));
+const BIBLIOGRAPHY =
+  "Literatura\nBarišić, T. (2019). Gradska mobilnost: pregled europskih iskustava.";
+const TEXT = `Uvod\nOvaj rad bavi se razlozima zbog kojih stanovnici biraju automobil umjesto javnog prijevoza.\n${FIRST}. U nastavku se taj nalaz uspoređuje s vlastitim opažanjima s triju stajališta.\n${SECOND} (Vijesti, 2023). Slično su odgovarali i putnici s kojima sam razgovarala.\nRasprava\n„${THIRD}” (Barišić, 2019, str. 4). Taj se zaključak može provjeriti i na primjeru iz ovog rada.\n${BIBLIOGRAPHY}`;
+
+const wordsOf = (text: string) => text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+
+/** The parts outside |…| as ranges of the text without the marks. */
+function sameRanges(marked: string, from: number): { start: number; end: number }[] {
+  let at = from;
+  return marked.split("|").flatMap((part, index) => {
+    const start = at;
+    at += part.length;
+    const text = part.trim();
+    if (index % 2 === 1 || text === "") return [];
+    const first = start + part.indexOf(text);
+    return [{ start: first, end: first + text.length }];
+  });
+}
+
+const sameWords = (marked: string) =>
+  wordsOf(
+    marked
+      .split("|")
+      .filter((_, index) => index % 2 === 0)
+      .join(" "),
+  );
+
+const MATCHES = PASSAGES.map((passage, index) => {
+  const plain = passage.text.replaceAll("|", "");
+  const start = TEXT.indexOf(plain);
+  const pdf = passage.source === "d372e68e49dccc70";
+  return {
+    sourceId: passage.source,
+    category: passage.category,
+    start,
+    end: start + plain.length,
+    same: sameRanges(passage.text, start),
+    words: sameWords(passage.text),
+    source: {
+      before: passage.before,
+      text: passage.original.replaceAll("|", ""),
+      after: passage.after,
+      same: sameRanges(passage.original, 0),
+      page: pdf ? 4 : null,
+    },
+    copy: { part: pdf ? "pdf" : "page", fragment: pdf ? "page=4" : `ductura-n${index}` },
+  };
+});
+
+function report(now: Date) {
+  // A correctly cited passage is shown and is not part of the share.
+  const counted = MATCHES.filter(({ category }) => category !== "correctly-cited");
+  const matchedWords = counted.reduce((sum, { words }) => sum + words, 0);
+  const countedWords = wordsOf(TEXT) - wordsOf(BIBLIOGRAPHY);
+  return {
+    text: TEXT,
+    percent: Math.round((1000 * matchedWords) / countedWords) / 10,
+    matchedWords,
+    countedWords,
+    checkedAt: now.toISOString(),
+    sources: SOURCES.map((source) => ({
+      ...source,
+      words: counted
+        .filter(({ sourceId }) => sourceId === source.id)
+        .reduce((sum, { words }) => sum + words, 0),
+      readAt: now.toISOString(),
+    })),
+    matches: MATCHES,
+    notCompared: [
+      { kind: "bibliography", start: TEXT.indexOf(BIBLIOGRAPHY), end: TEXT.length } as const,
+    ],
+    internet: { passages: 9, notSearched: 2, pages: 31, wholeWeb: true },
+  };
+}
+
+type Check = { runs: boolean; checkedAt: Date | null };
+const CHECKS = new WeakMap<object, Map<string, Check>>();
+
+/** The work and the key of its check: one before submission, one per submitted version. */
+function accessOf(state: State, account: Account, documentId: string | undefined) {
+  const work = state.works.find((candidate) => candidate.documentId === documentId);
+  const reader = readerOf(state, work, account);
+  if (work === undefined || reader === null || (reader === "owner" && work.revision < 1)) {
+    return "not_found" as const;
+  }
+  const submitted = work.state === "submitted";
+  if (reader === "teacher" && !submitted) return "not_submitted" as const;
+  const checks = CHECKS.get(state) ?? new Map<string, Check>();
+  CHECKS.set(state, checks);
+  const key = `${work.documentId}#${submitted ? work.revision : "draft"}`;
+  return { version: { revision: Math.max(1, work.revision), submitted }, checks, key };
+}
+
+const PAGE = (id: string) => {
+  const source = SOURCES.find((candidate) => candidate.id === id);
+  const passages = MATCHES.filter(({ sourceId }) => sourceId === id).map(
+    ({ source: { before, text, after }, copy }) =>
+      `<p>${before}<mark id="${copy.fragment}" style="background:#c62828;color:#fff">${text}</mark>${after}</p>`,
+  );
+  return `<!doctype html><html lang="hr"><meta charset="utf-8"><title>${source?.title}</title><h1>${source?.title}</h1>${passages.join("")}</html>`;
+};
+
+export const SIMILARITY_HANDLERS: Handlers = {
+  "work.similarity.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const access = accessOf(state, account, params.documentId);
+    if (access === "not_found") return { error: "not_found" };
+    if (access === "not_submitted") return { status: 200, body: { state: "not_submitted" } };
+    const check = access.checks.get(access.key);
+    if (check === undefined) return { status: 200, body: { state: "none", ...access.version } };
+    if (check.runs) {
+      check.runs = false;
+      return { status: 200, body: { state: "running", ...access.version } };
+    }
+    return {
+      status: 200,
+      body: { state: "done", ...access.version, report: report(check.checkedAt ?? new Date(0)) },
+    } as never;
+  },
+  "work.similarity.post": ({ state, account, params, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const access = accessOf(state, account, params.documentId);
+    if (typeof access === "string") return { error: "not_found" };
+    if (!access.checks.has(access.key)) {
+      access.checks.set(access.key, { runs: true, checkedAt: now });
+    }
+    return { status: 202 };
+  },
+  "work.similarity-source.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const access = accessOf(state, account, params.documentId);
+    if (typeof access === "string" || access.checks.get(access.key)?.runs !== false) {
+      return { error: "not_found" };
+    }
+    const part = query.part ?? "page";
+    const id = params.sourceId ?? "";
+    if (!MATCHES.some(({ sourceId, copy }) => sourceId === id && copy.part === part)) {
+      return { error: "not_found" };
+    }
+    return part === "pdf"
+      ? {
+          status: 200,
+          body: new Blob(["%PDF-1.4\n% izmisljeno\n%%EOF\n"], { type: "application/pdf" }),
+        }
+      : { status: 200, body: new Blob([PAGE(id)], { type: "text/html" }) };
+  },
+};

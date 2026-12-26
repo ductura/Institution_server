@@ -42,6 +42,8 @@ const REQUIRED_AREAS = [
   "external/tsa",
   // EVID-JAVNO-SIDRO: the publication of the daily checkpoint outside our infrastructure and its witnesses.
   "external/anchor",
+  // PODUDARNOST-SRV (D-260): the client of the separate similarity service.
+  "external/similarity",
   "database",
   "log",
   "metrics",

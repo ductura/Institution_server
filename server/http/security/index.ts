@@ -17,5 +17,7 @@ export {
   STAGING_DEPLOYMENT,
   STRICT_TRANSPORT_SECURITY,
   type SecurityMode,
+  SOURCE_COPY_POLICY,
+  useSourceCopyPolicy,
 } from "./headers.ts";
 export { guardIdleSessions, IDLE_EXEMPT_ROUTE_IDS, needsIdleCheck } from "./idle-guard.ts";

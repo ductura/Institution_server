@@ -1345,6 +1345,16 @@ export {
   reportExclusionsPost,
 } from "./report-exclusions.ts";
 export {
+  SIMILARITY_MATCH_CATEGORIES,
+  SIMILARITY_UNREADABLE_REASONS,
+  SimilarityReport,
+  SimilarityState,
+  workSimilarityGet,
+  workSimilarityPost,
+  workSimilarityRoutes,
+  workSimilaritySourceGet,
+} from "./work-similarity.ts";
+export {
   LTI_COMMENT_MAX,
   LTI_FORM_MAX_BYTES,
   LTI_LAUNCH_PAGE,

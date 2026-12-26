@@ -3162,6 +3162,25 @@ const SESSION_ROUTES = {
     body: () => ({ text: "Vraćam u izvještaj." }),
     live: 404,
   },
+  // PODUDARNOST-SRV: the same on the similarity check, before the switch says it is off.
+  "work.similarity.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity",
+    body: () => undefined,
+    live: 200,
+  },
+  "work.similarity.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity",
+    body: () => undefined,
+    live: 503,
+  },
+  "work.similarity-source.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity/sources/1f43cecceb48b245",
+    body: () => undefined,
+    live: 404,
+  },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: the same on the student's explanation of a finding.
   "work.assistant-match-explanation.post": {
     method: "POST",

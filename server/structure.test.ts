@@ -20,6 +20,7 @@ const TEMPLATE_AREAS = [
   "external/srce-auth",
   "external/tsa",
   "external/anchor",
+  "external/similarity",
   "test-server",
   "roles",
   "legal",
