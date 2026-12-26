@@ -48,6 +48,7 @@ export {
 } from "./model/index.ts";
 export { sheetCellSha256, sheetCellsSha256, sheetTextSha256 } from "./step-hash.ts";
 export {
+  SHEET_REVISION_ZERO_SHA256,
   SHEET_REVISION_ZERO_SHEET_ID,
   applySheetStep,
   applySheetSteps,
