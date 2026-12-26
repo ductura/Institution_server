@@ -6,11 +6,22 @@
 -- confirms; nobody reads or writes a table directly; the confirmation follows
 -- the order of the contract (P1 to P4, P6 to P9), gives one event per import
 -- and never touches schema evidence. Every person, document and manifest
--- below is invented; the documents are those of the shared fixture.
+-- below is invented; the shared fixture is extended by a second document for Ana.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 SELECT no_plan();
+
+-- Only the document differs: same institution, assignment, owner and revision.
+SET LOCAL ROLE ductus_evidence;
+WITH extra AS (
+  INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+  VALUES ('doc-extra', pg_temp.id('fak_a'), 'project-a', pg_temp.id('ana'), pg_temp.h('d'))
+  RETURNING *
+)
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+SELECT id, institution_id, 0, principal_id, current_content_hash FROM extra;
+RESET ROLE;
 
 CREATE FUNCTION pg_temp.schema_print(p_schema text) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE
@@ -45,7 +56,8 @@ INSERT INTO imp VALUES
   ('i1', '0b5c2a7e-3f1d-4c8e-9a6b-000000000001'), ('i2', '0b5c2a7e-3f1d-4c8e-9a6b-000000000002'),
   ('i3', '0b5c2a7e-3f1d-4c8e-9a6b-000000000003'), ('i4', '0b5c2a7e-3f1d-4c8e-9a6b-000000000004'),
   ('i5', '0b5c2a7e-3f1d-4c8e-9a6b-000000000005'), ('i6', '0b5c2a7e-3f1d-4c8e-9a6b-000000000006'),
-  ('b1', '0b5c2a7e-3f1d-4c8e-9a6b-000000000007'), ('old', '0b5c2a7e-3f1d-4c8e-9a6b-0000000000ff');
+  ('b1', '0b5c2a7e-3f1d-4c8e-9a6b-000000000007'), ('extra', '0b5c2a7e-3f1d-4c8e-9a6b-000000000008'),
+  ('old', '0b5c2a7e-3f1d-4c8e-9a6b-0000000000ff');
 GRANT SELECT ON imp TO PUBLIC;
 CREATE FUNCTION pg_temp.i(p_name text) RETURNS text LANGUAGE sql STABLE AS $$ SELECT id FROM imp WHERE name = p_name $$;
 CREATE FUNCTION pg_temp.prepare(p_actor text, p_import text, p_manifest text DEFAULT NULL, p_sha text DEFAULT NULL,
@@ -174,6 +186,10 @@ SELECT is(pg_temp.confirm('tomo', 'i1', p_document => 'doc-b'), 'NOT_FOUND', 'An
 SELECT is(pg_temp.confirm('ana', 'i6'), 'NOT_FOUND', 'an import never prepared is not found');
 SELECT is(pg_temp.confirm('ana', 'i1', repeat('b', 64)), 'MANIFEST_MISMATCH', 'another reviewed hash is a mismatch (P2)');
 SELECT matches(pg_temp.confirm('closed', 'i1'), '^ZD401', 'a closed session confirms nothing (P6)');
+SELECT is(pg_temp.prepare('ana', 'extra', p_document => 'doc-extra'), 'prepared 0',
+  'Ana reviews her other document before confirming the first');
+SELECT is(pg_temp.prepare('tomo', 'b1', p_document => 'doc-b'), 'prepared 0',
+  'Tomo reviews another work on revision zero before Ana confirms hers');
 SELECT is(pg_temp.confirm('ana', 'i1'), 'confirmed', 'Ana confirms her reviewed import');
 CREATE TEMP TABLE first_event AS SELECT event_id::text AS id FROM collaboration.import_confirmation WHERE import_id = pg_temp.i('i1')::uuid;
 SELECT is(pg_temp.event_of('ana', 'i1'), (SELECT id FROM first_event), 'a retry answers the same event (P1, P8)');
@@ -191,7 +207,9 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM collaboration.prepare_i
 SELECT is(pg_temp.confirm('ana', 'i2'), 'REVISION_CHANGED', 'and gives it no later time, so the import stays refused');
 SELECT is(pg_temp.prepare('ana', 'i6'), 'prepared 0', 'the text of i1 never reached the work, so Ana chooses the file again');
 SELECT is(pg_temp.confirm('ana', 'i6'), 'confirmed', 'an import reviewed after that confirmation passes: nobody is locked out');
-SELECT is(pg_temp.prepare('tomo', 'b1', p_document => 'doc-b') || ', ' || pg_temp.confirm('tomo', 'b1', p_document => 'doc-b'), 'prepared 0, confirmed',
+SELECT is(pg_temp.confirm('ana', 'extra', p_document => 'doc-extra'), 'confirmed',
+  'confirmations for the first document do not block her other document');
+SELECT is(pg_temp.confirm('tomo', 'b1', p_document => 'doc-b'), 'confirmed',
   'an import of another work is not touched by them');
 
 -- Expired (P3): an import prepared 61 minutes ago, written by the owner role.

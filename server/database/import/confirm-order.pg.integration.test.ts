@@ -160,7 +160,13 @@ it("confirms one of two imports reviewed over one revision, and the one reviewed
   try {
     await saving.query("BEGIN");
     await saving.query("SELECT 1 FROM evidence.document WHERE id = $1 FOR UPDATE", [document]);
-    answers = Promise.all([...pair.map(confirm), prepare(third)]);
+    // Queue both confirmations before the next preparation. All three statements start
+    // before the winner can take its timestamp, so statement_timestamp() would be stale.
+    await saving.query("SELECT collaboration.lock_import_order($1)", [document]);
+    const confirmations = pair.map(confirm);
+    for (const pending of confirmations) pending.catch(() => undefined);
+    await waitForBlocked(2);
+    answers = Promise.all([...confirmations, prepare(third)]);
     // Held here in case the wait fails first; the assertion below still reads it.
     answers.catch(() => undefined);
     await waitForBlocked(3);
@@ -182,6 +188,15 @@ it("confirms one of two imports reviewed over one revision, and the one reviewed
     [document],
   );
   expect(persisted.rows).toEqual([{ id: winner.id }]);
+  // Compare in PostgreSQL to retain microsecond precision.
+  const order = await admin.query(
+    `SELECT e.prepared_at > c.confirmed_at AS later
+       FROM collaboration.import_event e JOIN collaboration.import_confirmation c USING (document_id)
+      WHERE e.import_id = $1 AND c.import_id = $2`,
+    [third.id, winner.id],
+  );
+  expect(order.rows).toEqual([{ later: true }]);
+  expect(await confirm(third)).toBe("confirmed");
   // The text of the confirmed import never reached the work; choosing the file again still works.
   const again = importOf();
   expect(await prepare(again)).toBe("prepared");
