@@ -356,3 +356,28 @@ describe("a table in the PDF of the Merlin package", () => {
     expect(pages.length).toBeGreaterThan(0);
   });
 });
+
+it("renders v5 table width, centring, minimum row height and column alignment in the PDF", async () => {
+  const [page] = await pagesOf([
+    table({
+      widthPercent: 60,
+      align: "center",
+      rowHeights: [0, 80, 0],
+      columnAligns: ["left", "center", "right"],
+    }),
+  ]);
+  const [plain] = await pagesOf([table()]);
+  const horizontal = page!.rules.filter((rule) => rule.to - rule.x > 1);
+  const from = Math.min(...horizontal.map((rule) => rule.x));
+  const to = Math.max(...horizontal.map((rule) => rule.to));
+  expect(from).toBeCloseTo(LEFT + TEXT_WIDTH * 0.2, 0);
+  expect(to - from).toBeCloseTo(TEXT_WIDTH * 0.6, 0);
+  const rowEdges = [...new Set(horizontal.map((rule) => Math.round(rule.y)))].sort((a, b) => b - a);
+  expect(rowEdges[1]! - rowEdges[2]!).toBeGreaterThanOrEqual(79);
+  expect(word(page!, "Udio").to).toBeCloseTo(word(page!, "40 %").to, 0);
+  expect(word(page!, "Iznos").x + word(page!, "Iznos").to).toBeCloseTo(
+    word(page!, "120").x + word(page!, "120").to,
+    0,
+  );
+  expect(word(plain!, "Mjesec").text).toBe(word(page!, "Mjesec").text);
+});

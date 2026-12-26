@@ -467,7 +467,9 @@ describe("document v5", () => {
         { type: "codeBlock", id: id(6), caption: "Zbroj", children: [t("x = 1")] },
       ),
     );
-    const plain = (part: string) => part.replace(/<[^>]*>/g, "");
+    // Read the literal synthetic text runs for assertions; never sanitize XML for display.
+    const plain = (part: string) =>
+      Array.from(part.matchAll(/(?:^|>)([^<>]+)(?=<|$)/gu), (match) => match[1]).join("");
     const targets = new Map(
       [...xml.matchAll(/<text:bookmark-start text:name="(\w+)"\/>(.*?)<text:bookmark-end/g)].map(
         ([, name, inner]) => [name, plain(inner!)] as const,
