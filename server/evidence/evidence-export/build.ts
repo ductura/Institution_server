@@ -11,6 +11,7 @@
 // own history of the work (rule 7). The same input gives the same bytes.
 import {
   canonicalizeJcs,
+  verifyCanonicalEvidencePayloadV2,
   type EvidenceDomainKey,
   type JcsJsonValue,
   type SignedEvidenceReceiptV2,
@@ -21,6 +22,7 @@ import {
   EVIDENCE_EXPORT_FILES as FILES,
   EVIDENCE_EXPORT_FORMAT,
   MAX_EVIDENCE_EXPORT_BYTES,
+  MAX_EVIDENCE_EXPORT_FILE_BYTES as MAX,
   MAX_EVIDENCE_EXPORT_SEGMENTS,
   receiptFileName,
   segmentFileName,
@@ -81,6 +83,44 @@ export function noticeText(notice: EvidenceExportNotice): string {
   return `${[notice.notSubmission, notice.integrity, notice.times, notice.contents, notice.check].join("\n\n")}\n`;
 }
 
+// Keep each observed combination together, in first occurrence order. The
+// profile id can contain arbitrary text. Only print plain identifiers here.
+// The builder still checks the entire chain and its receipts before release.
+async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array | null> {
+  const { notice, segments } = input;
+  const labels = notice.versions;
+  const header =
+    [
+      noticeText(notice),
+      `${labels.server} ${notice.serverVersion}`,
+      `${labels.api} ${notice.apiVersion}`,
+      `${labels.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`,
+      labels.unknownClient,
+      segments.length ? labels.rules : labels.empty,
+    ].join("\n") + "\n";
+  const lines = new Set<string>();
+  let remaining = MAX.notice - utf8.encode(header + labels.shortened + "\n").byteLength;
+  let shortened = false;
+  for (const bytes of segments) {
+    const verified = await verifyCanonicalEvidencePayloadV2(bytes);
+    if (!verified.ok) return null;
+    const { evidenceSchema, captureContext, evidenceProfileId } = verified.segment;
+    if (!/^[a-zA-Z0-9._-]+$/u.test(evidenceProfileId)) {
+      shortened = true;
+      continue;
+    }
+    const line = `${evidenceSchema} / ${captureContext.transactionFormat} / ${evidenceProfileId}\n`;
+    if (lines.has(line)) continue;
+    remaining -= utf8.encode(line).byteLength;
+    if (remaining < 0) {
+      shortened = true;
+      break;
+    }
+    lines.add(line);
+  }
+  return utf8.encode(header + [...lines].join("") + (shortened ? labels.shortened + "\n" : ""));
+}
+
 async function hexSha256(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>);
   return Buffer.from(digest).toString("hex");
@@ -125,11 +165,19 @@ export async function buildEvidenceExport(
     createdAt: wholeMinute(note.createdAt),
   }));
   body.set(FILES.notes, jcs(notes));
-  body.set(FILES.notice, utf8.encode(noticeText(input.notice)));
 
   let total = 0;
   for (const bytes of body.values()) total += bytes.byteLength;
   if (total > MAX_EVIDENCE_EXPORT_BYTES) return { status: "refused", reason: "too_large" };
+
+  if (input.segments.some((segment) => segment.byteLength > MAX.segment))
+    return { status: "refused", reason: "file_too_large" };
+  const notice = await versionedNotice(input);
+  if (!notice) return { status: "refused", reason: "chain_invalid" };
+  if (notice.byteLength > MAX.notice) return { status: "refused", reason: "file_too_large" };
+  if (total + notice.byteLength > MAX_EVIDENCE_EXPORT_BYTES)
+    return { status: "refused", reason: "too_large" };
+  body.set(FILES.notice, notice);
 
   // Code point order, as the manifest lists them.
   const names = [...body.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));

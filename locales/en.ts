@@ -2171,6 +2171,16 @@ const en = {
     sheet: "Submission states",
   },
   evidenceExport: {
+    versions: {
+      server: "Server version at export",
+      api: "API version at export",
+      chain: "Chain format",
+      unknownClient: "The version of the application used to write the work is unknown.",
+      rules:
+        "Rules recorded in confirmed segments (segment schema / transaction format / capture profile)",
+      empty: "There are no confirmed segments.",
+      shortened: "The list is shortened. The individual segments contain all the identifiers.",
+    },
     notSubmission:
       "This is not a submission. The file holds the record of your work up to the last revision the server confirmed. A work is submitted only in the application.",
     integrity:

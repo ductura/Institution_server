@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
+import { NOTICE } from "../../../test-support/evidence-export/index.ts";
 import { unzipStored } from "../../../test-support/portable-record/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { verifyEvidenceExport } from "../../evidence/index.ts";
@@ -94,6 +95,7 @@ it("keeps the note, exports it, refuses an empty one, and shows it to the teache
           { withActor },
           // Nothing is read from storage: the only segment is not confirmed yet.
           { payloads: { readImmutable: async () => ({ status: "not_found" }) } },
+          NOTICE.serverVersion,
         ),
       ],
     });
