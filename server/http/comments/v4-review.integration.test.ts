@@ -13,7 +13,7 @@ const DOC = "izmisljeni-rad-v4";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000e3";
 const PACKAGE = "paket-izmisljeni-v4-komentari";
 const REVIEWED_AT = new Date("2026-11-21T09:00:00.000Z");
-it("returns V4 tables and code from the submitted range and preserves the old response", async () => {
+it("returns V4 tables and code from the submitted range and shows them as text in the old response", async () => {
   const { tableId, codeId, originalCode, codeEdit, rows, editedRows } = V4_REVIEW;
   const { segments, hashes } = buildV4ReviewWork(DOC);
   const store = new InMemoryEvidencePayloadStore();
@@ -111,8 +111,20 @@ it("returns V4 tables and code from the submitted range and preserves the old re
     expect(JSON.stringify(body)).not.toContain("SAMO_NACRT");
     expect(readImmutable.mock.calls.map(([key]) => key.segmentHash)).toEqual(hashes.slice(0, 5));
     const legacy = await fetch(url, { headers });
-    expect(legacy.status).toBe(503);
-    expect(await legacy.json()).toMatchObject({ code: "unavailable" });
+    expect(legacy.status).toBe(200);
+    const plain: unknown = await legacy.json();
+    const lines = (cells: string[][]) => cells.map((row) => row.join("\t")).join("\n");
+    // The kinds it always had, for a client that knows no table and no code block.
+    expect(plain).toMatchObject({
+      changed: true,
+      blocks: expect.arrayContaining([
+        { kind: "paragraph", text: lines(rows), change: "removed" },
+        { kind: "paragraph", text: lines(editedRows), change: "added" },
+        { kind: "paragraph", text: `${code.caption}\n${originalCode}`, change: "removed" },
+        { kind: "paragraph", text: `${code.caption}\n${originalCode}${codeEdit}`, change: "added" },
+      ]),
+    });
+    expect(JSON.stringify(plain)).not.toContain("SAMO_NACRT");
   } finally {
     await server.close();
   }
