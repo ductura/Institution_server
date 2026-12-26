@@ -129,6 +129,16 @@ describe("table (contract v4 §5.1)", () => {
     ]);
   });
 
+  it("writes the heading row again on every page, except above an area merged over rows", () => {
+    const headings = (merges?: object[]) =>
+      (xmlOf(docOf(table(1, merges && { merges }))).get("word/document.xml") ?? "").match(
+        /<w:tblHeader\/>/gu,
+      )?.length;
+    expect(headings()).toBe(1);
+    expect(headings([{ row: 1, column: 0, rowSpan: 1, columnSpan: 2 }])).toBe(1);
+    expect(headings([{ row: 1, column: 0, rowSpan: 2, columnSpan: 1 }])).toBeUndefined();
+  });
+
   it("prints caption, header, fills, stripes, merges, escaped cells and source", () => {
     const doc =
       xmlOf(
@@ -140,7 +150,12 @@ describe("table (contract v4 §5.1)", () => {
         ),
       ).get("word/document.xml") ?? "";
     expect(doc).toContain("Tablica 1. Kompostiranje");
-    expect(doc).toContain("<w:tblHeader/>");
+    // Every row stays whole on a page. The first row is
+    // not marked for LibreOffice's sake (table-rows.test.ts): its lines are kept together instead.
+    const rows = doc.match(/<w:tr>.*?<\/w:tr>/gu) ?? [];
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.map((row) => row.includes("<w:cantSplit/>"))).toEqual(rows.map((_, r) => r > 0));
+    expect(rows.map((row) => row.includes("<w:keepLines/>"))).toEqual(rows.map((_, r) => r === 0));
     expect(doc).toContain('w:fill="dce6f2"');
     expect(doc).toContain('w:fill="fff2cc"');
     expect(doc).toContain('w:fill="f2f2f2"');

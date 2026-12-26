@@ -5,6 +5,7 @@
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
 import type { TableLines } from "../../domain/index.ts";
+import { tableFitOf } from "./table-fit.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { xmlEscape } from "./xml.ts";
@@ -64,6 +65,7 @@ type Context = {
   readonly paragraphs: StyleBook;
   readonly cells: StyleBook;
   readonly tables: StyleBook;
+  readonly rows: StyleBook;
   readonly columns: StyleBook;
   readonly frames: StyleBook;
   readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
@@ -226,13 +228,17 @@ function tableXml(
   b: TableBlock,
   widthTwips: number,
   lead: Lead,
-  captionBelow: boolean,
-  lines: TableLines = "grid",
+  page: PageSetup,
 ): string {
+  const captionBelow = page.captions?.table === "below";
+  const lines: TableLines = page.tableLines ?? "grid";
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
   ctx.tableCount += 1;
   const column = Math.floor(widthTwips / columns);
+  const fit = tableFitOf(b, new Array<number>(columns).fill(column), page);
+  // A taller table kept whole would leave its caption alone on the page before.
+  const whole = page.tableWhole === true && fit.table;
   const colStyle = ctx.columns.get(
     String(column),
     (name) =>
@@ -242,11 +248,19 @@ function tableXml(
   const own = captionBelow ? lead : {};
   const flow =
     (own.breakBefore ? ' fo:break-before="page"' : "") +
-    (captionBelow ? ' fo:keep-with-next="always"' : "");
+    (captionBelow || (whole && b.source) ? ' fo:keep-with-next="always"' : "") +
+    (whole ? ' style:may-break-between-rows="false"' : "");
   const tableStyle = ctx.tables.get(
     `${column * columns} ${own.master ?? ""}${flow}`,
     (name) =>
       `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(column * columns)}" table:align="left"${flow}/></style:style>`,
+  );
+  // A row stays whole on a page, unless one may be taller than a page (table-fit.ts).
+  const keep = fit.rows ? "always" : "auto";
+  const rowStyle = ctx.rows.get(
+    keep,
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-row"><style:table-row-properties fo:keep-together="${keep}"/></style:style>`,
   );
   const rows = b.rows
     .map((_row, r) => {
@@ -255,7 +269,10 @@ function tableXml(
       const cells = Array.from({ length: columns }, (_, c) =>
         tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines),
       ).join("");
-      return { inHeader, xml: `<table:table-row>${cells}</table:table-row>` };
+      return {
+        inHeader,
+        xml: `<table:table-row table:style-name="${rowStyle}">${cells}</table:table-row>`,
+      };
     })
     .reduce(
       (acc, row) =>
@@ -484,6 +501,7 @@ export function renderOdt(
     paragraphs: new StyleBook("P"),
     cells: new StyleBook("C"),
     tables: new StyleBook("Tbl"),
+    rows: new StyleBook("Row"),
     columns: new StyleBook("Col"),
     frames: new StyleBook("Fr"),
     images: [],
@@ -507,7 +525,7 @@ export function renderOdt(
     const width = textWidthOf(page, landscape);
     body.push(
       b.kind === "table"
-        ? tableXml(ctx, b, width, lead, page.captions?.table === "below", page.tableLines)
+        ? tableXml(ctx, b, width, lead, page)
         : b.kind === "image"
           ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
           : block(ctx, b, lead),
@@ -517,7 +535,7 @@ export function renderOdt(
   const content =
     `${HEAD}<office:document-content ${NS}>` +
     '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
-    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
+    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.rows.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
     `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
   const manifest =
     `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +

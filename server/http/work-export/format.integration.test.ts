@@ -38,6 +38,7 @@ const FORMAT: FacultyFormat = {
   titlePageTemplateId: null,
   declarationId: null,
   tableLines: "grid" as const,
+  tableWhole: null,
   rules: [
     {
       ruleId: "demo-profil--margins",
