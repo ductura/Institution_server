@@ -102,6 +102,17 @@ export type EvidenceExportNote = {
 
 /** The texts of the notice file, from the catalogue (locales, `evidenceExport`). */
 export type EvidenceExportNotice = {
+  readonly serverVersion: string;
+  readonly apiVersion: string;
+  readonly versions: {
+    readonly server: string;
+    readonly api: string;
+    readonly chain: string;
+    readonly unknownClient: string;
+    readonly rules: string;
+    readonly empty: string;
+    readonly shortened: string;
+  };
   readonly notSubmission: string;
   readonly integrity: string;
   readonly times: string;

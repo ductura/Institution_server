@@ -44,6 +44,7 @@ const names = [
   "nika",
   "mila",
   "tara",
+  "lana",
 ] as const;
 const teachers: readonly string[] = ["vesna", "marko"];
 type Name = (typeof names)[number];
@@ -63,6 +64,7 @@ const documents = {
   nika: `doc-nika-${suffix}`,
   mila: `doc-mila-${suffix}`,
   tara: `doc-tara-${suffix}`,
+  lana: `doc-lana-${suffix}`,
 } as const;
 type Student = keyof typeof documents;
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
@@ -305,7 +307,9 @@ async function cleanUp() {
     // Disposable synthetic rows only; the append-only triggers stay active in normal operation.
     await client.query("SET LOCAL session_replication_role = replica");
     for (const table of [
+      "institution.request_key",
       "collaboration.work_grade",
+      "collaboration.assessment_publication",
       "collaboration.work_rubric_level",
       "audit.access_log",
       "evidence.submission_return",
@@ -463,6 +467,120 @@ describe("an assessment against a new submission, over two real connections", ()
     expect(await returning).toEqual({ value: "returned", code: null });
     expect(await stored(document)).toEqual({ grades: 1, marks: 1 });
   });
+});
+
+// OC-85: pin down the transitions a fresh confirmation must distinguish. No second-factor
+// policy here. A change needs a reason even if a draft already holds the new value.
+it("decides first publication, retry and correction under the lock, including after a draft", async () => {
+  const document = documents.lana;
+  const submission = await firstSubmission("lana");
+  const teacher = people.vesna.token;
+  const write =
+    (sql: string, ...args: unknown[]) =>
+    async (tx: ActorTransaction) =>
+      (await tx.query<{ created: boolean }>(sql, [document, ...args])).rows[0]!.created;
+  const shown = () =>
+    withActor(
+      people.lana.token,
+      async (tx) =>
+        (
+          await tx.query<{ grade: string; previousGrade: string | null; points: number | null }>(
+            'SELECT grade, previous_grade AS "previousGrade", points::int FROM collaboration.read_work_grade($1)',
+            [document],
+          )
+        ).rows,
+    );
+  const justified = await withActor(
+    teacher,
+    write(
+      "SELECT created FROM collaboration.publish_assessment($1, 0, '[]', 'Ogledno obrazloženje.')",
+    ),
+  );
+  expect(justified).toBe(true);
+  expect(await shown()).toEqual([]);
+
+  // Both writers initially see no grade. The second must wait, then see a correction
+  // requiring a reason. A decision from its original snapshot would allow a second first grade.
+  const first = write("SELECT collaboration.put_work_grade($1, '3', NULL, true) AS created");
+  const publish = hold(teacher, first);
+  let correction: ReturnType<typeof settle<boolean>>;
+  try {
+    expect(await publish.answered).toBe(true);
+    correction = settle(
+      withActor(
+        teacher,
+        write(
+          "SELECT collaboration.put_work_grade_for_submission($1, $2::uuid, '4', NULL, true, true, NULL, NULL) AS created",
+          submission,
+        ),
+      ),
+    );
+    await waitForBlocked("put_work_grade_for_submission");
+  } finally {
+    publish.release();
+  }
+  await publish.done;
+  expect(await correction).toEqual({ value: null, code: "ZD422" });
+  expect(await withActor(teacher, first)).toBe(false);
+  expect((await stored(document)).grades).toBe(1);
+  const initial = { grade: "3", previousGrade: null, points: null };
+  expect(await shown()).toEqual([initial]);
+
+  const change = write(
+    "SELECT collaboration.put_work_grade_with_key($1, $2::uuid, $3::uuid, '4', 'Ispravak.', true, false, 80, 100) AS created",
+    randomUUID(),
+    submission,
+  );
+  expect(await withActor(teacher, change)).toBe(true);
+  const changed = { grade: "4", previousGrade: "3", points: 80 };
+  expect(await shown()).toEqual([initial, changed]);
+  expect(
+    await withActor(
+      teacher,
+      write(
+        "SELECT collaboration.put_work_grade($1, '5', 'Novi nacrt.', false, 80, 100) AS created",
+      ),
+    ),
+  ).toBe(true);
+
+  // The key replays the earlier success without undoing the draft. Publishing that draft
+  // still changes the student's grade even though it matches the latest teacher row.
+  expect(await withActor(teacher, change)).toBe(false);
+  const publishDraft = (reason: string | null) =>
+    withActor(
+      teacher,
+      write(
+        "SELECT collaboration.put_work_grade_for_rubric($1, 0, true, $2::uuid, NULL, '5', $3, true, true, NULL, NULL) AS created",
+        submission,
+        reason,
+      ),
+    );
+  expect(await settle(publishDraft(null))).toEqual({ value: null, code: "ZD422" });
+  expect((await stored(document)).grades).toBe(3);
+  expect(await shown()).toEqual([initial, changed]);
+  expect(await publishDraft("Nakon pregleda.")).toBe(true);
+  expect(await publishDraft(null)).toBe(false);
+  expect((await stored(document)).grades).toBe(4);
+  const final = { grade: "5", previousGrade: "4", points: 80 };
+  expect(await shown()).toEqual([initial, changed, final]);
+
+  // A points-only correction has the same grade but is a new publication.
+  const points = (reason: string | null) =>
+    withActor(
+      teacher,
+      write("SELECT collaboration.put_work_grade($1, '5', $2, true, 95, 100) AS created", reason),
+    );
+  expect(await settle(points(null))).toEqual({ value: null, code: "ZD422" });
+  expect(await shown()).toEqual([initial, changed, final]);
+  expect(await points("Ispravak bodova.")).toBe(true);
+  expect(await points(null)).toBe(false);
+  expect((await stored(document)).grades).toBe(5);
+  expect(await shown()).toEqual([
+    initial,
+    changed,
+    final,
+    { grade: "5", previousGrade: "5", points: 95 },
+  ]);
 });
 
 // OC-7 (attack plan Ductus#2094, 6.2): a grade and a new rubric version hold the same assignment row,
