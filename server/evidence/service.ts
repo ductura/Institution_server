@@ -486,7 +486,12 @@ async function prepareAndCommit(
         if (verdict === "refused" || (requiresReplay && verdict !== "ok")) return true;
         if (ordinary && ordinaryImport && body !== null) {
           const snapshot = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(body));
-          if (!snapshot.ok || snapshot.sha256 !== state.documentHash) return true;
+          if (
+            !snapshot.ok ||
+            snapshot.sha256 !== state.documentHash ||
+            (snapshot.document.schemaVersion !== 4 && snapshot.document.schemaVersion !== 5)
+          )
+            return true;
           return (
             ordinaryImportContentSha256({
               before: snapshot.document,
