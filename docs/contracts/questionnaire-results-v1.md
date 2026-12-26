@@ -1,6 +1,6 @@
 # Rezultati upitnika za studente v1
 
-Zadatak: STE-UPI-1-SRV (nalog orkestratora, Ductus#2083). Status: **aditivno, unatrag kompatibilno** (API minor 1.472.0; tri nove rute i jedno neobavezno polje, bez novih kodova grešaka). Migracija: `db/main/migrations/20261228010000_questionnaire_results.sql`. Objave rezultata dosad nije bilo: upitnik je imao samo stanja `draft`, `open` i `closed`.
+Zadatak: STE-UPI-1-SRV (nalog orkestratora, Ductus#2083). Status: **aditivno, unatrag kompatibilno** (API minor 1.472.0; četiri nove rute, bez promjene postojećih i bez novih kodova grešaka). Migracija: `db/main/migrations/20261228010000_questionnaire_results.sql`. Objave rezultata dosad nije bilo: upitnik je imao samo stanja `draft`, `open` i `closed`.
 
 ## Načela
 
@@ -15,12 +15,16 @@ Zadatak: STE-UPI-1-SRV (nalog orkestratora, Ductus#2083). Status: **aditivno, un
 | Operacija                                | Ruta                                               | Pristup            |
 | ---------------------------------------- | -------------------------------------------------- | ------------------ |
 | `teacher.questionnaire-results.post`     | `POST /api/v1/teacher/questionnaires/{id}/results` | `course_teacher`   |
+| `teacher.questionnaire-results.get`      | `GET /api/v1/teacher/questionnaires/{id}/results`  | `course_teacher`   |
 | `student.questionnaire-results.list.get` | `GET /api/v1/student/questionnaire-results`        | `student_enrolled` |
 | `student.questionnaire-results.get`      | `GET /api/v1/student/questionnaires/{id}/results`  | `student_enrolled` |
 
 ```
 POST /teacher/questionnaires/{id}/results            (bez tijela)
 -> 200 { id, publishedOn }
+
+GET /teacher/questionnaires/{id}/results
+-> 200 { id, publishedOn }                           (dan ili null)
 
 GET /student/questionnaire-results
 -> 200 { questionnaires: [{ id, courseId, title, publishedOn }] }
@@ -32,7 +36,7 @@ GET /student/questionnaires/{id}/results
 
 - `options` (`single`, `multiple`): `[{ code, label, count }]` svih opcija po redoslijedu autora; `steps` (`scale`): `[{ value, count }]` svih koraka; `mean` (`scale`, `number`): prosjek na dvije decimale. Što se na vrstu pitanja ne odnosi je `null`.
 - `answerCount: null` znači da je odgovora manje od 5; tada su i ostale brojke `null`.
-- Obrazac nastavnika (`GET /teacher/questionnaires/{id}` i odgovori na stvaranje i izmjenu) ima i neobavezno `resultsPublishedOn` (dan ili `null`).
+- Je li objavljeno nastavnik čita zasebnom rutom, a ne novim poljem u obrascu upitnika: web odbija polje koje ne poznaje ([scripts/ci/README.md](../../scripts/ci/README.md)).
 - Greške: 401 `unauthorized`, 403 (zaštita istog podrijetla), 404 `not_found`, 409 `conflict` (upitnik nije zatvoren ili ima manje od 5 listova), 503 `unavailable`. Odgovor izvan ugovora je 503 i ne šalje se. Svaki odgovor je `cache-control: no-store`.
 
 ## Granice

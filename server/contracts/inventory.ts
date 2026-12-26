@@ -1055,7 +1055,7 @@ export const SERVER_SOURCES: Readonly<
   },
   // STE-UPI-1-SRV: a teacher publishes the results of a questionnaire, its students read the totals; Ductus has no such route.
   "app/api/teacher/questionnaires/[id]/results/route.ts": {
-    methods: ["POST"],
+    methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
   },
   "app/api/student/questionnaire-results/route.ts": {

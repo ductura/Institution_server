@@ -1,6 +1,7 @@
 // The published results of a questionnaire (STE-UPI-1-SRV; docs/contracts/questionnaire-results-v1.md):
 //
 //   POST /api/v1/teacher/questionnaires/{id}/results   a teacher of the course publishes them, once
+//   GET  the same path                                 for them: the day of the publication, or null
 //   GET  /api/v1/student/questionnaire-results         those the student may read
 //   GET  /api/v1/student/questionnaires/{id}/results   one of them, only as totals
 //
@@ -29,7 +30,7 @@ const BODY_TIMEOUT_MS = 5_000;
 
 export type QuestionnaireResultsPort = Pick<
   ReturnType<typeof createQuestionnaireStore>,
-  "publishResults" | "resultsForStudent" | "readResultsForStudent"
+  "publishResults" | "resultsDay" | "resultsForStudent" | "readResultsForStudent"
 >;
 
 /** The refusals the database functions give, by code; anything else is a failure (503). */
@@ -94,6 +95,10 @@ export function createQuestionnaireResultsRoutes(port: QuestionnaireResultsPort)
     route(contractOf("teacher.questionnaire-results.post"), async (token, id) => ({
       id,
       publishedOn: await port.publishResults(token, id),
+    })),
+    route(contractOf("teacher.questionnaire-results.get"), async (token, id) => ({
+      id,
+      publishedOn: await port.resultsDay(token, id),
     })),
     route(contractOf("student.questionnaire-results.list.get"), async (token) => ({
       questionnaires: await port.resultsForStudent(token),

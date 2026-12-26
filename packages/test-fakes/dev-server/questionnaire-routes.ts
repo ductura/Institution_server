@@ -26,7 +26,6 @@ type Questionnaire = {
   title: string;
   state: "draft" | "open" | "closed";
   questions: Question[];
-  resultsPublishedOn: string | null;
 };
 type Sent = {
   title: string;
@@ -44,7 +43,7 @@ export const RESULTS_QUESTIONNAIRE_ID = "b2000000-0000-4000-8000-000000000001";
 export const UNPUBLISHED_QUESTIONNAIRE_ID = "b2000000-0000-4000-8000-000000000002";
 
 function closedWithResults(id: string, title: string, publishedOn: string | null): Questionnaire {
-  return {
+  const made: Questionnaire = {
     id,
     courseId: IDS.course,
     title,
@@ -61,9 +60,13 @@ function closedWithResults(id: string, title: string, publishedOn: string | null
       { kind: "scale", text: "Koliko vam je to važno?", scale: { min: 1, max: 3 } },
       { kind: "text", text: "Što biste promijenili?" },
     ]),
-    resultsPublishedOn: publishedOn,
   };
+  if (publishedOn !== null) publishedDays.set(made, publishedOn);
+  return made;
 }
+
+/** The day the results of a questionnaire were published; none when they are not. */
+const publishedDays = new WeakMap<Questionnaire, string>();
 
 /** The totals of the six invented sheets; two answer the text question, which is too few to show. */
 function totalsOf({ id, order, kind, text, options }: Question) {
@@ -81,12 +84,13 @@ function totalsOf({ id, order, kind, text, options }: Question) {
 
 /** The questionnaires with published results in the courses the student is enrolled in. */
 function resultsFor(state: State, account: Account): (Questionnaire & { publishedOn: string })[] {
-  return store(state).flatMap((q) =>
-    q.resultsPublishedOn !== null &&
-    state.courses.some((c) => c.id === q.courseId && c.studentIds.includes(account.id))
-      ? [{ ...q, publishedOn: q.resultsPublishedOn }]
-      : [],
-  );
+  return store(state).flatMap((q) => {
+    const publishedOn = publishedDays.get(q);
+    return publishedOn !== undefined &&
+      state.courses.some((c) => c.id === q.courseId && c.studentIds.includes(account.id))
+      ? [{ ...q, publishedOn }]
+      : [];
+  });
 }
 
 // Keyed by the courses array, which a reset of the state replaces (the State object itself is kept).
@@ -123,7 +127,6 @@ function store(state: State): Questionnaire[] {
           },
           { kind: "text", text: "Što vas sprječava?" },
         ]),
-        resultsPublishedOn: null,
       },
       closedWithResults(RESULTS_QUESTIONNAIRE_ID, "Navike čitanja", "2026-11-20"),
       closedWithResults(UNPUBLISHED_QUESTIONNAIRE_ID, "Prijevoz do fakulteta", null),
@@ -266,7 +269,6 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
       title: sent.title,
       state: "draft",
       questions: questionsOf(sent.questions),
-      resultsPublishedOn: null,
     };
     store(state).push(made);
     key.remember(made.id);
@@ -303,8 +305,14 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
     if (typeof found === "string") return { error: found };
     // Only the two seeded questionnaires have enough sheets.
     if (found.state !== "closed" || !found.id.startsWith("b2")) return { error: "conflict" };
-    found.resultsPublishedOn ??= "2026-12-01";
-    return { status: 200, body: { id: found.id, publishedOn: found.resultsPublishedOn } };
+    const publishedOn = publishedDays.get(found) ?? "2026-12-01";
+    publishedDays.set(found, publishedOn);
+    return { status: 200, body: { id: found.id, publishedOn } };
+  },
+  "teacher.questionnaire-results.get": ({ state, account, params }) => {
+    const found = reach(state, account, params.id);
+    if (typeof found === "string") return { error: found };
+    return { status: 200, body: { id: found.id, publishedOn: publishedDays.get(found) ?? null } };
   },
   "student.questionnaire-results.list.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };

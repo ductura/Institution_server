@@ -3529,6 +3529,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.questionnaire-results.list.get": {
     method: "GET",
     path: "/api/v1/student/questionnaire-results",

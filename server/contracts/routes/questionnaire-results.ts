@@ -99,6 +99,31 @@ export const teacherQuestionnaireResultsPost = defineRoute({
   ],
 });
 
+export const teacherQuestionnaireResultsGet = defineRoute({
+  id: "teacher.questionnaire-results.get",
+  method: "GET",
+  path: "/api/v1/teacher/questionnaires/{id}/results",
+  inventory: "app/api/teacher/questionnaires/[id]/results/route.ts",
+  access: "course_teacher",
+  summary:
+    "Whether the results of a questionnaire are published, for a teacher of its course: {id, publishedOn}, the day of the publication or null. A student, a teacher of another course, another institution, an unknown and a malformed id all read the same 404.",
+  request: { params: IdParams },
+  responses: [
+    {
+      status: 200,
+      description: "the day of the publication, or null",
+      body: closed({ id: Uuid, publishedOn: Type.Union([Day, Type.Null()]) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const studentQuestionnaireResultsListGet = defineRoute({
   id: "student.questionnaire-results.list.get",
   method: "GET",
@@ -141,6 +166,7 @@ export const studentQuestionnaireResultsGet = defineRoute({
 
 export const questionnaireResultsRoutes = [
   teacherQuestionnaireResultsPost,
+  teacherQuestionnaireResultsGet,
   studentQuestionnaireResultsListGet,
   studentQuestionnaireResultsGet,
 ] as const;

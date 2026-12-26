@@ -36,8 +36,6 @@ export type QuestionnaireForm = {
   state: QuestionnaireState;
   participated: boolean;
   questions: QuestionnaireQuestion[];
-  /** The day the results were published (YYYY-MM-DD); null when not, and always in a student's form. */
-  resultsPublishedOn: string | null;
 };
 export type QuestionnaireListItem = {
   id: string;
@@ -89,7 +87,6 @@ type FormRow = {
   body: string;
   options: QuestionOption[] | null;
   scale: QuestionScale | null;
-  resultsPublishedOn?: string | null;
 };
 
 const CREATE = "SELECT app.create_questionnaire($1::uuid, $2::text, $3::jsonb) AS id";
@@ -101,8 +98,7 @@ const LIST = `SELECT id, title, state, to_char(created_on, 'YYYY-MM-DD') AS "cre
     question_count AS "questionCount", response_count AS "responseCount"
   FROM app.teacher_questionnaires($1::uuid)`;
 const TEACHER_FORM = `SELECT questionnaire_id AS "questionnaireId", course_id AS "courseId", title, state,
-    question_id AS "questionId", ord, kind, body, options, scale,
-    to_char(results_published_on, 'YYYY-MM-DD') AS "resultsPublishedOn"
+    question_id AS "questionId", ord, kind, body, options, scale
   FROM app.teacher_questionnaire($1::uuid) ORDER BY ord`;
 const STUDENT_LIST = `SELECT id, course_id AS "courseId", title, participated
   FROM app.student_questionnaires()`;
@@ -116,6 +112,8 @@ const MANUAL_WITH_KEY =
 const ANSWER_ROWS = `SELECT response_id AS "responseId", question_id AS "questionId", value
   FROM app.questionnaire_answer_rows($1::uuid)`;
 const SHEET_IDS = `SELECT response_id AS "responseId" FROM app.questionnaire_response_ids($1::uuid)`;
+const RESULTS_DAY = `SELECT to_char(results_published_on, 'YYYY-MM-DD') AS day
+  FROM app.teacher_questionnaire($1::uuid) LIMIT 1`;
 const PUBLISH_RESULTS = `SELECT to_char(app.publish_questionnaire_results($1::uuid), 'YYYY-MM-DD') AS day`;
 const STUDENT_RESULTS_LIST = `SELECT id, course_id AS "courseId", title,
     to_char(published_on, 'YYYY-MM-DD') AS "publishedOn"
@@ -151,7 +149,6 @@ function formOf(rows: FormRow[]): QuestionnaireForm {
       options: row.options,
       scale: row.scale,
     })),
-    resultsPublishedOn: first.resultsPublishedOn ?? null,
   };
 }
 
@@ -233,6 +230,12 @@ export function createQuestionnaireStore(withActor: WithActor) {
         const { rows } = await tx.query<{ day: string }>(PUBLISH_RESULTS, [id]);
         if (rows.length !== 1 || !rows[0]) throw new Error("expected one day");
         return rows[0].day;
+      }),
+    /** For a teacher of the course: the day the results were published, null when they are not. */
+    resultsDay: (token: string, id: string) =>
+      withActor(token, async (tx) => {
+        const row = (await tx.query<{ day: string | null }>(RESULTS_DAY, [id])).rows[0];
+        return row === undefined ? notFound() : row.day;
       }),
     /** The published results of the questionnaires that were meant for the caller. */
     resultsForStudent: (token: string) =>

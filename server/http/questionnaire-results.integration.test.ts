@@ -55,6 +55,7 @@ async function start(): Promise<string> {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     routes: createQuestionnaireResultsRoutes({
       publishResults: record("publishResults"),
+      resultsDay: record("resultsDay"),
       resultsForStudent: record("resultsForStudent"),
       readResultsForStudent: record("readResultsForStudent"),
     } as unknown as QuestionnaireResultsPort),
@@ -83,6 +84,7 @@ const send = (url: string, method: string, headers: Record<string, string> = {},
 
 const ROUTES = [
   ["POST", PUBLISH],
+  ["GET", PUBLISH],
   ["GET", LIST],
   ["GET", READ],
 ] as const;
@@ -96,6 +98,13 @@ describe("the published results of a questionnaire", () => {
     expect(published.headers.get("cache-control")).toBe("no-store");
     expect(await published.json()).toEqual({ id: ID, publishedOn: "2026-12-01" });
 
+    for (const day of ["2026-12-01", null]) {
+      reply = async () => day;
+      const state = await send(`${base}${PUBLISH}`, "GET");
+      expect(state.headers.get("cache-control")).toBe("no-store");
+      expect(await state.json()).toEqual({ id: ID, publishedOn: day });
+    }
+
     reply = async () => [ITEM];
     const list = await send(`${base}${LIST}`, "GET");
     expect(list.headers.get("cache-control")).toBe("no-store");
@@ -107,6 +116,8 @@ describe("the published results of a questionnaire", () => {
     expect(await read.json()).toEqual(RESULTS);
     expect(calls).toEqual([
       ["publishResults", TOKEN, ID],
+      ["resultsDay", TOKEN, ID],
+      ["resultsDay", TOKEN, ID],
       ["resultsForStudent", TOKEN],
       ["readResultsForStudent", TOKEN, ID],
     ]);
@@ -127,7 +138,7 @@ describe("the published results of a questionnaire", () => {
 
   it("a malformed id is 404 and reaches no store", async () => {
     const base = await start();
-    for (const [method, path] of [ROUTES[0], ROUTES[2]]) {
+    for (const [method, path] of [ROUTES[0], ROUTES[1], ROUTES[3]]) {
       expect((await send(`${base}${path.replace(ID, "nije-uuid")}`, method)).status).toBe(404);
     }
     expect(calls).toEqual([]);
