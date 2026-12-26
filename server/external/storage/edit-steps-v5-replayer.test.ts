@@ -11,6 +11,7 @@ import {
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V5_JCS,
   REVISION_ZERO_V5_SHA256,
+  TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
@@ -365,6 +366,13 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ["widthPercent", TABLE, 60, 45],
   ["rowHeights", TABLE, [0, 24], [30, 0]],
   ["columnAligns", TABLE, ["left", "right"], ["center", "left"]],
+  ["verticalAlign", TABLE, "center", "bottom"],
+  [
+    "cellAligns",
+    TABLE,
+    [{ row: 0, column: 1, horizontal: "center" }],
+    [{ row: 0, column: 0, vertical: "top" }],
+  ],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
 ];
@@ -415,9 +423,13 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths"],
   },
-  "the schema with every field": {
+  "the schema with the look of a table": {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS],
+  },
+  "the schema with every field": {
+    image: ["alt", "chartSource", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
   },
 };
 /** The attributes of an image as the first v5 schema wrote them. */
@@ -493,8 +505,9 @@ describe.each(FIELDS)("%s in the v5 replay (ED-POB-64-SRV-2)", (field, bare, val
       const step = remove(1, signedRange(known, plain));
       expect(() => replayer.apply(state, event([step]))).toThrow(/removed_range_hash/);
     }
-    // The look of a table came into the schema whole.
-    const own = field === "columnWidths" ? [field] : [...TABLE_LOOK_FIELDS];
+    // The look of a table came into the schema whole, and so did the alignment of its cells.
+    const groups: string[][] = [[...TABLE_LOOK_FIELDS], [...TABLE_CELL_ALIGN_FIELDS]];
+    const own = groups.find((fields) => fields.includes(field)) ?? [field];
     const signed = remove(1, signedRange({ image: [field], table: own }, withField));
     expect(replayer.toCanonical(replayer.apply(state, event([signed])))).toEqual(documentOf());
   });

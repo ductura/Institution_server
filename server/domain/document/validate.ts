@@ -141,6 +141,9 @@ export const VALIDATION_ERROR_CODES = [
   "SOURCE_DOI_INVALID",
   "SOURCE_ISBN_INVALID",
   "SOURCE_TRANSLATOR_INVALID",
+  // Where the text of a cell stands (§2.13, §2.14), appended likewise.
+  "TABLE_VERTICAL_ALIGN_INVALID",
+  "TABLE_CELL_ALIGNS_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
