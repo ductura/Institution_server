@@ -146,7 +146,11 @@ export function validateRichDocument(
   if (doc.schemaVersion !== version) {
     errors.push({ path: "$.schemaVersion", code: "SCHEMA_VERSION_INVALID" });
   }
-  const sources = validateSources(Object.hasOwn(doc, "sources") ? doc.sources : undefined, errors);
+  const sources = validateSources(
+    Object.hasOwn(doc, "sources") ? doc.sources : undefined,
+    errors,
+    version,
+  );
   const cover = Object.hasOwn(doc, "cover") ? validateCover(doc.cover, errors) : null;
   if (!Array.isArray(doc.nodes)) {
     errors.push({ path: "$.nodes", code: "NODES_NOT_ARRAY" });

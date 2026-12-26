@@ -21,7 +21,7 @@ import {
   validateVersionedDocument,
   type DocumentCover,
   type DocumentNodeV5,
-  type DocumentSource,
+  type DocumentSourceV5,
   type EditStepBlockV5,
   type EditStepInlineV5,
   type EditStepMarkV5,
@@ -82,7 +82,7 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
 /** The state a v4 replay carries: the ProseMirror document, the sources and the cover. */
 export type EditStepsV4Document = {
   readonly doc: PmNode;
-  readonly sources: readonly DocumentSource[];
+  readonly sources: readonly DocumentSourceV5[];
   readonly cover: DocumentCover | null;
 };
 
@@ -637,9 +637,9 @@ function* applyContentStep(
 }
 
 function* applySourceStep(
-  sources: readonly DocumentSource[],
+  sources: readonly DocumentSourceV5[],
   step: Extract<EditStepV5, { stepType: "sourceSet" | "sourceRemove" }>,
-): Generator<RemovedRangeClaim, readonly DocumentSource[], void> {
+): Generator<RemovedRangeClaim, readonly DocumentSourceV5[], void> {
   const id = step.stepType === "sourceSet" ? step.source.id : step.sourceId;
   const index = sources.findIndex((source) => source.id === id);
   if (step.stepType === "sourceRemove") {
@@ -836,7 +836,7 @@ function loadRichDocument(version: RichSchemaVersion, canonical: JcsJsonValue) {
     content: (valid.doc.nodes as DocumentNodeV5[]).map((node) => documentBlockToPm(schema, node)),
   });
   doc.check();
-  const { sources, cover } = valid.doc as { sources: DocumentSource[]; cover?: DocumentCover };
+  const { sources, cover } = valid.doc as { sources: DocumentSourceV5[]; cover?: DocumentCover };
   return { doc, sources, cover: cover ?? null };
 }
 

@@ -12,6 +12,8 @@
 // every refusal, C-23), ZD422 invalid_input. Anything else is thrown.
 import {
   isPlainObject,
+  isSourceDoi as isWorkSourceDoi,
+  isSourceIsbn as isWorkSourceIsbn,
   judgeCandidate,
   validateSources,
   type Duplicate,
@@ -76,8 +78,6 @@ const TEACHER_REMOVE_SQL =
   "SELECT institution.delete_teacher_work_source($1::uuid, $2::uuid, $3::uuid) AS removed";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-const DOI = /^10\.[0-9]{4,9}\/[!-~]+$/u;
-const ISBN = /^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})$/u;
 
 type WorkSourceRow = {
   id: unknown;
@@ -93,23 +93,8 @@ type WorkSourceRow = {
 const isId = (value: unknown): value is string =>
   typeof value === "string" && LOWER_UUID.test(value);
 
-/** A DOI in its one spelling: lowercase, printable ASCII, at most 300. */
-export function isWorkSourceDoi(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    value.length <= 300 &&
-    DOI.test(value) &&
-    value === value.toLowerCase()
-  );
-}
-
-/** An ISBN-10 or ISBN-13 as its digits, with a valid check digit. */
-export function isWorkSourceIsbn(value: unknown): value is string {
-  if (typeof value !== "string" || !ISBN.test(value)) return false;
-  const digits = [...value].map((c) => (c === "X" ? 10 : Number(c)));
-  if (digits.length === 10) return digits.reduce((sum, d, i) => sum + d * (10 - i), 0) % 11 === 0;
-  return digits.reduce((sum, d, i) => sum + d * (i % 2 === 0 ? 1 : 3), 0) % 10 === 0;
-}
+// The document holds the same two (v5 §2.12), so one rule reads both.
+export { isWorkSourceDoi, isWorkSourceIsbn };
 
 /** The record checked as one entry of `sources`, or undefined. */
 function recordOf(value: unknown): DocumentSource | undefined {

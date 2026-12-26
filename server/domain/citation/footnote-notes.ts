@@ -6,7 +6,7 @@
 import { formatBibliographyEntry, normalizePages } from "./format.ts";
 import { join, shortWorkNames } from "./short-work-names.ts";
 import type { CitationStyle } from "./style.ts";
-import type { Source } from "./types.ts";
+import type { IncompleteSource } from "./types.ts";
 
 /** The words around a citation; interface text, so the caller brings it from locales/. */
 export type CitationWords = {
@@ -18,12 +18,14 @@ export type CitationWords = {
   readonly ibid: string;
   readonly workCited: string;
   readonly pages: string;
+  /** After a source that lacks a field its type asks for (document v5 §2.12). */
+  readonly incomplete: string;
 };
 
 export type Cited = {
   readonly sourceId: string;
   /** Null when the source is not in the document or the style cannot format it. */
-  readonly source: Source | null;
+  readonly source: IncompleteSource | null;
   readonly locator?: string | undefined;
   readonly via?: string | undefined;
 };
@@ -39,7 +41,7 @@ const ended = (text: string): string => (text.endsWith(".") ? text : `${text}.`)
 export function footnoteNotes(
   style: CitationStyle,
   words: CitationWords,
-  cited: ReadonlyMap<string, Source>,
+  cited: ReadonlyMap<string, IncompleteSource>,
 ) {
   const names = shortWorkNames(cited, style);
   const seen = new Set<string>();
@@ -52,10 +54,10 @@ export function footnoteNotes(
     return `${text}, ${words.pages} ${shown}`;
   };
   /** The source in full the first time, then short; with `via` after the work it is cited from. */
-  const named = ({ sourceId, locator, via }: Cited, source: Source): string => {
+  const named = ({ sourceId, locator, via }: Cited, source: IncompleteSource): string => {
     const text = seen.has(sourceId)
       ? join(names.get(sourceId)!, words.workCited)
-      : formatBibliographyEntry(source, style).replace(/\.$/, "");
+      : formatBibliographyEntry(source, style, words.incomplete).replace(/\.$/, "");
     seen.add(sourceId);
     return withPage(via ? `${via}, ${words.citedAfter}: ${text}` : text, locator);
   };

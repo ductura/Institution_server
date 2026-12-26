@@ -2,7 +2,7 @@ import type {
   CanonicalDocumentV2,
   CanonicalDocumentV3,
   CitationNode,
-  DocumentSource,
+  DocumentSourceV5,
   SourceId,
 } from "../document/schema.ts";
 import {
@@ -14,12 +14,18 @@ import {
 } from "./format.ts";
 import { formatNumberedBibliographyEntry } from "./numbered.ts";
 import type { CitationStyle } from "./style.ts";
-import type { Source } from "./types.ts";
+import type { IncompleteSource } from "./types.ts";
+
+/** What `deriveBibliography` reads: `nodes` as in v3, `sources` as in v5, whose records hold those of v2 to v4. */
+type CitingNodes = {
+  readonly nodes: (CanonicalDocumentV2 | CanonicalDocumentV3)["nodes"];
+  readonly sources: readonly DocumentSourceV5[];
+};
 
 /** One entry: the cited source with its derived year suffix, and its text in the style. */
 export type BibliographyEntry = {
   sourceId: SourceId;
-  source: Source;
+  source: IncompleteSource;
   text: string;
   /** Numeric styles only: 1, 2, ... by first citation in the document. */
   number?: number;
@@ -35,16 +41,14 @@ export type Bibliography = {
   orphanCitations: number;
 };
 
-type Keyed = Source & { readonly sourceId: SourceId };
+type Keyed = IncompleteSource & { readonly sourceId: SourceId };
 
 function compareIds(a: Keyed, b: Keyed): number {
   return a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : 0;
 }
 
-function withoutId(source: DocumentSource): Source {
-  const rest: Partial<DocumentSource> = { ...source };
-  delete rest.id;
-  return rest as Source;
+function withoutId({ id: _id, ...source }: DocumentSourceV5): IncompleteSource {
+  return source;
 }
 
 /**
@@ -57,10 +61,14 @@ function withoutId(source: DocumentSource): Source {
  * records) would follow the order of first citation. The cited sources are
  * first ordered by `id`, which is unique, so the result depends on neither
  * the order of citations nor that of `sources` (§10 (e)).
+ *
+ * `incomplete` is the mark of a v5 source that lacks a field (contract
+ * document-schema-v5 §2.12). Without it such a source is a CitationInputError.
  */
 export function deriveBibliography(
-  document: CanonicalDocumentV2 | CanonicalDocumentV3,
+  document: CitingNodes,
   style: CitationStyle,
+  incomplete?: string,
 ): Bibliography {
   const byId = new Map(document.sources.map((source) => [source.id, source]));
   const cited = new Map<SourceId, Keyed>();
@@ -77,21 +85,21 @@ export function deriveBibliography(
   if (style.style === "numeric") {
     // Numbers follow the first citation of each source, in document order.
     const entries = [...cited.values()].map(({ sourceId, ...rest }, index) => {
-      const source = rest as Source;
+      const source: IncompleteSource = rest;
       const number = index + 1;
       return {
         sourceId,
         source,
         number,
-        text: formatNumberedBibliographyEntry(number, source, style),
+        text: formatNumberedBibliographyEntry(number, source, style, incomplete),
       };
     });
     return { entries, orphanCitations };
   }
   const ordered = sortBibliography(assignYearSuffixes([...cited.values()].sort(compareIds)));
   const entries = ordered.map(({ sourceId, ...rest }) => {
-    const source = rest as Source;
-    return { sourceId, source, text: formatBibliographyEntry(source, style) };
+    const source: IncompleteSource = rest;
+    return { sourceId, source, text: formatBibliographyEntry(source, style, incomplete) };
   });
   return { entries, orphanCitations };
 }
@@ -99,16 +107,18 @@ export function deriveBibliography(
 /**
  * The in-text citation as shown, with the year suffix from `bibliography`
  * and the locator as `formatCitationInText` shows it. `undefined` for a
- * citation whose source is not in the bibliography (an orphan).
+ * citation whose source is not in the bibliography (an orphan). `incomplete`
+ * is the mark the bibliography was derived with.
  */
 export function formatCitation(
   citation: CitationNode,
   bibliography: Bibliography,
   style: CitationStyle,
+  incomplete?: string,
 ): string | undefined {
   const entry = bibliography.entries.find((e) => e.sourceId === citation.sourceId);
   if (entry === undefined) return undefined;
   if (style.style === "numeric")
     return formatNumericCitation(entry.number!, style, citation.locator);
-  return formatCitationInText(entry.source, style, citation.locator);
+  return formatCitationInText(entry.source, style, citation.locator, incomplete);
 }
