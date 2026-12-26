@@ -4,6 +4,7 @@
 // the package; a missing converter, a failing converter or a pending receipt
 // is a named gap, not a failure; nothing states who wrote the text and no
 // time per change is written. Every value is invented.
+import { V5_RELEASE_BODY, V5_RELEASE_TOKENS } from "../../../test-support/v5-release/index.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -453,4 +454,16 @@ describe("buildOwnWorksPackage", () => {
       expect(text).not.toContain(SAVED_AT);
     }
   });
+});
+
+it("preserves a v5 submission in the own-works export, with its exact portable bytes and manifest hashes", async () => {
+  const files = unzipStored((await built(await contents(V5_RELEASE_BODY))).bytes);
+  const folder = "radovi/001/predaja-01";
+  expect(decoder.decode(files.get(`${folder}/predani-tekst.json`)!)).toBe(V5_RELEASE_BODY);
+  const docx = files.get(`${folder}/rad.docx`)!;
+  for (const token of V5_RELEASE_TOKENS) expect(decoder.decode(docx)).toContain(token);
+  const portable = unzipStored(files.get(`${folder}/prenosivi-zapis.zip`)!);
+  expect(decoder.decode(portable.get(PORTABLE_RECORD_FILES.text)!)).toBe(V5_RELEASE_BODY);
+  for (const entry of manifestOf(files).files)
+    expect(sha(files.get(entry.name)!)).toBe(entry.sha256);
 });
