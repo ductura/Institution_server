@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12054);
+SELECT plan(12076);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1005,6 +1005,7 @@ SELECT bag_eq(
     -- NF-A-NOVA-GODINA-SRV (Ductus#2064, c.7606102037): the one read of opening an academic year.
     'admin_year_opening_preview(p_academic_year text) definer app',
     'work_source_record_valid(p_id uuid, p_record jsonb)',
+    'work_source_record_v5_valid(p_id uuid, p_record jsonb)',
     'source_notes(p_document_id text, p_source_id uuid, p_method text, p_note_id uuid, p_fields jsonb) definer app',
     'source_annotations(p_document_id text, p_source_id uuid, p_method text, p_annotation_id uuid, p_fields jsonb) definer app',
     'source_annotation_json(a institution.source_annotation)',
@@ -1055,6 +1056,8 @@ SELECT bag_eq(
     'guidance_work_of(p_document_id text, p_writer boolean)',
     'guidance_source_json(p_id uuid, p_record jsonb, p_doi text, p_isbn text, p_undated boolean, p_requirement text, p_created timestamp with time zone, p_updated timestamp with time zone)',
     'save_work_source(p_assignment_id uuid, p_record jsonb, p_doi text, p_isbn text, p_undated boolean) definer app',
+    'save_work_source_record(p_assignment_id uuid, p_record jsonb, p_doi text, p_isbn text, p_undated boolean, p_extended boolean) definer app',
+    'work_source_records(p_assignment_id uuid) definer app',
     'delete_work_source(p_assignment_id uuid, p_source_id uuid) definer app',
     'work_sources(p_assignment_id uuid, p_student_id uuid) definer app',
     'save_teacher_work_source(p_assignment_id uuid, p_student_id uuid, p_record jsonb, p_requirement text, p_doi text, p_isbn text, p_undated boolean) definer app',
@@ -3095,6 +3098,27 @@ FROM (VALUES
   ('boris', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'), ('petra', '{z3}', '{tomo}', '1'),
   ('vesna', '{z3}', '{tomo}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401')
 ) AS c (actor, assignment, student, result);
+-- ED-POB-26-SRV: the two RPCs of the same table for a v5 record, one cell per actor; the source
+-- saved on Z1 above is changed in place. The rest is in 520-work-source-records.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT ''ok'' FROM institution.save_work_source_record(%s, %L::jsonb, NULL, NULL, false, false)',
+                                     c.assignment, pg_temp.source_json())), 1, 5),
+  c.outcome, format('ED-POB-26: %s saves a v5 source on %s: %s', c.actor, c.assignment, c.outcome)
+)
+FROM (VALUES
+  ('ana', '{z1}', 'ok'), ('dora', '{z1}', 'ok'), ('vesna', '{z1}', 'ZD403'), ('marko', '{z1}', 'ZD403'),
+  ('iva', '{z1}', 'ZD403'), ('boris', '{z1}', 'ZD403'), ('nina', '{z1}', 'ZD403'), ('tomo', '{z1}', 'ZD403'),
+  ('lea', '{z1}', 'ZD403'), ('tomo', '{z3}', 'ok'), ('petra', '{z3}', 'ZD403'), ('anon', '{z1}', 'ZD401')
+) AS c (actor, assignment, outcome);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT count(*)::text FROM institution.work_source_records(%s)', c.assignment)), 1, 5),
+  c.result, format('ED-POB-26: %s reads the v5 sources of the own work on %s: %s', c.actor, c.assignment, c.result)
+)
+FROM (VALUES
+  ('ana', '{z1}', '1'), ('dora', '{z1}', '1'), ('vesna', '{z1}', 'ZD403'), ('marko', '{z1}', 'ZD403'),
+  ('iva', '{z1}', 'ZD403'), ('boris', '{z1}', 'ZD403'), ('nina', '{z1}', 'ZD403'), ('petra', '{z3}', 'ZD403'),
+  ('tomo', '{z3}', '1'), ('anon', '{z1}', 'ZD401')
+) AS c (actor, assignment, result);
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT institution.delete_work_source({z1}, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')::text $$), 1, 5),
   c.outcome, format('SRV-7B: %s removes the source on Z1: %s', c.actor, c.outcome)
@@ -6453,7 +6477,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.teacher_declaration_conversation(uuid,uuid,uuid)'), ('app.teacher_literature_seen_put(text)'),
   ('app.teacher_proof_request_close(text,uuid)'),
   ('app.teacher_proof_request_put(text,uuid,text,timestamp with time zone)'), ('app.teacher_questionnaire(uuid)'),
-  ('app.teacher_source_guidance(text)'), ('app.teacher_source_recommend(text,jsonb,text,text,text,boolean)'),
+  ('app.teacher_source_guidance(text)'), ('app.teacher_source_guidance_records(text)'),
+  ('app.teacher_source_recommend(text,jsonb,text,text,text,boolean)'),
   ('app.teacher_source_unrecommend(text,uuid)'), ('app.teacher_submission_history(uuid,uuid)'),
   ('app.teacher_team_member(uuid,uuid,uuid,text)'), ('app.teacher_work_get(text)'),
   ('app.teacher_work_shown(text)'),

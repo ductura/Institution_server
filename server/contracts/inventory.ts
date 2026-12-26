@@ -536,6 +536,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: STUDENT_SUBMISSION_SOURCE,
   },
+  // ED-POB-26-SRV (document-schema-v5.md 2.12): the same list with the records of v5; Ductus has no such routes.
+  "app/api/student/assignments/[assignmentId]/source-records/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/student/assignments/[assignmentId]/source-records/[sourceId]/route.ts": {
+    methods: ["PUT"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/student/assignments/[assignmentId]/bibliography-records/route.ts": {
+    methods: ["POST"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/teacher/works/[documentId]/source-guidance-records/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   // SRV-7C (Ductus#2028, wave 7): the work's source list; Ductus has no such routes.
   "app/api/student/assignments/[assignmentId]/sources/route.ts": {
     methods: ["GET"],

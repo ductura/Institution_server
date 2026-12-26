@@ -373,7 +373,8 @@ describe("fake server over HTTP", () => {
     // OC-50: teacher.work-rubric-passages-for-version.put five.
     // STE-UPI-1-SRV: teacher.questionnaire-results.post and .delete five each.
     // IDN-1-SRV: institution.study-status.post five.
-    expect(VECTORS.length - overHttp.length).toBe(2152);
+    // ED-POB-26-SRV: student.work-source-records.put and .import.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(2162);
     expect(
       VECTORS.filter(
         (v) =>

@@ -69,7 +69,7 @@ async function open(
   const withActor: WithActor = async (_token, run) =>
     run({
       async query<Row>(sql: string) {
-        const rows = sql.includes("institution.work_sources(")
+        const rows = sql.includes("institution.work_source_records(")
           ? sources
           : [
               {
