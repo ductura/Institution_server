@@ -83,6 +83,9 @@ describe.each([4, 5] as const)("segments of the browser's capture, v%i", (versio
     "change formula",
     // Paragraphs wrapped in a box, then the whole box removed.
     "delete box",
+    // A range signed without the fields the browser's schema lacks (§9 t. 4).
+    "delete text with a footnote",
+    "delete a list item with a footnote",
   ])("%s replays to the browser's document, its bytes as signed", async (name) => {
     const { segment, document } = recording(version, name);
     const payload = canonicalizeJcs(segment as unknown as JcsJsonValue);

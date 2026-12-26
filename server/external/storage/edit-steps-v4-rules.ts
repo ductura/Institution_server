@@ -112,11 +112,24 @@ const ADDED_ATOM_FIELDS_V5: Readonly<Record<"image" | "table", readonly string[]
   table: ["columnWidths", ...TABLE_LOOK_FIELDS],
 };
 
-/** The added fields as clients got them: those of one group came into a schema together, all or none. */
-const ADDED_TOGETHER: readonly (readonly ["image" | "table", readonly string[]])[] = [
-  ...ADDED_ATOM_FIELDS_V5.image.map((field) => ["image", [field]] as const),
-  ["table", ["columnWidths"]],
-  ["table", TABLE_LOOK_FIELDS],
+/**
+ * The fields some client's schema lacks, as clients got them: those of one
+ * group came into a schema together, all or none. The browser's editor has
+ * neither `content` of a footnote nor, in v4, `level` of a list item (its v5
+ * schema has it). What it signs without today stands first, so that form is
+ * the first one tried.
+ */
+type FieldGroup = readonly [types: readonly string[], fields: readonly string[]];
+const FOOTNOTE_GROUP: FieldGroup = [["footnote"], ["content"]];
+const ADDED_TOGETHER_V4: readonly FieldGroup[] = [
+  FOOTNOTE_GROUP,
+  [["bulletItem", "orderedItem"], ["level"]],
+];
+const ADDED_TOGETHER_V5: readonly FieldGroup[] = [
+  FOOTNOTE_GROUP,
+  ...ADDED_ATOM_FIELDS_V5.image.map((field) => [["image"], [field]] as const),
+  [["table"], ["columnWidths"]],
+  [["table"], TABLE_LOOK_FIELDS],
 ];
 
 const schemas = new Map<RichSchemaVersion, Schema>();
@@ -334,32 +347,45 @@ export function editStepJsonV4(pmJson: unknown): unknown {
   return copy;
 }
 
-// --- removed ranges signed before the fields of ED-POB-64 -------------------
+// --- removed ranges signed by a schema with fewer fields ---------------------
 
 /**
  * The forms a removed range may have been signed in besides `canonical`
- * (v5 §11.1). ProseMirror writes every attribute its schema knows, so a
- * range with a table or an image signed by a client whose schema lacks some
- * of the added atom fields has no such key where this schema writes `null`:
- * none of them in the first v5 clients, `alt` alone in the browser's, and
- * no look of the table before TABLICA-POLJA-V5.
+ * (v4 §9 t. 4, v5 §11.1). ProseMirror writes every attribute its schema
+ * knows, so where a client's schema lacks an optional field, the range it
+ * signed has no such key while this schema writes `null`: `content` of a
+ * footnote and, in v4, `level` of a list item in the browser's editor; the
+ * added fields of an image and a table in the older v5 clients.
  *
- * One schema wrote the whole range, so a group of fields (`ADDED_TOGETHER`) is
- * left out of every atom or of none, and only while it is `null` on all of them: a value the document
- * holds is never dropped from the claim. That gives at most 2^5 forms, each
- * the same content. A v4 range has none of these keys and gives no form.
+ * One schema wrote the whole range, so a group of fields is left out of every
+ * node or of none, and only while it is `null` on all of them: a value the
+ * document holds is never dropped from the claim. That gives at most 2^6 forms
+ * in v5 and 2^2 in v4, each the same content, and only for a range that holds
+ * such nodes.
  */
-export function* olderRemovedRangeForms(canonical: string): Generator<string, void, void> {
-  type Atom = { type?: unknown; attrs?: Record<string, unknown> };
-  const range = JSON.parse(canonical) as { content?: Atom[] };
-  const { content } = range;
-  if (!Array.isArray(content)) return;
-  // The atoms are blocks of the top level (a box holds only paragraphs).
-  const held = ADDED_TOGETHER.map(([type, fields]) => ({
+export function* olderRemovedRangeForms(
+  version: RichSchemaVersion,
+  canonical: string,
+): Generator<string, void, void> {
+  type RangeNode = { type?: unknown; attrs?: Record<string, unknown>; content?: unknown };
+  const range = JSON.parse(canonical) as { content?: unknown };
+  const nodes: RangeNode[] = [];
+  const collect = (content: unknown) => {
+    if (!Array.isArray(content)) return;
+    for (const node of content as RangeNode[]) {
+      nodes.push(node);
+      collect(node.content);
+    }
+  };
+  collect(range.content);
+  const groups = version === 5 ? ADDED_TOGETHER_V5 : ADDED_TOGETHER_V4;
+  const held = groups.map(([types, fields]) => ({
     fields,
-    attrs: content.flatMap((node) =>
-      node.type === type && node.attrs && fields.every((field) => Object.hasOwn(node.attrs!, field))
-        ? [node.attrs]
+    attrs: nodes.flatMap(({ type, attrs }) =>
+      attrs &&
+      types.includes(type as string) &&
+      fields.every((field) => Object.hasOwn(attrs, field))
+        ? [attrs]
         : [],
     ),
   }));
