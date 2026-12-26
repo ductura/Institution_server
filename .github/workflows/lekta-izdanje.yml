@@ -1,0 +1,115 @@
+name: Lektino izdanje
+
+# DAN-1634: once a day, is there a newer Lekta release than the one in server/domain/lekta?
+# If so, scripts/lekta-izdanje.ts takes it into the working copy, the tests that guard the packages
+# run on the result, and the change is kept as the artifact lekta-izdanje-vX.Y.Z:
+#   lekta.patch    the change, for a branch from the commit named in meta.txt
+#   izmjene.md     what changed for each faculty, in Croatian, for the pull request
+#   cuvari.txt     what the tests said
+# Nothing is pushed, opened or merged: the rules decide how a student's work is checked, so a person
+# reviews them in a pull request. A failed test keeps the run red. It usually means a new profile (add
+# it to LEKTA_PROFILE_IDS, with a migration for institution.rules_profile) or a reviewed profile whose
+# source changed (server/domain/faculty-profiles/README.md). The token only reads public data.
+on:
+  schedule:
+    - cron: "11 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lekta-izdanje
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  izdanje:
+    name: Novo Lektino izdanje
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Preuzmi zadnje izdanje
+        id: izdanje
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          out="$RUNNER_TEMP/lekta-izdanje"
+          mkdir -p "$out"
+          node scripts/lekta-izdanje.ts --izvjestaj "$out/izmjene.md"
+          if git diff --quiet -- server/domain/lekta/izdanje.json; then
+            echo "Poslužitelj već ima zadnje izdanje Lekte." >> "$GITHUB_STEP_SUMMARY"
+            echo "novo=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version="$(jq -er '.packageVersion' server/domain/lekta/izdanje.json)"
+          commit="$(jq -er '.lektaCommit' server/domain/lekta/izdanje.json)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
+          curl -fsS --retry 3 -o "$RUNNER_TEMP/profili.json" \
+            "https://raw.githubusercontent.com/danielrisavi77-create/Lekta/$commit/data/profiles/verified-profiles-index.json"
+          node scripts/lekta-fakulteti.ts "$RUNNER_TEMP/profili.json" "$(date -u +%F)"
+          pnpm exec prettier --write server/domain/lekta/catalog.ts server/domain/lekta/history.json \
+            server/domain/faculty-profiles/rows.ts scripts/lint-rules/import-boundary.ts
+          { echo "novo=true"; echo "version=$version"; echo "commit=$commit"; } >> "$GITHUB_OUTPUT"
+      - name: Čuvari paketa
+        id: cuvari
+        if: steps.izdanje.outputs.novo == 'true'
+        run: |
+          out="$RUNNER_TEMP/lekta-izdanje"
+          result=prošli
+          pnpm exec vitest run --project unit tests/unit/lekta server/domain/faculty-profiles \
+            server/domain/settings 2>&1 | tee "$out/cuvari.txt" || result=pali
+          pnpm exec vitest run --project integration server/database/work-rules/rules-profile \
+            2>&1 | tee -a "$out/cuvari.txt" || result=pali
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+      - name: Zakrpa i popis izmjena
+        if: steps.izdanje.outputs.novo == 'true'
+        env:
+          VERSION: ${{ steps.izdanje.outputs.version }}
+          COMMIT: ${{ steps.izdanje.outputs.commit }}
+          GUARDS: ${{ steps.cuvari.outputs.result }}
+        run: |
+          out="$RUNNER_TEMP/lekta-izdanje"
+          git add --intent-to-add server/domain/lekta
+          git diff --binary -- server scripts > "$out/lekta.patch"
+          [ -s "$out/lekta.patch" ]
+          {
+            echo "izdanje=v$VERSION"
+            echo "lekta=$COMMIT"
+            echo "osnova=$(git rev-parse HEAD)"
+            echo "cuvari=$GUARDS"
+          } > "$out/meta.txt"
+          {
+            echo "## Lekta $VERSION: testovi su $GUARDS"
+            echo
+            echo "Zakrpa je u artefaktu \`lekta-izdanje-v$VERSION\`. Ništa nije spojeno."
+            echo
+            head -c 200000 "$out/izmjene.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Sačuvaj artefakt
+        if: steps.izdanje.outputs.novo == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lekta-izdanje-v${{ steps.izdanje.outputs.version }}
+          path: ${{ runner.temp }}/lekta-izdanje
+          retention-days: 14
+          if-no-files-found: error
+      - name: Testovi odlučuju o ishodu
+        if: steps.izdanje.outputs.novo == 'true'
+        env:
+          GUARDS: ${{ steps.cuvari.outputs.result }}
+        run: |
+          [ "$GUARDS" = "prošli" ] || { echo "::error::Test je pao; cuvari.txt u artefaktu kaže što treba pregledati."; exit 1; }
