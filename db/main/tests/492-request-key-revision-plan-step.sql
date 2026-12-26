@@ -40,11 +40,15 @@ BEGIN
   RETURN v_count;
 END $$;
 -- The key, the plan and the item are written as {name} placeholders of ref.
+-- A step is stamped with clock_timestamp(), so its minute may be later than the one this transaction
+-- began in; it is still a whole minute, never before the start and never in the future.
 CREATE FUNCTION pg_temp.step(p_actor text, p_key text, p_kind text, p_state text, p_body text,
   p_item text DEFAULT '{item1}', p_plan text DEFAULT '{plan}', p_document text DEFAULT 'doc-a')
 RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
-    $q$ SELECT step_seq || CASE WHEN step_minute = (SELECT date_trunc('minute', now(), 'UTC')) THEN '' ELSE '@' || step_minute END
+    $q$ SELECT step_seq || CASE WHEN step_minute = date_trunc('minute', step_minute, 'UTC')
+                                 AND step_minute BETWEEN date_trunc('minute', now(), 'UTC') AND clock_timestamp()
+                                THEN '' ELSE '@' || step_minute END
           FROM collaboration.add_revision_plan_step_with_key(%L, %s, %s, %s, %L, %L, %L) $q$,
     p_document, p_key, p_plan, p_item, p_kind, p_state, p_body))
 $$;

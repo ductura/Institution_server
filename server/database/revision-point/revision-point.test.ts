@@ -15,15 +15,24 @@ const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code }
 
 function fake(answer: unknown[] | Error) {
   const seen: { token: unknown; sql: string; values: readonly unknown[] }[] = [];
-  const withActor = (async (token, fn) =>
-    fn({
-      async query(sql: string, values: readonly unknown[] = []) {
-        seen.push({ token, sql, values });
-        if (answer instanceof Error) throw answer;
-        return { rows: answer };
-      },
-    } as unknown as ActorTransaction)) as WithActor;
-  return { record: createRevisionPoint(withActor), seen };
+  const transactions: ("commit" | "rollback")[] = [];
+  const withActor: WithActor = async (token, fn) => {
+    try {
+      const result = await fn({
+        async query(sql: string, values: readonly unknown[] = []) {
+          seen.push({ token, sql, values });
+          if (answer instanceof Error) throw answer;
+          return { rows: answer };
+        },
+      } as unknown as ActorTransaction);
+      transactions.push("commit");
+      return result;
+    } catch (error) {
+      transactions.push("rollback");
+      throw error;
+    }
+  };
+  return { record: createRevisionPoint(withActor), seen, transactions };
 }
 
 describe("createRevisionPoint", () => {
@@ -41,6 +50,57 @@ describe("createRevisionPoint", () => {
         values: [DOCUMENT, NAME],
       },
     ]);
+  });
+
+  it.each(["saved", "already_saved"])(
+    "commits %s only at the expected revision",
+    async (outcome) => {
+      const { record, seen, transactions } = fake([{ outcome, revision: "3" }]);
+      expect(await record(TOKEN, DOCUMENT, NAME, undefined, 3)).toEqual({
+        status: "ok",
+        outcome,
+        revision: 3,
+      });
+      expect(seen.map(({ values }) => values)).toEqual([[DOCUMENT, NAME]]);
+      expect(transactions).toEqual(["commit"]);
+    },
+  );
+
+  it.each([
+    { outcome: "saved", revision: "4" },
+    { outcome: "already_saved", revision: "2" },
+    { outcome: "no_saved_revision", revision: null },
+  ])("rolls back $outcome if revision 3 is not current", async (row) => {
+    const { record, transactions } = fake([row]);
+    expect(await record(TOKEN, DOCUMENT, NAME, undefined, 3)).toEqual({ status: "invalid" });
+    expect(transactions).toEqual(["rollback"]);
+  });
+
+  it.each([0, -1, 1.5, NaN, Number.MAX_SAFE_INTEGER + 1])(
+    "refuses expected revision %s before the database",
+    async (revision) => {
+      const { record, transactions } = fake([]);
+      expect(await record(TOKEN, DOCUMENT, NAME, undefined, revision)).toEqual({
+        status: "invalid",
+      });
+      expect(transactions).toEqual([]);
+    },
+  );
+
+  it("refuses a request key with an expected revision before the database", async () => {
+    const { record, transactions } = fake([]);
+    expect(await record(TOKEN, DOCUMENT, NAME, KEY, 3)).toEqual({ status: "invalid" });
+    expect(transactions).toEqual([]);
+  });
+
+  it("preserves access refusals with a precondition", async () => {
+    const missing = fake([{ outcome: "not_found", revision: null }]);
+    expect(await missing.record(TOKEN, DOCUMENT, NAME, undefined, 3)).toEqual({
+      status: "not_found",
+    });
+    expect(await fake(coded("ZD401")).record(TOKEN, DOCUMENT, NAME, undefined, 3)).toEqual({
+      status: "unauthenticated",
+    });
   });
 
   it("ARH-S9b: with a request key asks the function with the key", async () => {
@@ -111,7 +171,10 @@ describe("createRevisionPoint", () => {
     ["no_saved_revision with a revision", [{ outcome: "no_saved_revision", revision: "3" }]],
     ["not_found with a revision", [{ outcome: "not_found", revision: "3" }]],
   ])("answers unavailable for %s", async (_name, rows) => {
-    expect(await fake(rows).record(TOKEN, DOCUMENT, NAME)).toEqual({ status: "unavailable" });
+    const { record, transactions } = fake(rows);
+    expect(await record(TOKEN, DOCUMENT, NAME)).toEqual({ status: "unavailable" });
+    expect(await record(TOKEN, DOCUMENT, NAME, undefined, 3)).toEqual({ status: "unavailable" });
+    expect(transactions).toEqual(["rollback", "rollback"]);
   });
 
   it.each([

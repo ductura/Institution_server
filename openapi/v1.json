@@ -184505,6 +184505,30 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "apiVersion": {
+                            "description": "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, its version is not known, or the names of the assignment are hidden from its teacher. Absent from an older server.",
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "componentsSha256": {
+                            "description": "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: as for apiVersion. Absent from an older server.",
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9a-f]{64}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       }
@@ -361725,6 +361749,30 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "apiVersion": {
+                            "description": "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, its version is not known, or the names of the assignment are hidden from its teacher. Absent from an older server.",
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "componentsSha256": {
+                            "description": "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: as for apiVersion. Absent from an older server.",
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9a-f]{64}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       }
@@ -373536,7 +373584,7 @@
       "post": {
         "operationId": "work.checkpoints.post",
         "summary": "The student who owns the work names the revision the work is saved at now (the editor's save point): the body is exactly {name}, 1 to 80 code points, NFC, without a control character, a bidi control or a space at either end. The server takes the current revision of the work, never one the client names, and keeps one name per revision; a name is never changed. Answers 200 {outcome, revision}: saved (the name is kept against that revision) or already_saved (that revision already has a name, which stays; a retry reads this), or 200 {outcome} with no_saved_revision (nothing is saved yet; nothing is kept). The name shows on that checkpoint in work.versions.get, for the owner and the teacher of the assignment. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
-        "description": "The body also takes an optional requestKey (ARH-S9b). A retry with the same requestKey answers as the first request did, with the revision it named, and names no later one; the key with another name is 422 invalid_input. A retry without a requestKey reads already_saved, as the summary says.",
+        "description": "The body can additionally include expectedRevision, a precondition on the current revision, never a choice of historical revision. A different or absent saved revision is 422 invalid_input and no name is kept. This condition cannot be combined with requestKey. Alternatively the body takes an optional requestKey (ARH-S9b). A retry with the same requestKey answers as the first request did, with the revision it named, and names no later one; the key with another name is 422 invalid_input. A retry without a requestKey reads already_saved, as the summary says.",
         "x-access": "student_owner",
         "x-inventory": "app/api/works/[documentId]/checkpoints/route.ts",
         "parameters": [
@@ -373567,6 +373615,11 @@
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
+                  },
+                  "expectedRevision": {
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "type": "integer"
                   }
                 }
               }
