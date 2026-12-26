@@ -138,3 +138,21 @@ it("allows only the actual mentor to read the student's thesis rule as a teacher
   expect(await get("marko", doc)).toEqual(empty);
   await get("vesna", doc, 404);
 });
+
+it("returns a list and mark at both database character limits, including supplementary characters", async () => {
+  const listName = "A".repeat(199) + "📚";
+  const listMark = "B".repeat(49) + "📚";
+  expect(
+    await value(
+      "pg_temp.ask('iva', format('SELECT institution.admin_set_retention_rule(NULL, ''essay'', ''permanent'', NULL, NULL, %L, %L)::text', $1::text, $2::text))",
+      [listName, listMark],
+    ),
+  ).toBe("");
+  await submit();
+  for (const actor of ["ana", "vesna", "iva"]) {
+    expect(await get(actor)).toEqual({
+      deletionByRule: false,
+      retention: { state: "bound", kind: "permanent", listName, listMark },
+    });
+  }
+});

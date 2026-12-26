@@ -1,12 +1,12 @@
 import { Type } from "@sinclair/typebox";
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { characters, closed, defineRoute, error } from "../schema/index.ts";
 import { WorkId } from "./versions.ts";
 
 // Ductus#2084 §7.3-7.7. A named list is a reference, never proof of approval.
 const source = {
   state: Type.Literal("bound"),
-  listName: Type.String({ minLength: 1, maxLength: 200 }),
-  listMark: Type.Union([Type.String({ minLength: 1, maxLength: 50 }), Type.Null()]),
+  listName: characters(1, 200),
+  listMark: Type.Union([characters(1, 50), Type.Null()]),
 };
 
 export const workRetentionGet = defineRoute({
