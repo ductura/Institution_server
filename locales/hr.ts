@@ -2189,7 +2189,7 @@ export const hr = {
         "Devet pitanja o kvaliteti ovog zapisa (ALCOA+). Svaki odgovor kaže što zapis sadrži ili što je provjereno pri izvozu te što se iz njega ne vidi:",
       empty: "Kvaliteta zapisa (ALCOA+) nije provjerena jer u izvozu nema potvrđenih odsječaka.",
       attributable:
-        "Pripisivost: svaka potvrda nosi oznaku računa koji je bio prijavljen kad je poslužitelj primio odsječak. Oznaka računa ne pokazuje tko je tekst napisao.",
+        "Pripisivost: svaka potvrda nosi oznaku računa na koji se rad vodi. U zajedničkom dokumentu tima to je račun nositelja dokumenta, a ne člana koji je poslao izmjenu. Oznaka računa ne pokazuje tko je tekst napisao.",
       legible:
         "Čitljivost: sve su datoteke tekst u kodiranju UTF-8 i otvaraju se bez Ducture. Popis datoteka s njihovim otiscima je u datoteci manifest.json.",
       contemporaneous:
@@ -2203,6 +2203,8 @@ export const hr = {
       gaps: "Broj praznina u zapisu:",
       start:
         "Zapis počinje od već postojećeg teksta, koji je u datoteci dokument-0.json; kako je on nastao, ne vidi se.",
+      startNotKept:
+        "Zapis počinje od već postojećeg teksta koji na poslužitelju nije sačuvan, pa ga u izvozu nema.",
       consistent:
         "Dosljednost: pri izvozu je provjereno da svaki odsječak navodi otisak prethodnog, pa se redoslijed ne može neprimjetno promijeniti, a odsječak u sredini ne može se izostaviti.",
       enduring:

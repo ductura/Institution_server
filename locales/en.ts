@@ -2202,7 +2202,7 @@ const en = {
       empty:
         "The quality of the record (ALCOA+) was not checked because the export holds no confirmed segments.",
       attributable:
-        "Attributable: every receipt carries the identifier of the account that was signed in when the server received the segment. An account identifier does not show who wrote the text.",
+        "Attributable: every receipt carries the identifier of the account the work is kept under. In a shared document of a team that is the account of the holder of the document, not of the member who sent the change. An account identifier does not show who wrote the text.",
       legible:
         "Legible: all files are text in UTF-8 and open without Ductura. The list of files with their hashes is in manifest.json.",
       contemporaneous:
@@ -2216,6 +2216,8 @@ const en = {
       gaps: "Number of gaps in the record:",
       start:
         "The record starts from text that already existed, which is in dokument-0.json; how that text came about cannot be seen.",
+      startNotKept:
+        "The record starts from text that already existed and was not kept on the server, so it is not in the export.",
       consistent:
         "Consistent: at export it was checked that every segment names the hash of the one before it, so the order cannot be changed unnoticed and a segment in the middle cannot be left out.",
       enduring:

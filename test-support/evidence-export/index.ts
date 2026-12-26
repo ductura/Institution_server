@@ -66,6 +66,7 @@ export const NOTICE: EvidenceExportNotice = {
     complete: "q-complete",
     gaps: "q-gaps",
     start: "q-start",
+    startNotKept: "q-start-not-kept",
     consistent: "q-consistent",
     enduring: "q-enduring",
     available: "q-available",
@@ -109,24 +110,35 @@ export function makeSigner(keyId = KEY_ID) {
   return { privateKey, key };
 }
 
-/** The same segments with three event numbers skipped before `index`, linked again by hash. */
-function withGap(segments: readonly string[], index: number): string[] {
+/**
+ * The same segments, linked again by hash, with three event numbers skipped
+ * before `gapBefore` and with the first one starting from `start`.
+ */
+function changed(
+  segments: readonly string[],
+  { gapBefore = segments.length, start }: { gapBefore?: number; start?: string },
+): string[] {
   let predecessor: string | null = null;
-  return segments.map((text, i) => {
-    const segment = JSON.parse(text) as {
+  return segments.map((original, i) => {
+    const segment = JSON.parse(original) as {
       sequenceFrom: number;
       sequenceTo: number;
       predecessorSegmentHash: string | null;
-      events: { sequence: number }[];
+      initialDocumentHash: string;
+      events: { sequence: number; beforeDocumentHash?: string }[];
     };
-    const skipped = i >= index ? 3 : 0;
+    if (i === 0 && start !== undefined) {
+      segment.initialDocumentHash = start;
+      segment.events[0]!.beforeDocumentHash = start;
+    }
+    const skipped = i >= gapBefore ? 3 : 0;
     segment.sequenceFrom += skipped;
     segment.sequenceTo += skipped;
     segment.predecessorSegmentHash = predecessor;
     for (const event of segment.events) event.sequence += skipped;
-    const changed = canonicalizeJcs(segment as unknown as JcsJsonValue);
-    predecessor = createHash("sha256").update(changed).digest("hex");
-    return changed;
+    const text = canonicalizeJcs(segment as unknown as JcsJsonValue);
+    predecessor = createHash("sha256").update(text).digest("hex");
+    return text;
   });
 }
 
@@ -139,12 +151,15 @@ export async function signedRecord(
   signer = makeSigner(),
   documentVersion: 2 | 4 = 2,
   profiles: readonly string[] = [],
-  /** The events of the segments from this index on never came in: three numbers are skipped. */
-  gapBefore?: number,
+  /**
+   * gapBefore: the events of the segments from this index on never came in, so
+   * three numbers are skipped; start: the hash of the document the record starts from.
+   */
+  change: { readonly gapBefore?: number; readonly start?: string } = {},
 ): Promise<SignedRecord> {
   const work = documentVersion === 4 ? await buildV4Work() : await buildV2Work({ profiles });
   const encoder = new TextEncoder();
-  const texts = gapBefore === undefined ? work.segments : withGap(work.segments, gapBefore);
+  const texts = changed(work.segments, change);
   const segments = texts.map((text) => encoder.encode(text));
   const receipts: SignedEvidenceReceiptV2[] = [];
   let previous: { hash: string; receiptId: string } | null = null;

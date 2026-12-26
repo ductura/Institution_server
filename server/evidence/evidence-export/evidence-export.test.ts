@@ -16,10 +16,22 @@ import {
   makeSigner,
   NOTICE,
   signedRecord,
+  type SignedRecord,
 } from "../../../test-support/evidence-export/index.ts";
 import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 import { messagesEn, messagesHr } from "../../../locales/index.ts";
-import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
+import {
+  canonicalizeJcs,
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
+  SHEET_REVISION_ZERO_SHA256,
+  SLIDES_REVISION_ZERO_SHA256,
+  verifyCanonicalEvidencePayloadV2,
+} from "../../domain/index.ts";
 
 import { buildEvidenceExport, noticeText, type EvidenceExportInput } from "./build.ts";
 import {
@@ -165,6 +177,8 @@ describe("buildEvidenceExport", () => {
     expect(long).toContain("standard-v1");
   });
 
+  // The hash of an invented document that is no revision 0.
+  const TEXT_START = "7".repeat(64);
   const QUESTIONS = [
     "attributable",
     "legible",
@@ -187,15 +201,47 @@ describe("buildEvidenceExport", () => {
     ]);
   });
 
-  it("counts every gap of the record and says when it starts from a stored document", async () => {
-    const middle = await noticeOf(await signedRecord(undefined, 2, [], 1));
+  it("counts every gap of the record and says when it starts from a text", async () => {
+    const middle = await noticeOf(await signedRecord(undefined, 2, [], { gapBefore: 1 }));
     expect(middle).toContain("q-complete q-gaps 1.\n");
     // Events that never came in before the first segment are a gap too.
     const start = await noticeOf({
-      ...(await signedRecord(undefined, 2, [], 0)),
+      ...(await signedRecord(undefined, 2, [], { gapBefore: 0, start: TEXT_START })),
       initialDocument: "{}",
     });
     expect(start).toContain("q-complete q-gaps 1. q-start\n");
+    const lost = await noticeOf(await signedRecord(undefined, 2, [], { start: TEXT_START }));
+    expect(lost).toContain("q-complete q-gaps 0. q-start-not-kept\n");
+  });
+
+  it.each([
+    ["text v1", REVISION_ZERO_SHA256],
+    ["text v2", REVISION_ZERO_V2_SHA256],
+    ["text v3", REVISION_ZERO_V3_SHA256],
+    ["text v4", REVISION_ZERO_V4_SHA256],
+    ["text v5", REVISION_ZERO_V5_SHA256],
+    ["spreadsheet", SHEET_REVISION_ZERO_SHA256],
+    ["slides", SLIDES_REVISION_ZERO_SHA256],
+  ])("never says that an empty work starts from a text, kept or not: %s", async (_kind, start) => {
+    const record = await signedRecord(undefined, 2, [], { start });
+    for (const initialDocument of ["{}", null]) {
+      const text = await noticeOf({ ...record, initialDocument });
+      expect(text).toContain("q-complete q-gaps 0.\n");
+    }
+  });
+
+  // The receipts of a team's shared document name its holder whoever sent the
+  // segment (db/main/tests/348-team-document-evidence.sql), so the answer may
+  // not call the account the sender's.
+  it("says whose account the receipts of a team's document carry", () => {
+    const hr = messagesHr.evidenceExport.quality.attributable;
+    expect(hr).toContain(
+      "U zajedničkom dokumentu tima to je račun nositelja dokumenta, a ne člana",
+    );
+    expect(hr).not.toContain("prijavljen");
+    const en = messagesEn.evidenceExport.quality.attributable;
+    expect(en).toContain("the holder of the document, not of the member who sent the change");
+    expect(en).not.toContain("signed in");
   });
 
   it("answers none of them for a record with no segment", async () => {
@@ -431,8 +477,12 @@ describe("verifyEvidenceExport", () => {
 });
 
 describe("readEvidenceExport", () => {
-  async function deps(over: Partial<EvidenceExportDeps> = {}, signedUpTo?: number) {
-    const record = await signedRecord();
+  async function deps(
+    over: Partial<EvidenceExportDeps> = {},
+    signedUpTo?: number,
+    given?: SignedRecord,
+  ) {
+    const record = given ?? (await signedRecord());
     const hashes = await Promise.all(
       record.segments.map(async (bytes) => {
         const v = await verifyCanonicalEvidencePayloadV2(bytes);
@@ -532,6 +582,29 @@ describe("readEvidenceExport", () => {
     if (result.status !== "built") throw new Error(result.status);
     expect(asked).toEqual([]);
     expect(result.files.some((f) => f.name === FILES.initialDocument)).toBe(false);
+  });
+
+  it("says nothing of an earlier text for a new v4 work, whose empty document is stored", async () => {
+    const record = await signedRecord(undefined, 4);
+    const asked: string[] = [];
+    const { value } = await deps(
+      {
+        documentAt: async (_token, _id, hash) => {
+          asked.push(hash);
+          return hash === REVISION_ZERO_V4_SHA256 ? REVISION_ZERO_V4_JCS : null;
+        },
+      },
+      undefined,
+      record,
+    );
+    const result = await readEvidenceExport(value, "t".repeat(43), record.documentId);
+    if (result.status !== "built") throw new Error(result.status);
+    expect(asked).toEqual([REVISION_ZERO_V4_SHA256]);
+    const files = new Map(result.files.map((file) => [file.name, file.data]));
+    expect(new TextDecoder().decode(files.get(FILES.initialDocument))).toBe(REVISION_ZERO_V4_JCS);
+    const text = new TextDecoder().decode(files.get(FILES.notice));
+    expect(text).toContain("q-complete q-gaps 0.\n");
+    expect(text).not.toContain("q-start");
   });
 
   it("passes not_found and unauthenticated through, and a missing object is unavailable", async () => {

@@ -13,6 +13,13 @@ import type { SubmittedUnder } from "../../database/index.ts";
 import {
   canonicalizeJcs,
   findEvidenceBreakV2,
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
+  SHEET_REVISION_ZERO_SHA256,
+  SLIDES_REVISION_ZERO_SHA256,
   verifyCanonicalEvidencePayloadV2,
   type EvidenceDomainKey,
   type JcsJsonValue,
@@ -128,18 +135,37 @@ function submissionLines(
 }
 
 /**
+ * The empty revision 0 of every kind of work. The starting document of a work
+ * opened at one of them says nothing of an earlier text, even when it is in
+ * the export (the server keeps the empty document of a v4 or v5 work).
+ */
+const EMPTY_STARTS: ReadonlySet<string> = new Set([
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
+  SHEET_REVISION_ZERO_SHA256,
+  SLIDES_REVISION_ZERO_SHA256,
+]);
+
+/** What the record starts from: an empty work, a text in the export, or one that was not kept. */
+type RecordStart = "empty" | "stored" | "not_kept";
+
+/**
  * R-35: one line for each of the nine questions. The texts say only what the
  * builder checks before the export leaves (verifyEvidenceExport) and what
  * nobody can read from it; the gaps are counted here, never judged.
  */
 function qualityLines(
   labels: EvidenceExportNotice["quality"],
-  record: { readonly gaps: number; readonly fromStoredDocument: boolean },
+  record: { readonly gaps: number; readonly start: RecordStart },
 ): string {
   const complete = [
     labels.complete,
     `${labels.gaps} ${record.gaps}.`,
-    ...(record.fromStoredDocument ? [labels.start] : []),
+    ...(record.start === "stored" ? [labels.start] : []),
+    ...(record.start === "not_kept" ? [labels.startNotKept] : []),
   ].join(" ");
   return [
     labels.title,
@@ -164,6 +190,7 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
   const combinations = new Set<string>();
   let shortened = false;
   let gaps = 0;
+  let start: RecordStart = "empty";
   let previous: { sequenceTo: number; finalDocumentHash: string } | null = null;
   for (const [index, bytes] of segments.entries()) {
     const verified = await verifyCanonicalEvidencePayloadV2(bytes);
@@ -172,6 +199,9 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
     // The first event of a record has the number 1; the start has no document to compare with.
     const from = previous ?? { sequenceTo: 0, finalDocumentHash: segment.initialDocumentHash };
     if (findEvidenceBreakV2(index, from, segment) !== null) gaps += 1;
+    if (previous === null && !EMPTY_STARTS.has(segment.initialDocumentHash)) {
+      start = input.initialDocument === null ? "not_kept" : "stored";
+    }
     previous = segment;
     const { evidenceSchema, captureContext, evidenceProfileId } = segment;
     if (PLAIN.test(evidenceProfileId)) {
@@ -180,11 +210,10 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
       );
     } else shortened = true;
   }
-  const fromStoredDocument = input.initialDocument !== null;
   const header =
     [
       noticeText(notice),
-      `${segments.length ? qualityLines(notice.quality, { gaps, fromStoredDocument }) : notice.quality.empty}\n`,
+      `${segments.length ? qualityLines(notice.quality, { gaps, start }) : notice.quality.empty}\n`,
       `${labels.server} ${notice.serverVersion}`,
       `${labels.api} ${notice.apiVersion}`,
       `${labels.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`,

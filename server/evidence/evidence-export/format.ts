@@ -141,8 +141,10 @@ export type EvidenceExportNotice = {
     readonly complete: string;
     /** After `complete`, before the counted number. */
     readonly gaps: string;
-    /** After the gaps, when the record starts from a stored document. */
+    /** After the gaps, when the record starts from a text that is in the export. */
     readonly start: string;
+    /** After the gaps, when the record starts from a text the server did not keep. */
+    readonly startNotKept: string;
     readonly consistent: string;
     readonly enduring: string;
     readonly available: string;
