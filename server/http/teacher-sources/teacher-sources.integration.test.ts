@@ -45,6 +45,12 @@ const source = (extra = {}) => ({
   updatedAt: T0,
   ...extra,
 });
+/** ED-POB-26-SRV: a source with a title alone, as app.teacher_source_guidance_records gives it. */
+const INCOMPLETE = {
+  ...source({ id: PROOF, undated: true }),
+  record: { id: PROOF, type: "web", title: "Mrežna stranica" },
+  proofCount: 0,
+};
 const proofRequest = {
   id: "00000000-0000-4000-8000-00000000e5a1",
   sourceId: SRC,
@@ -94,7 +100,10 @@ async function fixture(options: { breakAnswer?: boolean } = {}) {
             ? { canWrite: "yes" }
             : {
                 canWrite: token === HOLDER,
-                sources: [{ ...source({ requirement: "required" }), proofCount: 1 }],
+                sources: [
+                  { ...source({ requirement: "required" }), proofCount: 1 },
+                  ...(sql.includes("guidance_records") ? [INCOMPLETE] : []),
+                ],
                 proofRequests: [proofRequest],
                 literatureSeenAt: null,
               };
@@ -205,6 +214,42 @@ describe("teacher source guidance", () => {
     expect(((await holder.json()) as { canWrite: boolean }).canWrite).toBe(true);
     const collaborator = await get(`${works(base)}/source-guidance`, COLLAB);
     expect(((await collaborator.json()) as { canWrite: boolean }).canWrite).toBe(false);
+  });
+
+  it("shows every source as v5 holds it, with what an incomplete one lacks", async () => {
+    const { base } = await fixture();
+    const answer = await get(`${works(base)}/source-guidance-records`, COLLAB);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    const held = { createdAt: T0, updatedAt: T0 };
+    expect(await answer.json()).toEqual({
+      canWrite: false,
+      sources: [
+        { id: SRC, record, missing: [], requirement: "required", ...held, proofCount: 1 },
+        {
+          id: PROOF,
+          record: INCOMPLETE.record,
+          missing: expect.arrayContaining(["authors"]),
+          requirement: null,
+          ...held,
+          proofCount: 0,
+        },
+      ],
+      proofRequests: [proofRequest],
+      literatureSeenAt: null,
+    });
+  });
+
+  it("refuses the records as the guidance, and answers 503 when the database fails", async () => {
+    const { base } = await fixture();
+    const url = `${works(base)}/source-guidance-records`;
+    expect((await fetch(url)).status).toBe(401);
+    expect((await get(url, SIGNED_OUT)).status).toBe(401);
+    for (const token of [STUDENT, STRANGER]) expect((await get(url, token)).status).toBe(404);
+    expect((await get(url, BROKEN)).status).toBe(503);
+    await running?.close();
+    const broken = await fixture({ breakAnswer: true });
+    expect((await get(`${works(broken.base)}/source-guidance-records`)).status).toBe(503);
   });
 
   it("answers 401 without a session and 404 for every refusal, alike", async () => {

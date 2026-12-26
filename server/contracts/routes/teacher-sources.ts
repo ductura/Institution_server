@@ -14,6 +14,7 @@ import {
   SourceInput,
   WorkSource,
   WorkSourceRecord,
+  WorkSourceV5,
 } from "./student-sources.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -23,6 +24,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 // app.teacher_* and app.course_literature_* RPCs).
 //
 //   teacher.source-guidance.get              the sources of a work, the proof requests and the mark (s2Rec read)
+//   teacher.source-guidance-records.get      the same with the records of document v5 (ED-POB-26-SRV)
 //   teacher.source-recommendation.put/delete a source recommended or required on a work (s2Rec, s2RecDel)
 //   teacher.course-literature.get/put/delete the required literature of a course (s2ObNew, s2ObDel)
 //   teacher.source-proof-request.put/delete  a request for a proof with an instruction and a deadline (s2Req, s2ReqDel)
@@ -59,6 +61,12 @@ export const ProofRequest = closed({
 /** A source of a work with the number of proofs attached to it. */
 const GuidanceSource = closed({
   ...WorkSource.properties,
+  proofCount: Type.Integer({ minimum: 0, maximum: 200 }),
+});
+
+/** ED-POB-26-SRV: the same source as document v5 holds it, complete or not. */
+const GuidanceSourceV5 = closed({
+  ...WorkSourceV5.properties,
   proofCount: Type.Integer({ minimum: 0, maximum: 200 }),
 });
 
@@ -120,6 +128,31 @@ export const teacherSourceGuidanceGet = defineRoute({
       body: closed({
         canWrite: Type.Boolean(),
         sources: Type.Array(GuidanceSource, { maxItems: 500 }),
+        proofRequests: Type.Array(ProofRequest, { maxItems: 1000 }),
+        literatureSeenAt: Type.Union([Instant, Type.Null()]),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: READ_ERRORS,
+});
+
+export const teacherSourceGuidanceRecordsGet = defineRoute({
+  id: "teacher.source-guidance-records.get",
+  method: "GET",
+  path: `${WORKS}/source-guidance-records`,
+  inventory: `${WORKS_INV}/source-guidance-records/route.ts`,
+  access: "course_teacher",
+  summary:
+    "The guidance of teacher.source-guidance.get with every source of the work as document v5 holds it: also the incomplete ones (missing names the fields that are not there) and the ones with fields only v5 has, which that route leaves out. A source without a year has none in its record. Everything else, who reads it included, is as in that route.",
+  request: { params: workParams },
+  responses: [
+    {
+      status: 200,
+      description: "the guidance",
+      body: closed({
+        canWrite: Type.Boolean(),
+        sources: Type.Array(GuidanceSourceV5, { maxItems: 500 }),
         proofRequests: Type.Array(ProofRequest, { maxItems: 1000 }),
         literatureSeenAt: Type.Union([Instant, Type.Null()]),
       }),
@@ -368,6 +401,7 @@ export const studentSourceProofRequestsGet = defineRoute({
 
 export const teacherSourcesRoutes = [
   teacherSourceGuidanceGet,
+  teacherSourceGuidanceRecordsGet,
   teacherSourceRecommendationPut,
   teacherSourceRecommendationDelete,
   teacherSourceProofRequestPut,
