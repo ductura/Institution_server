@@ -215,6 +215,8 @@ export const WORK_IDENTITY = {
     "institution.roster-imports.post",
     "institution.sessions-live.get",
     "institution.student-data-exports-approve.post",
+    "institution.study-status.get",
+    "institution.study-status.post",
     "institution.teacher-import.get",
     "institution.teacher-imports.post",
     "institution.teacher-roles.get",
