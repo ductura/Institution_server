@@ -85,7 +85,30 @@ describe("questionnaire store", () => {
       questions: [
         { id: "q1", order: 1, kind: "text", text: "Primjedba?", options: null, scale: null },
       ],
+      resultsPublishedOn: null,
     });
+  });
+
+  it("STE-UPI-1-SRV: publishes the results and shapes the totals of a student", async () => {
+    seen.length = 0;
+    const publishing = createQuestionnaireStore(fake(() => [{ day: "2026-12-01" }]));
+    await expect(publishing.publishResults(TOKEN, ID)).resolves.toBe("2026-12-01");
+    expect(seen[0]!.text).toContain("app.publish_questionnaire_results(");
+    expect(seen[0]!.values).toEqual([ID]);
+    const head = { id: ID, courseId: COURSE, title: "Naslov", publishedOn: "2026-12-01" };
+    const none = { answerCount: null, options: null, steps: null, mean: null };
+    const row = { ...head, responseCount: 6, order: 1, kind: "text", text: "Primjedba?", ...none };
+    const reading = createQuestionnaireStore(
+      fake((text) => (text.includes("_results_list(") ? [head] : [{ ...row, questionId: "q1" }])),
+    );
+    await expect(reading.resultsForStudent(TOKEN)).resolves.toEqual([head]);
+    await expect(reading.readResultsForStudent(TOKEN, ID)).resolves.toEqual({
+      ...head,
+      responseCount: 6,
+      questions: [{ id: "q1", order: 1, kind: "text", text: "Primjedba?", ...none }],
+    });
+    const empty = createQuestionnaireStore(fake(() => []));
+    await expect(empty.readResultsForStudent(TOKEN, ID)).rejects.toMatchObject({ code: "ZD404" });
   });
   it("exports sheets without a person and refuses a thin export", async () => {
     const form = snake([

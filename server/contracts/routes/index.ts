@@ -572,6 +572,7 @@ export {
 } from "./evidence-log.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
+export { questionnaireResultsRoutes } from "./questionnaire-results.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
 export { qualitativeMaterialsRoutes } from "./qualitative-materials.ts";
 export {

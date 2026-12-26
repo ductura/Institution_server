@@ -3277,6 +3277,20 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "student.questionnaire-results.get": {
+    params: { "id": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "id": string; "courseId": string; "title": string; "publishedOn": string; "responseCount": number; "questions": ({ "id": string; "order": number; "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "answerCount": number | null; "options": ({ "code": string; "label": string; "count": number })[] | null; "steps": ({ "value": number; "count": number })[] | null; "mean": number | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "student.questionnaire-results.list.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "questionnaires": ({ "id": string; "courseId": string; "title": string; "publishedOn": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
   "student.questionnaire.get": {
     params: { "id": string };
     query: undefined;
@@ -4579,6 +4593,13 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
   };
+  "teacher.questionnaire-results.post": {
+    params: { "id": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "id": string; "publishedOn": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unavailable" | "forbidden";
+  };
   "teacher.questionnaire-state.post": {
     params: { "id": string };
     query: undefined;
@@ -4590,14 +4611,14 @@ export type Operations = {
     params: { "id": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "id": string; "courseId": string; "title": string; "state": "draft" | "open" | "closed"; "questions": ({ "id": string; "order": number; "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options": ({ "code": string; "label": string })[] | null; "scale": { "min": number; "max": number } | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "id": string; "courseId": string; "title": string; "state": "draft" | "open" | "closed"; "questions": ({ "id": string; "order": number; "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options": ({ "code": string; "label": string })[] | null; "scale": { "min": number; "max": number } | null })[]; "resultsPublishedOn"?: string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.questionnaire.patch": {
     params: { "id": string };
     query: undefined;
     body: { "title": string; "questions": ({ "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options"?: (unknown)[]; "scale"?: unknown })[] };
-    success: { status: 200; body: { "id": string; "courseId": string; "title": string; "state": "draft" | "open" | "closed"; "questions": ({ "id": string; "order": number; "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options": ({ "code": string; "label": string })[] | null; "scale": { "min": number; "max": number } | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "id": string; "courseId": string; "title": string; "state": "draft" | "open" | "closed"; "questions": ({ "id": string; "order": number; "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options": ({ "code": string; "label": string })[] | null; "scale": { "min": number; "max": number } | null })[]; "resultsPublishedOn"?: string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "conflict" | "forbidden";
   };
   "teacher.questionnaires.get": {
@@ -4611,7 +4632,7 @@ export type Operations = {
     params: { "courseId": string };
     query: undefined;
     body: { "title": string; "questions": ({ "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options"?: (unknown)[]; "scale"?: unknown })[]; "requestKey"?: string };
-    success: { status: 201; body: { "id": string; "courseId": string; "title": string; "state": "draft" | "open" | "closed"; "questions": ({ "id": string; "order": number; "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options": ({ "code": string; "label": string })[] | null; "scale": { "min": number; "max": number } | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 201; body: { "id": string; "courseId": string; "title": string; "state": "draft" | "open" | "closed"; "questions": ({ "id": string; "order": number; "kind": "single" | "multiple" | "scale" | "number" | "text"; "text": string; "options": ({ "code": string; "label": string })[] | null; "scale": { "min": number; "max": number } | null })[]; "resultsPublishedOn"?: string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.reading-note.post": {

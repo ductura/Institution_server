@@ -369,7 +369,8 @@ describe("fake server over HTTP", () => {
     // RITAM-ROK-SRV: institution.admin-rhythm-unit.put five.
     // HR-1: sources.hrcak-search.post five, as sources.search.post.
     // FAK-10-SRV: institution.admin-ai-record.put and admin-ai-record-check.post ten.
-    expect(VECTORS.length - overHttp.length).toBe(2127);
+    // STE-UPI-1-SRV: teacher.questionnaire-results.post five.
+    expect(VECTORS.length - overHttp.length).toBe(2132);
     expect(
       VECTORS.filter(
         (v) =>

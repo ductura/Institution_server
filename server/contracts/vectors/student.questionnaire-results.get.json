@@ -1,0 +1,244 @@
+{
+  "route": "student.questionnaire-results.get",
+  "vectors": [
+    {
+      "name": "totals",
+      "kind": "success",
+      "request": {
+        "params": {
+          "id": "00000000-0000-4000-8000-0000000000b1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "00000000-0000-4000-8000-0000000000b1",
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "title": "Istraživanje: navike kompostiranja",
+          "publishedOn": "2026-12-01",
+          "responseCount": 6,
+          "questions": [
+            {
+              "id": "00000000-0000-4000-8000-0000000000f1",
+              "order": 1,
+              "kind": "single",
+              "text": "Kompostirate li kod kuće?",
+              "answerCount": 6,
+              "options": [
+                {
+                  "code": "da",
+                  "label": "Da",
+                  "count": 4
+                },
+                {
+                  "code": "ne",
+                  "label": "Ne",
+                  "count": 2
+                }
+              ],
+              "steps": null,
+              "mean": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-0000000000f2",
+              "order": 2,
+              "kind": "multiple",
+              "text": "Što kompostirate?",
+              "answerCount": 5,
+              "options": [
+                {
+                  "code": "kora",
+                  "label": "Kora voća",
+                  "count": 5
+                },
+                {
+                  "code": "lisce",
+                  "label": "Lišće",
+                  "count": 3
+                }
+              ],
+              "steps": null,
+              "mean": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-0000000000f3",
+              "order": 3,
+              "kind": "scale",
+              "text": "Koliko vam je kompostiranje važno?",
+              "answerCount": 6,
+              "options": null,
+              "steps": [
+                {
+                  "value": 1,
+                  "count": 0
+                },
+                {
+                  "value": 2,
+                  "count": 1
+                },
+                {
+                  "value": 3,
+                  "count": 1
+                },
+                {
+                  "value": 4,
+                  "count": 2
+                },
+                {
+                  "value": 5,
+                  "count": 2
+                }
+              ],
+              "mean": 3.83
+            },
+            {
+              "id": "00000000-0000-4000-8000-0000000000f4",
+              "order": 4,
+              "kind": "number",
+              "text": "Koliko kilograma mjesečno?",
+              "answerCount": null,
+              "options": null,
+              "steps": null,
+              "mean": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-0000000000f5",
+              "order": 5,
+              "kind": "text",
+              "text": "Što vas sprječava?",
+              "answerCount": 5,
+              "options": null,
+              "steps": null,
+              "mean": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "id": "00000000-0000-4000-8000-0000000000b1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000026ab010"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "id": "00000000-0000-4000-8000-0000000000b1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000026ab011"
+        }
+      }
+    },
+    {
+      "name": "not-published",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "id": "00000000-0000-4000-8000-0000000000b1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000026ab012"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "id": "nije-uuid"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000026ab013"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "id": "00000000-0000-4000-8000-0000000000b1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000026ab014"
+        }
+      }
+    }
+  ]
+}

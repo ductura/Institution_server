@@ -296,6 +296,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
@@ -3515,6 +3516,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // STE-UPI-1-SRV: a live session with no such questionnaire gets 404, and an empty list.
+  "teacher.questionnaire-results.post": {
+    method: "POST",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.questionnaire-results.list.get": {
+    method: "GET",
+    path: "/api/v1/student/questionnaire-results",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/student/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V18-KODIRANJE-GRADIVO: the student's own material; an id that is not theirs is 404.
   "student.qual-materials.get": {
     method: "GET",
@@ -6550,6 +6570,7 @@ const FACTORIES = [
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
   "createQuestionnaireExportRoutesFor",
+  "createQuestionnaireResultsRoutesFor",
   "createQualitativeMaterialsRoutesFor",
   "createQualitativeSegmentsRoutesFor",
   "createProcessSummaryRouteFor",
@@ -6915,6 +6936,7 @@ const MOUNTED = [
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),
   ...createQuestionnaireExportRoutesFor(databases.main),
+  ...createQuestionnaireResultsRoutesFor(databases.main),
   ...createQualitativeMaterialsRoutesFor(databases.main),
   ...createQualitativeSegmentsRoutesFor(databases.main),
   createProcessSummaryRouteFor(databases.main, evidenceDeps, ENV),

@@ -72,6 +72,13 @@ export const Questionnaire = closed({
   title: Title,
   state: State,
   questions: Type.Array(Question, { minItems: 1, maxItems: 40 }),
+  /**
+   * STE-UPI-1-SRV: the day its results were published to the students, null when they are not.
+   * Optional only for compatibility; the server always sends it.
+   */
+  resultsPublishedOn: Type.Optional(
+    Type.Union([Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" }), Type.Null()]),
+  ),
 });
 export type Questionnaire = Static<typeof Questionnaire>;
 const ListItem = closed({

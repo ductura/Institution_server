@@ -36,6 +36,8 @@ export type QuestionnaireForm = {
   state: QuestionnaireState;
   participated: boolean;
   questions: QuestionnaireQuestion[];
+  /** The day the results were published (YYYY-MM-DD); null when not, and always in a student's form. */
+  resultsPublishedOn: string | null;
 };
 export type QuestionnaireListItem = {
   id: string;
@@ -51,7 +53,30 @@ export type StudentQuestionnaireItem = {
   title: string;
   participated: boolean;
 };
+export type PublishedResultsItem = {
+  id: string;
+  courseId: string;
+  title: string;
+  publishedOn: string;
+};
+/** STE-UPI-1-SRV: the totals of one question; every number is null below the least number of answers. */
+export type QuestionResults = {
+  id: string;
+  order: number;
+  kind: QuestionKind;
+  text: string;
+  answerCount: number | null;
+  options: { code: string; label: string; count: number }[] | null;
+  steps: { value: number; count: number }[] | null;
+  mean: number | null;
+};
+export type QuestionnaireResults = PublishedResultsItem & {
+  responseCount: number;
+  questions: QuestionResults[];
+};
 
+type ResultsRow = Omit<QuestionnaireResults, "questions"> &
+  Omit<QuestionResults, "id"> & { questionId: string };
 type FormRow = {
   questionnaireId: string;
   courseId: string;
@@ -64,6 +89,7 @@ type FormRow = {
   body: string;
   options: QuestionOption[] | null;
   scale: QuestionScale | null;
+  resultsPublishedOn?: string | null;
 };
 
 const CREATE = "SELECT app.create_questionnaire($1::uuid, $2::text, $3::jsonb) AS id";
@@ -75,7 +101,8 @@ const LIST = `SELECT id, title, state, to_char(created_on, 'YYYY-MM-DD') AS "cre
     question_count AS "questionCount", response_count AS "responseCount"
   FROM app.teacher_questionnaires($1::uuid)`;
 const TEACHER_FORM = `SELECT questionnaire_id AS "questionnaireId", course_id AS "courseId", title, state,
-    question_id AS "questionId", ord, kind, body, options, scale
+    question_id AS "questionId", ord, kind, body, options, scale,
+    to_char(results_published_on, 'YYYY-MM-DD') AS "resultsPublishedOn"
   FROM app.teacher_questionnaire($1::uuid) ORDER BY ord`;
 const STUDENT_LIST = `SELECT id, course_id AS "courseId", title, participated
   FROM app.student_questionnaires()`;
@@ -89,6 +116,15 @@ const MANUAL_WITH_KEY =
 const ANSWER_ROWS = `SELECT response_id AS "responseId", question_id AS "questionId", value
   FROM app.questionnaire_answer_rows($1::uuid)`;
 const SHEET_IDS = `SELECT response_id AS "responseId" FROM app.questionnaire_response_ids($1::uuid)`;
+const PUBLISH_RESULTS = `SELECT to_char(app.publish_questionnaire_results($1::uuid), 'YYYY-MM-DD') AS day`;
+const STUDENT_RESULTS_LIST = `SELECT id, course_id AS "courseId", title,
+    to_char(published_on, 'YYYY-MM-DD') AS "publishedOn"
+  FROM app.student_questionnaire_results_list()`;
+const STUDENT_RESULTS = `SELECT questionnaire_id AS id, course_id AS "courseId", title,
+    to_char(published_on, 'YYYY-MM-DD') AS "publishedOn", response_count AS "responseCount",
+    question_id AS "questionId", ord AS "order", kind, body AS text,
+    answer_count AS "answerCount", options, steps, mean
+  FROM app.student_questionnaire_results($1::uuid) ORDER BY ord`;
 
 /** The refusal the RPCs give for an input they would not accept, so a route answers 422 before a round trip. */
 function invalidInput(): never {
@@ -114,6 +150,29 @@ function formOf(rows: FormRow[]): QuestionnaireForm {
       text: row.body,
       options: row.options,
       scale: row.scale,
+    })),
+    resultsPublishedOn: first.resultsPublishedOn ?? null,
+  };
+}
+
+function resultsOf(rows: ResultsRow[]): QuestionnaireResults {
+  const first = rows[0];
+  if (!first) return notFound();
+  return {
+    id: first.id,
+    courseId: first.courseId,
+    title: first.title,
+    publishedOn: first.publishedOn,
+    responseCount: first.responseCount,
+    questions: rows.map((row) => ({
+      id: row.questionId,
+      order: row.order,
+      kind: row.kind,
+      text: row.text,
+      answerCount: row.answerCount,
+      options: row.options,
+      steps: row.steps,
+      mean: row.mean,
     })),
   };
 }
@@ -165,6 +224,27 @@ export function createQuestionnaireStore(withActor: WithActor) {
       ),
     readForStudent: (token: string, id: string) =>
       withActor(token, async (tx) => formOf((await tx.query<FormRow>(STUDENT_FORM, [id])).rows)),
+    /**
+     * STE-UPI-1-SRV (migration 20261228010000): publishes the results of a closed questionnaire
+     * with enough sheets; there is no way back. A repeat answers with the first day.
+     */
+    publishResults: (token: string, id: string) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ day: string }>(PUBLISH_RESULTS, [id]);
+        if (rows.length !== 1 || !rows[0]) throw new Error("expected one day");
+        return rows[0].day;
+      }),
+    /** The published results of the questionnaires that were meant for the caller. */
+    resultsForStudent: (token: string) =>
+      withActor(
+        token,
+        async (tx) => (await tx.query<PublishedResultsItem>(STUDENT_RESULTS_LIST, [])).rows,
+      ),
+    /** One of them, only as totals; anything else is ZD404. */
+    readResultsForStudent: (token: string, id: string) =>
+      withActor(token, async (tx) =>
+        resultsOf((await tx.query<ResultsRow>(STUDENT_RESULTS, [id])).rows),
+      ),
     /** Once per student; the sheet gets no person (ZD409 already_answered the second time). */
     submit: (token: string, id: string, answers: { questionId: string; value: unknown }[]) =>
       withActor(token, async (tx) => {
