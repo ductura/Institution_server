@@ -1177,6 +1177,20 @@ export type Operations = {
     success: { status: 200; body: { "language": "hr" | "en" }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "conflict" | "unavailable";
   };
+  "institution.study-status.get": {
+    params: { "userId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "status": { "source": "aai" | "isvu" | "institution"; "studyLevel": "undergraduate" | "graduate" | "integrated"; "yearOfStudy": number; "programYears": number; "recordedAt": string; "confirmedBy": { "personId": string; "name": { "givenName": string; "familyName": string } | null } | null } | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "institution.study-status.post": {
+    params: { "userId": string };
+    query: undefined;
+    body: { "studyLevel": "undergraduate" | "graduate" | "integrated"; "yearOfStudy": number; "programYears": number };
+    success: { status: 200; body: { "changed": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "invalid_input" | "unavailable" | "unsupported_media_type" | "invalid_json";
+  };
   "institution.teacher-import-confirm.post": {
     params: { "importId": string };
     query: undefined;

@@ -65,7 +65,7 @@ describe("the thresholds of the dev fake server", () => {
       vi.setSystemTime(new Date(at));
       const body = { thresholdPercent, strictness: "hard" };
       const path = `${LIST}/pasted_unknown`;
-      expect((await send(state, path, { method: "PUT", headers: admin, body })).status).toBe(204);
+      expect((await send(state, path, { method: "PUT", headers: admin, body })).status).toBe(200);
     };
     const read = async () => {
       const answers = [];

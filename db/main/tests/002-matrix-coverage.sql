@@ -112,6 +112,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'retention_rule_event', '499-faculty-retention-rule.sql'),
     ('audit', 'institution_admin_event', '134-admin-appoints-admin.sql'),
     ('audit', 'institution_role_expiry_event', '397-role-expiry.sql'),
+    ('audit', 'study_confirmation_event', '518-study-confirmation.sql'),
     ('audit', 'shared_admin_action', '429-shared-admin-actions.sql'),
     ('audit', 'institution_onboarding_event', '345-institution-onboarding.sql'),
     ('audit', 'institution_config_event', '188-institution-config.sql'),
