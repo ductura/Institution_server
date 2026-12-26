@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { Node as PmNode } from "@tiptap/pm/model";
+import { strToU8, zipSync } from "fflate";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -46,7 +47,9 @@ import {
   createEvidenceCommitRouteFor,
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
+  createImportRoutesFor,
   createLayers,
+  createMilestoneVersionRoutesFor,
   createSubmissionRouteFor,
   createTeacherSubmittedVersionRoutesFor,
   createWorkCompareRouteFor,
@@ -240,6 +243,8 @@ beforeAll(async () => {
       createWorkCompareRouteFor(main, { payloads }),
       createWorkExportRouteFor(main),
       createWorkExportOdtRouteFor(main),
+      ...createImportRoutesFor(main),
+      ...createMilestoneVersionRoutesFor(main),
     ],
   });
 });
@@ -504,6 +509,7 @@ const thirdEdits = (version: Version): Edit[] => [
 ];
 
 type Work = {
+  owner: Student;
   documentId: string;
   opened: Record<string, unknown>;
   segments: string[];
@@ -513,7 +519,7 @@ type Work = {
   sequence: number;
 };
 
-const open = (version: Version, start: boolean) =>
+const open = (version: Version, start: boolean, who: Student = "ana") =>
   post(
     "/api/v1/evidence/open",
     {
@@ -521,7 +527,7 @@ const open = (version: Version, start: boolean) =>
       start,
       ...(version === 5 ? { maxWorkSchemaVersion: 5 } : {}),
     },
-    "ana",
+    who,
   );
 
 /** Commits the edits as one segment that goes on from the last one. */
@@ -546,8 +552,8 @@ async function commit(version: Version, work: Work, edits: readonly Edit[]): Pro
   const segment = canonicalizeJcs({
     ...chain.segments[0]!.segment,
     documentId: work.documentId,
-    sessionId: `sesija-${version}-${suffix}`,
-    segmentId: `segment-${version}-${suffix}-${work.segments.length + 1}`,
+    sessionId: `sesija-${version}-${work.owner}-${suffix}`,
+    segmentId: `segment-${version}-${work.owner}-${suffix}-${work.segments.length + 1}`,
     sequenceFrom: work.sequence + 1,
     sequenceTo: sequence,
     initialDocumentHash: sha256(initial),
@@ -569,7 +575,7 @@ async function commit(version: Version, work: Work, edits: readonly Edit[]): Pro
       segments: [Buffer.from(segment, "utf8").toString("base64")],
       document: Buffer.from(text, "utf8").toString("base64"),
     },
-    "ana",
+    work.owner,
   );
   expect(answer.status, answer.text).toBe(200);
   expect(answer.body).toMatchObject({ status: "committed", receipt: { status: "signed" } });
@@ -610,6 +616,7 @@ describe.each(VERSIONS)("a work of document v%i, from the first open to the expo
     const opened = await open(version, false);
     expect(opened.status, opened.text).toBe(200);
     work = {
+      owner: "ana",
       documentId: opened.body.documentId as string,
       opened: opened.body,
       segments: [],
@@ -737,8 +744,6 @@ describe.each(VERSIONS)("a work of document v%i, from the first open to the expo
     }
   });
 
-  // The text revisions only: this route answers 503 for a revision with a table,
-  // in a v4 work as in a v5 one, since its answer has no block for a table.
   it("compares two revisions of its text from the record", async () => {
     const [from, to] = work.revisions;
     const answer = await get(path(`compare?from=${from}&to=${to}`), "ana");
@@ -746,6 +751,19 @@ describe.each(VERSIONS)("a work of document v%i, from the first open to the expo
     expect(answer.body).toMatchObject({ from, to });
     expect(answer.text).toContain("Prvi odlomak rada");
     expect(answer.text).toContain("Drugi odlomak rada");
+  });
+
+  // The answer has no kind for a table, so it shows one as its text.
+  it.runIf(version >= 4)("compares a revision with a table as text", async () => {
+    const [from, to] = [work.revisions[0], work.revisions.at(-1)];
+    const answer = await get(path(`compare?from=${from}&to=${to}`), "ana");
+    expect(answer.status, answer.text).toBe(200);
+    const added = (answer.body.blocks as { change: string; text: string }[]).filter(
+      (block) => block.change === "added",
+    );
+    expect(added.map((block) => block.text).join("\n")).toContain(
+      ROWS.map((row) => row.join("\t")).join("\n"),
+    );
   });
 
   it.each([
@@ -770,5 +788,229 @@ describe.each(VERSIONS)("a work of document v%i, from the first open to the expo
     );
     expect(rows.map((row) => row.body)).toEqual(work.documents);
     expect(rows.map((row) => Number(row.revision))).toEqual([0, ...work.revisions]);
+  });
+});
+
+const XML = '<?xml version="1.0" encoding="UTF-8"?>';
+const PACKAGE = "http://schemas.openxmlformats.org/package/2006";
+const OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
+const ODT = "application/vnd.oasis.opendocument.text";
+const base64Zip = (parts: Record<string, string>) =>
+  Buffer.from(
+    zipSync(
+      Object.fromEntries(
+        Object.entries(parts).map(([name, text]) => [
+          name,
+          [strToU8(text), { level: name === "mimetype" ? 0 : 6 }],
+        ]),
+      ),
+    ),
+  ).toString("base64");
+
+/** An invented DOCX: a heading, two paragraphs (one bold run, one footnote) and a table. */
+function docxFile(): string {
+  const run = (text: string, bold = false) =>
+    `<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${text}</w:t></w:r>`;
+  const cell = (text: string) => `<w:tc><w:p>${run(text)}</w:p></w:tc>`;
+  const row = (cells: string[]) => `<w:tr>${cells.map(cell).join("")}</w:tr>`;
+  const body =
+    `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${run("Uvezeni naslov")}</w:p>` +
+    `<w:p>${run("Uvezeni čćžšđ ")}${run("odlomak", true)}${run(" iz Worda.")}</w:p>` +
+    `<w:p>${run("Drugi uvezeni odlomak")}<w:r><w:footnoteReference w:id="1"/></w:r></w:p>` +
+    `<w:tbl>${ROWS.map(row).join("")}</w:tbl>`;
+  const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const relationship = (id: string, type: string, target: string) =>
+    `${XML}<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="${id}" Type="${OFFICE}/${type}" Target="${target}"/></Relationships>`;
+  return base64Zip({
+    "[Content_Types].xml": `${XML}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}"/></Types>`,
+    "_rels/.rels": relationship("rId1", "officeDocument", "word/document.xml"),
+    "word/_rels/document.xml.rels": relationship("rId2", "footnotes", "footnotes.xml"),
+    "word/document.xml": `${XML}<w:document ${w}><w:body>${body}</w:body></w:document>`,
+    "word/footnotes.xml": `${XML}<w:footnotes ${w}><w:footnote w:id="1"><w:p>${run("Izmisljeni izvor.")}</w:p></w:footnote></w:footnotes>`,
+  });
+}
+
+/** An invented ODT of two paragraphs. */
+function odtFile(): string {
+  const urn = "urn:oasis:names:tc:opendocument:xmlns";
+  return base64Zip({
+    mimetype: ODT,
+    "content.xml": `${XML}<office:document-content xmlns:office="${urn}:office:1.0" xmlns:text="${urn}:text:1.0" office:version="1.3"><office:body><office:text><text:p>Uvezeni čćžšđ odlomak.</text:p><text:p>Drugi odlomak iz ODT-a.</text:p></office:text></office:body></office:document-content>`,
+    "META-INF/manifest.xml": `${XML}<manifest:manifest xmlns:manifest="${urn}:manifest:1.0" manifest:version="1.3"><manifest:file-entry manifest:full-path="/" manifest:media-type="${ODT}"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>`,
+  });
+}
+
+type Content = { schemaVersion: number; nodes: Record<string, unknown>[]; sources: unknown[] };
+
+/** The nodes as read from the file, with the mark of imported text. */
+const imported = (nodes: Record<string, unknown>[]) =>
+  nodes.map((node) =>
+    node.children === undefined
+      ? node
+      : {
+          ...node,
+          children: (node.children as Record<string, unknown>[]).map((child) =>
+            child.type === "text"
+              ? {
+                  ...child,
+                  marks: [...new Set([...(child.marks as string[]), "imported"])],
+                }
+              : child,
+          ),
+        },
+  );
+
+type PmJson = { type: string; attrs?: Record<string, unknown>; content?: PmJson[] };
+const present = (attrs: Record<string, unknown> = {}) =>
+  Object.fromEntries(Object.entries(attrs).filter(([, value]) => value !== null));
+/** A footnote as a step writes it: its fields beside its type. */
+const flatAtom = ({ attrs, ...node }: PmJson) => ({ ...node, ...present(attrs) });
+
+/** The read blocks at the end of the work as imported text, as the editor puts them there. */
+const insertImported =
+  (version: Version, { nodes }: Content): Edit =>
+  (doc) => {
+    // The blocks are loaded as a document of the work's own version: that they
+    // are valid there, unchanged, is what an import into the work rests on.
+    const blocks = docOf(
+      replayerOf(version).load({
+        schemaVersion: version,
+        nodes: imported(nodes),
+        sources: [],
+      } as unknown as JcsJsonValue),
+    );
+    const end = doc.content.size;
+    // A new block comes in without an id and gets it in a step of its own.
+    const content: unknown[] = [];
+    const ids: unknown[] = [];
+    blocks.forEach((block, offset) => {
+      const json = block.toJSON() as PmJson;
+      content.push({
+        ...json,
+        attrs: { ...present(json.attrs), nodeId: null },
+        ...(json.content === undefined ? {} : { content: json.content.map(flatAtom) }),
+      });
+      ids.push({
+        stepType: "attr",
+        pos: end + offset,
+        attr: "nodeId",
+        value: block.attrs.nodeId as string,
+      });
+    });
+    return [{ stepType: "replace", from: end, to: end, slice: { content } }, ...ids];
+  };
+
+// The import reads the file into the blocks it always did (v2, or v4 for the
+// preview); the editor puts them into the work, and the work keeps its version.
+describe.each(OPENED_VERSIONS)("an import into a work of document v%i", (version) => {
+  let work: Work;
+  const path = (rest: string) => `/api/v1/works/${work.documentId}/${rest}`;
+
+  beforeAll(async () => {
+    const opened = await open(version, true, "bruno");
+    expect(opened.status, opened.text).toBe(200);
+    expect(opened.body.workSchemaVersion).toBe(version);
+    work = {
+      owner: "bruno",
+      documentId: opened.body.documentId as string,
+      opened: opened.body,
+      segments: [],
+      documents: [REVISION_ZERO[version]],
+      revisions: [],
+      sequence: 0,
+    };
+    await commit(version, work, [() => [insertText(1, "Tekst prije uvoza.")]]);
+  });
+
+  /** The nodes of the import as they are in the reopened work, after what was already there. */
+  async function reopened(before: number): Promise<Record<string, unknown>[]> {
+    const again = await open(version, true, "bruno");
+    expect(again.status, again.text).toBe(200);
+    expect(again.body).toMatchObject({
+      currentRevision: work.revisions.at(-1),
+      workSchemaVersion: version,
+    });
+    const text = decoded(again.body.document);
+    expect(text).toBe(work.documents.at(-1));
+    const document = JSON.parse(text) as Content;
+    expect(document.schemaVersion).toBe(version);
+    expect(document.nodes[0]!.children).toEqual([
+      { type: "text", text: "Tekst prije uvoza.", marks: [] },
+    ]);
+    return document.nodes.slice(before);
+  }
+  const nodeCount = () => (JSON.parse(work.documents.at(-1)!) as Content).nodes.length;
+
+  it("takes a confirmed DOCX whole", async () => {
+    const answer = await post(
+      path("imports"),
+      { fileBase64: docxFile(), fileName: "Izmisljeni.docx" },
+      "bruno",
+    );
+    expect(answer.status, answer.text).toBe(201);
+    const { importId, manifestSha256 } = answer.body;
+    const content = answer.body.content as Content;
+    const text = JSON.stringify(content);
+    for (const part of ["Uvezeni naslov", "Uvezeni čćžšđ ", " iz Worda.", "Drugi uvezeni odlomak"])
+      expect(text).toContain(part);
+    const confirmed = await post(
+      path(`imports/${importId as string}/confirm`),
+      { importId, manifestSha256 },
+      "bruno",
+    );
+    expect(confirmed.status, confirmed.text).toBe(200);
+    const before = nodeCount();
+    await commit(version, work, [insertImported(version, content)]);
+    expect(await reopened(before)).toEqual(imported(content.nodes));
+  });
+
+  it("takes the previewed DOCX with its footnote and table", async () => {
+    const answer = await post(
+      path("imports/preview"),
+      { fileBase64: docxFile(), fileName: null },
+      "bruno",
+    );
+    expect(answer.status, answer.text).toBe(200);
+    const content = answer.body.content as Content;
+    expect(content.nodes.at(-1)).toMatchObject({ type: "table", rows: ROWS });
+    expect(JSON.stringify(content)).toContain("Izmisljeni izvor.");
+    const before = nodeCount();
+    await commit(version, work, [insertImported(version, content)]);
+    expect(await reopened(before)).toEqual(imported(content.nodes));
+  });
+
+  it("takes an ODT as a milestone version, never into its text", async () => {
+    const milestone = randomUUID();
+    await admin.query(
+      `INSERT INTO institution.work_milestone (id, institution_id, assignment_id, position, title)
+       VALUES ($1, $2, $3, 1, 'Izmišljena etapa (test)')`,
+      [milestone, id.a, assignments[version]],
+    );
+    const intoText = await post(
+      path("imports"),
+      { fileBase64: odtFile(), fileName: "Izmisljeni.odt" },
+      "bruno",
+    );
+    expect(intoText.status, intoText.text).toBe(422);
+    expect(intoText.body.code).toBe("invalid_document");
+    const versions = path(`milestones/${milestone}/versions`);
+    const answer = await post(versions, { fileBase64: odtFile() }, "bruno");
+    expect(answer.status, answer.text).toBe(201);
+    const { versionId, contentSha256 } = answer.body;
+    expect(JSON.stringify(answer.body.content)).toContain("Uvezeni čćžšđ odlomak.");
+    expect(JSON.stringify(answer.body.content)).toContain("Drugi odlomak iz ODT-a.");
+    const confirmed = await post(
+      `${versions}/${versionId as string}/confirm`,
+      { contentSha256 },
+      "bruno",
+    );
+    expect(confirmed.status, confirmed.text).toBe(200);
+    const { rows } = await admin.query<{ content: string }>(
+      "SELECT content FROM collaboration.milestone_version WHERE version_id = $1",
+      [versionId],
+    );
+    expect(JSON.parse(rows[0]!.content)).toEqual(answer.body.content);
+    expect(await reopened(0)).toHaveLength(nodeCount());
   });
 });
