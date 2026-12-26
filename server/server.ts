@@ -98,6 +98,7 @@ import {
   createTeacherSubmissionVersionRoutesFor,
   createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkRetentionRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceBibliographyRoutesFor,
@@ -329,6 +330,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createProcessSummaryRouteFor,
@@ -731,6 +733,7 @@ async function main(): Promise<void> {
       ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
+      ...createWorkRetentionRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
       ...createWorkConclusionRoutesFor(databases.main),
       ...createSourceLookupRoutesFor(databases.main, process.env),
@@ -909,7 +912,7 @@ async function main(): Promise<void> {
       // SRV-1312: the portable record of the student's own submission, a checked deterministic ZIP.
       createPortableRecordRouteFor(databases.main, APP_ORIGIN),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
-      createEvidenceExportRouteFor(databases.main, evidenceDeps),
+      createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
       // NF-PORTFELJ: the student's process portfolio across the whole study.
       createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
@@ -982,6 +985,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireResponsesRoutesFor(databases.main),
       // SRV-V18-UPITNIK-IZVOZ: the author reads the answers as questionnaire-export-v1.
       ...createQuestionnaireExportRoutesFor(databases.main),
+      // STE-UPI-1-SRV: a teacher publishes the results of a closed questionnaire; its students read the totals.
+      ...createQuestionnaireResultsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-GRADIVO: the student's own material for qualitative coding.
       ...createQualitativeMaterialsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-OZNAKE: the passages a student marks and the export of the coding.

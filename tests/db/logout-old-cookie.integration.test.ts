@@ -8,6 +8,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPOSE_DATABASE_URL } from "../../scripts/lokalno/index.ts";
+import { SERVER_VERSION } from "../../server/config/index.ts";
 import { createOpenSession, createTotpAuth } from "../../server/database/index.ts";
 import {
   AREA_NAMES,
@@ -296,6 +297,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
@@ -313,6 +315,7 @@ import {
   createTeacherConsultationMinutesRoutesFor,
   createWorkConclusionRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkRetentionRoutesFor,
   evidenceIngestDependencies,
   INTERNAL_PATH_PREFIX,
   type Running,
@@ -2287,6 +2290,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "student.calendar-feed-courses.post": {
+    method: "POST",
+    path: "/api/v1/student/calendar-feed/courses",
+    body: () => ({ courseIds: [COURSE] }),
+    live: 404,
+  },
   "student.calendar-feed.delete": {
     method: "DELETE",
     path: "/api/v1/student/calendar-feed",
@@ -3515,6 +3524,37 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // STE-UPI-1-SRV: a live session with no such questionnaire gets 404, and an empty list.
+  "teacher.questionnaire-results.post": {
+    method: "POST",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.questionnaire-results.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.questionnaire-results.list.get": {
+    method: "GET",
+    path: "/api/v1/student/questionnaire-results",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/student/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V18-KODIRANJE-GRADIVO: the student's own material; an id that is not theirs is 404.
   "student.qual-materials.get": {
     method: "GET",
@@ -4108,6 +4148,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.retention.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/retention",
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.work-rubric.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric",
@@ -4152,6 +4198,16 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages/submission",
     body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      passages: ["blok-1"],
+    }),
+    live: 404,
+  },
+  "teacher.work-rubric-passages-for-version.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages/submission/version",
+    body: () => ({
+      expectedRubricVersion: 0,
       expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
       passages: ["blok-1"],
     }),
@@ -6414,6 +6470,7 @@ const FACTORIES = [
   "createTeacherSubmissionVersionRoutesFor",
   "createTeacherConsultationMinutesRoutesFor",
   "createWorkRevisionDueRoutesFor",
+  "createWorkRetentionRoutesFor",
   "createWorkConclusionRoutesFor",
   "createSourceLookupRoutesFor",
   "createSourceSearchRouteFor",
@@ -6550,6 +6607,7 @@ const FACTORIES = [
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
   "createQuestionnaireExportRoutesFor",
+  "createQuestionnaireResultsRoutesFor",
   "createQualitativeMaterialsRoutesFor",
   "createQualitativeSegmentsRoutesFor",
   "createProcessSummaryRouteFor",
@@ -6751,6 +6809,7 @@ const MOUNTED = [
   ...createTeacherSubmissionVersionRoutesFor(databases.main),
   ...createTeacherConsultationMinutesRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
+  ...createWorkRetentionRoutesFor(databases.main),
   ...createWorkConclusionRoutesFor(databases.main),
   ...createSourceLookupRoutesFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
@@ -6872,7 +6931,7 @@ const MOUNTED = [
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
-  createEvidenceExportRouteFor(databases.main, evidenceDeps),
+  createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
@@ -6915,6 +6974,7 @@ const MOUNTED = [
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),
   ...createQuestionnaireExportRoutesFor(databases.main),
+  ...createQuestionnaireResultsRoutesFor(databases.main),
   ...createQualitativeMaterialsRoutesFor(databases.main),
   ...createQualitativeSegmentsRoutesFor(databases.main),
   createProcessSummaryRouteFor(databases.main, evidenceDeps, ENV),

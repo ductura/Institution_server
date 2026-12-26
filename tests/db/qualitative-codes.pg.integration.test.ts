@@ -121,6 +121,40 @@ it("keeps a codebook in the owner's order and shows it to nobody else", async ()
         "3:Vrijeme i rokovi",
       ]);
 
+      // STE-KOD-2-SRV: a code under another of the same codebook; no loop, and another's
+      // code, an unknown one and a malformed id are the same refused input.
+      const parents = async () =>
+        ((await call("D", "GET", "")).body?.codes as { id: string; parentId: string | null }[]).map(
+          (code) => ids.indexOf(code.parentId ?? ""),
+        );
+      const foreign = (await call("E", "POST", "", { name: "Dorin kod" })).body?.id as string;
+      expect(await parents()).toEqual([-1, -1, -1]);
+      const under = await call("D", "PATCH", `/${ids[1]}`, { parentId: ids[0] });
+      expect([under.status, under.body?.parentId]).toEqual([200, ids[0]]);
+      expect((await call("D", "PATCH", `/${ids[2]}`, { parentId: ids[1] })).status).toBe(200);
+      expect(await parents()).toEqual([1, -1, 0]);
+      for (const [id, parentId] of [
+        [ids[0], ids[0]],
+        [ids[0], ids[1]],
+        [ids[0], ids[2]],
+        [ids[0], foreign],
+        [ids[0], MISSING],
+        [ids[0], "not-a-uuid"],
+      ]) {
+        const refused = await call("D", "PATCH", `/${id}`, { parentId });
+        expect([parentId, refused.status, refused.body?.code]).toEqual([
+          parentId,
+          422,
+          "invalid_input",
+        ]);
+      }
+      expect((await call("E", "PATCH", `/${foreign}`, { parentId: ids[0] })).status).toBe(422);
+      expect((await call("E", "PATCH", `/${ids[0]}`, { parentId: foreign })).status).toBe(404);
+      expect(await parents()).toEqual([1, -1, 0]);
+      expect((await call("D", "PATCH", `/${ids[2]}`, { parentId: null })).status).toBe(200);
+      expect(await parents()).toEqual([-1, -1, 0]);
+      expect((await call("E", "DELETE", `/${foreign}`)).status).toBe(204);
+
       // Another student, a teacher, an unknown and a malformed id: the same 404, and nothing changed.
       for (const stranger of ["E", "B"]) {
         expect(await names(stranger)).toEqual([]);

@@ -198,6 +198,8 @@ SELECT bag_eq(
             ('collaboration.put_work_grade_for_rubric(text,integer,boolean,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
             ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
             ('collaboration.prepare_import_once(text,uuid,text,text,text)'),
+            ('collaboration.prepare_import_with_nodes(text,uuid,text,text,text,uuid[])'),
+            ('collaboration.confirmed_import_nodes(text,uuid,text,bigint)'),
             ('collaboration.prepare_milestone_version_once(text,uuid,uuid,text,integer,text,text)'),
             ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
             ('collaboration.keep_cloud_milestone_import_key(text,uuid,uuid,text)'),

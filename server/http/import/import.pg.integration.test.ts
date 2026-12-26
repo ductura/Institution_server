@@ -5,6 +5,7 @@
 // with one event and the refusals of another student. (1), append only, is
 // db/main/tests/208-import-event.sql. Every person, document and text is
 // invented; the documents are those of the shared pgTAP fixture.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { strToU8, zipSync } from "fflate";
@@ -88,7 +89,7 @@ async function serveImports(db: TestDatabase) {
       },
       body: JSON.stringify(body),
     });
-  return { server, url, post };
+  return { server, url, post, withActor };
 }
 
 async function checkImport(fileFormat: "docx" | "pdf") {
@@ -184,6 +185,81 @@ async function checkImport(fileFormat: "docx" | "pdf") {
 }
 
 it.each(["docx", "pdf"] as const)("imports and confirms %s with the student gate", checkImport);
+
+it.each(["docx", "pdf"] as const)(
+  "R-48: a keyed %s preparation preserves the exact preview order only for a confirmed import",
+  async (format) => {
+    const db = await createTestDatabase("main", { authority: true });
+    try {
+      const { server, url, post, withActor } = await serveImports(db);
+      try {
+        const file = {
+          fileBase64: format === "docx" ? DOCX : await pdf(),
+          fileName: null,
+          requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab",
+        };
+        const prepare = async () => {
+          const response = await post(STUDENT, url, file);
+          expect(response.status).toBe(201);
+          return (await response.json()) as {
+            importId: string;
+            manifestSha256: string;
+            baseRevision: number;
+            content: { nodes: { id: string }[] };
+          };
+        };
+        const preview = await prepare();
+        const { importId, manifestSha256, baseRevision, content } = preview;
+        expect(content.nodes).toHaveLength(format === "docx" ? 2 : 1);
+        const lookup = async () =>
+          (
+            await withActor(STUDENT, (tx) =>
+              tx.query(
+                `SELECT preview_node_ids AS "previewNodeIds", content_sha256 AS "contentSha256"
+               FROM collaboration.confirmed_import_nodes($1, $2, $3, $4)`,
+                ["doc-a", importId, manifestSha256, baseRevision],
+              ),
+            )
+          ).rows;
+        expect(await lookup()).toEqual([]);
+        const confirm = async () => {
+          const response = await post(STUDENT, `${url}/${importId}/confirm`, {
+            importId,
+            manifestSha256,
+          });
+          expect(response.status).toBe(200);
+          return response.json();
+        };
+        const confirmed = await confirm();
+        expect(await prepare()).toEqual(preview);
+        expect(await confirm()).toEqual(confirmed);
+        // The complete set of keys in these two v2 fixtures, in JCS order.
+        const canonical = JSON.stringify(content, [
+          "children",
+          "id",
+          "level",
+          "marks",
+          "nodes",
+          "schemaVersion",
+          "sources",
+          "text",
+          "type",
+        ]);
+        expect(JSON.parse(canonical)).toEqual(content);
+        expect(await lookup()).toEqual([
+          {
+            previewNodeIds: content.nodes.map((node) => node.id),
+            contentSha256: createHash("sha256").update(canonical).digest("hex"),
+          },
+        ]);
+      } finally {
+        await server.close();
+      }
+    } finally {
+      await db.close();
+    }
+  },
+);
 
 // SRV-SEED-DOCX-PREGLED: an invented DOCX through preview, prepare and
 // confirmation; then the work is submitted, and on the submitted work the

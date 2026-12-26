@@ -217,6 +217,11 @@ export function createImportPostRoute(
           manifestSha256: preview.manifestSha256,
           fileName: preview.fileName,
           once: ids !== undefined,
+          // M8 v1: only the server reader knows the complete order before the editor
+          // drops empty paragraphs and assigns its own IDs. Never take IDs from the upload request.
+          ...(ids === undefined
+            ? {}
+            : { previewNodeIds: preview.content.nodes.map((node) => node.id) }),
         });
         if (stored.status === "not_allowed")
           return sendProblem(response, 403, "import_not_allowed");

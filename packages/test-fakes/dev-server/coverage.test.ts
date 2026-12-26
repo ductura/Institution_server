@@ -2826,6 +2826,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "student.calendar-feed-courses.post": {
+    request: {
+      path: "/api/v1/student/calendar-feed/courses",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { courseIds: [IDS.course] },
+    },
+  },
   "student.calendar-feed.delete": {
     request: {
       path: "/api/v1/student/calendar-feed",
@@ -4091,6 +4100,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: { path: `/api/v1/works/${IDS.document}/revision-due`, as: "student" },
   },
+  "work.retention.get": {
+    before: SUBMIT_STEPS,
+    request: { path: `/api/v1/works/${IDS.document}/retention`, as: "student" },
+  },
   "work.milestones.delete": {
     request: {
       method: "DELETE",
@@ -4315,6 +4328,38 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/teacher/questionnaires/b0000000-0000-4000-8000-000000000001/export",
       as: "nastavnik",
+    },
+  },
+  // STE-UPI-1-SRV
+  "teacher.questionnaire-results.post": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000002/results",
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "teacher.questionnaire-results.delete": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "teacher.questionnaire-results.get": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "nastavnik",
+    },
+  },
+  "student.questionnaire-results.list.get": {
+    request: { path: "/api/v1/student/questionnaire-results", as: "student" },
+  },
+  "student.questionnaire-results.get": {
+    request: {
+      path: "/api/v1/student/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "student",
     },
   },
   "teacher.course-assistant.get": {
@@ -6115,6 +6160,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { expectedSubmissionId: PORTABLE_SUBMISSION, passages: ["blok-1", "blok-2"] },
     },
   },
+  "teacher.work-rubric-passages-for-version.put": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/passages/submission/version`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        expectedRubricVersion: 0,
+        expectedSubmissionId: PORTABLE_SUBMISSION,
+        passages: ["blok-1", "blok-2"],
+      },
+    },
+  },
   "teacher.work-rubric-examples.put": {
     request: {
       path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/examples`,
@@ -7380,6 +7440,45 @@ describe("dev fake server covers the whole contract", () => {
   });
 });
 
+// STE-KOD-2-SRV: the hierarchy of the codebook, as the database keeps it.
+it("puts a code under another without a loop, and lifts what stood under a deleted one", async () => {
+  const state = createState();
+  const send = async (method: string, path: string, body?: unknown) =>
+    (
+      await run(state, {
+        path: `${QUAL_CODES}${path}`,
+        as: "student",
+        method,
+        headers: ORIGIN,
+        body,
+      })
+    ).json as { id: string; parentId: string | null; code: string };
+  const a = await send("POST", "", { name: "A" });
+  const b = await send("POST", "", { name: "B", parentId: a.id });
+  const c = await send("POST", "", { name: "C", parentId: b.id });
+  expect([a.parentId, b.parentId, c.parentId]).toEqual([null, a.id, b.id]);
+  for (const parentId of [a.id, b.id, c.id, "00000000-0000-4000-8000-0000000000ff"]) {
+    expect(await send("PATCH", `/${a.id}`, { parentId })).toMatchObject({ code: "invalid_input" });
+  }
+  expect(
+    (
+      await run(state, {
+        path: `${QUAL_CODES}/${b.id}`,
+        as: "student",
+        method: "DELETE",
+        headers: ORIGIN,
+      })
+    ).status,
+  ).toBe(204);
+  expect((await run(state, { path: QUAL_CODES, as: "student" })).json).toMatchObject({
+    codes: [
+      { id: a.id, parentId: null, order: 1 },
+      { id: c.id, parentId: a.id, order: 2 },
+    ],
+  });
+  expect(await send("PATCH", `/${c.id}`, { parentId: null })).toMatchObject({ parentId: null });
+});
+
 it("lists the grades of a course, without an assignment graded anonymously", async () => {
   const state = createState();
   const path = `/api/v1/teacher/courses/${IDS.course}/work-grades`;
@@ -7403,6 +7502,21 @@ it("lists the grades of a course, without an assignment graded anonymously", asy
     grades: [],
     anonymousAssignmentIds: [IDS.assignment],
   });
+});
+
+it("keeps a hidden work's retention private when the real id is used", async () => {
+  const state = createState();
+  const read = SCENARIOS["work.retention.get"].request;
+  const readers = ["nastavnik", "administrator"] as const;
+  for (const as of readers) expect((await run(state, { ...read, as })).status).toBe(200);
+  expect((await run(state, SCENARIOS["teacher.anonymous-grading.put"].request)).status).toBe(200);
+  for (const as of readers) expect((await run(state, { ...read, as })).status).toBe(404);
+  expect((await run(state, read)).status).toBe(200);
+  expect((await run(state, { ...read, as: "student-2" })).status).toBe(404);
+  expect(
+    (await run(state, SCENARIOS["teacher.anonymous-grading.reveal.post"].request)).status,
+  ).toBe(200);
+  for (const as of readers) expect((await run(state, { ...read, as })).status).toBe(200);
 });
 
 it("shares the changed milestone deadline and refuses changes after submission", async () => {
@@ -7780,9 +7894,22 @@ it("binds a publication and a decision on a milestone to what the teacher saw", 
   expect((await put(review, bound)).status).toBe(200);
 });
 
+it("rejects a stale rubric before linking passages to the same criterion", async () => {
+  const state = createState();
+  const { request } = SCENARIOS["teacher.work-rubric-passages-for-version.put"];
+  const put = (expectedRubricVersion: number) =>
+    run(state, {
+      ...request,
+      body: { expectedSubmissionId: null, expectedRubricVersion, passages: ["blok-1"] },
+    });
+  expect((await put(1)).status).toBe(409);
+  expect((await put(0)).status).toBe(200);
+});
+
 /** Each route that carries the submission shown, with the route that carries none. */
 const SHOWN_SUBMISSION_ROUTES = [
   ["teacher.work-rubric-passages-for-submission.put", "teacher.work-rubric-passages.put"],
+  ["teacher.work-rubric-passages-for-version.put", "teacher.work-rubric-passages.put"],
   ["teacher.work-rubric-examples-for-submission.put", "teacher.work-rubric-examples.put"],
   ["teacher.exercise-rubric-publication.put", "teacher.exercise-rubric-publication.put"],
   ["teacher.work-conclusion-for-submission.put", "teacher.work-conclusion.put"],
@@ -7800,6 +7927,9 @@ it.each(SHOWN_SUBMISSION_ROUTES)("%s holds only for the submission shown", async
     path: SCENARIOS[route].request.path,
     body: {
       ...(request.body as object),
+      ...(route === "teacher.work-rubric-passages-for-version.put"
+        ? { expectedRubricVersion: 0 }
+        : {}),
       ...(many ? { expectedSubmissionIds: [shown] } : { expectedSubmissionId: shown }),
     },
   });

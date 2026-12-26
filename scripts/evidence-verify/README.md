@@ -36,9 +36,39 @@ node scripts/evidence-verify/index.ts --record <mapa>
 # ili: pnpm evidence:verify --record <mapa>
 ```
 
-`<mapa>` je raspakirani ZIP iz `student.portable-record.get` (`prenosivi-zapis.zip`). Provjera je `verifyPortableRecord` iz `server/downloads/portable-record`: manifest i otisci svih datoteka, potpis potvrde predaje ključem iz `kljuc-potvrde.json`, otisak teksta `rad.json` prema `artifactSha256` potvrde (promjena jednog bajta teksta daje 1), a kad je dan zatvoren i potpis dnevnog korijena (`dnevni-korijen.json`, ključ `kljuc-dnevnog-korijena.pem`, isti format i potpisni ulaz kao gore) i Merkle dokaz (`merkle-dokaz.json`) za unos te potvrde. Ništa izvan mape se ne čita, ni mreža ni baza.
+`<mapa>` je raspakirani ZIP iz `student.portable-record.get` (`prenosivi-zapis.zip`). Provjera je `verifyPortableRecord` iz `server/downloads/portable-record`: manifest i otisci svih datoteka, potpis potvrde predaje ključem iz `kljuc-potvrde.json`, otisak teksta `rad.json` prema `artifactSha256` potvrde (promjena jednog bajta teksta daje 1), a kad paket uključuje dnevni dokaz i potpis dnevnog korijena (`dnevni-korijen.json`, ključ `kljuc-dnevnog-korijena.pem`, isti format i potpisni ulaz kao gore) i Merkle dokaz (`merkle-dokaz.json`) za unos te potvrde. Provjera ne koristi mrežu ni bazu. Raspakirajte zapis u zasebnu mapu bez simboličkih poveznica.
 
-Izlaz je kod 0 i redak `ISPRAVNO: predaja …, kljuc potvrde …, dnevni korijen …` ili kod 1 i `NEISPRAVNO: <kod>` (`PortableRecordProblem`, `usage`, `file_unreadable`). Ključeve u zapisu donosi sam zapis: da su to ključevi ustanove, potvrđuje usporedba ispisanih oznaka ključeva s objavljenim ključevima ustanove ili javna provjera potvrde iz QR-a. Testovi: `portable-record.test.ts` (i kao stvarni proces).
+### Kako fakultet čita rezultat
+
+Usporedite ispisanu oznaku predaje s onom na očekivanoj potvrdi. Alat koristi ključeve iz samog paketa. Prije pripisivanja potpisa ustanovi usporedite javne ključeve s onima koje je ustanova objavila neovisnim putem. Sama oznaka ključa nije dovoljna.
+
+Sljedeći su retci točan izlaz zasebnih pokretanja programa u [testu s izmišljenom predajom](portable-record.test.ts). Svaka provjera čita svoju raspakiranu kopiju. Sačuvajte izvorni ZIP, a ispis spremite izvan provjeravane mape. Dodatna datoteka u mapi može izazvati `file_unexpected`.
+
+**1. Bez dnevnog dokaza** (kod 0, standardni izlaz)
+
+```text
+ISPRAVNO: predaja c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69, kljuc potvrde izmisljeni-kljuc, dnevni korijen jos nije zatvoren
+```
+
+Potvrda i tekst prošli su provjeru. Redak opisuje stanje `pending` u toj kopiji. Alat ne pita poslužitelj je li dan u međuvremenu zatvoren. Trenutačna ruta za preuzimanje koristi `PENDING_DAILY_ROOT`.
+
+**2. S priloženim dnevnim dokazom** (kod 0, standardni izlaz)
+
+```text
+ISPRAVNO: predaja c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69, kljuc potvrde izmisljeni-kljuc, dnevni korijen 2026-11-20 (kljuc dnevni-kljuc-test)
+```
+
+Za ovu je kopiju test pripremio potpisani dnevni korijen i dokaz uključivanja. Alat je dodatno provjerio potpis korijena i pripadnost unosa ove potvrde stablu. Ponovnim pokretanjem alata nad prvom kopijom ne dobiva se taj dokaz.
+
+**3. Nakon promjene jednog bajta u `rad.json` uz nepromijenjen manifest** (kod 1, standardni izlaz za pogreške)
+
+```text
+NEISPRAVNO: file_mismatch
+```
+
+Jedna od datoteka ne odgovara duljini ili otisku u manifestu. Iz same poruke ne zna se koja datoteka odstupa ni zašto. Sačuvajte kopiju i ponovite provjeru s izvornim preuzimanjem. Ostale razloge odbijanja navode `PortableRecordProblem`, `usage` i `file_unreadable`.
+
+Za zapis nalaza upotrijebite [devet pitanja o kvaliteti zapisa predaje](../../server/downloads/portable-record/README.md#devet-pitanja-za-fakultet).
 
 ## Lanac rada iz vlastitog izvoza (IST-3)
 

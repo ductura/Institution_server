@@ -23,7 +23,23 @@ Unos predaje u dnevniku evidencije je `{ receiptId: submissionId, acceptedAt: si
 
 `verifyPortableRecord` provjerava raspakirani zapis bez mreže i baze: manifest i otisci, potpis potvrde, otisak teksta (promjena jednog bajta teksta ruši provjeru), a uz dnevni korijen njegov potpis (`DailyRootCheck`, format SRV-1311, predaje ga CLI) i Merkle dokaz za vlastiti unos potvrde. Pokreće je `scripts/evidence-verify --record <mapa>`.
 
-Dnevni korijen daje izvor `PortableDailyRootSource`. Dok worker ne sprema dnevne korijene i ne postoji čitač unosa dana (otvoreno u SRV-1311), ruta koristi `PENDING_DAILY_ROOT`, pa manifest kaže `pending`.
+Dnevni korijen daje izvor `PortableDailyRootSource`. [Ruta preuzimanja](../../http/portable-record/index.ts) trenutačno koristi `PENDING_DAILY_ROOT`, pa manifest kaže `pending`. Graditelj podržava i `included` kada dobije dnevni dokaz.
+
+## Devet pitanja za fakultet
+
+Za jednu predaju zabilježite oznaku predaje, datum provjere, verziju alata i [izlaz naredbe `--record`](../../../scripts/evidence-verify/README.md#kako-fakultet-čita-rezultat). Nalaz čuvajte izvan raspakirane mape. Za svako pitanje iz okvira ALCOA+ navedite što ste provjerili, uočeno odstupanje ili „nije provjereno”. Kod 0 sam po sebi ne daje devet potvrdnih odgovora.
+
+| Svojstvo     | Što provjeriti na kopiji                                                                                          | Granica nalaza                                                                                |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Pripisivost  | U potpisanoj potvrdi usporedite `principalId` s očekivanom oznakom računa iz ovlaštenog izvora.                   | Oznaka računa ne utvrđuje tko je pisao tekst.                                                 |
+| Čitljivost   | Otvorite PDF potvrde i usporedite oznaku predaje s `potvrda.json`.                                                | Alat provjerava bajtove PDF-a prema manifestu. Čitljivost i sadržaj prikaza provjerava osoba. |
+| Pravodobnost | Usporedite vrijeme zahtjeva `requestedAt`, rok `dueAt` i vrijeme potpisa `signedAt`.                              | Iz njih se ne vidi kada je nastala svaka izmjena rada.                                        |
+| Izvornost    | Alat uspoređuje otisak bajtova `rad.json` s `artifactSha256` u potpisanoj potvrdi.                                | Podudaranje vrijedi za predani tekst. Ne utvrđuje njegovo podrijetlo prije predaje.           |
+| Točnost      | Usporedite `assignmentId`, `assignmentVersion` i `revision` s neovisnim zapisom očekivane predaje.                | Valjan potpis može pripadati drugoj predaji.                                                  |
+| Potpunost    | Alat provjerava popis i obvezne datoteke prema `dailyRoot`. Zasebno pročitajte `evidenceRecord` u potvrdi.        | Paket može biti cjelovit i kada `with_gaps` označava praznine u evidenciji rada.              |
+| Dosljednost  | Alat uspoređuje `submissionId` u manifestu i potvrdi. Uz dnevni dokaz provjerava i uključivanje unosa te potvrde. | Bez priloženog dokaza uključivanje ostaje neprovjereno.                                       |
+| Trajnost     | Sačuvajte izvorni ZIP prema pravilima ustanove. Ponovite provjeru na kopiji obnovljenoj iz arhive.                | Jedna uspješna provjera ne potvrđuje buduću obnovljivost.                                     |
+| Dostupnost   | Provjerite može li ovlašteni primatelj raspakirati kopiju i pokrenuti alat bez mreže i baze.                      | Provjera vrijedi za tu kopiju i taj trenutak. Ne ispituje buduću dostupnost preuzimanja.      |
 
 ## Tko ga zove
 

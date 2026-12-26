@@ -20,8 +20,13 @@ import {
 import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
 
-import { buildEvidenceExport, type EvidenceExportInput } from "./build.ts";
-import { EVIDENCE_EXPORT_FILES as FILES, segmentFileName } from "./format.ts";
+import { buildEvidenceExport, noticeText, type EvidenceExportInput } from "./build.ts";
+import {
+  EVIDENCE_EXPORT_FILES as FILES,
+  EVIDENCE_EXPORT_CHAIN_FORMAT,
+  MAX_EVIDENCE_EXPORT_FILE_BYTES as MAX,
+  segmentFileName,
+} from "./format.ts";
 import { readEvidenceExport, type EvidenceExportDeps } from "./service.ts";
 import { verifyEvidenceExport } from "./verify.ts";
 
@@ -91,6 +96,41 @@ describe("buildEvidenceExport", () => {
     expect(notice).toContain(NOTICE.integrity);
   });
 
+  it("lists each observed combination once and never copies a line break from a profile", async () => {
+    const record = await signedRecord(undefined, 2, ["profile-a", "profile-a", "profile-b"]);
+    const files = await built(record);
+    const notice = new TextDecoder().decode(files.get(FILES.notice));
+    expect(notice).toContain(`${NOTICE.versions.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`);
+    expect(notice.split("\n").filter((line) => line.includes(" / "))).toEqual([
+      "ductus-evidence-segment-v2 / ductus-edit-steps-v1 / profile-a",
+      "ductus-evidence-segment-v2 / ductus-edit-steps-v1 / profile-b",
+    ]);
+    const unsafe = await built(await signedRecord(undefined, 2, ["profile\nforged"]));
+    const safeText = new TextDecoder().decode(unsafe.get(FILES.notice));
+    expect(safeText).not.toContain("forged");
+    expect(safeText).toContain(NOTICE.versions.shortened);
+    expect(safeText).toContain("standard-v1");
+  });
+
+  it("shortens the list at a whole row within the UTF-8 notice limit", async () => {
+    const profiles = ["a".repeat(120), "b".repeat(120), "c".repeat(120)];
+    const record = await signedRecord(undefined, 2, profiles);
+    const notice = { ...NOTICE, check: "č".repeat((MAX.notice - 500) / 2) };
+    const files = await built({ ...record, notice });
+    const data = files.get(FILES.notice)!;
+    expect(data.byteLength).toBeLessThanOrEqual(MAX.notice);
+    const content = new TextDecoder().decode(data);
+    expect(content).toContain(profiles[0]);
+    expect(content).not.toContain("cccc");
+    expect(content.endsWith(NOTICE.versions.shortened + "\n")).toBe(true);
+    expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true });
+    const oversized = { ...NOTICE, check: "č".repeat(MAX.notice / 2) };
+    expect(await buildEvidenceExport(await input({ notice: oversized }))).toEqual({
+      status: "refused",
+      reason: "file_too_large",
+    });
+  });
+
   it("is replayed and its receipts verified by scripts/evidence-verify --chain", async () => {
     const files = await built();
     const record = await signedRecord();
@@ -118,6 +158,9 @@ describe("buildEvidenceExport", () => {
     });
     if (result.status !== "built") throw new Error(`refused: ${result.reason}`);
     const files = new Map(result.files.map((file) => [file.name, file.data]));
+    const notice = new TextDecoder().decode(files.get(FILES.notice));
+    expect(notice).toContain("ductus-evidence-segment-v2 / ductus-edit-steps-v4 / standard-v1");
+    expect(notice).not.toContain("ductus-edit-steps-v1");
     const outcome = await chainCheck(files);
     expect(outcome).toMatchObject({
       exitCode: 0,
@@ -200,6 +243,9 @@ describe("buildEvidenceExport", () => {
     const files = await built({ segments: [], receipts: [], initialDocument: null, notes: [] });
     expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true, head: null, segments: 0 });
     expect(json(files.get(FILES.chain))).toMatchObject({ segments: [], receipts: [], head: null });
+    const notice = new TextDecoder().decode(files.get(FILES.notice));
+    expect(notice).toContain(NOTICE.versions.empty);
+    expect(notice).not.toContain("ductus-evidence-segment-");
     expect(files.has(FILES.initialDocument)).toBe(false);
   });
 
@@ -213,6 +259,25 @@ describe("buildEvidenceExport", () => {
 });
 
 describe("verifyEvidenceExport", () => {
+  it("detects notice edits and accepts an original v1 notice with its own manifest", async () => {
+    const files = await built();
+    const legacy = utf8.encode(noticeText(NOTICE));
+    files.set(FILES.notice, legacy);
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: false,
+      problem: "file_mismatch",
+    });
+    const manifest = json(files.get(FILES.manifest)) as {
+      files: { name: string; sha256: string; bytes: number }[];
+    };
+    const line = manifest.files.find((file) => file.name === FILES.notice)!;
+    line.sha256 = createHash("sha256").update(legacy).digest("hex");
+    line.bytes = legacy.byteLength;
+    files.set(FILES.manifest, utf8.encode(canonicalizeJcs(manifest as never)));
+    expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true });
+    expect(await chainCheck(files)).toMatchObject({ exitCode: 0 });
+  });
+
   it("fails on one changed byte of a segment, also when the manifest line is rewritten", async () => {
     const files = new Map(await built());
     const name = segmentFileName(0);

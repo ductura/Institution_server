@@ -1,16 +1,41 @@
 {
-  "autoCompactWindow": 200000,
+  "autoCompactWindow": 300000,
   "env": {
-    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "300000"
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/agent-hook.ts", "read"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/agent-hook.ts", "budget"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "matcher": "compact",
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Ductura: kontekst je sazet. Procitaj pravila iz ductura/.github docs/pravila/CLAUDE.md i svoju ulogu u docs/pravila/uloge/, pa zadnju PREDAJU svoje uloge na danielrisavi77-create/Ductus#2074. Ako PREDAJA prije sazimanja nije napisana, napisi je sada.'",
+            "command": "echo 'Ductura: kontekst je sazet. Procitaj pravila iz ductura/.github docs/pravila/CLAUDE.md i svoju ulogu u docs/pravila/uloge/, pa zadnju PREDAJU svoje uloge na danielrisavi77-create/Ductus#2083. Ako PREDAJA prije sazimanja nije napisana, napisi je sada.'",
             "timeout": 10
           }
         ]

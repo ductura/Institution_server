@@ -72,7 +72,11 @@ export { createMentorNotesStore } from "./mentor-notes/index.ts";
 export { createMentorWorkingStyleStore } from "./mentor-working-style/index.ts";
 export { createPracticeJournalStore } from "./practice-journal/index.ts";
 export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnaire/index.ts";
-export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
+export {
+  createQualitativeCodingStore,
+  type QualCode,
+  type QualCodeChange,
+} from "./qualitative-coding.ts";
 export {
   createWorkTeamStore,
   type ContributionSource,
@@ -1153,6 +1157,7 @@ export {
 export {
   calendarFeedEventOf,
   createCalendarFeedStore,
+  type CalendarFeedCoursesRotated,
   type CalendarFeedEvent,
   type CalendarFeedStore,
 } from "./calendar-feed.ts";
@@ -1581,6 +1586,7 @@ export {
 } from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+export { createWorkRetention, type WorkRetention } from "./work-retention/index.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work.
 export {
   createWorkConclusions,

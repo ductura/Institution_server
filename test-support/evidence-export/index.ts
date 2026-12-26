@@ -6,6 +6,8 @@
 // text in it is real.
 import { generateKeyPairSync, sign } from "node:crypto";
 
+import { SERVER_VERSION } from "../../server/config/index.ts";
+import { API_VERSION } from "../../server/contracts/index.ts";
 import type { EvidenceExportNotice } from "../../server/evidence/index.ts";
 import {
   canonicalizeJcs,
@@ -28,6 +30,17 @@ export const KEY_ID = "nf-s-evid-izvoz-test-key";
 
 /** A stand-in notice, so the tests do not depend on the catalogue's words. */
 export const NOTICE: EvidenceExportNotice = {
+  serverVersion: SERVER_VERSION,
+  apiVersion: API_VERSION,
+  versions: {
+    server: "server",
+    api: "api",
+    chain: "chain",
+    unknownClient: "unknown-client",
+    rules: "rules",
+    empty: "empty",
+    shortened: "shortened",
+  },
   notSubmission: "notice-not-submission",
   integrity: "notice-integrity",
   times: "notice-times",
@@ -75,8 +88,9 @@ export function makeSigner(keyId = KEY_ID) {
 export async function signedRecord(
   signer = makeSigner(),
   documentVersion: 2 | 4 = 2,
+  profiles: readonly string[] = [],
 ): Promise<SignedRecord> {
-  const work = documentVersion === 4 ? await buildV4Work() : await buildV2Work();
+  const work = documentVersion === 4 ? await buildV4Work() : await buildV2Work({ profiles });
   const encoder = new TextEncoder();
   const segments = work.segments.map((text) => encoder.encode(text));
   const receipts: SignedEvidenceReceiptV2[] = [];

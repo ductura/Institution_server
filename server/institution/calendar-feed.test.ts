@@ -17,10 +17,16 @@ const CREATED = "2026-12-11T09:00:00.000Z";
 
 function fakeStore(change: Partial<CalendarFeedStore> = {}) {
   const hashes: Uint8Array[] = [];
+  const chosen: (readonly string[])[] = [];
   const store: CalendarFeedStore = {
     state: async () => ({ status: "ok", createdAt: CREATED }),
     rotate: async (_session, hash) => {
       hashes.push(hash);
+      return { status: "ok", createdAt: CREATED };
+    },
+    rotateCourses: async (_session, hash, courseIds) => {
+      hashes.push(hash);
+      chosen.push(courseIds);
       return { status: "ok", createdAt: CREATED };
     },
     revoke: async () => ({ status: "ok", revoked: true }),
@@ -30,7 +36,7 @@ function fakeStore(change: Partial<CalendarFeedStore> = {}) {
     },
     ...change,
   };
-  return { store, hashes };
+  return { store, hashes, chosen };
 }
 
 describe("createCalendarLinks", () => {
@@ -54,6 +60,29 @@ describe("createCalendarLinks", () => {
     expect(await createCalendarLinks(ended.store, WORDS).create("sesija")).toEqual({
       status: "unauthenticated",
     });
+  });
+
+  it("makes a link for chosen courses the same way and passes a refusal of the choice on", async () => {
+    const { store, hashes, chosen } = fakeStore();
+    const links = createCalendarLinks(store, WORDS, { newToken: () => TOKEN });
+    expect(await links.createForCourses("sesija", ["kolegij-1"])).toEqual({
+      status: "ok",
+      token: TOKEN,
+      createdAt: CREATED,
+    });
+    expect(Buffer.from(hashes[0] ?? []).equals(createHash("sha256").update(TOKEN).digest())).toBe(
+      true,
+    );
+    expect(chosen).toEqual([["kolegij-1"]]);
+    const bad = createCalendarLinks(store, WORDS, { newToken: () => "kratko" });
+    expect(await bad.createForCourses("sesija", ["kolegij-1"])).toEqual({ status: "unavailable" });
+    expect(hashes).toHaveLength(1);
+    for (const status of ["not_found", "invalid", "unauthenticated"] as const) {
+      const refused = fakeStore({ rotateCourses: async () => ({ status }) });
+      expect(
+        await createCalendarLinks(refused.store, WORDS).createForCourses("sesija", ["kolegij-1"]),
+      ).toEqual({ status });
+    }
   });
 
   it("answers no link after a revocation", async () => {

@@ -340,11 +340,11 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
   let segment = "";
   let start = "";
 
-  beforeAll(async () => {
+  async function firstCommit(owner: "ana" | "ivo") {
     const opened = await post(
       "/api/v1/evidence/open",
       { assignmentId: id.z1, start: true },
-      tokens.ana,
+      tokens[owner],
     );
     expect(opened.status).toBe(200);
     const body = opened.body as {
@@ -353,15 +353,15 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       evidenceProfileId: string;
       document: string;
     };
-    documentId = body.documentId;
-    start = Buffer.from(body.document, "base64").toString("utf8");
+    const documentId = body.documentId;
+    const start = Buffer.from(body.document, "base64").toString("utf8");
     const template = asV4(chain.segments[0]!.segment);
     const document = states[0]!;
-    segment = canonicalizeJcs({
+    const segment = canonicalizeJcs({
       ...template,
       documentId,
       sessionId: `sesija-${suffix}`,
-      segmentId: `segment-${suffix}-1`,
+      segmentId: `segment-${suffix}-${owner}-1`,
       sequenceFrom: 1,
       sequenceTo: 1,
       initialDocumentHash: body.documentHash,
@@ -381,14 +381,19 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       "/api/v1/evidence/commit",
       {
         documentId,
-        clientTransactionId: `tx-${suffix}-1`,
+        clientTransactionId: `tx-${suffix}-${owner}-1`,
         baseRevision: 0,
         segments: [Buffer.from(segment, "utf8").toString("base64")],
         document: Buffer.from(document, "utf8").toString("base64"),
       },
-      tokens.ana,
+      tokens[owner],
     );
     expect(committed.status).toBe(200);
+    return { documentId, start, segment };
+  }
+
+  beforeAll(async () => {
+    ({ documentId, start, segment } = await firstCommit("ana"));
   });
 
   it("the owner reads the first page: the stored segment bytes and the document before them, as JCS", async () => {
@@ -402,6 +407,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       next: null,
       startDocument: start,
       segments: [segment],
+      arrivals: { [sha256(segment)]: { receivedAt: MINUTE_FORM, late: expect.any(Boolean) } },
       resumeDocuments: {},
       resolutions: {},
       // SRV-VRACANJE-VERZIJE-DNEVNIK: no segment of this record is a recorded restore.
@@ -416,6 +422,59 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     const [session] = page.body.sessions as { startedAt: string; endedAt: string }[];
     expect(session?.endedAt).toBe(session?.startedAt);
     expect(page.text).toBe(canonicalizeJcs(page.body));
+  });
+
+  it("R-98: a teacher opening is recorded even if replay fails, and retrying leaves the same revisions", async () => {
+    const request = { documentId, from: 0 };
+    const head = { segmentHash: sha256(segment), segmentCount: 1 };
+    const versions = async () =>
+      (
+        await admin.query(
+          `SELECT p.head_segment_hash AS head, d.current_revision::int AS current_revision,
+                r.revision::int AS revision, r.content_hash
+           FROM evidence.document d
+           JOIN evidence.package p ON p.document_id = d.id
+           JOIN evidence.document_revision r ON r.document_id = d.id
+          WHERE d.id = $1 AND d.institution_id = $2 ORDER BY r.revision`,
+          [documentId, id.a],
+        )
+      ).rows;
+    const openings = async () =>
+      (
+        await admin.query(
+          `SELECT id FROM audit.access_log
+          WHERE document_id = $1 AND institution_id = $2 AND reader_id = $3 AND owner_id = $4
+            AND reader_role = 'teacher' AND surface = 'replay'`,
+          [documentId, id.a, id.vesna, id.ana],
+        )
+      ).rows;
+
+    const before = await versions();
+    expect(before).toContainEqual(
+      expect.objectContaining({ head: head.segmentHash, current_revision: 1, revision: 1 }),
+    );
+    // This is the first teacher read of Ana's work. Check the opening before any successful read.
+    expect(await openings()).toEqual([]);
+    corruptBytes = new TextEncoder().encode(segment.replace("sesija-", "sesijA-"));
+    try {
+      expect(await replay(request, tokens.vesna)).toMatchObject({
+        status: 503,
+        body: { status: "unavailable", stage: "storage" },
+      });
+    } finally {
+      corruptBytes = null;
+    }
+    const failed = await openings();
+    expect(failed).toHaveLength(1);
+    expect(await versions()).toEqual(before);
+
+    expect(await replay(request, tokens.vesna)).toMatchObject({
+      status: 200,
+      body: { head, segments: [segment] },
+    });
+    // The retry may cross an access window. Never infer the outcome from the number of openings.
+    expect(await openings()).toEqual(expect.arrayContaining(failed));
+    expect(await versions()).toEqual(before);
   });
 
   it("A3: the teacher of the assignment gets the same bytes (PRODUCT §5 rule 5)", async () => {
@@ -470,11 +529,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     }
   });
 
-  it("C19: a record that grows between pages is read up to the pinned head; a fresh first page sees the new head", async () => {
-    const pinned = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
-      segmentHash: string;
-      segmentCount: number;
-    };
+  async function secondCommit(owner: "ana" | "ivo", documentId: string, segment: string) {
     const template = asV4(chain.segments[0]!.segment);
     const before = states[0]!;
     const after = states[1]!;
@@ -482,7 +537,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       ...template,
       documentId,
       sessionId: `sesija-${suffix}`,
-      segmentId: `segment-${suffix}-2`,
+      segmentId: `segment-${suffix}-${owner}-2`,
       sequenceFrom: 2,
       sequenceTo: 2,
       initialDocumentHash: sha256(before),
@@ -502,14 +557,59 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       "/api/v1/evidence/commit",
       {
         documentId,
-        clientTransactionId: `tx-${suffix}-2`,
+        clientTransactionId: `tx-${suffix}-${owner}-2`,
         baseRevision: 1,
         segments: [Buffer.from(second, "utf8").toString("base64")],
         document: Buffer.from(after, "utf8").toString("base64"),
       },
-      tokens.ana,
+      tokens[owner],
     );
     expect(committed.status).toBe(200);
+    return second;
+  }
+
+  it("R-153: the same session and replay head give no access after the teacher role expires", async () => {
+    // Use a separate work so this also runs alone, without the record growth test.
+    const work = await firstCommit("ivo");
+    const second = await secondCommit("ivo", work.documentId, work.segment);
+    const first = { documentId: work.documentId, from: 0 };
+    const opened = await replay(first, tokens.vesna);
+    expect(opened.status).toBe(200);
+    const tail = { ...first, from: 1, head: opened.body.head };
+    const allowed = await replay(tail, tokens.vesna);
+    expect(allowed).toMatchObject({ status: 200, body: { from: 1, segments: [second] } });
+    const missing = await replay({ ...tail, documentId: `missing-${suffix}` }, tokens.vesna);
+    expect(missing).toMatchObject({ status: 404, body: { status: "not_found" } });
+
+    // Change only the synthetic role. Its session, membership and the work stay live.
+    const setExpired = (expired: boolean) =>
+      admin.query(
+        `UPDATE institution.institution_role SET expires_at = CASE WHEN $3 THEN now() END
+          WHERE institution_id = $1 AND user_id = $2 AND role = 'teacher'`,
+        [id.a, id.vesna, expired],
+      );
+    try {
+      expect((await setExpired(true)).rowCount).toBe(1);
+      const reads = storageReads;
+      for (const request of [tail, first]) {
+        const denied = await replay(request, tokens.vesna);
+        expect(denied.status).toBe(404);
+        expect(denied.text).toBe(missing.text);
+      }
+      expect(storageReads).toBe(reads);
+      expect((await replay(tail, tokens.ivo)).text).toBe(allowed.text);
+    } finally {
+      await setExpired(false);
+    }
+    expect((await replay(tail, tokens.vesna)).text).toBe(allowed.text);
+  });
+
+  it("C19: a record that grows between pages is read up to the pinned head; a fresh first page sees the new head", async () => {
+    const pinned = (await replay({ documentId, from: 0 }, tokens.ana)).body.head as {
+      segmentHash: string;
+      segmentCount: number;
+    };
+    const second = await secondCommit("ana", documentId, segment);
     // The old pin still holds: nothing past it is served, never a page of two records.
     expect((await replay({ documentId, from: 1, head: pinned }, tokens.ana)).status).toBe(404);
     const fresh = await replay({ documentId, from: 0 }, tokens.ana);
