@@ -255,3 +255,88 @@ it("refuses unsupported base blocks even at the same append position", () => {
     expect(ordinaryImportContentSha256({ ...artifact, before, steps })).toBeNull();
   }
 });
+
+// prepareDocxImport, same seed as above. The DOCX ends its first paragraph
+// with <w:i/><w:b/>. The reader always returns bold before italic.
+const styled = {
+  previewNodeIds,
+  contentSha256: "d657b34294680a2943204ba2e3ff659202eb215cad2bb9f7e979dcef1ddb6400",
+};
+const styledRuns = [
+  { type: "text", text: "A" },
+  { type: "text", text: "📚", marks: [{ type: "bold" }] },
+  { type: "text", text: " ", marks: [{ type: "italic" }] },
+  { type: "text", text: "B", marks: [{ type: "bold" }, { type: "italic" }] },
+] satisfies [EvidenceStepV2, ...EvidenceStepV2[]];
+
+function styledSteps(version: number, runs: EvidenceStepV2[] = styledRuns) {
+  const steps = version === 4 ? structuredClone(captured) : stepsV5();
+  const blocks = steps[0]!.slice!.content;
+  Object.assign(blocks[1]!, { content: runs });
+  Object.assign(blocks[2]!, { content: [{ type: "text", text: "Kraj." }] });
+  // Five UTF-16 units, plus the paragraph boundaries.
+  steps[2]!.pos = 34;
+  return steps;
+}
+
+it.each([4, 5])("matches DOCX text runs with all four canonical styles in v%i", (version) => {
+  const before = version === 4 ? revisionZeroDocumentV4() : revisionZeroDocumentV5();
+  before.nodes = base.nodes;
+  const steps = styledSteps(version);
+  expect(replay(before, steps)).toMatchObject({
+    nodes: [
+      base.nodes[0],
+      {
+        children: [
+          { text: "A", marks: [] },
+          { text: "📚", marks: ["bold"] },
+          { text: " ", marks: ["italic"] },
+          { text: "B", marks: ["bold", "italic"] },
+        ],
+      },
+      { children: [{ text: "Kraj.", marks: [] }] },
+    ],
+  });
+  expect(ordinaryImportContentSha256({ ...styled, before, steps })).toBe(styled.contentSha256);
+  steps[2]!.pos = 33;
+  expect(ordinaryImportContentSha256({ ...styled, before, steps })).toBeNull();
+});
+
+it("rejects noncanonical or changed runs even if their visible text is unchanged", () => {
+  const [plain, bold, italic, both] = styledRuns;
+  for (const runs of [
+    [{ ...plain, marks: [] }, bold, italic, both],
+    [plain, { ...bold, marks: [{ type: "bold", attrs: {} }] }, italic, both],
+    [plain, { ...bold, marks: [{ type: "imported" }] }, italic, both],
+    [plain, bold, italic, { ...both, marks: [{ type: "italic" }, { type: "bold" }] }],
+    [plain, bold, italic, { ...both, marks: [{ type: "bold" }, { type: "bold" }] }],
+    [plain, bold, italic, { ...both, marks: [{ type: "bold" }] }],
+    [plain, bold, { type: "text", text: "" }, italic, both],
+    [plain, bold, italic, { ...both, marks: [{ type: "italic" }] }],
+  ]) {
+    const steps = styledSteps(4, runs);
+    expect(ordinaryImportContentSha256({ ...styled, before: base, steps })).toBeNull();
+  }
+});
+
+it("refuses whitespace-only paragraphs and adjacent equal styles even with matching v2 hashes", () => {
+  const [plain, bold, italic, both] = styledRuns;
+  for (const { runs, contentSha256 } of [
+    {
+      runs: [
+        { ...plain, text: " " },
+        { ...bold, text: "    " },
+      ],
+      contentSha256: "01349f688b6a0a385daf656ab93fed756859abfde146c11dc46ffd3b198a6e80",
+    },
+    {
+      runs: [plain, bold, italic, { ...both, marks: [{ type: "italic" }] }],
+      contentSha256: "6dbe707e3729d22ce8ddafab33e9a5799c212e0957f311f0a19e345dbfd03b3c",
+    },
+  ]) {
+    const steps = styledSteps(4, runs);
+    expect(
+      ordinaryImportContentSha256({ previewNodeIds, contentSha256, before: base, steps }),
+    ).toBeNull();
+  }
+});

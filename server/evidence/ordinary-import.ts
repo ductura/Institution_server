@@ -52,6 +52,39 @@ function appendPosition(before: RichDocument): number | null {
   return size - 1;
 }
 
+// The M8 v1 DOCX reader emits only these four ordered combinations.
+// In a step, unmarked text omits marks. In document v2 it carries [].
+const styles = [[], ["bold"], ["italic"], ["bold", "italic"]] as const;
+
+function paragraph(runs: readonly unknown[]) {
+  const content = [];
+  const children = [];
+  let previous: (typeof styles)[number] | undefined;
+  let length = 0;
+  let hasText = false;
+  for (const run of runs) {
+    if (!row(run) || run.type !== "text" || typeof run.text !== "string" || !run.text) return null;
+    const raw = run.marks;
+    if (raw !== undefined && (!Array.isArray(raw) || !raw.length)) return null;
+    const marks =
+      raw === undefined
+        ? styles[0]
+        : styles.find(
+            (style) =>
+              style.length === raw.length &&
+              style.every((name, i) => row(raw[i]) && raw[i].type === name),
+          );
+    if (!marks || previous === marks) return null;
+    previous = marks;
+    const text = { type: "text", text: run.text };
+    content.push(marks.length ? { ...text, marks: marks.map((type) => ({ type })) } : text);
+    children.push({ ...text, marks });
+    length += run.text.length;
+    hasText ||= run.text.trim().length > 0;
+  }
+  return hasText ? { content, children, length } : null;
+}
+
 /**
  * Content equality only, after normal replay. The caller still has to verify the
  * receipt, ownership, base revision and single use in the commit transaction.
@@ -87,16 +120,15 @@ export function ordinaryImportContentSha256(input: Input): string | null {
   for (const [i, id] of previewNodeIds.entries()) {
     const block = content[i + (fresh ? 0 : 1)];
     if (!isNodeId(id) || !row(block) || !Array.isArray(block.content)) return null;
-    const run: unknown = block.content[0];
-    if (!row(run) || typeof run.text !== "string" || !run.text.trim()) return null;
+    const parsed = paragraph(block.content);
+    if (!parsed) return null;
     const assign = steps[i + (fresh ? 2 : 1)];
     if (!row(assign) || !isNodeId(assign.value) || ids.has(assign.value.toLowerCase())) return null;
     ids.add(assign.value.toLowerCase());
     assignments.push({ stepType: "attr", attr: "nodeId", pos, value: assign.value });
-    const text = { type: "text", text: run.text };
-    blocks.push({ type: "paragraph", attrs: attrs(null), content: [text] });
-    nodes.push({ type: "paragraph", id, children: [{ ...text, marks: [] }] });
-    pos += run.text.length + 2;
+    blocks.push({ type: "paragraph", attrs: attrs(null), content: parsed.content });
+    nodes.push({ type: "paragraph", id, children: parsed.children });
+    pos += parsed.length + 2;
   }
   const slice = fresh ? { content: blocks } : { content: blocks, openStart: 1, openEnd: 1 };
   const expected: unknown[] = [{ stepType: "replace", from, to: from, slice }];
