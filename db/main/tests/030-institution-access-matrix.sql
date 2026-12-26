@@ -3034,6 +3034,11 @@ SELECT is_empty(
 SELECT ok(has_function_privilege('ductus_app', 'app.student_mentorship_requests()', 'EXECUTE')
        AND has_function_privilege('ductus_app', 'app.student_mentor_candidates()', 'EXECUTE'),
   'SRV-1414: the application role can call both student mentorship reads');
+-- IDN-17-SRV: the refusal is for a teacher without the student status, which
+-- the fixture gives to everyone; a person who is both is in 520.
+CREATE TEMP TABLE held_status AS SELECT * FROM identity.student_affiliation
+ WHERE user_id IN (pg_temp.id('vesna'), pg_temp.id('marko'), pg_temp.id('petra'));
+DELETE FROM identity.student_affiliation a USING held_status h WHERE a.user_id = h.user_id;
 SELECT is(
   pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(state, ','), '') FROM app.student_mentorship_requests()
                           WHERE request_id = {rq} $$),
@@ -3050,6 +3055,7 @@ SELECT is(
 FROM (VALUES ('ana', 'marko,vesna'), ('boris', 'marko,vesna'), ('nina', 'marko,vesna'), ('tomo', 'petra'),
              ('vesna', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'),
              ('anon', 'ZD401: not authenticated')) AS c (actor, result);
+INSERT INTO identity.student_affiliation SELECT * FROM held_status;
 
 -- 1e. SRV-7B: the sources of a work (institution.work_source) only through
 -- its three RPCs; the web role has no privilege or policy on the table. One

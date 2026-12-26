@@ -20,6 +20,9 @@ it("serves the student's side of mentorship only along the student's own relatio
   const db = await createTestDatabase("main", { authority: true });
   try {
     await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+    // IDN-17-SRV: the fixture gives everyone the student status; these teachers are no students.
+    await db.exec(`DELETE FROM identity.student_affiliation
+      WHERE user_id IN (pg_temp.id('vesna'), pg_temp.id('marko'), pg_temp.id('petra'))`);
     await db.exec(`INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
       VALUES (pg_temp.id('vesna'), pg_temp.id('fak_a'), 'Vesna', 'Izmišljena'),
              (pg_temp.id('petra'), pg_temp.id('fak_b'), 'Petra', 'Izmišljenić')`);

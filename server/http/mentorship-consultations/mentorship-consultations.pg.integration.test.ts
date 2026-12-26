@@ -23,6 +23,9 @@ it("opens a mentorship, moves its slots and keeps its agreed tasks only along re
     for (const fixture of ["institution.inc", "mentorship.inc"]) {
       await db.exec(readFileSync(new URL(fixture, FIXTURES), "utf8"));
     }
+    // IDN-17-SRV: the fixture gives everyone the student status; these teachers are no students.
+    await db.exec(`DELETE FROM identity.student_affiliation
+      WHERE user_id IN (pg_temp.id('vesna'), pg_temp.id('petra'))`);
     await db.exec(`INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
       VALUES (pg_temp.id('vesna'), pg_temp.id('fak_a'), 'Vesna', 'Izmišljena')`);
     await db.exec(`SET LOCAL ROLE ductus_evidence;
