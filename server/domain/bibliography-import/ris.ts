@@ -1,13 +1,13 @@
 // RIS (Zotero "RIS", Mendeley "RIS"): reading and writing. Pure: no I/O.
-import { NO_PLACE, NO_PUBLISHER, finish } from "./build.ts";
+import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
 import { authorResult, cleanText, isoDateOf, pagesOf, yearOf } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
+  type Built,
   type EntryRejection,
   type ExportableSource,
-  type ImportedEntry,
   type Neutral,
-  type ParsedFile,
+  type ReadFile,
 } from "./types.ts";
 import type { SourcePerson } from "../document/index.ts";
 import type { SourceAuthorLike } from "./types.ts";
@@ -88,6 +88,13 @@ function neutralOf(record: RisRecord): Neutral {
     lost ||= result.lost || (result.author !== null && result.author.kind !== "person");
     if (result.author !== null && result.author.kind === "person") editors.push(result.author);
   }
+  const translators: SourcePerson[] = [];
+  let translatorLost = false;
+  for (const name of all("A4")) {
+    const { author, lost: gone } = authorResult(name);
+    translatorLost ||= gone || (author !== null && author.kind !== "person");
+    if (author !== null && author.kind === "person") translators.push(author);
+  }
   // In a chapter T2 is the book title; in an article it is the journal.
   const container = kind === "article" ? first("JO", "JF", "JA", "T2") : first("T2", "BT", "J2");
   const date = first("PY", "Y1", "DA");
@@ -113,19 +120,28 @@ function neutralOf(record: RisRecord): Neutral {
     doi: all("DO")[0]?.replace(/\s+/gu, ""),
     // SN holds an ISBN for a book and an ISSN for a journal; a journal's number is not kept.
     isbn: kind === "article" ? undefined : serial,
+    serial,
+    // Zotero writes the series of any entry as T3; a book has no other use of T2.
+    series: first("T3") ?? (kind === "book" ? first("T2") : undefined),
+    edition: first("ET"),
+    translators,
+    translatorLost,
   };
 }
 
-export function parseRis(source: string, today: string): ParsedFile {
+export function parseRis<Kept>(
+  source: string,
+  build: (neutral: Neutral) => Built<Kept>,
+): ReadFile<Kept> {
   const records = scan(source);
   if (records.length === 0)
     return { ok: false, reason: source.trim() === "" ? "empty" : "unreadable" };
   if (records.length > MAX_IMPORT_ENTRIES) return { ok: false, reason: "too_many_entries" };
-  const entries: { index: number; entry: ImportedEntry }[] = [];
+  const entries: { index: number; kept: Kept }[] = [];
   const rejected: EntryRejection[] = [];
   records.forEach((record, index) => {
-    const built = finish(neutralOf(record), today);
-    if (built.ok) entries.push({ index, entry: built.entry });
+    const built = build(neutralOf(record));
+    if (built.ok) entries.push({ index, kept: built.kept });
     else rejected.push({ index, ...built.rejection });
   });
   return { ok: true, entries, rejected };
@@ -148,34 +164,34 @@ export function toRis(sources: readonly ExportableSource[]): string {
             ? "BOOK"
             : "CHAP",
     ]);
-    for (const a of r.authors) {
+    for (const a of r.authors ?? []) {
       lines.push(["AU", a.kind === "person" ? `${a.family}, ${a.given}` : a.name]);
     }
     lines.push(["TI", r.title]);
-    if (!source.undated) lines.push(["PY", String(r.year)]);
+    if (!source.undated && r.year !== undefined) lines.push(["PY", String(r.year)]);
     if (r.type === "article") {
-      lines.push(["JO", r.journal]);
+      if (r.journal !== undefined) lines.push(["JO", r.journal]);
       if (r.volume !== undefined) lines.push(["VL", r.volume]);
       if (r.issue !== undefined) lines.push(["IS", r.issue]);
     } else if (r.type === "chapter") {
-      for (const e of r.editors) lines.push(["A2", `${e.family}, ${e.given}`]);
-      lines.push(["T2", r.bookTitle]);
+      for (const e of r.editors ?? []) lines.push(["A2", `${e.family}, ${e.given}`]);
+      if (r.bookTitle !== undefined) lines.push(["T2", r.bookTitle]);
     }
-    if (r.type === "article" || r.type === "chapter") {
-      if (r.pages !== undefined) {
-        const [start, ...rest] = r.pages.split("-");
-        lines.push(["SP", start ?? r.pages]);
-        if (rest.length > 0) lines.push(["EP", rest.join("-")]);
-      }
+    if (r.pages !== undefined) {
+      const [start, ...rest] = r.pages.split("-");
+      lines.push(["SP", start ?? r.pages]);
+      if (rest.length > 0) lines.push(["EP", rest.join("-")]);
     }
     if (r.type === "book" || r.type === "chapter") {
-      if (r.place !== NO_PLACE) lines.push(["CY", r.place]);
-      if (r.publisher !== NO_PUBLISHER) lines.push(["PB", r.publisher]);
+      if (r.place !== undefined && r.place !== NO_PLACE) lines.push(["CY", r.place]);
+      if (r.publisher !== undefined && r.publisher !== NO_PUBLISHER)
+        lines.push(["PB", r.publisher]);
     }
-    if (r.type === "web") {
-      lines.push(["UR", r.url]);
-      lines.push(["Y2", r.accessed.replace(/-/gu, "/")]);
-    }
+    if (r.type === "web" && r.url !== undefined) lines.push(["UR", r.url]);
+    if (r.edition !== undefined) lines.push(["ET", r.edition]);
+    if (r.series !== undefined) lines.push(["T3", r.series]);
+    for (const t of r.translator ?? []) lines.push(["A4", `${t.family}, ${t.given}`]);
+    if (r.accessed !== undefined) lines.push(["Y2", r.accessed.replace(/-/gu, "/")]);
     if (source.doi !== null) lines.push(["DO", source.doi]);
     if (source.isbn !== null) lines.push(["SN", source.isbn]);
     lines.push(["ER", ""]);

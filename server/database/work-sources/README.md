@@ -10,6 +10,7 @@ Port popisa izvora rada studenta (SRV-7B; migracije `20261120180000_work_source.
 - `save(token, input)`: student rada dodaje ili mijenja svoj izvor (isti `id` zapisa);
 - `saveForStudent(token, input)`: nastavnik rada dodaje ili mijenja preporučen ili obvezan izvor u radu studenta;
 - `listRecords(token, assignmentId)` i `saveRecord(token, {assignmentId, record})` (ED-POB-26-SRV): vlastiti popis i spremanje sa zapisom iz dokumenta v5 (odjeljak 2.12), i nepotpunim. Zapis koji i v2 može držati sprema se kao dosad. Ostali se označe (`extended`), pa ih `list` i nastavnikov pregled ne vraćaju, a `save` ih ne prepisuje;
+- `importSource(token, input)` i `importRecord(token, {assignmentId, record})`: jedan unos uvezene datoteke, u obliku v2 ili v5, pod bravom popisa: popis se ponovno čita, a duplikat ili pun popis se ne sprema;
 - `remove` i `removeForStudent`: brisanje, svaka strana samo svojih izvora.
 
 Zapis se provjerava cijelim `validateSources` prije baze; DOI mora biti malim slovima, a ISBN samo znamenke s ispravnom kontrolnom znamenkom (`isWorkSourceDoi`, `isWorkSourceIsbn`). Ishodi su vrijednosti, ne iznimke: ZD401 `unauthorized`, ZD403 `not_found` (jedan odgovor za svako odbijanje, C-23), ZD422 `invalid_input`; sve ostalo se baca. Spremljeni redak potvrđuje se unutar transakcije, pa pogrešan odgovor poništava upis. Testovi: `work-sources.test.ts`; ovlasti i oblik u bazi pokrivaju `db/main/tests/149-work-source.sql` i `150-work-source-teacher.sql`.
@@ -28,7 +29,7 @@ Tablicu `institution.work_source` glavne baze, samo kroz `institution.work_sourc
 
 ## Što izvozi
 
-`createWorkSources`, `isWorkSourceDoi`, `isWorkSourceIsbn` i tipove `WorkSource`, `WorkSourceInput`, `WorkSourceRecordV5`, `WorkSourceRecordList`, `WorkSourceRecordSave`, `WorkSourceList`, `WorkSourceSave`, `WorkSourceRemove`, `WorkSourceRequirement`, `WorkSources`.
+`createWorkSources`, `isWorkSourceDoi`, `isWorkSourceIsbn` i tipove `WorkSource`, `WorkSourceInput`, `WorkSourceRecordV5`, `WorkSourceRecordList`, `WorkSourceRecordSave`, `WorkSourceList`, `WorkSourceSave`, `WorkSourceRemove`, `WorkSourceRequirement`, `WorkSourceImport`, `WorkSourceRecordImport`, `WorkSources`. Portu nastavnikovih izvora daje i `heldV5Of` (redak kao zapis v5 s poljima koja nedostaju).
 
 ## Što ne smije uvoziti
 
