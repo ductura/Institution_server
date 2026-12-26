@@ -1,6 +1,6 @@
 // IDN-1-SRV: the institution's confirmation of a student's study status, only through
 // app.confirm_study_status and app.institution_study_status (migration
-// 20261228120000_study_confirmation.sql). The RPCs decide who may (a confirmed administrator in
+// 20261228160000_study_confirmation.sql). The RPCs decide who may (a confirmed administrator in
 // force of the session's institution, never for themself) and raise ZD401, ZD403, ZD404, ZD409 or
 // ZD422; this file only checks the shape of their one row. The read also returns whose session it
 // was, in the same transaction, for the record of the read (log_read).
