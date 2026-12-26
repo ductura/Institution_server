@@ -21,6 +21,9 @@ export type CalendarLinkState =
   { readonly status: "ok"; readonly createdAt: string | null } | Refused;
 export type CalendarLinkCreated =
   { readonly status: "ok"; readonly token: string; readonly createdAt: string } | Refused;
+/** not_found: a course the caller is not a student of now; invalid: not a list of different courses. */
+export type CalendarCourseLinkCreated =
+  CalendarLinkCreated | { readonly status: "not_found" | "invalid" };
 export type CalendarFeedText =
   | { readonly status: "ok"; readonly text: string }
   | { readonly status: "not_found" | "unavailable" };
@@ -30,6 +33,11 @@ export type CalendarLinks = {
   readonly state: (session: string) => Promise<CalendarLinkState>;
   /** A new secret for the caller; a link the caller had stops at once. */
   readonly create: (session: string) => Promise<CalendarLinkCreated>;
+  /** The same, for the given courses only. */
+  readonly createForCourses: (
+    session: string,
+    courseIds: readonly string[],
+  ) => Promise<CalendarCourseLinkCreated>;
   /** No link for the caller from now on (none is fine). */
   readonly revoke: (session: string) => Promise<CalendarLinkState>;
   /** The calendar behind a secret; any secret that opens nothing is not_found. */
@@ -50,6 +58,14 @@ export function createCalendarLinks(
       const token = newToken();
       if (!isCalendarFeedToken(token)) return { status: "unavailable" };
       const rotated = await store.rotate(session, calendarFeedTokenHash(token));
+      if (rotated.status !== "ok") return rotated;
+      return { status: "ok", token, createdAt: rotated.createdAt };
+    },
+
+    async createForCourses(session, courseIds) {
+      const token = newToken();
+      if (!isCalendarFeedToken(token)) return { status: "unavailable" };
+      const rotated = await store.rotateCourses(session, calendarFeedTokenHash(token), courseIds);
       if (rotated.status !== "ok") return rotated;
       return { status: "ok", token, createdAt: rotated.createdAt };
     },

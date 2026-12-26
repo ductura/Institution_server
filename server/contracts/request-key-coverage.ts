@@ -165,6 +165,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     ],
   ],
   [
+    "one link per student: a repeat replaces it, and the key could not bring back a secret the server never stored",
+    ["student.calendar-feed-courses.post"],
+  ],
+  [
     "has no body and can take none; its second route with the required key replaces it",
     ["teacher.work-teams.post"],
   ],
