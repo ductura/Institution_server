@@ -116,7 +116,12 @@ async function buildRecord(
     payloads.push(canonical);
     const hash = await sha256WebCrypto(canonical);
     hashes.push(hash);
-    STORED_SESSIONS.set(hash, { segmentHash: hash, sessionId: "session-1", acceptedAt: MINUTE });
+    STORED_SESSIONS.set(hash, {
+      segmentHash: hash,
+      sessionId: "session-1",
+      acceptedAt: MINUTE,
+      late: false,
+    });
     previousFinal = final;
   }
   return { payloads, hashes };
@@ -228,6 +233,13 @@ const oneSession = (count: number) => [
   { number: 1, firstIndex: 0, lastIndex: count - 1, startedAt: MINUTE, endedAt: MINUTE },
 ];
 
+const row = (segmentHash: string, sessionId: string, acceptedAt: string): ReplaySegmentSession => ({
+  segmentHash,
+  sessionId,
+  acceptedAt,
+  late: false,
+});
+
 async function page(
   source: ReplaySource,
   payloads: InstitutionEvidencePayloadReader,
@@ -276,6 +288,9 @@ describe("readReplayPage (DAN-344 R3)", () => {
       restores: {},
       sessions: oneSession(3),
       suggestions: {},
+      arrivals: Object.fromEntries(
+        record.hashes.map((hash) => [hash, { receivedAt: MINUTE, late: false }]),
+      ),
     });
     expect(source.readCheckpoints).not.toHaveBeenCalled();
     // No institution, package, receipt or reader in the page.
@@ -1025,16 +1040,6 @@ describe("readReplayPage with the resolutions of the record (F4-EDI-R05-SRV B2)"
 });
 
 describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-SRV)", () => {
-  const row = (
-    segmentHash: string,
-    sessionId: string,
-    acceptedAt: string,
-  ): ReplaySegmentSession => ({
-    segmentHash,
-    sessionId,
-    acceptedAt,
-  });
-
   it("starts a session at the first segment and wherever the client session changes", () => {
     const hashes = [docHash(1), docHash(2), docHash(3), docHash(4), docHash(5)];
     const rows = [
@@ -1128,7 +1133,8 @@ describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-S
       reader,
     );
     expect(second.status === "ok" && second.page.sessions).toStrictEqual([]);
-    expect(reader.readSessions).not.toHaveBeenCalled();
+    // R-132: the rows are read for the arrivals of the page, never sent as sessions.
+    expect(reader.readSessions).toHaveBeenCalledTimes(1);
   });
 
   it("names only the sessions up to the head the page is pinned to", async () => {
@@ -1238,6 +1244,76 @@ describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-S
     };
     expect((await page(listed, await storeOf(record), 0, null, marks, sessions)).status).toBe("ok");
     expect(order).toStrictEqual(["source", "resolutions", "sessions"]);
+  });
+});
+
+describe("readReplayPage with the arrival of each segment (R-132, R-169)", () => {
+  const at = (minute: string) => `2026-10-20T${minute}:00.000Z`;
+  const rowsOf = (record: { hashes: string[] }, minutes: readonly string[]) =>
+    sessionReaderOf({
+      status: "found",
+      segments: record.hashes.map((hash, i) => ({
+        ...row(hash, "a", at(minutes[i] as string)),
+        late: i === 2,
+      })),
+    });
+
+  it("gives every segment of the page its minute and mark, and nothing about the delay", async () => {
+    const record = await buildRecord([{}, {}, {}]);
+    const result = await page(
+      sourceOf(found(record.hashes)),
+      await storeOf(record),
+      0,
+      null,
+      NONE,
+      rowsOf(record, ["10:00", "10:05", "10:05"]),
+    );
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.page.arrivals).toStrictEqual({
+      [record.hashes[0] as string]: { receivedAt: at("10:00"), late: false },
+      [record.hashes[1] as string]: { receivedAt: at("10:05"), late: false },
+      [record.hashes[2] as string]: { receivedAt: at("10:05"), late: true },
+    });
+    // Even in the same acceptance minute, only the SQL view knows which crossed the threshold.
+    // The late one keeps its place in the chain and its bytes.
+    expect(result.page.segments).toStrictEqual(record.payloads);
+  });
+
+  it("names each segment on exactly one page", async () => {
+    const record = await buildRecord(
+      Array.from({ length: MAX_REPLAY_PAGE_SEGMENTS + 2 }, () => ({})),
+    );
+    const store = await storeOf(record);
+    const source = sourceOf(found(record.hashes));
+    const first = await page(source, store);
+    const second = await page(source, store, MAX_REPLAY_PAGE_SEGMENTS, headOf(record.hashes));
+    if (first.status !== "ok" || second.status !== "ok") throw new Error("no page");
+    const named = [...Object.keys(first.page.arrivals), ...Object.keys(second.page.arrivals)];
+    expect(named).toHaveLength(record.hashes.length);
+    expect(new Set(named)).toStrictEqual(new Set(record.hashes));
+    expect(Object.keys(second.page.arrivals)).toHaveLength(2);
+  });
+
+  it("refuses a later page whose segment has no arrival, or that was cut since the listing", async () => {
+    const record = await buildRecord(
+      Array.from({ length: MAX_REPLAY_PAGE_SEGMENTS + 1 }, () => ({})),
+    );
+    const store = await storeOf(record);
+    const partial = sessionReaderOf({
+      status: "found",
+      segments: record.hashes.slice(0, -1).map((hash) => row(hash, "a", MINUTE)),
+    });
+    const read = (source: ReplaySource) =>
+      page(source, store, MAX_REPLAY_PAGE_SEGMENTS, headOf(record.hashes), NONE, partial);
+    expect(await read(sourceOf(found(record.hashes)))).toStrictEqual({
+      status: "unavailable",
+      reason: "sessions_unavailable",
+    });
+    const cut = sourceOf(found(record.hashes));
+    cut.readSource
+      .mockResolvedValueOnce(found(record.hashes))
+      .mockResolvedValueOnce(found(record.hashes.slice(0, 1)));
+    expect(await read(cut)).toStrictEqual({ status: "record_changed" });
   });
 });
 

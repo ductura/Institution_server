@@ -407,6 +407,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       next: null,
       startDocument: start,
       segments: [segment],
+      arrivals: { [sha256(segment)]: { receivedAt: MINUTE_FORM, late: expect.any(Boolean) } },
       resumeDocuments: {},
       resolutions: {},
       // SRV-VRACANJE-VERZIJE-DNEVNIK: no segment of this record is a recorded restore.
