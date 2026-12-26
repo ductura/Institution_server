@@ -101,7 +101,7 @@ Redoslijed odluke je stalan:
 1. nema retka, drugi vlasnik, drugi dokument ili drugi `importId`: `NOT_FOUND` (P4; stranac ne doznaje postoji li uvoz);
 2. `confirmed` s istim `manifestSha256`: `already-confirmed` s istim id-jem događaja, i nakon isteka, promjene revizije ili isključenog uvoza (P1, P8); s drugim hashom `MANIFEST_MISMATCH` (P2);
 3. `cancelled`: `CANCELLED` (P3);
-4. `pending`: drugi hash `MANIFEST_MISMATCH`, istek `EXPIRED` (P3), isključen uvoz `IMPORT_NOT_ALLOWED` (P7, D-282), druga revizija `REVISION_CHANGED` (P9), inače `confirm`.
+4. `pending`: drugi hash `MANIFEST_MISMATCH`, istek `EXPIRED` (P3), isključen uvoz `IMPORT_NOT_ALLOWED` (P7, D-282), druga revizija ili drugi uvoz potvrđen nad istom revizijom nakon pripreme ovoga `REVISION_CHANGED` (P9, P10), inače `confirm`.
 
 Nekonzistentan redak (npr. `confirmed` bez id-ja događaja ili `pending` s njim) nikad se ne potvrđuje.
 
@@ -174,16 +174,17 @@ Oznake M, N, P, E i L preuzete su iz Ductus #1911; Z, X, K i D su nove. Svaki re
 
 ### Potvrda pregleda (P)
 
-| #      | Scenarij                                              | Očekivano                         | Test                                  |
-| ------ | ----------------------------------------------------- | --------------------------------- | ------------------------------------- |
-| P1, P8 | Ponovljena potvrda istog uvoza, i nakon gubitka mreže | isti događaj, nema drugog         | `confirmation.test.ts`                |
-| P2     | Drugi `manifestSha256` za isti `importId`             | `MANIFEST_MISMATCH`               | `confirmation.test.ts`                |
-| P3     | Potvrda nakon otkazivanja ili isteka                  | odbijeno                          | `confirmation.test.ts`                |
-| P4     | Tuđi uvoz (drugi student, dokument)                   | isti odgovor kao nepostojeći, 404 | `confirmation.test.ts`                |
-| P5     | Dvije kartice istodobno                               | točno jedan događaj               | obveza SRV-1803 (zaključavanje retka) |
-| P6     | Odjava između pripreme i potvrde                      | odbijeno, ništa zapisano          | obveza SRV-1803 (ograda sesije)       |
-| P7     | Uvoz isključen između pripreme i potvrde (D-282)      | `IMPORT_NOT_ALLOWED`              | `confirmation.test.ts`                |
-| P9     | Revizija promijenjena između pripreme i potvrde       | `REVISION_CHANGED`                | `confirmation.test.ts`                |
+| #      | Scenarij                                                     | Očekivano                                            | Test                                                           |
+| ------ | ------------------------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------------- |
+| P1, P8 | Ponovljena potvrda istog uvoza, i nakon gubitka mreže        | isti događaj, nema drugog                            | `confirmation.test.ts`                                         |
+| P2     | Drugi `manifestSha256` za isti `importId`                    | `MANIFEST_MISMATCH`                                  | `confirmation.test.ts`                                         |
+| P3     | Potvrda nakon otkazivanja ili isteka                         | odbijeno                                             | `confirmation.test.ts`                                         |
+| P4     | Tuđi uvoz (drugi student, dokument)                          | isti odgovor kao nepostojeći, 404                    | `confirmation.test.ts`                                         |
+| P5     | Dvije kartice istodobno                                      | točno jedan događaj                                  | obveza SRV-1803 (zaključavanje retka)                          |
+| P6     | Odjava između pripreme i potvrde                             | odbijeno, ništa zapisano                             | obveza SRV-1803 (ograda sesije)                                |
+| P7     | Uvoz isključen između pripreme i potvrde (D-282)             | `IMPORT_NOT_ALLOWED`                                 | `confirmation.test.ts`                                         |
+| P9     | Revizija promijenjena između pripreme i potvrde              | `REVISION_CHANGED`                                   | `confirmation.test.ts`                                         |
+| P10    | Drugi uvoz potvrđen nad istom revizijom nakon pripreme ovoga | `REVISION_CHANGED`; uvoz pripremljen poslije prolazi | `confirmation.test.ts`, `confirm-order.pg.integration.test.ts` |
 
 ### Odsječak (E) i granice (L)
 

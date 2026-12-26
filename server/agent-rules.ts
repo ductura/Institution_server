@@ -1,10 +1,17 @@
 // Checks for the agent instruction adapters (CLAUDE.md, AGENTS.md, .claude/rules).
 // The adapters add no rules of their own: each must point to a source document,
-// either a file in this repo or a known document in the Ductus repo.
+// a file in this repo, the Ductura rules or a known document in the Ductus repo.
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 export const DUCTUS_BLOB_PREFIX = "https://github.com/danielrisavi77-create/Ductus/blob/main/";
+
+/** The rules of work (ductura/.github): every adapter link to them is one of these. */
+export const DUCTURA_RULES = "https://github.com/ductura/.github/blob/main/docs/pravila/CLAUDE.md";
+export const DUCTURA_SOURCES: ReadonlySet<string> = new Set([
+  DUCTURA_RULES,
+  "https://github.com/ductura/.github/tree/main/docs/pravila/uloge",
+]);
 
 /**
  * Ductus documents the adapters may link to. Each path was checked against
@@ -15,21 +22,15 @@ export const DUCTUS_SOURCES: ReadonlySet<string> = new Set([
   "CLAUDE.md",
   "AGENTS.md",
   "docs/ENGINEERING_SYSTEM.md",
-  "docs/ENGINEERING_SYSTEM-SAZETAK.md",
   "docs/PRODUCT.md",
-  "docs/MULTI-ACCOUNT.md",
-  "docs/DECISIONS.md",
   "docs/TESTING.md",
   "docs/backend/prijava-i-ovlasti.md",
   "docs/backend/baza-i-pogon.md",
-  ".claude/uloge/README.md",
   ".claude/uloge/pisac-oblak.md",
-  ".claude/uloge/pisac-platforma.md",
   ".claude/rules/baza.md",
   ".claude/rules/evidencija-i-prijava.md",
   ".claude/rules/testni-podaci.md",
   ".claude/rules/sucelje.md",
-  ".claude/rules/pravila-i-alati.md",
 ]);
 
 const INLINE_LINK = /\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
@@ -60,14 +61,19 @@ export function ductusPath(link: string): string | null {
   return link.slice(DUCTUS_BLOB_PREFIX.length).split("#")[0] ?? "";
 }
 
-/** Problems with links that leave this repo: only known Ductus documents are allowed. */
+/** True for a link to a document the adapters may take rules from. */
+export function isRuleSource(link: string): boolean {
+  return DUCTURA_SOURCES.has(link) || DUCTUS_SOURCES.has(ductusPath(link) ?? "");
+}
+
+/** Problems with links that leave this repo: only known sources are allowed. */
 export function externalLinkProblems(file: string, markdown: string): string[] {
   const problems: string[] = [];
   const protocolRelative = extractLinks(markdown).filter((link) => link.startsWith("//"));
   for (const link of [...extractUrls(markdown), ...protocolRelative]) {
-    const path = ductusPath(link);
-    if (path === null) problems.push(`${file}: ${link} (not a Ductus main link)`);
-    else if (!DUCTUS_SOURCES.has(path)) problems.push(`${file}: ${link} (unknown Ductus source)`);
+    if (isRuleSource(link)) continue;
+    if (ductusPath(link) === null) problems.push(`${file}: ${link} (not a known source)`);
+    else problems.push(`${file}: ${link} (unknown Ductus source)`);
   }
   return problems;
 }

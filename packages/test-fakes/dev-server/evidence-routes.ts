@@ -340,11 +340,24 @@ export const EVIDENCE_HANDLERS: Handlers = {
     if (owner === undefined) return { error: "not_found" };
     const person = sha256(`${work.documentId}:${owner.id}`).slice(0, 16);
     const sessions = recordSessions(work, now);
+    const accepted = new Map(
+      [...work.transactions.values()].map(({ receipt }) => [
+        receipt.payload.segmentHash,
+        receipt.payload.acceptedAt,
+      ]),
+    );
     return {
       status: 200,
       body: {
         ...page,
         replayFormat: "ductura.replay-authors.v1",
+        // The fake models online commits only and seeds some works without receipts.
+        arrivals: Object.fromEntries(
+          page.segments.map((text) => {
+            const hash = sha256(text);
+            return [hash, { receivedAt: accepted.get(hash) ?? minute(now), late: false }];
+          }),
+        ),
         resolutions: {},
         notice: "not_authorship_evidence",
         persons:

@@ -50,6 +50,10 @@
 // listing through the same viewers and the same cut, as the resolutions;
 // the segment bytes and the chain are as stored, and nothing is inferred of
 // who wrote the rest of the text.
+//
+// R-132, R-169 (Ductus#2111): the page also says, for each of its segments,
+// the whole UTC minute in which the server accepted it and the transport
+// flag computed by evidence.segment_arrival. No finer timestamp is read.
 import type {
   ReplayHead,
   ReplayResolutionReader,
@@ -154,6 +158,9 @@ export type ReplaySession = {
   endedAt: string;
 };
 
+/** R-132: when the server accepted a segment, a whole UTC minute, and whether it came late. */
+export type ReplayArrival = { receivedAt: string; late: boolean };
+
 /**
  * SRV-PRIJEDLOG-DNEVNIK: the event "accepted teacher's suggestion" of one
  * segment. The segment's revision is exactly the suggestion applied to
@@ -193,6 +200,8 @@ export type ReplayPage = {
   sessions: ReplaySession[];
   /** Per segment on this page whose revision holds an accepted teacher's suggestion. */
   suggestions: Record<string, ReplaySuggestion>;
+  /** Per segment on this page: when the server accepted it. */
+  arrivals: Record<string, ReplayArrival>;
 };
 
 export type ReplayUnavailableReason =
@@ -324,9 +333,9 @@ export type ReplayPageRead =
   | { status: "page"; page: ReplayPage; recordedId: string; hashes: readonly string[] }
   | ReplayRefusal;
 
-/** The page both replays share. Without a session reader `sessions` stays empty. */
+/** The page both replays share. Both use the same arrival data. */
 export async function readPage(
-  deps: Omit<ReplayReaderDeps, "sessions"> & { readonly sessions: ReplaySessionReader | null },
+  deps: ReplayReaderDeps,
   documentId: string,
   from: number,
   pin: ReplayHead | null,
@@ -365,6 +374,7 @@ export async function readPage(
     restores: {},
     sessions: [],
     suggestions: {},
+    arrivals: {},
   };
   if (hashes.length === 0) {
     return from === 0 ? { status: "page", page, recordedId, hashes } : { status: "not_found" };
@@ -548,27 +558,30 @@ export async function readPage(
     }
   }
 
-  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only.
-  // Read after the listing, as the marks: a segment listed is still there
+  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
+  // and R-132: the arrival of this page's segments, from the same rows. A listed segment is still there
   // unless a submission since cut it, and a record that no longer holds the
-  // head is a changed record, never a page with a session missing.
-  if (from === 0 && deps.sessions !== null) {
-    let read;
-    try {
-      read = await deps.sessions.readSessions(documentId);
-    } catch {
-      return unavailable("sessions_unavailable");
+  // head is a changed record, never a page with a session or an arrival missing.
+  let accepts;
+  try {
+    accepts = await deps.sessions.readSessions(documentId);
+  } catch {
+    return unavailable("sessions_unavailable");
+  }
+  if (accepts.status === "unauthenticated") return { status: "unauthenticated" };
+  if (accepts.status !== "found") return unavailable("sessions_unavailable");
+  const sessions = sessionsOf(hashes, accepts.segments);
+  if (sessions === null) {
+    const again = await listing(deps.source, documentId);
+    if (again.status !== "found") return again;
+    if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
+    return unavailable("sessions_unavailable");
+  }
+  if (from === 0) page.sessions = sessions;
+  for (const row of accepts.segments) {
+    if (onPage.has(row.segmentHash)) {
+      page.arrivals[row.segmentHash] = { receivedAt: row.acceptedAt, late: row.late };
     }
-    if (read.status === "unauthenticated") return { status: "unauthenticated" };
-    if (read.status !== "found") return unavailable("sessions_unavailable");
-    const sessions = sessionsOf(hashes, read.segments);
-    if (sessions === null) {
-      const again = await listing(deps.source, documentId);
-      if (again.status !== "found") return again;
-      if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
-      return unavailable("sessions_unavailable");
-    }
-    page.sessions = sessions;
   }
 
   // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.

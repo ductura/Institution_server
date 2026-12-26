@@ -2835,6 +2835,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "student.calendar-feed-courses.post": {
+    request: {
+      path: "/api/v1/student/calendar-feed/courses",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { courseIds: [IDS.course] },
+    },
+  },
   "student.calendar-feed.delete": {
     request: {
       path: "/api/v1/student/calendar-feed",
@@ -6124,6 +6133,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { expectedSubmissionId: PORTABLE_SUBMISSION, passages: ["blok-1", "blok-2"] },
     },
   },
+  "teacher.work-rubric-passages-for-version.put": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/passages/submission/version`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        expectedRubricVersion: 0,
+        expectedSubmissionId: PORTABLE_SUBMISSION,
+        passages: ["blok-1", "blok-2"],
+      },
+    },
+  },
   "teacher.work-rubric-examples.put": {
     request: {
       path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/examples`,
@@ -7789,9 +7813,22 @@ it("binds a publication and a decision on a milestone to what the teacher saw", 
   expect((await put(review, bound)).status).toBe(200);
 });
 
+it("rejects a stale rubric before linking passages to the same criterion", async () => {
+  const state = createState();
+  const { request } = SCENARIOS["teacher.work-rubric-passages-for-version.put"];
+  const put = (expectedRubricVersion: number) =>
+    run(state, {
+      ...request,
+      body: { expectedSubmissionId: null, expectedRubricVersion, passages: ["blok-1"] },
+    });
+  expect((await put(1)).status).toBe(409);
+  expect((await put(0)).status).toBe(200);
+});
+
 /** Each route that carries the submission shown, with the route that carries none. */
 const SHOWN_SUBMISSION_ROUTES = [
   ["teacher.work-rubric-passages-for-submission.put", "teacher.work-rubric-passages.put"],
+  ["teacher.work-rubric-passages-for-version.put", "teacher.work-rubric-passages.put"],
   ["teacher.work-rubric-examples-for-submission.put", "teacher.work-rubric-examples.put"],
   ["teacher.exercise-rubric-publication.put", "teacher.exercise-rubric-publication.put"],
   ["teacher.work-conclusion-for-submission.put", "teacher.work-conclusion.put"],
@@ -7809,6 +7846,9 @@ it.each(SHOWN_SUBMISSION_ROUTES)("%s holds only for the submission shown", async
     path: SCENARIOS[route].request.path,
     body: {
       ...(request.body as object),
+      ...(route === "teacher.work-rubric-passages-for-version.put"
+        ? { expectedRubricVersion: 0 }
+        : {}),
       ...(many ? { expectedSubmissionIds: [shown] } : { expectedSubmissionId: shown }),
     },
   });

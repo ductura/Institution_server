@@ -125,7 +125,7 @@ export async function attributeRecord(
   return { persons: [...people.values()].sort(byName), authors, sessions };
 }
 
-export type ReplayAuthorsReaderDeps = Omit<ReplayReaderDeps, "sessions"> & {
+export type ReplayAuthorsReaderDeps = ReplayReaderDeps & {
   readonly authors: ReplayAuthorReader;
 };
 
@@ -136,7 +136,7 @@ export async function readReplayAuthorsPage(
   from: number,
   pin: ReplayHead | null,
 ): Promise<ReplayReadResult> {
-  const read = await readPage({ ...deps, sessions: null }, documentId, from, pin);
+  const read = await readPage(deps, documentId, from, pin);
   if (read.status !== "page") return read;
   const { page, recordedId, hashes } = read;
 

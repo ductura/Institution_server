@@ -140,6 +140,7 @@ export {
 // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
 export {
   createCalendarLinks,
+  type CalendarCourseLinkCreated,
   type CalendarFeedText,
   type CalendarLinkCreated,
   type CalendarLinks,

@@ -714,6 +714,21 @@ const ReplayRestores = Type.Record(
       "restore; the same for owner and teacher. Sent on every page since 1.350.0.",
   },
 );
+const ReplayArrivals = Type.Record(
+  Type.String({ pattern: "^[0-9a-f]{64}$" }),
+  closed({ receivedAt: ReplayMinute, late: Type.Boolean() }),
+  {
+    additionalProperties: false,
+    description:
+      "Per segment hash on this page, every one of them: `receivedAt`, the whole UTC " +
+      "minute in which the server accepted the segment, and `late`, true when it came " +
+      "more than five minutes after the recording minute on the device. " +
+      "The device minute is in the segment. A fact " +
+      "of transport, never of the writer: no delay is named, and the order of the " +
+      "record is that of the chain. The same for owner and teacher. Since 1.472.0.",
+  },
+);
+
 const ReplaySuggestions = Type.Record(
   Type.String({ pattern: "^[0-9a-f]{64}$" }),
   closed({
@@ -826,6 +841,7 @@ export const replay = defineRoute({
         // SRV-PRIJEDLOG-DNEVNIK: per segment on this page whose revision holds an accepted
         // teacher's suggestion. Optional for clients of older versions; this server always sends it.
         suggestions: Type.Optional(ReplaySuggestions),
+        arrivals: Type.Optional(ReplayArrivals),
       }),
     },
   ],
@@ -848,7 +864,7 @@ export const replayAuthors = defineRoute({
     "server accepted the segment, never a value of the device. While names are hidden from the " +
     "teacher the work is 404, as for evidence.replay.post. A record with a segment whose author " +
     "is not known is 503, never a partial page. No answer counts, measures or ranks people. " +
-    "Since 1.464.0.",
+    "Since 1.473.0.",
   request: REPLAY_REQUEST,
   responses: [
     {
@@ -863,6 +879,7 @@ export const replayAuthors = defineRoute({
         resolutions: ReplayResolutions,
         restores: ReplayRestores,
         suggestions: ReplaySuggestions,
+        arrivals: ReplayArrivals,
         persons: Type.Array(
           Type.Union([
             closed({

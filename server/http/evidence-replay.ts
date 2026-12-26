@@ -186,7 +186,13 @@ export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route
 /** IP-13: the same replay with the person who sent each segment, behind the same guards. */
 export function createEvidenceReplayAuthorsRoute(options: EvidenceReplayOptions): Route {
   return replayRoute(REPLAY_AUTHORS, options, (token, { documentId, from, pin }) => {
+    const sessions = createReplaySessionReader(options.withActor, token);
     const authors = createReplayAuthorReader(options.withActor, token);
-    return readReplayAuthorsPage({ ...pageDeps(options, token), authors }, documentId, from, pin);
+    return readReplayAuthorsPage(
+      { ...pageDeps(options, token), authors, sessions },
+      documentId,
+      from,
+      pin,
+    );
   });
 }

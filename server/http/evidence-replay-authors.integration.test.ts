@@ -87,6 +87,17 @@ const withActor = (async (_token, fn) => {
         const answer = authors[document] ?? [];
         if (answer instanceof Error) throw answer;
         rows = answer;
+      } else if (text.includes("read_replay_sessions_with_arrivals")) {
+        const hashes = SOURCES[document]?.segment_hashes;
+        if (Array.isArray(hashes))
+          rows = hashes.map((hash) =>
+            Object.fromEntries([
+              ["segment_hash", hash],
+              ["session_id", "session-a"],
+              ["accepted_at", "2026-10-12T08:03:00.000Z"],
+              ["received_offline", false],
+            ]),
+          );
       } else if (text.includes("read_replay_checkpoints")) {
         rows = [
           Object.fromEntries([

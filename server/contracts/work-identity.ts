@@ -374,6 +374,7 @@ export const WORK_IDENTITY = {
     "teacher.work-rubric-mark-for-submission.put",
     "teacher.work-rubric-mark.put",
     "teacher.work-rubric-passages-for-submission.put",
+    "teacher.work-rubric-passages-for-version.put",
     "teacher.work-rubric-passages.put",
     "teacher.work-rubric.get",
     "teacher.work-submission-citation-styles.get",

@@ -184,6 +184,7 @@ const sessions = (hashes: string[]): ReplaySessionReader => ({
     segments: hashes.map((segmentHash) => ({
       segmentHash,
       sessionId: "session-1",
+      late: false,
       acceptedAt: "2026-10-14T10:00:00.000Z",
     })),
   }),
@@ -242,6 +243,7 @@ function readWithAuthors(
       payloads,
       resolutions,
       authors: authorReader,
+      sessions: sessions(record.hashes),
       suggestions,
       restores: restores(null),
     },

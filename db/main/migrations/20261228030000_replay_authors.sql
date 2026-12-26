@@ -36,9 +36,11 @@ AS $$
          s.session_id,
          pg_catalog.to_char(s.accepted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:00.000"Z"'),
          CASE WHEN w.author_id IS NOT NULL THEN w.author_id
-              -- The rule of app.team_document_changes_since: the place in the
-              -- record and not a time decides which segments are the holder's.
-              WHEN s.sequence_from < coalesce((SELECT f.sequence_from FROM first_shared f), s.sequence_from + 1)
+              -- A missing first author moves the first surviving shared row.
+              -- Require both an earlier position and acceptance before the
+              -- document became shared. A tie cannot establish a solo segment.
+              WHEN (t.document_id IS NULL OR s.accepted_at < t.created_at)
+               AND NOT EXISTS (SELECT 1 FROM first_shared f WHERE f.sequence_from <= s.sequence_from)
               THEN s.principal_id
          END
     FROM app.current_actor() a
@@ -46,6 +48,8 @@ AS $$
     JOIN evidence.segment s
       ON s.evidence_package_id = p.id
      AND s.institution_id = p.institution_id
+    LEFT JOIN evidence.team_document t
+      ON t.document_id = p.document_id AND t.institution_id = p.institution_id
     LEFT JOIN evidence.segment_author w
       ON w.segment_id = s.id
      AND w.evidence_package_id = s.evidence_package_id

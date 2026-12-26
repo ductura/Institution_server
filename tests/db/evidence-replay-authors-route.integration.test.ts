@@ -639,4 +639,27 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     expect(after.status).toBe(200);
     expect(after.text).toBe(before.text);
   });
+
+  // The team opened this fixture before revision 1. Removing the first two
+  // sender rows must never silently credit revision 2 to the holder.
+  it("refuses a missing prefix of senders even when later rows survive", async () => {
+    const client = await admin.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SET LOCAL session_replication_role = replica");
+      const removed = await client.query(
+        "DELETE FROM evidence.segment_author WHERE institution_id = $1 AND document_id = $2 AND revision <= 2",
+        [faculty, documentId],
+      );
+      expect(removed.rowCount).toBe(2);
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    expect((await replay(documentId, teacher.token)).status).toBe(200);
+    expect((await withAuthors(documentId, teacher.token)).status).toBe(503);
+  });
 });
