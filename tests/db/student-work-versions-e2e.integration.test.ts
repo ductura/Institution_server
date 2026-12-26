@@ -737,8 +737,6 @@ describe.each(VERSIONS)("a work of document v%i, from the first open to the expo
     }
   });
 
-  // The text revisions only: this route answers 503 for a revision with a table,
-  // in a v4 work as in a v5 one, since its answer has no block for a table.
   it("compares two revisions of its text from the record", async () => {
     const [from, to] = work.revisions;
     const answer = await get(path(`compare?from=${from}&to=${to}`), "ana");
@@ -746,6 +744,19 @@ describe.each(VERSIONS)("a work of document v%i, from the first open to the expo
     expect(answer.body).toMatchObject({ from, to });
     expect(answer.text).toContain("Prvi odlomak rada");
     expect(answer.text).toContain("Drugi odlomak rada");
+  });
+
+  // The answer has no kind for a table, so it shows one as its text.
+  it.runIf(version >= 4)("compares a revision with a table as text", async () => {
+    const [from, to] = [work.revisions[0], work.revisions.at(-1)];
+    const answer = await get(path(`compare?from=${from}&to=${to}`), "ana");
+    expect(answer.status, answer.text).toBe(200);
+    const added = (answer.body.blocks as { change: string; text: string }[]).filter(
+      (block) => block.change === "added",
+    );
+    expect(added.map((block) => block.text).join("\n")).toContain(
+      ROWS.map((row) => row.join("\t")).join("\n"),
+    );
   });
 
   it.each([
