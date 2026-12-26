@@ -64,7 +64,8 @@ export const studentEvidenceExportGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "ZIP bytes (application/zip); the contract format has no binary body",
+      description:
+        "ZIP bytes (application/zip); the contract format has no binary body. procitaj-me.txt also lists every submission of the work, the withdrawn ones too, with the API version and the components it was taken under, its citation style and print version and, for the submission that holds, the release and the profile of the formatting rules; what a submission did not record is said to be not recorded.",
       headers: ["content-disposition", "cache-control", "x-content-sha256"],
     },
   ],
