@@ -36,6 +36,8 @@ Pozivatelj mora reći kako se navodi ispisuju (`ExportCitations`). `legacy` je d
 
 ED-FAK-01: u DOCX-u rada v5 brojevi tablica, slika, ispisa koda, okvira i formula su polja `SEQ`, a unakrsne poveznice polja `REF` na skrivenu oznaku cilja (`docx-fields.ts`), pa ih Word može ponovno izbrojiti; ispisani broj ostaje isti. Cilj ispisan bez broja (naslov) ostaje običan tekst. Fusnote su prave Wordove fusnote; naslovi nose razinu strukture, a citat, ispis koda i oznaka fusnote imaju imenovane stilove. Rad v1 do v4 daje iste bajtove kao prije.
 
+V5-IZVOZ: ODT piše rad v5 kao i Word: poravnanje i uvlaku odlomka (i u okviru), precrtano, popis do devet razina, širine stupaca i opis slike. Unakrsna poveznica je polje na skrivenu oznaku ispisanog broja; poveznica na cilj kojeg nema ostaje tekst. Stavke popisa i brojevi natpisa u ODT-u su običan tekst, ne ODF popis ni polje. Radovi v1 do v4 daju iste bajtove kao prije.
+
 ## Tko ga zove
 
 Poslužiteljski adapter koji je prethodno provjerio pristup radu i pročitao dokument.
