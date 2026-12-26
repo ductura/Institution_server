@@ -147,6 +147,19 @@ describe("import confirmation: idempotent decision", () => {
     });
   });
 
+  it("P10: another import confirmed since the preview is refused, after every earlier answer", () => {
+    const later = { ...context, otherConfirmedSince: true };
+    expect(decideImportConfirmation(pending, request, later)).toEqual({
+      kind: "reject",
+      code: "REVISION_CHANGED",
+    });
+    expect(decideImportConfirmation(pending, request, { ...later, importAllowed: false })).toEqual({
+      kind: "reject",
+      code: "IMPORT_NOT_ALLOWED",
+    });
+    expect(decideImportConfirmation(confirmed, request, later).kind).toBe("already-confirmed");
+  });
+
   it("refuses an inconsistent record instead of confirming it", () => {
     expect(decideImportConfirmation({ ...pending, state: "confirmed" }, request, context)).toEqual({
       kind: "reject",
