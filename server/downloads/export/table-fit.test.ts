@@ -100,6 +100,28 @@ describe("which tables surely fit a page (TABLICA-CIJELA)", () => {
     ).toBe(false);
   });
 
+  it("keeps a table whole in Word only when each of its rows surely fits a page", () => {
+    const page = { ...A4_PAGE, tableWhole: true };
+    const kept = (tall: string) =>
+      tableXml(
+        table(
+          [
+            ["A", "B"],
+            ["1", tall],
+            ["", "2"],
+          ],
+          { merges: [{ row: 1, column: 0, rowSpan: 2, columnSpan: 1 }], source: "Izvor: DZS" },
+        ),
+        2600,
+        page,
+      )
+        .match(/<w:tr>.*?<\/w:tr>/gu)
+        ?.map((row) => row.includes("<w:keepNext/>"));
+    expect(kept("kratko")).toEqual([true, true, true]);
+    // The tall text stands beside the merged area, where LibreOffice would cut it off.
+    expect(kept(text(40))).toEqual([false, false, false]);
+  });
+
   it("counts the height the document asks for a row (v5)", () => {
     const rows = [
       ["A", "B"],

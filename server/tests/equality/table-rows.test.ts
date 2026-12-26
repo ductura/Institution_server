@@ -89,6 +89,48 @@ function rowsAround(merged: boolean, landscape: boolean) {
   return { document: checked.doc as CanonicalDocumentV4, count };
 }
 
+/** Tables of five columns with an area merged over the last rows of the first one, and the tall text
+ * outside that area, in the last column of a row beside it. */
+function rowsBesideMerged(landscape: boolean) {
+  let count = 0;
+  const nodes = Array.from({ length: TABLES }, (_, k) => {
+    const tall = 8 + ((k * 7) % 80);
+    count += tall;
+    const at = 2 + (k % 3);
+    return {
+      type: "table",
+      id: id(k + 1),
+      header: k % 4 !== 0,
+      stripes: false,
+      landscape,
+      rows: Array.from({ length: 5 }, (_row, r) => [
+        ...["", "", "", ""],
+        r === at ? words(tall, (i) => (k % 2 ? `red${k}w${i}q` : `r${i}q`)) : "",
+      ]),
+      merges: [{ row: 2, column: 0, rowSpan: 3, columnSpan: 1 }],
+    };
+  });
+  const checked = validateVersionedDocument({ schemaVersion: 4, nodes, sources: [] });
+  if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
+  return { document: checked.doc as CanonicalDocumentV4, count };
+}
+
+/** The document has as many words as its PDF. Only the counted words have the letter q. */
+async function expectAllWords(
+  { document, count }: { document: CanonicalDocumentV4; count: number },
+  page: PageSetup,
+): Promise<void> {
+  const model = buildExportModel(document, LABELS, { kind: "styled", style: "apa" });
+  const pdf = await pdfOf(renderDocx(model, COVER, page));
+  const text = spawnSync("pdftotext", ["-enc", "UTF-8", "-raw", "-", "-"], {
+    input: pdf,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  expect(text.status, text.stderr).toBe(0);
+  expect(text.stdout.split("q").length - 1).toBe(count);
+}
+
 async function pdfOf(docx: Uint8Array): Promise<Buffer> {
   const soffice = process.env.SOFFICE;
   if (soffice === undefined) return (await convertDocx(Buffer.from(docx), "plain")).pdf;
@@ -127,16 +169,23 @@ if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
     )(
       "are all there: $name, merged areas: $merged, landscape: $landscape",
       async ({ merged, landscape, page }) => {
-        const { document, count } = rowsAround(merged, landscape);
-        const model = buildExportModel(document, LABELS, { kind: "styled", style: "apa" });
-        const pdf = await pdfOf(renderDocx(model, COVER, page));
-        const text = spawnSync("pdftotext", ["-enc", "UTF-8", "-raw", "-", "-"], {
-          input: pdf,
-          encoding: "utf8",
-          maxBuffer: 64 * 1024 * 1024,
-        });
-        expect(text.status, text.stderr).toBe(0);
-        expect(text.stdout.split("q").length - 1).toBe(count);
+        await expectAllWords(rowsAround(merged, landscape), page);
+      },
+      180_000,
+    );
+
+    it.each(
+      [
+        { name: "Times New Roman, 1.5", page: { ...A4_PAGE, text: TEXT } },
+        {
+          name: "Times New Roman, 1.5, whole tables",
+          page: { ...A4_PAGE, text: TEXT, tableWhole: true },
+        },
+      ].flatMap((one) => [false, true].map((landscape) => ({ ...one, landscape }))),
+    )(
+      "are all there beside a merged area: $name, landscape: $landscape",
+      async ({ page, landscape }) => {
+        await expectAllWords(rowsBesideMerged(landscape), page);
       },
       180_000,
     );

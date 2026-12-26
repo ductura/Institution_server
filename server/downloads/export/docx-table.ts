@@ -68,11 +68,12 @@ const line = (side: string): string =>
  */
 export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup): string {
   const captionBelow = page.captions?.table === "below";
-  const whole = page.tableWhole === true;
   const lines: TableLines = page.tableLines ?? "grid";
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
   const fit = tableFitOf(b, grid, page);
+  // Beside a row taller than a page LibreOffice can lose text of a table kept whole, too.
+  const whole = page.tableWhole === true && fit.rows;
   // With an area merged over rows, LibreOffice can lose text for the sake of a repeated heading row,
   // so there the heading stands once.
   const repeats = b.merges.every((m) => m.rowSpan === 1);
