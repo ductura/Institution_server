@@ -178,17 +178,60 @@ it("removes both unheld rows without waiting for another institution's hold", as
   expect((await retention.query(purge)).rows).toEqual([{ removed: 0 }]);
 });
 
-it("waits to open the hold when the sweep took the institution lock first", async () => {
-  await retention.query("BEGIN");
-  expect((await retention.query(purge)).rows).toEqual([{ removed: 2 }]);
+const placeWithKey = `SELECT app.place_legal_hold_with_key(
+  '00000000-0000-4000-8000-000000000152', 'student', pg_temp.id('ana')::text, 'Predmet 152/2026') AS id`;
+
+async function beginPlacement() {
   await holder.query("BEGIN");
+  // A blocking advisory lock would hit 57014, never the expected 55P03.
+  await holder.query("SET LOCAL statement_timeout = '3s'");
   await holder.query("SET LOCAL ROLE ductus_app");
   await holder.query("SELECT set_config('app.session_token', repeat('C', 43), true)");
-  const placed = await afterBlock(
-    retention,
-    holder,
-    "SELECT app.place_legal_hold('student', pg_temp.id('ana')::text, 'Predmet 152/2026')",
-  );
-  expect(placed.rowCount).toBe(1);
-  await holder.query("COMMIT");
-});
+}
+
+it.each([false, true])(
+  "refuses a hold during a sweep and rechecks the same key on retry (admin expired: %s)",
+  async (expired) => {
+    await retention.query("BEGIN");
+    expect((await retention.query(purge)).rows).toEqual([{ removed: 2 }]);
+    await beginPlacement();
+    await expect(holder.query(placeWithKey)).rejects.toMatchObject({ code: "55P03" });
+    await holder.query("ROLLBACK");
+    expect((await holder.query("SELECT id FROM evidence.legal_hold")).rows).toEqual([]);
+
+    // A different institution without an orphan is free to place a hold during the sweep.
+    await holder.query("BEGIN");
+    await holder.query("SET LOCAL ROLE ductus_app");
+    await holder.query("SELECT set_config('app.session_token', repeat('H', 43), true)");
+    await holder.query(
+      "SELECT app.place_legal_hold('student', pg_temp.id('tomo')::text, 'Predmet 153/2026')",
+    );
+    await holder.query("ROLLBACK");
+    await retention.query("COMMIT");
+
+    if (expired) {
+      // As in 395-role-in-force.sql, keep another permanent admin and lapse the first.
+      await holder.query(`
+        SELECT institution.appoint_institution_admin(pg_temp.id('marko'), 'Zahtjev marko/2026');
+        UPDATE institution.institution_role
+           SET confirmed_at = now() - interval '2 days', expires_at = now() - interval '1 day'
+         WHERE user_id = pg_temp.id('iva') AND role = 'admin';`);
+    }
+    await beginPlacement();
+    if (expired) {
+      await expect(holder.query(placeWithKey)).rejects.toMatchObject({ code: "ZD403" });
+      await holder.query("ROLLBACK");
+      expect((await holder.query("SELECT id FROM evidence.legal_hold")).rows).toEqual([]);
+      return;
+    }
+    const placed = await holder.query<{ id: string }>(placeWithKey);
+    await holder.query("RESET ROLE");
+    expect(
+      (await holder.query("SELECT id, placed_at = now() AS fresh FROM evidence.legal_hold")).rows,
+    ).toEqual([{ id: placed.rows[0]!.id, fresh: true }]);
+    await holder.query("COMMIT");
+    await beginPlacement();
+    expect((await holder.query(placeWithKey)).rows).toEqual(placed.rows);
+    await holder.query("COMMIT");
+  },
+);

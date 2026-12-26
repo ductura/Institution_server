@@ -1,9 +1,13 @@
 -- R-152: serialize a hold on a work, student or assignment with the sweep
 -- of orphan work data (20261226270000). The first side holds its lock until
 -- commit. A waiting sweep reads the holds in a separate statement afterwards
--- and needs a fresh snapshot. A waiting insert takes effect after the sweep.
--- One exclusive lock per institution, in the sweep's existing UUID order.
--- Independent holds share the lock. A hash collision only adds a wait.
+-- and needs a fresh snapshot. An insert must not wait behind a sweep after
+-- checking the administrator's role. Refuse it as unavailable, without a
+-- hold or a request key. A retry in a new transaction checks the actor anew
+-- and uses that transaction's now() for placed_at.
+-- The sweep keeps each visited institution locked until commit, even while
+-- processing the next one. Independent holds share a lock. A hash collision
+-- can add a wait for a sweep or require retrying an insert.
 
 -- migrate:up
 SET LOCAL ROLE ductus_migrator;
@@ -15,8 +19,10 @@ CREATE FUNCTION evidence.lock_hold_against_orphan_sweep() RETURNS trigger
 LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path = ''
 AS $$
 BEGIN
-  PERFORM pg_catalog.pg_advisory_xact_lock_shared(
-    pg_catalog.hashtextextended('orphan-hold:' || NEW.institution_id::text, 0));
+  IF NOT pg_catalog.pg_try_advisory_xact_lock_shared(
+    pg_catalog.hashtextextended('orphan-hold:' || NEW.institution_id::text, 0)) THEN
+    RAISE EXCEPTION 'orphan sweep in progress' USING ERRCODE = '55P03';
+  END IF;
   RETURN NEW;
 END
 $$;
