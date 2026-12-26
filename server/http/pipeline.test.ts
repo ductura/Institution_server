@@ -8,7 +8,7 @@ import { Duplex } from "node:stream";
 import { describe, expect, it } from "vitest";
 
 import type { LogWriter } from "../log/index.ts";
-import { parseAllowedNetworks, type RateLimiter } from "../traffic/index.ts";
+import { createTrafficSummary, parseAllowedNetworks, type RateLimiter } from "../traffic/index.ts";
 
 import {
   type App,
@@ -260,17 +260,24 @@ describe("step 5, the traffic record", () => {
   type Written = { event: string; fields: Record<string, unknown> };
   const ok = (): Promise<never> => Promise.resolve({ ok: true } as never);
 
-  async function runWith(trafficLog: LogWriter | undefined, url = "/api/v1/health", status = 204) {
-    const { request, response } = exchange("GET");
+  async function runWith(
+    trafficLog: LogWriter | undefined,
+    url = "/api/v1/health",
+    status = 204,
+    method = "GET",
+  ) {
+    const origin = "https://ductura.example.invalid";
+    const { request, response } = exchange(method);
     request.url = url;
     request.headers.cookie = `session=${CANARY}`;
     request.headers["x-forwarded-for"] = CANARY;
+    Object.defineProperty(request, "headersDistinct", { value: { origin: [origin] } });
     const app: App = async (_request, res) => {
       res.statusCode = status;
       res.end();
     };
     const layers = createLayers({
-      expectedOrigin: null,
+      expectedOrigin: origin,
       ...(trafficLog === undefined ? {} : { trafficLog }),
     });
     await createPipeline(layers, app)(request, response);
@@ -305,6 +312,39 @@ describe("step 5, the traffic record", () => {
     await runWith(write, "/api/v1/health", 500);
     expect(written[0]?.fields.status).toBe(500);
   });
+
+  it.each(["/api/v1/evidence/replay", "/api/v1/evidence/team-changes"])(
+    "keeps page availability distinguishable from refused requests for %s",
+    async (route) => {
+      const summary = createTrafficSummary({ now: () => Date.UTC(2026, 11, 26) });
+      const written: Written[] = [];
+      const write = trafficLogFor({
+        query(_sql, values) {
+          const record = JSON.parse(String(values[1])) as Written;
+          written.push(record);
+          summary.observe(record);
+        },
+      });
+      for (const status of [200, 200, 503, 401, 404, 409, 422]) {
+        const response = await runWith(write, `${route}?test=${CANARY}`, status, "POST");
+        expect(response.statusCode).toBe(status);
+      }
+
+      expect(written).toHaveLength(7);
+      expect(written.every(({ fields }) => fields.method === "POST")).toBe(true);
+      expect(JSON.stringify(written)).not.toContain(CANARY);
+      const tally = summary.summarize(1);
+      if (!tally.ok) throw new Error(tally.error.code);
+      expect(tally.value.rows).toEqual([
+        { route, status: 200, count: 2 },
+        { route, status: 401, count: 1 },
+        { route, status: 404, count: 1 },
+        { route, status: 409, count: 1 },
+        { route, status: 422, count: 1 },
+        { route, status: 503, count: 1 },
+      ]);
+    },
+  );
 
   it.each([
     [
