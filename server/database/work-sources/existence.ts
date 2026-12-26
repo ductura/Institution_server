@@ -10,17 +10,18 @@ export type CatalogueRecord = {
   readonly year?: number;
 };
 
-/** The parts of a stored source the comparison reads. */
+/** The parts of a stored source the comparison reads; what the source lacks is not compared. */
 export type StoredSource = {
   readonly record: {
     readonly title: string;
-    readonly year: number;
-    readonly authors: readonly (
-      | { readonly kind: "person"; readonly family: string; readonly given: string }
-      | { readonly kind: "organization"; readonly name: string }
-    )[];
+    readonly year?: number | undefined;
+    readonly authors?:
+      | readonly (
+          | { readonly kind: "person"; readonly family: string; readonly given: string }
+          | { readonly kind: "organization"; readonly name: string }
+        )[]
+      | undefined;
   };
-  readonly undated: boolean;
 };
 
 export type SourceDifference = "title" | "author" | "year";
@@ -48,7 +49,10 @@ function sameTitle(stored: string, found: string): boolean {
   return a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `);
 }
 
-function sameAuthors(stored: StoredSource["record"]["authors"], found: CatalogueRecord["authors"]) {
+function sameAuthors(
+  stored: NonNullable<StoredSource["record"]["authors"]>,
+  found: CatalogueRecord["authors"],
+) {
   // A catalogue record without authors says nothing about them: no difference is claimed.
   if (found.length === 0) return true;
   const names = found.map((author) => normalizeForComparison(author.family ?? author.name));
@@ -73,8 +77,9 @@ export function compareWithCatalogue(
   if (found === null) return { status: "not_found", differences: [] };
   const differences: SourceDifference[] = [];
   if (!sameTitle(source.record.title, found.title)) differences.push("title");
-  if (!sameAuthors(source.record.authors, found.authors)) differences.push("author");
-  if (!source.undated && found.year !== undefined && found.year !== source.record.year) {
+  if (!sameAuthors(source.record.authors ?? [], found.authors)) differences.push("author");
+  const { year } = source.record;
+  if (year !== undefined && found.year !== undefined && found.year !== year) {
     differences.push("year");
   }
   return differences.length === 0

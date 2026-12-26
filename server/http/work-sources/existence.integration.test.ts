@@ -69,7 +69,7 @@ async function open(
   const withActor: WithActor = async (_token, run) =>
     run({
       async query<Row>(sql: string) {
-        const rows = sql.includes("institution.work_sources(")
+        const rows = sql.includes("institution.work_source_records(")
           ? sources
           : [
               {
@@ -251,9 +251,8 @@ describe("POST .../sources/{sourceId}/existence", () => {
 });
 
 describe("referenceOfSource", () => {
-  it("takes family and organization names, drops the year of an undated source", () => {
+  it("takes family and organization names, and the year only when there is one", () => {
     const reference = referenceOfSource({
-      undated: true,
       record: {
         id: SOURCE,
         type: "article",
@@ -261,7 +260,6 @@ describe("referenceOfSource", () => {
           { kind: "person", family: "Izmišljena", given: "Ana" },
           { kind: "organization", name: "Izmišljeni zavod" },
         ],
-        year: 2001,
         title: "Izmišljeni članak",
         journal: "Izmišljeni zbornik",
       },

@@ -8,7 +8,6 @@ const stored: StoredSource = {
     year: 2019,
     authors: [{ kind: "person", family: "Šoljan", given: "Ana" }],
   },
-  undated: false,
 };
 const catalogue = {
   title: "Uvod u politologiju: osnove",
@@ -36,9 +35,10 @@ describe("compareWithCatalogue", () => {
   });
 
   it("does not compare the year of an undated source or a record without one", () => {
-    expect(
-      compareWithCatalogue({ ...stored, undated: true }, { ...catalogue, year: 1990 }).status,
-    ).toBe("found");
+    const undated = { title: "Uvod u politologiju", authors: stored.record.authors ?? [] };
+    expect(compareWithCatalogue({ record: undated }, { ...catalogue, year: 1990 }).status).toBe(
+      "found",
+    );
     const noYear = { title: catalogue.title, authors: catalogue.authors };
     expect(compareWithCatalogue(stored, noYear).status).toBe("found");
   });

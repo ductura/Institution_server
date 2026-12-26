@@ -4,11 +4,12 @@ Port popisa izvora rada studenta (SRV-7B; migracije `20261120180000_work_source.
 
 ## Što radi
 
-`createWorkSources(withActor)` daje pet poziva, svaki u jednoj transakciji kroz RPC, nikad izravno u tablicu:
+`createWorkSources(withActor)` daje ove pozive, svaki u jednoj transakciji kroz RPC, nikad izravno u tablicu:
 
 - `list(token, assignmentId, studentId)`: popis jednog rada redom upisa; `studentId` prazan za vlastiti rad, inače rad studenta kojemu je pozivatelj nastavnik (nositelj ili suradnik kolegija, nastavnik grupe, mentor);
 - `save(token, input)`: student rada dodaje ili mijenja svoj izvor (isti `id` zapisa);
 - `saveForStudent(token, input)`: nastavnik rada dodaje ili mijenja preporučen ili obvezan izvor u radu studenta;
+- `listRecords(token, assignmentId)` i `saveRecord(token, {assignmentId, record})` (ED-POB-26-SRV): vlastiti popis i spremanje sa zapisom iz dokumenta v5 (odjeljak 2.12), i nepotpunim. Zapis koji i v2 može držati sprema se kao dosad. Ostali se označe (`extended`), pa ih `list` i nastavnikov pregled ne vraćaju, a `save` ih ne prepisuje;
 - `remove` i `removeForStudent`: brisanje, svaka strana samo svojih izvora.
 
 Zapis se provjerava cijelim `validateSources` prije baze; DOI mora biti malim slovima, a ISBN samo znamenke s ispravnom kontrolnom znamenkom (`isWorkSourceDoi`, `isWorkSourceIsbn`). Ishodi su vrijednosti, ne iznimke: ZD401 `unauthorized`, ZD403 `not_found` (jedan odgovor za svako odbijanje, C-23), ZD422 `invalid_input`; sve ostalo se baca. Spremljeni redak potvrđuje se unutar transakcije, pa pogrešan odgovor poništava upis. Testovi: `work-sources.test.ts`; ovlasti i oblik u bazi pokrivaju `db/main/tests/149-work-source.sql` i `150-work-source-teacher.sql`.
@@ -23,11 +24,11 @@ Ruta izvora rada (sljedeći korak, traka ugovora) preko `server/database/index.t
 
 ## Koje podatke dira
 
-Tablicu `institution.work_source` glavne baze, samo kroz `institution.work_sources`, `save_work_source`, `delete_work_source`, `save_teacher_work_source` i `delete_teacher_work_source`. Student i ustanova dolaze samo iz sesije.
+Tablicu `institution.work_source` glavne baze, samo kroz `institution.work_sources`, `save_work_source`, `delete_work_source`, `save_teacher_work_source`, `delete_teacher_work_source`, `work_source_records` i `save_work_source_record`. Student i ustanova dolaze samo iz sesije.
 
 ## Što izvozi
 
-`createWorkSources`, `isWorkSourceDoi`, `isWorkSourceIsbn` i tipove `WorkSource`, `WorkSourceInput`, `WorkSourceList`, `WorkSourceSave`, `WorkSourceRemove`, `WorkSourceRequirement`, `WorkSources`.
+`createWorkSources`, `isWorkSourceDoi`, `isWorkSourceIsbn` i tipove `WorkSource`, `WorkSourceInput`, `WorkSourceRecordV5`, `WorkSourceRecordList`, `WorkSourceRecordSave`, `WorkSourceList`, `WorkSourceSave`, `WorkSourceRemove`, `WorkSourceRequirement`, `WorkSources`.
 
 ## Što ne smije uvoziti
 
