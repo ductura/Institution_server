@@ -165,6 +165,16 @@ SELECT is(pg_temp.reads('iva', 'ana'), 'institution graduate 1/2 ' || pg_temp.id
 SELECT is(pg_temp.ask('iva', 'SELECT institution.admin_appoint_admin({boris})::text'), 'true', 'Iva appoints Boris');
 SELECT is(pg_temp.confirm('boris', 'dora', 'graduate', 2, 2), 'ZD409: conflict', 'Boris reaches the same student');
 SELECT is(pg_temp.reads('boris', 'boris'), 'none -', 'Boris may read his own status, as any student''s');
+SELECT is(pg_temp.confirm('boris', 'ana', 'graduate', 2, 2), 'true', 'Boris corrects what Iva confirmed');
+SELECT is(pg_temp.reads('iva', 'ana'), 'institution graduate 2/2 ' || pg_temp.id('boris'),
+  'the last of two administrators is named, not the first');
+-- Two confirmations at once may leave a trail row newer than the one whose values the status kept.
+INSERT INTO audit.study_confirmation_event
+  (institution_id, user_id, study_level, year_of_study, program_years, actor_id, occurred_at)
+SELECT t.institution_id, t.user_id, 'graduate', 1, 2, pg_temp.id('iva'), t.recorded_at + interval '1 second'
+  FROM identity.student_study_status t WHERE t.user_id = pg_temp.id('ana');
+SELECT is(pg_temp.reads('iva', 'ana'), 'institution graduate 2/2 ' || pg_temp.id('boris'),
+  'the values are named after the one who confirmed them');
 UPDATE institution.institution_role SET confirmed_at = now() - interval '2 days', expires_at = now() - interval '1 day'
  WHERE user_id = pg_temp.id('boris') AND role = 'admin' AND revoked_at IS NULL;
 SELECT is(pg_temp.confirm('boris', 'ana', 'graduate', 2, 2), 'ZD403: forbidden', 'past the end date he confirms nothing');
