@@ -6325,6 +6325,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
   ('app.my_submission_print_versions(uuid)'), ('app.work_submission_print_versions(text)'),
   ('app.work_export_print_version(text,uuid)'),
+  -- R-189: every actor and case is in 516-submission-build.sql.
+  ('app.my_submission_builds(uuid)'), ('app.work_submission_builds(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),
