@@ -2,7 +2,12 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { CITATION_STYLES, PrintVersion } from "./text-check-config.ts";
+import {
+  CITATION_STYLES,
+  PrintVersion,
+  SubmissionApiVersion,
+  SubmissionComponentsSha256,
+} from "./text-check-config.ts";
 
 // SRV-V17-FORMAT-RULES (val 17, provjera oblika): the format rules a student's work is checked
 // against before submission, for one assignment. They are read, never stored: the word range is
@@ -254,6 +259,8 @@ export const studentAssignmentSubmissionCitationStylesGet = defineRoute({
               },
             ),
             printVersion: PrintVersion,
+            apiVersion: SubmissionApiVersion,
+            componentsSha256: SubmissionComponentsSha256,
           }),
           { description: "Every submission, withdrawn and returned too, the oldest first." },
         ),

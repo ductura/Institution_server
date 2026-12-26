@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12050);
+SELECT plan(12054);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2939,7 +2939,8 @@ SELECT is(pg_temp.ask_as(c.role, 'anon', format('SELECT count(*)::text FROM app.
   format('NF-S-IZVOZ-SVE-SRV: %s reads %s: %s', c.role, c.fn, c.result))
 FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data_export_submission_documents'),
              ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
-             ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works')) AS f (fn)
+             ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works'),
+             ('worker_own_student_data_export_citation_styles')) AS f (fn)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
@@ -6325,6 +6326,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
   ('app.my_submission_print_versions(uuid)'), ('app.work_submission_print_versions(text)'),
   ('app.work_export_print_version(text,uuid)'),
+  -- R-189: every actor and case is in 516-submission-build.sql.
+  ('app.my_submission_builds(uuid)'), ('app.work_submission_builds(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),
@@ -6351,7 +6354,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.input_rhythm_switch_clear(uuid)'), ('app.input_rhythm_switch_read(uuid)'),
   ('app.manual_questionnaire_response(uuid,jsonb)'), ('app.move_qual_code(uuid,integer)'), ('app.my_account()'),
   ('app.my_submission_history(uuid)'), ('app.my_withdrawal_terms(uuid)'), ('app.open_mentorship(uuid,text,text)'),
-  ('app.open_practice_placement(uuid,text,date,date)'), ('app.open_student_work(uuid,boolean)'),
+  ('app.open_practice_placement(uuid,text,date,date)'), ('app.open_student_work(uuid,boolean,integer)'),
   ('app.origin_threshold_clear(text)'), ('app.origin_threshold_put(text,numeric,text)'),
   ('app.origin_thresholds_read()'), ('app.origin_work_access(text,boolean)'), ('app.peer_review_work(uuid)'),
   ('app.place_legal_hold(text,text,text)'), ('app.practice_entries(uuid)'), ('app.practice_placements()'),
@@ -6381,6 +6384,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.offboard_person(uuid,text)'),
   -- PRISTUP-ROK-SRV: every actor and case is in 397-role-expiry.sql.
   ('app.set_role_expiry(uuid,text,timestamp with time zone,text)'),
+  -- NAS-ROK-1-SRV: every actor and case of the three reads is in 519-role-ends-and-open-work.sql.
+  ('app.role_expiry(uuid,text)'), ('app.role_expiries(integer,integer)'), ('app.work_without_role(integer)'),
   -- IDN-1-SRV: the institution's confirmation of a study status is covered by 518-study-confirmation.
   ('app.confirm_study_status(uuid,text,integer,integer)'),
   ('app.institution_study_status(uuid)'),

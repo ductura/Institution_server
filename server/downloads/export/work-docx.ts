@@ -5,7 +5,6 @@
 // has already checked access and read the text.
 import {
   freezeExportSnapshot,
-  hasCitations,
   validateVersionedDocument,
   type ExportCitations,
   type ExportSnapshot,
@@ -36,8 +35,6 @@ export type WorkDocx =
       readonly status: "rendered";
       readonly bytes: Uint8Array;
       readonly snapshotSha256: string;
-      /** The work cites, and the file shows neither the citations nor their sources (legacy, up to v4). */
-      readonly citationsLeftOut: boolean;
     }
   /** The stored text is not a document the export reads; the reason is a closed code. */
   | { readonly status: "unreadable"; readonly reason: "body_not_json" | "body_invalid" };
@@ -142,9 +139,5 @@ function renderFrozen(
     status: "rendered",
     bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
     snapshotSha256: snapshot.sha256,
-    citationsLeftOut:
-      snapshot.citationStyle === undefined &&
-      document.schemaVersion !== 5 &&
-      hasCitations(document),
   };
 }

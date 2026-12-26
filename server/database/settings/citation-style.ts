@@ -10,7 +10,8 @@ import { shownSubmissionIds, withWork, type ResolvedWorkId } from "../work-ref/i
 // (20261227380700, D-332). The lists give every submission the style of its own
 // moment, the withdrawn and returned ones too (20261227479000). With the style of
 // a submission comes the version of our printing it was made under (DAN-1684,
-// 20261227870000), read in the same statement.
+// 20261227870000), read in the same statement, and in the lists the build of the
+// application that took it (R-189, 20261228220000).
 const MINE = "SELECT app.my_citation_style($1::uuid) AS style";
 const MINE_SUBMITTED = "SELECT app.my_submitted_citation_style($1::uuid) AS style";
 const OF_WORK = "SELECT app.work_citation_style($1) AS style";
@@ -20,14 +21,17 @@ const MINE_SUBMITTED_VERSION = `${MINE_SUBMITTED}, (SELECT v.print_version
 const OF_WORK_SUBMITTED_VERSION = `${OF_WORK_SUBMITTED}, (SELECT v.print_version
   FROM app.work_submission_print_versions($1) v WHERE v.holds) AS "printVersion"`;
 const OF_MY_SUBMISSIONS = `SELECT s.submission_id AS "submissionId", s.citation_style AS style,
-    v.print_version AS "printVersion"
+    v.print_version AS "printVersion", b.api_version AS "apiVersion", b.components_sha256 AS "componentsSha256"
   FROM app.my_submission_citation_styles($1::uuid) WITH ORDINALITY AS s (submission_id, citation_style, place)
   LEFT JOIN app.my_submission_print_versions($1::uuid) v ON v.submission_id = s.submission_id
+  LEFT JOIN app.my_submission_builds($1::uuid) b ON b.submission_id = s.submission_id
   ORDER BY s.place`;
 const OF_WORK_SUBMISSIONS = `SELECT s.assignment_id AS "assignmentId", s.submission_id AS "submissionId",
-    s.citation_style AS style, v.print_version AS "printVersion"
+    s.citation_style AS style, v.print_version AS "printVersion",
+    b.api_version AS "apiVersion", b.components_sha256 AS "componentsSha256"
   FROM app.work_submission_citation_styles($1) WITH ORDINALITY AS s (assignment_id, submission_id, citation_style, place)
   LEFT JOIN app.work_submission_print_versions($1) v ON v.submission_id = s.submission_id
+  LEFT JOIN app.work_submission_builds($1) b ON b.submission_id = s.submission_id
   ORDER BY s.place`;
 
 /** The app.<function> a query calls, for the message of a broken answer. */
@@ -82,6 +86,9 @@ export type SubmissionCitationStyle = {
   readonly submissionId: string;
   readonly citationStyle: string;
   readonly printVersion: PrintVersion;
+  /** The build that took the submission; null: from before the record, or not known. */
+  readonly apiVersion: string | null;
+  readonly componentsSha256: string | null;
 };
 export type SubmissionCitationStylesOutcome =
   { readonly status: "ok"; readonly submissions: readonly SubmissionCitationStyle[] } | Refused;
@@ -184,7 +191,11 @@ type StyleRow = {
   readonly submissionId: unknown;
   readonly style: unknown;
   readonly printVersion: unknown;
+  readonly apiVersion?: unknown;
+  readonly componentsSha256?: unknown;
 };
+
+const textOrNull = (value: unknown) => (typeof value === "string" ? value : null);
 
 function submissionStyle(sql: string, row: StyleRow): SubmissionCitationStyle {
   if (typeof row.submissionId !== "string" || typeof row.style !== "string") {
@@ -194,6 +205,8 @@ function submissionStyle(sql: string, row: StyleRow): SubmissionCitationStyle {
     submissionId: row.submissionId,
     citationStyle: row.style,
     printVersion: printVersionOf(row.printVersion),
+    apiVersion: textOrNull(row.apiVersion),
+    componentsSha256: textOrNull(row.componentsSha256),
   };
 }
 

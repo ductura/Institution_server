@@ -445,6 +445,9 @@ describe("GET …/submissions/citation-styles", () => {
   const STYLES = `/student/assignments/${ID}/submissions/citation-styles`;
   const FIRST = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a01";
   const SECOND = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a02";
+  // R-189: the build that took a submission; none for one from before the record.
+  const BUILD = { apiVersion: "1.480.0", componentsSha256: "a".repeat(64) };
+  const UNRECORDED = { apiVersion: null, componentsSha256: null };
   const styles = (submissionStyles: object[] | Error) =>
     serve({ requirements: RANGE, template: [], submissionStyles });
 
@@ -454,6 +457,8 @@ describe("GET …/submissions/citation-styles", () => {
         submissionId: FIRST,
         style: "apa",
         printVersion: 1,
+        ...BUILD,
+        buildCommit: "0123456",
         requestedAt: "2026-10-01T10:00:00.000Z",
       },
       { submissionId: SECOND, style: "ieee", printVersion: 0 },
@@ -462,8 +467,8 @@ describe("GET …/submissions/citation-styles", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       submissions: [
-        { submissionId: FIRST, citationStyle: "apa", printVersion: 1 },
-        { submissionId: SECOND, citationStyle: "ieee", printVersion: null },
+        { submissionId: FIRST, citationStyle: "apa", printVersion: 1, ...BUILD },
+        { submissionId: SECOND, citationStyle: "ieee", printVersion: null, ...UNRECORDED },
       ],
     });
   });
