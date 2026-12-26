@@ -21,6 +21,13 @@ import {
   MIN_TABLE_WIDTH_PERCENT,
   TABLE_ALIGNS,
   PARAGRAPH_ALIGNMENTS,
+  MAX_SOURCE_DOI_LENGTH,
+  MAX_SOURCE_EDITORS,
+  SOURCE_COMMON_OPTIONAL_V5,
+  SOURCE_REQUIRED_V5,
+  SOURCE_TEXT_FIELD_MAX_V5,
+  SOURCE_TYPES,
+  missingSourceFields,
   validateDocumentV5,
 } from "../../server/domain/index.ts";
 
@@ -41,6 +48,48 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.chartKinds).toEqual(CHART_KINDS);
     expect(DOCUMENT_FORMAT_V5.markOrder).toEqual(MARK_V5_ORDER);
+  });
+
+  it("holds the domain's source fields, and the validator takes exactly those (§2.12)", () => {
+    const format = DOCUMENT_FORMAT_V5;
+    expect(format.sourceRequired).toEqual(SOURCE_REQUIRED_V5);
+    expect(format.sourceOptional).toEqual(SOURCE_COMMON_OPTIONAL_V5);
+    expect(format.maxSourceEditionCodePoints).toBe(SOURCE_TEXT_FIELD_MAX_V5.edition);
+    expect(format.maxSourceSeriesCodePoints).toBe(SOURCE_TEXT_FIELD_MAX_V5.series);
+    expect(format.maxSourceDoiLength).toBe(MAX_SOURCE_DOI_LENGTH);
+    expect(format.maxSourceTranslators).toBe(MAX_SOURCE_EDITORS);
+    expect(Object.keys(format.sourceTypeFields)).toEqual([...SOURCE_TYPES]);
+
+    const person = [{ kind: "person", family: "Autor", given: "Ana" }];
+    const values: Record<string, unknown> = {
+      authors: person,
+      year: 2020,
+      editors: person,
+      translator: person,
+      url: "https://primjer.invalid/a",
+      accessed: "2026-01-02",
+      doi: "10.1234/primjer",
+      isbn: "9780000000002",
+    };
+    const every = new Set(
+      Object.values(format.sourceTypeFields).flatMap(({ complete, other }) => [
+        ...complete,
+        ...other,
+        ...format.sourceOptional,
+      ]),
+    );
+    for (const type of SOURCE_TYPES) {
+      const own = format.sourceTypeFields[type]!;
+      const least = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", type, title: "Naslov" };
+      expect(missingSourceFields(least)).toEqual(own.complete.filter((name) => name !== "title"));
+      for (const name of every) {
+        const known = [...own.complete, ...own.other, ...format.sourceOptional].includes(name);
+        const source = { ...least, [name]: values[name] ?? "Podatak" };
+        const node = { type: "pageBreak", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1" };
+        const read = validateDocumentV5({ schemaVersion: 5, sources: [source], nodes: [node] });
+        expect(read.ok, `${type}.${name}`).toBe(known);
+      }
+    }
   });
 
   it("describes what the validator accepts at each bound", () => {

@@ -54,6 +54,7 @@ import {
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   type DocumentCover,
   type DocumentSource,
+  type DocumentSourceV5,
   type HeadingLevel,
   type Mark,
   type MarkV4Type,
@@ -192,9 +193,9 @@ export type EditStepV1 = ContentStep<EditStepText>;
  * form of the record it replaces: absent for a new id, required for an
  * existing one. Which of the two holds only the replayer can tell.
  */
-export type EditStepSourceSet = {
+export type EditStepSourceSet<Source = DocumentSource> = {
   removedSha256?: string;
-  source: DocumentSource;
+  source: Source;
   stepType: "sourceSet";
 };
 /** Removes a source; citations that point at it stay (contract §5.3). */
@@ -911,13 +912,17 @@ function removedHash(value: unknown, path: string): string {
  * Contract §5.3. The record is read by the same validator as `sources` of a
  * document; its first fault is answered with `invalid_value` at that field.
  */
-function sourceSetStep(value: unknown, path: string, budget: Budget): EditStepV3 {
+function sourceSetStep(
+  value: unknown,
+  path: string,
+  budget: Budget,
+): EditStepSourceSet<DocumentSourceV5> {
   const own = fields(value, path, ["stepType", "source"], ["removedSha256"]);
   const hash =
     "removedSha256" in own ? removedHash(own.removedSha256, `${path}.removedSha256`) : null;
   spend(budget, MIN_OBJECT_BYTES, `${path}.source`);
   const errors: ValidationError[] = [];
-  const [source] = validateSources([own.source], errors);
+  const [source] = validateSources([own.source], errors, budget.version);
   if (errors.length > 0) {
     reject("invalid_value", `${path}.source${errors[0]!.path.slice("$.sources[0]".length)}`);
   }
@@ -968,7 +973,10 @@ function stepShape(value: unknown, path: string, budget: Budget): EditStepV3 {
     case "attr":
       return attrStep(value, path);
     case "sourceSet":
-      return budget.version > 1 ? sourceSetStep(value, path, budget) : unknownStep(value, path);
+      return budget.version > 1
+        ? // Read by the rules of v2 or v3 here, so the record is complete.
+          (sourceSetStep(value, path, budget) as EditStepV3)
+        : unknownStep(value, path);
     case "sourceRemove":
       return budget.version > 1 ? sourceRemoveStep(value, path) : unknownStep(value, path);
     default:
@@ -1133,7 +1141,7 @@ export type EditStepCoverSet = {
   stepType: "coverSet";
 };
 /** The steps of a rich format (v4, v5) over its own slice and mark. */
-type EditStepRichOf<Slice, StepMark> =
+type EditStepRichOf<Slice, StepMark, Source = DocumentSource> =
   | {
       from: number;
       removedSha256?: string;
@@ -1154,7 +1162,7 @@ type EditStepRichOf<Slice, StepMark> =
     }
   | { from: number; mark: StepMark; stepType: "addMark" | "removeMark"; to: number }
   | { attr: "nodeId"; pos: number; stepType: "attr"; value: NodeId }
-  | EditStepSourceSet
+  | EditStepSourceSet<Source>
   | EditStepSourceRemove
   | EditStepCoverSet;
 export type EditStepV4 = EditStepRichOf<EditStepSliceV4, EditStepMarkV4>;
@@ -1177,7 +1185,7 @@ export type EditStepSliceV5 = {
   openEnd?: 1 | 2;
   openStart?: 1 | 2;
 };
-export type EditStepV5 = EditStepRichOf<EditStepSliceV5, EditStepMarkV5>;
+export type EditStepV5 = EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5>;
 export type EditStepsV5Result =
   { ok: true; steps: EditStepV5[] } | { ok: false; code: EditStepRejection; path: string };
 
@@ -1776,7 +1784,7 @@ function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
     case "attr":
       return attrStep(value, path) as EditStepV5;
     case "sourceSet":
-      return sourceSetStep(value, path, budget) as EditStepV5;
+      return sourceSetStep(value, path, budget);
     case "sourceRemove":
       return sourceRemoveStep(value, path) as EditStepV5;
     case "coverSet":

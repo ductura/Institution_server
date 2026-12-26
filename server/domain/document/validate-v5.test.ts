@@ -6,6 +6,7 @@ import { canonicalizeJcs } from "../forensics/index.ts";
 import { contentEqual, documentsEqual } from "./equality.ts";
 import { normalizeDocument } from "./normalize.ts";
 import { textBlocksOf } from "./text-blocks.ts";
+import { missingSourceFields } from "./validate-sources.ts";
 import {
   VALIDATION_ERROR_CODES,
   validateDocument,
@@ -85,7 +86,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-11)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-14)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -97,6 +98,9 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "TABLE_ALIGN_INVALID",
       "TABLE_ROW_HEIGHTS_INVALID",
       "TABLE_COLUMN_ALIGNS_INVALID",
+      "SOURCE_DOI_INVALID",
+      "SOURCE_ISBN_INVALID",
+      "SOURCE_TRANSLATOR_INVALID",
     ]);
   });
 });
@@ -734,5 +738,99 @@ describe("untrusted input", () => {
     for (const value of [null, [], 5, "{}", undefined]) {
       expect(() => validateDocumentV5(value)).not.toThrow();
     }
+  });
+});
+
+describe("sources of v5 (§2.12)", () => {
+  const S = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const person = { kind: "person", family: "Autor", given: "Ana" };
+  const withSource = (source: object, schemaVersion = 5) => ({
+    ...doc(paragraph()),
+    schemaVersion,
+    sources: [{ id: S, title: "Naslov", ...source }],
+  });
+  const FULL = {
+    book: { place: "Zagreb", publisher: "Primjer" },
+    article: { journal: "Časopis" },
+    chapter: { editors: [person], bookTitle: "Zbornik", place: "Zagreb", publisher: "Primjer" },
+    web: { url: "https://primjer.invalid/a", accessed: "2026-01-02" },
+  } as const;
+  const common = { authors: [person], year: 2020 };
+  const without = (source: object, field: string) =>
+    Object.fromEntries(Object.entries(source).filter(([name]) => name !== field));
+  const bad = (source: object) => errorsOf(withSource({ type: "book", ...source }));
+
+  it.each(Object.entries(FULL))(
+    "%s: any field of its type may be absent, and v4 asks for all",
+    (type, own) => {
+      const full: Record<string, unknown> = { type, ...common, ...own };
+      accepts(withSource(full));
+      expect(missingSourceFields({ ...full, type: type as "book", title: "Naslov" })).toEqual([]);
+      for (const field of Object.keys(full).filter((name) => name !== "type")) {
+        const rest = without(full, field);
+        accepts(withSource(rest));
+        const source = { ...rest, type: type as "book", title: "Naslov" };
+        expect(missingSourceFields(source)).toEqual([field]);
+        expect(errorsOf(withSource(rest, 4), validateDocumentV4)).toEqual([
+          [`$.sources[0].${field}`, "SOURCE_FIELD_MISSING"],
+        ]);
+      }
+    },
+  );
+
+  it("title, id and type stay required, and an empty value is never a missing one", () => {
+    for (const field of ["id", "type", "title"]) {
+      const rest = without({ id: S, type: "book", title: "Naslov" }, field);
+      expect(errorsOf({ ...doc(paragraph()), sources: [rest] })).toEqual([
+        [`$.sources[0].${field}`, "SOURCE_FIELD_MISSING"],
+      ]);
+    }
+    expect(bad({ title: "" })).toEqual([["$.sources[0].title", "SOURCE_FIELD_INVALID"]]);
+    expect(bad({ place: "" })).toEqual([["$.sources[0].place", "SOURCE_FIELD_INVALID"]]);
+    expect(bad({ authors: [] })).toEqual([["$.sources[0].authors", "AUTHORS_INVALID"]]);
+  });
+
+  it("the new fields: at their bounds, past them, and unknown in v4", () => {
+    const good = {
+      accessed: "2024-02-29",
+      doi: `10.1234/${"a".repeat(292)}`,
+      edition: "č".repeat(100),
+      isbn: "080442957X",
+      pages: "1-9",
+      series: "\u{1F600}".repeat(300),
+      translator: Array.from({ length: 20 }, () => person),
+    };
+    const wrong: Record<string, [unknown[], string]> = {
+      accessed: [["2023-02-29", "", null], "SOURCE_ACCESSED_INVALID"],
+      doi: [
+        [`${good.doi}a`, "10.1234/A", "doi:10.1234/a", "10.1234/č", "", null],
+        "SOURCE_DOI_INVALID",
+      ],
+      edition: [["a".repeat(101), " a", "", 2, null], "SOURCE_FIELD_INVALID"],
+      isbn: [
+        ["0804429570", "080442957x", "978-0000000002", "", 9780000000002],
+        "SOURCE_ISBN_INVALID",
+      ],
+      pages: [["a".repeat(51), ""], "SOURCE_FIELD_INVALID"],
+      series: [["a".repeat(301), ""], "SOURCE_FIELD_INVALID"],
+      translator: [[[], [...good.translator, person], "Ana", null], "SOURCE_TRANSLATOR_INVALID"],
+    };
+    for (const type of Object.keys(FULL)) accepts(withSource({ type, ...good }));
+    for (const [field, value] of Object.entries(good)) {
+      const book = { type: "book", ...common, ...FULL.book, [field]: value };
+      expect(errorsOf(withSource(book, 4), validateDocumentV4)).toEqual([
+        [`$.sources[0].${field}`, "UNKNOWN_FIELD"],
+      ]);
+      const [values, code] = wrong[field]!;
+      for (const value of values) {
+        expect(bad({ [field]: value }), field).toEqual([[`$.sources[0].${field}`, code]]);
+      }
+    }
+  });
+
+  it("a field of another type is unknown, and the mark is never stored", () => {
+    expect(bad({ url: FULL.web.url })).toEqual([["$.sources[0].url", "UNKNOWN_FIELD"]]);
+    expect(bad({ journal: "Časopis" })).toEqual([["$.sources[0].journal", "UNKNOWN_FIELD"]]);
+    expect(bad({ incomplete: true })).toEqual([["$.sources[0].incomplete", "UNKNOWN_FIELD"]]);
   });
 });

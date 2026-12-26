@@ -299,3 +299,30 @@ describe("ductus-edit-steps-v4 refuses what v5 adds", () => {
     expect(refused(v4(split("bulletItem", { level: 3 }), assignId))).toBe("invalid_value");
   });
 });
+
+describe("sourceSet of v5 (§2.12)", () => {
+  const source = { id: P1, type: "web", title: "Naslov" };
+  const set = (extra: object = {}) => ({ stepType: "sourceSet", source: { ...source, ...extra } });
+
+  it("takes an incomplete source and the new fields, and v4 takes neither", () => {
+    const full = {
+      authors: [{ kind: "person", family: "Autor", given: "Ana" }],
+      year: 2020,
+      url: "https://primjer.invalid/a",
+      accessed: "2026-01-02",
+    };
+    for (const step of [set(), set({ ...full, doi: "10.1234/a", edition: "2. izd." })]) {
+      expect(v5(step)).toEqual({ ok: true, steps: [step] });
+      expect(refused(v4(step))).toBe("invalid_value");
+    }
+    expect(v4(set(full)).ok).toBe(true);
+  });
+
+  it("names the field that is wrong", () => {
+    expect(v5(set({ doi: "10.1234/A" }))).toMatchObject({
+      ok: false,
+      code: "invalid_value",
+      path: expect.stringMatching(/source\.doi$/u) as string,
+    });
+  });
+});

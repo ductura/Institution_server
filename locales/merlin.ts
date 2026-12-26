@@ -38,6 +38,7 @@ export const merlinHr = {
       ibid: "Ibid.",
       workCited: "nav. dj.",
       pages: "str.",
+      incomplete: "[nepotpuno]",
     },
     // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
     notes: "Bilješke",
