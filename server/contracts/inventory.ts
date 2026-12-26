@@ -1898,6 +1898,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7069253604",
   },
+  // R-25 (plan R): the same record with a signed list of files; Ductus has no such route.
+  "app/api/student/submissions/[submissionId]/portable-record/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2052:issuecomment-7069253604",
+  },
   // NF-S-EVID-IZVOZ-SRV (Ductus#2064 c.7600737949): the student's own evidence up to the last confirmed revision, any time; Ductus has no such route.
   "app/api/student/works/[documentId]/evidence-export/route.ts": {
     methods: ["GET"],

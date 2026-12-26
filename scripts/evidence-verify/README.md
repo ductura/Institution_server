@@ -32,11 +32,17 @@ Izlaz je kod 0 i `ISPRAVNO: velicina stabla …, korijen …; dan … iz zapisa 
 ## Prenosivi zapis predaje (SRV-1312)
 
 ```sh
-node scripts/evidence-verify/index.ts --record <mapa>
+node scripts/evidence-verify/index.ts --record <mapa> [--keys <kljucevi.json>]
 # ili: pnpm evidence:verify --record <mapa>
 ```
 
 `<mapa>` je raspakirani ZIP iz `student.portable-record.get` (`prenosivi-zapis.zip`). Provjera je `verifyPortableRecord` iz `server/downloads/portable-record`: manifest i otisci svih datoteka, potpis potvrde predaje ključem iz `kljuc-potvrde.json`, otisak teksta `rad.json` prema `artifactSha256` potvrde (promjena jednog bajta teksta daje 1), a kad paket uključuje dnevni dokaz i potpis dnevnog korijena (`dnevni-korijen.json`, ključ `kljuc-dnevnog-korijena.pem`, isti format i potpisni ulaz kao gore) i Merkle dokaz (`merkle-dokaz.json`) za unos te potvrde. Provjera ne koristi mrežu ni bazu. Raspakirajte zapis u zasebnu mapu bez simboličkih poveznica.
+
+### Potpisan popis datoteka (R-25)
+
+Zapis formata v2 iz `student.portable-record-second.get` nosi i `potpis-popisa.json`: potpis poslužitelja nad bajtovima `manifest.json`. Datoteka promijenjena zajedno sa svojim retkom u manifestu, primjerice PDF, tada daje `list_signature_invalid`. U formatu v1 takvu promjenu PDF-a alat ne može otkriti, pa ispis kaže `popis datoteka nije potpisan`.
+
+Popis mora potpisati ključ potvrde ili ključ koji je ustanova objavila. `--keys` prima spremljeni odgovor `evidence.log-keys.get` (`{ "keys": [ … ] }`), dobiven odvojeno od zapisa. Bez njega popis potpisan drugim ključem daje `list_key_unconfirmed`: to se događa i kad je poslužitelj promijenio ključ nakon predaje.
 
 ### Kako fakultet čita rezultat
 
@@ -47,7 +53,7 @@ Sljedeći su retci točan izlaz zasebnih pokretanja programa u [testu s izmišlj
 **1. Bez dnevnog dokaza** (kod 0, standardni izlaz)
 
 ```text
-ISPRAVNO: predaja c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69, kljuc potvrde izmisljeni-kljuc, dnevni korijen jos nije zatvoren
+ISPRAVNO: predaja c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69, kljuc potvrde izmisljeni-kljuc, dnevni korijen jos nije zatvoren, popis datoteka nije potpisan
 ```
 
 Potvrda i tekst prošli su provjeru. Redak opisuje stanje `pending` u toj kopiji. Alat ne pita poslužitelj je li dan u međuvremenu zatvoren. Trenutačna ruta za preuzimanje koristi `PENDING_DAILY_ROOT`.
@@ -55,7 +61,7 @@ Potvrda i tekst prošli su provjeru. Redak opisuje stanje `pending` u toj kopiji
 **2. S priloženim dnevnim dokazom** (kod 0, standardni izlaz)
 
 ```text
-ISPRAVNO: predaja c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69, kljuc potvrde izmisljeni-kljuc, dnevni korijen 2026-11-20 (kljuc dnevni-kljuc-test)
+ISPRAVNO: predaja c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69, kljuc potvrde izmisljeni-kljuc, dnevni korijen 2026-11-20 (kljuc dnevni-kljuc-test), popis datoteka nije potpisan
 ```
 
 Za ovu je kopiju test pripremio potpisani dnevni korijen i dokaz uključivanja. Alat je dodatno provjerio potpis korijena i pripadnost unosa ove potvrde stablu. Ponovnim pokretanjem alata nad prvom kopijom ne dobiva se taj dokaz.
