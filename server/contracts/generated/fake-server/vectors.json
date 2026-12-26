@@ -59454,6 +59454,409 @@
     }
   },
   {
+    "route": "institution.role-expiries.get",
+    "name": "roles",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "roles": [
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a2",
+            "name": {
+              "givenName": "Ivo",
+              "familyName": "Kovač"
+            },
+            "role": "teacher",
+            "expiresAt": "2027-01-08T23:00:00.000Z"
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a3",
+            "name": null,
+            "role": "admin",
+            "expiresAt": "2027-01-20T23:00:00.000Z"
+          }
+        ],
+        "page": 1,
+        "total": 2
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "none-within-the-days",
+    "request": {
+      "query": {
+        "days": "7"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "roles": [],
+        "page": 1,
+        "total": 0
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "page-beyond-the-last",
+    "request": {
+      "query": {
+        "days": "30",
+        "page": "3"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "roles": [],
+        "page": 3,
+        "total": 2
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000d2b10010"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000d2b10011"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "invalid-days",
+    "request": {
+      "query": {
+        "days": "367"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d2b10016"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "x": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d2b10012"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "invalid-page",
+    "request": {
+      "query": {
+        "page": "0"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d2b10013"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiries.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000d2b10015"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "ends",
+    "request": {
+      "params": {
+        "userId": "00000000-0000-4000-8000-0000000000a2",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "expiresAt": "2027-02-28T23:00:00.000Z",
+        "reason": "Izmisljena zamjena do kraja semestra."
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "no-end-date",
+    "request": {
+      "params": {
+        "userId": "00000000-0000-4000-8000-0000000000a2",
+        "role": "admin"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "expiresAt": null,
+        "reason": null
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "userId": "00000000-0000-4000-8000-0000000000a2",
+        "role": "teacher"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000d2b10001"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "userId": "00000000-0000-4000-8000-0000000000a2",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000d2b10002"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "invalid-role",
+    "request": {
+      "params": {
+        "userId": "00000000-0000-4000-8000-0000000000a2",
+        "role": "student"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d2b10007"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "userId": "nije-uuid",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d2b10008"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "not-in-force",
+    "request": {
+      "params": {
+        "userId": "00000000-0000-4000-8000-0000000000a2",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000d2b10009"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "userId": "00000000-0000-4000-8000-0000000000a2",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000d2b10006"
+      }
+    }
+  },
+  {
     "route": "institution.role-expiry.post",
     "name": "expiry-set",
     "request": {
@@ -77025,6 +77428,194 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000001710015"
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "people",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "people": [
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a4",
+            "name": {
+              "givenName": "Marko",
+              "familyName": "Šarić"
+            },
+            "mentorships": 2,
+            "committees": 1,
+            "courses": 1
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a5",
+            "name": null,
+            "mentorships": 0,
+            "committees": 0,
+            "courses": 1
+          }
+        ],
+        "page": 1,
+        "total": 2
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "nobody",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "people": [],
+        "page": 1,
+        "total": 0
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "page-beyond-the-last",
+    "request": {
+      "query": {
+        "page": "2"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "people": [],
+        "page": 2,
+        "total": 2
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000d2b10017"
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000d2b10018"
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "x": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d2b10019"
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "invalid-page",
+    "request": {
+      "query": {
+        "page": "0"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d2b10020"
+      }
+    }
+  },
+  {
+    "route": "institution.work-without-role.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000d2b10022"
       }
     }
   },

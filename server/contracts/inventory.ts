@@ -3281,8 +3281,17 @@ export const SERVER_SOURCES: Readonly<
   },
   // PRISTUP-ROK-SRV: the end date of a role; no Ductus route.
   "app/api/institution/admin/people/[userId]/roles/[role]/expiry/route.ts": {
-    methods: ["POST"],
+    methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
+  },
+  // NAS-ROK-1-SRV: the roles that end soon and the work of people without a role; no Ductus route.
+  "app/api/institution/admin/role-expiries/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server (NAS-ROK-1-SRV)",
+  },
+  "app/api/institution/admin/work-without-role/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server (NAS-ROK-1-SRV)",
   },
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {

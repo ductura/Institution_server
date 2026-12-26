@@ -47,6 +47,7 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
@@ -783,6 +784,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createMentorshipTransferRoutesFor", () => createMentorshipTransferRoutesFor(STAND_IN)],
   ["createPersonOffboardingRoutesFor", () => createPersonOffboardingRoutesFor(STAND_IN)],
   ["createRoleExpiryRoutesFor", () => createRoleExpiryRoutesFor(STAND_IN)],
+  ["createRoleEndsRoutesFor", () => createRoleEndsRoutesFor(STAND_IN)],
   ["createMentorSubstitutionRoutesFor", () => createMentorSubstitutionRoutesFor(STAND_IN)],
   ["createInstitutionAssignmentRoutesFor", () => createInstitutionAssignmentRoutesFor(STAND_IN)],
   [

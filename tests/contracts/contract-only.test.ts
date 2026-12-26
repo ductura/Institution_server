@@ -34,6 +34,7 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
@@ -375,6 +376,12 @@ const NF_A_MENTOR_PRIJENOS = [
   "mentorship.transfer.post",
   "mentorship.mentor-changes.list.get",
 ];
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+const ROLE_ENDS = [
+  "institution.role-expiry.get",
+  "institution.role-expiries.get",
+  "institution.work-without-role.get",
+];
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 const NF_A_MENTOR_ZAMJENA = [
   "mentorship.substitution.post",
@@ -674,6 +681,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createRoleExpiryRoutesFor(databases.main)",
     ids: ["institution.role-expiry.post"],
     routes: () => createRoleExpiryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NAS-ROK-1-SRV: the end of a role and the work of people without one.
+    call: "...createRoleEndsRoutesFor(databases.main, consoleLog)",
+    ids: ROLE_ENDS,
+    routes: () => createRoleEndsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createMentorSubstitutionRoutesFor(databases.main)",
@@ -2048,6 +2061,7 @@ describe("routes the entry point mounts itself", () => {
       ...NF_A_MENTOR_PRIJENOS,
       "institution.person-offboarding.post",
       "institution.role-expiry.post",
+      ...ROLE_ENDS,
       ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",

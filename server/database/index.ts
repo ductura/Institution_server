@@ -98,6 +98,8 @@ export {
 } from "./person-offboarding/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+export { createRoleEndsStore, type RoleEndsStore } from "./role-ends/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,

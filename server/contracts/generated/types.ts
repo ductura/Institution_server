@@ -1093,6 +1093,20 @@ export type Operations = {
     success: { status: 200; body: { "confirmed": true }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "unavailable" | "not_found";
   };
+  "institution.role-expiries.get": {
+    params: undefined;
+    query: { "page"?: string; "days"?: string };
+    body: undefined;
+    success: { status: 200; body: { "roles": ({ "personId": string; "name": { "givenName": string; "familyName": string } | null; "role": "teacher" | "admin"; "expiresAt": string })[]; "page": number; "total": number }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.role-expiry.get": {
+    params: { "userId": string; "role": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "expiresAt": string | null; "reason": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "institution.role-expiry.post": {
     params: { "userId": string; "role": string };
     query: undefined;
@@ -1386,6 +1400,13 @@ export type Operations = {
     body: { "expectedVersion": number; "titlePage": ("title" | "author" | "mentor" | "course" | "date")[]; "sections": ({ "title": string; "hint": string })[]; "citationStyle": "fpzg" };
     success: { status: 200; body: { "version": number; "effectiveFrom": string; "titlePage": ("title" | "author" | "mentor" | "course" | "date")[]; "sections": ({ "title": string; "hint": string })[]; "citationStyle": "fpzg" }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "conflict" | "unavailable";
+  };
+  "institution.work-without-role.get": {
+    params: undefined;
+    query: { "page"?: string };
+    body: undefined;
+    success: { status: 200; body: { "people": ({ "personId": string; "name": { "givenName": string; "familyName": string } | null; "mentorships": number; "committees": number; "courses": number })[]; "page": number; "total": number }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "institution.work-work-language.get": {
     params: { "assignmentId": string; "documentId": string };
