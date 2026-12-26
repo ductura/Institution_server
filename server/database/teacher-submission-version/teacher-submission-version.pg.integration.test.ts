@@ -225,7 +225,7 @@ it("locks a team's cited sources and keeps the original list after a permitted l
     const revised = version("Ispravljeni ogledni naslov");
     for (const body of [original, revised])
       expect((await verifyVersionedDocumentSnapshot(Buffer.from(body))).ok).toBe(true);
-    const submit = async (revision: number, body: string) => {
+    const submitAndReadLateFlag = async (revision: number, body: string) => {
       const request = await ask(
         "dora",
         `SELECT submission_request_id::text FROM app.request_submission('doc-a', ${revision})`,
@@ -238,6 +238,13 @@ it("locks a team's cited sources and keeps the original list after a permitted l
           [request, body],
         ),
       ).toBe("recorded");
+      // Other works can have the same revision. Only this request identifies our submission.
+      return outcome(
+        db,
+        `SELECT after_deadline::text AS outcome FROM evidence.submission
+          WHERE submission_request_id = $1::uuid AND revision = $2`,
+        [request, revision],
+      );
     };
     const reader = createTeacherSubmissionVersion(actingIn(db));
     const read = (revision: number) => reader.get("vesna", "doc-a", revision);
@@ -253,7 +260,7 @@ it("locks a team's cited sources and keeps the original list after a permitted l
         [actor, n, before, after],
       );
     expect(await commit("ana", 1, "a".repeat(64), original)).toBe("reserved");
-    await submit(1, original);
+    expect(await submitAndReadLateFlag(1, original)).toBe("false");
     const edit = (actor: string) => commit(actor, 2, original, revised);
     expect(await read(1)).toMatchObject({ status: "ok", round: 1, current: true, body: original });
 
@@ -281,13 +288,7 @@ it("locks a team's cited sources and keeps the original list after a permitted l
     expect(await edit("dora")).toBe("reserved");
     expect(await read(1)).toMatchObject({ status: "ok", round: 1, current: false, body: original });
     expect(await read(2)).toEqual({ status: "not_found" });
-    await submit(2, revised);
-    expect(
-      await outcome(
-        db,
-        "SELECT after_deadline::text AS outcome FROM evidence.submission WHERE revision = 2",
-      ),
-    ).toBe("true");
+    expect(await submitAndReadLateFlag(2, revised)).toBe("true");
     expect(await read(1)).toMatchObject({ status: "ok", round: 1, current: false, body: original });
     expect(await read(2)).toMatchObject({ status: "ok", round: 2, current: true, body: revised });
   } finally {
