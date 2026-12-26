@@ -10,10 +10,15 @@
 // contribution. Its evidence is always listed, but a segment another member
 // wrote is only its hash, which the chain of the person's own receipts needs.
 // What is left out for that reason is a named gap in the manifest.
+// The DOCX and PDF print the citations in the style of the work, as its own
+// export does (D-332): a submission in the style of its moment, a last version
+// in that of now. A submission under a version of the printing this code does
+// not know has neither file, only its exact text (DAN-1684).
 // Nothing here reads a clock, the network or a database; the PDF converter is
 // injected. A missing file is a named gap in the manifest, never a failure.
 import { createHash } from "node:crypto";
 
+import { isKnownPrintVersion, type PrintedStyleId } from "../../domain/index.ts";
 import { renderWorkDocx, writeZip, type ExportLabels, type ZipEntry } from "../export/index.ts";
 import type { ConvertDocx } from "../export/pdf/index.ts";
 import {
@@ -40,6 +45,12 @@ export type OwnWorksKey = {
   validTo: string | null;
   revokedAt: string | null;
 }; // instants are canonical ISO "YYYY-MM-DDTHH:mm:ss.sssZ"; purpose is always "receipt"
+/** Under what the DOCX and PDF of a text are printed. */
+export type OwnWorksPrint = {
+  citationStyle: PrintedStyleId;
+  /** null when the submission recorded none that can be read. */
+  printVersion: number | null;
+};
 export type OwnWorksSubmission = {
   submissionId: string;
   documentId: string;
@@ -48,6 +59,7 @@ export type OwnWorksSubmission = {
   requestedAt: string;
   artifactSha256: string;
   body: string;
+  print: OwnWorksPrint;
   receipt: { payload: string; payloadDigestSha256: string; signature: unknown } | null;
   confirmationCode: string | null;
 };
@@ -73,6 +85,7 @@ export type OwnWork = {
   latest: { revision: number; body: string; savedAt: string } | null;
   /** Set for a team's shared document; `submissionLeftOut`: a standing submission made without the person. */
   team: { holder: boolean; submissionLeftOut: boolean } | null;
+  print: OwnWorksPrint;
   evidence: {
     evidencePackageId: string;
     evidenceDomainId: string;
@@ -92,8 +105,8 @@ export type OwnWorksPackageOptions = {
   docxLabels: ExportLabels;
   convertPdf: ConvertDocx | null;
   readme: string;
-  /** Said in the readme of every work whose DOCX and PDF leave the citations out (DAN-1678). */
-  citationsNotPrinted: string;
+  /** Said in the readme of every work with a text that cannot be printed now (DAN-1684). */
+  notPrinted: string;
 };
 
 export type OwnWorksPackageRefusal =
@@ -117,7 +130,7 @@ export const OWN_WORKS_FILES = {
   manifest: "manifest.json",
 } as const;
 
-const CITATIONS_NOT_PRINTED = "citations_not_printed";
+const PRINT_VERSION_UNKNOWN = "print_version_unknown";
 
 const encoder = new TextEncoder();
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -220,22 +233,25 @@ async function addDocxAndPdf(
   files: Files,
   folder: string,
   version: { body: string; revision: number; savedAt: string },
+  print: OwnWorksPrint,
   stem: string,
   options: OwnWorksPackageOptions,
   withPdf: boolean,
 ): Promise<void> {
-  // The style of a work is not among the contents yet (DAN-1679), so the gap says what is missing.
+  if (!isKnownPrintVersion(print.printVersion)) {
+    files.gaps.push(PRINT_VERSION_UNKNOWN);
+    return;
+  }
   const docx = renderWorkDocx({
     ...version,
     labels: options.docxLabels,
-    citations: { kind: "legacy" },
+    citations: { kind: "styled", style: print.citationStyle },
   });
   if (docx.status === "unreadable") {
     files.gaps.push("docx_unreadable");
     return;
   }
   add(files, `${folder}/${stem}.docx`, docx.bytes);
-  if (docx.citationsLeftOut) files.gaps.push(CITATIONS_NOT_PRINTED);
   if (!withPdf) return;
   if (options.convertPdf === null) {
     files.gaps.push("pdf_converter_missing");
@@ -299,6 +315,7 @@ export async function buildOwnWorksPackage(
         files,
         sub,
         { body: submission.body, revision: submission.revision, savedAt: submission.requestedAt },
+        submission.print,
         "rad",
         options,
         true,
@@ -371,7 +388,15 @@ export async function buildOwnWorksPackage(
           `${folder}/${textFileOf(work.latest.body, "zadnja-verzija")}`,
           encoder.encode(work.latest.body),
         );
-        await addDocxAndPdf(files, folder, work.latest, "zadnja-verzija", options, false);
+        await addDocxAndPdf(
+          files,
+          folder,
+          work.latest,
+          work.print,
+          "zadnja-verzija",
+          options,
+          false,
+        );
       }
       all.push(...files.entries);
       if (work.latest !== null)
@@ -387,8 +412,8 @@ export async function buildOwnWorksPackage(
         workGaps.push("segments_of_other_members");
     }
     if (work.team?.submissionLeftOut === true) workGaps.push("submission_without_this_person");
-    if ([...workGaps, ...listedSubmissions.flatMap((s) => s.gaps)].includes(CITATIONS_NOT_PRINTED))
-      readme.push(`${folder}: ${options.citationsNotPrinted}`);
+    if ([...workGaps, ...listedSubmissions.flatMap((s) => s.gaps)].includes(PRINT_VERSION_UNKNOWN))
+      readme.push(`${folder}: ${options.notPrinted}`);
     listed.push({
       folder,
       workId: work.workId,

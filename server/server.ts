@@ -256,6 +256,7 @@ import {
   createPersonOffboardingRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
   createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
@@ -767,6 +768,8 @@ async function main(): Promise<void> {
       ...createPersonOffboardingRoutesFor(databases.main),
       // PRISTUP-ROK-SRV: the end date of a role.
       ...createRoleExpiryRoutesFor(databases.main),
+      // NAS-ROK-1-SRV: the end of a role and the work of people without one.
+      ...createRoleEndsRoutesFor(databases.main, consoleLog),
       // IDN-1-SRV: the institution confirms a student's study status.
       ...createStudyConfirmationRoutesFor(databases.main, consoleLog),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
