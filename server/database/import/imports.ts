@@ -60,6 +60,8 @@ export type PrepareImportInput = {
    * answers with the row already stored; the same id with other content is invalid.
    */
   readonly once?: boolean;
+  /** Ordered IDs of the server preview, only for keyed M8 v1 file uploads. */
+  readonly previewNodeIds?: readonly string[];
 };
 
 export type Imports = {
@@ -79,6 +81,8 @@ const SQL = {
   gate: "SELECT outcome FROM collaboration.import_gate($1)",
   prepare:
     'SELECT outcome, base_revision AS "baseRevision", prepared_at AS "preparedAt" FROM collaboration.prepare_import($1, $2, $3, $4, $5)',
+  prepareWithNodes:
+    'SELECT outcome, base_revision AS "baseRevision", prepared_at AS "preparedAt" FROM collaboration.prepare_import_with_nodes($1, $2, $3, $4, $5, $6)',
   prepareOnce:
     'SELECT outcome, base_revision AS "baseRevision", prepared_at AS "preparedAt" FROM collaboration.prepare_import_once($1, $2, $3, $4, $5)',
   confirm: 'SELECT outcome, event_id AS "eventId" FROM collaboration.confirm_import($1, $2, $3)',
@@ -212,12 +216,17 @@ export function createImports(withActor: WithActor): Imports {
     },
 
     async prepare(token, input) {
-      const row = await one(token, input.once === true ? SQL.prepareOnce : SQL.prepare, [
+      const nodes = input.previewNodeIds;
+      if (nodes !== undefined && !input.once) return { status: "invalid" };
+      const sql =
+        nodes !== undefined ? SQL.prepareWithNodes : input.once ? SQL.prepareOnce : SQL.prepare;
+      const row = await one(token, sql, [
         input.documentId,
         input.importId,
         input.manifest,
         input.manifestSha256,
         input.fileName,
+        ...(nodes === undefined ? [] : [nodes]),
       ]);
       if (isRefusal(row)) return row;
       if (row.outcome === "not_allowed") return { status: "not_allowed" };
