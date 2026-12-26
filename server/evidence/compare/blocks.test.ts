@@ -400,3 +400,58 @@ describe("diffStructuredBlocks with node ids (SRV-V21-BLOKID)", () => {
     ]);
   });
 });
+
+describe("another picture is a difference", () => {
+  const id = (n: number) => `aaaaaaaa-0000-4000-8000-00000000000${n}`;
+  const image = (sha: string, texts: object = {}) => ({
+    type: "image",
+    id: id(2),
+    attachmentId: id(9),
+    attachmentSha256: sha.repeat(64),
+    widthPercent: 100,
+    align: "center",
+    landscape: false,
+    ...texts,
+  });
+  const work = (node: object) =>
+    JSON.stringify({
+      schemaVersion: 4,
+      nodes: [{ type: "paragraph", id: id(1), children: [text("Prije")] }, node],
+      sources: [],
+    });
+  const changesOf = (before: object, after: object) => {
+    const [a, b] = [work(before), work(after)];
+    const [c, d] = [structuredBlocksOf(a)!, structuredBlocksOf(b)!];
+    const shown = [
+      diffBlocks(blocksOf(a)!, blocksOf(b)!),
+      diffStructuredBlocks(c.blocks, d.blocks),
+    ];
+    expect(shown[1]).toStrictEqual(shown[0]);
+    expect(JSON.stringify(shown)).not.toMatch(/a{64}|b{64}/);
+    return {
+      changes: shown[0]!.map((entry) => entry.change),
+      moves: moveSummary(blocksOf(a)!, blocksOf(b)!, blockIdsOf(a)!, blockIdsOf(b)!).map(
+        (move) => move.state,
+      ),
+    };
+  };
+  const replaced = { changes: ["unchanged", "removed", "added"], moves: ["changed"] };
+  const same = { changes: ["unchanged", "unchanged"], moves: [] };
+  const titled = { title: "Graf", source: "Izvor" };
+
+  it.each([
+    ["without texts", image("a"), image("b"), replaced],
+    ["with the same texts", image("a", titled), image("b", titled), replaced],
+    ["for a page break", image("a"), { type: "pageBreak", id: id(2) }, replaced],
+    [
+      "for an empty paragraph",
+      image("a"),
+      { type: "paragraph", id: id(2), children: [] },
+      replaced,
+    ],
+    ["and not the same picture", image("a", titled), image("a", titled), same],
+    ["and not its width", image("a"), { ...image("a"), widthPercent: 50 }, same],
+  ])("%s", (_, before, after, expected) => {
+    expect(changesOf(before, after)).toStrictEqual(expected);
+  });
+});
