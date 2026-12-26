@@ -51,6 +51,7 @@ async function input(over: Partial<EvidenceExportInput> = {}): Promise<EvidenceE
     keys: record.keys,
     notes: [NOTE],
     initialDocument: null,
+    submissions: [],
     notice: NOTICE,
     ...over,
   };
@@ -110,6 +111,57 @@ describe("buildEvidenceExport", () => {
     expect(safeText).not.toContain("forged");
     expect(safeText).toContain(NOTICE.versions.shortened);
     expect(safeText).toContain("standard-v1");
+  });
+
+  const SUBMITTED = {
+    submissionId: "5b1c7a90-3f42-4e6d-9a18-0c2d4e6f8a10",
+    apiVersion: "1.480.0",
+    componentsSha256: "c".repeat(64),
+    citationStyle: "apa",
+    printVersion: 3,
+    rules: { release: "0123456789ab", profileId: "fpzg" },
+  };
+  const noticeOf = async (over: Partial<EvidenceExportInput>) =>
+    new TextDecoder().decode((await built(over)).get(FILES.notice));
+
+  it("says under which version and rules every submission was taken, the latest first", async () => {
+    const earlier = {
+      ...SUBMITTED,
+      submissionId: "11111111-3f42-4e6d-9a18-0c2d4e6f8a10",
+      apiVersion: null,
+      componentsSha256: null,
+      printVersion: null,
+      rules: null,
+    };
+    const text = await noticeOf({ submissions: [earlier, SUBMITTED] });
+    expect(text).toContain(
+      [
+        "submissions",
+        `submission ${SUBMITTED.submissionId}; api 1.480.0; components ${"c".repeat(64)}; style apa; print 3; release 0123456789ab; profile fpzg`,
+        `submission ${earlier.submissionId}; api not-recorded; components not-recorded; style apa; print not-recorded`,
+        "rules",
+      ].join("\n"),
+    );
+    const other = { ...SUBMITTED, rules: { release: null, profileId: "fpzg\nforged" } };
+    const guarded = await noticeOf({ submissions: [other] });
+    expect(guarded).toContain("release not-recorded; profile not-recorded");
+    expect(guarded).not.toContain("forged");
+  });
+
+  it("tells no submission from a list it may not give, and shortens a long one", async () => {
+    expect(await noticeOf({ submissions: [] })).toContain("never-submitted");
+    const hidden = await noticeOf({ submissions: null });
+    expect(hidden).toContain("submissions-not-listed");
+    expect(hidden).not.toContain("never-submitted");
+    const many = Array.from({ length: 100 }, (_, at) => ({
+      ...SUBMITTED,
+      apiVersion: `1.${at}.0`,
+    }));
+    const long = await noticeOf({ submissions: many });
+    expect(long).toContain("api 1.99.0;");
+    expect(long).not.toContain("api 1.0.0;");
+    expect(long).toContain("submissions-shortened\nrules");
+    expect(long).toContain("standard-v1");
   });
 
   it("shortens the list at a whole row within the UTF-8 notice limit", async () => {
@@ -360,6 +412,7 @@ describe("readEvidenceExport", () => {
         return null;
       },
       notes: async () => ({ status: "read", records: [] }),
+      submittedUnder: async () => ({ status: "read", submissions: [] }),
       payloads: {
         readImmutable: async ({ segmentHash }) => {
           const bytes = store.get(segmentHash);
