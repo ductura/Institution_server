@@ -586,7 +586,7 @@ function entry(zip: Buffer, wanted: string): string {
   }
   throw new Error(`no ${wanted} in the export`);
 }
-const words = (xml: string) => xml.replace(/<[^>]*>/gu, "");
+const words = (xml: string) => xml.split(/<[^>]*>/u).join("");
 
 it("a new text work begins in the version the server opens", async () => {
   const opened = await open(OPENED_VERSION, true);
