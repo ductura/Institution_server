@@ -1,7 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import type { SimilarityWork } from "../../database/index.ts";
-import { SIMILARITY_ANSWER } from "../../../test-support/similarity/index.ts";
+import type {
+  SimilarityExclusionRecord,
+  SimilarityExclusions,
+  SimilarityWork,
+} from "../../database/index.ts";
+import { SIMILARITY_ANSWER, SIMILARITY_SOURCE_ID } from "../../../test-support/similarity/index.ts";
 import { similarityAnswerOf, type SimilarityClient } from "../../external/similarity/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { CSP_HEADER, SOURCE_COPY_POLICY } from "../security/index.ts";
@@ -32,12 +36,29 @@ const client = {
   start: vi.fn<SimilarityClient["start"]>(),
   source: vi.fn<SimilarityClient["source"]>(),
 };
+const exclusions = {
+  list: vi.fn<SimilarityExclusions["list"]>(),
+  exclude: vi.fn<SimilarityExclusions["exclude"]>(),
+  restore: vi.fn<SimilarityExclusions["restore"]>(),
+};
+const EXCLUSION: SimilarityExclusionRecord = {
+  exclusionId: "7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51",
+  source: { id: SIMILARITY_SOURCE_ID, title: "Vijest", url: "https://vijesti.example/otok" },
+  reason: "assignment_template",
+  text: "Predložak zadatka.",
+  excludedBy: { name: "Vesna Izmišljena", role: "teacher" },
+  excludedAt: "2026-12-26T11:00:00.000Z",
+  restoration: null,
+};
 let server: Running | undefined;
 afterEach(async () => {
   vi.resetAllMocks();
+  exclusions.list.mockResolvedValue({ status: "ok", exclusions: [] });
   await server?.close();
   server = undefined;
 });
+
+exclusions.list.mockResolvedValue({ status: "ok", exclusions: [] });
 
 async function open(change: Partial<WorkSimilarityDeps> = {}) {
   server = await startServer({
@@ -50,6 +71,7 @@ async function open(change: Partial<WorkSimilarityDeps> = {}) {
       asker: async () => ({ userId: "u", institutionId: "i", slug: "demo-fakultet" }),
       work: async () => WORK,
       docx: async () => Buffer.from("PK"),
+      exclusions,
       ...change,
     }),
   });
@@ -127,7 +149,100 @@ it("gives the report of the service as the contract says", async () => {
     revision: 3,
     submitted: true,
     report: { percent: 87.5, matches: [{ category: "uncited" }] },
+    exclusions: [],
+    share: { percent: 87.5, matchedWords: 7 },
   });
+});
+
+it("counts the share again without an excluded source and leaves the report as it was", async () => {
+  client.read.mockResolvedValue(similarityAnswerOf(SIMILARITY_ANSWER));
+  const ask = await open();
+  exclusions.list.mockResolvedValueOnce({ status: "ok", exclusions: [EXCLUSION] });
+  expect(await (await ask()).json()).toMatchObject({
+    report: { percent: 87.5, matchedWords: 7, sources: [{ id: SIMILARITY_SOURCE_ID }] },
+    exclusions: [EXCLUSION],
+    share: { percent: 0, matchedWords: 0 },
+  });
+  const { excludedAt: restoredAt, excludedBy: restoredBy } = EXCLUSION;
+  const restored = { ...EXCLUSION, restoration: { text: "Ipak nije.", restoredAt, restoredBy } };
+  exclusions.list.mockResolvedValueOnce({ status: "ok", exclusions: [restored] });
+  expect(await (await ask()).json()).toMatchObject({
+    exclusions: [restored],
+    share: { percent: 87.5, matchedWords: 7 },
+  });
+});
+
+const post = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { ...HEADERS, "content-type": "application/json" },
+  body: JSON.stringify(body),
+});
+const EXCLUDE = { sourceId: SIMILARITY_SOURCE_ID, reason: "assignment_template", text: "Zadano." };
+
+it("excludes a source under the title and the address of the report", async () => {
+  client.read.mockResolvedValue(similarityAnswerOf(SIMILARITY_ANSWER));
+  exclusions.exclude.mockResolvedValueOnce({ status: "ok", exclusion: EXCLUSION });
+  const ask = await open();
+  const answer = await ask("/exclusions", post(EXCLUDE));
+  expect([answer.status, await answer.json()]).toEqual([201, EXCLUSION]);
+  expect(exclusions.exclude.mock.calls[0]!.slice(1)).toEqual([
+    "izmisljeni-rad-0001",
+    { source: EXCLUSION.source, reason: "assignment_template", text: "Zadano." },
+  ]);
+  for (const [status, expected] of [
+    ["conflict", 409],
+    ["not_found", 404],
+    ["invalid", 422],
+  ] as const) {
+    exclusions.exclude.mockResolvedValueOnce({ status });
+    expect((await ask("/exclusions", post(EXCLUDE))).status).toBe(expected);
+  }
+});
+
+it("writes nothing for the student, a source of no report, a body of another shape or no check", async () => {
+  client.read.mockResolvedValue(similarityAnswerOf(SIMILARITY_ANSWER));
+  const teacher = await open();
+  expect((await teacher("/exclusions", post({ ...EXCLUDE, sourceId: SOURCE }))).status).toBe(404);
+  for (const change of [
+    { text: " " },
+    { text: "a\u202Eb" },
+    { reason: "plagiarism" },
+    { title: "Moj naslov" },
+  ]) {
+    expect((await teacher("/exclusions", post({ ...EXCLUDE, ...change }))).status).toBe(422);
+  }
+  client.read.mockResolvedValueOnce({ state: "running" });
+  expect((await teacher("/exclusions", post(EXCLUDE))).status).toBe(404);
+  const restore = `/exclusions/${EXCLUSION.exclusionId}/restore`;
+  for (const [change, status] of [
+    [{ work: async () => ({ ...WORK, relation: "owner" }) as SimilarityWork }, 404],
+    [{ work: async () => ({ status: "not_submitted" }) as const }, 404],
+    [{ client: null }, 503],
+  ] as const) {
+    await server?.close();
+    const ask = await open(change);
+    expect((await ask("/exclusions", post(EXCLUDE))).status).toBe(status);
+    expect((await ask(restore, post({ text: "Vraćam." }))).status).toBe(status);
+  }
+  expect(exclusions.exclude).not.toHaveBeenCalled();
+  expect(exclusions.restore).not.toHaveBeenCalled();
+});
+
+it("takes an exclusion back with a reason, without asking the service", async () => {
+  exclusions.restore.mockResolvedValueOnce({ status: "ok", exclusion: EXCLUSION });
+  const ask = await open();
+  const path = `/exclusions/${EXCLUSION.exclusionId}/restore`;
+  expect((await ask(path, post({ text: "Ipak nije." }))).status).toBe(200);
+  expect(exclusions.restore.mock.calls[0]!.slice(1)).toEqual([
+    "izmisljeni-rad-0001",
+    EXCLUSION.exclusionId,
+    "Ipak nije.",
+  ]);
+  exclusions.restore.mockResolvedValueOnce({ status: "conflict" });
+  expect((await ask(path, post({ text: "Opet." }))).status).toBe(409);
+  expect((await ask("/exclusions/nije-id/restore", post({ text: "Vraćam." }))).status).toBe(422);
+  expect((await ask(path, post({ text: "" }))).status).toBe(422);
+  expect(client.read).not.toHaveBeenCalled();
 });
 
 it("answers 503 for a report that is not as agreed and for a service that is down", async () => {

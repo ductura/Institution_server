@@ -28,6 +28,7 @@ import { createMilestoneVersions } from "../milestone-versions/index.ts";
 import { createOriginKind } from "../origin-kind/index.ts";
 import { createReplayRestoreReader } from "../replay-restores/index.ts";
 import { createReportExclusions } from "../report-exclusions/index.ts";
+import { createSimilarityExclusions } from "../work-similarity/index.ts";
 import { createReviewFlagsReader } from "../review-flags/index.ts";
 import { readWorkCitationStyle, readWorkSubmissionCitationStyles } from "../settings/index.ts";
 import { createSourceNotebook } from "../source-notebook/index.ts";
@@ -177,6 +178,16 @@ const ACTS: readonly Act[] = [
     exclude: (s) =>
       s.exclude("t", LABEL, {
         target: { kind: "origin_segment", revision: 1, blockId: "blok-1", start: 0, end: 7 },
+        reason: "quotation",
+        text: "Izmišljeni razlog.",
+      }),
+    restore: (s) => s.restore("t", LABEL, ID, "Izmišljeni razlog."),
+  }),
+  ...port("similarity exclusions", createSimilarityExclusions, {
+    list: (s) => s.list("t", LABEL),
+    exclude: (s) =>
+      s.exclude("t", LABEL, {
+        source: { id: "a".repeat(16), title: "Izmišljeno", url: null },
         reason: "quotation",
         text: "Izmišljeni razlog.",
       }),

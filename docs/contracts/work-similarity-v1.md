@@ -1,6 +1,6 @@
 # Provjera podudarnosti rada v1
 
-Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.488.0, bez migracije). Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
+Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.488.0). Izuzimanje izvora (PODUDARNOST-IZUZIMANJE-SRV, Daniel, 26. 12. 2026.: „Kreni s boljom pretragom, pa izuzimanje izvora”) ima migraciju `20261229020000`. Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
 
 ## Što radi
 
@@ -12,9 +12,20 @@ Zadano je isključeno: `GET` odgovara `{ "state": "off" }`, `POST` `503`. Radi s
 
 ## Rute
 
-- `GET /api/v1/works/{documentId}/similarity` (`work.similarity.get`): `off`, `not_submitted`, `none`, `running`, `failed`, `outdated`, `unreadable` ili `done` s izvještajem.
+- `GET /api/v1/works/{documentId}/similarity` (`work.similarity.get`): `off`, `not_submitted`, `none`, `running`, `failed`, `outdated`, `unreadable` ili `done` s izvještajem, popisom izuzimanja (`exclusions`) i udjelom bez izuzetih izvora (`share`).
 - `POST /api/v1/works/{documentId}/similarity` (`work.similarity.post`): bez tijela, `202`; `429` s `Retry-After`; `503` kad je isključeno.
 - `GET /api/v1/works/{documentId}/similarity/sources/{sourceId}?part=page|pdf` (`work.similarity-source.get`): preslika izvora, `text/html` ili `application/pdf`. Stranica nosi vlastiti CSP sa `sandbox`, bez skripti i bez pristupa kolačićima.
+- `POST /api/v1/works/{documentId}/similarity/exclusions` (`work.similarity-exclusions.post`): nastavnik izuzima izvor, `{ sourceId, reason, text }`, `201`.
+- `POST /api/v1/works/{documentId}/similarity/exclusions/{exclusionId}/restore` (`work.similarity-exclusion-restore.post`): vraća izvor, `{ text }`, `200`.
+
+## Izuzimanje izvora
+
+- Piše samo nastavnik ili mentor rada, i to nakon predaje. Student isti zapis čita, ali ga ne mijenja.
+- Razlog je obvezan: jedan od četiri kao u `report-exclusion-v1` i obrazloženje od 1 do 2000 znakova. Vraćanje također traži obrazloženje.
+- Zapis se nikad ne mijenja ni briše. Vraćeno izuzimanje ostaje vidljivo, a izvor se može ponovno izuzeti kao novi zapis.
+- Naslov i adresu izvora poslužitelj uzima iz izvještaja, nikad iz zahtjeva, i pamti ih uz zapis.
+- Izvještaj servisa ostaje kakav je bio. `share` je udio bez izuzetih izvora: riječ ispada samo ako je nema nijedan drugi izvor koji se broji. Bez izuzimanja `share` je jednak udjelu u izvještaju.
+- Zapis pripada radu i izvoru, ne inačici, pa vrijedi i nakon ponovljene provjere.
 
 ## Pristup
 
@@ -22,6 +33,6 @@ Iz odnosa (C-23), funkcijom `app.origin_work_access`. Student vidi provjere svoj
 
 ## Granice
 
-- Rezultat čuva servis, ne ova baza; nema nove tablice ni zapisa u evidenciji.
-- Isključenje izvora s razlogom (`work.report-exclusions.*`) još ne poznaje stavku izvještaja podudarnosti; to je sljedeći korak, kao nova ruta ili inačica.
+- Rezultat čuva servis, ne ova baza. U ovoj su bazi samo izuzimanja i vraćanja (`evidence.similarity_exclusion`, `evidence.similarity_exclusion_restore`).
+- `work.report-exclusions.*` i dalje vrijedi samo za podrijetlo i podudaranje s asistentom.
 - Parafrazu bez zajedničkih nizova riječi ne nalazi.

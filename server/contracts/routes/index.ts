@@ -1347,8 +1347,11 @@ export {
 export {
   SIMILARITY_MATCH_CATEGORIES,
   SIMILARITY_UNREADABLE_REASONS,
+  SimilarityExclusion,
   SimilarityReport,
   SimilarityState,
+  workSimilarityExclusionRestorePost,
+  workSimilarityExclusionsPost,
   workSimilarityGet,
   workSimilarityPost,
   workSimilarityRoutes,

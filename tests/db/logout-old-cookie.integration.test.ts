@@ -3162,6 +3162,23 @@ const SESSION_ROUTES = {
     body: () => ({ text: "Vraćam u izvještaj." }),
     live: 404,
   },
+  // PODUDARNOST-IZUZIMANJE-SRV: the check is off here, so a live session is told so and nothing is written.
+  "work.similarity-exclusions.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity/exclusions",
+    body: () => ({
+      sourceId: "1f43cecceb48b245",
+      reason: "assignment_template",
+      text: "Predložak zadatka.",
+    }),
+    live: 503,
+  },
+  "work.similarity-exclusion-restore.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity/exclusions/7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51/restore",
+    body: () => ({ text: "Vraćam u izvještaj." }),
+    live: 503,
+  },
   // PODUDARNOST-SRV: the same on the similarity check, before the switch says it is off.
   "work.similarity.get": {
     method: "GET",

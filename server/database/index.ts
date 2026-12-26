@@ -1455,7 +1455,10 @@ export {
 } from "./assistant-match/index.ts";
 // PODUDARNOST-SRV (D-260): the version of a work whose similarity is checked.
 export {
+  createSimilarityExclusions,
   createSimilarityWorkReader,
+  type SimilarityExclusionRecord,
+  type SimilarityExclusions,
   type SimilarityWork,
   type SimilarityWorkReader,
 } from "./work-similarity/index.ts";

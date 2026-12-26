@@ -971,6 +971,8 @@ describe("route inventory", () => {
       "work.similarity.get: app/api/works/[documentId]/similarity/route.ts is not in the inventory",
       "work.similarity.post: app/api/works/[documentId]/similarity/route.ts is not in the inventory",
       "work.similarity-source.get: app/api/works/[documentId]/similarity/sources/[sourceId]/route.ts is not in the inventory",
+      "work.similarity-exclusions.post: app/api/works/[documentId]/similarity/exclusions/route.ts is not in the inventory",
+      "work.similarity-exclusion-restore.post: app/api/works/[documentId]/similarity/exclusions/[exclusionId]/restore/route.ts is not in the inventory",
       "lti.initiation.get: app/api/lti/initiation/route.ts is not in the inventory",
       "lti.initiation.post: app/api/lti/initiation/route.ts is not in the inventory",
       "lti.launch.post: app/api/lti/launch/route.ts is not in the inventory",

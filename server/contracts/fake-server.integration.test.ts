@@ -374,8 +374,8 @@ describe("fake server over HTTP", () => {
     // STE-UPI-1-SRV: teacher.questionnaire-results.post and .delete five each.
     // IDN-1-SRV: institution.study-status.post five.
     // ED-POB-26-SRV: student.work-source-records.put five.
-    // PODUDARNOST-SRV: work.similarity.post five.
-    expect(VECTORS.length - overHttp.length).toBe(2162);
+    // PODUDARNOST-SRV: work.similarity.post five; PODUDARNOST-IZUZIMANJE-SRV: the exclusion and its restoration five each.
+    expect(VECTORS.length - overHttp.length).toBe(2172);
     expect(
       VECTORS.filter(
         (v) =>

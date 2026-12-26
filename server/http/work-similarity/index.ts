@@ -4,22 +4,30 @@
 // The session decides who asks and server/database/work-similarity whose work it
 // is; only then does the text go to the service, as the DOCX of work.export.get,
 // so citations and the list of sources are read as the reader sees them. While
-// the check is off nothing is read or sent. Nothing here writes to our database.
+// the check is off nothing is read or sent. The only thing
+// written to our database is a teacher's exclusion of a source and its restoration
+// (PODUDARNOST-IZUZIMANJE-SRV); the report stays as the service made it.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
+import type { Static } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 
 import {
   isWorkId,
+  SimilarityReport,
   workIdFromPath,
+  workSimilarityExclusionRestorePost,
+  workSimilarityExclusionsPost,
   workSimilarityGet,
   workSimilarityPost,
   workSimilaritySourceGet,
 } from "../../contracts/index.ts";
 import {
   createMyAccountReader,
+  createSimilarityExclusions,
   createSimilarityWorkReader,
   createWorkExportFormatReader,
+  type SimilarityExclusions,
   type SimilarityWork,
   type WithActor,
 } from "../../database/index.ts";
@@ -38,12 +46,16 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
+import { isCleanReason, readJson } from "../report-exclusions/index.ts";
 import { useSourceCopyPolicy } from "../security/index.ts";
 import { WORK_DOCX_LABELS } from "../work-export/index.ts";
 import { similarityConfig } from "./config.ts";
+import { shareWithout } from "./share.ts";
 
 const STATE = workSimilarityGet.responses[0]!.body!;
 const SOURCE_ID = workSimilaritySourceGet.request.params!.properties.sourceId!;
+const EXCLUSION = workSimilarityExclusionsPost.responses[0]!.body!;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Only the invented faculty of the local stack (D-201, D-232). */
 const DEMO_FACULTY = "demo-fakultet";
 
@@ -57,6 +69,7 @@ export type WorkSimilarityDeps = {
   readonly asker: (token: string) => Promise<Asker | null>;
   readonly work: (token: string, documentId: string) => Promise<SimilarityWork>;
   readonly docx: (token: string, documentId: string, work: Found) => Promise<Uint8Array>;
+  readonly exclusions: SimilarityExclusions;
 };
 
 type Access =
@@ -65,6 +78,8 @@ type Access =
   | {
       readonly status: "ok";
       readonly client: SimilarityClient;
+      readonly token: string;
+      readonly documentId: string;
       readonly work: Found;
       readonly subject: () => Promise<SimilaritySubject>;
     };
@@ -103,6 +118,8 @@ export function createWorkSimilarityRoutes(deps: WorkSimilarityDeps): Route[] {
     return {
       status: "ok",
       client,
+      token,
+      documentId,
       work,
       subject: async () => ({
         institutionId: asker.institutionId,
@@ -142,6 +159,47 @@ export function createWorkSimilarityRoutes(deps: WorkSimilarityDeps): Route[] {
     },
   });
 
+  /** The refusal of a write of an exclusion, or its record under `status`. */
+  const sendWritten = (
+    response: ServerResponse,
+    status: 200 | 201,
+    result: Awaited<ReturnType<SimilarityExclusions["exclude"]>>,
+  ): void => {
+    if (result.status === "unauthenticated") return refuse(response, 401, "unauthorized");
+    if (result.status === "not_found") return refuse(response, 404, "not_found");
+    if (result.status === "invalid") return refuse(response, 422, "invalid_input");
+    if (result.status === "conflict") return refuse(response, 409, "conflict");
+    if (result.status !== "ok" || !Value.Check(EXCLUSION, result.exclusion)) {
+      throw new Error("similarity: the exclusion is not as agreed");
+    }
+    sendJson(response, status, result.exclusion);
+  };
+  /** The body, checked before anything is read; null when the refusal is sent. */
+  const written = async <T>(
+    contract: Route["contract"],
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<(T & { readonly text: string }) | null> => {
+    const read = await readJson(request, response, contract.request.maxBodyBytes!);
+    if (!read.ok) return null;
+    const body = read.value as T & { readonly text: string };
+    if (Value.Check(contract.request.body!, body) && isCleanReason(body.text)) return body;
+    refuse(response, 422, "invalid_input");
+    return null;
+  };
+  /** Only a reader of a submitted work writes; the database decides it once more. */
+  const reader = async (
+    request: IncomingMessage,
+    response: ServerResponse,
+    params: Readonly<Record<string, string>> | undefined,
+  ): Promise<Extract<Access, { status: "ok" }> | null> => {
+    const found = await access(request, response, params);
+    if (found.status === "ok" && found.work.relation === "teacher") return found;
+    if (found.status === "off") refuse(response, 503, "unavailable");
+    else if (found.status !== "refused") refuse(response, 404, "not_found");
+    return null;
+  };
+
   return [
     route(workSimilarityGet, async (request, response, params, gone) => {
       const found = await access(request, response, params);
@@ -150,7 +208,21 @@ export function createWorkSimilarityRoutes(deps: WorkSimilarityDeps): Route[] {
       if (found.status !== "ok") return sendJson(response, 200, { state: found.status });
       const { revision, submitted } = found.work;
       const answer = await found.client.read(await found.subject(), gone);
-      const body = { ...answer, revision, submitted };
+      let body: object = { ...answer, revision, submitted };
+      if (answer.state === "done") {
+        const listed = await deps.exclusions.list(found.token, found.documentId);
+        if (listed.status !== "ok") throw new Error(`similarity: exclusions ${listed.status}`);
+        // The shape is checked below; a report that is not as agreed must not reach shareWithout.
+        if (!Value.Check(SimilarityReport, answer.report)) {
+          throw new Error("similarity: the report is not as agreed");
+        }
+        const active = listed.exclusions.filter(({ restoration }) => restoration === null);
+        const share = shareWithout(
+          answer.report as Static<typeof SimilarityReport>,
+          new Set(active.map(({ source }) => source.id)),
+        );
+        body = { ...body, exclusions: listed.exclusions, share };
+      }
       if (!Value.Check(STATE, body)) throw new Error("similarity: the report is not as agreed");
       sendJson(response, 200, body);
     }),
@@ -195,6 +267,49 @@ export function createWorkSimilarityRoutes(deps: WorkSimilarityDeps): Route[] {
       });
       response.end(Buffer.from(copy.bytes));
     }),
+    route(workSimilarityExclusionsPost, async (request, response, params, gone) => {
+      const input = await written<{ sourceId: string; reason: "other" }>(
+        workSimilarityExclusionsPost,
+        request,
+        response,
+      );
+      if (input === null) return;
+      const found = await reader(request, response, params);
+      if (found === null) return;
+      // The title and the address are the report's own, never the caller's.
+      const answer = await found.client.read(await found.subject(), gone);
+      const report = answer.state === "done" ? answer.report : null;
+      if (report !== null && !Value.Check(SimilarityReport, report)) {
+        throw new Error("similarity: the report is not as agreed");
+      }
+      const source = (report as Static<typeof SimilarityReport> | null)?.sources.find(
+        ({ id }) => id === input.sourceId,
+      );
+      if (source === undefined) return refuse(response, 404, "not_found");
+      const { id, url } = source;
+      const title = source.title.replace(/\p{Cc}+/gu, " ").trim() || (url ?? id);
+      const { reason, text } = input;
+      sendWritten(
+        response,
+        201,
+        await deps.exclusions.exclude(found.token, found.documentId, {
+          source: { id, title: title.slice(0, 2000), url },
+          reason,
+          text,
+        }),
+      );
+    }),
+    route(workSimilarityExclusionRestorePost, async (request, response, params) => {
+      const input = await written(workSimilarityExclusionRestorePost, request, response);
+      if (input === null) return;
+      const exclusionId = params?.exclusionId ?? "";
+      if (!UUID.test(exclusionId)) return refuse(response, 422, "invalid_input");
+      const found = await reader(request, response, params);
+      if (found === null) return;
+      const { token, documentId } = found;
+      const result = await deps.exclusions.restore(token, documentId, exclusionId, input.text);
+      sendWritten(response, 200, result);
+    }),
   ];
 }
 
@@ -216,6 +331,7 @@ export function createWorkSimilarityRoutesFor(
       return { userId, institutionId, slug: value.institution.slug };
     },
     work: createSimilarityWorkReader(main.withActor),
+    exclusions: createSimilarityExclusions(main.withActor),
     async docx(token, documentId, work) {
       const rules = await format(token, documentId, null);
       const { faculty, citationStyle } = await rules(work.submitted ? "submitted" : "saved");

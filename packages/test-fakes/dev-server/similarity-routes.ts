@@ -175,7 +175,95 @@ const PAGE = (id: string) => {
   return `<!doctype html><html lang="hr"><meta charset="utf-8"><title>${source?.title}</title><h1>${source?.title}</h1>${passages.join("")}</html>`;
 };
 
+/** The n-th exclusion of a work, deterministic so a scenario can name it. */
+export function similarityExclusionIdOf(n: number): string {
+  return `000000f1-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
+}
+
+type Actor = { name: string; role: "teacher" };
+type Exclusion = {
+  exclusionId: string;
+  source: { id: string; title: string; url: string | null };
+  reason: string;
+  text: string;
+  excludedBy: Actor;
+  excludedAt: string;
+  restoration: { text: string; restoredBy: Actor; restoredAt: string } | null;
+};
+const EXCLUSIONS = new WeakMap<object, Map<string, Exclusion[]>>();
+
+function exclusionsOf(state: object, documentId: string): Exclusion[] {
+  const works = EXCLUSIONS.get(state) ?? new Map<string, Exclusion[]>();
+  EXCLUSIONS.set(state, works);
+  const list = works.get(documentId) ?? [];
+  works.set(documentId, list);
+  return list;
+}
+
+/** No two passages of the invented report share a word, so each source takes only its own away. */
+function shareOf(
+  { matchedWords, countedWords, sources }: ReturnType<typeof report>,
+  list: Exclusion[],
+) {
+  const out = new Set(list.filter((e) => e.restoration === null).map(({ source }) => source.id));
+  const left =
+    matchedWords -
+    sources.filter(({ id }) => out.has(id)).reduce((sum, { words }) => sum + words, 0);
+  return { percent: Math.round((1000 * left) / countedWords) / 10, matchedWords: left };
+}
+
+const actorOf = (account: Account): Actor => ({
+  name: `${account.givenName} ${account.familyName}`,
+  role: "teacher",
+});
+
+/** The exclusions of a submitted work whose teacher asks; null is 404. */
+function writable(state: State, account: Account, documentId: string | undefined) {
+  const work = state.works.find((candidate) => candidate.documentId === documentId);
+  const access = accessOf(state, account, documentId);
+  if (typeof access === "string" || readerOf(state, work, account) !== "teacher") return null;
+  return { list: exclusionsOf(state, work!.documentId), check: access.checks.get(access.key) };
+}
+
 export const SIMILARITY_HANDLERS: Handlers = {
+  "work.similarity-exclusions.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const { sourceId, reason, text } = body as { sourceId: string; reason: string; text: string };
+    const found = writable(state, account, params.documentId);
+    const source = SOURCES.find(({ id }) => id === sourceId);
+    if (found?.check?.runs !== false || source === undefined) return { error: "not_found" };
+    if (found.list.some((e) => e.restoration === null && e.source.id === sourceId)) {
+      return { error: "conflict" };
+    }
+    const exclusion: Exclusion = {
+      exclusionId: similarityExclusionIdOf(found.list.length + 1),
+      source: { id: source.id, title: source.title, url: source.url },
+      reason,
+      text,
+      excludedBy: actorOf(account),
+      excludedAt: now.toISOString(),
+      restoration: null,
+    };
+    found.list.push(exclusion);
+    return { status: 201, body: structuredClone(exclusion) } as never;
+  },
+  "work.similarity-exclusion-restore.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(params.exclusionId ?? "")) {
+      return { error: "invalid_input" };
+    }
+    const exclusion = writable(state, account, params.documentId)?.list.find(
+      (e) => e.exclusionId === params.exclusionId,
+    );
+    if (exclusion === undefined) return { error: "not_found" };
+    if (exclusion.restoration !== null) return { error: "conflict" };
+    exclusion.restoration = {
+      text: (body as { text: string }).text,
+      restoredBy: actorOf(account),
+      restoredAt: now.toISOString(),
+    };
+    return { status: 200, body: structuredClone(exclusion) } as never;
+  },
   "work.similarity.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const access = accessOf(state, account, params.documentId);
@@ -187,9 +275,12 @@ export const SIMILARITY_HANDLERS: Handlers = {
       check.runs = false;
       return { status: 200, body: { state: "running", ...access.version } };
     }
+    const done = report(check.checkedAt ?? new Date(0));
+    const exclusions = structuredClone(exclusionsOf(state, params.documentId!));
+    const share = shareOf(done, exclusions);
     return {
       status: 200,
-      body: { state: "done", ...access.version, report: report(check.checkedAt ?? new Date(0)) },
+      body: { state: "done", ...access.version, report: done, exclusions, share },
     } as never;
   },
   "work.similarity.post": ({ state, account, params, now }) => {

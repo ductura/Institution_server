@@ -313,6 +313,9 @@ ALTER TABLE evidence.assistant_match_explanation DISABLE TRIGGER assistant_match
 -- An exclusion from the report and its restoration (IZVJ-UKLONI-IZVOR-SRV) reference the assignment and are append-only.
 ALTER TABLE evidence.report_exclusion DISABLE TRIGGER report_exclusion_no_truncate;
 ALTER TABLE evidence.report_exclusion_restore DISABLE TRIGGER report_exclusion_restore_no_truncate;
+-- An exclusion of a source of the check and its restoration (PODUDARNOST-IZUZIMANJE-SRV) likewise.
+ALTER TABLE evidence.similarity_exclusion DISABLE TRIGGER similarity_exclusion_no_truncate;
+ALTER TABLE evidence.similarity_exclusion_restore DISABLE TRIGGER similarity_exclusion_restore_no_truncate;
 -- A work's attachment (SRV-10B) references the assignment and is append-only.
 ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
@@ -509,6 +512,8 @@ ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_a
 ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
 ALTER TABLE evidence.report_exclusion ENABLE TRIGGER report_exclusion_no_truncate;
 ALTER TABLE evidence.report_exclusion_restore ENABLE TRIGGER report_exclusion_restore_no_truncate;
+ALTER TABLE evidence.similarity_exclusion ENABLE TRIGGER similarity_exclusion_no_truncate;
+ALTER TABLE evidence.similarity_exclusion_restore ENABLE TRIGGER similarity_exclusion_restore_no_truncate;
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;

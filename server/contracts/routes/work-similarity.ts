@@ -3,6 +3,15 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
+import {
+  EXCLUSION_RECORD,
+  EXCLUSION_REFUSALS,
+  ExclusionReason,
+  ExclusionText,
+  ExclusionUuid,
+  REPORT_EXCLUSION_MAX_BODY_BYTES,
+  REPORT_EXCLUSIONS_MAX,
+} from "./report-exclusions.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // PODUDARNOST-SRV (D-260): the check of a work's text against public sources, made by the separate
@@ -102,6 +111,21 @@ export const SimilarityReport = closed({
   ]),
 });
 
+/**
+ * PODUDARNOST-IZUZIMANJE-SRV: a source a teacher left out of the share, with a reason. Its title and
+ * address are those of the moment it was excluded, so the record stands alone. The report is never
+ * changed and no exclusion is ever removed; the student reads the same record as the teachers.
+ */
+export const SimilarityExclusion = closed({
+  exclusionId: ExclusionUuid,
+  source: closed({
+    id: SourceId,
+    title: Type.String({ minLength: 1, maxLength: 2000 }),
+    url: Type.Union([HttpUrl, Type.Null()]),
+  }),
+  ...EXCLUSION_RECORD,
+});
+
 const version = { revision: Revision, submitted: Type.Boolean() };
 
 /** Exactly one of these; the state names which. */
@@ -117,7 +141,18 @@ export const SimilarityState = Type.Union([
     ...version,
     reason: Type.Union(SIMILARITY_UNREADABLE_REASONS.map((value) => Type.Literal(value))),
   }),
-  closed({ state: Type.Literal("done"), ...version, report: SimilarityReport }),
+  closed({
+    state: Type.Literal("done"),
+    ...version,
+    report: SimilarityReport,
+    /** Every exclusion of a source of this work with its restoration, in the order made. */
+    exclusions: Type.Array(SimilarityExclusion, { maxItems: REPORT_EXCLUSIONS_MAX }),
+    /**
+     * The share without the sources that are excluded now; the same as in the report when there is
+     * none. A word that another source has too stays in it.
+     */
+    share: closed({ percent: Percent, matchedWords: Words }),
+  }),
 ]);
 
 const params = closed({ documentId: WorkId });
@@ -129,7 +164,7 @@ export const workSimilarityGet = defineRoute({
   inventory: "app/api/works/[documentId]/similarity/route.ts",
   access: "owner_or_course_teacher",
   summary:
-    "The check of the newest version of a work against public sources: {state}, off while the check is turned off here, none before one was asked for, running, failed, outdated when the text changed since, unreadable with a closed reason, or done with the report (the text compared, the share of matching words, the sources, every match with its place in the work and in the source, what was not compared and what was searched on the internet). Reading starts nothing. The owner and a teacher of the work read the same report of the submitted text; a teacher of a work that is not submitted reads not_submitted and nothing of a check the student made before. A teacher's read writes the access log. Another's, an unknown or a malformed work returns 404.",
+    "The check of the newest version of a work against public sources: {state}, off while the check is turned off here, none before one was asked for, running, failed, outdated when the text changed since, unreadable with a closed reason, or done with the report (the text compared, the share of matching words, the sources, every match with its place in the work and in the source, what was not compared and what was searched on the internet), the sources a teacher excluded with their reasons and restorations, and the share without them; the report itself never changes. Reading starts nothing. The owner and a teacher of the work read the same report of the submitted text; a teacher of a work that is not submitted reads not_submitted and nothing of a check the student made before. A teacher's read writes the access log. Another's, an unknown or a malformed work returns 404.",
   request: { params },
   responses: [{ status: 200, description: "the state of the check", body: SimilarityState }],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
@@ -183,8 +218,49 @@ export const workSimilaritySourceGet = defineRoute({
   ],
 });
 
+export const workSimilarityExclusionsPost = defineRoute({
+  id: "work.similarity-exclusions.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/similarity/exclusions",
+  inventory: "app/api/works/[documentId]/similarity/exclusions/route.ts",
+  access: "course_teacher",
+  summary:
+    "A reader of a submitted work (the teacher of the course or of the seminar group, the mentor) leaves one source of its finished check out of the share, exactly {sourceId, reason, text}: sourceId a source of the report, reason one of assignment_template, own_earlier_work, quotation and other, text the reason, 1 to 2000 characters (NFC, not blank, no control character but newline and tab), required. Answers 201 with the exclusion as work.similarity.get lists it. The report itself is not changed, and the student reads the same record. A source that is already excluded and not restored is 409. A body that is not exactly this, or a work that already has 1000 exclusions, is 422. The student who owns the work, anyone without the relation, a work that is not submitted, a check that is not done, a source that is not in the report and an unknown or malformed work get 404. 503 while the check is turned off.",
+  request: {
+    params,
+    contentType: "application/json",
+    maxBodyBytes: REPORT_EXCLUSION_MAX_BODY_BYTES,
+    body: closed({ sourceId: SourceId, reason: ExclusionReason, text: ExclusionText }),
+  },
+  responses: [{ status: 201, description: "the source is excluded", body: SimilarityExclusion }],
+  errors: EXCLUSION_REFUSALS,
+});
+
+export const workSimilarityExclusionRestorePost = defineRoute({
+  id: "work.similarity-exclusion-restore.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/similarity/exclusions/{exclusionId}/restore",
+  inventory: "app/api/works/[documentId]/similarity/exclusions/[exclusionId]/restore/route.ts",
+  access: "course_teacher",
+  summary:
+    "A reader of a submitted work takes back an exclusion of a source, exactly {text}: the reason, 1 to 2000 characters, as for an exclusion, required. The exclusion stays in the record with its restoration; the source counts again and may be excluded again later as a new exclusion. Answers 200 with the exclusion and its restoration. An exclusion already restored is 409. A body that is not exactly this or an exclusion id that is not a UUID is 422. The student who owns the work, anyone without the relation, a work that is not submitted, an exclusion of another work, an unknown exclusion and an unknown or malformed work get 404. 503 while the check is turned off.",
+  request: {
+    params: closed({
+      documentId: WorkId,
+      exclusionId: Type.String({ minLength: 1, maxLength: 64 }),
+    }),
+    contentType: "application/json",
+    maxBodyBytes: REPORT_EXCLUSION_MAX_BODY_BYTES,
+    body: closed({ text: ExclusionText }),
+  },
+  responses: [{ status: 200, description: "the source counts again", body: SimilarityExclusion }],
+  errors: EXCLUSION_REFUSALS,
+});
+
 export const workSimilarityRoutes = [
   workSimilarityGet,
   workSimilarityPost,
   workSimilaritySourceGet,
+  workSimilarityExclusionsPost,
+  workSimilarityExclusionRestorePost,
 ] as const;

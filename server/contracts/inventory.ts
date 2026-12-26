@@ -1622,6 +1622,14 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",
   },
+  "app/api/works/[documentId]/similarity/exclusions/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",
+  },
+  "app/api/works/[documentId]/similarity/exclusions/[exclusionId]/restore/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",
+  },
   // LTI13-SRV: the LTI 1.3 tool for Merlin and Moodle; Ductus has no such route.
   "app/api/lti/initiation/route.ts": {
     methods: ["GET", "POST"],

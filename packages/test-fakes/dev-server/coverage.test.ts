@@ -8,6 +8,7 @@ import { prepareDocxImport } from "../../../server/import/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
 import { ROUTE_TABLE, VECTORS } from "../fake-server/index.ts";
+import { similarityExclusionIdOf } from "./similarity-routes.ts";
 import { errorCodes, type RouteId } from "./contract.ts";
 import {
   CODES,
@@ -308,6 +309,21 @@ const START_SIMILARITY: Step = {
 };
 /** The check runs for one reading and is then done. */
 const READ_SIMILARITY: Step = { path: SIMILARITY, as: "student" };
+const TEACHER_SIMILARITY: Step[] = [
+  { ...START_SIMILARITY, as: "nastavnik" },
+  { ...READ_SIMILARITY, as: "nastavnik" },
+];
+const EXCLUDE_SOURCE: Step = {
+  method: "POST",
+  path: `${SIMILARITY}/exclusions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    sourceId: "1f43cecceb48b245",
+    reason: "assignment_template",
+    text: "Odlomak je iz predloška zadatka.",
+  },
+};
 const LTI_LINK: Step = {
   path: "/api/v1/lti/launches/000000c1-0000-4000-8000-000000000001/resource-link",
   as: "nastavnik",
@@ -4270,6 +4286,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.similarity.post": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: START_SIMILARITY,
+  },
+  // PODUDARNOST-IZUZIMANJE-SRV: a submitted work, checked, and one of its sources left out by the teacher.
+  "work.similarity-exclusions.post": {
+    before: [...SUBMIT_STEPS, ...TEACHER_SIMILARITY],
+    request: EXCLUDE_SOURCE,
+  },
+  "work.similarity-exclusion-restore.post": {
+    before: [...SUBMIT_STEPS, ...TEACHER_SIMILARITY, EXCLUDE_SOURCE],
+    request: {
+      method: "POST",
+      path: `${SIMILARITY}/exclusions/${similarityExclusionIdOf(1)}/restore`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { text: "Ipak nije predložak zadatka." },
+    },
   },
   "work.similarity-source.get": {
     before: [commit("izmisljena-transakcija-1", 0), START_SIMILARITY, READ_SIMILARITY],

@@ -9,6 +9,16 @@ import type { WithActor } from "../index.ts";
 import { readWorkExport } from "../work-export/index.ts";
 import { withWork } from "../work-ref/index.ts";
 
+export {
+  createSimilarityExclusions,
+  type SimilarityExclusionInput,
+  type SimilarityExclusionListOutcome,
+  type SimilarityExclusionRecord,
+  type SimilarityExclusions,
+  type SimilarityExclusionSource,
+  type SimilarityExclusionWriteOutcome,
+} from "./exclusions.ts";
+
 export type SimilarityWork =
   | {
       readonly status: "ok";

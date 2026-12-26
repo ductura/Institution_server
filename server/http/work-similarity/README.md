@@ -8,4 +8,6 @@ Rute provjere podudarnosti (PODUDARNOST-SRV, D-260): `GET` i `POST /api/v1/works
 - **Kopija izvora.** Tuđa stranica služi se pod `SOURCE_COPY_POLICY` (`server/http/security`): `sandbox` bez skripti, obrazaca i pristupa našoj domeni. Ruta tu politiku smije samo zatražiti, ne i napisati.
 - Odgovor servisa provjerava se ugovorom prije slanja; drugačiji je 503.
 
-Testovi: `work-similarity.integration.test.ts`.
+- **Izuzimanje izvora.** Nastavnik predanog rada izuzima izvor s razlogom i može ga vratiti (`…/exclusions`, `…/exclusions/{id}/restore`). Naslov i adresa dolaze iz izvještaja, ne iz zahtjeva. `share.ts` računa udio bez izuzetih izvora samo iz izvještaja, bez nove pretrage.
+
+Testovi: `work-similarity.integration.test.ts`, `share.test.ts`.

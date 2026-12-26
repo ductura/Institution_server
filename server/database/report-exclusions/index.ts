@@ -81,7 +81,8 @@ const REASONS: ReadonlySet<string> = new Set([
 ]);
 const ROLES: ReadonlySet<string> = new Set(["teacher", "mentor", "seminar_teacher"]);
 
-class Malformed extends Error {}
+/** A row of an unexpected shape; the answer is unavailable. */
+export class Malformed extends Error {}
 
 function codeOf(thrown: unknown): unknown {
   try {
@@ -91,7 +92,7 @@ function codeOf(thrown: unknown): unknown {
   }
 }
 
-function failureOf(thrown: unknown): Failure {
+export function exclusionFailureOf(thrown: unknown): Failure {
   if (thrown instanceof Malformed) return { status: "unavailable" };
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
@@ -155,12 +156,16 @@ function targetOf(row: Record<string, unknown>): ReportExclusionTarget {
   throw new Malformed();
 }
 
-function recordOf(row: Record<string, unknown>): ReportExclusionRecord {
+/** What every exclusion records, whatever its item is; the columns are those of LIST_SQL. */
+export function exclusionRecordOf<T extends object>(
+  row: Record<string, unknown>,
+  item: T,
+): T & Omit<ReportExclusionRecord, "target"> {
   if (typeof row.reason !== "string" || !REASONS.has(row.reason)) throw new Malformed();
   const restored = row.restoredAt !== null && row.restoredAt !== undefined;
   return {
     exclusionId: uuid(row.id),
-    target: targetOf(row),
+    ...item,
     reason: row.reason as ReportExclusionReason,
     text: text(row.reasonText),
     excludedBy: actor(row.excludedByName, row.excludedByRole),
@@ -179,7 +184,9 @@ const LIST_SQL =
   'SELECT id, target, revision::text AS revision, block_id AS "blockId", start_at AS "startAt", end_at AS "endAt", segment_ref AS "segmentRef", message_id AS "messageId", reason, reason_text AS "reasonText", excluded_by_name AS "excludedByName", excluded_by_role AS "excludedByRole", excluded_at AS "excludedAt", restore_text AS "restoreText", restored_by_name AS "restoredByName", restored_by_role AS "restoredByRole", restored_at AS "restoredAt" FROM app.report_exclusions($1)';
 
 async function readAll(tx: ActorTransaction, documentId: string): Promise<ReportExclusionRecord[]> {
-  return (await tx.query<Record<string, unknown>>(LIST_SQL, [documentId])).rows.map(recordOf);
+  return (await tx.query<Record<string, unknown>>(LIST_SQL, [documentId])).rows.map((row) =>
+    exclusionRecordOf(row, { target: targetOf(row) }),
+  );
 }
 
 async function readOne(
@@ -206,7 +213,7 @@ export function createReportExclusions(withActor: WithActor): ReportExclusions {
           }),
         );
       } catch (thrown) {
-        return failureOf(thrown);
+        return exclusionFailureOf(thrown);
       }
     },
     async exclude(token, documentId, input) {
@@ -241,7 +248,7 @@ export function createReportExclusions(withActor: WithActor): ReportExclusions {
           },
         );
       } catch (thrown) {
-        return failureOf(thrown);
+        return exclusionFailureOf(thrown);
       }
     },
     async restore(token, documentId, exclusionId, reason) {
@@ -263,7 +270,7 @@ export function createReportExclusions(withActor: WithActor): ReportExclusions {
           },
         );
       } catch (thrown) {
-        return failureOf(thrown);
+        return exclusionFailureOf(thrown);
       }
     },
   };
