@@ -45,7 +45,7 @@ INSERT INTO imp VALUES
   ('i1', '0b5c2a7e-3f1d-4c8e-9a6b-000000000001'), ('i2', '0b5c2a7e-3f1d-4c8e-9a6b-000000000002'),
   ('i3', '0b5c2a7e-3f1d-4c8e-9a6b-000000000003'), ('i4', '0b5c2a7e-3f1d-4c8e-9a6b-000000000004'),
   ('i5', '0b5c2a7e-3f1d-4c8e-9a6b-000000000005'), ('i6', '0b5c2a7e-3f1d-4c8e-9a6b-000000000006'),
-  ('old', '0b5c2a7e-3f1d-4c8e-9a6b-0000000000ff');
+  ('b1', '0b5c2a7e-3f1d-4c8e-9a6b-000000000007'), ('old', '0b5c2a7e-3f1d-4c8e-9a6b-0000000000ff');
 GRANT SELECT ON imp TO PUBLIC;
 CREATE FUNCTION pg_temp.i(p_name text) RETURNS text LANGUAGE sql STABLE AS $$ SELECT id FROM imp WHERE name = p_name $$;
 CREATE FUNCTION pg_temp.prepare(p_actor text, p_import text, p_manifest text DEFAULT NULL, p_sha text DEFAULT NULL,
@@ -110,7 +110,8 @@ SELECT bag_eq(
         'collaboration.confirm_import(text,uuid,text)', 'collaboration.document_import_revision(text)',
         'collaboration.work_takes_import(text,uuid,uuid)', 'collaboration.import_owner_scope(text)',
         'collaboration.is_import_manifest(text,text,uuid,text,text,text,integer)',
-        'collaboration.is_import_file_name(text)', 'collaboration.refuse_import_rewrite()']) AS f
+        'collaboration.is_import_file_name(text)', 'collaboration.refuse_import_rewrite()',
+        'collaboration.lock_import_order(text)']) AS f
       WHERE has_function_privilege(r, f, 'EXECUTE') AND NOT (r = 'ductus_identity' AND f <> 'collaboration.document_import_revision(text)') $$,
   $$ VALUES ('ductus_app collaboration.import_gate(text)'),
             ('ductus_app collaboration.prepare_import(text,uuid,text,text,text)'),
@@ -180,6 +181,18 @@ SELECT is(pg_temp.confirm('ana', 'i1'), 'already-confirmed', 'a retry is already
 SELECT is(pg_temp.confirm('ana', 'i1', repeat('b', 64)), 'MANIFEST_MISMATCH', 'a confirmed import with another hash is a mismatch');
 SELECT is((SELECT count(*)::integer FROM collaboration.import_confirmation WHERE import_id = pg_temp.i('i1')::uuid), 1,
   'one confirmation, one event (E2)');
+-- Two imports over one revision (R-139): i2 was prepared before i1 was confirmed, i6 after it.
+SELECT is(pg_temp.confirm('ana', 'i2'), 'REVISION_CHANGED', 'an import reviewed before another one was confirmed over the same revision is refused');
+SELECT is(pg_temp.confirm('ana', 'i2', repeat('b', 64)), 'MANIFEST_MISMATCH', 'another reviewed hash is still named first');
+SELECT is((SELECT count(*)::integer FROM collaboration.import_confirmation WHERE document_id = 'doc-a'), 1, 'the refused import left no event');
+SELECT is(pg_temp.confirm('ana', 'i1'), 'already-confirmed', 'the confirmed import still answers its own event');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM collaboration.prepare_import_once(%L, %L, %L, %L, NULL)', 'doc-a', pg_temp.i('i2'),
+  pg_temp.manifest(pg_temp.i('i2')), pg_temp.sha(pg_temp.manifest(pg_temp.i('i2'))))), 'prepared', 'a repeated preparation answers the row it wrote');
+SELECT is(pg_temp.confirm('ana', 'i2'), 'REVISION_CHANGED', 'and gives it no later time, so the import stays refused');
+SELECT is(pg_temp.prepare('ana', 'i6'), 'prepared 0', 'the text of i1 never reached the work, so Ana chooses the file again');
+SELECT is(pg_temp.confirm('ana', 'i6'), 'confirmed', 'an import reviewed after that confirmation passes: nobody is locked out');
+SELECT is(pg_temp.prepare('tomo', 'b1', p_document => 'doc-b') || ', ' || pg_temp.confirm('tomo', 'b1', p_document => 'doc-b'), 'prepared 0, confirmed',
+  'an import of another work is not touched by them');
 
 -- Expired (P3): an import prepared 61 minutes ago, written by the owner role.
 INSERT INTO collaboration.import_event
