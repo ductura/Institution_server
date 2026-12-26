@@ -3,7 +3,8 @@
 // compared the link with the real path of the module and exited 0 without
 // building anything, while every test that calls buildServer() stayed green.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +41,11 @@ describe("node scripts/build/server.ts", () => {
       const outfile = join(output, "server.js");
       expect(buildThrough(script(), outfile)).toBe(0);
       expect(existsSync(outfile)).toBe(true);
+      // R-189: the bundle names the list of components it was made from.
+      const lock = readFileSync(join(ROOT, "pnpm-lock.yaml"));
+      const bundle = readFileSync(outfile, "utf8");
+      expect(bundle).toContain(createHash("sha256").update(lock).digest("hex"));
+      expect(bundle).not.toContain("ducturaComponentsSha256");
       expect(existsSync(join(output, PDF_WORKER_OUTFILE))).toBe(true);
       expect(existsSync(join(output, WORKER_OUTFILE))).toBe(true);
     },

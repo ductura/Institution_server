@@ -2777,7 +2777,7 @@ export type Operations = {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "submissions": ({ "submissionId": string; "citationStyle": "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote"; "printVersion"?: number | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "submissions": ({ "submissionId": string; "citationStyle": "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote"; "printVersion"?: number | null; "apiVersion"?: string | null; "componentsSha256"?: string | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.assignment-submission-reconstruction.get": {
@@ -5157,7 +5157,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "submissions": ({ "submissionId": string; "citationStyle": "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote"; "printVersion"?: number | null })[] }; headers: {  } };
+    success: { status: 200; body: { "submissions": ({ "submissionId": string; "citationStyle": "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote"; "printVersion"?: number | null; "apiVersion"?: string | null; "componentsSha256"?: string | null })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.work-team-contribution.get": {

@@ -206,6 +206,9 @@ describe("GET …/submissions/citation-styles", () => {
     style,
     printVersion: 2,
   });
+  // R-189: the build that took a submission; none for one from before the record.
+  const BUILD = { apiVersion: "1.480.0", componentsSha256: "a".repeat(64) };
+  const UNRECORDED = { apiVersion: null, componentsSha256: null };
   // The lookup of the ids to show is its own statement; here every id is shown as it is.
   const answering = (rows: object[]) => async (sql: string, values?: readonly unknown[]) => {
     if (sql.includes("app.work_submission_citation_styles(")) return rows;
@@ -216,7 +219,12 @@ describe("GET …/submissions/citation-styles", () => {
   it("gives the id, the style and the version of every submission and nothing else", async () => {
     const { url } = await fixture(
       answering([
-        { ...submitted(FIRST, "apa"), requestedAt: "2026-10-01T10:00:00.000Z" },
+        {
+          ...submitted(FIRST, "apa"),
+          ...BUILD,
+          buildCommit: "0123456",
+          requestedAt: "2026-10-01T10:00:00.000Z",
+        },
         submitted(SECOND, "ieee"),
       ]),
     );
@@ -224,8 +232,8 @@ describe("GET …/submissions/citation-styles", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       submissions: [
-        { submissionId: FIRST, citationStyle: "apa", printVersion: 2 },
-        { submissionId: SECOND, citationStyle: "ieee", printVersion: 2 },
+        { submissionId: FIRST, citationStyle: "apa", printVersion: 2, ...BUILD },
+        { submissionId: SECOND, citationStyle: "ieee", printVersion: 2, ...UNRECORDED },
       ],
     });
   });

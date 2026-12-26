@@ -85,6 +85,9 @@ it("reads a null style as no such work for the teacher, and as a fault for the s
 // D-332: the style of every submission, not only of the live one.
 const RETURNED = "00000000-0000-4000-8000-0000000000b1";
 const LATER = "00000000-0000-4000-8000-0000000000b2";
+// R-189: the build that took a submission; none for one from before the record.
+const BUILD = { apiVersion: "1.480.0", componentsSha256: "a".repeat(64) };
+const UNRECORDED = { apiVersion: null, componentsSha256: null };
 const submitted = (submissionId: unknown, style: unknown, printVersion: unknown = 1) => ({
   assignmentId: ID,
   submissionId,
@@ -107,13 +110,13 @@ describe.each([
   it("gives every submission its own style and version, in the order of the database", async () => {
     const { withActor, calls } = actor(() => [
       submitted(RETURNED, "apa"),
-      submitted(LATER, "ieee", 2),
+      { ...submitted(LATER, "ieee", 2), ...BUILD },
     ]);
     expect(await read(withActor, "t", ID)).toEqual({
       status: "ok",
       submissions: [
-        { submissionId: RETURNED, citationStyle: "apa", printVersion: 1 },
-        { submissionId: LATER, citationStyle: "ieee", printVersion: 2 },
+        { submissionId: RETURNED, citationStyle: "apa", printVersion: 1, ...UNRECORDED },
+        { submissionId: LATER, citationStyle: "ieee", printVersion: 2, ...BUILD },
       ],
     });
     expect(calls).toEqual([[expect.stringContaining(call), [ID]]]);
@@ -178,8 +181,8 @@ it("names a submission to the teacher only by the id that may be shown", async (
   expect(await readWorkSubmissionCitationStyles(hidden, "t", ID)).toEqual({
     status: "ok",
     submissions: [
-      { submissionId: first, citationStyle: "apa", printVersion: 1 },
-      { submissionId: second, citationStyle: "ieee", printVersion: 1 },
+      { submissionId: first, citationStyle: "apa", printVersion: 1, ...UNRECORDED },
+      { submissionId: second, citationStyle: "ieee", printVersion: 1, ...UNRECORDED },
     ],
   });
 });
