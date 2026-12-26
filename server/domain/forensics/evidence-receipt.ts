@@ -2,7 +2,8 @@ import { isSignatureEnvelope, type SignatureEnvelope } from "./signature.ts";
 import { sha256WebCrypto } from "./crypto.ts";
 import { canonicalizeJcs } from "./jcs.ts";
 import {
-  EVIDENCE_SEGMENT_SCHEMA_V4,
+  EVIDENCE_SEGMENT_SCHEMA_V2,
+  EVIDENCE_SEGMENT_SCHEMA_V3,
   isEvidenceMinuteV2,
   isEvidenceSegmentSchema,
   MAX_EVIDENCE_PROFILE_ID_LENGTH,
@@ -117,7 +118,8 @@ export function isEvidenceReceiptPayloadV1(value: unknown): value is EvidenceRec
   // (ED-D-AITRANSFER-SRV).
   return (
     value.receiptSchema === EVIDENCE_RECEIPT_SCHEMA_V1 &&
-    value.evidenceSchema !== EVIDENCE_SEGMENT_SCHEMA_V4 &&
+    (value.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V2 ||
+      value.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V3) &&
     hasValidAcceptanceFields(value)
   );
 }

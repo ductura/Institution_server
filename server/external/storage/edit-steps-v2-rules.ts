@@ -28,12 +28,13 @@ import {
   type Mark,
 } from "../../domain/document/schema.ts";
 import { EvidenceContentNotSupportedV2 } from "../../domain/forensics/evidence-replay-v2.ts";
-import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
+import type { EvidenceEventV5 } from "../../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
 import { createEditorExtensions } from "./editor/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
 import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
+import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
  * Rules of the `ductus-edit-steps-v2` replayer (DAN-619, contract
@@ -451,7 +452,7 @@ export type EditStepsReadFormat<V extends EditStepsVersion = EditStepsVersion> =
 export function* runEditSteps(
   version: EditStepsVersion,
   state: EditStepsV2Document,
-  event: EvidenceEventV3,
+  event: EvidenceEventV5,
   format: EditStepsReadFormat = FORMAT[version],
 ): EditStepsV2Run {
   if (format !== FORMAT[version] && !(version === 2 && format === EDIT_STEP_FORMAT_V1)) {
@@ -464,6 +465,9 @@ export function* runEditSteps(
     }
     refuse(parsed.code);
   }
+  if (event.source === "lekta" && !hasLektaReplacementRange(state.doc, parsed.steps)) {
+    refuse("lekta_range");
+  }
   let { doc, sources } = state;
   for (const step of parsed.steps) {
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
@@ -475,9 +479,9 @@ export function* runEditSteps(
   return { doc, sources };
 }
 
-export const runEditStepsV2 = (state: EditStepsV2Document, event: EvidenceEventV3) =>
+export const runEditStepsV2 = (state: EditStepsV2Document, event: EvidenceEventV5) =>
   runEditSteps(2, state, event);
-export const runEditStepsV3 = (state: EditStepsV2Document, event: EvidenceEventV3) =>
+export const runEditStepsV3 = (state: EditStepsV2Document, event: EvidenceEventV5) =>
   runEditSteps(3, state, event);
 
 function inlineToPm(version: EditStepsVersion, child: InlineNodeV3): Record<string, unknown> {

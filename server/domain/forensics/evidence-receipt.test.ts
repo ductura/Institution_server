@@ -95,6 +95,16 @@ function segmentWithProfile(evidenceProfileId: string) {
 }
 
 describe("evidence receipt validators", () => {
+  it.each([
+    ["ductus-evidence-segment-v2", true],
+    ["ductus-evidence-segment-v3", true],
+    ["ductus-evidence-segment-v4", false],
+  ] as const)("accept %s in receipt v1 only when historically valid", (evidenceSchema, valid) => {
+    const value = { ...payload(), evidenceSchema };
+    expect(isEvidenceReceiptPayloadV1(value)).toBe(valid);
+    expect(isSignedEvidenceReceipt({ ...signed(), payload: value })).toBe(valid);
+  });
+
   it("accept the receipt the server issues", () => {
     expect(isEvidenceReceiptPayloadV1(payload())).toBe(true);
     expect(isSignedEvidenceReceipt(signed())).toBe(true);

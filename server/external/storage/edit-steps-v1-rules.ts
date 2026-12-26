@@ -11,10 +11,11 @@ import {
 } from "../../domain/document/edit-step.ts";
 import { isMark, isPlainBlockType } from "../../domain/document/schema.ts";
 import { EvidenceContentNotSupportedV2 } from "../../domain/forensics/evidence-replay-v2.ts";
-import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
+import type { EvidenceEventV5 } from "../../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
 import { settleBlocks } from "./edit-steps-block-cache.ts";
 import { canonicalToTiptap, tiptapToCanonical, createEditorExtensions } from "./editor/index.ts";
+import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
  * Rules of the `ductus-edit-steps-v1` replayer (B-12, first step), shared by
@@ -286,13 +287,16 @@ function namesUnknownType(steps: unknown): boolean {
 }
 
 /** The steps of `event` applied to `document` in order, one claim per removed range. */
-export function* runEditStepsV1(document: PmNode, event: EvidenceEventV3): EditStepsV1Run {
+export function* runEditStepsV1(document: PmNode, event: EvidenceEventV5): EditStepsV1Run {
   const parsed = parseEditSteps(EDIT_STEP_FORMAT_V1, event.steps);
   if (!parsed.ok) {
     if (namesUnknownType(event.steps)) {
       throw new EvidenceContentNotSupportedV2(parsed.code);
     }
     refuse(parsed.code);
+  }
+  if (event.source === "lekta" && !hasLektaReplacementRange(document, parsed.steps)) {
+    refuse("lekta_range");
   }
   let current = document;
   for (const step of parsed.steps) {
