@@ -667,7 +667,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['assignmentId'] === 'string') &&
       local0.test(value['assignmentId']) &&
       (value['start'] !== undefined ? ((typeof value['start'] === 'boolean')) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['assignmentId', 'start'].includes(key))
+      (value['maxWorkSchemaVersion'] !== undefined ? ((((value['maxWorkSchemaVersion'] === 4)) || ((value['maxWorkSchemaVersion'] === 5)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['assignmentId', 'start', 'maxWorkSchemaVersion'].includes(key))
     )
   }
   })(),
