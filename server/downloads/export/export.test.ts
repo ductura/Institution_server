@@ -559,7 +559,9 @@ describe("stored DOCX v5", () => {
     const lines = entries(result.bytes)
       .get("content.xml")!
       .split(/<\/text:[hp]>/u)
-      .map((line) => line.replace(/<[^>]*>/gu, ""));
+      .map((line) =>
+        Array.from(line.matchAll(/(?:^|>)([^<>]+)(?=<|$)/gu), (match) => match[1]).join(""),
+      );
     const number = lines.find((line) => line.endsWith("Uvod"))?.replace(/\s*Uvod$/u, "");
     expect(number).toMatch(/^\d/u);
     expect(lines).toContain(`Vidi ${number}`);
