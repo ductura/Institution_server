@@ -2,11 +2,16 @@
 -- R-48, M8 v1: the server reader's ordered node IDs are part of contentSha256.
 -- The editor assigns different IDs. Keep no text and never fill in an old preview.
 SET LOCAL ROLE ductus_migrator;
-GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
+GRANT CREATE ON SCHEMA collaboration, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
 CREATE TABLE collaboration.import_preview_nodes (
-  import_id uuid PRIMARY KEY REFERENCES collaboration.import_event(import_id),
+  import_id uuid PRIMARY KEY,
+  institution_id uuid NOT NULL,
+  document_id text NOT NULL,
+  owner_id uuid NOT NULL,
+  FOREIGN KEY (import_id, institution_id, document_id, owner_id)
+    REFERENCES collaboration.import_event (import_id, institution_id, document_id, owner_id),
   node_ids uuid[] NOT NULL CHECK (
     array_ndims(node_ids) = 1 AND array_lower(node_ids, 1) = 1
     AND cardinality(node_ids) > 0 AND array_position(node_ids, NULL) IS NULL
@@ -19,6 +24,20 @@ CREATE POLICY import_preview_nodes_owner ON collaboration.import_preview_nodes
 CREATE TRIGGER import_preview_nodes_immutable BEFORE UPDATE OR DELETE OR TRUNCATE
   ON collaboration.import_preview_nodes FOR EACH STATEMENT
   EXECUTE FUNCTION collaboration.refuse_import_rewrite();
+
+-- Include the projection with its parent event in the institution's existing export class.
+DO $$
+DECLARE
+  v_def text := pg_catalog.pg_get_functiondef('app.institution_exit_sources()'::regprocedure);
+  v_line text := '    (''collaboration.import_event'', 13, ''{}''::text[]),' || E'\n';
+BEGIN
+  IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_line, '')) <> pg_catalog.length(v_line) THEN
+    RAISE EXCEPTION 'R-48: expected one import event source in institution_exit_sources';
+  END IF;
+  EXECUTE pg_catalog.replace(v_def, v_line,
+    v_line || '    (''collaboration.import_preview_nodes'', 13, ''{}''::text[]),' || E'\n');
+END
+$$;
 
 -- Only the server reader supplies the IDs. The original APIs keep their shape.
 CREATE FUNCTION collaboration.prepare_import_with_nodes(
@@ -49,11 +68,12 @@ BEGIN
   -- Same ordering as prepare_import_once, including calls through the old RPCs.
   PERFORM pg_advisory_xact_lock(hashtextextended('import_event:' || p_import_id, 0));
   PERFORM collaboration.lock_import_order(p_document_id);
-  IF EXISTS (SELECT 1 FROM collaboration.import_event e WHERE e.import_id = p_import_id) THEN
+  IF EXISTS (SELECT 1 FROM collaboration.import_event e
+              WHERE e.import_id = p_import_id AND e.institution_id = actor.institution_id) THEN
     -- A legacy request retried after rollout gets its original result, without IDs.
     IF NOT EXISTS (
       SELECT 1 FROM collaboration.import_event e
-        LEFT JOIN collaboration.import_preview_nodes n USING (import_id)
+        LEFT JOIN collaboration.import_preview_nodes n USING (import_id, institution_id, document_id, owner_id)
        WHERE e.import_id = p_import_id AND e.institution_id = actor.institution_id
          AND e.owner_id = actor.user_id AND e.document_id = p_document_id
          AND e.assignment_id = scope.assignment_id AND (n.import_id IS NULL OR n.node_ids = p_node_ids)
@@ -69,7 +89,8 @@ BEGIN
   SELECT * INTO STRICT prepared FROM collaboration.prepare_import(
     p_document_id, p_import_id, p_manifest, p_manifest_sha256, p_file_name);
   IF prepared.outcome = 'prepared' THEN
-    INSERT INTO collaboration.import_preview_nodes(import_id, node_ids) VALUES (p_import_id, p_node_ids);
+    INSERT INTO collaboration.import_preview_nodes(import_id, institution_id, document_id, owner_id, node_ids)
+    VALUES (p_import_id, actor.institution_id, p_document_id, actor.user_id, p_node_ids);
   END IF;
   RETURN QUERY SELECT prepared.outcome, prepared.base_revision, prepared.prepared_at;
 END
@@ -92,7 +113,7 @@ BEGIN
   RETURN QUERY
     SELECT n.node_ids, e.manifest::jsonb ->> 'contentSha256'
       FROM collaboration.import_event e
-      JOIN collaboration.import_preview_nodes n USING (import_id)
+      JOIN collaboration.import_preview_nodes n USING (import_id, institution_id, document_id, owner_id)
       JOIN collaboration.import_confirmation c USING (import_id, institution_id, document_id, owner_id)
      WHERE e.import_id = p_import_id AND e.institution_id = actor.institution_id
        AND e.institution_id = scope.institution_id AND e.document_id = p_document_id
@@ -107,10 +128,12 @@ REVOKE ALL ON FUNCTION collaboration.prepare_import_with_nodes(text,uuid,text,te
 GRANT EXECUTE ON FUNCTION collaboration.prepare_import_with_nodes(text,uuid,text,text,text,uuid[]),
   collaboration.confirmed_import_nodes(text,uuid,text,bigint) TO ductus_app;
 SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
+REVOKE CREATE ON SCHEMA collaboration, app FROM ductus_identity;
 RESET ROLE;
 
 -- migrate:down
+SET LOCAL ROLE ductus_migrator;
+GRANT CREATE ON SCHEMA app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 LOCK TABLE collaboration.import_preview_nodes IN ACCESS EXCLUSIVE MODE;
 DO $$
@@ -123,4 +146,12 @@ $$;
 DROP FUNCTION collaboration.confirmed_import_nodes(text,uuid,text,bigint);
 DROP FUNCTION collaboration.prepare_import_with_nodes(text,uuid,text,text,text,uuid[]);
 DROP TABLE collaboration.import_preview_nodes;
+DO $$
+BEGIN
+  EXECUTE pg_catalog.replace(pg_catalog.pg_get_functiondef('app.institution_exit_sources()'::regprocedure),
+    '    (''collaboration.import_preview_nodes'', 13, ''{}''::text[]),' || E'\n', '');
+END
+$$;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA app FROM ductus_identity;
 RESET ROLE;
