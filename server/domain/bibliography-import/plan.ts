@@ -4,10 +4,8 @@
 import { MAX_DOCUMENT_SOURCES } from "../document/index.ts";
 import { withId } from "./build.ts";
 import { createDuplicateIndex, type Duplicate, type KnownSource } from "./duplicates.ts";
-import { parseBibtex } from "./bibtex.ts";
-import { parseCslJson } from "./csl.ts";
-import { parseRis } from "./ris.ts";
-import type { EntryRejection, ImportFormat, ImportedEntry, ParsedFile } from "./types.ts";
+import { parseBibliography } from "./read.ts";
+import type { EntryRejection, ImportFormat, ImportedEntry } from "./types.ts";
 import type { DocumentSource } from "../document/index.ts";
 
 export type ImportPlan =
@@ -49,17 +47,6 @@ function judge(
   return count >= MAX_DOCUMENT_SOURCES ? { reason: "list_full" } : null;
 }
 
-function parse(format: ImportFormat, text: string, today: string): ParsedFile {
-  switch (format) {
-    case "bibtex":
-      return parseBibtex(text, today);
-    case "ris":
-      return parseRis(text, today);
-    case "csl-json":
-      return parseCslJson(text, today);
-  }
-}
-
 /**
  * `existing` is the work's list now. An entry that repeats an earlier added entry of the same
  * file is a duplicate of it. When the list would pass `MAX_DOCUMENT_SOURCES`, the entries past it
@@ -72,7 +59,7 @@ export function planImport(input: {
   readonly existing: readonly KnownSource[];
   readonly newId: () => string;
 }): ImportPlan {
-  const parsed = parse(input.format, input.text, input.today);
+  const parsed = parseBibliography(input.format, input.text, input.today);
   if (!parsed.ok) return parsed;
   const seen = createDuplicateIndex(input.existing);
   let count = input.existing.length;
