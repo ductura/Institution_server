@@ -1,4 +1,4 @@
-# Dokument v5: precrtano, poravnanje i uvlaka odlomka, popis do devet razina, neobavezna polja tablice i slike, nepotpun izvor
+# Dokument v5: precrtano, poravnanje i uvlaka odlomka, popis do devet razina, neobavezna polja tablice i slike, nepotpun izvor, navod više izvora
 
 ED-OGL-POPISI-SRV, `Risk: critical`. Ovaj ugovor je nasljednik [`document-schema-v4.md`](document-schema-v4.md) (dalje „ugovor v4”) i opisuje samo razliku prema njemu. Sve što ovdje nije rečeno vrijedi kako piše u ugovoru v4, a preko njega u ugovoru v3 i Ductusovu ugovoru v2. Određuje dokument v5, format koraka `ductus-edit-steps-v5`, v5 reviziju nula i datoteku konstanti za klijenta. Kod dolazi u tri PR-a iz odjeljka 11, a četiri neobavezna polja tablice i slike (odjeljci 2.4 do 2.7) u dva PR-a iz odjeljka 11.1.
 
@@ -7,6 +7,7 @@ Izvori:
 - vlasnikove odluke 19. 12. 2026. (Ductus#2074, c.7859409946 i c.7859574659): v5 = v4 uz oznaku precrtanog teksta, poravnanje i uvlaku odlomka te razinu stavke popisa od 0 do 8; radovi v4 ostaju v4, bez pretvorbe; glavna verzija ugovora 6.0.0 odobrena je za PR 2 (odjeljak 11);
 - ED-POB-64-SRV (Ductus#2077, 22. 12. 2026.; plan editora, ductura/.github#247): opis slike, širine stupaca, tekst oko slike i izvor grafikona kao neobavezna polja v5; rad v4 s njima se odbija;
 - ED-POB-26-SRV (26. 12. 2026.): nepotpun izvor ostaje u radu i nosi oznaku, a svaka vrsta izvora ima DOI, ISBN, izdanje, prevoditelja, niz, stranice i datum pristupa (odjeljak 2.12);
+- ED-POB-29-SRV (26. 12. 2026.): više izvora u jednom navodu, tekst prije i poslije izvora, navod bez autora i vrsta mjesta u izvoru (odjeljak 2.13);
 - ugovor v4 u cijelosti, osobito odjeljci 2.3 (razina stavke), 3 (oznake), 9 (koraci) i 10 (revizija nula);
 - postojeći kod: `server/domain/document/{schema,validate,validate-v4,validate-marks-v4,edit-step,revision-zero,equality,normalize,text-blocks,word-count,consumers-v4}.ts`.
 
@@ -21,7 +22,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 - `schemaVersion` je JSON broj `5`; ključevi, `cover` i granica od 2 MiB kao u v4, a `sources` kao u v4 osim odjeljka 2.12.
 - `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` s istim skupom blokova kao `4`. Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
-- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`.
+- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
 
 ## 2. Nova polja
@@ -182,6 +183,50 @@ Za 2.8 do 2.11 vrijedi: kad je `rows` nevaljan, polja se ne provjeravaju; dodava
 - Izvor koji vrijedi u v4 vrijedi u v5 s istim bajtovima. Radovi, pravila i hashovi v2 do v4 se ne mijenjaju: ondje je nepotpun izvor i dalje `SOURCE_FIELD_MISSING`, a novo polje `UNKNOWN_FIELD`.
 - **Ispis (izbor ugovora).** Nepotpun izvor ostaje u tekstu i u popisu. Dio kojeg nema izostavlja se, ništa se ne izmišlja, a na kraju stavke stoji `[nepotpuno]`. Bez autora stavka počinje naslovom, a naslov stoji i u navodu. Bez godine u navodu stoji oznaka na mjestu godine, a slovo uz godinu (a, b) se ne dodjeljuje.
 
+### 2.13 Navod više izvora
+
+```json
+{
+  "also": [{ "locator": "2", "locatorKind": "chapter", "sourceId": "…" }],
+  "locator": "3",
+  "prefix": "usp.",
+  "sourceId": "…",
+  "type": "citation"
+}
+```
+
+- Navod (`citation`), u tekstu i u `content` fusnote, zadržava polja iz v4 (`sourceId`, `locator`, `via`, `rq`) i prima još pet neobaveznih:
+
+| Polje            | Vrijednost                                                                                                                                         | Šifra                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `locatorKind`    | `page`, `chapter`, `article`, `paragraph` ili `point` (stranica, poglavlje, članak, stavak, točka); traži `locator` bez razmaka na početku i kraju | `CITATION_LOCATOR_KIND_INVALID`    |
+| `prefix`         | tekst prije izvora, 1 do 200 kodnih točaka, bez razmaka na rubu i bez prijeloma retka                                                              | `CITATION_PREFIX_INVALID`          |
+| `suffix`         | tekst poslije izvora, isto pravilo                                                                                                                 | `CITATION_SUFFIX_INVALID`          |
+| `suppressAuthor` | samo `true`: autora već imenuje rečenica; `false` i `null` nisu odsutno polje                                                                      | `CITATION_SUPPRESS_AUTHOR_INVALID` |
+| `also`           | 1 do 19 daljnjih izvora istog navoda                                                                                                               | `CITATION_ALSO_INVALID`            |
+
+- Član niza `also` je izvor sa `sourceId` i neobaveznim `locator`, `locatorKind`, `prefix`, `suffix`, `suppressAuthor` i `via`, po istim pravilima. `type`, `rq` i ugniježđeni `also` su `UNKNOWN_FIELD`. `rq` vrijedi za cijeli navod.
+- Redoslijed izvora je onaj koji je student zapisao; ispis ga ne mijenja. Isti izvor smije stajati više puta (npr. dva mjesta u istoj knjizi).
+- Navod jednog izvora bez novih polja ima iste bajtove kao u v4. Radovi i hashovi v2 do v4 se ne mijenjaju: ondje je svako novo polje `UNKNOWN_FIELD`.
+- `sourceId` koji nije u `sources` ostaje valjan, kao u v4, i za član niza `also`. U popis literature ulazi svaki imenovani izvor.
+- Zakoni i presude nisu dio ovog odjeljka (zaseban zadatak).
+
+**Ispis (izbor ugovora).** Svi izvori jednog navoda stoje u jednoj zagradi stila, odvojeni s `; `. `prefix` stoji ispred izvora uz razmak, a `suffix` iza njega uz zarez:
+
+| Stil      | Primjer                                                                |
+| --------- | ---------------------------------------------------------------------- |
+| FPZG      | `(usp. Alfa, 2020: 3; Beta, 1999: pogl. 2; 2020: čl. 5, bilj. 4)`      |
+| APA       | `(usp. Alfa, 2020, str. 3; Beta, 1999, pogl. 2; 2020, čl. 5, bilj. 4)` |
+| Chicago   | `(usp. Alfa 2020, 3; Beta 1999, pogl. 2; 2020, čl. 5, bilj. 4)`        |
+| IEEE      | `[usp. 1, str. 3; 2, pogl. 2; 1, čl. 5, bilj. 4]`                      |
+| Vancouver | `(usp. 1, str. 3; 2, pogl. 2; 1, čl. 5, bilj. 4)`                      |
+| Fusnote   | jedna fusnota, izvori odvojeni s `; `, točka na kraju                  |
+
+- `page` se ispisuje kao mjesto bez vrste. Ostale vrste imaju kraticu `pogl.`, `čl.`, `st.` i `t.` umjesto kratice stranice; ako mjesto već počinje tom kraticom, ne ponavlja se.
+- `suppressAuthor` u stilovima autor–godina izostavlja autora (ili naslov koji ga zamjenjuje). U brojčanim stilovima i u fusnotama ne mijenja ništa.
+- `Ibid.` se piše samo za jedan izvor bez `via` i `prefix`, i nikad nakon fusnote s više izvora, s `via` ili s `prefix`.
+- Izvor kojeg nema u popisu pokazuje svoju oznaku na svojem mjestu, bez teksta prije i poslije; ostali se ispisuju.
+
 ## 3. Oznaka precrtanog teksta (`strike`)
 
 | Oznaka    | Zapis      | Pravilo atributa |
@@ -222,6 +267,8 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Izvori (2.12).** Ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin i tekstni izvoz pišu nepotpun izvor s oznakom. Replay v5 čita i piše zapis izvora doslovno. Biblioteka izvora nije dio dokumenta. Zapis iz ovog odjeljka prima i vraća kroz `student.work-source-records.get` i `.put` (ugovor API-ja 1.486.0), a stare rute popisa i nastavnikov pregled vraćaju samo zapise koje i v2 može držati. Uvoz i izvoz literature zasad rade samo s potpunim zapisima.
 
+**Navod više izvora (2.13).** Popis literature, ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin, tekstni izvoz i brzi put nastavnika čitaju sve izvore navoda. Stari brojčani izvoz bez odabranog stila piše ih u jednoj uglatoj zagradi. `normalizeDocument` i usporedba verzija prenose polja kako su zapisana, a broj riječi ih ne čita, kao ni `locator`. Uvoz ih ne stvara.
+
 ## 9. Format koraka `ductus-edit-steps-v5`
 
 Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:
@@ -232,7 +279,8 @@ Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:
 4. **Precrtano.** `addMark` i `removeMark` rade i sa `strike`. Oznaka `strike` u sliceu bloka koda ili u `content` fusnote daje `invalid_node`.
 5. **Neobavezna polja atoma.** `alt`, `wrap` i `chartSource` na `image` te `columnWidths`, `widthPercent`, `align`, `rowHeights` i `columnAligns` na `table` su atributi istog imena. Kao svako neobavezno polje atoma u v4, odsutno polje se u koraku izostavlja, a `null` daje `invalid_value`. Nevaljana vrijednost daje `invalid_value` s putem atributa, polje na drugom čvoru i višak ključa u `chartSource` `unknown_field`. Promjena polja je zamjena cijelog atoma s istim `nodeId` (ugovor v4, odjeljak 9, točka 3).
 6. **Izvor.** `sourceSet` prima izvor po odjeljku 2.12; `removedSha256` je hash bajtova zapisa koji se zamjenjuje, pa i nepotpunog. Pogreška je `invalid_value` s putem polja. U formatu v4 takav je izvor `invalid_value`.
-7. **Izbor formata.** `parseEditSteps` prima pet formata (`ductus-edit-steps-v1` do `-v5`) i za nepoznat vraća `unsupported_format`. Format v4 i dalje odbija `align` i `indent` odlomka te polja iz točke 5 (`unknown_field`), `strike` (`invalid_mark`) i razinu iznad 2 (`invalid_value`). Replay nad radom v5 prima samo `ductus-edit-steps-v5`, a nad radom v4 samo `-v4` (PR 2); shema replaya v5 je zasebna, pa stanje jedne verzije ne prolazi replayer druge (`invalid_document`).
+7. **Navod.** Pet polja iz odjeljka 2.13 su atributi čvora `citation` istog imena. Odsutno polje se u koraku izostavlja, a `null` i nevaljana vrijednost daju `invalid_value` s putem polja (npr. `….also[0].suffix`); višak ključa je `unknown_field`. Promjena navoda je zamjena cijelog atoma. U shemu klijenta svih pet ulazi odjednom: replay prima uklonjeni raspon potpisan bez njih samo ako ih na svim navodima raspona nema.
+8. **Izbor formata.** `parseEditSteps` prima pet formata (`ductus-edit-steps-v1` do `-v5`) i za nepoznat vraća `unsupported_format`. Format v4 i dalje odbija `align` i `indent` odlomka te polja iz točaka 5 i 7 (`unknown_field`), `strike` (`invalid_mark`) i razinu iznad 2 (`invalid_value`). Replay nad radom v5 prima samo `ductus-edit-steps-v5`, a nad radom v4 samo `-v4` (PR 2); shema replaya v5 je zasebna, pa stanje jedne verzije ne prolazi replayer druge (`invalid_document`).
 
 ## 10. v5 revizija nula i otvaranje rada kao v5
 
@@ -275,6 +323,10 @@ Odjeljak 2.12 mijenja zatvoreni zapis izvora, ali ulazi u v5 bez nove verzije, j
 
 Zato vrijedi redoslijed: WEB prvo preuzima čitač izvora i ispis iz ovog odjeljka, a tek onda šalje `maxWorkSchemaVersion: 5`. Nakon prvog rada v5 u uporabi ovakva promjena više nije moguća bez nove verzije ili prethodne nadogradnje svih čitača.
 
+### 11.3 Navod više izvora: v5, bez v6
+
+Odjeljak 2.13 samo dodaje neobavezna polja, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem. Čitač koji ih ne zna takav rad odbija (`UNKNOWN_FIELD`) i ništa ne prepisuje. Zato bez nove verzije vrijedi isti razlog i isti uvjet kao u odjeljku 11.2: WEB prvo preuzima čitač i ispis navoda, a tek onda šalje `maxWorkSchemaVersion: 5` i nova polja.
+
 ## 12. Klase ulaza i obavezni testovi
 
 Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni vektori v4 preimenovani u verziju 5 daju isti ishod, osim razine 3 koja je u v5 valjana). Novo:
@@ -303,20 +355,29 @@ Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni ve
 | 87    | svako novo polje na granici i preko nje, u svakoj vrsti; polje druge vrste; spremljena oznaka                                                            | prihvat; šifra iz 2.12; `UNKNOWN_FIELD`                                                                          |
 | 88    | nepotpun izvor i novo polje u dokumentu i koraku v4; u koraku i replayu v5                                                                               | `SOURCE_FIELD_MISSING`, `UNKNOWN_FIELD`, `invalid_value`; prihvat                                                |
 | 89    | ispis nepotpunog izvora u svakom stilu, u Wordu i ODT-u                                                                                                  | stavka s oznakom; potpun izvor bez nje                                                                           |
+| 90    | navod sa svim poljima iz 2.13, u tekstu i u fusnoti; `also` s 1 i 19 članova, isti izvor dvaput; svako polje na granici                                  | prihvat                                                                                                          |
+| 91    | `locatorKind` bez `locator`, uz razmak na rubu, druga vrijednost; prazan, predug i neuredan `prefix` i `suffix`; `suppressAuthor: false`; `null`         | šifra iz 2.13                                                                                                    |
+| 92    | `also` prazan, s 20 članova, nije niz; član s `type`, `rq`, `also` ili bez `sourceId`                                                                    | `CITATION_ALSO_INVALID`; `UNKNOWN_FIELD`, `CITATION_SOURCE_ID_INVALID`                                           |
+| 93    | polja 2.13 u v2 do v4; u koraku v5 s vrijednosti i s `null`; raspon potpisan shemom bez njih, s vrijednosti i bez nje                                    | `UNKNOWN_FIELD`; prihvat, `invalid_value`; prihvat bez vrijednosti, inače `removed_range_hash`                   |
+| 94    | ispis navoda iz 2.13 u svakom stilu, u Wordu, ODT-u i brzom putu; navod bez novih polja                                                                  | tablica iz 2.13; isti tekst kao u v4                                                                             |
 
 Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument v5 s istim bajtovima; provjera je idempotentna; dokument v4 s poljem ili oznakom iz ovog ugovora v4 odbija točnom šifrom, a isti preimenovan u 5 prihvaća; nad pokvarenim dokumentom v4 obje verzije daju iste pogreške. Generatori i vektori koriste samo izmišljene podatke.
 
 ## Za klijenta
 
-- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `chartKinds`, `markOrder` te polja i granice izvora (`sourceRequired`, `sourceOptional`, `sourceTypeFields`, `maxSourceEditionCodePoints`, `maxSourceSeriesCodePoints`, `maxSourceDoiLength`, `maxSourceTranslators`). Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta i `API_VERSION` se ne mijenjaju.
+- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `chartKinds`, `markOrder` te polja i granice izvora (`sourceRequired`, `sourceOptional`, `sourceTypeFields`, `maxSourceEditionCodePoints`, `maxSourceSeriesCodePoints`, `maxSourceDoiLength`, `maxSourceTranslators`) i navoda (`citationAddedFields`, `citationLocatorKinds`, `maxCitationAffixCodePoints`, `maxCitationAlso`). Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta se ne mijenjaju. Za polja navoda iz 2.13 `API_VERSION` je 1.492.0.
 - Editor v5 zadanu vrijednost ne piše: lijevo poravnanje, uvlaka 0 i razina 0 šalju se kao `null` (odsutno). Tab i Shift+Tab mijenjaju razinu od 0 do 8.
 - Zadano stanje tablice i slike isto se ne piše: jednake širine, slika bez teksta sa strane i prazan opis znače da polja nema. Na atomu se odsutno polje izostavlja, ne šalje se kao `null` (odjeljak 9, točka 5).
 - Dok rad nije v5 (odjeljak 10), klijent šalje dokument i korake verzije revizije nula rada, a polja i oznaku iz ovog ugovora ne šalje.
 
 - Izvor je nepotpun kad mu nedostaje neko polje iz `sourceTypeFields[type].complete`. Klijent to računa pri prikazu i ne šalje.
+- Navod jednog izvora bez dodataka klijent piše kao u v4: bez `also`, bez praznog `prefix` i bez `suppressAuthor: false`. Kad student ukloni prvi izvor, prvi član niza `also` postaje polja navoda.
 
 ## Poznate granice
 
+- `prefix` i `suffix` su običan tekst, bez kurziva. Tekst u njima ne ulazi u broj riječi.
+- Navod više izvora u ispisu nije presložen po abecedi ni po godini, ni kad to stil traži; izvori istog autora se ne sažimaju u `(Alfa, 2019, 2020)`.
+- Samo jedna vrsta mjesta po izvoru: „čl. 5. st. 2.” piše se kao `article` s tekstom `5. st. 2.`.
 - Odsutno polje izvora znači „nedostaje”. Dokument ne razlikuje izvor koji stvarno nema autora ili godinu od nedovršenog zapisa.
 - DOI, ISBN, izdanje, prevoditelja i niz nijedan stil još ne ispisuje, kao ni datum pristupa i stranice izvan vrsta koje ih imaju u v4.
 - Granice (uvlaka 5, devet razina) su vlasnikova odluka i izbor ugovora; nisu izmjerene na stvarnim radovima.

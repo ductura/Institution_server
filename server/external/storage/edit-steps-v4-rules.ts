@@ -9,6 +9,7 @@ import { Step } from "@tiptap/pm/transform";
 
 import {
   BLOCK_ATOM_TYPES_V4,
+  CITATION_ADDED_FIELDS_V5,
   LIST_ITEM_TYPES,
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
@@ -45,7 +46,8 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  * `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2; docs/contracts/
  * document-schema-v5.md §9), which is v4 with the schema of v5: a paragraph
  * also has `align` and `indent`, a table `columnWidths` and its look, an image `alt`,
- * `wrap` and `chartSource` (ED-POB-64-SRV-2), and `strike` is a mark. Each
+ * `wrap` and `chartSource` (ED-POB-64-SRV-2), a citation the fields of §2.13,
+ * and `strike` is a mark. Each
  * version reads only its own format and its own documents. Shared by
  * any driver like the v1 to v3 rules: no Node module is imported here; the
  * driver checks each claim's hash (`edit-steps-v4-replayer.ts`).
@@ -107,8 +109,9 @@ const optional = (names: readonly string[]) =>
 const attrsOf = (req: readonly string[], opt: readonly string[]) =>
   Object.fromEntries([...required(req), ...optional(["nodeId", ...opt])]);
 
-/** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.7), by node type. */
-const ADDED_ATOM_FIELDS_V5: Readonly<Record<"image" | "table", readonly string[]>> = {
+/** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.13), by node type. */
+const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
+  citation: CITATION_ADDED_FIELDS_V5,
   image: ["alt", "chartSource", "wrap"],
   table: ["columnWidths", ...TABLE_LOOK_FIELDS],
 };
@@ -131,6 +134,7 @@ const ADDED_TOGETHER_V5: readonly FieldGroup[] = [
   ...ADDED_ATOM_FIELDS_V5.image.map((field) => [["image"], [field]] as const),
   [["table"], ["columnWidths"]],
   [["table"], TABLE_LOOK_FIELDS],
+  [["citation"], CITATION_ADDED_FIELDS_V5],
 ];
 
 const schemas = new Map<RichSchemaVersion, Schema>();
@@ -148,7 +152,8 @@ export function editStepsV4Schema(): Schema {
 /**
  * The ProseMirror schema of document v5 (v5 §9 t. 1 and 4): that of v4, a
  * paragraph also with `align` and `indent` (default `null`, an absent field),
- * a table and an image also with their added fields (the same default; §9 t. 5),
+ * a table, an image and a citation also with their added fields (the same
+ * default; §9 t. 5 and 8),
  * and `strike` after `underline`, in the order of `MARK_V5_ORDER`. The level
  * of a list item is an attribute as in v4; its range is the reader's to check.
  */
@@ -160,7 +165,7 @@ function richSchema(version: RichSchemaVersion): Schema {
   const cached = schemas.get(version);
   if (cached) return cached;
   const v5 = version === 5;
-  const added = (type: "image" | "table") => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
+  const added = (type: "citation" | "image" | "table") => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
   const inlineAtom = (name: string) => ({
     group: "inline",
     inline: true,
@@ -168,6 +173,7 @@ function richSchema(version: RichSchemaVersion): Schema {
     attrs: Object.fromEntries([
       ...required(INLINE_ATOMS[name]!.required),
       ...optional(INLINE_ATOMS[name]!.optional),
+      ...optional(name === "citation" ? added(name) : []),
     ]),
   });
   const textBlock = (content: string, opt: readonly string[] = []) => ({
@@ -356,11 +362,11 @@ export function editStepJsonV4(pmJson: unknown): unknown {
  * knows, so where a client's schema lacks an optional field, the range it
  * signed has no such key while this schema writes `null`: `content` of a
  * footnote and, in v4, `level` of a list item in the browser's editor; the
- * added fields of an image and a table in the older v5 clients.
+ * added fields of an image, a table and a citation in the older v5 clients.
  *
  * One schema wrote the whole range, so a group of fields is left out of every
  * node or of none, and only while it is `null` on all of them: a value the
- * document holds is never dropped from the claim. That gives at most 2^6 forms
+ * document holds is never dropped from the claim. That gives at most 2^7 forms
  * in v5 and 2^2 in v4, each the same content, and only for a range that holds
  * such nodes.
  */
