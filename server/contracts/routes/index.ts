@@ -90,6 +90,8 @@ export {
   BIBLIOGRAPHY_TEXT_MAX,
   studentSourcesRoutes,
   WorkSourceRecord,
+  WorkSourceRecordV5,
+  WorkSourceV5,
 } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {

@@ -57,6 +57,7 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['institution.work_source_record_valid(uuid,jsonb)',
+                             'institution.work_source_record_v5_valid(uuid,jsonb)',
                              'institution.work_source_access(uuid,uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'only the owner executes the shape check and the relation helper'

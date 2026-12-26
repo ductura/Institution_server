@@ -584,6 +584,15 @@ const SAVE_SOURCE: Step = {
   headers: ORIGIN,
   body: { record: WORK_SOURCE },
 };
+const SOURCE_RECORDS = `${STUDENT_ASSIGNMENT}/source-records`;
+/** ED-POB-26-SRV: a source without its author, year and publisher. */
+const SAVE_INCOMPLETE: Step = {
+  ...SAVE_SOURCE,
+  path: `${SOURCE_RECORDS}/${WORK_SOURCE.id}`,
+  body: {
+    record: { id: WORK_SOURCE.id, type: "book", title: WORK_SOURCE.title, place: "Lipovac" },
+  },
+};
 const SOURCE_NOTES = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/notes`;
 const NOTE_ID = randomUUID();
 const ADD_NOTE: Step = {
@@ -3159,6 +3168,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student.work-sources.put": { request: SAVE_SOURCE },
+  "student.work-source-records.get": {
+    before: [SAVE_SOURCE],
+    request: { path: SOURCE_RECORDS, as: "student" },
+  },
+  "student.work-source-records.put": { request: SAVE_INCOMPLETE },
   "student.work-sources.check.post": {
     before: [SAVE_SOURCE],
     request: {
@@ -7357,6 +7371,22 @@ function routeOf(step: Step): RouteId {
 const ROUTES = Object.keys(ROUTE_TABLE) as RouteId[];
 
 describe("dev fake server covers the whole contract", () => {
+  it("keeps an incomplete source with its mark and out of the v2 list", async () => {
+    const state = createState();
+    const saved = await run(state, SAVE_INCOMPLETE);
+    expect(saved.status).toBe(200);
+    expect(JSON.parse(saved.body)).toMatchObject({ missing: ["authors", "year", "publisher"] });
+    const read = SCENARIOS["student.work-sources.get"].request;
+    expect(JSON.parse((await run(state, read)).body)).toEqual({ sources: [] });
+    expect((await run(state, SAVE_SOURCE)).status).toBe(404);
+    const records: Step = { path: SOURCE_RECORDS, as: "student" };
+    expect((await run(state, records)).body).toBe(`{"sources":[${saved.body}]}`);
+    const complete = { ...SAVE_INCOMPLETE, body: { record: { ...WORK_SOURCE, doi: "10.1234/x" } } };
+    expect((await run(state, complete)).status).toBe(200);
+    expect(JSON.parse((await run(state, read)).body)).toMatchObject({
+      sources: [{ id: WORK_SOURCE.id, doi: "10.1234/x", undated: false }],
+    });
+  });
   it("refuses a work source whose record lacks its fields, and stores nothing", async () => {
     const state = createState();
     const step = { ...SAVE_SOURCE, body: { record: { id: WORK_SOURCE.id } } };
