@@ -10,6 +10,14 @@ import type { WithActor } from "./with-actor.ts";
  * failed read, a row of another form); the caller decides what that means.
  */
 export type EvidenceCommitHistory = {
+  /** Immutable M8 confirmation at exactly the revision the event extends. */
+  confirmedImport?(
+    token: string,
+    documentId: string,
+    importId: string,
+    manifest: string,
+    base: number,
+  ): Promise<{ previewNodeIds: string[]; contentSha256: string } | null | "unavailable">;
   /** The canonical body of the work's document with this hash, as the commits kept it. */
   documentAt(token: string, documentId: string, contentHash: string): Promise<string | null>;
   /**
@@ -38,6 +46,29 @@ const OTHER_SESSION_SQL = `SELECT EXISTS (
 /** F4S-08, F4S-09: the history reads over the web role's withActor; a fault is null. */
 export function createEvidenceCommitHistory(withActor: WithActor): EvidenceCommitHistory {
   return {
+    async confirmedImport(token, documentId, importId, manifest, base) {
+      try {
+        const { rows } = await withActor(token, (tx) =>
+          tx.query<{ previewNodeIds: string[]; contentSha256: string }>(
+            `SELECT preview_node_ids AS "previewNodeIds", content_sha256 AS "contentSha256" FROM collaboration.confirmed_import_nodes($1::text,$2::uuid,$3::text,$4::bigint)`,
+            [documentId, importId, manifest, base],
+          ),
+        );
+        const row = rows[0];
+        if (!rows.length) return null;
+        if (
+          rows.length !== 1 ||
+          !row ||
+          !Array.isArray(row.previewNodeIds) ||
+          !row.previewNodeIds.every((id) => typeof id === "string") ||
+          typeof row.contentSha256 !== "string"
+        )
+          return "unavailable";
+        return { previewNodeIds: row.previewNodeIds, contentSha256: row.contentSha256 };
+      } catch {
+        return "unavailable";
+      }
+    },
     async documentAt(token, documentId, contentHash) {
       try {
         const { rows } = await withActor(token, (tx) =>

@@ -146,15 +146,17 @@ function setup(
   const withActor: WithActor = async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(text, values = []) {
-        const kind = text.includes("studio_receipt_matches")
-          ? "studio"
-          : text.includes("evidence_commit_context")
-            ? "context"
-            : text.includes("evidence.document_revision")
-              ? "revision0"
-              : text.includes("document_kind")
-                ? "kind"
-                : "commit";
+        const kind = text.includes("confirmed_import_nodes")
+          ? "ordinary"
+          : text.includes("studio_receipt_matches")
+            ? "studio"
+            : text.includes("evidence_commit_context")
+              ? "context"
+              : text.includes("evidence.document_revision")
+                ? "revision0"
+                : text.includes("document_kind")
+                  ? "kind"
+                  : "commit";
         // The reads of revision 0 and of the work's kind (SRV-V14-SHEET-COMMIT)
         // are kept apart, so `queries` stays context and commit.
         (kind === "revision0" ? zeroReads : kind === "kind" ? kindReads : queries).push({
@@ -162,7 +164,7 @@ function setup(
           values,
         });
         const row =
-          kind === "studio"
+          kind === "studio" || kind === "ordinary"
             ? { matched: true }
             : kind === "context"
               ? snake(contextRow)
@@ -1456,4 +1458,108 @@ it("binds the recorder's text, image and code projections to the signed digest a
     ],
   ]);
   expect(queries[2]?.values[6]).toEqual(createHash("sha256").update(segment).digest("hex"));
+});
+
+describe("M8 confirmed file insert", () => {
+  const preview = {
+    previewNodeIds: ["0bb254d3-7e99-4230-94ca-12701dd25b7c"],
+    contentSha256: "160c356932a2323e0b17fbc9b7ece0e50cc6617b5480a5020c53f622eac1f4ce",
+  };
+  const id = "56255150-bdfa-4980-bff0-eb0d9c96eb24";
+  const document = Buffer.from(
+    canonicalizeJcs({
+      schemaVersion: 4,
+      sources: [],
+      nodes: [{ type: "paragraph", id, children: [{ type: "text", text: "Žaba.", marks: [] }] }],
+    }),
+  );
+  const hash = createHash("sha256").update(document).digest("hex");
+  const original = JSON.parse(
+    readFileSync(new URL("./fixtures/studio-segment.json", import.meta.url), "utf8"),
+  ) as { events: Record<string, unknown>[] };
+  const event = {
+    ...original.events[0],
+    afterDocumentHash: hash,
+    steps: [
+      {
+        from: 0,
+        to: 0,
+        stepType: "replace",
+        slice: {
+          content: [
+            {
+              type: "paragraph",
+              attrs: { nodeId: null, variantGroup: null },
+              content: [{ text: "Žaba.", type: "text" }],
+            },
+          ],
+        },
+      },
+      {
+        from: 7,
+        to: 9,
+        stepType: "replace",
+        removedSha256: "4816c30b2bd2632cb50bc18cb0661dcb951358533a0be388d250479efab2d990",
+      },
+      { attr: "nodeId", pos: 0, stepType: "attr", value: id },
+    ],
+  };
+  const segment = Buffer.from(
+    canonicalizeJcs({ ...original, events: [event], finalDocumentHash: hash }),
+  );
+  const request = { segment, document, documentId: "doc-a", baseRevision: 0 };
+  const testCommit = (receipt: typeof preview | null | "unavailable", transactionKnown = false) =>
+    setup(
+      {
+        ...CONTEXT_ROW,
+        currentRevision: "0",
+        documentHash: REVISION_ZERO_V4_SHA256,
+        headSegmentHash: null,
+        lastSequenceTo: "0",
+        evidenceProfileId: "standard-v1",
+        transactionKnown,
+      },
+      REVISION_ZERO_V4_SHA256,
+      4,
+      {
+        now: () => Date.parse("2026-12-19T16:00:00.000Z"),
+        acceptV4: true,
+        textReplayerOf: () => createEditStepsV4Replayer(),
+        history: {
+          confirmedImport: async () => receipt,
+          documentAt: async () => null,
+          otherSessionBetween: async () => false,
+        },
+      },
+    );
+  it.each([false, true])(
+    "rechecks the preview under the actor transaction before commit, retry=%s",
+    async (known) => {
+      const { run, queries, payloads } = testCommit(preview, known);
+      expect(await run(request)).toMatchObject({ status: "stale_base" });
+      expect(queries.map((q) => q.kind)).toEqual(["context", "ordinary", "commit"]);
+      expect(queries[1]?.values).toEqual([
+        "doc-a",
+        original.events[0]?.importId,
+        original.events[0]?.importManifestSha256,
+        0,
+        preview.previewNodeIds,
+        preview.contentSha256,
+      ]);
+      expect(payloads.putImmutable).toHaveBeenCalledTimes(known ? 0 : 1);
+    },
+  );
+  it.each([
+    null,
+    { ...preview, contentSha256: "0".repeat(64) },
+    { ...preview, previewNodeIds: [id] },
+  ])("refuses a missing or substituted confirmation before storage %j", async (receipt) => {
+    const { run, queries, payloads } = testCommit(receipt);
+    expect(await run(request)).toEqual({ status: "invalid" });
+    expect(queries.map((q) => q.kind)).toEqual(["context"]);
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+  });
+  it("distinguishes a failed confirmation read from a rejected receipt", async () => {
+    expect(await testCommit("unavailable").run(request)).toMatchObject({ status: "unavailable" });
+  });
 });

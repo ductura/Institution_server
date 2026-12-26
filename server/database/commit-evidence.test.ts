@@ -144,6 +144,7 @@ const DATA_STATEMENTS = new Set([
   "CALL",
 ]);
 type Script = {
+  ordinary?: unknown[];
   studio?: unknown[];
   commit: unknown[];
   keys?: unknown[];
@@ -164,17 +165,19 @@ function database(script: Script, failAt?: "commit" | "bind") {
         if (!DATA_STATEMENTS.has(leadingKeyword(text))) {
           throw new Error(`withActor: ${leadingKeyword(text)} statement is not allowed`);
         }
-        const kind = text.includes("studio_receipt_matches")
-          ? "studio"
-          : text.includes("commit_evidence_segment")
-            ? "commit"
-            : text.includes("attach_receipt_signature")
-              ? "attach"
-              : text.includes("signing_key")
-                ? "keys"
-                : text.includes("bind_suggestion_application")
-                  ? "bind"
-                  : "context";
+        const kind = text.includes("confirmed_import_nodes")
+          ? "ordinary"
+          : text.includes("studio_receipt_matches")
+            ? "studio"
+            : text.includes("commit_evidence_segment")
+              ? "commit"
+              : text.includes("attach_receipt_signature")
+                ? "attach"
+                : text.includes("signing_key")
+                  ? "keys"
+                  : text.includes("bind_suggestion_application")
+                    ? "bind"
+                    : "context";
         ran.push(kind);
         if (kind === "bind") bound.push(values);
         if (failAt === kind) throw new Error("connection reset: secret detail");
@@ -228,6 +231,31 @@ describe("readContext", () => {
 
 describe("commit", () => {
   const evidenceSchema = "ductus-evidence-segment-v4" as const;
+  it.each(["deferred", "inline"] as const)(
+    "requires a current M8 match before %s reservation",
+    async (mode) => {
+      for (const ordinary of [[], [{ matched: false }], [{ matched: true }, { matched: true }]]) {
+        const db = database({ ordinary, commit: [reserved()] });
+        const s = signer();
+        const input = {
+          ...INPUT,
+          descriptor: { ...DESCRIPTOR, evidenceSchema },
+          aiTransferLinks: [],
+          ordinaryImport: {
+            importId: "68bc2905-0d15-47ab-aae3-741f35976b85",
+            manifest: "a".repeat(64),
+            previewNodeIds: ["56255150-bdfa-4980-bff0-eb0d9c96eb24"],
+            contentSha256: "b".repeat(64),
+          },
+        };
+        expect(
+          await createEvidenceCommitter(db.withActor, s.provider).commit("t", input, mode),
+        ).toEqual({ status: "invalid" });
+        expect(s.calls).toHaveLength(0);
+        expect(db.ran).toEqual(["ordinary"]);
+      }
+    },
+  );
   const studioInput = {
     ...INPUT,
     descriptor: { ...DESCRIPTOR, evidenceSchema },

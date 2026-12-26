@@ -19,6 +19,24 @@ describe("createEvidenceCommitHistory", () => {
       });
     return { history: createEvidenceCommitHistory(withActor), calls };
   };
+  it("reads a confirmed M8 preview only at the given base under the session", async () => {
+    const row = {
+      previewNodeIds: ["56255150-bdfa-4980-bff0-eb0d9c96eb24"],
+      contentSha256: "a".repeat(64),
+    };
+    const args = ["doc", "68bc2905-0d15-47ab-aae3-741f35976b85", "b".repeat(64), 7] as const;
+    const { history, calls } = reader([row]);
+    expect(await history.confirmedImport!("t", ...args)).toEqual({
+      previewNodeIds: row.previewNodeIds,
+      contentSha256: row.contentSha256,
+    });
+    expect(calls).toEqual([
+      { token: "t", text: expect.stringContaining("confirmed_import_nodes"), values: args },
+    ]);
+    expect(await reader([]).history.confirmedImport!("t", ...args)).toBeNull();
+    for (const result of [[row, row], [{}], new Error("offline")])
+      expect(await reader(result).history.confirmedImport!("t", ...args)).toBe("unavailable");
+  });
   const QUERY = { documentId: "dok-1", fromRevision: 1, toRevision: 3, sessionId: "sesija-1" };
 
   it("reads the kept body of one hash of the session's own work", async () => {

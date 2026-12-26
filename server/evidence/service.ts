@@ -8,6 +8,7 @@
 // only after the one before it passed.
 import type {
   EvidenceAiTransferLink,
+  EvidenceCommitInput,
   EvidenceCommitOutcome,
   EvidenceCommitSigning,
   EvidenceCommitHistory,
@@ -44,6 +45,7 @@ import { workKindOfContext } from "./ingest/index.ts";
 import { sheetStepReplayer, verifySheetCommit } from "./sheet/index.ts";
 import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
+import { ordinaryImportContentSha256 } from "./ordinary-import.ts";
 import { studioLinksOf } from "./studio-links.ts";
 
 export type EvidenceCommitRequest = {
@@ -389,16 +391,44 @@ async function prepareAndCommit(
   // open where acceptV4 is set (both v4 paths), for AI transfer, whose
   // link the commit RPC checks against its record (20261220490000), and for an
   // explicit Studio import, which needs both a replayable event and an
-  // immutable owner receipt (studioLinksOf). A generic import and an import or
+  // immutable owner receipt (studioLinksOf). Plain M8 needs a separate owner
+  // confirmation and exact replay of the preview. An unbound import and an import or
   // AI origin of a paste stay refused before storage.
   // PASTE-IZVOR-SRV: evidence.commit-paste.post opens the source of a paste
   // as well. Its claim is shape only here; whether a Ductura document held the
   // text is decided later from the work's immutable revisions (contract
   // paste-source-v1, "Presuda"), never by refusing the segment (D2, D3).
   const pasteSource = deps.acceptPasteSource === true;
-  const studioLinks = studioLinksOf(s);
+  const studio = studioLinksOf(s);
+  const studioLinks = studio ?? [];
+  const first = s.events[0];
+  const ordinary = studio === null && first?.source === "import" ? first : null;
+  let ordinaryImport: EvidenceCommitInput["ordinaryImport"];
+  if (ordinary) {
+    const format = s.captureContext.transactionFormat;
+    if (
+      kind !== "text" ||
+      (format !== "ductus-edit-steps-v4" && format !== "ductus-edit-steps-v5") ||
+      s.events.slice(1).some((e) => e.source === "import") ||
+      !deps.history?.confirmedImport
+    )
+      return { status: "invalid" };
+    const { importId, importManifestSha256: manifest } = ordinary;
+    const preview = await deps.history.confirmedImport(
+      token,
+      documentId,
+      importId,
+      manifest,
+      baseRevision,
+    );
+    if (preview === "unavailable")
+      return { status: "unavailable", stage: "context", code: "context_failed" };
+    if (!preview) return { status: "invalid" };
+    ordinaryImport = { importId, manifest, ...preview };
+  }
+  const requiresReplay = studioLinks.length > 0 || ordinary !== null;
   if (
-    studioLinks === null ||
+    (studio === null && !ordinary) ||
     (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 &&
       (deps.acceptV4 !== true || !isOpenV4(s, pasteSource)))
   ) {
@@ -443,7 +473,7 @@ async function prepareAndCommit(
     }
     // F4S-08, F4S-V4-REPLAY: a segment of any kind is signed only when its
     // steps reproduce its document from the current revision.
-    if (studioLinks.length && history === undefined) return { status: "invalid" };
+    if (requiresReplay && history === undefined) return { status: "invalid" };
     if (history !== undefined) {
       const budget = deps.stepCheckBudget ?? DEFAULT_STEP_CHECK_BUDGET;
       const check = async (
@@ -453,13 +483,25 @@ async function prepareAndCommit(
           (await history.documentAt(token, documentId, state.documentHash)) ??
           revisionZeroOf(kind, context.documentSchemaVersion);
         const verdict = body === null ? "not_checked" : await run(body);
-        return verdict === "refused" || (studioLinks.length > 0 && verdict !== "ok");
+        if (verdict === "refused" || (requiresReplay && verdict !== "ok")) return true;
+        if (ordinary && ordinaryImport && body !== null) {
+          const snapshot = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(body));
+          if (!snapshot.ok || snapshot.sha256 !== state.documentHash) return true;
+          return (
+            ordinaryImportContentSha256({
+              before: snapshot.document,
+              steps: ordinary.steps,
+              ...ordinaryImport,
+            }) === null
+          );
+        }
+        return false;
       };
       const textReplayer =
         kind === "text" && deps.textReplayerOf !== undefined
           ? deps.textReplayerOf(context.documentSchemaVersion)
           : null;
-      if (studioLinks.length && textReplayer === null) return { status: "invalid" };
+      if (requiresReplay && textReplayer === null) return { status: "invalid" };
       let refused = false;
       if (kind === "slides") {
         refused = await check((body) =>
@@ -527,6 +569,7 @@ async function prepareAndCommit(
       storageRef,
       snapshot: snapshotText,
       aiTransferLinks: aiTransferLinksOf(s),
+      ...(ordinaryImport ? { ordinaryImport } : {}),
       ...(studioLinks.length ? { studioLinks } : {}),
       // F4-EDI-R05-SRV (B3): the client's resolution, checked in t. 3.1.
       resolution:

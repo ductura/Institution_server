@@ -70,6 +70,12 @@ export type EvidenceCommitInput = {
    */
   aiTransferLinks: readonly EvidenceAiTransferLink[] | null;
   /** Extracted only from verified v4 bytes covered by the signed segmentHash. */
+  ordinaryImport?: {
+    importId: string;
+    manifest: string;
+    previewNodeIds: readonly string[];
+    contentSha256: string;
+  };
   studioLinks?: readonly {
     importId: string;
     packageHash: string;
@@ -323,6 +329,25 @@ async function runCommit(
 ): Promise<EvidenceCommitOutcome> {
   // Same actor transaction, before reserving either an inline or deferred
   // signature. A retry must match the immutable receipt too.
+  if (input.ordinaryImport) {
+    const link = input.ordinaryImport;
+    // The verified segment contains one such event at its start. The commit RPC
+    // consumes this base once, or returns the receipt for the identical retry.
+    const checked = await tx.query<{ matched: boolean }>(
+      `SELECT preview_node_ids = $5::uuid[] AND content_sha256 = $6::text AS matched
+       FROM collaboration.confirmed_import_nodes($1::text,$2::uuid,$3::text,$4::bigint)`,
+      [
+        input.documentId,
+        link.importId,
+        link.manifest,
+        input.baseRevision,
+        link.previewNodeIds,
+        link.contentSha256,
+      ],
+    );
+    if (checked.rows.length !== 1 || checked.rows[0]?.matched !== true)
+      return { status: "invalid" };
+  }
   for (const link of input.studioLinks ?? []) {
     const checked = await tx.query<{ matched: boolean }>(
       "SELECT collaboration.studio_receipt_matches($1::text,$2::uuid,$3::text,$4::text[],$5::timestamptz,$6::text[]) AS matched",
