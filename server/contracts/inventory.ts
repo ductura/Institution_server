@@ -545,6 +545,14 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  "app/api/student/assignments/[assignmentId]/bibliography-records/route.ts": {
+    methods: ["POST"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/teacher/works/[documentId]/source-guidance-records/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   // SRV-7C (Ductus#2028, wave 7): the work's source list; Ductus has no such routes.
   "app/api/student/assignments/[assignmentId]/sources/route.ts": {
     methods: ["GET"],

@@ -232,6 +232,43 @@ describe("listRecords and saveRecord", () => {
     ).toMatchObject({ status: "duplicate" });
     expect(seen).toHaveLength(2);
   });
+
+  it("imports an incomplete candidate under the lock of the list, marked as v5's own", async () => {
+    const { port, seen } = fake([], [], [HELD]);
+    expect(
+      await port.importRecord(TOKEN, { assignmentId: ASSIGNMENT, record: INCOMPLETE }),
+    ).toMatchObject({ status: "saved", source: { id: SOURCE, record: INCOMPLETE } });
+    expect(seen).toHaveLength(3);
+    expect(seen[1]?.sql).toContain("institution.work_source_records(");
+    expect(seen[2]?.sql).toContain("institution.save_work_source_record(");
+    expect(seen[2]?.values.at(-1)).toBe(true);
+  });
+
+  it("does not save a repeat, and refuses a record v5 does not hold before the database", async () => {
+    const other = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const { port, seen } = fake([], [HELD]);
+    expect(
+      await port.importRecord(TOKEN, {
+        assignmentId: ASSIGNMENT,
+        record: { ...INCOMPLETE, id: other },
+      }),
+    ).toEqual({ status: "duplicate", of: SOURCE, by: "title" });
+    expect(seen).toHaveLength(2);
+    for (const input of [
+      { assignmentId: ASSIGNMENT, record: { id: other, type: "book" } },
+      { assignmentId: "zadatak", record: INCOMPLETE },
+    ])
+      expect(await port.importRecord(TOKEN, input)).toEqual({ status: "invalid_input" });
+    expect(seen).toHaveLength(2);
+  });
+
+  it("rolls an import back when the saved row is not the candidate", async () => {
+    const { port, rolledBack } = fake([], [], []);
+    await expect(
+      port.importRecord(TOKEN, { assignmentId: ASSIGNMENT, record: INCOMPLETE }),
+    ).rejects.toThrow("unconfirmed work source");
+    expect(rolledBack()).toBe(1);
+  });
 });
 
 describe("saveForStudent", () => {

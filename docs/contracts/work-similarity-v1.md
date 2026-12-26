@@ -1,6 +1,6 @@
 # Provjera podudarnosti rada v1
 
-Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.488.0). Izuzimanje izvora (PODUDARNOST-IZUZIMANJE-SRV, Daniel, 26. 12. 2026.: „Kreni s boljom pretragom, pa izuzimanje izvora”) ima migraciju `20261229020000`. Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
+Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.491.0). Izuzimanje izvora (PODUDARNOST-IZUZIMANJE-SRV, Daniel, 26. 12. 2026.: „Kreni s boljom pretragom, pa izuzimanje izvora”) ima migraciju `20261229110000`. Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
 
 ## Što radi
 

@@ -618,6 +618,13 @@ const SAVE_INCOMPLETE: Step = {
     record: { id: WORK_SOURCE.id, type: "book", title: WORK_SOURCE.title, place: "Lipovac" },
   },
 };
+const IMPORT_INCOMPLETE: Step = {
+  path: `${STUDENT_ASSIGNMENT}/bibliography-records`,
+  as: "student",
+  method: "POST",
+  headers: ORIGIN,
+  body: { format: "bibtex", text: "@book{k, title={Knjiga bez podataka}, edition={2. izdanje}}" },
+};
 const SOURCE_NOTES = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/notes`;
 const NOTE_ID = randomUUID();
 const ADD_NOTE: Step = {
@@ -3242,6 +3249,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "student.work-source-records.import.post": { request: IMPORT_INCOMPLETE },
   "student.work-sources.export.get": {
     before: [SAVE_SOURCE],
     // The method is named: the path with a query would otherwise be read as a source id.
@@ -3263,6 +3271,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.source-guidance.get": {
     before: [SAVE_SOURCE],
     request: { path: `${TEACHER_WORK}/source-guidance`, as: "nastavnik" },
+  },
+  "teacher.source-guidance-records.get": {
+    before: [SAVE_INCOMPLETE],
+    request: { path: `${TEACHER_WORK}/source-guidance-records`, as: "nastavnik" },
   },
   "teacher.source-recommendation.put": { request: RECOMMEND },
   "teacher.source-recommendation.delete": {
@@ -7453,6 +7465,29 @@ describe("dev fake server covers the whole contract", () => {
     expect(JSON.parse((await run(state, read)).body)).toMatchObject({
       sources: [{ id: WORK_SOURCE.id, doi: "10.1234/x", undated: false }],
     });
+  });
+  it("imports an incomplete source, exports it and shows it to the teacher", async () => {
+    const state = createState();
+    const { imported } = JSON.parse((await run(state, IMPORT_INCOMPLETE)).body);
+    expect(imported).toMatchObject([
+      {
+        record: { type: "book", title: "Knjiga bez podataka", edition: "2. izdanje" },
+        missing: ["authors", "year", "place", "publisher"],
+      },
+    ]);
+    expect(JSON.parse((await run(state, IMPORT_INCOMPLETE)).body)).toEqual({
+      imported: [],
+      duplicates: [{ index: 0, of: imported[0].id, by: "title" }],
+      rejected: [],
+    });
+    const file = await run(state, SCENARIOS["student.work-sources.export.get"].request);
+    expect(JSON.parse(file.body)).toMatchObject({ count: 1 });
+    const of = async (id: RouteId) =>
+      JSON.parse((await run(state, SCENARIOS[id].request)).body).sources;
+    expect(await of("teacher.source-guidance-records.get")).toEqual([
+      { ...imported[0], proofCount: 0 },
+    ]);
+    expect(await of("teacher.source-guidance.get")).toEqual([]);
   });
   it("refuses a work source whose record lacks its fields, and stores nothing", async () => {
     const state = createState();

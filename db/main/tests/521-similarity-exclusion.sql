@@ -1,5 +1,5 @@
 -- PODUDARNOST-IZUZIMANJE-SRV (D-260): a teacher of a work leaves a public source out of the share of its
--- check with a required reason, and may take it back (20261229020000). The access matrix: a reader of the
+-- check with a required reason, and may take it back (20261229110000). The access matrix: a reader of the
 -- work (Vesna, the teacher of the course) writes; the owner (Ana) and the reader read the same record; the
 -- owner never writes; another student, a teacher of another course, another institution, an unknown
 -- document and no session get ZD403 or ZD401. No row is ever rewritten or removed. All people, sources and
