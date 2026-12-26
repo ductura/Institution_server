@@ -3,7 +3,10 @@
 // list item or quote of the canonical document, shown by its kind and plain
 // text. The difference is computed on what is shown (kind, heading level,
 // text), so a change that adds no character (a mark, a citation of v2 and v3,
-// a footnote) is not a difference here. Pure: no I/O and no identity.
+// a footnote) is not a difference here. The blocks of v4 and v5 that are not
+// one of those four are shown as text too, one block for one node, so a table
+// or a numbered list never makes a whole comparison unreadable and a client
+// that knows only the four kinds can show it. Pure: no I/O and no identity.
 
 import {
   canonicalizeJcs,
@@ -80,11 +83,62 @@ export function blocksOf(canonical: string): CompareBlock[] | null {
   if (!isRecord(document) || !Array.isArray(document.nodes)) return null;
   const blocks: CompareBlock[] = [];
   for (const node of document.nodes) {
-    const block = textBlockOf(node);
+    const block = textBlockOf(node) ?? plainBlockOf(node);
     if (block === null) return null;
     blocks.push(block);
   }
   return blocks;
+}
+
+/** The lines of a plain block that are present, one under another. */
+const linesOf = (...lines: unknown[]): CompareBlock => ({
+  kind: "paragraph",
+  text: lines.filter((line) => typeof line === "string" && line !== "").join("\n"),
+});
+
+/**
+ * A block of v4 or v5 with no kind of its own in the answer, as its text: a
+ * numbered item is a list item (its number is counted at display, not
+ * stored), a table is its title, its rows with a tab between the cells and
+ * its source, and an image is its title, its description and its source. A
+ * page break has no text. Null for any other shape.
+ */
+function plainBlockOf(value: unknown): CompareBlock | null {
+  if (!isRecord(value)) return null;
+  switch (value.type) {
+    case "orderedItem": {
+      const text = textOf(value.children);
+      return text === null ? null : { kind: "bulletItem", text };
+    }
+    case "codeBlock": {
+      const text = textOf(value.children);
+      return text === null ? null : linesOf(value.caption, text);
+    }
+    case "box": {
+      if (!Array.isArray(value.children)) return null;
+      const texts = value.children.map((child) =>
+        isRecord(child) ? textOf(child.children) : null,
+      );
+      return texts.includes(null) ? null : linesOf(...texts);
+    }
+    case "table": {
+      const { rows } = value;
+      if (!Array.isArray(rows)) return null;
+      const isRow = (row: unknown): row is string[] =>
+        Array.isArray(row) && row.every((cell) => typeof cell === "string");
+      return rows.every(isRow)
+        ? linesOf(value.title, ...rows.map((row) => row.join("\t")), value.source)
+        : null;
+    }
+    case "formula":
+      return typeof value.tex === "string" ? linesOf(value.tex) : null;
+    case "image":
+      return linesOf(value.title, value.alt, value.source);
+    case "pageBreak":
+      return linesOf();
+    default:
+      return null;
+  }
 }
 
 function textBlockOf(value: unknown): CompareBlock | null {
@@ -99,7 +153,10 @@ function textBlockOf(value: unknown): CompareBlock | null {
     : null;
 }
 
-/** One block and one slot per top-level node. An unsupported node ends the whole projection. */
+/**
+ * One block and one slot per top-level node: a table and a code block with
+ * their shape, every other node as `blocksOf` shows it.
+ */
 export function structuredBlocksOf(canonical: string): {
   blocks: StructuredCompareBlock[];
   ids: (string | null)[];
@@ -129,7 +186,7 @@ export function structuredBlocksOf(canonical: string): {
         ...(caption === undefined ? {} : { caption }),
       });
     } else {
-      const block = textBlockOf(node);
+      const block = textBlockOf(node) ?? plainBlockOf(node);
       if (block === null) return null;
       blocks.push(block);
     }

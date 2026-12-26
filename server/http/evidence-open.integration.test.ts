@@ -43,10 +43,15 @@ const TOKEN = "izmisljeni-token-evidencije-000000000000001";
 const A1 = "00000000-0000-4000-8000-0000000000a1";
 
 let next: () => Promise<OpenWorkResult> = async () => ({ ok: false, error: OPEN_WORK_NOT_FOUND });
-const calls: { token: string; assignmentId: string; start: boolean }[] = [];
+const calls: {
+  token: string;
+  assignmentId: string;
+  start: boolean;
+  maxVersion?: 4 | 5 | undefined;
+}[] = [];
 const opener: WorkOpener = {
-  openWork(token, assignmentId, start) {
-    calls.push({ token, assignmentId, start });
+  openWork(token, assignmentId, start, maxVersion) {
+    calls.push({ token, assignmentId, start, maxVersion });
     return next();
   },
 };
@@ -158,7 +163,19 @@ describe("B. the closed body", () => {
     ["an assignment in capitals", `{"assignmentId":"${A1.toUpperCase()}"}`, false],
   ])("%s reaches the opener with the session's token", async (_name, body, start) => {
     await post(body);
-    expect(calls).toEqual([{ token: TOKEN, assignmentId: JSON.parse(body).assignmentId, start }]);
+    // A client from before the field: its new work is v4.
+    expect(calls).toEqual([
+      { token: TOKEN, assignmentId: JSON.parse(body).assignmentId, start, maxVersion: 4 },
+    ]);
+  });
+
+  it.each([
+    ["5 with start", `{"assignmentId":"${A1}","start":true,"maxWorkSchemaVersion":5}`, true, 5],
+    ["4 with start", `{"assignmentId":"${A1}","start":true,"maxWorkSchemaVersion":4}`, true, 4],
+    ["5 without start", `{"maxWorkSchemaVersion":5,"assignmentId":"${A1}"}`, false, 5],
+  ])("maxWorkSchemaVersion %s reaches the opener", async (_name, body, start, maxVersion) => {
+    await post(body);
+    expect(calls).toEqual([{ token: TOKEN, assignmentId: A1, start, maxVersion }]);
   });
 
   it.each([
@@ -166,6 +183,10 @@ describe("B. the closed body", () => {
     ["start as 1", `{"assignmentId":"${A1}","start":1}`],
     ["start null", `{"assignmentId":"${A1}","start":null}`],
     ["start an object", `{"assignmentId":"${A1}","start":{}}`],
+    ...["3", "6", "5.5", '"5"', "null", "true"].map((value) => [
+      `maxWorkSchemaVersion ${value}`,
+      `{"assignmentId":"${A1}","start":true,"maxWorkSchemaVersion":${value}}`,
+    ]),
     ["no assignment", "{}"],
     ["only start", '{"start":true}'],
     ["an assignment of 35 characters", `{"assignmentId":"${A1.slice(1)}"}`],
@@ -327,7 +348,7 @@ describe("Ductus open-route: the route over the real opener", () => {
     const real = createWorkOpener(withActor);
     next = () => {
       const call = calls.at(-1)!;
-      return real.openWork(call.token, call.assignmentId, call.start);
+      return real.openWork(call.token, call.assignmentId, call.start, call.maxVersion);
     };
   }
 
@@ -351,14 +372,16 @@ describe("Ductus open-route: the route over the real opener", () => {
     });
     expect(answer.body).not.toMatch(/package|institution/i);
     expect(seen.map((q) => q.values)).toEqual([
-      [A1, false],
+      [A1, false, 4],
       [A1],
       ["dokument-izmisljeni-1"],
       ["dokument-izmisljeni-1"],
       ["dokument-izmisljeni-1"],
       [DOMAIN],
     ]);
-    expect(seen[0]?.text).toMatch(/app\.open_student_work\(\$1::uuid, \$2::boolean\)/);
+    expect(seen[0]?.text).toMatch(
+      /app\.open_student_work\(\$1::uuid, \$2::boolean, \$3::integer\)/,
+    );
     expect(seen[1]?.text).toMatch(/app\.work_submitted\(\$1::uuid\)/);
   });
 
@@ -444,7 +467,7 @@ describe("Ductus open-route: the route over the real opener", () => {
       const answer = await post(`{"assignmentId":"${A1}","start":true}`);
       expect(answer.status).toBe(200);
       expect(JSON.parse(answer.body).submitted).toBe(value);
-      expect(seen[0]?.values).toEqual([A1, true]);
+      expect(seen[0]?.values).toEqual([A1, true, 4]);
     },
   );
 
@@ -485,10 +508,10 @@ describe("Ductus open-route: the route over the real opener", () => {
     expect(calls).toEqual([]);
   });
 
-  it("never lets the database default decide: the opener names both arguments", () => {
+  it("never lets the database default decide: the opener names every argument", () => {
     const source = readFileSync(new URL("../database/open-work.ts", import.meta.url), "utf8");
     expect(source.match(/open_student_work\([^)]*\)/g)).toEqual([
-      "open_student_work($1::uuid, $2::boolean)",
+      "open_student_work($1::uuid, $2::boolean, $3::integer)",
     ]);
   });
 });

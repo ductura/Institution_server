@@ -194,6 +194,14 @@ EXCEPTION WHEN SQLSTATE 'ZZ506' THEN
 END
 $$;
 
+-- The style and the print version of the work and of each submission (NOVO-7, 516-own-export-citation-styles.sql).
+CREATE FUNCTION pg_temp.printed(p_who text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.read_package(p_who, 'own', format($q$ SELECT coalesce(string_agg(
+        CASE WHEN s.submission_id IS NULL THEN 'work' WHEN s.submission_id = %L THEN 'first' ELSE 'second' END || ' ' || s.citation_style
+        || ' ' || coalesce(s.print_version::text, 'now'), ', ' ORDER BY s.submission_id IS NOT NULL, s.submission_id IS DISTINCT FROM %1$L::uuid), '-')
+      FROM app.worker_own_student_data_export_citation_styles(%%L) s $q$, pg_temp.id('first')))
+$$;
+
 -- 1. Three members write one document.
 SELECT is(pg_temp.ask('iva', $$ SELECT institution.admin_set_retention_rule(NULL, 'essay', 'years', 5, 'closed', 'Popis (test)', NULL)::text $$),
   '', 'essays are kept 5 years');
@@ -222,6 +230,9 @@ SELECT pg_temp.declare_revision(3, 1);
 SELECT is(pg_temp.submit('ana', 3, 'inačica 3', 'first'), 'recorded', 'the team submits it');
 SELECT is(pg_temp.submissions(m), 'first / inačica 3', m || ' has the submission in both packages, by one rule')
   FROM unnest(ARRAY['ana', 'dora', 'nina']) AS m;
+SELECT isnt(pg_temp.ask('iva', $$ SELECT settings.set_value('institution', NULL, 'citation.style', '"ieee"')::text $$), NULL, 'the style changes after it');
+SELECT is(pg_temp.printed(m), CASE m WHEN 'boris' THEN '-' ELSE 'work fpzg 1, first fpzg 1' END, m || ': the shared submission in the style of its moment')
+  FROM unnest(ARRAY['ana', 'dora', 'nina', 'boris']) AS m;
 SELECT is(pg_temp.submissions('boris'), '- / -', 'a student outside the team does not');
 SELECT is(pg_temp.declarations(v.who), v.revisions, v.who || ': declarations ' || v.revisions)
   FROM (VALUES ('ana', '3'), ('dora', '-'), ('nina', '-')) AS v (who, revisions);

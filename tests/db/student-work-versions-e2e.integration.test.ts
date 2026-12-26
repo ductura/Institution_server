@@ -78,8 +78,8 @@ type Student = (typeof STUDENTS)[number];
 type Caller = Student | "vesna";
 const VERSIONS = [1, 2, 3, 4, 5] as const;
 type Version = (typeof VERSIONS)[number];
-/** The version app.open_student_work begins a new text work in. */
-const OPENED_VERSION: Version = 4;
+/** The versions the server begins a new text work in: v4, or v5 for a client that can write it. */
+const OPENED_VERSIONS: readonly Version[] = [4, 5];
 const id = {
   a: randomUUID(),
   adminA: randomUUID(),
@@ -341,8 +341,7 @@ const replayerOf = (version: Version) =>
   })[version]() as unknown as Replayer;
 
 /**
- * A work begun before the server moved to a later version, or, for v5, before
- * the server begins one: the rows app.open_student_work writes, in its order,
+ * A work begun before the server moved to a later version: the rows app.open_student_work writes, in its order,
  * with that version's revision 0. No trigger is off, so what the database
  * checks of a new work it checks here.
  */
@@ -515,7 +514,15 @@ type Work = {
 };
 
 const open = (version: Version, start: boolean) =>
-  post("/api/v1/evidence/open", { assignmentId: assignments[version], start }, "ana");
+  post(
+    "/api/v1/evidence/open",
+    {
+      assignmentId: assignments[version],
+      start,
+      ...(version === 5 ? { maxWorkSchemaVersion: 5 } : {}),
+    },
+    "ana",
+  );
 
 /** Commits the edits as one segment that goes on from the last one. */
 async function commit(version: Version, work: Work, edits: readonly Edit[]): Promise<void> {
@@ -588,17 +595,17 @@ function entry(zip: Buffer, wanted: string): string {
 }
 const words = (xml: string) => xml.split(/<[^>]*>/u).join("");
 
-it("a new text work begins in the version the server opens", async () => {
-  const opened = await open(OPENED_VERSION, true);
+it.each(OPENED_VERSIONS)("a client that writes v%i begins a new text work in it", async (v) => {
+  const opened = await open(v, true);
   expect(opened.status, opened.text).toBe(200);
-  expect(decoded(opened.body.document)).toBe(REVISION_ZERO[OPENED_VERSION]);
+  expect(decoded(opened.body.document)).toBe(REVISION_ZERO[v]);
 });
 
 describe.each(VERSIONS)("a work of document v%i, from the first open to the export", (version) => {
   let work: Work;
 
   beforeAll(async () => {
-    if (version === OPENED_VERSION) await open(version, true);
+    if (OPENED_VERSIONS.includes(version)) await open(version, true);
     else await begin(version);
     const opened = await open(version, false);
     expect(opened.status, opened.text).toBe(200);

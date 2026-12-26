@@ -658,10 +658,27 @@ describe("compareStructuredWorkVersions", () => {
           }),
         ]),
       );
-      expect(await compareWorkVersions(deps, DOCUMENT, 2, 5)).toEqual({
-        status: "unavailable",
-        reason: "document_unreadable",
-      });
+
+      // The older answer has four kinds of block only: there the same block is a paragraph of text.
+      const plain = await compareWorkVersions(deps, DOCUMENT, 2, 5);
+      if (plain.status !== "ok") throw new Error("expected text blocks");
+      const textOf = (block: { rows?: string[][]; text?: string }) =>
+        block.rows?.map((row) => row.join("\t")).join("\n") ?? block.text;
+      expect(plain.blocks).toEqual(
+        expect.arrayContaining([
+          { kind: "paragraph", text: textOf(shape), change: "removed" },
+          { kind: "paragraph", text: textOf(after), change: "added" },
+        ]),
+      );
+      expect(plain.moves).toEqual(result.moves);
+
+      // Between revisions 4 and 5 nothing else changes, and that is still a difference.
+      const alone = await compareWorkVersions(deps, DOCUMENT, 4, 5);
+      if (alone.status !== "ok") throw new Error("expected text blocks");
+      expect(alone.blocks.filter(({ change }) => change !== "unchanged")).toEqual([
+        { kind: "paragraph", text: textOf(shape), change: "removed" },
+        { kind: "paragraph", text: textOf(after), change: "added" },
+      ]);
     },
   );
 });

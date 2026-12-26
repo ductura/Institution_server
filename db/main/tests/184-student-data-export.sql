@@ -58,6 +58,7 @@ SELECT is(
   -- NF-S-IZVOZ-SVE-SRV: the own export (355-student-data-export-self.sql).
   || 'app.expire_stale_own_student_data_exports(uuid) ductus_identity true true, '
   || 'app.own_student_data_export_documents(uuid) ductus_evidence true true, '
+  || 'app.own_student_data_export_printed(uuid) ductus_evidence true true, '
   || 'app.own_student_data_export_subject(uuid) ductus_identity true true, '
   || 'app.refuse_student_data_export_removal() ductus_identity false true, '
   || 'app.registry_clerk_revoke_only() ductus_identity false true, '
@@ -74,6 +75,7 @@ SELECT is(
   || 'app.worker_expire_student_data_exports() ductus_identity true true, '
   || 'app.worker_mark_own_student_data_export_ready(uuid) ductus_identity true true, '
   || 'app.worker_mark_student_data_export_ready(uuid,bytea) ductus_identity true true, '
+  || 'app.worker_own_student_data_export_citation_styles(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_declarations(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_evidence(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_keys(uuid) ductus_evidence true true, '
@@ -132,7 +134,10 @@ SELECT bag_eq(
         'ductus_worker app.worker_own_student_data_export_team_works(uuid)',
         'ductus_evidence app.worker_own_student_data_export_team_works(uuid)',
         'ductus_evidence app.student_data_export_submission_ids(uuid)',
-        'ductus_evidence app.student_data_export_document_ids(uuid)'],
+        'ductus_evidence app.student_data_export_document_ids(uuid)',
+        -- 516-own-export-citation-styles.sql: the styles of the package; the inner read serves the identity owner alone.
+        'ductus_worker app.worker_own_student_data_export_citation_styles(uuid)',
+        'ductus_evidence app.own_student_data_export_printed(uuid)'],
   'the web role runs the four RPCs, the worker its three steps, nobody else anything');
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),

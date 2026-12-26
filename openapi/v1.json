@@ -25286,6 +25286,18 @@
                   },
                   "start": {
                     "type": "boolean"
+                  },
+                  "maxWorkSchemaVersion": {
+                    "anyOf": [
+                      {
+                        "const": 4,
+                        "type": "number"
+                      },
+                      {
+                        "const": 5,
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
