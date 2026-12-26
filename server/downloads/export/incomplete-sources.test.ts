@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { unzipStored } from "../../../test-support/portable-record/index.ts";
-import { merlinHr } from "../../../locales/index.ts";
+import { merlinHr, workExportHr } from "../../../locales/index.ts";
 import {
   PRINTED_STYLE_IDS,
   printedReferences,
@@ -109,6 +109,10 @@ const EXPECTED: Partial<Record<PrintedStyleId, { texts: string[]; entries: strin
 };
 
 describe("an incomplete source in print", () => {
+  it("has the mark the teacher's fast path shows", () => {
+    expect(words.incomplete).toBe(workExportHr.incompleteSource);
+  });
+
   it.each(PRINTED_STYLE_IDS)("%s: is cited and listed, and only it has the mark", (style) => {
     const { citations, entries } = printedReferences(work([1, 2, 3, 4, 5, 1]), style, words);
     const texts = citations.map(({ text }) => text);
@@ -149,7 +153,10 @@ describe("an incomplete source in print", () => {
     ] as const) {
       if (result.status !== "rendered") throw new Error(result.reason);
       const xml = Buffer.from(unzipStored(result.bytes).get(part)!).toString("utf8");
-      const text = xml.replace(/<[^>]*>/gu, "");
+      const text = xml
+        .split("<")
+        .map((piece) => piece.slice(piece.indexOf(">") + 1))
+        .join("");
       expect(text).toContain(entry);
       expect(text).toContain("Potpuna");
       expect(text.split(words.incomplete)).toHaveLength(citations.kind === "styled" ? 3 : 2);

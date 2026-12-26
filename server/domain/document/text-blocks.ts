@@ -33,6 +33,12 @@ export type CitationRendering = { style: CitationStyle; orphanMark: string };
 export type CitationRenderingV3 = CitationRendering & { viaJoiner: string };
 
 /**
+ * A v5 source may lack a field (contract v5 §2.12): `incompleteMark` stands in
+ * its citation where the year would, as in the printed work.
+ */
+export type CitationRenderingV5 = CitationRenderingV3 & { incompleteMark: string };
+
+/**
  * The text of a document as blocks: a heading of any level is a heading, and
  * every other text block (a paragraph, a bullet list item from E1) is still a
  * paragraph until the server part of F-150 point 1. The fast path reader
@@ -46,7 +52,8 @@ export type CitationRenderingV3 = CitationRendering & { viaJoiner: string };
  * In v4 the paragraphs of a box come in place and a code block is a block
  * with its text; an inline formula adds no characters, and a table, image,
  * formula or page break is no text block (contract v4 §11). v5 is read as
- * v4: `align`, `indent` and `strike` add no characters (contract v5 §8).
+ * v4: `align`, `indent` and `strike` add no characters (contract v5 §8), and
+ * a citation of an incomplete source is shown with `incompleteMark`.
  */
 export function textBlocksOf(document: CanonicalDocument): TextBlock[];
 export function textBlocksOf(
@@ -63,7 +70,7 @@ export function textBlocksOf(
 ): TextBlock[];
 export function textBlocksOf(
   document: CanonicalDocumentV5,
-  rendering: CitationRenderingV3,
+  rendering: CitationRenderingV5,
 ): TextBlock[];
 export function textBlocksOf(
   document:
@@ -72,12 +79,13 @@ export function textBlocksOf(
     | CanonicalDocumentV3
     | CanonicalDocumentV4
     | CanonicalDocumentV5,
-  rendering?: CitationRendering | CitationRenderingV3,
+  rendering?: CitationRendering | CitationRenderingV3 | CitationRenderingV5,
 ): TextBlock[] {
   const rich = document.schemaVersion === 4 || document.schemaVersion === 5;
   let text: (child: InlineNodeV5) => string = (child) => (child.type === "text" ? child.text : "");
   if (document.schemaVersion !== 1 && rendering !== undefined) {
     const { style, orphanMark } = rendering;
+    const incomplete = "incompleteMark" in rendering ? rendering.incompleteMark : undefined;
     // Citations stand only in text blocks, so in v4 the bibliography is read
     // over those, with the paragraphs of a box in place (contract v4 §11).
     const bibliography = deriveBibliography(
@@ -85,12 +93,13 @@ export function textBlocksOf(
         ? ({ ...document, schemaVersion: 3, nodes: textBlockNodesV4(document) } as never)
         : document,
       style,
+      incomplete,
     );
     const joiner = "viaJoiner" in rendering ? rendering.viaJoiner : "";
     text = (child) => {
       if (child.type === "text") return child.text;
       if (child.type !== "citation") return "";
-      const shown = formatCitation(child, bibliography, style) ?? orphanMark;
+      const shown = formatCitation(child, bibliography, style, incomplete) ?? orphanMark;
       if (!("via" in child) || child.via === undefined) return shown;
       const open = style.inText.open;
       return shown.startsWith(open)

@@ -201,14 +201,14 @@ Blokovi koda, okviri, formule, unakrsne poveznice i naslovnica pišu se kao u ug
 
 Čisti potrošači domene čitaju v5 kao v4:
 
-| Potrošač                         | Ishod u v5                                                                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `normalizeDocument`              | kao v4; `align`, `indent`, `level` i polja iz odjeljaka 2.4 do 2.7 ostaju bajt-jednaki; spajanje susjednog teksta uspoređuje i `strike`      |
-| `documentsEqual`, `contentEqual` | kao v4; obje strane moraju biti iste verzije, pa v4 i v5 nikad nisu jednaki; odsutno nije jednako zadanom (odjeljak 2.2)                     |
-| `textBlocksOf`                   | kao v4; poravnanje, uvlaka i razina ne mijenjaju tekst                                                                                       |
-| `documentWordCount`              | kao v4                                                                                                                                       |
-| `consumers-v4.ts`                | kao v4; kanonske oznake po `MARK_V5_ORDER`, pa se `strike` ne gubi                                                                           |
-| prijedlozi suradnje (`apply.ts`) | čista funkcija: izmjenu primjenjuje na dokument iste verzije i ponovno ga provjerava po toj verziji; od PR-a 2 i ruta prima živi dokument v5 |
+| Potrošač                         | Ishod u v5                                                                                                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `normalizeDocument`              | kao v4; `align`, `indent`, `level` i polja iz odjeljaka 2.4 do 2.7 ostaju bajt-jednaki; spajanje susjednog teksta uspoređuje i `strike`                                                 |
+| `documentsEqual`, `contentEqual` | kao v4; obje strane moraju biti iste verzije, pa v4 i v5 nikad nisu jednaki; odsutno nije jednako zadanom (odjeljak 2.2)                                                                |
+| `textBlocksOf`                   | kao v4; poravnanje, uvlaka i razina ne mijenjaju tekst; navod nepotpunog izvora čita se kao u ispisu (2.12), npr. `(Naslov, [nepotpuno]: 7)`, pa takav rad ne ruši brzi pregled zadatka |
+| `documentWordCount`              | kao v4                                                                                                                                                                                  |
+| `consumers-v4.ts`                | kao v4; kanonske oznake po `MARK_V5_ORDER`, pa se `strike` ne gubi                                                                                                                      |
+| prijedlozi suradnje (`apply.ts`) | čista funkcija: izmjenu primjenjuje na dokument iste verzije i ponovno ga provjerava po toj verziji; od PR-a 2 i ruta prima živi dokument v5                                            |
 
 Od PR-a 2 (odjeljak 11) rad v5 čitaju kao rad v4: replay (`ductus-edit-steps-v5`, revizija nula v5) i rekonstrukcija, provjera lanca i noćna provjera, usporedba verzija, komentari, zapis predaje, riječi po sesiji, otvaranje evidencije (`workSchemaVersion: 5`; rad koji se smije uređivati nosi isto zaglavlje `ductura-underline: v4` kao rad v4), prihvat uživo, prijedlog i prihvaćanje prijedloga nad živim dokumentom v5, brzi put nastavnika i dodavanje uvezenog dokumenta v4 na kraj rada v5 (rad ostaje v5). Verzija se i dalje uzima iz rada.
 
