@@ -411,7 +411,9 @@ export const commitImport = defineRoute({
     "evidence.commit-paste.post with one additional v4 event allowed at the start of the segment. " +
     "An ordinary file import must name a confirmed keyed M8 v1 preview of the same student, " +
     "document and base revision by importId and importManifestSha256. The replayed insertion " +
-    "must match the complete plain paragraph content in order. A missing or mismatched binding " +
+    "must match all preview blocks, their order, text and formatting. Supported blocks are " +
+    "paragraphs, headings (levels 1 to 3), quotes and bullet items with plain, bold or italic " +
+    "text, including combined bold and italic. A missing or mismatched binding " +
     "is 422 invalid. Only an identical retry can reuse an accepted import. The request, " +
     "protocols and answers are unchanged.",
   request: COMMIT_REQUEST,
