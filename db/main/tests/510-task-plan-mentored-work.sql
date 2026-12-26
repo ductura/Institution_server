@@ -1,4 +1,4 @@
--- PLAN-MENTORSTVO (migration 20261229060000): the plan of steps of a mentored
+-- PLAN-MENTORSTVO (migration 20261229110000): the plan of steps of a mentored
 -- work, whose assignment has no course. The student of the active mentorship
 -- reads and writes it and gets the basis of the automatic plan; everybody else
 -- gets no row, as for a course assignment (359). Personas of institution.inc

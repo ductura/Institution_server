@@ -5,7 +5,7 @@ import type { State } from "./state.ts";
 // fake server. A student of the assignment's course, or of its mentorship, keeps the plan, per
 // student and assignment, in memory; anyone else, an unknown and a foreign assignment read the same
 // 404. The real rules are 20261225100000_student_task_plan.sql,
-// 20261229060000_task_plan_mentored_work.sql, server/database/student-task-plan and
+// 20261229110000_task_plan_mentored_work.sql, server/database/student-task-plan and
 // server/domain/task-plan.
 
 const DAY_MS = 86_400_000;

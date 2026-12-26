@@ -1,6 +1,6 @@
 # Plan koraka zadatka (baza)
 
-`createStudentTaskPlanPort(withActor)` je port baze za studentov vlastiti plan koraka na jednom zadatku (SRV-STU-PLAN, stu-plan-srv), nad tablicom `institution.student_task_plan` i funkcijama `institution.student_task_plan` i `institution.set_student_task_plan` (migracije 20261225100000 i 20261229060000).
+`createStudentTaskPlanPort(withActor)` je port baze za studentov vlastiti plan koraka na jednom zadatku (SRV-STU-PLAN, stu-plan-srv), nad tablicom `institution.student_task_plan` i funkcijama `institution.student_task_plan` i `institution.set_student_task_plan` (migracije 20261225100000 i 20261229110000).
 
 - Korak je `{id, text, done, day?}`; do 20 koraka po zadatku. Plan nikad ne pomiče rok zadatka i nije dokaz ni ocjena.
 - Verzija stanja je brojač prihvaćenih upisa (`"0"` dok plan nije upisan). Upis se prihvaća samo na verziji koju je uređaj zadnju pročitao; inače `conflict` i ništa se ne piše.

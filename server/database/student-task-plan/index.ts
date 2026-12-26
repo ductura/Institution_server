@@ -1,7 +1,7 @@
 // SRV-STU-PLAN (stu-plan-srv): the port of institution.student_task_plan() and
 // institution.set_student_task_plan() (20261225100000), the caller's own plan of steps for one
 // assignment, and of the deadline and word range behind the automatic plan
-// (institution.student_task_plan_basis, 20261229060000). One withActor transaction per call. Who asks
+// (institution.student_task_plan_basis, 20261229110000). One withActor transaction per call. Who asks
 // comes only from the session token; the database keeps the plan to its owner (forced RLS) and to
 // the student of the work: open in the assignment's course, or in its active mentorship.
 //

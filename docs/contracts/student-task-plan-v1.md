@@ -39,7 +39,7 @@ Prijedlog je pomagalo za čitanje i planiranje, ne dokaz ni ocjena: ne blokira p
 ## Pristup i podaci
 
 - Pristup iz odnosa (C-23): samo student tog rada (`institution.work_relation`): otvoreno studentsko članstvo kolegija zadatka ili aktivno mentorstvo tog studenta (rad bez kolegija). Upis odnos provjerava još jednom nakon čekanja, pa odnos koji je u međuvremenu završio ne zapisuje ništa. Istek uloge mentora ne zatvara studentov plan. Tablica ima forsirani RLS po sesiji. Pozivatelja i ustanovu daje sesija, nikad zahtjev. Novo mentorstvo je novi zadatak s vlastitim, praznim planom.
-- Baza: `institution.student_task_plan` te `institution.student_task_plan(uuid)` i `institution.set_student_task_plan(uuid, bigint, jsonb)` (migracije `20261225100000_student_task_plan.sql` i `20261229060000_task_plan_mentored_work.sql`); pgTAP `db/main/tests/359-student-task-plan.sql` i `510-task-plan-mentored-work.sql`. Rok, današnji dan i raspon dolaze iz `institution.student_task_plan_basis(uuid)`.
+- Baza: `institution.student_task_plan` te `institution.student_task_plan(uuid)` i `institution.set_student_task_plan(uuid, bigint, jsonb)` (migracije `20261225100000_student_task_plan.sql` i `20261229110000_task_plan_mentored_work.sql`); pgTAP `db/main/tests/359-student-task-plan.sql` i `510-task-plan-mentored-work.sql`. Rok, današnji dan i raspon dolaze iz `institution.student_task_plan_basis(uuid)`.
 - Domena: `server/domain/task-plan` (`suggestPlanBackwards`).
 - Osobni podaci: tekst koraka koji student sam upiše; ne ulazi u dokaze, predaju, ocjenu ni izvoz za nastavnika.
 
