@@ -181,6 +181,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.read_submission_word_source app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
     app.qual_codes app.qual_export_segments app.qual_material app.qual_materials app.qual_segments app.move_qual_code app.update_qual_code
     app.create_qual_code app.create_qual_material app.create_qual_segment app.delete_qual_code app.delete_qual_material app.delete_qual_segment
+    app.set_qual_code_parent
     app.lti_launch_claim app.lti_score_outcome
     assistant.begin_request assistant.begin_tool_step assistant.mark_sent assistant.mark_outcome_unknown assistant.complete_request
     assistant.fail_request assistant.finish_tool_step assistant.finish_interview_suggestion assistant.read_conversation

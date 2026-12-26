@@ -115551,7 +115551,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.462.0",
+        "apiVersion": "1.471.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -115567,7 +115567,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.462.0",
+        "apiVersion": "1.471.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -160830,7 +160830,8 @@
         "id": "00000000-0000-4000-8000-00000000c101",
         "name": "Odnos s mentoricom",
         "description": "Odlomci o odnosu s mentorom.",
-        "order": 2
+        "order": 2,
+        "parentId": null
       }
     }
   },
@@ -160861,7 +160862,72 @@
         "id": "00000000-0000-4000-8000-00000000c101",
         "name": "Odnos prema mentoru",
         "description": "",
-        "order": 1
+        "order": 1,
+        "parentId": null
+      }
+    }
+  },
+  {
+    "route": "student.qual-code.patch",
+    "name": "put-under",
+    "request": {
+      "params": {
+        "id": "00000000-0000-4000-8000-00000000c101"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-kodiranje-0000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "parentId": "00000000-0000-4000-8000-00000000c102"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "id": "00000000-0000-4000-8000-00000000c101",
+        "name": "Odnos prema mentoru",
+        "description": "Odlomci o odnosu s mentorom.",
+        "order": 1,
+        "parentId": "00000000-0000-4000-8000-00000000c102"
+      }
+    }
+  },
+  {
+    "route": "student.qual-code.patch",
+    "name": "back-to-top",
+    "request": {
+      "params": {
+        "id": "00000000-0000-4000-8000-00000000c101"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-kodiranje-0000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "parentId": null
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "id": "00000000-0000-4000-8000-00000000c101",
+        "name": "Odnos prema mentoru",
+        "description": "Odlomci o odnosu s mentorom.",
+        "order": 1,
+        "parentId": null
       }
     }
   },
@@ -161400,13 +161466,15 @@
             "id": "00000000-0000-4000-8000-00000000c101",
             "name": "Odnos prema mentoru",
             "description": "Odlomci o odnosu s mentorom.",
-            "order": 1
+            "order": 1,
+            "parentId": null
           },
           {
             "id": "00000000-0000-4000-8000-00000000c102",
             "name": "Vrijeme i rokovi",
             "description": "",
-            "order": 2
+            "order": 2,
+            "parentId": "00000000-0000-4000-8000-00000000c101"
           }
         ]
       }
@@ -161494,7 +161562,8 @@
         "id": "00000000-0000-4000-8000-00000000c101",
         "name": "Odnos prema mentoru",
         "description": "Odlomci o odnosu s mentorom.",
-        "order": 1
+        "order": 1,
+        "parentId": null
       }
     }
   },
@@ -161522,7 +161591,38 @@
         "id": "00000000-0000-4000-8000-00000000c102",
         "name": "Vrijeme i rokovi",
         "description": "",
-        "order": 2
+        "order": 2,
+        "parentId": null
+      }
+    }
+  },
+  {
+    "route": "student.qual-codes.post",
+    "name": "created-under",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-kodiranje-0000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Odgađanje",
+        "parentId": "00000000-0000-4000-8000-00000000c101"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "id": "00000000-0000-4000-8000-00000000c103",
+        "name": "Odgađanje",
+        "description": "",
+        "order": 3,
+        "parentId": "00000000-0000-4000-8000-00000000c101"
       }
     }
   },
