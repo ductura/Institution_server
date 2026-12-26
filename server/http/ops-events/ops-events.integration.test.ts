@@ -9,7 +9,14 @@ import {
   type OperatorLogQuery,
 } from "../../database/index.ts";
 
-import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import type { LogRecord } from "../../log/index.ts";
+import {
+  createDatabases,
+  createLayers,
+  startServer,
+  trafficLogFor,
+  type Running,
+} from "../index.ts";
 import { createOpsEventsRouteFor } from "./index.ts";
 
 // DAN-843-2: GET /api/v1/ops/events behind the real step 8 of the pipeline,
@@ -193,6 +200,63 @@ describe("a page", () => {
     const short = (await (await get()).json()) as { events: Event[]; next: unknown };
     expect(short.events).toHaveLength(999);
     expect(short.next).toBeNull();
+  });
+
+  it("R-166: keeps every replay attempt and its status across the operator page boundary", async () => {
+    // Bridge the real writer and HTTP reader at the fake logs database. No
+    // address to mask here (operator_log leaves "none" unchanged, SQL 040).
+    const replay = "/api/v1/evidence/replay";
+    const team = "/api/v1/evidence/team-changes";
+    const attempts = [
+      [replay, 200],
+      [team, 503],
+      [replay, 200],
+      [replay, 503],
+      [team, 200],
+      [replay, 409],
+    ] as const;
+    const rows = Array.from({ length: 998 }, (_, i) => rowOf(event(i + 1)));
+    const write = trafficLogFor({
+      query(_sql, values) {
+        const {
+          time,
+          event: kind,
+          requestId,
+          accountKind,
+          fields,
+        } = JSON.parse(String(values[1])) as LogRecord;
+        rows.push(rowOf({ seq: rows.length + 1, at: time, kind, requestId, accountKind, fields }));
+      },
+    });
+    const details = {
+      method: "POST",
+      durationMs: 12,
+      ip: "none",
+      ipRule: "not_checked",
+      rateLimit: "not_checked",
+    };
+    const expected = attempts.map(([route, status], i) =>
+      event(999 + i, { fields: { ...details, route, status } }),
+    );
+    for (const { at, kind, requestId, accountKind, fields } of expected) {
+      const result = await write({ time: at, event: kind, requestId, accountKind, fields });
+      expect(result.ok).toBe(true);
+    }
+    query.mockImplementation(async (_sql, values) => ({
+      rows: rows.filter((row) => Number(row.seq) > Number(values[2])).slice(0, 1000),
+    }));
+    const first = (await (await get()).json()) as { events: Event[]; next: number };
+    expect(first.next).toBe(1000);
+    const second = (await (await get(`${PATH}${WINDOW}&after=${first.next}`)).json()) as {
+      events: Event[];
+      next: unknown;
+    };
+    expect(second.next).toBeNull();
+    const traffic = [...first.events, ...second.events].filter(
+      (e) => e.kind === "traffic.request" && e.fields.method === "POST",
+    );
+    // Exact equality also excludes extra fields and the operator cookie.
+    expect(traffic).toEqual(expected);
   });
 
   it("allows a window of exactly 24 hours", async () => {

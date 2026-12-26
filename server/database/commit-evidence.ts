@@ -210,6 +210,7 @@ async function returnedReceipt(row: Row, input: EvidenceCommitInput) {
   if (
     payload.documentId !== input.documentId ||
     payload.clientTransactionId !== input.clientTransactionId ||
+    payload.evidenceSchema !== input.descriptor.evidenceSchema ||
     payload.segmentHash !== input.descriptor.segmentHash ||
     payload.segmentId !== input.descriptor.segmentId ||
     payload.evidencePackageId !== input.context.evidencePackageId ||

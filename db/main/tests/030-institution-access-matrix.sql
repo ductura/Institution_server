@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12028);
+SELECT plan(12050);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3377,20 +3377,30 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.read_replay_sessions(text)']) f
+     CROSS JOIN unnest(ARRAY['app.read_replay_sessions(text)', 'app.read_replay_sessions_with_arrivals(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.replay_segment_sessions(text,text[])']) f
+     CROSS JOIN unnest(ARRAY['app.replay_segment_sessions(text,text[])', 'app.replay_arrival_flags(text,text[])']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'REPRO-SESIJE-SRV: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
 );
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_sessions('doc-nema') $$), 1, 9),
   c.outcome, format('REPRO-SESIJE-SRV: %s reads the sessions of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_sessions_with_arrivals('doc-nema') $$), 1, 9),
+  c.outcome, format('REPRO-SESIJE-SRV: %s reads the arrivals of a missing work: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
@@ -4015,6 +4025,12 @@ FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('ana', '
 SELECT is(
   substr(pg_temp.ask(c.actor, 'SELECT 1 FROM app.move_qual_code(gen_random_uuid(), 1)'), 1, 5), c.result,
   format('SRV-V18-KODIRANJE-BAZA: %s moves an unknown code: %s', c.actor, c.result))
+FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('ana', 'ZD404'), ('dora', 'ZD404'),
+             ('boris', 'ZD404'), ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'),
+             ('anon', 'ZD401')) AS c (actor, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT 1 FROM app.set_qual_code_parent(gen_random_uuid(), NULL)'), 1, 5), c.result,
+  format('STE-KOD-2-SRV: %s puts an unknown code at the top: %s', c.actor, c.result))
 FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('ana', 'ZD404'), ('dora', 'ZD404'),
              ('boris', 'ZD404'), ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'),
              ('anon', 'ZD401')) AS c (actor, result);
@@ -5542,6 +5558,11 @@ GRANT USAGE ON SCHEMA institution
   TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 GRANT ALL ON ALL TABLES IN SCHEMA institution
   TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
+-- A row trigger runs before RLS, and that of work_grant asks institution.role_in_force. A generic
+-- plan checks the right to it at once, a plan for the values only when a row can match, so without
+-- the right the answer would depend on the plan. With it, RLS alone refuses under either.
+GRANT EXECUTE ON FUNCTION institution.role_in_force(institution.institution_role)
+  TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
@@ -5560,6 +5581,8 @@ SELECT is(
   format('mistaken grant, Vesna as teacher of K1: %s on %s changes nothing', op, tbl)
 )
 FROM cell WHERE role = 'ductus_app' AND op <> 'SELECT' ORDER BY tbl_n, op_n;
+REVOKE EXECUTE ON FUNCTION institution.role_in_force(institution.institution_role)
+  FROM ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 SELECT is(
   (SELECT concat_ws(' ', (SELECT count(*) FROM institution.institution_settings),
                          (SELECT count(*) FROM institution.institution_role),
@@ -6295,6 +6318,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_work_rules(uuid)'),
   -- FAK-3-SRV: every actor and case is in 507-submission-rules-origin.sql.
   ('app.my_submitted_rules_origin(uuid)'),
+  -- RITAM-ROK-SRV C3: each reader and transition is in 513-read-work-retention.sql.
+  ('app.read_work_retention(text)'),
   ('app.my_submitted_rules(uuid)'), ('app.work_submitted_rules(text)'), ('app.work_export_rules(text,bigint)'),
   ('app.work_export_rules_state(text,bigint)'),
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
@@ -6400,6 +6425,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.student_proof_requests(uuid)'), ('app.student_questionnaire(uuid)'), ('app.student_questionnaire_results(uuid)'),
   ('app.publish_questionnaire_results(uuid)'), ('app.withdraw_questionnaire_results(uuid)'), ('app.student_withdrawal_terms(uuid)'),
   ('app.student_workspace()'), ('app.submit_questionnaire_response(uuid,jsonb)'),
+  -- STE-KOD-2-SRV: the owner's own cells and the refused parents are in 512-qual-code-parent.sql.
+  ('app.set_qual_code_parent(uuid,uuid)'),
   ('app.submit_work_milestone(text,uuid)'), ('app.teacher_assignment_names(uuid)'),
   -- AI-IZJAVA-UVIJEK-SRV: every actor and case is in 413-declaration-always-reflection.sql;
   -- the submission of a team's document in 355-team-submission.sql.
@@ -6602,6 +6629,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.add_work_milestone_with_key(text,uuid,text,timestamp with time zone,text)'),
   ('app.addin_record_add_with_key(text,uuid,text,text,text,integer)'),
   ('collaboration.prepare_import_once(text,uuid,text,text,text)'),
+  ('collaboration.prepare_import_with_nodes(text,uuid,text,text,text,uuid[])'),
+  ('collaboration.confirmed_import_nodes(text,uuid,text,bigint)'),
   ('collaboration.prepare_milestone_version_once(text,uuid,uuid,text,integer,text,text)'),
   ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
   ('collaboration.keep_cloud_milestone_import_key(text,uuid,uuid,text)'),

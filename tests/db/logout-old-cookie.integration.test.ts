@@ -8,6 +8,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPOSE_DATABASE_URL } from "../../scripts/lokalno/index.ts";
+import { SERVER_VERSION } from "../../server/config/index.ts";
 import { createOpenSession, createTotpAuth } from "../../server/database/index.ts";
 import {
   AREA_NAMES,
@@ -6921,7 +6922,7 @@ const MOUNTED = [
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
-  createEvidenceExportRouteFor(databases.main, evidenceDeps),
+  createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),

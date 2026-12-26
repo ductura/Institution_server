@@ -7,7 +7,7 @@ import {
 } from "../../domain/document/edit-step.ts";
 import type { DocumentSource } from "../../domain/document/schema.ts";
 import type { EvidenceStepReplayerV2 } from "../../domain/forensics/evidence-replay-v2.ts";
-import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
+import type { EvidenceEventV5 } from "../../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
 
 import { blockwiseDigest } from "./edit-steps-digest.ts";
@@ -51,12 +51,12 @@ const digestOf = (version: EditStepsVersion) =>
 const digests = { 2: digestOf(2), 3: digestOf(3) } as const;
 
 /** Replayer of `ductus-edit-steps-v2` for `replayEvidenceSegmentsV2`. */
-export function createEditStepsV2Replayer(): EvidenceStepReplayerV2<EditStepsV2Document> {
+export function createEditStepsV2Replayer() {
   return createReplayer(2);
 }
 
 /** Replayer of `ductus-edit-steps-v3` (SRV-7A, contract v3 §5), the same driver. */
-export function createEditStepsV3Replayer(): EvidenceStepReplayerV2<EditStepsV2Document> {
+export function createEditStepsV3Replayer() {
   return createReplayer(3);
 }
 
@@ -68,18 +68,18 @@ export function createEditStepsV3Replayer(): EvidenceStepReplayerV2<EditStepsV2D
  * as the v1 format has neither, and any other format of a segment is refused
  * by the replay, which compares it with `transactionFormat`.
  */
-export function createEditStepsV1OnV2Replayer(): EvidenceStepReplayerV2<EditStepsV2Document> {
+export function createEditStepsV1OnV2Replayer() {
   return createReplayer(2, EDIT_STEP_FORMAT_V1);
 }
 
 function createReplayer(
   version: EditStepsVersion,
   format: EditStepsReadFormat = version === 2 ? EDIT_STEP_FORMAT_V2 : EDIT_STEP_FORMAT_V3,
-): EvidenceStepReplayerV2<EditStepsV2Document> {
+) {
   return {
     transactionFormat: format,
     load: (canonical) => loadEditStepsDocument(version, canonical),
-    apply(state: EditStepsV2Document, event: EvidenceEventV3): EditStepsV2Document {
+    apply(state: EditStepsV2Document, event: EvidenceEventV5): EditStepsV2Document {
       const run = runEditSteps(version, state, event, format);
       for (let next = run.next(); ; next = run.next()) {
         if (next.done) {
@@ -92,5 +92,5 @@ function createReplayer(
     },
     toCanonical: (state) => editStepsCanonical(version, state),
     digest: digests[version],
-  };
+  } satisfies EvidenceStepReplayerV2<EditStepsV2Document>;
 }

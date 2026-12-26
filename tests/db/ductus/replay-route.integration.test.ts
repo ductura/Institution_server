@@ -508,6 +508,13 @@ describe("replay over the API and the read RPCs (DAN-344 R3, PRODUCT 5 rule 5)",
       next: null,
       startDocument: REVISION_ZERO_JCS,
       segments: record.map((segment) => segment.payload),
+      // The synthetic descriptor omits observedEndedAt: the view returns false.
+      arrivals: Object.fromEntries(
+        record.map(({ hash }) => [
+          hash,
+          { receivedAt: expect.stringMatching(/:00[.]000Z$/), late: false },
+        ]),
+      ),
       resumeDocuments: { [resumeHash]: RESUME_TEXT },
       resolutions: {},
       // SRV-VRACANJE-VERZIJE-DNEVNIK: no segment of this record is a recorded restore.

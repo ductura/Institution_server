@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
 
+import { NOTICE } from "../../../test-support/evidence-export/index.ts";
 import { unzipStored } from "../../../test-support/portable-record/index.ts";
 import { createTestDatabase } from "../../../test-support/database/index.ts";
 import { createEvidenceExportReader, type WithActor } from "../../database/index.ts";
@@ -72,6 +73,7 @@ it("gives the owner the confirmed record only, and everyone else the 404 of a mi
           { withActor },
           // Nothing is read from storage: the only segment is not confirmed yet.
           { payloads: { readImmutable: async () => ({ status: "not_found" }) } },
+          NOTICE.serverVersion,
         ),
       ],
     });

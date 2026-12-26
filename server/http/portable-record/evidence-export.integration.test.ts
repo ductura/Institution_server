@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { messagesHr } from "../../../locales/index.ts";
 import {
   DOMAIN,
+  NOTICE,
   INSTITUTION,
   signedRecord,
   type SignedRecord,
@@ -121,6 +122,7 @@ async function start() {
       createEvidenceExportRouteFor(
         { withActor: withRefs(fakeDatabase(record)) },
         { payloads: storeOf(record) },
+        NOTICE.serverVersion,
       ),
     ],
   });
@@ -157,6 +159,11 @@ describe("student.evidence-export.get", () => {
     const notice = new TextDecoder().decode(files.get(EVIDENCE_EXPORT_FILES.notice));
     expect(notice).toContain(messagesHr.evidenceExport.notSubmission);
     expect(notice).toContain(messagesHr.evidenceExport.integrity);
+    const labels = messagesHr.evidenceExport.versions;
+    expect(notice).toContain(`${labels.server} ${NOTICE.serverVersion}`);
+    expect(notice).toContain(`${labels.api} ${NOTICE.apiVersion}`);
+    expect(notice).toContain(labels.unknownClient);
+    expect(notice).toContain("ductus-evidence-segment-v2 / ductus-edit-steps-v1 / standard-v1");
     expect(files.has(EVIDENCE_EXPORT_FILES.initialDocument)).toBe(false);
   });
 

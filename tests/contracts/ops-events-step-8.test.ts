@@ -902,7 +902,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => [createWorkExportSlidesRouteFor(STAND_IN, {}, process.cwd())],
   ],
   ["createPortableRecordRouteFor", () => [createPortableRecordRouteFor(STAND_IN, STAND_IN)]],
-  ["createEvidenceExportRouteFor", () => [createEvidenceExportRouteFor(STAND_IN, STAND_IN)]],
+  [
+    "createEvidenceExportRouteFor",
+    () => [createEvidenceExportRouteFor(STAND_IN, STAND_IN, STAND_IN)],
+  ],
   ["createProcessPortfolioRouteFor", () => [createProcessPortfolioRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionPackageRoutesFor", () => createSubmissionPackageRoutesFor(STAND_IN, STAND_IN)],
   ["createWorkPdfRouteFor", () => [createWorkPdfRouteFor(STAND_IN, undefined)]],
