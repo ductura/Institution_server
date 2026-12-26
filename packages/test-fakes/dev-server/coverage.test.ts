@@ -2308,6 +2308,22 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { reason: "Izmisljeni odlazak s ustanove." },
     },
   },
+  // IDN-1-SRV: the administrator reads and confirms the student's study status.
+  "institution.study-status.get": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.student}/study-status`,
+      as: "administrator",
+    },
+  },
+  "institution.study-status.post": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.student}/study-status`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { studyLevel: "undergraduate", yearOfStudy: 3, programYears: 3 },
+    },
+  },
   // PRISTUP-ROK-SRV: the administrator gives the second teacher's role an end date.
   "institution.role-expiry.post": {
     request: {

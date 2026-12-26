@@ -2227,6 +2227,35 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "institution.study-status.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['userId'] === 'string') &&
+      value['userId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.study-status.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['userId'] === 'string') &&
+      value['userId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.study-status.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['studyLevel'] === 'undergraduate')) || ((value['studyLevel'] === 'graduate')) || ((value['studyLevel'] === 'integrated'))) &&
+      (typeof value['yearOfStudy'] === 'number' && Number.isInteger(value['yearOfStudy'])) &&
+      value['yearOfStudy'] <= 8 &&
+      value['yearOfStudy'] >= 1 &&
+      (typeof value['programYears'] === 'number' && Number.isInteger(value['programYears'])) &&
+      value['programYears'] <= 8 &&
+      value['programYears'] >= 1 &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }),
   "institution.teacher-import-confirm.post:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

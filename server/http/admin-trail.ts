@@ -71,6 +71,8 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["mentorship.transfer.post", "manage_courses_and_members"],
   ["mentorship.substitution-decision.post", "manage_courses_and_members"],
   ["support.problem-report-escalations.post", "manage_courses_and_members"],
+  // IDN-1-SRV: a student's study status while neither AAI nor ISVU gives it.
+  ["institution.study-status.post", "manage_courses_and_members"],
   // Roles.
   ["institution.role-confirmation.post", "assign_student_teacher_roles"],
   ["institution.role-revocation.post", "assign_student_teacher_roles"],

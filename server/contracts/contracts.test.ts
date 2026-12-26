@@ -489,6 +489,8 @@ describe("route inventory", () => {
       "institution.network-engineer-appointment.post: app/api/institution/admin/people/[userId]/network-engineer-appointment/route.ts is not in the inventory",
       "institution.network-engineer-revocation.post: app/api/institution/admin/people/[userId]/network-engineer-revocation/route.ts is not in the inventory",
       "institution.role-expiry.post: app/api/institution/admin/people/[userId]/roles/[role]/expiry/route.ts is not in the inventory",
+      "institution.study-status.get: app/api/institution/admin/people/[userId]/study-status/route.ts is not in the inventory",
+      "institution.study-status.post: app/api/institution/admin/people/[userId]/study-status/route.ts is not in the inventory",
       "mentorship.substitution.post: app/api/mentorships/[mentorshipId]/substitutions/route.ts is not in the inventory",
       "mentorship.substitutions.get: app/api/mentor-substitutions/route.ts is not in the inventory",
       "mentorship.substitution-decision.post: app/api/institution/mentor-substitutions/[substitutionId]/decision/route.ts is not in the inventory",

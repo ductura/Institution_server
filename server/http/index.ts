@@ -141,6 +141,11 @@ export {
 } from "./institution-appointments/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
+// IDN-1-SRV: the institution confirms a student's study status.
+export {
+  createStudyConfirmationRoutes,
+  createStudyConfirmationRoutesFor,
+} from "./study-confirmation/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,

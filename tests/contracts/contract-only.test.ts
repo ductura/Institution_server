@@ -34,6 +34,7 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
@@ -674,6 +675,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createRoleExpiryRoutesFor(databases.main)",
     ids: ["institution.role-expiry.post"],
     routes: () => createRoleExpiryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // IDN-1-SRV: the institution confirms a student's study status.
+    call: "...createStudyConfirmationRoutesFor(databases.main, consoleLog)",
+    ids: ["institution.study-status.get", "institution.study-status.post"],
+    routes: () => createStudyConfirmationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createMentorSubstitutionRoutesFor(databases.main)",
@@ -2048,6 +2055,8 @@ describe("routes the entry point mounts itself", () => {
       ...NF_A_MENTOR_PRIJENOS,
       "institution.person-offboarding.post",
       "institution.role-expiry.post",
+      "institution.study-status.get",
+      "institution.study-status.post",
       ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",

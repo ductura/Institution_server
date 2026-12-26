@@ -98,6 +98,12 @@ export {
 } from "./person-offboarding/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
+// IDN-1-SRV: the institution's confirmation of a student's study status.
+export {
+  createStudyConfirmationStore,
+  type StudyConfirmationStore,
+  type StudyValues,
+} from "./study-confirmation/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,

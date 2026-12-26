@@ -953,6 +953,8 @@ export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding
 export { institutionAppointmentRoutes } from "./institution-appointments.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
+// IDN-1-SRV: the institution confirms a student's study status.
+export { studyConfirmationRoutes, studyStatusGet, studyStatusPost } from "./study-confirmation.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,

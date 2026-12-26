@@ -3284,6 +3284,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
   },
+  // IDN-1-SRV: the institution confirms a student's study status; no Ductus route.
+  "app/api/institution/admin/people/[userId]/study-status/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github#297 (IDN-1-SRV)",
+  },
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {
     methods: ["GET", "POST"],

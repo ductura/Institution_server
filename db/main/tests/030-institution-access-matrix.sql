@@ -6326,6 +6326,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.offboard_person(uuid,text)'),
   -- PRISTUP-ROK-SRV: every actor and case is in 397-role-expiry.sql.
   ('app.set_role_expiry(uuid,text,timestamp with time zone,text)'),
+  -- IDN-1-SRV: the institution's confirmation of a study status is covered by 518-study-confirmation.
+  ('app.confirm_study_status(uuid,text,integer,integer)'),
+  ('app.institution_study_status(uuid)'),
   -- NF-A-MENTOR-ZAMJENA-SRV: every actor and case is in 357-mentor-substitution.sql.
   ('app.propose_mentor_substitute(uuid,uuid,timestamp with time zone,timestamp with time zone)'),
   ('app.decide_mentor_substitution(uuid,boolean)'), ('app.end_mentor_substitution(uuid)'),

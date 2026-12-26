@@ -167,6 +167,7 @@ import { PERSON_OFFBOARDING_HANDLERS } from "./person-offboarding-routes.ts";
 import { INSTITUTION_USERS_HANDLERS } from "./institution-users-routes.ts";
 import { INSTITUTION_APPOINTMENT_HANDLERS } from "./institution-appointments-routes.ts";
 import { ROLE_EXPIRY_HANDLERS } from "./role-expiry-routes.ts";
+import { STUDY_CONFIRMATION_HANDLERS } from "./study-confirmation-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
@@ -258,6 +259,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INSTITUTION_USERS_HANDLERS,
   ...INSTITUTION_APPOINTMENT_HANDLERS,
   ...ROLE_EXPIRY_HANDLERS,
+  ...STUDY_CONFIRMATION_HANDLERS,
   ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
   ...PEER_REVIEW_HANDLERS,
