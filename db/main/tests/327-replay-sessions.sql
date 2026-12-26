@@ -92,6 +92,18 @@ SELECT is(pg_temp.arrivals('vesna'), '3', 'the teacher sees the three arrival fl
 SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'the arrivals read logs one teacher opening');
 SELECT is(pg_temp.arrivals('vesna'), '3', 'the teacher reads the arrivals again');
 SELECT is(pg_temp.replay_log(), ARRAY['doc-a|ana|vesna|teacher'], 'no duplicate in the same five-minute interval');
+-- The three fixture segments were recorded long before they were accepted; this one within the
+-- minute. The flags must tell them apart, so an answer that is the same for every segment fails.
+SELECT is(pg_temp.call('ana', 'pkg-a', 'r-4',
+    pg_temp.descriptor(p_segment => 'segment-a-4', p_sequence_from => 4, p_sequence_to => 4,
+                       p_hash => repeat('7', 64), p_predecessor => repeat('9', 64))
+      || jsonb_build_object('observedStartedAt', m.minute, 'observedEndedAt', m.minute),
+    3, repeat('f', 64), repeat('8', 64), repeat('7', 64)), 'reserved', 'fixture: segment 4, accepted as it was recorded')
+FROM (SELECT to_char(date_trunc('minute', now()) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:00.000"Z"')) AS m (minute);
+SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1) || '=' || received_offline::text, ',' ORDER BY ordinality)
+    FROM app.read_replay_sessions_with_arrivals('doc-a') WITH ORDINALITY $$),
+  'b=true,c=true,9=true,7=false', a.name || ' reads each segment''s own flag: late for the first three, not for the fourth')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
 ROLLBACK TO SAVEPOINT arrivals;
 
 -- 3. The read: the owner and the teacher, nobody else.
