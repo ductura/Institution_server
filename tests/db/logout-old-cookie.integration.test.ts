@@ -4163,6 +4163,16 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "teacher.work-rubric-passages-for-version.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages/submission/version",
+    body: () => ({
+      expectedRubricVersion: 0,
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      passages: ["blok-1"],
+    }),
+    live: 404,
+  },
   "teacher.work-rubric-examples.put": {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/examples",

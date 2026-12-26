@@ -303,6 +303,7 @@ describe("route inventory", () => {
       "teacher.work-rubric-aids.get: app/api/teacher/works/[documentId]/rubric-aids/route.ts is not in the inventory",
       "teacher.work-rubric-passages.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/route.ts is not in the inventory",
       "teacher.work-rubric-passages-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/route.ts is not in the inventory",
+      "teacher.work-rubric-passages-for-version.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/version/route.ts is not in the inventory",
       "teacher.work-rubric-examples.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts is not in the inventory",
       "teacher.work-rubric-examples-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/submission/route.ts is not in the inventory",
       "course.aggregate.get: app/api/courses/[id]/aggregate/route.ts is not in the inventory",
