@@ -70,6 +70,48 @@ describe("qualitative coding store", () => {
     expect(calls()).toBe(0);
   });
 
+  it("changes a code in one transaction, the parent and the place before the text", async () => {
+    seen.length = 0;
+    let transactions = 0;
+    const inner = fake((text) => (text.includes("create_qual_code") ? [{ id: ID }] : []));
+    const store = createQualitativeCodingStore((token, run) => {
+      transactions += 1;
+      return inner(token, run);
+    });
+    await store.changeCode(TOKEN, CODE, {
+      text: { name: "A", description: "" },
+      position: 2,
+      parentId: ID,
+    });
+    expect(seen.map((call) => call.values)).toEqual([
+      [CODE, ID],
+      [CODE, 2],
+      [CODE, "A", ""],
+    ]);
+    expect(transactions).toBe(1);
+    seen.length = 0;
+    await expect(store.createCode(TOKEN, "A", "", CODE)).resolves.toBe(ID);
+    expect(seen.map((call) => call.values)).toEqual([
+      ["A", ""],
+      [ID, CODE],
+    ]);
+    expect(transactions).toBe(2);
+  });
+
+  it("refuses a malformed parent as refused input, before a round trip", async () => {
+    seen.length = 0;
+    const store = createQualitativeCodingStore(fake(() => []));
+    for (const parentId of ["", "nije-uuid", `${ID}0`]) {
+      await expect(store.createCode(TOKEN, "A", "", parentId)).rejects.toMatchObject({
+        code: "ZD422",
+      });
+      await expect(store.changeCode(TOKEN, CODE, { parentId })).rejects.toMatchObject({
+        code: "ZD422",
+      });
+    }
+    expect(calls()).toBe(0);
+  });
+
   it("deletes a code only on a real confirmation and says how many passages went", async () => {
     seen.length = 0;
     const store = createQualitativeCodingStore(fake(() => [{ removed: 2 }]));

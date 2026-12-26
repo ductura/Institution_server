@@ -214695,6 +214695,17 @@
                     "minimum": 1,
                     "maximum": 200,
                     "type": "integer"
+                  },
+                  "parentId": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -214735,6 +214746,17 @@
                       "minimum": 1,
                       "maximum": 200,
                       "type": "integer"
+                    },
+                    "parentId": {
+                      "anyOf": [
+                        {
+                          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -215351,6 +215373,17 @@
                             "minimum": 1,
                             "maximum": 200,
                             "type": "integer"
+                          },
+                          "parentId": {
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       }
@@ -215463,6 +215496,17 @@
                   "description": {
                     "pattern": "^(?:|(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,500}(?<!\\s))(?![\\s\\S])",
                     "type": "string"
+                  },
+                  "parentId": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?![\\s\\S])",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -215503,6 +215547,17 @@
                       "minimum": 1,
                       "maximum": 200,
                       "type": "integer"
+                    },
+                    "parentId": {
+                      "anyOf": [
+                        {
+                          "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }

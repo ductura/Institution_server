@@ -32,12 +32,17 @@ const CodeDescription = Type.String({
   pattern: `^(?:|${oneLine(QUAL_CODE_DESCRIPTION_MAX)})${END}`,
 });
 
+/** The code another stands under (STE-KOD-2-SRV); null = at the top of the codebook. */
+const ParentId = Type.Union([Id, Type.Null()]);
+
 export const QualCode = closed({
   id: Id,
   name: CodeName,
   description: CodeDescription,
   /** The place in the codebook, 1 = first, numbered without gaps. */
   order: Type.Integer({ minimum: 1, maximum: QUAL_CODES_MAX }),
+  // Always sent; optional in the schema only so that the answer stays compatible.
+  parentId: Type.Optional(ParentId),
 });
 const QualCodes = closed({ codes: Type.Array(QualCode, { maxItems: QUAL_CODES_MAX }) });
 
@@ -91,7 +96,12 @@ export const studentQualCodesPost = defineRoute({
   summary:
     "Adds a code to the end of the caller's codebook: name (one line, 1 to 80 code points) and an optional description (one line, up to 500; none is empty). A name the codebook already has, the case aside, and the 201st code are 409 conflict. The answer is the code with its place. Nothing here proposes a code.",
   request: {
-    body: closed({ name: CodeName, description: Type.Optional(CodeDescription) }),
+    body: closed({
+      name: CodeName,
+      description: Type.Optional(CodeDescription),
+      // A code that is not in the caller's codebook, another's too, is 422 invalid_input.
+      parentId: Type.Optional(ParentId),
+    }),
     contentType: "application/json",
     maxBodyBytes: 4096,
   },
@@ -114,12 +124,15 @@ export const studentQualCodePatch = defineRoute({
     "Renames, re-describes or moves a code of the caller's codebook: any of name, description and order (the place, 1 = first; the others keep their order), at least one. A place outside 1 to the number of codes is 422 invalid_input; a name another code has, the case aside, is 409 conflict. Another's, an unknown and a malformed code read 404. The answer is the code as it now is.",
   request: {
     params: CodeParams,
-    // At least one of the three: an empty change is a malformed one on the wire, not a silent success.
+    // At least one of them: an empty change is a malformed one on the wire, not a silent success.
     body: Type.Object(
       {
         name: Type.Optional(CodeName),
         description: Type.Optional(CodeDescription),
         order: Type.Optional(Type.Integer({ minimum: 1, maximum: QUAL_CODES_MAX })),
+        // Left out: stays. 422 invalid_input for a parent that is not in the caller's
+        // codebook, is the code itself or stands under it (a loop).
+        parentId: Type.Optional(ParentId),
       },
       { additionalProperties: false, minProperties: 1 },
     ),

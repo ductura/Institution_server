@@ -21,13 +21,15 @@
               "id": "00000000-0000-4000-8000-00000000c101",
               "name": "Odnos prema mentoru",
               "description": "Odlomci o odnosu s mentorom.",
-              "order": 1
+              "order": 1,
+              "parentId": null
             },
             {
               "id": "00000000-0000-4000-8000-00000000c102",
               "name": "Vrijeme i rokovi",
               "description": "",
-              "order": 2
+              "order": 2,
+              "parentId": "00000000-0000-4000-8000-00000000c101"
             }
           ]
         }
