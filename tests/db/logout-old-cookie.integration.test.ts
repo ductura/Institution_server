@@ -20,6 +20,7 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
   createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
@@ -4751,6 +4752,25 @@ const SESSION_ROUTES = {
     body: () => ({ expiresAt: null, reason: null }),
     live: 403,
   },
+  // NAS-ROK-1-SRV: nor does it read the end of a role or either list.
+  "institution.role-expiry.get": {
+    method: "GET",
+    path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.role-expiries.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/role-expiries",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.work-without-role.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/work-without-role",
+    body: () => undefined,
+    live: 403,
+  },
   // IDN-1-SRV: the account is no administrator, so both are 403.
   "institution.study-status.get": {
     method: "GET",
@@ -6502,6 +6522,7 @@ const FACTORIES = [
   "createMentorshipTransferRoutesFor",
   "createPersonOffboardingRoutesFor",
   "createRoleExpiryRoutesFor",
+  "createRoleEndsRoutesFor",
   "createStudyConfirmationRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
@@ -6842,6 +6863,7 @@ const MOUNTED = [
   ...createMentorshipTransferRoutesFor(databases.main),
   ...createPersonOffboardingRoutesFor(databases.main),
   ...createRoleExpiryRoutesFor(databases.main),
+  ...createRoleEndsRoutesFor(databases.main),
   ...createStudyConfirmationRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
