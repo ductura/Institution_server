@@ -15,6 +15,7 @@ import {
   personOffboardingRoutes,
   institutionAppointmentRoutes,
   roleExpiryRoutes,
+  roleEndsRoutes,
   studyConfirmationRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
@@ -710,6 +711,15 @@ export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
 export { institutionAppointmentRoutes } from "./routes/index.ts";
 // PRISTUP-ROK-SRV: for server/http/role-expiry.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
+// NAS-ROK-1-SRV: for server/http/role-ends.
+export {
+  ROLE_ENDS_PAGE,
+  ROLE_EXPIRIES_DAYS,
+  roleEndsRoutes,
+  roleExpiriesGet,
+  roleExpiryGet,
+  workWithoutRoleGet,
+} from "./routes/index.ts";
 // IDN-1-SRV: for server/http/study-confirmation.
 export { studyStatusGet, studyStatusPost } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
@@ -1374,6 +1384,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...personOffboardingRoutes,
   ...institutionAppointmentRoutes,
   ...roleExpiryRoutes,
+  ...roleEndsRoutes,
   ...studyConfirmationRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
