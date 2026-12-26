@@ -27,6 +27,8 @@ import {
   workIdFromPath,
 } from "../../contracts/index.ts";
 import {
+  createEvidenceCommitHistory,
+  type EvidenceCommitHistory,
   createImports,
   createStudioImports,
   type ImportRefusal,
@@ -348,7 +350,7 @@ function previewRoute(
   };
 }
 
-export function createImportConfirmRoute(imports: Imports): Route {
+export function createImportConfirmRoute(imports: Imports, history?: EvidenceCommitHistory): Route {
   return {
     contract: CONFIRM_CONTRACT,
     async handle(request, response, params) {
@@ -377,6 +379,26 @@ export function createImportConfirmRoute(imports: Imports): Route {
       try {
         const answer = await imports.confirm(token, documentId, importId, body.manifestSha256);
         if (answer.status === "confirmed" || answer.status === "already-confirmed") {
+          // A legacy preview may share the same request key but has no retained
+          // node IDs. Advertise the M8 route only for this exact confirmed base.
+          // A missing hint cannot invalidate a successful confirmation.
+          const base = request.headers["ductus-import-base"];
+          if (
+            history?.confirmedImport &&
+            typeof base === "string" &&
+            /^(0|[1-9][0-9]{0,15})$/u.test(base) &&
+            Number.isSafeInteger(Number(base))
+          ) {
+            const preview = await history.confirmedImport(
+              token,
+              documentId,
+              importId,
+              body.manifestSha256,
+              Number(base),
+            );
+            if (preview && preview !== "unavailable")
+              response.setHeader("ductus-import-evidence", "m8-v1:" + body.manifestSha256);
+          }
           return sendJson(response, 200, { importId, eventId: answer.eventId });
         }
         if (answer.status === "rejected") {
@@ -516,11 +538,15 @@ export function createImportRoutesFor(
   main: { withActor: WithActor },
   sizes: ImportSizeLimiter = createImportSizeLimiterFor(main),
   images?: ImportImageStore,
+  ordinaryCommitAvailable = false,
 ): Route[] {
   const imports = createImports(main.withActor);
   return [
     createImportPostRoute(imports, sizes),
-    createImportConfirmRoute(imports),
+    createImportConfirmRoute(
+      imports,
+      ordinaryCommitAvailable ? createEvidenceCommitHistory(main.withActor) : undefined,
+    ),
     createImportListRoute(imports),
     createImportPreviewRoute(imports, sizes),
     createImportPreviewImagesRoute(imports, images, sizes),

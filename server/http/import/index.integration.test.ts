@@ -48,7 +48,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createImportRoutesFor({ withActor }, CEILING_IMPORT_SIZE_LIMITER),
+    routes: createImportRoutesFor({ withActor }, CEILING_IMPORT_SIZE_LIMITER, undefined, true),
   });
 });
 afterEach(() => server.close());
@@ -305,3 +305,37 @@ it("refuses a body whose import is not the path's, and a malformed import id, be
   expect((await confirm({ importId: IMPORT_ID })).status).toBe(422);
   expect(query).not.toHaveBeenCalled();
 });
+
+it.each(["confirmed", "already-confirmed"])(
+  "offers M8 for this confirmed preview and base only (%s)",
+  async (outcome) => {
+    query
+      .mockResolvedValueOnce(rows([{ outcome, eventId: EVENT_ID }]))
+      .mockResolvedValueOnce(rows([{ previewNodeIds: [EVENT_ID], contentSha256: "f".repeat(64) }]));
+    const response = await post(
+      confirmUrl(),
+      JSON.stringify({ importId: IMPORT_ID, manifestSha256: HASH }),
+      { "ductus-import-base": "0" },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("ductus-import-evidence")).toBe("m8-v1:" + HASH);
+    expect(query.mock.calls[1]?.[1]).toEqual(["izmisljeni-rad", IMPORT_ID, HASH, 0]);
+    expect(await response.json()).toEqual({ importId: IMPORT_ID, eventId: EVENT_ID });
+  },
+);
+it.each(["01", "-1", "0.1", "9007199254740992", "1", "2"])(
+  "does not claim support for absent IDs, failed reads or malformed bases (%s)",
+  async (base) => {
+    query.mockResolvedValueOnce(rows([{ outcome: "confirmed", eventId: EVENT_ID }]));
+    if (base === "1") query.mockResolvedValueOnce(rows([]));
+    if (base === "2") query.mockRejectedValueOnce(new Error("unavailable"));
+    const response = await post(
+      confirmUrl(),
+      JSON.stringify({ importId: IMPORT_ID, manifestSha256: HASH }),
+      { "ductus-import-base": base },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.has("ductus-import-evidence")).toBe(false);
+    expect(query).toHaveBeenCalledTimes(base === "1" || base === "2" ? 2 : 1);
+  },
+);
