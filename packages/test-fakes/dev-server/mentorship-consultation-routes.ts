@@ -36,6 +36,7 @@ const serial = (prefix: string, n: number) =>
 const minuteOf = (date: Date): string =>
   new Date(date.getTime() - (date.getTime() % 60_000)).toISOString();
 const isTeacher = (account: Account) => account.roles.includes("teacher");
+const isStudent = (account: Account) => account.roles.includes("student");
 const nameOf = (state: State, id: string) => {
   const person = state.accounts.find((a) => a.id === id);
   return person === undefined
@@ -84,7 +85,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       !isTeacher(account) ||
       student === undefined ||
       studentId === account.id ||
-      isTeacher(student)
+      !isStudent(student)
     )
       return { error: "not_found" };
     if (state.mentorships.some((m) => m.studentId === studentId && m.workType === body.workType))
@@ -115,7 +116,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
   },
   "mentorship.student-mentorships.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
-    if (isTeacher(account)) return { error: "forbidden" };
+    if (isTeacher(account) && !isStudent(account)) return { error: "forbidden" };
     const mentorships = state.mentorships
       .filter((m) => m.studentId === account.id)
       .map((m) => {
