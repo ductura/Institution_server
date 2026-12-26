@@ -329,6 +329,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createProcessSummaryRouteFor,
@@ -982,6 +983,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireResponsesRoutesFor(databases.main),
       // SRV-V18-UPITNIK-IZVOZ: the author reads the answers as questionnaire-export-v1.
       ...createQuestionnaireExportRoutesFor(databases.main),
+      // STE-UPI-1-SRV: a teacher publishes the results of a closed questionnaire; its students read the totals.
+      ...createQuestionnaireResultsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-GRADIVO: the student's own material for qualitative coding.
       ...createQualitativeMaterialsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-OZNAKE: the passages a student marks and the export of the coding.

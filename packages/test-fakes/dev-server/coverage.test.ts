@@ -4326,6 +4326,38 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  // STE-UPI-1-SRV
+  "teacher.questionnaire-results.post": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000002/results",
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "teacher.questionnaire-results.delete": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "teacher.questionnaire-results.get": {
+    request: {
+      path: "/api/v1/teacher/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "nastavnik",
+    },
+  },
+  "student.questionnaire-results.list.get": {
+    request: { path: "/api/v1/student/questionnaire-results", as: "student" },
+  },
+  "student.questionnaire-results.get": {
+    request: {
+      path: "/api/v1/student/questionnaires/b2000000-0000-4000-8000-000000000001/results",
+      as: "student",
+    },
+  },
   "teacher.course-assistant.get": {
     request: { path: `/api/v1/teacher/courses/${IDS.course}/assistant`, as: "nastavnik" },
   },
