@@ -18,6 +18,7 @@ import {
   signedRecord,
 } from "../../../test-support/evidence-export/index.ts";
 import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
+import { messagesEn, messagesHr } from "../../../locales/index.ts";
 import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
 
 import { buildEvidenceExport, noticeText, type EvidenceExportInput } from "./build.ts";
@@ -163,6 +164,59 @@ describe("buildEvidenceExport", () => {
     expect(long).toContain("submissions-shortened\nrules");
     expect(long).toContain("standard-v1");
   });
+
+  const QUESTIONS = [
+    "attributable",
+    "legible",
+    "contemporaneous",
+    "original",
+    "accurate",
+    "complete",
+    "consistent",
+    "enduring",
+    "available",
+  ] as const;
+
+  it("answers the nine questions of the quality of the record in order, each on one line", async () => {
+    const lines = (await noticeOf({})).split("\n");
+    const from = lines.indexOf(NOTICE.quality.title);
+    expect(from).toBeGreaterThan(0);
+    expect(lines.slice(from + 1, from + 11)).toEqual([
+      ...QUESTIONS.map((q) => (q === "complete" ? "q-complete q-gaps 0." : `q-${q}`)),
+      "",
+    ]);
+  });
+
+  it("counts every gap of the record and says when it starts from a stored document", async () => {
+    const middle = await noticeOf(await signedRecord(undefined, 2, [], 1));
+    expect(middle).toContain("q-complete q-gaps 1.\n");
+    // Events that never came in before the first segment are a gap too.
+    const start = await noticeOf({
+      ...(await signedRecord(undefined, 2, [], 0)),
+      initialDocument: "{}",
+    });
+    expect(start).toContain("q-complete q-gaps 1. q-start\n");
+  });
+
+  it("answers none of them for a record with no segment", async () => {
+    const text = await noticeOf({ segments: [], receipts: [], notes: [] });
+    expect(text).toContain("q-empty\n");
+    for (const question of QUESTIONS) expect(text).not.toContain(`q-${question}`);
+  });
+
+  it.each([messagesHr, messagesEn])(
+    "keeps a long record with the words of the catalogue whole ($evidenceExport.versions.server)",
+    async ({ evidenceExport }) => {
+      const notice = { ...NOTICE, ...evidenceExport };
+      const submissions = Array.from({ length: 60 }, () => SUBMITTED);
+      const text = await noticeOf({ submissions, notice });
+      for (const question of QUESTIONS) expect(text).toContain(evidenceExport.quality[question]);
+      expect(text).toContain(evidenceExport.versions.submissions.shortened);
+      expect(text).toContain("/ ductus-edit-steps-v1 / standard-v1");
+      // The rules of the segments keep at least 2 KiB of the file.
+      expect(utf8.encode(text).byteLength).toBeLessThan(MAX.notice - 2048);
+    },
+  );
 
   it("shortens the list at a whole row within the UTF-8 notice limit", async () => {
     const profiles = ["a".repeat(120), "b".repeat(120), "c".repeat(120)];

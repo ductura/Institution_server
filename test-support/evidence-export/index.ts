@@ -4,7 +4,7 @@
 // with an ephemeral key and bound to each segment as the server binds them
 // (as scripts/evidence-verify/chain.test.ts does). No person, institution or
 // text in it is real.
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 
 import { SERVER_VERSION } from "../../server/config/index.ts";
 import { API_VERSION } from "../../server/contracts/index.ts";
@@ -55,6 +55,21 @@ export const NOTICE: EvidenceExportNotice = {
       notRecorded: "not-recorded",
     },
   },
+  quality: {
+    title: "quality",
+    empty: "q-empty",
+    attributable: "q-attributable",
+    legible: "q-legible",
+    contemporaneous: "q-contemporaneous",
+    original: "q-original",
+    accurate: "q-accurate",
+    complete: "q-complete",
+    gaps: "q-gaps",
+    start: "q-start",
+    consistent: "q-consistent",
+    enduring: "q-enduring",
+    available: "q-available",
+  },
   notSubmission: "notice-not-submission",
   integrity: "notice-integrity",
   times: "notice-times",
@@ -94,6 +109,27 @@ export function makeSigner(keyId = KEY_ID) {
   return { privateKey, key };
 }
 
+/** The same segments with three event numbers skipped before `index`, linked again by hash. */
+function withGap(segments: readonly string[], index: number): string[] {
+  let predecessor: string | null = null;
+  return segments.map((text, i) => {
+    const segment = JSON.parse(text) as {
+      sequenceFrom: number;
+      sequenceTo: number;
+      predecessorSegmentHash: string | null;
+      events: { sequence: number }[];
+    };
+    const skipped = i >= index ? 3 : 0;
+    segment.sequenceFrom += skipped;
+    segment.sequenceTo += skipped;
+    segment.predecessorSegmentHash = predecessor;
+    for (const event of segment.events) event.sequence += skipped;
+    const changed = canonicalizeJcs(segment as unknown as JcsJsonValue);
+    predecessor = createHash("sha256").update(changed).digest("hex");
+    return changed;
+  });
+}
+
 /**
  * The invented work with a signed receipt v2 for each segment: the v2 work by
  * default, or the v4 work (test-support/v4-work, ductus-edit-steps-v4), the
@@ -103,10 +139,13 @@ export async function signedRecord(
   signer = makeSigner(),
   documentVersion: 2 | 4 = 2,
   profiles: readonly string[] = [],
+  /** The events of the segments from this index on never came in: three numbers are skipped. */
+  gapBefore?: number,
 ): Promise<SignedRecord> {
   const work = documentVersion === 4 ? await buildV4Work() : await buildV2Work({ profiles });
   const encoder = new TextEncoder();
-  const segments = work.segments.map((text) => encoder.encode(text));
+  const texts = gapBefore === undefined ? work.segments : withGap(work.segments, gapBefore);
+  const segments = texts.map((text) => encoder.encode(text));
   const receipts: SignedEvidenceReceiptV2[] = [];
   let previous: { hash: string; receiptId: string } | null = null;
   let documentId = "";
@@ -159,7 +198,7 @@ export async function signedRecord(
     documentId,
     evidencePackageId: PACKAGE,
     segments,
-    segmentHashes: work.hashes,
+    segmentHashes: receipts.map((receipt) => receipt.payload.segmentHash),
     receipts,
     receiptPayloadTexts: receipts.map((r) => canonicalizeJcs(r.payload as unknown as JcsJsonValue)),
     keys: [signer.key],

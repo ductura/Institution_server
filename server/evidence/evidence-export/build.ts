@@ -12,6 +12,7 @@
 import type { SubmittedUnder } from "../../database/index.ts";
 import {
   canonicalizeJcs,
+  findEvidenceBreakV2,
   verifyCanonicalEvidencePayloadV2,
   type EvidenceDomainKey,
   type JcsJsonValue,
@@ -126,15 +127,64 @@ function submissionLines(
   return text;
 }
 
+/**
+ * R-35: one line for each of the nine questions. The texts say only what the
+ * builder checks before the export leaves (verifyEvidenceExport) and what
+ * nobody can read from it; the gaps are counted here, never judged.
+ */
+function qualityLines(
+  labels: EvidenceExportNotice["quality"],
+  record: { readonly gaps: number; readonly fromStoredDocument: boolean },
+): string {
+  const complete = [
+    labels.complete,
+    `${labels.gaps} ${record.gaps}.`,
+    ...(record.fromStoredDocument ? [labels.start] : []),
+  ].join(" ");
+  return [
+    labels.title,
+    labels.attributable,
+    labels.legible,
+    labels.contemporaneous,
+    labels.original,
+    labels.accurate,
+    complete,
+    labels.consistent,
+    labels.enduring,
+    labels.available,
+  ].join("\n");
+}
+
 // Keep each observed combination together, in first occurrence order. The
 // profile id can contain arbitrary text. Only print plain identifiers here.
 // The builder still checks the entire chain and its receipts before release.
 async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array | null> {
   const { notice, segments } = input;
   const labels = notice.versions;
+  const combinations = new Set<string>();
+  let shortened = false;
+  let gaps = 0;
+  let previous: { sequenceTo: number; finalDocumentHash: string } | null = null;
+  for (const [index, bytes] of segments.entries()) {
+    const verified = await verifyCanonicalEvidencePayloadV2(bytes);
+    if (!verified.ok) return null;
+    const { segment } = verified;
+    // The first event of a record has the number 1; the start has no document to compare with.
+    const from = previous ?? { sequenceTo: 0, finalDocumentHash: segment.initialDocumentHash };
+    if (findEvidenceBreakV2(index, from, segment) !== null) gaps += 1;
+    previous = segment;
+    const { evidenceSchema, captureContext, evidenceProfileId } = segment;
+    if (PLAIN.test(evidenceProfileId)) {
+      combinations.add(
+        `${evidenceSchema} / ${captureContext.transactionFormat} / ${evidenceProfileId}\n`,
+      );
+    } else shortened = true;
+  }
+  const fromStoredDocument = input.initialDocument !== null;
   const header =
     [
       noticeText(notice),
+      `${segments.length ? qualityLines(notice.quality, { gaps, fromStoredDocument }) : notice.quality.empty}\n`,
       `${labels.server} ${notice.serverVersion}`,
       `${labels.api} ${notice.apiVersion}`,
       `${labels.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`,
@@ -142,27 +192,17 @@ async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array |
       submissionLines(input.submissions, labels.submissions).trimEnd(),
       segments.length ? labels.rules : labels.empty,
     ].join("\n") + "\n";
-  const lines = new Set<string>();
+  let lines = "";
   let remaining = MAX.notice - utf8.encode(header + labels.shortened + "\n").byteLength;
-  let shortened = false;
-  for (const bytes of segments) {
-    const verified = await verifyCanonicalEvidencePayloadV2(bytes);
-    if (!verified.ok) return null;
-    const { evidenceSchema, captureContext, evidenceProfileId } = verified.segment;
-    if (!PLAIN.test(evidenceProfileId)) {
-      shortened = true;
-      continue;
-    }
-    const line = `${evidenceSchema} / ${captureContext.transactionFormat} / ${evidenceProfileId}\n`;
-    if (lines.has(line)) continue;
+  for (const line of combinations) {
     remaining -= utf8.encode(line).byteLength;
     if (remaining < 0) {
       shortened = true;
       break;
     }
-    lines.add(line);
+    lines += line;
   }
-  return utf8.encode(header + [...lines].join("") + (shortened ? labels.shortened + "\n" : ""));
+  return utf8.encode(header + lines + (shortened ? labels.shortened + "\n" : ""));
 }
 
 async function hexSha256(bytes: Uint8Array): Promise<string> {
