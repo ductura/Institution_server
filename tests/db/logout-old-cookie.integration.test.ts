@@ -2288,6 +2288,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "student.calendar-feed-courses.post": {
+    method: "POST",
+    path: "/api/v1/student/calendar-feed/courses",
+    body: () => ({ courseIds: [COURSE] }),
+    live: 404,
+  },
   "student.calendar-feed.delete": {
     method: "DELETE",
     path: "/api/v1/student/calendar-feed",

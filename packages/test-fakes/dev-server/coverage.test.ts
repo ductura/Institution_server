@@ -2826,6 +2826,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "student.calendar-feed-courses.post": {
+    request: {
+      path: "/api/v1/student/calendar-feed/courses",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { courseIds: [IDS.course] },
+    },
+  },
   "student.calendar-feed.delete": {
     request: {
       path: "/api/v1/student/calendar-feed",

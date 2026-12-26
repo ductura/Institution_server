@@ -956,6 +956,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST", "DELETE"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7630015676",
   },
+  // STE-KAL-1-SRV: the same link for chosen courses only; Ductus has no such route.
+  "app/api/student/calendar-feed/courses/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
+  },
   // STU-KALENDAR-VEZA (Ductus#2071): the public ICS feed behind that link; Ductus has no such route.
   "app/api/public/calendar/[token]/route.ts": {
     methods: ["GET"],

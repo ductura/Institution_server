@@ -66,6 +66,31 @@ describe("calendar feed port: the caller's link", () => {
     expect(calls[0]?.values).toEqual([Buffer.from(HASH)]);
   });
 
+  it("sends the hash and the chosen courses, and maps the refusals of the choice", async () => {
+    const courses = ["3b7e2f4a-9c1d-4e8b-a5f6-0d2c4b6a8e91"];
+    const { store, calls } = fakeDb([{ createdAt: new Date("2026-12-11T09:00:00.000Z") }]);
+    expect(await store.rotateCourses("t", HASH, courses)).toEqual({
+      status: "ok",
+      createdAt: "2026-12-11T09:00:00.000Z",
+    });
+    expect(calls[0]?.token).toBe("t");
+    expect(calls[0]?.text).toContain("calendar_feed_rotate_courses($1::bytea, $2::uuid[])");
+    expect(calls[0]?.values).toEqual([Buffer.from(HASH), courses]);
+    const refused = async (code: string) =>
+      (
+        await fakeDb(Object.assign(new Error("x"), { code })).store.rotateCourses(
+          "t",
+          HASH,
+          courses,
+        )
+      ).status;
+    expect(await refused("ZD401")).toBe("unauthenticated");
+    expect(await refused("ZD404")).toBe("not_found");
+    expect(await refused("ZD422")).toBe("invalid");
+    expect(await refused("40001")).toBe("unavailable");
+    expect((await fakeDb([]).store.rotateCourses("t", HASH, courses)).status).toBe("unavailable");
+  });
+
   it("reports whether a revocation removed a link", async () => {
     expect(await fakeDb([{ revoked: true }]).store.revoke("t")).toEqual({
       status: "ok",
