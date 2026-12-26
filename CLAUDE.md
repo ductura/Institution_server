@@ -59,6 +59,15 @@ Pravila po putanjama su u [.claude/rules/](.claude/rules/) i podsjetnik su, ne n
 - Tekst izvan `locales/` i ne-kataloge skener ne čita; njih i dalje provjerava review.
 - Poznata granica: katalog se obilazi kao živi JS objekt, pa egzotični oblici (getter, Proxy) nisu zatvoreni do DAN-774.
 
+## Štednja (trajno pravilo)
+
+Odluka vlasnika 26. 12. 2026.; razrada [pravila Ducture](https://github.com/ductura/.github/blob/main/docs/pravila/CLAUDE.md) §9 i §10. Vrijedi za svaku sesiju i svakog agenta. Štedi se na potrošnji, nikad na kvaliteti ni na provjerama.
+
+- **Model prema zadatku.** Opus 5.6: kritično (prijava, prava, zapis, predaja, migracije, ugovor, sigurnost) i njegov pregled. Sonnet 5.6: ostali kod, zasloni i testovi. Haiku: čitanje, pretraga i nadzor. Nakon dva promašaja na istom zadatku uzima se razina više.
+- **Skripta prije modela.** Čekanje CI-ja, stanje PR-ova, popis zadataka, mjerenja i obradu slika radi Node ili Python skripta, a model čita samo njezin kratak ishod. Radnja ponovljena dvaput postaje skripta.
+- **Malo konteksta.** Čitaju se samo potrebni retci, dugi ispisi idu u datoteku. Oko 200 tisuća tokena sesija dovršava otvoreno, piše predaju i posao nastavlja svježa sesija.
+- **Poruka budi model.** Druga sesija javlja se samo za odluku, kritičnu glavu na pregled i predaju.
+
 ## Jezik
 
 Tekst sučelja na hrvatskom. Kod, identifikatori i commit poruke na engleskom. Dokumenti u `docs/` na hrvatskom.
