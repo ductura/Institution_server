@@ -136,7 +136,10 @@ LANGUAGE sql AS $$
 $$;
 UPDATE institution.institution_role SET revoked_at = NULL WHERE user_id = pg_temp.id('vesna') AND role = 'teacher';
 UPDATE institution.mentorship SET ended_at = NULL WHERE id = pg_temp.id('ms2');
-SELECT is(pg_temp.committee('ana', 'zm1', ARRAY['marko', 'vesna']), '1', 'the committee of Ana''s work');
+UPDATE institution.institution_role SET expires_at = NULL WHERE user_id = pg_temp.id('boris') AND role = 'teacher';
+SELECT is(pg_temp.committee('ana', 'zm1', ARRAY['marko', 'boris']), '1', 'the first committee of Ana''s work, with Boris');
+SELECT is(pg_temp.committee('ana', 'zm1', ARRAY['marko', 'vesna']), '1', 'the committee in force of Ana''s work, without him');
+UPDATE institution.institution_role SET expires_at = now() - interval '1 day' WHERE user_id = pg_temp.id('boris') AND role = 'teacher';
 SELECT is(pg_temp.committee('dora', 'zm2', ARRAY['marko', 'vesna']), '1', 'the committee of Dora''s work');
 UPDATE institution.mentorship SET ended_at = now() - interval '1 day' WHERE id = pg_temp.id('ms2');
 -- Marko holds the course he teaches: one course, not two.
@@ -147,12 +150,49 @@ UPDATE institution.institution_role SET revoked_at = now() WHERE user_id = pg_te
 UPDATE institution.institution_role SET confirmed_at = now() - interval '9 days', expires_at = now() - interval '1 second'
  WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
 SELECT is(pg_temp.holders('iva'), '3:Čačić:0:1:1 | 3:Šarić:1:1:1 | 3:-:1:0:0',
-  'a role past its end date is no role; the committee of an ended mentorship does not count');
+  'a role past its end date is no role; the committee of an ended mentorship and one that was replaced do not count');
 SELECT is(pg_temp.differ(), '', 'every count is that of the transfer preview');
 UPDATE institution.mentorship SET ended_at = now() WHERE id IN (pg_temp.id('ms1'), pg_temp.id('ms3'));
 UPDATE institution.course_member SET member_to = now() WHERE role = 'teacher' AND user_id IN (pg_temp.id('marko'), pg_temp.id('vesna'));
 UPDATE institution.course_holder SET valid_to = now() WHERE user_id IN (pg_temp.id('marko'), pg_temp.id('vesna'));
 SELECT is(pg_temp.holders('iva'), '0', 'nobody once everything has ended');
+
+-- A holder who is no member of the course, an administrator without a teacher role, and a holder at another institution.
+CREATE FUNCTION pg_temp.hold(p_course text, p_faculty text, p_holder text) RETURNS void
+LANGUAGE sql AS $$
+  UPDATE institution.course_holder SET valid_to = now() WHERE course_id = pg_temp.id(p_course) AND valid_to IS NULL;
+  INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by)
+  VALUES (pg_temp.id(p_course), pg_temp.id(p_faculty), pg_temp.id(p_holder), pg_temp.id(p_holder));
+$$;
+SELECT pg_temp.hold('k1', 'fak_a', 'iva'), pg_temp.hold('k2', 'fak_a', 'boris'), pg_temp.hold('k3', 'fak_b', 'petra');
+UPDATE institution.institution_role SET revoked_at = now() WHERE user_id = pg_temp.id('petra') AND role = 'teacher';
+SELECT is(pg_temp.holders('iva'), '2:Cvitić:0:0:1 | 2:-:0:0:1',
+  'Boris holds a course and is no member of it; Iva is an administrator, not a teacher; Petra is not of fak-a');
+SELECT is(pg_temp.holders('lea'), '1:Drugić:0:0:1', 'Petra, of fak-b, who holds and teaches one course');
+
+-- More than a page: the order picks the page, not only the rows on it. The ids run against the order.
+CREATE TEMP TABLE crowd AS
+SELECT n, ('00000000-0000-4000-9000-' || lpad((1000 - n)::text, 12, '0'))::uuid AS id FROM generate_series(1, 101) AS n;
+INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
+SELECT id, pg_temp.id('fak_a'), 'https://issuer.test', 'crowd-' || n, 'crowd-' || n || '@fak-a.example' FROM crowd;
+INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+SELECT id, pg_temp.id('fak_a'), 'Osoba', 'A' || lpad(n::text, 3, '0') FROM crowd;
+INSERT INTO institution.institution_role (id, institution_id, user_id, role, confirmed_by, confirmed_at, expires_at)
+SELECT id, pg_temp.id('fak_a'), id, 'teacher', pg_temp.id('iva'), now(), now() + n * interval '1 hour' FROM crowd;
+-- "total:rows:first:last" of a page.
+CREATE FUNCTION pg_temp.span(p_call text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask('iva', format($q$
+    SELECT concat_ws(':', max(l.total), count(*), (array_agg(l.family_name ORDER BY l.ord))[1], (array_agg(l.family_name ORDER BY l.ord DESC))[1])
+      FROM (SELECT x.total, coalesce(x.family_name, '-') AS family_name, row_number() OVER () AS ord FROM app.%s x) l $q$, p_call))
+$$;
+SELECT is(pg_temp.span('role_expiries(1, 30)'), '101:100:A001:A100', 'the first page has the 100 that end soonest');
+SELECT is(pg_temp.span('role_expiries(2, 30)'), '101:1:A101:A101', 'the second page has the one that ends last');
+UPDATE institution.institution_role SET revoked_at = now() WHERE id IN (SELECT id FROM crowd);
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+SELECT pg_temp.id('k1'), pg_temp.id('fak_a'), id, 'teacher' FROM crowd;
+SELECT is(pg_temp.span('work_without_role(1)'), '103:100:A001:A100', 'the first page has the first 100 by family name');
+SELECT is(pg_temp.span('work_without_role(2)'), '103:3:A101:-', 'the second page has the rest, the nameless last');
 
 -- 7. An administrator whose own role has ended is no administrator.
 UPDATE institution.institution_role SET confirmed_at = now() - interval '9 days', expires_at = now() - interval '1 second'

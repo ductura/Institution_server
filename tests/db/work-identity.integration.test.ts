@@ -138,6 +138,7 @@ function urlOf(route: Route, course: Course, refs: Refs): string {
     studentId: refs.student,
     assignmentId: scene.assignment,
     courseId: world.course,
+    role: "teacher",
     "works/id": refs.document,
     "assignments/id": scene.assignment,
     "courses/id": world.course,
