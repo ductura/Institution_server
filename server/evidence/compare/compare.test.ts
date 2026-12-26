@@ -671,6 +671,14 @@ describe("compareStructuredWorkVersions", () => {
         ]),
       );
       expect(plain.moves).toEqual(result.moves);
+
+      // Between revisions 4 and 5 nothing else changes, and that is still a difference.
+      const alone = await compareWorkVersions(deps, DOCUMENT, 4, 5);
+      if (alone.status !== "ok") throw new Error("expected text blocks");
+      expect(alone.blocks.filter(({ change }) => change !== "unchanged")).toEqual([
+        { kind: "paragraph", text: textOf(shape), change: "removed" },
+        { kind: "paragraph", text: textOf(after), change: "added" },
+      ]);
     },
   );
 });
