@@ -24,7 +24,7 @@ it("rolls back a point on the wrong revision and keeps the current revision avai
       await client.query(
         `INSERT INTO evidence.document_revision
            (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-         VALUES ($1, $2, $3, $3 - 1, $4, $5)`,
+         VALUES ($1, $2, $3::bigint, $3::bigint - 1, $4, $5)`,
         [work.document, world.institution, revision, world.student.id, hash],
       );
       await client.query(
