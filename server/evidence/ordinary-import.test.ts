@@ -340,3 +340,97 @@ it("refuses whitespace-only paragraphs and adjacent equal styles even with match
     ).toBeNull();
   }
 });
+
+// Browser v4 capture of a synthetic M8 DOCX (level 2). The other hashes
+// change only the heading level in the original v2 reader output.
+const blockIds = [
+  "3748a315-bf42-492d-abfc-246059fd9134",
+  "9daa7762-1d9f-4bc1-9b6a-f25b22c3236e",
+  "d43ca2bd-5b9d-400f-8549-27725c96b81c",
+  "e057a24b-d5d8-48e2-8a93-b3564d19b5d9",
+];
+const blockHashes = {
+  1: "ac8b1888ffaa0b27337a323e552a90fef6e221845686d40c48e478da2f77e9c4",
+  2: "301b3ef6c217a1029dcf459976938a655dfb300baddae79c15dd450906b3fe1b",
+  3: "b409c79c6d5adc81ee39ed72c7e51f8554d738a8b0e14b6ff342e1fcef96e352",
+};
+
+function blockSteps(version: number, level: number) {
+  const paragraph =
+    version === 4 ? { variantGroup: null } : { variantGroup: null, align: null, indent: null };
+  const blocks = [
+    { type: "paragraph", attrs: { nodeId: REVISION_ZERO_NODE_ID, ...paragraph } },
+    {
+      type: "heading",
+      attrs: { level, nodeId: null },
+      content: [
+        { type: "text", text: "Ovo je ", marks: [{ type: "bold" }] },
+        { type: "text", text: "izmišljeni ulomak", marks: [{ type: "italic" }] },
+        { type: "text", text: " o sintetičkom ", marks: [{ type: "bold" }, { type: "italic" }] },
+        { type: "text", text: "istraživanju." },
+      ],
+    },
+    { type: "quote", attrs: { nodeId: null }, content: [{ type: "text", text: "Primjer citata" }] },
+    {
+      type: "bulletItem",
+      attrs: version === 4 ? { nodeId: null } : { nodeId: null, level: null },
+      content: [{ type: "text", text: "Točka" }],
+    },
+    {
+      type: "paragraph",
+      attrs: { nodeId: null, ...paragraph },
+      content: [{ type: "text", text: second }],
+    },
+  ];
+  const assign = (pos: number, value: string) => ({ attr: "nodeId", pos, stepType: "attr", value });
+  const steps: EvidenceStepV2[] = [
+    { from: 26, to: 26, stepType: "replace", slice: { content: blocks, openEnd: 1, openStart: 1 } },
+    assign(27, "bfb2cd75-ace0-49c4-ab87-46fc77e64f0f"),
+    assign(81, "139fdb98-38b5-4796-8bd2-a0449f1e5418"),
+    assign(97, "3d74d287-86ec-4ea9-b51b-404a5edb049e"),
+    assign(104, "d803ca48-1416-4a25-a008-ca8c108d0dd9"),
+  ];
+  return { steps, blocks };
+}
+
+it.each([4, 5])("replays the DOCX heading, quote and bullet in order in v%i", (version) => {
+  const before = version === 4 ? revisionZeroDocumentV4() : revisionZeroDocumentV5();
+  before.nodes = base.nodes;
+  for (const level of [1, 2, 3] as const) {
+    const { steps } = blockSteps(version, level);
+    expect(replay(before, steps)).toMatchObject({
+      nodes: [
+        base.nodes[0],
+        { type: "heading", level },
+        { type: "quote" },
+        { type: "bulletItem" },
+        { type: "paragraph" },
+      ],
+    });
+    const input = { before, steps, previewNodeIds: blockIds, contentSha256: blockHashes[level] };
+    expect(ordinaryImportContentSha256(input)).toBe(blockHashes[level]);
+    expect(
+      ordinaryImportContentSha256({ ...input, contentSha256: blockHashes[level === 2 ? 1 : 2] }),
+    ).toBeNull();
+  }
+  for (const [index, patch] of [
+    [1, { attrs: { nodeId: null, level: 4 } }],
+    [1, { attrs: { nodeId: null, level: "2" } }],
+    [1, { attrs: { nodeId: null, level: 2, variantGroup: null } }],
+    [2, { attrs: { nodeId: null, level: null } }],
+    [3, { type: "orderedItem" }],
+    [3, { attrs: { nodeId: null, level: 0 } }],
+    [3, { attrs: version === 4 ? { nodeId: null, level: null } : { nodeId: null } }],
+  ] as const) {
+    const { steps, blocks } = blockSteps(version, 2);
+    Object.assign(blocks[index]!, patch);
+    expect(
+      ordinaryImportContentSha256({
+        before,
+        steps,
+        previewNodeIds: blockIds,
+        contentSha256: blockHashes[2],
+      }),
+    ).toBeNull();
+  }
+});

@@ -56,7 +56,7 @@ function appendPosition(before: RichDocument): number | null {
 // In a step, unmarked text omits marks. In document v2 it carries [].
 const styles = [[], ["bold"], ["italic"], ["bold", "italic"]] as const;
 
-function paragraph(runs: readonly unknown[]) {
+function textRuns(runs: readonly unknown[]) {
   const content = [];
   const children = [];
   let previous: (typeof styles)[number] | undefined;
@@ -85,6 +85,34 @@ function paragraph(runs: readonly unknown[]) {
   return hasText ? { content, children, length } : null;
 }
 
+function paragraphAttrs(version: 4 | 5, nodeId: string | null) {
+  return version === 4
+    ? { nodeId, variantGroup: null }
+    : { nodeId, variantGroup: null, align: null, indent: null };
+}
+
+// Rebuild editor defaults separately from the reader's v2 fields. Only a
+// heading has a level in v2, even though a v5 list item carries a null level.
+function importedBlock(block: Row, version: 4 | 5) {
+  const { type } = block;
+  const nodeId = null;
+  switch (type) {
+    case "heading": {
+      const level = row(block.attrs) ? block.attrs.level : undefined;
+      if (level !== 1 && level !== 2 && level !== 3) return null;
+      return { node: { type, level }, attrs: { nodeId, level } };
+    }
+    case "quote":
+      return { node: { type }, attrs: { nodeId } };
+    case "bulletItem":
+      return { node: { type }, attrs: version === 5 ? { nodeId, level: null } : { nodeId } };
+    case "paragraph":
+      return { node: { type }, attrs: paragraphAttrs(version, nodeId) };
+    default:
+      return null;
+  }
+}
+
 /**
  * Content equality only, after normal replay. The caller still has to verify the
  * receipt, ownership, base revision and single use in the commit transaction.
@@ -106,13 +134,9 @@ export function ordinaryImportContentSha256(input: Input): string | null {
     steps.length !== count + (fresh ? 2 : 1)
   )
     return null;
-  const attrs = (nodeId: string | null) =>
-    before.schemaVersion === 4
-      ? { nodeId, variantGroup: null }
-      : { nodeId, variantGroup: null, align: null, indent: null };
   const blocks: unknown[] = fresh
     ? []
-    : [{ type: "paragraph", attrs: attrs(before.nodes.at(-1)!.id) }];
+    : [{ type: "paragraph", attrs: paragraphAttrs(before.schemaVersion, before.nodes.at(-1)!.id) }];
   const ids = new Set(before.nodes.map((n) => n.id.toLowerCase()));
   const assignments = [];
   const nodes = [];
@@ -120,14 +144,16 @@ export function ordinaryImportContentSha256(input: Input): string | null {
   for (const [i, id] of previewNodeIds.entries()) {
     const block = content[i + (fresh ? 0 : 1)];
     if (!isNodeId(id) || !row(block) || !Array.isArray(block.content)) return null;
-    const parsed = paragraph(block.content);
+    const shape = importedBlock(block, before.schemaVersion);
+    if (!shape) return null;
+    const parsed = textRuns(block.content);
     if (!parsed) return null;
     const assign = steps[i + (fresh ? 2 : 1)];
     if (!row(assign) || !isNodeId(assign.value) || ids.has(assign.value.toLowerCase())) return null;
     ids.add(assign.value.toLowerCase());
     assignments.push({ stepType: "attr", attr: "nodeId", pos, value: assign.value });
-    blocks.push({ type: "paragraph", attrs: attrs(null), content: parsed.content });
-    nodes.push({ type: "paragraph", id, children: parsed.children });
+    blocks.push({ type: shape.node.type, attrs: shape.attrs, content: parsed.content });
+    nodes.push({ ...shape.node, id, children: parsed.children });
     pos += parsed.length + 2;
   }
   const slice = fresh ? { content: blocks } : { content: blocks, openStart: 1, openEnd: 1 };
