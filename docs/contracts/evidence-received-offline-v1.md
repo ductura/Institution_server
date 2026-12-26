@@ -53,7 +53,7 @@ evidence.segment_arrival (
 
 Uz svaki odsječak stranice `evidence.replay.post` vraća `arrivals[segmentHash] = { receivedAt, late }`. Polje `receivedAt` sadrži cijelu UTC minutu primitka. Polje `late` preuzima oznaku `received_offline` iz pogleda `evidence.segment_arrival` prije zaokruživanja vremena. Dva primitka u istoj minuti mogu imati različite oznake.
 
-Migracija `20261228020000_replay_arrivals` dodaje `app.read_replay_sessions_with_arrivals`. Funkcija čita samo odsječke koje vraća `app.read_replay_sessions`, uz istu provjeru pristupa i granicu predaje. Nedostaje li redak, nema djelomične stranice. Poslužitelj vraća 503 ili 409 ako se zapis promijenio.
+Migracija `20261228090000_replay_arrivals` dodaje `app.read_replay_sessions_with_arrivals`. Funkcija čita samo odsječke koje vraća `app.read_replay_sessions`, uz istu provjeru pristupa i granicu predaje. Nedostaje li redak, nema djelomične stranice. Poslužitelj vraća 503 ili 409 ako se zapis promijenio.
 
 Pristup bilježi postojeća funkcija `app.read_replay_sessions` pozivom `audit.record_work_opening`. Kad nastavnik čita primitke, u `audit.access_log` nastaje jedan redak vrste `replay` za istu ustanovu, dokument, čitatelja i petominutni interval. Ponovljeno čitanje u tom intervalu ne dodaje redak. Vlasnikovo čitanje i odbijen pristup ne ostavljaju takav zapis. To provjerava `db/main/tests/327-replay-sessions.sql` prije ostalih čitanja reprodukcije.
 

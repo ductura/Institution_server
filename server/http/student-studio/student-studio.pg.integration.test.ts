@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase, exclusive } from "../../../test-support/database/index.ts";
+import { NOTICE } from "../../../test-support/evidence-export/index.ts";
 import { unzipStored } from "../../../test-support/portable-record/index.ts";
 import { createLiveStates, createMyDataExports, type WithActor } from "../../database/index.ts";
 import {
@@ -102,6 +103,7 @@ it("keeps the notebook writable after submission, outside the work, and in the o
         createEvidenceExportRouteFor(
           { withActor },
           { payloads: { readImmutable: async () => ({ status: "not_found" }) } },
+          NOTICE.serverVersion,
         ),
         ...createMyDataExportRoutes({
           exports: createMyDataExports(withActor),
