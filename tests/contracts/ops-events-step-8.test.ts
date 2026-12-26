@@ -885,6 +885,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createEvidenceCommitRouteFor",
     () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true, true)],
   ],
+  [
+    "createEvidenceCommitRouteFor",
+    () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true, true, true)],
+  ],
   ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
   ["createTeamChangesRouteFor", () => [createTeamChangesRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],

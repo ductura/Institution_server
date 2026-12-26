@@ -5,12 +5,13 @@
 // factory of server.ts (createEvidenceCommitRouteFor with segmentFour and
 // pasteSource), service and database. The same segments are 422 on
 // /commit and /commit/v4 and store nothing; an AI response as the paste origin
-// stays 422 on the paste path too. Every person, text and id is invented.
+// stays 422 on the paste path too. The import path adds a confirmed M8 insert. Every person, text and id is invented.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
 
+import { fakeDocx } from "../../test-support/cloud-drive-fake/index.ts";
 import { createTestDatabase, type TestDatabase } from "../../test-support/database/index.ts";
 import { DOMAIN, testSigner } from "../../test-support/pending-receipt/index.ts";
 import { createActorReader, createWorkOpener, type WithActor } from "../database/index.ts";
@@ -24,6 +25,8 @@ import {
   createLayers,
   startServer,
 } from "./index.ts";
+
+import { createImportRoutesFor } from "./import/index.ts";
 
 const INSTITUTION_FIXTURE = new URL(
   "../../db/main/tests/fixtures/institution.inc",
@@ -58,9 +61,41 @@ function jcs(value: Json): string {
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
 type State = { canonical: Json; hash: string };
-type Source = { pasteOrigin: Json } | { pasteExternal: Json };
+type Source =
+  | { pasteOrigin: Json }
+  | { pasteExternal: Json }
+  | { importId: string; importManifestSha256: string };
+const assigned = "56255150-bdfa-4980-bff0-eb0d9c96eb24";
 
-/** One segment of one `paste` event: `text` inserted at 1, with its source. */
+/** Ordinary file import into the empty v4 work, as recorded by the editor. */
+function importSteps(text: string) {
+  const pos = text.length + 2;
+  return [
+    {
+      stepType: "replace",
+      from: 0,
+      to: 0,
+      slice: {
+        content: [
+          {
+            type: "paragraph",
+            attrs: { nodeId: null, variantGroup: null },
+            content: [{ type: "text", text }],
+          },
+        ],
+      },
+    },
+    {
+      stepType: "replace",
+      from: pos,
+      to: pos + 2,
+      removedSha256: "4816c30b2bd2632cb50bc18cb0661dcb951358533a0be388d250479efab2d990",
+    },
+    { stepType: "attr", attr: "nodeId", pos: 0, value: assigned },
+  ];
+}
+
+/** One segment of one paste or file import, with its source. */
 function segmentOf(edit: {
   documentId: string;
   evidenceProfileId: string;
@@ -71,19 +106,24 @@ function segmentOf(edit: {
   text: string;
   source: Source;
 }) {
+  const imported = "importId" in edit.source;
   const event = {
     sequence: edit.sequence,
-    source: "paste",
+    source: imported ? "import" : "paste",
     ...edit.source,
-    steps: [
-      {
-        stepType: "replace",
-        from: 1,
-        to: 1,
-        slice: { content: [{ type: "text", text: edit.text }] },
-      },
-    ],
-    touchedNodeIds: [(edit.before.canonical as { nodes: { id: string }[] }).nodes[0]!.id],
+    steps: imported
+      ? importSteps(edit.text)
+      : [
+          {
+            stepType: "replace",
+            from: 1,
+            to: 1,
+            slice: { content: [{ type: "text", text: edit.text }] },
+          },
+        ],
+    touchedNodeIds: imported
+      ? [assigned]
+      : [(edit.before.canonical as { nodes: { id: string }[] }).nodes[0]!.id],
     beforeDocumentHash: edit.before.hash,
     afterDocumentHash: "",
   };
@@ -130,7 +170,12 @@ async function stored(db: TestDatabase, documentId: string) {
   return rows[0]!;
 }
 
-it("accepts the source of a paste only on /commit/paste, through the route factory of server.ts", async () => {
+it("accepts the source of a paste on /commit/paste through the route factory of server.ts", () =>
+  checkCommit("paste"));
+it("accepts an exact confirmed M8 import only on /commit/import, once per base", () =>
+  checkCommit("import"));
+
+async function checkCommit(scenario: "paste" | "import") {
   const db = await createTestDatabase("main", { authority: true });
   try {
     await db.exec(readFileSync(INSTITUTION_FIXTURE, "utf8"));
@@ -181,7 +226,7 @@ it("accepts the source of a paste only on /commit/paste, through the route facto
     if (!doraWork.ok) throw new Error(doraWork.error.code);
     const { documentId, documentHash, evidenceProfileId } = anaWork.value;
 
-    // The three commit routes exactly as server.ts mounts them.
+    // The four commit routes exactly as server.ts mounts them.
     const main = { withActor, actorReader: createActorReader(withActor) } as unknown as Parameters<
       typeof createEvidenceCommitRouteFor
     >[0];
@@ -195,6 +240,8 @@ it("accepts the source of a paste only on /commit/paste, through the route facto
         createEvidenceCommitRouteFor(main, deps),
         createEvidenceCommitRouteFor(main, deps, true),
         createEvidenceCommitRouteFor(main, deps, true, true),
+        createEvidenceCommitRouteFor(main, deps, true, true, true),
+        ...createImportRoutesFor(main),
       ],
     });
     try {
@@ -238,6 +285,71 @@ it("accepts the source of a paste only on /commit/paste, through the route facto
           },
         },
       });
+
+      if (scenario === "import") {
+        const IMPORT = "/api/v1/evidence/commit/import";
+        const text = "Žaba.";
+        const url = `http://127.0.0.1:${running.port}/api/v1/works/${documentId}/imports`;
+        const post = (target: string, body: unknown) =>
+          fetch(target, {
+            method: "POST",
+            headers: {
+              origin: ORIGIN,
+              "content-type": "application/json",
+              cookie: `__Host-ductus_session=${ana}`,
+            },
+            body: JSON.stringify(body),
+          });
+        const preview = await post(url, {
+          fileBase64: Buffer.from(fakeDocx(text)).toString("base64"),
+          fileName: "Primjer.docx",
+          requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab",
+        });
+        expect(preview.status).toBe(201);
+        const { importId, manifestSha256 } = (await preview.json()) as {
+          importId: string;
+          manifestSha256: string;
+        };
+        const insert = (words: string) =>
+          segmentOf({
+            documentId,
+            evidenceProfileId,
+            text: words,
+            sequence: 1,
+            predecessor: null,
+            id: "odsjecak-uvoz",
+            before: { canonical: REVISION_ZERO_V4, hash: documentHash },
+            source: { importId, importManifestSha256: manifestSha256 },
+          });
+        const edit = insert(text);
+        const tx = "tx-uvoz-1";
+        expect(await commit(tx, 0, edit, IMPORT)).toEqual(refused);
+        expect(
+          (await post(`${url}/${importId}/confirm`, { importId, manifestSha256 })).status,
+        ).toBe(200);
+        for (const path of [OLD, FOUR, PASTE])
+          expect(await commit(tx, 0, edit, path)).toEqual(refused);
+        expect(await commit(tx, 0, insert("Riba."), IMPORT)).toEqual(refused);
+        expect(await stored(db, documentId)).toEqual({ revisions: 0, segments: 0 });
+        const accepted = await commit(tx, 0, edit, IMPORT);
+        expect(accepted).toMatchObject(committedAt(1));
+        expect(await commit(tx, 0, edit, IMPORT)).toMatchObject({
+          status: 200,
+          body: {
+            status: "duplicate",
+            duplicate: true,
+            revision: 1,
+            receipt: accepted.body.receipt,
+          },
+        });
+        expect(await commit("tx-uvoz-2", 0, edit, IMPORT)).toMatchObject({
+          status: 409,
+          body: { status: "stale_base" },
+        });
+        expect(await commit("tx-uvoz-2", 1, edit, IMPORT)).toEqual(refused);
+        expect(await stored(db, documentId)).toEqual({ revisions: 1, segments: 1 });
+        return;
+      }
 
       // Revision 1: a paste from Word.
       const WORD_TEXT = "Izmišljeni odlomak iz uređivača teksta.";
@@ -324,6 +436,12 @@ it("accepts the source of a paste only on /commit/paste, through the route facto
         status: 200,
         body: { status: "duplicate", duplicate: true, revision: 3 },
       });
+      expect(
+        await commit("tx-izvor-3b", 2, fromForeign, "/api/v1/evidence/commit/import"),
+      ).toMatchObject({
+        status: 200,
+        body: { status: "duplicate", revision: 3 },
+      });
       expect(await stored(db, documentId)).toEqual({ revisions: 3, segments: 3 });
     } finally {
       await running.close();
@@ -331,4 +449,4 @@ it("accepts the source of a paste only on /commit/paste, through the route facto
   } finally {
     await db.close();
   }
-});
+}

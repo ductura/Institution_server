@@ -39,6 +39,7 @@ const COMMIT_CONTRACT = contractOf("evidence.commit.post");
 // ED-D-AITRANSFER-SRV: the same commit on its own path, whose receipt may name v4.
 const COMMIT_FOUR_CONTRACT = contractOf("evidence.commit-four.post");
 // PASTE-IZVOR-SRV: the v4 commit that also takes the source of a paste.
+const COMMIT_IMPORT_CONTRACT = contractOf("evidence.commit-import.post");
 const COMMIT_PASTE_CONTRACT = contractOf("evidence.commit-paste.post");
 
 export const COMMIT_TIMEOUT_MS = 60_000;
@@ -71,6 +72,7 @@ export type EvidenceCommitOptions = {
    * paste (acceptPasteSource).
    */
   readonly pasteSource?: boolean;
+  readonly ordinaryImport?: boolean;
 };
 
 /** Standard base64 with padding that encodes back to the same text, into a buffer of its own. */
@@ -187,7 +189,9 @@ export function createEvidenceCommitRoute(options: EvidenceCommitOptions): Route
     options.segmentFour !== true
       ? COMMIT_CONTRACT
       : options.pasteSource === true
-        ? COMMIT_PASTE_CONTRACT
+        ? options.ordinaryImport === true
+          ? COMMIT_IMPORT_CONTRACT
+          : COMMIT_PASTE_CONTRACT
         : COMMIT_FOUR_CONTRACT;
   const protocols =
     options.asyncSigning === true

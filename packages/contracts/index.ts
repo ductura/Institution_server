@@ -27,6 +27,7 @@ export const EDITOR_PORT_OPERATIONS = {
     "evidence.commit.post",
     "evidence.commit-four.post",
     "evidence.commit-paste.post",
+    "evidence.commit-import.post",
     "work.restore.post",
   ],
   rules: ["student.assignment-format-rules.get"],

@@ -12,6 +12,7 @@ export const WORK_IDENTITY = {
     "collaboration.revision-send.post",
     "evidence.commit-four.post",
     "evidence.commit-paste.post",
+    "evidence.commit-import.post",
     "evidence.commit.post",
     "evidence.open.post",
     "evidence.team-changes.post",

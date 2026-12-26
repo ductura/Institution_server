@@ -476,6 +476,11 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 422,
   },
+  "evidence.commit-import.post": {
+    path: "/api/v1/evidence/commit/import",
+    body: () => ({}),
+    live: 422,
+  },
   "evidence.replay.post": {
     path: "/api/v1/evidence/replay",
     body: () => ({ documentId: randomUUID(), from: 0 }),
@@ -6510,6 +6515,7 @@ const FACTORIES = [
   "createEvidenceCommitRouteFor",
   // PASTE-IZVOR-SRV: and once more, for evidence.commit-paste.post.
   "createEvidenceCommitRouteFor",
+  "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
   "createTeamChangesRouteFor",
   "createWorkVersionsRouteFor",
@@ -6873,6 +6879,7 @@ const MOUNTED = [
   createEvidenceCommitRouteFor(databases.main, evidenceDeps),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
+  createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
   createTeamChangesRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
