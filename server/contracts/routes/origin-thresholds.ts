@@ -36,25 +36,22 @@ import { MUTATION_GUARD } from "./shared.ts";
 // R-155 (Daniel 26 Dec 2026): a submitted work keeps the rules it was submitted
 // under. `rules` says which rules the comparison follows, so the page never shows
 // a rule of today as that of a submission. Optional only for API v1 clients; the
-// server always sends it.
-const At = Type.String({ format: "date-time", maxLength: 24 });
+// server always sends it. No time is given: while the names of an assignment are
+// hidden, the time of a submission could tell whose work it is.
 const Rules = Type.Union([
   /** Not submitted, or withdrawn: the thresholds in force now. */
   closed({ basis: Type.Literal("current") }),
   /** Submitted, also when returned for revision: the thresholds at that submission. */
   closed({
     basis: Type.Literal("submission"),
-    submittedAt: At,
-    /** The last change of the thresholds before the submission; null when none was ever set. */
-    inForceSince: Type.Union([At, Type.Null()]),
     /** Whether the thresholds in force now are others. */
     changedSince: Type.Boolean(),
   }),
   /** Submitted before the server kept this, and not known: nothing is compared. */
-  closed({ basis: Type.Literal("unknown"), submittedAt: At }),
+  closed({ basis: Type.Literal("unknown") }),
 ]);
 const RULES_TEXT =
-  " Since API 1.483.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; inForceSince is their last change before the submission (null when none was ever set) and changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold.";
+  " Since API 1.483.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold. No time is given, as the time of a submission is withheld while the names of an assignment are hidden.";
 
 const Kind = Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind)));
 const Strictness = Type.Union([Type.Literal("hard"), Type.Literal("soft")]);

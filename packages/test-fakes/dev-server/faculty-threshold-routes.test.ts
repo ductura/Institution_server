@@ -86,15 +86,16 @@ describe("the thresholds of the dev fake server", () => {
       });
       work.submittedAt = submitted;
       await put(5, changed);
-      expect(await read()).toMatchObject({
+      const answer = await read();
+      expect(answer).toMatchObject({
         comparison: [{ thresholdPercent: 50 }],
         rules: {
           basis: "submission",
-          submittedAt: submitted,
-          inForceSince: set,
           changedSince: true,
         },
       });
+      // Neither reader gets a time: it could tell whose work it is while the names are hidden.
+      expect(JSON.stringify(answer)).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
       work.submittedAt = null;
       expect(await read()).toMatchObject({
         comparison: [{ thresholdPercent: 5 }],

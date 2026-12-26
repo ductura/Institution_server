@@ -5969,14 +5969,14 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "comparison": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown" | "unknown_input"; "state": "in_line" | "for_review" | "exceeded"; "measuredPercent": number; "thresholdPercent": number })[]; "rules"?: { "basis": "current" } | { "basis": "submission"; "submittedAt": string; "inForceSince": string | null; "changedSince": boolean } | { "basis": "unknown"; "submittedAt": string } }; headers: {  } };
+    success: { status: 200; body: { "comparison": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown" | "unknown_input"; "state": "in_line" | "for_review" | "exceeded"; "measuredPercent": number; "thresholdPercent": number })[]; "rules"?: { "basis": "current" } | { "basis": "submission"; "changedSince": boolean } | { "basis": "unknown" } }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "work.origin-thresholds.get": {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "comparison": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "state": "in_line" | "for_review" | "exceeded"; "measuredPercent"?: number; "thresholdPercent"?: number })[]; "rules"?: { "basis": "current" } | { "basis": "submission"; "submittedAt": string; "inForceSince": string | null; "changedSince": boolean } | { "basis": "unknown"; "submittedAt": string } }; headers: {  } };
+    success: { status: 200; body: { "comparison": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "state": "in_line" | "for_review" | "exceeded"; "measuredPercent"?: number; "thresholdPercent"?: number })[]; "rules"?: { "basis": "current" } | { "basis": "submission"; "changedSince": boolean } | { "basis": "unknown" } }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "work.page-shape.get": {

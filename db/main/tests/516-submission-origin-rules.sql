@@ -183,8 +183,9 @@ SELECT is(pg_temp.click(), 'requested', 'a request from before the record');
 ALTER TABLE evidence.submission_request ENABLE TRIGGER bind_origin_rules;
 SELECT is(pg_temp.bound(), '1: unknown', 'it has no rules');
 SELECT pg_temp.both('unknown', 'and nothing is compared');
-SELECT is(pg_temp.ask('vesna', $$ SELECT concat(submitted_at IS NOT NULL, in_force_since IS NULL) FROM app.work_origin_comparison('doc-a') $$),
-  'tt', 'the time of the submission is known, that of the rules is not');
+SELECT is(pg_get_function_result('app.work_origin_comparison(text)'::regprocedure),
+  'TABLE(basis text, differs boolean, kind text, status text, measured_percent numeric, threshold_percent numeric)',
+  'the answer gives no time, which could tell whose work it is while the names are hidden');
 
 SELECT * FROM finish();
 ROLLBACK;

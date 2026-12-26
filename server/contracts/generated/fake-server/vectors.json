@@ -308130,8 +308130,6 @@
         ],
         "rules": {
           "basis": "submission",
-          "submittedAt": "2026-12-20T10:00:00.000Z",
-          "inForceSince": "2026-12-01T08:00:00.000Z",
           "changedSince": true
         }
       }
@@ -308184,8 +308182,6 @@
         "comparison": [],
         "rules": {
           "basis": "submission",
-          "submittedAt": "2026-12-20T10:00:00.000Z",
-          "inForceSince": null,
           "changedSince": false
         }
       }
@@ -308208,8 +308204,7 @@
       "body": {
         "comparison": [],
         "rules": {
-          "basis": "unknown",
-          "submittedAt": "2026-09-01T10:00:00.000Z"
+          "basis": "unknown"
         }
       }
     }
@@ -308336,8 +308331,6 @@
         ],
         "rules": {
           "basis": "submission",
-          "submittedAt": "2026-12-20T10:00:00.000Z",
-          "inForceSince": "2026-12-01T08:00:00.000Z",
           "changedSince": true
         }
       }
@@ -308390,8 +308383,6 @@
         "comparison": [],
         "rules": {
           "basis": "submission",
-          "submittedAt": "2026-12-20T10:00:00.000Z",
-          "inForceSince": null,
           "changedSince": false
         }
       }
@@ -308414,8 +308405,7 @@
       "body": {
         "comparison": [],
         "rules": {
-          "basis": "unknown",
-          "submittedAt": "2026-09-01T10:00:00.000Z"
+          "basis": "unknown"
         }
       }
     }

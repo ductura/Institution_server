@@ -31,17 +31,11 @@ const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"),
 // follows (R-155); without a word about them, those in force now.
 const NOW: readonly (readonly [string, unknown])[] = [
   ["basis", "current"],
-  ["submitted_at", null],
-  ["in_force_since", null],
   ["differs", false],
 ];
-const CLICK = "2026-12-20T10:00:00.000Z";
-const SET = "2026-12-01T08:00:00.000Z";
 const ofSubmission = (over: Record<string, unknown> = {}) =>
   Object.entries({
     basis: "submission",
-    ["submitted_at"]: new Date(CLICK),
-    ["in_force_since"]: new Date(SET),
     differs: true,
     ...over,
   });
@@ -132,24 +126,22 @@ describe("faculty thresholds port", () => {
     row(null, null, null, null, rules);
   const unknown = Object.entries({
     basis: "unknown",
-    ["submitted_at"]: new Date(CLICK),
-    ["in_force_since"]: null,
     differs: null,
   });
   it.each([
     [
       "the rules of the submission",
       [row("typed", "in_line", "1.0", "5.0", ofSubmission())],
-      { basis: "submission", submittedAt: CLICK, inForceSince: SET, changedSince: true },
+      { basis: "submission", changedSince: true },
       1,
     ],
     [
       "a submission before any threshold",
-      [nothing(ofSubmission({ ["in_force_since"]: null, differs: false }))],
-      { basis: "submission", submittedAt: CLICK, inForceSince: null, changedSince: false },
+      [nothing(ofSubmission({ differs: false }))],
+      { basis: "submission", changedSince: false },
       0,
     ],
-    ["rules that are not known", [nothing(unknown)], { basis: "unknown", submittedAt: CLICK }, 0],
+    ["rules that are not known", [nothing(unknown)], { basis: "unknown" }, 0],
     ["no threshold now", [nothing(NOW)], { basis: "current" }, 0],
   ])("says which rules the comparison follows: %s", async (_name, rows, rules, count) => {
     for (const read of ["compare", "compareSecond"] as const) {
@@ -162,18 +154,7 @@ describe("faculty thresholds port", () => {
   it.each([
     ["no row", []],
     ["a word outside the three", [nothing(ofSubmission({ basis: "guessed" }))]],
-    ["no time of the submission", [nothing(ofSubmission({ ["submitted_at"]: null }))]],
-    ["a time that is not one", [nothing(ofSubmission({ ["in_force_since"]: "jučer" }))]],
     ["no answer on a change since", [nothing(ofSubmission({ differs: null }))]],
-    [
-      "a submission under the rules of now",
-      [
-        nothing([
-          ["basis", "current"],
-          ["submitted_at", new Date(CLICK)],
-        ]),
-      ],
-    ],
     ["a comparison under unknown rules", [row("typed", "in_line", "1.0", "5.0", unknown)]],
     [
       "two sets of rules",

@@ -139,8 +139,6 @@ function compareOf<Kind extends FakeOriginKind>(
       ? { basis: "current" as const }
       : {
           basis: "submission" as const,
-          submittedAt,
-          inForceSince: then?.at ?? null,
           changedSince: JSON.stringify(thresholds) !== JSON.stringify(now),
         };
   const comparison = thresholds

@@ -158,17 +158,17 @@ SELECT q.id, q.institution_id, q.principal_id, e.thresholds, e.in_force_since
 -- By assignment and student, as the shares it is compared with (app.origin_composition_v2_of). Not
 -- evidence.submission_withdrawn: that also covers a return for revision (20261228080000).
 CREATE FUNCTION app.origin_rules_at_click(p_assignment_id uuid, p_student_id uuid)
-RETURNS TABLE (outcome text, requested_at timestamptz, thresholds jsonb, in_force_since timestamptz)
+RETURNS TABLE (outcome text, thresholds jsonb)
 LANGUAGE sql STABLE SECURITY DEFINER ROWS 1 SET search_path = ''
 AS $$
   WITH latest AS (
-    SELECT q.id, q.institution_id, q.requested_at
+    SELECT q.id, q.institution_id
       FROM app.current_actor() a
       JOIN evidence.submission_request q ON q.institution_id = a.institution_id
      WHERE q.assignment_id = p_assignment_id AND q.principal_id = p_student_id
      ORDER BY q.attempt DESC LIMIT 1
   ), holding AS (
-    SELECT l.id, l.requested_at FROM latest l
+    SELECT l.id FROM latest l
      WHERE NOT EXISTS (
        SELECT 1 FROM evidence.submission s
        JOIN evidence.submission_withdrawal w ON w.submission_id = s.id
@@ -176,8 +176,7 @@ AS $$
      )
   )
   SELECT CASE WHEN h.id IS NULL THEN 'not_submitted'
-              WHEN r.request_id IS NULL THEN 'unknown' ELSE 'bound' END,
-         h.requested_at, r.thresholds, r.in_force_since
+              WHEN r.request_id IS NULL THEN 'unknown' ELSE 'bound' END, r.thresholds
     FROM (VALUES (1)) AS one(n)
     LEFT JOIN holding h ON true
     LEFT JOIN evidence.submission_request_origin_rules r ON r.request_id = h.id
@@ -190,10 +189,10 @@ SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 
 -- basis: current (not submitted), submission (the rules of the click) or unknown. At least one row; kind
--- is NULL when nothing is compared. differs says whether the rules of now are others than those used.
+-- is NULL when nothing is compared. It gives no time: the time of a submission could tell whose work it is
+-- while the names are hidden, and the answer is one for the owner and the readers. differs says whether the rules of now are others than those used.
 CREATE FUNCTION app.work_origin_comparison(p_document_id text)
-RETURNS TABLE (basis text, submitted_at timestamptz, in_force_since timestamptz, differs boolean,
-               kind text, status text, measured_percent numeric, threshold_percent numeric)
+RETURNS TABLE (basis text, differs boolean, kind text, status text, measured_percent numeric, threshold_percent numeric)
 LANGUAGE plpgsql STABLE SECURITY DEFINER ROWS 5 SET search_path = ''
 AS $$
 DECLARE
@@ -205,13 +204,12 @@ BEGIN
   RETURN QUERY
     WITH rules AS (
       SELECT CASE c.outcome WHEN 'bound' THEN 'submission' WHEN 'unknown' THEN 'unknown' ELSE 'current' END AS basis,
-             c.requested_at, c.in_force_since,
              CASE WHEN c.outcome = 'bound' THEN c.thresholds IS DISTINCT FROM f.thresholds END AS differs,
              CASE c.outcome WHEN 'bound' THEN c.thresholds WHEN 'not_submitted' THEN f.thresholds END AS thresholds
         FROM app.origin_rules_at_click(v_access.assignment_id, v_access.student_id) c
        CROSS JOIN app.origin_rules_in_force(v_institution) f
     )
-    SELECT r.basis, r.requested_at, r.in_force_since, r.differs, x.kind, x.status, x.measured, x.threshold
+    SELECT r.basis, r.differs, x.kind, x.status, x.measured, x.threshold
       FROM rules r
       LEFT JOIN LATERAL (
         SELECT t.kind,

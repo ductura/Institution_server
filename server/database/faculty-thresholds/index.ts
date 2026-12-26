@@ -65,13 +65,10 @@ export type ComparisonRules =
   | { readonly basis: "current" }
   | {
       readonly basis: "submission";
-      readonly submittedAt: string;
-      /** The last change of the rules before the submission; null when none was ever set. */
-      readonly inForceSince: string | null;
       /** Whether the rules in force now are others. */
       readonly changedSince: boolean;
     }
-  | { readonly basis: "unknown"; readonly submittedAt: string };
+  | { readonly basis: "unknown" };
 
 type Failure = {
   readonly status: "unauthenticated" | "forbidden" | "invalid" | "unavailable";
@@ -212,25 +209,10 @@ function toComparison<Origin extends string>(
   return comparison;
 }
 
-function instantOf(value: unknown): string {
-  if (!(value instanceof Date) || Number.isNaN(value.getTime())) throw new Malformed();
-  return value.toISOString();
-}
-
 function rulesOf(row: Record<string, unknown>): ComparisonRules {
-  if (row.basis === "current") {
-    if (row.submitted_at !== null) throw new Malformed();
-    return { basis: "current" };
-  }
-  const submittedAt = instantOf(row.submitted_at);
-  if (row.basis === "unknown") return { basis: "unknown", submittedAt };
+  if (row.basis === "current" || row.basis === "unknown") return { basis: row.basis };
   if (row.basis !== "submission" || typeof row.differs !== "boolean") throw new Malformed();
-  return {
-    basis: "submission",
-    submittedAt,
-    inForceSince: row.in_force_since === null ? null : instantOf(row.in_force_since),
-    changedSince: row.differs,
-  };
+  return { basis: "submission", changedSince: row.differs };
 }
 
 /** The rules and the comparison of one answer; every row names the same rules. */
@@ -296,7 +278,7 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
         async (tx, { id }): Promise<ThresholdComparisonOutcome<Origin>> => {
           const rows = (
             await tx.query<Record<string, unknown>>(
-              `SELECT basis, submitted_at, in_force_since, differs, kind, status, measured_percent, threshold_percent
+              `SELECT basis, differs, kind, status, measured_percent, threshold_percent
                  FROM app.work_origin_comparison($1)`,
               [id],
             )
