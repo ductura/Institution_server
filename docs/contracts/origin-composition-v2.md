@@ -103,3 +103,5 @@ WEB (`ductura/Institution_front_web_chrome`) prelazi na nove rute zasebnim zadat
 - Promjena podrijetla je ono što je klijent zabilježio, kao i u SRV-0910: poslužitelj provjerava oblik, vlasništvo i granice, ali ne uspoređuje promjenu s tekstom revizije.
 - Provjera fizičke mogućnosti iz D-316 vrijedi samo za raspone. Na promjene se ne primjenjuje, jer bi to bila šira upotreba vremena, a ona traži novu odluku.
 - Retci `unknown_input` u rasponima i u promjenama nisu povezani: raspon `unknown_input` i dalje ne nosi `changeId` (422 na žici).
+
+Migracija `20261228190000_submission_origin_rules.sql` (R-155, API 1.478.0): klik na predaju u istoj transakciji sprema pragove koji tada vrijede (`evidence.submission_request_origin_rules`), i poslije se ne mijenjaju. Obje verzije usporedbe čitaju `app.work_origin_comparison` i u polju `rules` kažu po kojim se pravilima uspoređuje: `current`, `submission` ili `unknown`. Za ranije predane radove skup se vraća iz `audit.origin_threshold_event` samo ako je trag potpun i jasan; inače je `unknown` i usporedba je prazna.

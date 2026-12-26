@@ -1,6 +1,6 @@
 // D-343, D-345 on the dev fake server: a faculty holds no threshold for unknown_input or typed, and a
 // rule on pasting does not count unknown_input in either version. All values are invented.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createState, IDS } from "./index.ts";
 import { send, signIn } from "./testing.ts";
@@ -50,5 +50,58 @@ describe("the thresholds of the dev fake server", () => {
     expect(first.json).toMatchObject({
       comparison: [{ origin: "pasted_unknown", state: "in_line", thresholdPercent: 50 }],
     });
+  });
+
+  // R-155: a submitted work keeps the thresholds of its submission, for the student and the teacher.
+  it("compares a submitted work with the thresholds of its submission", async () => {
+    const state = createState();
+    const admin = { ...ORIGIN, ...(await signIn(state, "administrator")) };
+    const readers = [
+      { ...ORIGIN, ...(await signIn(state, "student")) },
+      { ...ORIGIN, ...(await signIn(state, "nastavnik")) },
+    ];
+    const work = state.works.find((entry) => entry.documentId === IDS.document)!;
+    const put = async (thresholdPercent: number, at: string) => {
+      vi.setSystemTime(new Date(at));
+      const body = { thresholdPercent, strictness: "hard" };
+      const path = `${LIST}/pasted_unknown`;
+      expect((await send(state, path, { method: "PUT", headers: admin, body })).status).toBe(204);
+    };
+    const read = async () => {
+      const answers = [];
+      for (const headers of readers)
+        for (const path of ["origin-thresholds", "origin-thresholds/v2"])
+          answers.push((await send(state, `${WORK}/${path}`, { headers })).json);
+      for (const answer of answers) expect(answer).toEqual(answers[0]);
+      return answers[0];
+    };
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date() });
+    try {
+      const day = (n: number) => new Date(Date.now() + n * 60_000).toISOString();
+      const [set, submitted, changed] = [day(1), day(2), day(3)];
+      await put(50, set);
+      expect(await read()).toMatchObject({
+        comparison: [{ thresholdPercent: 50 }],
+        rules: { basis: "current" },
+      });
+      work.submittedAt = submitted;
+      await put(5, changed);
+      expect(await read()).toMatchObject({
+        comparison: [{ thresholdPercent: 50 }],
+        rules: {
+          basis: "submission",
+          submittedAt: submitted,
+          inForceSince: set,
+          changedSince: true,
+        },
+      });
+      work.submittedAt = null;
+      expect(await read()).toMatchObject({
+        comparison: [{ thresholdPercent: 5 }],
+        rules: { basis: "current" },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

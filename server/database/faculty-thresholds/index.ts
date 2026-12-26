@@ -17,6 +17,11 @@
 // hold no threshold any more; put of either is ZD422 (invalid) after the check
 // of the role, so it is handed to the database and not refused here, clear still
 // removes one from before, and no reader answers it.
+//
+// R-155 (20261228190000): the comparison of a submitted work follows the
+// thresholds that held at the student's click on submission, and says so.
+// app.work_origin_comparison answers at least one row, each with the same rules;
+// a row without a kind says that nothing is compared.
 import type { WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
@@ -51,6 +56,23 @@ export type ThresholdComparison<Origin extends string = ThresholdOrigin> = {
   readonly thresholdPercent: number;
 };
 
+/**
+ * The rules a comparison follows (R-155): those in force now for a work that is
+ * not submitted, those of its submission for one that is, or none when the rules
+ * of that submission are not known. Then nothing is compared.
+ */
+export type ComparisonRules =
+  | { readonly basis: "current" }
+  | {
+      readonly basis: "submission";
+      readonly submittedAt: string;
+      /** The last change of the rules before the submission; null when none was ever set. */
+      readonly inForceSince: string | null;
+      /** Whether the rules in force now are others. */
+      readonly changedSince: boolean;
+    }
+  | { readonly basis: "unknown"; readonly submittedAt: string };
+
 type Failure = {
   readonly status: "unauthenticated" | "forbidden" | "invalid" | "unavailable";
 };
@@ -58,7 +80,12 @@ export type ThresholdsReadOutcome<Origin extends string = ThresholdOrigin> =
   { readonly status: "ok"; readonly thresholds: readonly Threshold<Origin>[] } | Failure;
 export type ThresholdWriteOutcome = { readonly status: "ok"; readonly changed: boolean } | Failure;
 export type ThresholdComparisonOutcome<Origin extends string = ThresholdOrigin> =
-  { readonly status: "ok"; readonly comparison: readonly ThresholdComparison<Origin>[] } | Failure;
+  | {
+      readonly status: "ok";
+      readonly comparison: readonly ThresholdComparison<Origin>[];
+      readonly rules: ComparisonRules;
+    }
+  | Failure;
 
 export type FacultyThresholds = {
   /** An administrator reads the thresholds written so far, in the order of the kinds. */
@@ -185,6 +212,42 @@ function toComparison<Origin extends string>(
   return comparison;
 }
 
+function instantOf(value: unknown): string {
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) throw new Malformed();
+  return value.toISOString();
+}
+
+function rulesOf(row: Record<string, unknown>): ComparisonRules {
+  if (row.basis === "current") {
+    if (row.submitted_at !== null) throw new Malformed();
+    return { basis: "current" };
+  }
+  const submittedAt = instantOf(row.submitted_at);
+  if (row.basis === "unknown") return { basis: "unknown", submittedAt };
+  if (row.basis !== "submission" || typeof row.differs !== "boolean") throw new Malformed();
+  return {
+    basis: "submission",
+    submittedAt,
+    inForceSince: row.in_force_since === null ? null : instantOf(row.in_force_since),
+    changedSince: row.differs,
+  };
+}
+
+/** The rules and the comparison of one answer; every row names the same rules. */
+function toAnswer<Origin extends string>(
+  rows: readonly Record<string, unknown>[],
+  order: readonly Origin[],
+) {
+  const [first] = rows;
+  if (first === undefined) throw new Malformed();
+  const rules = rulesOf(first);
+  const same = JSON.stringify(rules);
+  if (rows.some((row) => JSON.stringify(rulesOf(row)) !== same)) throw new Malformed();
+  const compared = rows.length === 1 && first.kind === null ? [] : rows;
+  if (rules.basis === "unknown" && compared.length > 0) throw new Malformed();
+  return { rules, comparison: toComparison(compared, order) };
+}
+
 export function createFacultyThresholds(withActor: WithActor): FacultyThresholds {
   async function write(
     token: string,
@@ -223,7 +286,6 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
   async function compareWith<Origin extends string>(
     token: string,
     documentId: string,
-    reader: string,
     order: readonly Origin[],
   ): Promise<ThresholdComparisonOutcome<Origin>> {
     try {
@@ -234,11 +296,12 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
         async (tx, { id }): Promise<ThresholdComparisonOutcome<Origin>> => {
           const rows = (
             await tx.query<Record<string, unknown>>(
-              `SELECT kind, status, measured_percent, threshold_percent FROM ${reader}($1)`,
+              `SELECT basis, submitted_at, in_force_since, differs, kind, status, measured_percent, threshold_percent
+                 FROM app.work_origin_comparison($1)`,
               [id],
             )
           ).rows;
-          return { status: "ok", comparison: toComparison(rows, order) };
+          return { status: "ok", ...toAnswer(rows, order) };
         },
       );
     } catch (thrown) {
@@ -263,15 +326,10 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
       return write(token, "SELECT app.origin_threshold_clear($1) AS changed", [origin]);
     },
     async compare(token, documentId) {
-      return compareWith(token, documentId, "app.work_origin_threshold_status", THRESHOLD_ORIGINS);
+      return compareWith(token, documentId, THRESHOLD_ORIGINS);
     },
     async compareSecond(token, documentId) {
-      return compareWith(
-        token,
-        documentId,
-        "app.work_origin_threshold_status_v2",
-        THRESHOLD_ORIGINS_WITH_UNKNOWN,
-      );
+      return compareWith(token, documentId, THRESHOLD_ORIGINS_WITH_UNKNOWN);
     },
   };
 }

@@ -33,6 +33,29 @@ import { MUTATION_GUARD } from "./shared.ts";
 // word (a changed summary breaks clients in contracts:breaking) and the
 // descriptions below supersede them.
 
+// R-155 (Daniel 26 Dec 2026): a submitted work keeps the rules it was submitted
+// under. `rules` says which rules the comparison follows, so the page never shows
+// a rule of today as that of a submission. Optional only for API v1 clients; the
+// server always sends it.
+const At = Type.String({ format: "date-time", maxLength: 24 });
+const Rules = Type.Union([
+  /** Not submitted, or withdrawn: the thresholds in force now. */
+  closed({ basis: Type.Literal("current") }),
+  /** Submitted, also when returned for revision: the thresholds at that submission. */
+  closed({
+    basis: Type.Literal("submission"),
+    submittedAt: At,
+    /** The last change of the thresholds before the submission; null when none was ever set. */
+    inForceSince: Type.Union([At, Type.Null()]),
+    /** Whether the thresholds in force now are others. */
+    changedSince: Type.Boolean(),
+  }),
+  /** Submitted before the server kept this, and not known: nothing is compared. */
+  closed({ basis: Type.Literal("unknown"), submittedAt: At }),
+]);
+const RULES_TEXT =
+  " Since API 1.478.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; inForceSince is their last change before the submission (null when none was ever set) and changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold.";
+
 const Kind = Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind)));
 const Strictness = Type.Union([Type.Literal("hard"), Type.Literal("soft")]);
 
@@ -142,7 +165,8 @@ export const workOriginThresholdsGet = defineRoute({
   // The summary is kept word for word (a changed summary breaks v1 clients in
   // contracts:breaking); the description supersedes its "no share and no number".
   description:
-    "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds. Since D-345 (24 December 2026) typed is never compared, also when the institution set a threshold for it before; its share stays in work.origin-composition.get. Since D-343 (24 December 2026) the measuredPercent of pasted_unknown is its share without unknown_input, as in work.origin-thresholds-second.get, so it may be lower than the share of pasted_unknown in work.origin-composition.get, which still counts unknown_input there: no rule on pasting counts text that was not pasted.",
+    "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds. Since D-345 (24 December 2026) typed is never compared, also when the institution set a threshold for it before; its share stays in work.origin-composition.get. Since D-343 (24 December 2026) the measuredPercent of pasted_unknown is its share without unknown_input, as in work.origin-thresholds-second.get, so it may be lower than the share of pasted_unknown in work.origin-composition.get, which still counts unknown_input there: no rule on pasting counts text that was not pasted." +
+    RULES_TEXT,
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -164,6 +188,7 @@ export const workOriginThresholdsGet = defineRoute({
           }),
           { maxItems: 6 },
         ),
+        rules: Type.Optional(Rules),
       }),
     },
   ],
@@ -287,7 +312,8 @@ export const workOriginThresholdsSecondGet = defineRoute({
   summary:
     "The comparison of a work with the thresholds of its faculty, second version: one entry per kind of the seven that HAS a threshold, in the order of the list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold), with measuredPercent (X), the share of the kind as work.origin-composition-second.get answers it, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. An empty list while the faculty has no thresholds. It is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. Nothing is summed across kinds. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
   description:
-    "Since D-343 and D-345 (24 December 2026) unknown_input and typed are never compared, also when the institution set a threshold for them before; their shares stay in work.origin-composition-second.get. The closed list of the answer keeps the seven kinds only so that existing clients stay valid.",
+    "Since D-343 and D-345 (24 December 2026) unknown_input and typed are never compared, also when the institution set a threshold for them before; their shares stay in work.origin-composition-second.get. The closed list of the answer keeps the seven kinds only so that existing clients stay valid." +
+    RULES_TEXT,
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -305,6 +331,7 @@ export const workOriginThresholdsSecondGet = defineRoute({
           }),
           { maxItems: 7 },
         ),
+        rules: Type.Optional(Rules),
       }),
     },
   ],

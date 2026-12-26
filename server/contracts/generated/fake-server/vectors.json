@@ -307271,7 +307271,13 @@
             "measuredPercent": 10,
             "thresholdPercent": 15
           }
-        ]
+        ],
+        "rules": {
+          "basis": "submission",
+          "submittedAt": "2026-12-20T10:00:00.000Z",
+          "inForceSince": "2026-12-01T08:00:00.000Z",
+          "changedSince": true
+        }
       }
     }
   },
@@ -307297,7 +307303,10 @@
             "measuredPercent": 10,
             "thresholdPercent": 5
           }
-        ]
+        ],
+        "rules": {
+          "basis": "current"
+        }
       }
     }
   },
@@ -307316,7 +307325,36 @@
       "status": 200,
       "contentType": "application/json",
       "body": {
-        "comparison": []
+        "comparison": [],
+        "rules": {
+          "basis": "submission",
+          "submittedAt": "2026-12-20T10:00:00.000Z",
+          "inForceSince": null,
+          "changedSince": false
+        }
+      }
+    }
+  },
+  {
+    "route": "work.origin-thresholds-second.get",
+    "name": "rules-unknown",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "comparison": [],
+        "rules": {
+          "basis": "unknown",
+          "submittedAt": "2026-09-01T10:00:00.000Z"
+        }
       }
     }
   },
@@ -307439,7 +307477,13 @@
             "measuredPercent": 10,
             "thresholdPercent": 15
           }
-        ]
+        ],
+        "rules": {
+          "basis": "submission",
+          "submittedAt": "2026-12-20T10:00:00.000Z",
+          "inForceSince": "2026-12-01T08:00:00.000Z",
+          "changedSince": true
+        }
       }
     }
   },
@@ -307465,7 +307509,10 @@
             "measuredPercent": 10,
             "thresholdPercent": 5
           }
-        ]
+        ],
+        "rules": {
+          "basis": "current"
+        }
       }
     }
   },
@@ -307484,7 +307531,36 @@
       "status": 200,
       "contentType": "application/json",
       "body": {
-        "comparison": []
+        "comparison": [],
+        "rules": {
+          "basis": "submission",
+          "submittedAt": "2026-12-20T10:00:00.000Z",
+          "inForceSince": null,
+          "changedSince": false
+        }
+      }
+    }
+  },
+  {
+    "route": "work.origin-thresholds.get",
+    "name": "rules-unknown",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "comparison": [],
+        "rules": {
+          "basis": "unknown",
+          "submittedAt": "2026-09-01T10:00:00.000Z"
+        }
       }
     }
   },

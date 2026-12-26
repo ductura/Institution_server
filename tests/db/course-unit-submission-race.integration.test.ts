@@ -12,7 +12,8 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // do, in both orders. A correction that comes while the first submission is not yet committed waits
 // for it and is refused; a submission that comes while a correction is not yet committed waits for it
 // and is recorded in the corrected course. RITAM-ROK-SRV, part C2 (Ductus#2084, 6.3b and 6.5b): the
-// retention rule bound at the click is the whole rule of one moment, whatever changes meanwhile. Every person, course, text and unit is invented; random
+// retention rule bound at the click is the whole rule of one moment, whatever changes meanwhile. R-155:
+// so are the thresholds of origin; each rule below sets one of them to its number of years. Every person, course, text and unit is invented; random
 // ids of one random institution, removed afterwards. Loopback only.
 const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
@@ -83,6 +84,7 @@ const putRule = (value: typeof OLD, unit: string) => async (tx: ActorTransaction
     "SELECT institution.admin_set_retention_rule($1, 'essay', 'years', $2, $3, $4, $5)",
     [unit, value.years, value.starts, value.listName, value.listMark],
   );
+  await tx.query("SELECT app.origin_threshold_put('pasted_unknown', $1, 'hard')", [value.years]);
   return "written";
 };
 const firstUnit = (course: string) => async (tx: ActorTransaction) => {
@@ -98,6 +100,17 @@ const bound = async (assignment: string) =>
       [assignment],
     )
   ).rows;
+const boundPercents = async (assignment: string) =>
+  (
+    await admin.query<{ percent: number }>(
+      `SELECT t.percent::integer AS percent
+         FROM evidence.submission_request q
+         JOIN evidence.submission_request_origin_rules r ON r.request_id = q.id
+        CROSS JOIN LATERAL jsonb_to_recordset(r.thresholds) AS t(percent numeric)
+        WHERE q.assignment_id = $1`,
+      [assignment],
+    )
+  ).rows.map((row) => row.percent);
 const settle = (promise: Promise<string>) =>
   promise.catch((error: { code?: string }) => error.code ?? "no code");
 
@@ -266,7 +279,10 @@ afterAll(async () => {
         "audit.retention_rule_event",
         "audit.access_log",
         "institution.retention_rule",
+        "audit.origin_threshold_event",
+        "institution.origin_threshold",
         "evidence.submission_request_retention",
+        "evidence.submission_request_origin_rules",
         "evidence.submission",
         "evidence.submission_request",
         "evidence.document_checkpoint",
@@ -340,6 +356,7 @@ it("a click while a change of the rule is not yet confirmed binds the whole old 
   }
   await change.done;
   expect(await bound(races.ruleUncommitted.assignment)).toEqual([OLD]);
+  expect(await boundPercents(races.ruleUncommitted.assignment)).toEqual([OLD.years]);
 });
 
 it("a click that began before the change and writes after it binds the whole new rule", async () => {
@@ -360,6 +377,7 @@ it("a click that began before the change and writes after it binds the whole new
   }
   expect(await click).toBe("recorded");
   expect(await bound(races.ruleDuringClick.assignment)).toEqual([NEW]);
+  expect(await boundPercents(races.ruleDuringClick.assignment)).toEqual([NEW.years]);
 });
 
 it("a change after the click, before it is confirmed, does not reach it", async () => {
@@ -373,6 +391,7 @@ it("a change after the click, before it is confirmed, does not reach it", async 
   }
   await click.done;
   expect(await bound(races.clickUncommitted.assignment)).toEqual([OLD]);
+  expect(await boundPercents(races.clickUncommitted.assignment)).toEqual([OLD.years]);
 });
 
 it("the first faculty of a course does not reach a click made before it is confirmed", async () => {

@@ -27,15 +27,39 @@ function port(answer: unknown) {
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 // The database answers snake_case keys; built from pairs (naming-convention).
-// An undefined share or threshold leaves the key out.
-const row = (kind: string, status: string, measured?: string, threshold?: string) =>
+// An undefined share or threshold leaves the key out. Each row names the rules it
+// follows (R-155); without a word about them, those in force now.
+const NOW: readonly (readonly [string, unknown])[] = [
+  ["basis", "current"],
+  ["submitted_at", null],
+  ["in_force_since", null],
+  ["differs", false],
+];
+const CLICK = "2026-12-20T10:00:00.000Z";
+const SET = "2026-12-01T08:00:00.000Z";
+const ofSubmission = (over: Record<string, unknown> = {}) =>
+  Object.entries({
+    basis: "submission",
+    ["submitted_at"]: new Date(CLICK),
+    ["in_force_since"]: new Date(SET),
+    differs: true,
+    ...over,
+  });
+const row = (
+  kind: string | null,
+  status: string | null,
+  measured?: string | null,
+  threshold?: string | null,
+  rules: readonly (readonly [string, unknown])[] = NOW,
+) =>
   Object.fromEntries(
     [
+      ...rules,
       ["kind", kind],
       ["status", status],
       ["measured_percent", measured],
       ["threshold_percent", threshold],
-    ].filter(([, value]) => value !== undefined),
+    ].filter(([, value]) => value !== undefined) as [string, unknown][],
   );
 
 describe("faculty thresholds port", () => {
@@ -82,6 +106,7 @@ describe("faculty thresholds port", () => {
     ]);
     expect(await thresholds.compare(TOKEN, "izmisljeni-rad-0001")).toEqual({
       status: "ok",
+      rules: { basis: "current" },
       comparison: [
         {
           origin: "assistant_inserted",
@@ -100,6 +125,68 @@ describe("faculty thresholds port", () => {
     });
     expect(seen[0]!.text).toContain("measured_percent, threshold_percent");
     expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001"]);
+  });
+
+  // R-155: a submitted work keeps the rules of its submission.
+  const nothing = (rules: readonly (readonly [string, unknown])[]) =>
+    row(null, null, null, null, rules);
+  const unknown = Object.entries({
+    basis: "unknown",
+    ["submitted_at"]: new Date(CLICK),
+    ["in_force_since"]: null,
+    differs: null,
+  });
+  it.each([
+    [
+      "the rules of the submission",
+      [row("typed", "in_line", "1.0", "5.0", ofSubmission())],
+      { basis: "submission", submittedAt: CLICK, inForceSince: SET, changedSince: true },
+      1,
+    ],
+    [
+      "a submission before any threshold",
+      [nothing(ofSubmission({ ["in_force_since"]: null, differs: false }))],
+      { basis: "submission", submittedAt: CLICK, inForceSince: null, changedSince: false },
+      0,
+    ],
+    ["rules that are not known", [nothing(unknown)], { basis: "unknown", submittedAt: CLICK }, 0],
+    ["no threshold now", [nothing(NOW)], { basis: "current" }, 0],
+  ])("says which rules the comparison follows: %s", async (_name, rows, rules, count) => {
+    for (const read of ["compare", "compareSecond"] as const) {
+      const answer = await port(rows).port[read](TOKEN, "izmisljeni-rad-0001");
+      expect(answer).toMatchObject({ status: "ok", rules });
+      expect(answer).toHaveProperty("comparison.length", count);
+    }
+  });
+
+  it.each([
+    ["no row", []],
+    ["a word outside the three", [nothing(ofSubmission({ basis: "guessed" }))]],
+    ["no time of the submission", [nothing(ofSubmission({ ["submitted_at"]: null }))]],
+    ["a time that is not one", [nothing(ofSubmission({ ["in_force_since"]: "jučer" }))]],
+    ["no answer on a change since", [nothing(ofSubmission({ differs: null }))]],
+    [
+      "a submission under the rules of now",
+      [
+        nothing([
+          ["basis", "current"],
+          ["submitted_at", new Date(CLICK)],
+        ]),
+      ],
+    ],
+    ["a comparison under unknown rules", [row("typed", "in_line", "1.0", "5.0", unknown)]],
+    [
+      "two sets of rules",
+      [
+        row("typed", "in_line", "1.0", "5.0", ofSubmission()),
+        row("pasted_unknown", "in_line", "1.0", "5.0", NOW),
+      ],
+    ],
+    ["a second row without a kind", [row("typed", "in_line", "1.0", "5.0"), nothing(NOW)]],
+  ])("answers unavailable for the rules with %s", async (_name, rows) => {
+    expect(await port(rows).port.compare(TOKEN, "izmisljeni-rad-0001")).toEqual({
+      status: "unavailable",
+    });
   });
 
   it.each([
