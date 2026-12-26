@@ -77,7 +77,16 @@ FROM (VALUES ('doc-nema'), (' '), (NULL)) AS a (id);
 SELECT matches(pg_temp.mine_b('anon', 'z1'), '^ZD401', 'my builds need a session');
 SELECT matches(pg_temp.theirs_b('anon', pg_temp.val('doc_ana')), '^ZD401', 'the builds of a work need a session');
 
--- 4. No answer names a time, a student or the commit; the record never changes and no runtime role writes it.
+-- 4. Graded anonymously: the version would tell the days of the submission, so the teacher reads it only once the names are shown.
+INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 'enabled', pg_temp.id('vesna'));
+SELECT is(pg_temp.mine_b('ana', 'z1') || ' | ' || pg_temp.theirs_b('vesna', pg_temp.val('doc_ana')), '1.479.0/a 1.480.0/b | ',
+  'while the names are hidden the student reads their own and the teacher none');
+INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 'revealed', pg_temp.id('vesna'));
+SELECT is(pg_temp.theirs_b('vesna', pg_temp.val('doc_ana')), '1.479.0/a 1.480.0/b', 'once they are shown the teacher reads both');
+
+-- 5. No answer names a time, a student or the commit; the record never changes and no runtime role writes it.
 SELECT is(pg_get_function_result(f.name::regprocedure), 'TABLE(submission_id uuid, api_version text, components_sha256 text)', f.name)
 FROM (VALUES ('app.my_submission_builds(uuid)'), ('app.work_submission_builds(text)')) AS f (name);
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'ana', $$ UPDATE evidence.submission_request SET api_version = '9.9.9' RETURNING 1 $$),
@@ -86,7 +95,7 @@ SELECT ok(NOT has_column_privilege(r.name, 'evidence.submission_request', c.name
 FROM (VALUES ('ductus_app'), ('ductus_worker')) AS r (name), (VALUES ('INSERT'), ('UPDATE')) AS w (what),
      (VALUES ('api_version'), ('build_commit'), ('components_sha256')) AS c (name);
 
--- 5. The functions: definer, fixed search_path, no grant beyond the callers.
+-- 6. The functions: definer, fixed search_path, no grant beyond the callers.
 SELECT is(
   (SELECT concat_ws(' ', p.prosecdef, 'search_path=""' = ANY (p.proconfig), pg_get_userbyid(p.proowner),
                     has_function_privilege('ductus_app', p.oid, 'EXECUTE'), has_function_privilege('ductus_identity', p.oid, 'EXECUTE'),

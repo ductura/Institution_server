@@ -184495,7 +184495,7 @@
                             ]
                           },
                           "apiVersion": {
-                            "description": "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, or its version is not known. Absent from an older server.",
+                            "description": "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, its version is not known, or the names of the assignment are hidden from its teacher. Absent from an older server.",
                             "anyOf": [
                               {
                                 "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
@@ -184507,7 +184507,7 @@
                             ]
                           },
                           "componentsSha256": {
-                            "description": "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: not known. Absent from an older server.",
+                            "description": "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: as for apiVersion. Absent from an older server.",
                             "anyOf": [
                               {
                                 "pattern": "^[0-9a-f]{64}$",
@@ -359757,7 +359757,7 @@
                             ]
                           },
                           "apiVersion": {
-                            "description": "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, or its version is not known. Absent from an older server.",
+                            "description": "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, its version is not known, or the names of the assignment are hidden from its teacher. Absent from an older server.",
                             "anyOf": [
                               {
                                 "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
@@ -359769,7 +359769,7 @@
                             ]
                           },
                           "componentsSha256": {
-                            "description": "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: not known. Absent from an older server.",
+                            "description": "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: as for apiVersion. Absent from an older server.",
                             "anyOf": [
                               {
                                 "pattern": "^[0-9a-f]{64}$",

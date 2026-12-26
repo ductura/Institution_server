@@ -30,13 +30,13 @@ export const PrintVersion = Type.Optional(
 export const SubmissionApiVersion = Type.Optional(
   Type.Union([Type.String({ pattern: "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$" }), Type.Null()], {
     description:
-      "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, or its version is not known. Absent from an older server.",
+      "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, its version is not known, or the names of the assignment are hidden from its teacher. Absent from an older server.",
   }),
 );
 export const SubmissionComponentsSha256 = Type.Optional(
   Type.Union([Type.String({ pattern: "^[0-9a-f]{64}$" }), Type.Null()], {
     description:
-      "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: not known. Absent from an older server.",
+      "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: as for apiVersion. Absent from an older server.",
   }),
 );
 

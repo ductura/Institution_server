@@ -16,7 +16,9 @@
 --   app.my_submission_builds      the caller's own, admitted as
 --                                 app.my_submission_print_versions
 --   app.work_submission_builds    for a reader of the work, admitted as
---                                 app.work_submission_print_versions
+--                                 app.work_submission_print_versions; no row while
+--                                 the names of the assignment are hidden, because
+--                                 the version tells the days of the submission
 -- No existing function changes, there is no new table and nothing earlier is
 -- rewritten. No time leaves the readers.
 
@@ -94,7 +96,7 @@ $$;
 REVOKE ALL ON FUNCTION app.my_submission_builds(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.my_submission_builds(uuid) TO ductus_app;
 
--- No row: the caller may not read the work, or nothing was submitted.
+-- No row: the caller may not read the work, nothing was submitted, or the names are hidden.
 CREATE FUNCTION app.work_submission_builds(p_document_id text)
 RETURNS TABLE (submission_id uuid, api_version text, components_sha256 text)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -109,7 +111,8 @@ BEGIN
   END IF;
   SELECT * INTO v_scope FROM collaboration.document_scope(p_document_id);
   IF v_scope.assignment_id IS NULL
-     OR audit.reader_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id) IS NULL THEN
+     OR audit.reader_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id) IS NULL
+     OR collaboration.anonymous_grading_on(v_scope.assignment_id, v_scope.institution_id) THEN
     RETURN;
   END IF;
   RETURN QUERY
