@@ -72,6 +72,7 @@ import { AI_RECORD_HANDLERS } from "./ai-record-routes.ts";
 import { RHYTHM_UNIT_HANDLERS } from "./rhythm-unit-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
 import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
+import { SENTENCE_ROLES_HANDLERS } from "./sentence-roles-routes.ts";
 import { HRCAK_SEARCH_HANDLERS } from "./hrcak-search-routes.ts";
 import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
 import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
@@ -313,6 +314,7 @@ export const DEV_HANDLERS: Handlers = {
   ...AI_RECORD_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
   ...REVIEW_FLAGS_HANDLERS,
+  ...SENTENCE_ROLES_HANDLERS,
   ...HRCAK_SEARCH_HANDLERS,
   ...FACULTY_THRESHOLD_HANDLERS,
   ...TEACHER_SOURCE_HANDLERS,

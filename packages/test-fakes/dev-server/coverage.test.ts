@@ -4267,6 +4267,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.review-flags.get": {
     request: { path: `/api/v1/works/${IDS.document}/review-flags`, as: "nastavnik" },
   },
+  // RAZ-4-ULOGE-UGOVOR-SRV: no model is released, so a submitted work is model_not_released.
+  "work.sentence-roles.get": {
+    before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
+    request: { path: `/api/v1/works/${IDS.document}/sentence-roles`, as: "nastavnik" },
+    refused: "model_not_released",
+  },
   "teacher.input-rhythm.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/input-rhythm`,

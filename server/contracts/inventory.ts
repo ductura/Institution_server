@@ -908,6 +908,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7817683731",
   },
+  // RAZ-4-ULOGE-UGOVOR-SRV: the role of each sentence of a submitted work; Ductus has no such route.
+  "app/api/works/[documentId]/sentence-roles/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7926643672",
+  },
   // SRV-ASIST-PREKIDAC (Ductus#2055 c.7162920212): the assistant switch per course and
   // the availability of the assistant for a student of an assignment.
   "app/api/teacher/courses/[courseId]/assistant/route.ts": {
@@ -3321,6 +3326,8 @@ export const CONTRACT_ONLY: readonly string[] = [
   "student.work-profile.get",
   "student.work-profile.patch",
   "teacher.work-profile.get",
+  // RAZ-4-ULOGE-UGOVOR-SRV: the handler follows with RAZ-4-ULOGE-SRV.
+  "work.sentence-roles.get",
   // HR-1: the handler follows with HR-4, switched off until the DPIA is done.
   "sources.hrcak-search.post",
 ];

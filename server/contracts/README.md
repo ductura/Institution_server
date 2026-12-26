@@ -58,6 +58,7 @@ Ovaj dio samo izjavljuje odredište. Tok prijave ga šalje od DAN-1081-Sb.
   - manifest preuzimanja DAN-931 (`downloads.manifest.get`; handler je montiran u DAN-932, pa ruta više nije na popisu);
   - operatorsko čitanje događaja DAN-843-1 (`ops.events.get`; handler je montiran u DAN-843-2, pa ruta više nije na popisu);
   - ARH-A3: `institution.users.get` (ADM-KOR-1-SRV; handler je montiran u ARH-SRV-8, pa ruta više nije na popisu) i tri rute profila rada RAD-PROFIL (`student.work-profile.get`, `student.work-profile.patch`, `teacher.work-profile.get`);
+  - RAZ-4-ULOGE-UGOVOR-SRV: `work.sentence-roles.get` ([ugovor](../../docs/contracts/sentence-roles-v1.md)); rukovatelj dolazi s RAZ-4-ULOGE-SRV;
   - HR-1: `sources.hrcak-search.post` ([ugovor](../../docs/contracts/hrcak-search-v1.md)); handler dolazi s HR-4.
 
   Pada ako je na popisu ruta izvan tih popisa, ruta bez ugovora ili ruta montirana u nekom području, te ako ruta s tih popisa s ugovorom i bez handlera nije na popisu (Ductus#1836 c.6905207008, potvrda c.6905290513).
@@ -105,6 +106,6 @@ Vektori su zahtjevi i odgovori koje stvarni server može dati (DAN-843-1b, Ductu
 - redak `traffic.request` je ono što piše `createTrafficRecorder` (`anonymous`, `not_checked`, `requestId` kao UUID v4);
 - ostali retci (`authz.operator_denied`, `traffic.ip_denied`) su ono što stvarni koraci 3 i 8 iz `createLayers` zapišu kroz `createOperatorDenialLog` za zahtjev retka `traffic.request` s istim `requestId`, i to sa statusom tog retka. Retci prijave (`authn.login_*`) više nisu u vektoru, jer ih nijedan proizvođač ovog servera ne piše u zapis;
 - prozor svakog vektora osim 422 je onaj koji `operator_log` čita: `from` prije `to`, najviše 24 sata;
-- status retka `traffic.request` je onaj koji ruta može dati: izjavljeni za tu metodu ili 405 za metodu koju nijedna ruta na stazi nema, 404 za rutu `none`, 429, 499 i 500 svugdje, 401, 403 i 503 samo na operatorskoj stazi (`isOpsPath`) te 403 koraka 7 samo gdje ga stvarni sloj porijekla daje (ne na ruti pružatelja identiteta). Model je server s rutama koje `server.ts` stvarno montira, među njima i ovom (843-2); ruta iz `CONTRACT_ONLY` (od HR-1 četiri) nije u routeru: daje 405 ako je na istoj stazi montirana druga ruta, inače 404. Provjera ide za svaku rutu iz `inventory.ts`.
+- status retka `traffic.request` je onaj koji ruta može dati: izjavljeni za tu metodu ili 405 za metodu koju nijedna ruta na stazi nema, 404 za rutu `none`, 429, 499 i 500 svugdje, 401, 403 i 503 samo na operatorskoj stazi (`isOpsPath`) te 403 koraka 7 samo gdje ga stvarni sloj porijekla daje (ne na ruti pružatelja identiteta). Model je server s rutama koje `server.ts` stvarno montira, među njima i ovom (843-2); ruta iz `CONTRACT_ONLY` (od RAZ-4-ULOGE-UGOVOR-SRV i HR-1 pet) nije u routeru: daje 405 ako je na istoj stazi montirana druga ruta, inače 404. Provjera ide za svaku rutu iz `inventory.ts`.
 
 TS preslika maske provjerava se na svih 14 slučajeva pgTAP 040. Poznata granica: uzorak `requestId` u tijelima grešaka je zajednički `REQUEST_ID_PATTERN` i završava s `$` (DAN-1098). Test uzoraka ga izuzima samo po točnom tekstu.

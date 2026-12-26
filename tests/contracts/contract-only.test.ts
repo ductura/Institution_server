@@ -512,6 +512,9 @@ const ARH_A3: readonly string[] = [
   "teacher.work-profile.get",
 ];
 
+// RAZ-4-ULOGE-UGOVOR-SRV (Ductus#2077 c.7926643672): the contract alone; the
+// handler follows with RAZ-4-ULOGE-SRV. Frozen the same way.
+const RAZ_4: readonly string[] = ["work.sentence-roles.get"];
 // HR-1 (D-340, Ductus#2085): the search of Hrcak, frozen the same way; the
 // handler follows with HR-4.
 const HR_1: readonly string[] = ["sources.hrcak-search.post"];
@@ -524,6 +527,7 @@ const FROZEN: readonly string[] = [
   ...SRV_27,
   ...DAN_843,
   ...ARH_A3,
+  ...RAZ_4,
   ...HR_1,
 ];
 
