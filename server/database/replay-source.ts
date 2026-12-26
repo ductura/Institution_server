@@ -169,7 +169,12 @@ export function createReplayResolutionReader(
  * REPRO-SESIJE-SRV: one segment of the record, with the writing session the
  * client named in it and the whole UTC minute the server accepted it in.
  */
-export type ReplaySegmentSession = { segmentHash: string; sessionId: string; acceptedAt: string };
+export type ReplaySegmentSession = {
+  segmentHash: string;
+  sessionId: string;
+  acceptedAt: string;
+  late: boolean;
+};
 
 export type ReplaySessionsResult =
   | { status: "found"; segments: readonly ReplaySegmentSession[] }
@@ -186,7 +191,7 @@ export type ReplaySessionReader = {
 };
 
 const SESSIONS_SQL =
-  "SELECT segment_hash, session_id, accepted_at FROM app.read_replay_sessions($1)";
+  "SELECT segment_hash, session_id, accepted_at, received_offline FROM app.read_replay_sessions_with_arrivals($1)";
 /** The one form of a receipt's acceptedAt: a whole UTC minute (20261028000000). */
 const ACCEPTED_MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/;
 // C0, DEL and C1, as the CHECK on evidence.segment.session_id.
@@ -199,7 +204,7 @@ const isSessionId = (value: unknown): value is string =>
   value.trim() === value &&
   !SESSION_CONTROL.test(value);
 
-/** The rows of app.read_replay_sessions, checked before they leave this folder. */
+/** The rows of app.read_replay_sessions_with_arrivals, checked before they leave this folder. */
 export function sessionsResult(rows: readonly Row[]): ReplaySessionsResult {
   const segments: ReplaySegmentSession[] = [];
   const seen = new Set<string>();
@@ -207,18 +212,20 @@ export function sessionsResult(rows: readonly Row[]): ReplaySessionsResult {
     const hash = row.segment_hash;
     const sessionId = row.session_id;
     const acceptedAt = row.accepted_at;
+    const late = row.received_offline;
     if (
       !isSha256Hex(hash) ||
       seen.has(hash) ||
       !isSessionId(sessionId) ||
       typeof acceptedAt !== "string" ||
+      typeof late !== "boolean" ||
       !ACCEPTED_MINUTE.test(acceptedAt) ||
       Number.isNaN(Date.parse(acceptedAt))
     ) {
       return { status: "unavailable", reason: "sessions_malformed" };
     }
     seen.add(hash);
-    segments.push({ segmentHash: hash, sessionId, acceptedAt });
+    segments.push({ segmentHash: hash, sessionId, acceptedAt, late });
   }
   return { status: "found", segments };
 }

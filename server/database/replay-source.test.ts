@@ -247,14 +247,15 @@ describe("sessionsResult (REPRO-SESIJE-SRV)", () => {
       ["segment_hash", hash],
       ["session_id", session],
       ["accepted_at", minute],
+      ["received_offline", false],
     ]);
 
   it("keeps the rows in their order, camelCase", () => {
     expect(sessionsResult([row(B, "sesija-2", MINUTE), row(A, "sesija-1", MINUTE)])).toEqual({
       status: "found",
       segments: [
-        { segmentHash: B, sessionId: "sesija-2", acceptedAt: MINUTE },
-        { segmentHash: A, sessionId: "sesija-1", acceptedAt: MINUTE },
+        { segmentHash: B, sessionId: "sesija-2", acceptedAt: MINUTE, late: false },
+        { segmentHash: A, sessionId: "sesija-1", acceptedAt: MINUTE, late: false },
       ],
     });
     expect(sessionsResult([])).toEqual({ status: "found", segments: [] });
@@ -270,6 +271,7 @@ describe("sessionsResult (REPRO-SESIJE-SRV)", () => {
     ["a time with seconds", row(A, "s", "2026-10-12T08:03:07.000Z")],
     ["a time not in UTC", row(A, "s", "2026-10-12T08:03:00.000+01:00")],
     ["a time that is no date", row(A, "s", "2026-13-40T08:03:00.000Z")],
+    ["a missing arrival flag", { ...row(A, "s", MINUTE), ["received_offline"]: null }],
     ["a time as a Date", row(A, "s", new Date(MINUTE))],
   ])("refuses %s as unavailable, never a partial list", (_label, bad) => {
     expect(sessionsResult([row(B, "s", MINUTE), bad])).toEqual({
@@ -300,21 +302,22 @@ describe("createReplaySessionReader", () => {
     return { reader: createReplaySessionReader(withRefs(withActor), TOKEN), seen };
   }
 
-  it("reads through app.read_replay_sessions with only the document id as a parameter", async () => {
+  it("reads through app.read_replay_sessions_with_arrivals with only the document id as a parameter", async () => {
     const minute = "2026-10-12T08:03:00.000Z";
     const { reader, seen } = readerWith(() => [
       Object.fromEntries([
         ["segment_hash", A],
         ["session_id", "sesija-1"],
         ["accepted_at", minute],
+        ["received_offline", false],
       ]),
     ]);
     await expect(reader.readSessions(DOC)).resolves.toEqual({
       status: "found",
-      segments: [{ segmentHash: A, sessionId: "sesija-1", acceptedAt: minute }],
+      segments: [{ segmentHash: A, sessionId: "sesija-1", acceptedAt: minute, late: false }],
     });
     expect(seen).toHaveLength(1);
-    expect(seen[0]?.text).toContain("app.read_replay_sessions($1)");
+    expect(seen[0]?.text).toContain("app.read_replay_sessions_with_arrivals($1)");
     expect(seen[0]?.values).toEqual([DOC]);
     expect(seen[0]?.token).toBe(TOKEN);
   });
