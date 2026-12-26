@@ -1,0 +1,439 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "pbf",
+  "profil": "pbf-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pbf-final",
+  "izjavaId": "pbf-final",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pbf/drafts/pbf.json",
+      "sha256": "56dee479633ee9035e1c557eb4f1ac158d252ec33f2e222b7b767fc265da4869"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+      "sha256": "4e9a0722c13751966aa004229d0dfc48d43e2c6ef55d693fc2805ba04dd1beef",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026"
+    },
+    {
+      "datoteka": "data/sources/pbf/pbf-upute-zavrsni-2025.docx",
+      "sha256": "939406d5d1d4f100816a8cdf8c5c8128b9c50ab012119a1b6880a52be833d51f",
+      "sourceId": "pbf-upute-zavrsni-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pbf-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Arial"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan proredom od 1,5 (1.5 Lines; iznimka: temeljna dokumentacijska kartica (TDK) i Literatura - Single), u fontu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        11
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan proredom od 1,5 (1.5 Lines; iznimka: temeljna dokumentacijska kartica (TDK) i Literatura - Single), u fontu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan proredom od 1,5 (1.5 Lines; iznimka: temeljna dokumentacijska kartica (TDK) i Literatura - Single), u fontu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti napisan proredom od 1,5 (1.5 Lines; iznimka: temeljna dokumentacijska kartica (TDK) i Literatura - Single), u fontu Arial 11 (iznimka TDK font 10), na papiru formata A4.",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst je potrebno obostrano poravnati (iznimka su osobe s poremećajem čitanja koje mogu poravnati tekst s lijeve strane).",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": false
+    },
+    {
+      "id": "pbf-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine u predlošku",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.54,
+        "right": 2.54
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-zavrsni-2025.docx",
+        "lokator": "odjeljak Pisanje završnog rada"
+      },
+      "ruleId": "pbf-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine u predlošku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U predlošku je unaprijed definiran font koji se mora koristiti (ARIAL 11), prored (1,5 lines), poravnanje teksta i margine i te postavke se ne smiju mijenjati.",
+      "sourceId": "pbf-upute-zavrsni-2025",
+      "sourcePage": "odjeljak Pisanje završnog rada",
+      "scored": false
+    },
+    {
+      "id": "pbf-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oznaku broja stranice (font Arial 10) potrebno je pozicionirati u sredini stranice.",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeracija od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeracija od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeracija završnog rada započinje tekstom u poglavlju Uvod, a završava zadnjom stranicom poglavlja Literatura.",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-zavrsni-2025.docx",
+        "lokator": "odjeljak Pisanje završnog rada"
+      },
+      "ruleId": "pbf-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Predložak također sadrži i obavezan izgled naslovne i početnih stranica rada (temeljne dokumentacijske kartice na hrvatskom i engleskom jeziku te sadržaj), kod kojih postavke teksta također nije dozvoljeno mijenjati.",
+      "sourceId": "pbf-upute-zavrsni-2025",
+      "sourcePage": "odjeljak Pisanje završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--page-number-title-suppression",
+      "podrucje": "format",
+      "opis": "Bez broja na naslovnoj stranici",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--page-number-title-suppression",
+      "checkId": "page-number-title-suppression",
+      "label": "Bez broja na naslovnoj stranici",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ne numeriraju se uvodne stranice završnog rada (naslovna stranica, TDK na hrvatskom i engleskom jeziku, sadržaj) te prilozi i Izjava o izvornosti.",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": false
+    },
+    {
+      "id": "pbf-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "size": 14,
+            "bold": true,
+            "uppercase": true
+          },
+          "2": {
+            "bold": true,
+            "uppercase": true
+          },
+          "3": {
+            "size": 11
+          },
+          "4": {
+            "size": 11,
+            "italic": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Navođenje naslova glavnih poglavlja i potpoglavlja unutar samog rada mora biti ujednačeno:",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja završnog rada",
+      "vrijednost": [
+        "uvod",
+        "teorijski dio",
+        "zakljucak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-zavrsni-2025.docx",
+        "lokator": "odjeljak Pisanje završnog rada"
+      },
+      "ruleId": "pbf-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Ukoliko se piše TEORIJSKI završni rad, obvezni su sljedeći dijelovi rada tj. poglavlja: naslov rada, sažetak, uvod, teorijski dio, zaključak i popis literature.",
+      "sourceId": "pbf-upute-zavrsni-2025",
+      "sourcePage": "odjeljak Pisanje završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "20 do 35 numeriranih stranica",
+      "vrijednost": {
+        "min": 20,
+        "max": 35
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja"
+      },
+      "ruleId": "pbf-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "20 do 35 numeriranih stranica",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad ima najmanje 20, a najviše 35 numeriranih stranica",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.1. Numeracija stranica i označavanje poglavlja",
+      "scored": false
+    },
+    {
+      "id": "pbf-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 150 riječi (hrvatski i engleski)",
+      "vrijednost": {
+        "hrMax": 150,
+        "enMax": 150,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "pbf-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 150 riječi (hrvatski i engleski)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "do 150 riječi; sažetak sadrži osnovne informacije o radu",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Najviše pet ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "pbf-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Najviše pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "do 5 ključnih riječi poredanih po važnosti",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "Basic documentation card"
+      },
+      "ruleId": "pbf-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Keywords: up to 5 words ranked by significance",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "Basic documentation card",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naziv tablice iznad, naziv slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-zavrsni-2025.docx",
+        "lokator": "odjeljak Obrada rezultata"
+      },
+      "ruleId": "pbf-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naziv tablice iznad, naziv slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naziv tablice se piše iznad tablice.",
+      "sourceId": "pbf-upute-zavrsni-2025",
+      "sourcePage": "odjeljak Obrada rezultata",
+      "scored": true
+    },
+    {
+      "id": "pbf-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Literaturni navod uz preuzetu sliku",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-predlozak-zavrsni-teorijski-2026.docx",
+        "lokator": "odjeljak 2.2. Navođenje slika i tablica"
+      },
+      "ruleId": "pbf-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Literaturni navod uz preuzetu sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko su slike preuzete iz literature, njihov naziv treba biti popraćen odgovarajućim literaturnim citatom",
+      "sourceId": "pbf-predlozak-zavrsni-teorijski-2026",
+      "sourcePage": "odjeljak 2.2. Navođenje slika i tablica",
+      "scored": false
+    }
+  ]
+}

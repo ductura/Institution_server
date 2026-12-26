@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fdmri",
   "profil": "fdmri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fdmri/drafts/fdmri-zavrsni.json",
-      "sha256": "aeeab5fc68177f53a492f442e50f3f3e8ae8167ad9b40d5188057d8b09813c35"
+      "sha256": "859f7b7182c27922e53ac78be88301e2638b7b2e58582ab55301b0fa33e3a305"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
@@ -305,6 +305,26 @@
       "quote": "Ispod sažetka potrebno je navesti 3 - 5 ključne riječi abecednim redom.",
       "sourceId": "fdmri-naputak-zavrsni-2024",
       "sourcePage": "Naputak, 3. Tehničke upute, Tijelo završnog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "fdmri-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
+        "lokator": "PDF str. 12"
+      },
+      "ruleId": "fdmri-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka potrebno je navesti ključne riječi abecednim redom na engleskom jeziku.",
+      "sourceId": "fdmri-naputak-zavrsni-2024",
+      "sourcePage": "PDF str. 12",
       "scored": true
     },
     {

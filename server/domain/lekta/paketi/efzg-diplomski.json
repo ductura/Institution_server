@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efzg/drafts/efzg.json",
-      "sha256": "dcf57357a27d371c9fac6858550ee62957e78294d236ca2bef743a744f3f4df8"
+      "sha256": "fdc992aeaac87d59fbe22e03707b442b24692ba0153010b62b5add49b9324baf"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",

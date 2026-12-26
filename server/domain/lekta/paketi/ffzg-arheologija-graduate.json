@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-arheologija-graduate",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-arheologija-graduate.json",
-      "sha256": "5a38740a865270576905be99a644239fce3c1b06b2a486285d718a0a6a15adb6"
+      "sha256": "ecfce806aace6e4320bd50e534cc4b48012fbed327deb5b16b3a497a1abc458e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
@@ -226,6 +226,14 @@
       "podrucje": "structure",
       "opis": "Redoslijed obaveznih dijelova pisanog rada",
       "vrijednost": {
+        "place": {
+          "figure-list": "before-references",
+          "abbreviation-list": "before-references",
+          "summary-hr": "end",
+          "keywords-hr": "end",
+          "abstract": "end",
+          "keywords-en": "end"
+        },
         "order": [
           "figure-list",
           "abbreviation-list",

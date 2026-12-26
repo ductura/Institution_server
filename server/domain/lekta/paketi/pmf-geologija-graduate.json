@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-geologija-graduate",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf-geologija-graduate.json",
-      "sha256": "519c64b7942bfe2ac5867453a6f68ffc19b1095b29c01d110c15a3bb632d1a6a"
+      "sha256": "a526c62fb421a1d8531cd164e6efb53fffcb569647c783dd8c74bd6fd7aeab7c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
@@ -211,6 +211,26 @@
       "quote": "Ključne riječi: do šest riječi, redoslijed prema važnosti ovisno o temi rada",
       "sourceId": "pmf-geol-upute-diplomski-2024",
       "sourcePage": "Temeljna dokumentacijska kartica, Ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-graduate--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "pmf-geologija-graduate--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Keywords: up to six words, ordered by significance according to the thesis subject",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "PDF str. 5",
       "scored": true
     },
     {

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ffst",
   "profil": "ffst-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffst/drafts/ffst-zavrsni.json",
-      "sha256": "cfe52f0e140e5b64113d46b6d8458b96aac9e04604c9f4edcd6da92d3b208731"
+      "sha256": "acd0a7b05035f59e53c024ca1f2bccc673c480d70d23887890fb1c53a594ae90"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
@@ -40,20 +40,19 @@
       "vrijednost": [
         "Times New Roman"
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
-        "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+        "lokator": "Predložak, 2. Tijelo teksta"
       },
       "ruleId": "ffst-zavrsni--font",
       "checkId": "font",
       "label": "Font",
       "category": "format",
-      "modality": "directive",
-      "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+      "quote": "U ovom predlošku stil Normal definiran je na sljedeći način: tekst je pisan fontom Times New Roman, veličine 12 pt, proredom 1,5 pt. Odlomci su obostrano poravnani, bez razmaka prije i poslije odlomka (0 pt).",
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
-      "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
-      "scored": true
+      "sourcePage": "Predložak, 2. Tijelo teksta",
+      "scored": false
     },
     {
       "id": "ffst-zavrsni--font-size",
@@ -62,40 +61,38 @@
       "vrijednost": [
         12
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
-        "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+        "lokator": "Predložak, 2. Tijelo teksta"
       },
       "ruleId": "ffst-zavrsni--font-size",
       "checkId": "font-size",
       "label": "Velicina slova",
       "category": "format",
-      "modality": "directive",
-      "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+      "quote": "U ovom predlošku stil Normal definiran je na sljedeći način: tekst je pisan fontom Times New Roman, veličine 12 pt, proredom 1,5 pt. Odlomci su obostrano poravnani, bez razmaka prije i poslije odlomka (0 pt).",
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
-      "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
-      "scored": true
+      "sourcePage": "Predložak, 2. Tijelo teksta",
+      "scored": false
     },
     {
       "id": "ffst-zavrsni--line-spacing",
       "podrucje": "format",
       "opis": "Prored",
       "vrijednost": 1.5,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
-        "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+        "lokator": "Predložak, 2. Tijelo teksta"
       },
       "ruleId": "ffst-zavrsni--line-spacing",
       "checkId": "line-spacing",
       "label": "Prored",
       "category": "format",
-      "modality": "directive",
-      "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+      "quote": "U ovom predlošku stil Normal definiran je na sljedeći način: tekst je pisan fontom Times New Roman, veličine 12 pt, proredom 1,5 pt. Odlomci su obostrano poravnani, bez razmaka prije i poslije odlomka (0 pt).",
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
-      "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
-      "scored": true
+      "sourcePage": "Predložak, 2. Tijelo teksta",
+      "scored": false
     },
     {
       "id": "ffst-zavrsni--margins",
@@ -127,60 +124,57 @@
       "podrucje": "format",
       "opis": "Format papira A4",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
-        "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+        "lokator": "Predložak, 2. Tijelo teksta"
       },
       "ruleId": "ffst-zavrsni--paper-size",
       "checkId": "paper-size",
       "label": "Format papira A4",
       "category": "format",
-      "modality": "directive",
-      "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+      "quote": "Pravilnikom o završnom i diplomskom radu nisu propisani vrsta fonta, njegova veličina ni ostali podatci o oblikovanju teksta. Ovaj predložak stilski je uređen da bi se studentima olakšalo oblikovanje teksta završnoga/diplomskoga rada, stoga preporučujemo da se pri pisanju služite njime.",
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
-      "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
-      "scored": true
+      "sourcePage": "Predložak, 2. Tijelo teksta",
+      "scored": false
     },
     {
       "id": "ffst-zavrsni--justify",
       "podrucje": "format",
       "opis": "Poravnanje",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
-        "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+        "lokator": "Predložak, 2. Tijelo teksta"
       },
       "ruleId": "ffst-zavrsni--justify",
       "checkId": "justify",
       "label": "Poravnanje",
       "category": "format",
-      "modality": "directive",
-      "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+      "quote": "U ovom predlošku stil Normal definiran je na sljedeći način: tekst je pisan fontom Times New Roman, veličine 12 pt, proredom 1,5 pt. Odlomci su obostrano poravnani, bez razmaka prije i poslije odlomka (0 pt).",
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
-      "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
-      "scored": true
+      "sourcePage": "Predložak, 2. Tijelo teksta",
+      "scored": false
     },
     {
       "id": "ffst-zavrsni--page-numbers",
       "podrucje": "format",
       "opis": "Numeracija stranica (desno dno)",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
-        "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+        "lokator": "Predložak, 2. Tijelo teksta"
       },
       "ruleId": "ffst-zavrsni--page-numbers",
       "checkId": "page-numbers",
       "label": "Numeracija stranica (desno dno)",
       "category": "format",
-      "modality": "directive",
-      "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+      "quote": "Pravilnikom o završnom i diplomskom radu nisu propisani vrsta fonta, njegova veličina ni ostali podatci o oblikovanju teksta. Ovaj predložak stilski je uređen da bi se studentima olakšalo oblikovanje teksta završnoga/diplomskoga rada, stoga preporučujemo da se pri pisanju služite njime.",
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
-      "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
-      "scored": true
+      "sourcePage": "Predložak, 2. Tijelo teksta",
+      "scored": false
     },
     {
       "id": "ffst-zavrsni--required-sections",

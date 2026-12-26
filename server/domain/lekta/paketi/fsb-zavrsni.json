@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fsb",
   "profil": "fsb-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fsb/drafts/fsb.json",
-      "sha256": "25a93df8b7802c595cc7c9f2b1564052d86dac0ef7064b460f4be76dc96d37aa"
+      "sha256": "05725ff26933aa86f62be999be1384f6540aa5dfde2512559fc41fd5c11b7123"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
@@ -30,6 +30,11 @@
       "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
       "sha256": "a7845943261f7f6fbc9d303c6da0ded25e8b3599ff1e06ff99e7c5b126fda4a7",
       "sourceId": "fsb-upute-radovi-2021"
+    },
+    {
+      "datoteka": "data/sources/fsb/fsb-predlozak-zavrsni-2026.docx",
+      "sha256": "086171203ca319d2c260761c0f6c0d4dc5dd625df951b75c2bb39ed1c2460257",
+      "sourceId": "fsb-predlozak-zavrsni-2026"
     }
   ],
   "pravila": [
@@ -51,7 +56,8 @@
       "category": "format",
       "quote": "Veličina fonta: 12 pt",
       "sourceId": "fsb-upute-radovi-2020",
-      "sourcePage": "odjeljak Fontovi"
+      "sourcePage": "odjeljak Fontovi",
+      "scored": false
     },
     {
       "id": "fsb-zavrsni--font",
@@ -72,7 +78,8 @@
       "category": "format",
       "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
       "sourceId": "fsb-upute-radovi-2020",
-      "sourcePage": "odjeljak Fontovi"
+      "sourcePage": "odjeljak Fontovi",
+      "scored": false
     },
     {
       "id": "fsb-zavrsni--line-spacing",
@@ -90,7 +97,8 @@
       "category": "format",
       "quote": "Prored (Line spacing): 1,5 lines",
       "sourceId": "fsb-upute-radovi-2020",
-      "sourcePage": "odjeljak Fontovi"
+      "sourcePage": "odjeljak Fontovi",
+      "scored": false
     },
     {
       "id": "fsb-zavrsni--margins",
@@ -113,7 +121,8 @@
       "category": "format",
       "quote": "Margine: lijeva 2,5 cm, ostale 2 cm.",
       "sourceId": "fsb-upute-radovi-2020",
-      "sourcePage": "odjeljak Obrojcavanje stranica, margine"
+      "sourcePage": "odjeljak Obrojcavanje stranica, margine",
+      "scored": false
     },
     {
       "id": "fsb-zavrsni--page-numbers",
@@ -131,7 +140,8 @@
       "category": "format",
       "quote": "Stranice se mogu obrojčavati prema želji, a uobičajeno je na  dnu  stranice,",
       "sourceId": "fsb-upute-radovi-2020",
-      "sourcePage": "odjeljak Obrojcavanje stranica, margine"
+      "sourcePage": "odjeljak Obrojcavanje stranica, margine",
+      "scored": false
     },
     {
       "id": "fsb-zavrsni--citation-style",
@@ -329,6 +339,135 @@
       "quote": "(datum pristupa toj internet stranici)",
       "sourceId": "fsb-upute-radovi-2021",
       "sourcePage": "PDF str. 2",
+      "scored": false
+    },
+    {
+      "id": "fsb-zavrsni--font-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-predlozak-zavrsni-2026.docx",
+        "lokator": "word/styles.xml, docDefaults i stil TEKST"
+      },
+      "ruleId": "fsb-zavrsni--font-predlozak-2026",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obvezni predložak, word/styles.xml: docDefaults rFonts ascii i hAnsi \"Times New Roman\"; stil TEKST (bez basedOn) ne zadaje drugi font.",
+      "sourceId": "fsb-predlozak-zavrsni-2026",
+      "sourcePage": "word/styles.xml, docDefaults i stil TEKST",
+      "scored": true
+    },
+    {
+      "id": "fsb-zavrsni--font-size-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-predlozak-zavrsni-2026.docx",
+        "lokator": "word/styles.xml, stil TEKST"
+      },
+      "ruleId": "fsb-zavrsni--font-size-predlozak-2026",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obvezni predložak, word/styles.xml, stil TEKST: sz 24 (24 polutočke = 12 pt).",
+      "sourceId": "fsb-predlozak-zavrsni-2026",
+      "sourcePage": "word/styles.xml, stil TEKST",
+      "scored": true
+    },
+    {
+      "id": "fsb-zavrsni--line-spacing-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-predlozak-zavrsni-2026.docx",
+        "lokator": "word/styles.xml, stil TEKST"
+      },
+      "ruleId": "fsb-zavrsni--line-spacing-predlozak-2026",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obvezni predložak, word/styles.xml, stil TEKST: spacing line 360, lineRule auto (1,5 redak).",
+      "sourceId": "fsb-predlozak-zavrsni-2026",
+      "sourcePage": "word/styles.xml, stil TEKST",
+      "scored": true
+    },
+    {
+      "id": "fsb-zavrsni--justify-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-predlozak-zavrsni-2026.docx",
+        "lokator": "word/styles.xml, stil TEKST"
+      },
+      "ruleId": "fsb-zavrsni--justify-predlozak-2026",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obvezni predložak, word/styles.xml, stil TEKST: jc both (obostrano poravnanje).",
+      "sourceId": "fsb-predlozak-zavrsni-2026",
+      "sourcePage": "word/styles.xml, stil TEKST",
+      "scored": true
+    },
+    {
+      "id": "fsb-zavrsni--margins-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Margine teksta rada",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-predlozak-zavrsni-2026.docx",
+        "lokator": "word/document.xml, sectPr"
+      },
+      "ruleId": "fsb-zavrsni--margins-predlozak-2026",
+      "checkId": "margins",
+      "label": "Margine teksta rada",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Obvezni predložak, word/document.xml, sekcije s tekstom rada: pgMar 1418 twipa sa svih strana (2,5 cm).",
+      "sourceId": "fsb-predlozak-zavrsni-2026",
+      "sourcePage": "word/document.xml, sectPr",
+      "scored": false
+    },
+    {
+      "id": "fsb-zavrsni--page-numbers-predlozak-2026",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-predlozak-zavrsni-2026.docx",
+        "lokator": "word/footer1.xml; word/document.xml, pgNumType"
+      },
+      "ruleId": "fsb-zavrsni--page-numbers-predlozak-2026",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Obvezni predložak: footer1.xml sadrži polje PAGE; pgNumType upperRoman start 1 prije teksta i start 1 na početku teksta.",
+      "sourceId": "fsb-predlozak-zavrsni-2026",
+      "sourcePage": "word/footer1.xml; word/document.xml, pgNumType",
       "scored": false
     }
   ]

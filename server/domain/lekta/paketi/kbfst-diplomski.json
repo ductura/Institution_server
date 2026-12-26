@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "kbfst",
   "profil": "kbfst-diplomski",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbfst/drafts/kbfst-diplomski.json",
-      "sha256": "6a8549948df74415a46949f2a9f7c2f05781fa24f94d4fcf313db4de19a372ed"
+      "sha256": "764bff59611865dcaff1d07e94b7189fadd178dfc9f942e2000f8f557fb6892d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/kbfst/kbfst.pdf",
       "sha256": "f26ab82db48de3e7a94b580f4321ec163963bf9783cba2d6f41721df4f567f2d",
       "sourceId": "kbfst-tehnicke-postavke"
+    },
+    {
+      "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+      "sha256": "fd73c5e3abcb1ab5cbff426e3f997742eefe42d90709be88b23259efc542eb5b",
+      "sourceId": "kbfst-pravila-citiranja-2026"
     }
   ],
   "pravila": [
@@ -130,6 +135,76 @@
       "quote": "POJEDINOSTI O TEHNIČKIM POSTAVKAMA DIPLOMSKOGA RADA. Vrsta i veličina slova u tekstu: Times New Roman, 12 ili 13. Vrsta i veličina slova u bilješkama: Times New Roman, 10. Prored: 1,5. Uvlaka prvoga retka u odlomku: 1,25 cm.",
       "sourceId": "kbfst-tehnicke-postavke",
       "sourcePage": "Pojedinosti, tehnicke postavke",
+      "scored": true
+    },
+    {
+      "id": "kbfst-diplomski--justify-2026",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-diplomski--justify-2026",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje obostrano",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-diplomski--footnote-spacing-2026",
+      "podrucje": "format",
+      "opis": "Prored bilježaka",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-diplomski--footnote-spacing-2026",
+      "checkId": "footnote-spacing",
+      "label": "Prored bilježaka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "1,5 (osnovni tekst); 1 (bilješke i izdvojeni citati)",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-diplomski--heading-rules-2026",
+      "podrucje": "structure",
+      "opis": "Oblik naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "bold": true
+          },
+          "2": {
+            "uppercase": true,
+            "italic": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3.1"
+      },
+      "ruleId": "kbfst-diplomski--heading-rules-2026",
+      "checkId": "heading-rules",
+      "label": "Oblik naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "dvije brojke; verzal, kurziv, nije",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3.1",
       "scored": true
     }
   ]

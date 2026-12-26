@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "veleknin",
   "profil": "veleknin-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/veleknin/drafts/veleknin-zavrsni.json",
-      "sha256": "6f5d5677033779077cb0459cf942d22b2ff498a37156875b6b2698fb4cab7076"
+      "sha256": "251d7ce300f5a806cfab1ca263472cc63a659e98fadb74d64ef00884182f864b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/veleknin/veleknin.pdf",
@@ -236,6 +236,26 @@
       "quote": "Na kraju sažetka treba navesti 3 – 5 ključnih riječi.",
       "sourceId": "veleknin-upute-zavrsni-2020",
       "sourcePage": "4.6. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "veleknin-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleknin/veleknin.pdf",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "veleknin-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak i ključne riječi treba napisati i na engleskom jeziku.",
+      "sourceId": "veleknin-upute-zavrsni-2020",
+      "sourcePage": "PDF str. 10",
       "scored": true
     },
     {

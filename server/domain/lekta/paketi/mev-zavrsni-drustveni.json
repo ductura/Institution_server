@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "mev",
   "profil": "mev-zavrsni-drustveni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mev/drafts/mev-zavrsni-drustveni.json",
-      "sha256": "422c7b968acba1cfeb3d05d1b1c85403422abcb10fb43650d66fe31099a5d7c5"
+      "sha256": "d26a16718cdc9343f42d3763e3228c11b24976eb49014d6ac2a3aab612d7967b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
@@ -195,6 +195,26 @@
       "quote": "ključne riječi rada, 5 – 7 riječi",
       "sourceId": "mev-predlozak-prilog2",
       "sourcePage": "Prilog 2, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "mev-zavrsni-drustveni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak i ključne riječi potrebno je prevesti na novoj stranici na engleski jezik.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "PDF str. 5",
       "scored": true
     },
     {

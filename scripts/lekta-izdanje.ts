@@ -222,8 +222,15 @@ export function ruleReport(
 }
 
 async function download(tag: string | undefined): Promise<ReleaseAssets> {
+  // The release is public; a token only lifts GitHub's limit on requests from a shared address (CI).
+  const token = process.env["GITHUB_TOKEN"];
   const get = async (url: string, accept: string): Promise<Response> => {
-    const answer = await fetch(url, { headers: { accept, "user-agent": "ductura-lekta-izdanje" } });
+    const headers = {
+      accept,
+      "user-agent": "ductura-lekta-izdanje",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    };
+    const answer = await fetch(url, { headers });
     if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
     return answer;
   };

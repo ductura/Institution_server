@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pbf-graduate",
@@ -10,17 +10,17 @@
   "naziv": "Prehrambeno-biotehnološki fakultet: diplomski rad",
   "status": "potvrdeno",
   "porijeklo": "official",
-  "sourceUrl": "http://www.pbf.unizg.hr/content/download/793/9738/file/Upute%20za%20izradu%20diplomskog%20rada.pdf",
-  "sourcePage": 15,
-  "zadaniFont": "Times New Roman",
+  "sourceUrl": "https://www.pbf.unizg.hr/_download/repository/Predlo%C5%BEak%20za%20pisanje%20diplomskog%20rada%20(hrv).docx",
+  "sourcePage": 1,
+  "zadaniFont": "Arial",
   "polja": [
     {
       "role": "university",
       "required": true,
       "elementProvenance": "official-template",
       "group": 0,
-      "font": "Times New Roman",
-      "sizePt": 16,
+      "font": "Arial",
+      "sizePt": 14,
       "uppercase": true,
       "fixedText": "SVEUČILIŠTE U ZAGREBU"
     },
@@ -29,8 +29,8 @@
       "required": true,
       "elementProvenance": "official-template",
       "group": 0,
-      "font": "Times New Roman",
-      "sizePt": 16,
+      "font": "Arial",
+      "sizePt": 14,
       "uppercase": true,
       "fixedText": "PREHRAMBENO-BIOTEHNOLOŠKI FAKULTET"
     },
@@ -39,8 +39,8 @@
       "required": true,
       "elementProvenance": "official-template",
       "group": 1,
-      "font": "Times New Roman",
-      "sizePt": 28,
+      "font": "Arial",
+      "sizePt": 26,
       "uppercase": true,
       "fixedText": "DIPLOMSKI RAD"
     },
@@ -50,9 +50,9 @@
       "elementProvenance": "official-template",
       "group": 2,
       "align": "left",
-      "font": "Times New Roman",
+      "font": "Arial",
       "sizePt": 12,
-      "label": "Zagreb, mjesec i godina obrane"
+      "label": "Zagreb, mjesec godina."
     },
     {
       "role": "author",
@@ -60,27 +60,20 @@
       "elementProvenance": "official-template",
       "group": 2,
       "align": "right",
-      "font": "Times New Roman",
+      "font": "Arial",
       "sizePt": 12,
-      "label": "Ime i prezime studenta"
-    },
-    {
-      "role": "title",
-      "required": false,
-      "elementProvenance": "thesis-consensus",
-      "group": 2,
-      "confidence": 0.67
+      "label": "Ime i prezime"
     }
   ],
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
+      "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
-      "sha256": "86cfde9d825c1f68330a1a24c213b74e24f408e3d2d845329ef7433582510860",
-      "sourceId": "pbf-upute-diplomski-2018"
+      "datoteka": "data/sources/pbf/pbf-predlozak-diplomski-2026.docx",
+      "sha256": "97216b80c5c25688330a9bbe2e247c8f4b7969a98b37390727e480656432511b",
+      "sourceId": "pbf-predlozak-diplomski-2026"
     }
   ],
   "lokator": "pbf-graduate"

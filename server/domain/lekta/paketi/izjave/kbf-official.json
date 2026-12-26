@@ -1,11 +1,11 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "izvori": [
     {
       "datoteka": "data/declarations/declarations.json",
-      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+      "sha256": "d88611b449cc59fb8cc059c098fc300f983897f02fcd2d7ec8ec9d006df0bdfb"
     }
   ],
   "vrsta": "izjava",
