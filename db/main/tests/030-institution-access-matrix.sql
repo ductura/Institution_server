@@ -5512,6 +5512,10 @@ GRANT USAGE ON SCHEMA institution
   TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
 GRANT ALL ON ALL TABLES IN SCHEMA institution
   TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_evidence, ductus_migrator, ductus_test_stranger;
+-- A row trigger runs before RLS, and that of work_grant asks institution.role_in_force. A generic
+-- plan checks the right to it at once, a plan for the values only when a row can match, so without
+-- the right the answer would depend on the plan. With it, RLS alone refuses under either.
+GRANT EXECUTE ON FUNCTION institution.role_in_force(institution.institution_role) TO ductus_app;
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
@@ -5530,6 +5534,7 @@ SELECT is(
   format('mistaken grant, Vesna as teacher of K1: %s on %s changes nothing', op, tbl)
 )
 FROM cell WHERE role = 'ductus_app' AND op <> 'SELECT' ORDER BY tbl_n, op_n;
+REVOKE EXECUTE ON FUNCTION institution.role_in_force(institution.institution_role) FROM ductus_app;
 SELECT is(
   (SELECT concat_ws(' ', (SELECT count(*) FROM institution.institution_settings),
                          (SELECT count(*) FROM institution.institution_role),
