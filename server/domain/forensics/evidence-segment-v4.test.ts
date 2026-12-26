@@ -112,11 +112,11 @@ function mutated(change: (value: Json) => void): Json {
 }
 
 describe("evidence segment v4: the format", () => {
-  it("adds exactly one segment format identifier (A4)", () => {
+  it("keeps the v4 identifier and lists the separate Lekta format (A4)", () => {
     const schemas = Object.entries(segmentModule)
       .filter(([name]) => name.startsWith("EVIDENCE_SEGMENT_SCHEMA_"))
       .map(([, value]) => value);
-    expect(schemas).toEqual([V2, V3, V4]);
+    expect(schemas).toEqual([V2, V3, V4, "ductus-evidence-segment-v5"]);
     expect(V4).toBe("ductus-evidence-segment-v4");
   });
 
