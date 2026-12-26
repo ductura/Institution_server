@@ -1,0 +1,118 @@
+// M8 v1 hashes the reader's entire document v2, including its original node IDs.
+// The editor gives the inserted paragraphs new IDs. Never use these as preview IDs.
+import { createHash } from "node:crypto";
+
+import {
+  canonicalizeJcs,
+  isNodeId,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V5_JCS,
+  validateVersionedDocument,
+  type RichDocument,
+} from "../domain/index.ts";
+
+type Input = {
+  /** Verified document immediately before this one replayed event. */
+  before: RichDocument;
+  steps: readonly unknown[];
+  /** Ordered IDs of ALL nodes from the server reader, before the web filters empty paragraphs. */
+  previewNodeIds: readonly string[];
+  /** From the stored v1 manifest for the same preview. */
+  contentSha256: string;
+};
+
+type Row = Record<string, unknown>;
+const row = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
+
+// PM measures text in UTF-16 units. Restrict the base to plain paragraphs so that
+// the append position is unambiguous. Only revision zero can lose an empty block.
+function appendPosition(before: RichDocument): number | null {
+  const zero = before.schemaVersion === 4 ? REVISION_ZERO_V4_JCS : REVISION_ZERO_V5_JCS;
+  const only = before.nodes.length === 1 ? before.nodes[0] : undefined;
+  if (only?.type === "paragraph" && !only.children.length && canonicalizeJcs(before) === zero)
+    return 0;
+  let size = 0;
+  for (const node of before.nodes) {
+    if (node.type !== "paragraph" || node.children.length === 0 || node.variantGroup !== undefined)
+      return null;
+    if (
+      ("align" in node && node.align !== undefined) ||
+      ("indent" in node && node.indent !== undefined)
+    )
+      return null;
+    for (const run of node.children) {
+      if (run.type !== "text" || run.marks.length !== 0) return null;
+      size += run.text.length;
+    }
+    size += 2;
+  }
+  return size > 0 ? size - 1 : null;
+}
+
+/**
+ * Content equality only, after normal replay. The caller still has to verify the
+ * receipt, ownership, base revision and single use in the commit transaction.
+ * No guess from a prefix, a mark or a nearby confirmation.
+ */
+export function ordinaryImportContentSha256(input: Input): string | null {
+  const { before, steps, previewNodeIds, contentSha256 } = input;
+  if (before.schemaVersion !== 4 && before.schemaVersion !== 5) return null;
+  const from = appendPosition(before);
+  const first = steps[0];
+  if (from === null || !row(first) || !row(first.slice) || !Array.isArray(first.slice.content))
+    return null;
+  const fresh = from === 0;
+  const count = previewNodeIds.length;
+  const content: unknown[] = first.slice.content;
+  if (
+    !count ||
+    content.length !== count + (fresh ? 0 : 1) ||
+    steps.length !== count + (fresh ? 2 : 1)
+  )
+    return null;
+  const attrs = (nodeId: string | null) =>
+    before.schemaVersion === 4
+      ? { nodeId, variantGroup: null }
+      : { nodeId, variantGroup: null, align: null, indent: null };
+  const blocks: unknown[] = fresh
+    ? []
+    : [{ type: "paragraph", attrs: attrs(before.nodes.at(-1)!.id) }];
+  const ids = new Set(before.nodes.map((n) => n.id.toLowerCase()));
+  const assignments = [];
+  const nodes = [];
+  let pos = fresh ? 0 : from + 1;
+  for (const [i, id] of previewNodeIds.entries()) {
+    const block = content[i + (fresh ? 0 : 1)];
+    if (!isNodeId(id) || !row(block) || !Array.isArray(block.content)) return null;
+    const run: unknown = block.content[0];
+    if (!row(run) || typeof run.text !== "string" || !run.text.trim()) return null;
+    const assign = steps[i + (fresh ? 2 : 1)];
+    if (!row(assign) || !isNodeId(assign.value) || ids.has(assign.value.toLowerCase())) return null;
+    ids.add(assign.value.toLowerCase());
+    assignments.push({ stepType: "attr", attr: "nodeId", pos, value: assign.value });
+    const text = { type: "text", text: run.text };
+    blocks.push({ type: "paragraph", attrs: attrs(null), content: [text] });
+    nodes.push({ type: "paragraph", id, children: [{ ...text, marks: [] }] });
+    pos += run.text.length + 2;
+  }
+  const slice = fresh ? { content: blocks } : { content: blocks, openStart: 1, openEnd: 1 };
+  const expected: unknown[] = [{ stepType: "replace", from, to: from, slice }];
+  if (fresh) {
+    // Removed-range hashes of the initial empty paragraph in the two editor schemas.
+    const removedSha256 =
+      before.schemaVersion === 4
+        ? "4816c30b2bd2632cb50bc18cb0661dcb951358533a0be388d250479efab2d990"
+        : "02d601f6057d3d925e9be17f31b3ad5a5662d8c810e920a51f0775be2f29cce6";
+    expected.push({ stepType: "replace", from: pos, to: pos + 2, removedSha256 });
+  }
+  const doc = { schemaVersion: 2, nodes, sources: [] };
+  if (!validateVersionedDocument(doc).ok) return null;
+  try {
+    // Exact equality also excludes extra runs, marks and unrelated edits.
+    if (canonicalizeJcs(steps) !== canonicalizeJcs([...expected, ...assignments])) return null;
+    const digest = createHash("sha256").update(canonicalizeJcs(doc)).digest("hex");
+    return digest === contentSha256 ? digest : null;
+  } catch {
+    return null;
+  }
+}
