@@ -54,6 +54,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["settings.values.put", "admin_and_teacher"],
   ["support.problem-report-status.post", "admin_and_teacher"],
   ["support.problem-reports.get", "admin_and_teacher"],
+  ["work.retention.get", "admin_and_teacher"],
 
   ["course.weekly-plan-material.get", "teacher"],
   ["notifications.assessment-objections.list.get", "teacher"],

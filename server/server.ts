@@ -98,6 +98,7 @@ import {
   createTeacherSubmissionVersionRoutesFor,
   createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkRetentionRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceBibliographyRoutesFor,
@@ -731,6 +732,7 @@ async function main(): Promise<void> {
       ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
+      ...createWorkRetentionRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
       ...createWorkConclusionRoutesFor(databases.main),
       ...createSourceLookupRoutesFor(databases.main, process.env),

@@ -42,6 +42,7 @@ import { createWorkInterviewStore } from "../work-interview/index.ts";
 import { createWorkMessages } from "../work-messages/index.ts";
 import { createWorkMilestones } from "../work-milestones/index.ts";
 import { createWorkRevisionDue } from "../work-revision-due/index.ts";
+import { createWorkRetention } from "../work-retention/index.ts";
 import { createWorkVersionsReader } from "../work-versions/index.ts";
 
 // Every method that a teacher calls for a work of an assignment takes the shown id of that work.
@@ -251,6 +252,7 @@ const ACTS: readonly Act[] = [
     remove: (s) => s.remove("t", LABEL, ID),
   }),
   ...port("work revision due", createWorkRevisionDue, { read: (s) => s.read("t", LABEL) }),
+  ...port("work retention", createWorkRetention, { read: (s) => s.read("t", LABEL) }),
   ...port("work versions", createWorkVersionsReader, {
     read: (s) => s("t", LABEL, null, undefined),
   }),

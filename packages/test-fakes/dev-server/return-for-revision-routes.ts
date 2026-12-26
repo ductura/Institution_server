@@ -84,6 +84,23 @@ export const RETURN_FOR_REVISION_HANDLERS: Handlers = {
       },
     };
   },
+  // The single invented institution has no rules bound to its submissions.
+  "work.retention.get": ({ state, account, params }) => {
+    if (!account) return { error: "unauthorized" };
+    const work = state.works.find((entry) => entry.documentId === params.documentId);
+    if (!work || (!account.roles.includes("institution_admin") && !readerOf(state, work, account)))
+      return { error: "not_found" };
+    const returned = state.workReturns.some(
+      (entry) => entry.documentId === work.documentId && !entry.closed,
+    );
+    return {
+      status: 200,
+      body: {
+        deletionByRule: false,
+        retention: { state: work.state === "submitted" || returned ? "not_set" : "not_submitted" },
+      },
+    };
+  },
   // F4-NAS-R16-SRV: the due date of the open return. The student owner and a teacher
   // of the work read it, everybody else does not see the work. Open means the work
   // was returned and not submitted again.

@@ -4100,6 +4100,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: { path: `/api/v1/works/${IDS.document}/revision-due`, as: "student" },
   },
+  "work.retention.get": {
+    before: SUBMIT_STEPS,
+    request: { path: `/api/v1/works/${IDS.document}/retention`, as: "student" },
+  },
   "work.milestones.delete": {
     request: {
       method: "DELETE",

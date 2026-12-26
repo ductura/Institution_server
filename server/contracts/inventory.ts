@@ -1335,6 +1335,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7196662679",
   },
+  "app/api/works/[documentId]/retention/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2084",
+  },
   // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run; no Ductus route.
   "app/api/institution/retention/route.ts": {
     methods: ["GET"],

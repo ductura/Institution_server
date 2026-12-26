@@ -457,6 +457,7 @@ export const WORK_IDENTITY = {
     "work.report-exclusion-restore.post",
     "work.report-exclusions.get",
     "work.report-exclusions.post",
+    "work.retention.get",
     "work.return-for-revision.post",
     "work.review-flags.get",
     "work.review-second.post",

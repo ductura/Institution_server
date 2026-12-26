@@ -339,6 +339,7 @@ const ANSWER_THE_LABEL = [
   "work.prep.get",
   "work.reading-notes.get",
   "work.report-exclusions.get",
+  "work.retention.get",
   "work.review-flags.get",
   "work.revision-due.get",
   "work.revision-plan-marks.get",
