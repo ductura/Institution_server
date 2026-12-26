@@ -130,3 +130,9 @@ it("rejects a link in place of the package directory", async () => {
   await symlink(folder, link, "dir");
   expect(run(link, expected)).toEqual(rejected);
 });
+
+it("rejects an extended ISO year even when the manifest digest matches", async () => {
+  manifest.generatedAt = "+010000-01-01T00:00:00.000Z";
+  expect(checkInstitutionExitManifestV1(manifest).ok).toBe(false);
+  expect(run(folder, await save())).toEqual(rejected);
+});

@@ -52,6 +52,7 @@ function filesOf(manifest: unknown): unknown[] | null {
     !label(manifest.writtenRequestRef) ||
     !label(manifest.recipientLabel) ||
     typeof manifest.generatedAt !== "string" ||
+    !/^[0-9]{4}-/u.test(manifest.generatedAt) ||
     new Date(manifest.generatedAt).toISOString() !== manifest.generatedAt ||
     !Array.isArray(manifest.files) ||
     manifest.files.length !== CLASSES
