@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12050);
+SELECT plan(12054);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2939,7 +2939,8 @@ SELECT is(pg_temp.ask_as(c.role, 'anon', format('SELECT count(*)::text FROM app.
   format('NF-S-IZVOZ-SVE-SRV: %s reads %s: %s', c.role, c.fn, c.result))
 FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data_export_submission_documents'),
              ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
-             ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works')) AS f (fn)
+             ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works'),
+             ('worker_own_student_data_export_citation_styles')) AS f (fn)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),

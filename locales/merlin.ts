@@ -51,9 +51,10 @@ export const merlinHr = {
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
     },
   },
-  // In the readme of a person's package of all their works, until it knows the style (DAN-1679).
-  citationsNotPrinted:
-    "U Wordu i PDF-u ovog rada nisu ispisani navodi ni popis literature. Točan sadržaj je u JSON datoteci u istoj mapi.",
+  // In the readme of a person's package of all their works, by a work with a text under a version of the
+  // printing the server does not know (DAN-1684).
+  packageNotPrinted:
+    "Predani tekst ovog rada trenutačno nije moguće ispisati u Word i PDF. Točan sadržaj je u datoteci s tekstom u istoj mapi. Zatražite paket ponovno kasnije.",
   // LEKTA-IZVOZ-VERZIJE: the words of rad.txt, the readable copy next to the exact rad.json.
   savedText: {
     exact: "Točan zapis teksta je datoteka rad.json. Ovo je njegov čitljiv prikaz.",

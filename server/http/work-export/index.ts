@@ -171,8 +171,8 @@ export {
 
 /** NF-S-IZVOZ-SVE-SRV: the words of the DOCX, for the worker's package of all of a person's works. */
 export const WORK_DOCX_LABELS = merlinHr.exportLabels;
-/** DAN-1678: said in that package of a work whose files leave its citations out. */
-export const CITATIONS_NOT_PRINTED_NOTICE = merlinHr.citationsNotPrinted;
+/** DAN-1684: said in that package of a work with a text that cannot be printed now. */
+export const PACKAGE_NOT_PRINTED_NOTICE = merlinHr.packageNotPrinted;
 
 // IZVOZ-ODT-SRV: the ODT of a saved version of a work.
 export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";
