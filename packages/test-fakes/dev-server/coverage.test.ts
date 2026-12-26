@@ -4100,6 +4100,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: { path: `/api/v1/works/${IDS.document}/revision-due`, as: "student" },
   },
+  "work.retention.get": {
+    before: SUBMIT_STEPS,
+    request: { path: `/api/v1/works/${IDS.document}/retention`, as: "student" },
+  },
   "work.milestones.delete": {
     request: {
       method: "DELETE",
@@ -7466,6 +7470,21 @@ it("lists the grades of a course, without an assignment graded anonymously", asy
     grades: [],
     anonymousAssignmentIds: [IDS.assignment],
   });
+});
+
+it("keeps a hidden work's retention private when the real id is used", async () => {
+  const state = createState();
+  const read = SCENARIOS["work.retention.get"].request;
+  const readers = ["nastavnik", "administrator"] as const;
+  for (const as of readers) expect((await run(state, { ...read, as })).status).toBe(200);
+  expect((await run(state, SCENARIOS["teacher.anonymous-grading.put"].request)).status).toBe(200);
+  for (const as of readers) expect((await run(state, { ...read, as })).status).toBe(404);
+  expect((await run(state, read)).status).toBe(200);
+  expect((await run(state, { ...read, as: "student-2" })).status).toBe(404);
+  expect(
+    (await run(state, SCENARIOS["teacher.anonymous-grading.reveal.post"].request)).status,
+  ).toBe(200);
+  for (const as of readers) expect((await run(state, { ...read, as })).status).toBe(200);
 });
 
 it("shares the changed milestone deadline and refuses changes after submission", async () => {

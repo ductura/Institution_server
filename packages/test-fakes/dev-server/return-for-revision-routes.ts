@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { hidesNames } from "./anonymous-grading-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf } from "./state.ts";
 
@@ -81,6 +82,27 @@ export const RETURN_FOR_REVISION_HANDLERS: Handlers = {
         comment: record.comment,
         revisionDueAt: record.revisionDueAt,
         returnedAt,
+      },
+    };
+  },
+  // The single invented institution has no rules bound to its submissions.
+  "work.retention.get": ({ state, account, params }) => {
+    if (!account) return { error: "unauthorized" };
+    const work = state.works.find((entry) => entry.documentId === params.documentId);
+    if (!work || (!account.roles.includes("institution_admin") && !readerOf(state, work, account)))
+      return { error: "not_found" };
+    // The fake does not issue anonymous labels. As in resolve_work_ref,
+    // a real id while names are hidden works only for its owner.
+    if (account.id !== work.studentId && hidesNames(state, work.assignmentId))
+      return { error: "not_found" };
+    const returned = state.workReturns.some(
+      (entry) => entry.documentId === work.documentId && !entry.closed,
+    );
+    return {
+      status: 200,
+      body: {
+        deletionByRule: false,
+        retention: { state: work.state === "submitted" || returned ? "not_set" : "not_submitted" },
       },
     };
   },
