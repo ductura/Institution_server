@@ -75,6 +75,7 @@ const CONFIRM_CONTRACT = find("work.imports.confirm.post");
 const LIST_CONTRACT = find("work.imports.get");
 const PREVIEW_CONTRACT = find("work.imports.preview.post");
 const PREVIEW_IMAGES_CONTRACT = find("work.imports.preview-images.post");
+const PREVIEW_LISTS_CONTRACT = find("work.imports.preview-lists.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -277,11 +278,24 @@ export function createImportPreviewImagesRoute(
   return previewRoute(PREVIEW_IMAGES_CONTRACT, imports, sizes, images);
 }
 
+/**
+ * POST /api/v1/works/{documentId}/imports/preview-lists (work.imports.preview-lists.post,
+ * ED-POB-120-SRV): the review with pictures as document v5 with the lists of the DOCX.
+ */
+export function createImportPreviewListsRoute(
+  imports: Imports,
+  images?: ImportImageStore,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(PREVIEW_LISTS_CONTRACT, imports, sizes, images, true);
+}
+
 function previewRoute(
   contract: typeof PREVIEW_CONTRACT,
   imports: Imports,
   sizes: ImportSizeLimiter,
   images?: ImportImageStore,
+  withLists = false,
 ): Route {
   return {
     contract,
@@ -310,6 +324,7 @@ function previewRoute(
           fileName,
           limits: IMPORT_READ_LIMITS,
           withImages: images !== undefined,
+          withLists,
         };
         let prepared = prepareDocxImportV4(input4);
         if (!prepared.ok) return fail(prepared.code);
@@ -524,6 +539,7 @@ export function createImportRoutesFor(
     createImportListRoute(imports),
     createImportPreviewRoute(imports, sizes),
     createImportPreviewImagesRoute(imports, images, sizes),
+    createImportPreviewListsRoute(imports, images, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }

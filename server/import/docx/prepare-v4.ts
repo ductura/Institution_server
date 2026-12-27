@@ -18,7 +18,7 @@ import {
   type ImportReadRejectCode,
   type ImportTraceV1,
 } from "../../contracts/index.ts";
-import type { CanonicalDocumentV4 } from "../../domain/index.ts";
+import type { RichDocument } from "../../domain/index.ts";
 
 import type { ExtractedImage, ImageAttachment } from "./convert-v4.ts";
 import { readDocxV4 } from "./read-docx-v4.ts";
@@ -29,7 +29,7 @@ export type DocxImportPreviewV4 = {
   /** The canonical JCS text of the manifest. */
   readonly manifestText: string;
   readonly manifestSha256: string;
-  readonly content: CanonicalDocumentV4;
+  readonly content: RichDocument;
   /** Exact JCS text whose UTF-8 bytes are covered by the manifest's contentSha256. */
   readonly contentCanonical: string;
   readonly traces: readonly ImportTraceV1[];
@@ -57,6 +57,8 @@ export function prepareDocxImportV4(input: {
   readonly attached?: ReadonlyMap<string, ImageAttachment>;
   /** Only the route that stores pictures gathers them (first pass); see readDocxV4. */
   readonly withImages?: boolean;
+  /** ED-POB-120-SRV: the content as document v5 with the lists of the DOCX; see readDocxV4. */
+  readonly withLists?: boolean;
 }): DocxImportPreparedV4 {
   const read = readDocxV4(
     input.bytes,
@@ -64,6 +66,7 @@ export function prepareDocxImportV4(input: {
     input.uuid,
     input.attached,
     input.withImages === true,
+    input.withLists === true,
   );
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();
@@ -80,7 +83,7 @@ export function prepareDocxImportV4(input: {
     documentId: input.documentId,
     importKind: "file-upload",
     fileFormat: "docx",
-    contentSchemaVersion: 4,
+    contentSchemaVersion: read.content.schemaVersion,
     ...recomputed,
   };
   // The contract's reader is the gate: a document id it refuses never gets a manifest.

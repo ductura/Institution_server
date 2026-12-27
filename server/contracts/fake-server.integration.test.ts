@@ -376,7 +376,8 @@ describe("fake server over HTTP", () => {
     // ED-POB-26-SRV: student.work-source-records.put and .import.post five each.
     // OC-55: work.interview-question-close.post two (the two wrong lengths); OC-54: work.interview-question-criterion.put two.
     // ED-POB-54: work.version-note.put five.
-    expect(VECTORS.length - overHttp.length).toBe(2171);
+    // ED-POB-120-SRV: work.imports.preview-lists.post five.
+    expect(VECTORS.length - overHttp.length).toBe(2176);
     expect(
       VECTORS.filter(
         (v) =>

@@ -104,6 +104,7 @@ export const WORK_IDENTITY = {
     "work.imports.confirm.post",
     "work.imports.post",
     "work.imports.preview-images.post",
+    "work.imports.preview-lists.post",
     "work.imports.preview.post",
     "work.imports.studio.get",
     "work.imports.studio.post",

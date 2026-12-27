@@ -1227,6 +1227,12 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  // ED-POB-120-SRV: the review with lists asks the same gate.
+  "work.imports.preview-lists.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview-lists`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.studio.post": {
     path: `/api/v1/works/${randomUUID()}/imports/studio`,
     body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),

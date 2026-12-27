@@ -13,10 +13,13 @@ import {
   canonicalMarks,
   isForbiddenCodePoint,
   newNodeId,
+  type BulletListStyle,
   type DocumentNodeV2,
   type HeadingLevel,
   type InlineNode,
+  type ListLevelV5,
   type Mark,
+  type OrderedListStyle,
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
@@ -29,6 +32,10 @@ export type BlockKind =
   | { kind: "heading"; level: HeadingLevel }
   | { kind: "bulletItem" }
   | { kind: "quote" };
+/** A list item as its Word list shows it; only the reader of document v5 (numbering.ts) makes one. */
+export type ListKind =
+  | { kind: "bulletItem"; level: ListLevelV5; listStyle?: BulletListStyle }
+  | { kind: "orderedItem"; level: ListLevelV5; listStyle?: OrderedListStyle; number: number };
 export type TextRun = { text: string; marks: Mark[]; underline?: boolean };
 /** A footnote reference in the text; only the v4 reader (convert-v4.ts) makes one. */
 export type FootnoteRun = { footnote: string };
@@ -38,11 +45,12 @@ export type FootnoteRun = { footnote: string };
  */
 export type FormulaRun = { formula: string; display: boolean };
 export type Run = TextRun | FootnoteRun | FormulaRun;
-type StyleInfo = {
+export type StyleInfo = {
   name: string;
   basedOn: string | undefined;
   outline: number | undefined;
   list: boolean;
+  numPr: XmlElement | undefined;
 };
 
 export const isW = (element: XmlElement, local: string) =>
@@ -84,6 +92,7 @@ function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
       basedOn: valOf(childW(style, "basedOn")),
       outline: outlineLevel(pPr),
       list: hasList(pPr),
+      numPr: pPr === undefined ? undefined : childW(pPr, "numPr"),
     });
   }
   return map;
@@ -140,7 +149,13 @@ export type V4Sink = {
   /** An element outside WordprocessingML, or a drawing, picture or object: counted by kind. */
   other(element: XmlElement, runs?: Run[]): void;
   /** A paragraph read, in place of the v2 block. */
-  paragraph(kind: BlockKind, runs: readonly Run[]): void;
+  paragraph(kind: BlockKind | ListKind, runs: readonly Run[]): void;
+  /** The list of a paragraph from the numbering part; without it every list item is a bullet. */
+  readonly lists?: (
+    paragraph: XmlElement,
+    kind: BlockKind,
+    styles: Context["styles"],
+  ) => BlockKind | ListKind;
   /** A table, in place of reading its cells as paragraphs. */
   table(table: XmlElement, context: Context): void;
 };
@@ -301,7 +316,8 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   collectRuns(paragraph, context, runs);
   const kind = blockKind(paragraph, context.styles);
   if (context.v4 !== undefined) {
-    context.v4.paragraph(kind, runs);
+    const listed = context.v4.lists?.(paragraph, kind, context.styles);
+    context.v4.paragraph(listed ?? kind, runs);
     return;
   }
   const children = inlineOf(runs);
