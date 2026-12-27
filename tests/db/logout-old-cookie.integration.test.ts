@@ -2645,6 +2645,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // PODUDARNOST-POSTAVKE-SRV: the session before the relation and before the switch.
+  "teacher.assignment-similarity.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/similarity-settings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-similarity.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/similarity-settings`,
+    body: () => ({
+      own: false,
+      categories: ["uncited"],
+      minWords: 8,
+      minSource: 0,
+      without: null,
+    }),
+    live: 404,
+  },
   "teacher.assignment-milestones.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/milestones`,

@@ -5,8 +5,9 @@
 // is; only then does the text go to the service, as the DOCX of work.export.get,
 // so citations and the list of sources are read as the reader sees them. While
 // the check is off nothing is read or sent. The only thing
-// written to our database is a teacher's exclusion of a source and its restoration
-// (PODUDARNOST-IZUZIMANJE-SRV); the report stays as the service made it.
+// written to our database are a teacher's exclusion of a source and its restoration
+// (PODUDARNOST-IZUZIMANJE-SRV) and a teacher's settings of an assignment
+// (PODUDARNOST-POSTAVKE-SRV); the report stays as the service made it.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import type { Static } from "@sinclair/typebox";
@@ -14,7 +15,11 @@ import { Value } from "@sinclair/typebox/value";
 
 import {
   isWorkId,
+  AssignmentSimilarity,
   SimilarityReport,
+  SimilaritySettingsInput,
+  teacherAssignmentSimilarityGet,
+  teacherAssignmentSimilarityPut,
   workIdFromPath,
   workSimilarityExclusionRestorePost,
   workSimilarityExclusionsPost,
@@ -25,9 +30,11 @@ import {
 import {
   createMyAccountReader,
   createSimilarityExclusions,
+  createSimilaritySettings,
   createSimilarityWorkReader,
   createWorkExportFormatReader,
   type SimilarityExclusions,
+  type SimilaritySettingsStore,
   type SimilarityWork,
   type WithActor,
 } from "../../database/index.ts";
@@ -70,6 +77,7 @@ export type WorkSimilarityDeps = {
   readonly work: (token: string, documentId: string) => Promise<SimilarityWork>;
   readonly docx: (token: string, documentId: string, work: Found) => Promise<Uint8Array>;
   readonly exclusions: SimilarityExclusions;
+  readonly settings: SimilaritySettingsStore;
 };
 
 type Access =
@@ -200,15 +208,57 @@ export function createWorkSimilarityRoutes(deps: WorkSimilarityDeps): Route[] {
     return null;
   };
 
+  /** The settings of an assignment. The media type and the shape first, then the session, then the database. */
+  const settingsRoute = (contract: Route["contract"]) =>
+    route(contract, async (request, response, params) => {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return refuse(response, 401, "unauthorized");
+      const assignmentId = params?.assignmentId ?? "";
+      if (!UUID.test(assignmentId)) return refuse(response, 404, "not_found");
+      let input: SimilaritySettingsInput | null = null;
+      if (contract.method === "PUT") {
+        const read = await readJson(request, response, contract.request.maxBodyBytes!);
+        if (!read.ok) return;
+        if (!Value.Check(SimilaritySettingsInput, read.value)) {
+          return refuse(response, 422, "invalid_input");
+        }
+        input = read.value;
+        if (new Set(input.categories).size !== input.categories.length) {
+          return refuse(response, 422, "invalid_input");
+        }
+      }
+      const asker = await deps.asker(token);
+      if (asker === null) return refuse(response, 401, "unauthorized");
+      const enabled = deps.client !== null && asker.slug === DEMO_FACULTY;
+      // The relation decides before the switch, so a stranger never learns more than 404.
+      let result = await deps.settings.read(token, assignmentId);
+      if (result.status === "ok" && input !== null) {
+        if (!enabled) return refuse(response, 503, "unavailable");
+        result = await deps.settings.set(token, assignmentId, input);
+      }
+      if (result.status === "unauthenticated") return refuse(response, 401, "unauthorized");
+      if (result.status === "not_found") return refuse(response, 404, "not_found");
+      if (result.status !== "ok") return refuse(response, 422, "invalid_input");
+      const body = { enabled, settings: enabled ? result.settings : null };
+      if (!Value.Check(AssignmentSimilarity, body)) {
+        throw new Error("similarity: the settings are not as agreed");
+      }
+      sendJson(response, 200, body);
+    });
+
   return [
+    settingsRoute(teacherAssignmentSimilarityGet),
+    settingsRoute(teacherAssignmentSimilarityPut),
     route(workSimilarityGet, async (request, response, params, gone) => {
       const found = await access(request, response, params);
       if (found.status === "refused") return;
       response.setHeader("cache-control", "private, no-store");
       if (found.status !== "ok") return sendJson(response, 200, { state: found.status });
       const { revision, submitted } = found.work;
+      const set = await deps.settings.ofWork(found.token, found.documentId);
+      if (set.status !== "ok") throw new Error(`similarity: settings ${set.status}`);
       const answer = await found.client.read(await found.subject(), gone);
-      let body: object = { ...answer, revision, submitted };
+      let body: object = { ...answer, revision, submitted, settings: set.settings };
       if (answer.state === "done") {
         const listed = await deps.exclusions.list(found.token, found.documentId);
         if (listed.status !== "ok") throw new Error(`similarity: exclusions ${listed.status}`);
@@ -332,6 +382,7 @@ export function createWorkSimilarityRoutesFor(
     },
     work: createSimilarityWorkReader(main.withActor),
     exclusions: createSimilarityExclusions(main.withActor),
+    settings: createSimilaritySettings(main.withActor),
     async docx(token, documentId, work) {
       const rules = await format(token, documentId, null);
       const { faculty, citationStyle } = await rules(work.submitted ? "submitted" : "saved");

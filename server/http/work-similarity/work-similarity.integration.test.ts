@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type {
   SimilarityExclusionRecord,
   SimilarityExclusions,
+  SimilaritySettingsStore,
   SimilarityWork,
 } from "../../database/index.ts";
 import { SIMILARITY_ANSWER, SIMILARITY_SOURCE_ID } from "../../../test-support/similarity/index.ts";
@@ -41,6 +42,18 @@ const exclusions = {
   exclude: vi.fn<SimilarityExclusions["exclude"]>(),
   restore: vi.fn<SimilarityExclusions["restore"]>(),
 };
+const settings = {
+  read: vi.fn<SimilaritySettingsStore["read"]>(),
+  set: vi.fn<SimilaritySettingsStore["set"]>(),
+  ofWork: vi.fn<SimilaritySettingsStore["ofWork"]>(),
+};
+const COUNTING = {
+  categories: ["uncited" as const],
+  minWords: 15 as const,
+  minSource: 1 as const,
+  without: "web" as const,
+};
+const SETTINGS = { ...COUNTING, setAt: "2026-12-27T08:00:00.000Z" };
 const EXCLUSION: SimilarityExclusionRecord = {
   exclusionId: "7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51",
   source: { id: SIMILARITY_SOURCE_ID, title: "Vijest", url: "https://vijesti.example/otok" },
@@ -54,11 +67,13 @@ let server: Running | undefined;
 afterEach(async () => {
   vi.resetAllMocks();
   exclusions.list.mockResolvedValue({ status: "ok", exclusions: [] });
+  settings.ofWork.mockResolvedValue({ status: "ok", settings: null });
   await server?.close();
   server = undefined;
 });
 
 exclusions.list.mockResolvedValue({ status: "ok", exclusions: [] });
+settings.ofWork.mockResolvedValue({ status: "ok", settings: null });
 
 async function open(change: Partial<WorkSimilarityDeps> = {}) {
   server = await startServer({
@@ -72,6 +87,7 @@ async function open(change: Partial<WorkSimilarityDeps> = {}) {
       work: async () => WORK,
       docx: async () => Buffer.from("PK"),
       exclusions,
+      settings,
       ...change,
     }),
   });
@@ -118,6 +134,7 @@ it("names a submitted version by its revision and the text before by the work al
     state: "running",
     revision: 3,
     submitted: true,
+    settings: null,
   });
   await server?.close();
   const owner = await open({
@@ -178,6 +195,73 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 const EXCLUDE = { sourceId: SIMILARITY_SOURCE_ID, reason: "assignment_template", text: "Zadano." };
+
+const ASSIGNMENT = "00000000-0000-4000-8000-0000000f1a01";
+/** The settings of an assignment, beside the works. */
+const ofAssignment = (id = ASSIGNMENT, init: RequestInit = {}) =>
+  fetch(`http://127.0.0.1:${server!.port}/api/v1/teacher/assignments/${id}/similarity-settings`, {
+    headers: HEADERS,
+    ...init,
+  });
+const put = (body: unknown) => ({ ...post(body), method: "PUT" });
+
+it("gives the settings of the assignment before the first check and leaves the share as it was", async () => {
+  settings.ofWork.mockResolvedValue({ status: "ok", settings: SETTINGS });
+  const ask = await open();
+  client.read.mockResolvedValueOnce({ state: "none" });
+  expect(await (await ask()).json()).toMatchObject({ state: "none", settings: SETTINGS });
+  client.read.mockResolvedValueOnce(similarityAnswerOf(SIMILARITY_ANSWER));
+  expect(await (await ask()).json()).toMatchObject({
+    settings: SETTINGS,
+    share: { percent: 87.5, matchedWords: 7 },
+  });
+});
+
+it("reads, sets and removes the settings of an assignment", async () => {
+  await open();
+  settings.read.mockResolvedValue({ status: "ok", settings: null });
+  expect(await (await ofAssignment()).json()).toEqual({ enabled: true, settings: null });
+  settings.set.mockResolvedValueOnce({ status: "ok", settings: SETTINGS });
+  const saved = await ofAssignment(ASSIGNMENT, put({ own: true, ...COUNTING }));
+  expect([saved.status, await saved.json()]).toEqual([200, { enabled: true, settings: SETTINGS }]);
+  settings.set.mockResolvedValueOnce({ status: "ok", settings: null });
+  expect((await ofAssignment(ASSIGNMENT, put({ own: false, ...COUNTING }))).status).toBe(200);
+  expect(settings.set.mock.calls.map((call) => call.slice(1))).toEqual([
+    [ASSIGNMENT, { own: true, ...COUNTING }],
+    [ASSIGNMENT, { own: false, ...COUNTING }],
+  ]);
+});
+
+it("sets nothing for a stranger, a body of another shape or while the check is off", async () => {
+  await open();
+  settings.read.mockResolvedValue({ status: "not_found" });
+  expect((await ofAssignment()).status).toBe(404);
+  expect((await ofAssignment(ASSIGNMENT, put({ own: true, ...COUNTING }))).status).toBe(404);
+  expect((await ofAssignment("nije-id")).status).toBe(404);
+  expect((await ofAssignment(ASSIGNMENT, { headers: {} })).status).toBe(401);
+  for (const change of [
+    { categories: [] },
+    { categories: ["uncited", "uncited"] },
+    { categories: ["nepoznato"] },
+    { minWords: 9 },
+    { minSource: 3 },
+    { without: "sve" },
+    { own: null },
+    { setAt: SETTINGS.setAt },
+  ]) {
+    const body = put({ own: true, ...COUNTING, ...change });
+    expect((await ofAssignment(ASSIGNMENT, body)).status).toBe(422);
+  }
+  expect((await ofAssignment(ASSIGNMENT, put({}))).status).toBe(422);
+  await server?.close();
+  await open({ client: null });
+  // A stranger reads the same 404 whether the check is on or off.
+  expect((await ofAssignment(ASSIGNMENT, put({ own: false, ...COUNTING }))).status).toBe(404);
+  settings.read.mockResolvedValue({ status: "ok", settings: SETTINGS });
+  expect(await (await ofAssignment()).json()).toEqual({ enabled: false, settings: null });
+  expect((await ofAssignment(ASSIGNMENT, put({ own: true, ...COUNTING }))).status).toBe(503);
+  expect(settings.set).not.toHaveBeenCalled();
+});
 
 it("excludes a source under the title and the address of the report", async () => {
   client.read.mockResolvedValue(similarityAnswerOf(SIMILARITY_ANSWER));

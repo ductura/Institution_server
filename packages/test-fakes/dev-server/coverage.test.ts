@@ -3832,6 +3832,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "teacher.assignment-similarity.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/similarity-settings`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assignment-similarity.put": {
+    request: {
+      method: "PUT",
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/similarity-settings`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { own: true, categories: ["uncited"], minWords: 15, minSource: 1, without: null },
+    },
+  },
   "teacher.assignment-milestones.get": {
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/milestones`, as: "nastavnik" },
   },

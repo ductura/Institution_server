@@ -1658,6 +1658,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",
   },
+  "app/api/teacher/assignments/[assignmentId]/similarity-settings/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",
+  },
   "app/api/works/[documentId]/similarity/exclusions/route.ts": {
     methods: ["POST"],
     source: "ductura/.github@main:docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md",

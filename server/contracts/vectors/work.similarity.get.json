@@ -105,6 +105,13 @@
           "share": {
             "percent": 92.9,
             "matchedWords": 13
+          },
+          "settings": {
+            "categories": ["uncited", "cited-without-quotes"],
+            "minWords": 15,
+            "minSource": 1,
+            "without": null,
+            "setAt": "2026-12-27T08:00:00.000Z"
           }
         }
       }
@@ -215,7 +222,8 @@
           "share": {
             "percent": 0,
             "matchedWords": 0
-          }
+          },
+          "settings": null
         }
       }
     },
@@ -283,7 +291,8 @@
         "body": {
           "state": "none",
           "revision": 2,
-          "submitted": false
+          "submitted": false,
+          "settings": null
         }
       }
     },
@@ -307,7 +316,8 @@
         "body": {
           "state": "running",
           "revision": 3,
-          "submitted": true
+          "submitted": true,
+          "settings": null
         }
       }
     },
@@ -331,7 +341,8 @@
         "body": {
           "state": "failed",
           "revision": 3,
-          "submitted": true
+          "submitted": true,
+          "settings": null
         }
       }
     },
@@ -355,7 +366,8 @@
         "body": {
           "state": "outdated",
           "revision": 4,
-          "submitted": false
+          "submitted": false,
+          "settings": null
         }
       }
     },
@@ -380,7 +392,8 @@
           "state": "unreadable",
           "revision": 3,
           "submitted": true,
-          "reason": "too_little_text"
+          "reason": "too_little_text",
+          "settings": null
         }
       }
     },

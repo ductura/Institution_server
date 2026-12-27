@@ -10,4 +10,6 @@ Rute provjere podudarnosti (PODUDARNOST-SRV, D-260): `GET` i `POST /api/v1/works
 
 - **Izuzimanje izvora.** Nastavnik predanog rada izuzima izvor s razlogom i može ga vratiti (`…/exclusions`, `…/exclusions/{id}/restore`). Naslov i adresa dolaze iz izvještaja, ne iz zahtjeva. `share.ts` računa udio bez izuzetih izvora samo iz izvještaja, bez nove pretrage.
 
+- **Postavke po zadatku.** Nastavnik ih čita i sprema na `/api/v1/teacher/assignments/{assignmentId}/similarity-settings`; odnos se provjerava prije prekidača, pa tuđi zadatak daje 404 i kad je provjera isključena. Student ih dobiva uz `GET …/similarity`.
+
 Testovi: `work-similarity.integration.test.ts`, `share.test.ts`.

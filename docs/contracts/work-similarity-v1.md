@@ -1,6 +1,6 @@
 # Provjera podudarnosti rada v1
 
-Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.501.0). Izuzimanje izvora (PODUDARNOST-IZUZIMANJE-SRV, Daniel, 26. 12. 2026.: „Kreni s boljom pretragom, pa izuzimanje izvora”) ima migraciju `20261229120000`. Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
+Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.503.0). Izuzimanje izvora (PODUDARNOST-IZUZIMANJE-SRV, Daniel, 26. 12. 2026.: „Kreni s boljom pretragom, pa izuzimanje izvora”) ima migraciju `20261229140000`. Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
 
 ## Što radi
 
@@ -36,6 +36,15 @@ Kad je uključena pretraga interneta, servis strane radove traži i u Crossrefu;
 - Naslov i adresu izvora poslužitelj uzima iz izvještaja, nikad iz zahtjeva, i pamti ih uz zapis.
 - Izvještaj servisa ostaje kakav je bio. `share` je udio bez izuzetih izvora: riječ ispada samo ako je nema nijedan drugi izvor koji se broji. Bez izuzimanja `share` je jednak udjelu u izvještaju.
 - Zapis pripada radu i izvoru, ne inačici, pa vrijedi i nakon ponovljene provjere.
+
+## Postavke po zadatku
+
+- `GET /api/v1/teacher/assignments/{assignmentId}/similarity-settings` (`teacher.assignment-similarity.get`): `{ enabled, settings }`. Bez zapisa je `settings: null` i vrijede zadane postavke. Dok je provjera isključena, `enabled` je `false`.
+- `PUT` iste adrese (`teacher.assignment-similarity.put`): nastavnik zadatka sprema cijeli skup postavki. Dok je provjera isključena, odgovor je 503 i ništa se ne sprema.
+- Postavke: `categories` (koje vrste podudaranja ulaze u postotak, od jedne do četiri, bez ponavljanja), `minWords` (8, 10, 15, 20 ili 30), `minSource` (0, 0,5, 1, 2 ili 5 %) i `without` (`paper`, `web` ili `null`: vrsta izvora koja se izostavlja). Zahtjev uz to nosi `own`; ako je `false`, vraćaju se zadane postavke.
+- `work.similarity.get` u svim stanjima osim `off` i `not_submitted` vraća `settings`, pa student vidi pravila prije provjere i prije predaje. Student i nastavnik dobivaju iste postavke.
+- `report` i `share` ostaju bez postavki zadatka; postotak po postavkama računa sučelje iz istog izvještaja, bez nove pretrage. Postavke ne mijenjaju tekst, izvještaj ni predaju.
+- Migracija `20261229150000_assignment_similarity_settings.sql`: tablica `institution.assignment_similarity_setting` s RLS-om, a čita se i piše samo kroz RPC. Tko nije nastavnik zadatka, dobiva 404.
 
 ## Pristup
 

@@ -7160,6 +7160,42 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "teacher.assignment-similarity.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.assignment-similarity.put:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.assignment-similarity.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['own'] === 'boolean') &&
+      Array.isArray(value['categories']) &&
+      value['categories'].length <= 4 &&
+      value['categories'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'correctly-cited')) || ((value === 'cited-without-quotes')) || ((value === 'uncited')) || ((value === 'own-earlier')))))) { return false }; return true; })(value['categories']) &&
+      (((value['minWords'] === 8)) || ((value['minWords'] === 10)) || ((value['minWords'] === 15)) || ((value['minWords'] === 20)) || ((value['minWords'] === 30))) &&
+      (((value['minSource'] === 0)) || ((value['minSource'] === 0.5)) || ((value['minSource'] === 1)) || ((value['minSource'] === 2)) || ((value['minSource'] === 5))) &&
+      (((value['without'] === 'paper')) || ((value['without'] === 'web')) || ((value['without'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 5
+    )
+  }),
   "teacher.assignment-status-export.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

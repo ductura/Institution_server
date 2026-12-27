@@ -977,6 +977,8 @@ describe("route inventory", () => {
       "work.report-exclusions.get: app/api/works/[documentId]/report-exclusions/route.ts is not in the inventory",
       "work.report-exclusions.post: app/api/works/[documentId]/report-exclusions/route.ts is not in the inventory",
       "work.report-exclusion-restore.post: app/api/works/[documentId]/report-exclusions/[exclusionId]/restore/route.ts is not in the inventory",
+      "teacher.assignment-similarity.get: app/api/teacher/assignments/[assignmentId]/similarity-settings/route.ts is not in the inventory",
+      "teacher.assignment-similarity.put: app/api/teacher/assignments/[assignmentId]/similarity-settings/route.ts is not in the inventory",
       "work.similarity.get: app/api/works/[documentId]/similarity/route.ts is not in the inventory",
       "work.similarity.post: app/api/works/[documentId]/similarity/route.ts is not in the inventory",
       "work.similarity-source.get: app/api/works/[documentId]/similarity/sources/[sourceId]/route.ts is not in the inventory",

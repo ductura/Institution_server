@@ -18,6 +18,11 @@ export {
   type SimilarityExclusionSource,
   type SimilarityExclusionWriteOutcome,
 } from "./exclusions.ts";
+export {
+  createSimilaritySettings,
+  type SimilaritySettingsOutcome,
+  type SimilaritySettingsStore,
+} from "./settings.ts";
 
 export type SimilarityWork =
   | {

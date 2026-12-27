@@ -8,3 +8,5 @@ Port provjere podudarnosti (PODUDARNOST-SRV, D-260). `createSimilarityWorkReader
 Nastavnik dobiva tekst samo kad je predan; inače je odgovor `not_submitted`, bez teksta. Stvarni id rada ide samo servisu, nikad u odgovor. Test: `work-similarity.test.ts`.
 
 `createSimilarityExclusions(withActor)` (`exclusions.ts`, PODUDARNOST-IZUZIMANJE-SRV) čita i piše izuzimanja izvora kroz `app.similarity_exclusions`, `app.exclude_similarity_source` i `app.restore_similarity_source`. Tko smije što odlučuje baza; test je `db/main/tests/521-similarity-exclusion.sql`.
+
+`createSimilaritySettings(withActor)` (`settings.ts`) čita i sprema postavke provjere za zadatak kroz `app.assignment_similarity_settings` i `app.set_assignment_similarity_settings`, a postavke koje vrijede za rad daje `app.work_similarity_settings`. Test je `db/main/tests/534-assignment-similarity-settings.sql`.

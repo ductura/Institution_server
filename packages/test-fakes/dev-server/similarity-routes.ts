@@ -5,6 +5,10 @@
 // the real ones: the owner at any time, a teacher only a submitted work. A
 // check runs for one reading and is then done. All people, titles and addresses
 // are invented.
+import { isDeepStrictEqual } from "node:util";
+
+import type { Operations } from "../../contracts/index.ts";
+import { taughtAssignment } from "./assignment-milestones-routes.ts";
 import type { Handlers } from "./server.ts";
 import { type Account, readerOf, type State } from "./state.ts";
 
@@ -185,6 +189,17 @@ function report(now: Date) {
   };
 }
 
+type Settings = NonNullable<
+  Operations["teacher.assignment-similarity.get"]["success"]["body"]["settings"]
+>;
+// Keyed by the assignments array, as the milestones: a reset of the state replaces it.
+const SETTINGS = new WeakMap<object, Map<string, Settings>>();
+function settingsOf(state: State): Map<string, Settings> {
+  const all = SETTINGS.get(state.assignments) ?? new Map<string, Settings>();
+  SETTINGS.set(state.assignments, all);
+  return all;
+}
+
 type Check = { runs: boolean; checkedAt: Date | null };
 const CHECKS = new WeakMap<object, Map<string, Check>>();
 
@@ -200,7 +215,8 @@ function accessOf(state: State, account: Account, documentId: string | undefined
   const checks = CHECKS.get(state) ?? new Map<string, Check>();
   CHECKS.set(state, checks);
   const key = `${work.documentId}#${submitted ? work.revision : "draft"}`;
-  return { version: { revision: Math.max(1, work.revision), submitted }, checks, key };
+  const settings = settingsOf(state).get(work.assignmentId) ?? null;
+  return { version: { revision: Math.max(1, work.revision), submitted, settings }, checks, key };
 }
 
 const PAGE = (id: string) => {
@@ -263,6 +279,36 @@ function writable(state: State, account: Account, documentId: string | undefined
 }
 
 export const SIMILARITY_HANDLERS: Handlers = {
+  "teacher.assignment-similarity.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const found = taughtAssignment(state, account, params.assignmentId);
+    if (found === null) return { error: "not_found" };
+    return {
+      status: 200,
+      body: { enabled: true, settings: settingsOf(state).get(found.id) ?? null },
+    };
+  },
+  "teacher.assignment-similarity.put": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const found = taughtAssignment(state, account, params.assignmentId);
+    if (found === null) return { error: "not_found" };
+    const all = settingsOf(state);
+    const { own, ...settings } = body;
+    if (new Set(settings.categories).size !== settings.categories.length) {
+      return { error: "invalid_input" };
+    }
+    if (!own) all.delete(found.id);
+    else {
+      const before = all.get(found.id);
+      const next = structuredClone(settings);
+      next.categories.sort();
+      // The same settings again keep their time.
+      const setAt = before?.setAt ?? "";
+      const same = isDeepStrictEqual(before, { ...next, setAt });
+      if (!same) all.set(found.id, { ...next, setAt: now.toISOString() });
+    }
+    return { status: 200, body: { enabled: true, settings: all.get(found.id) ?? null } };
+  },
   "work.similarity-exclusions.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     const { sourceId, reason, text } = body as { sourceId: string; reason: string; text: string };

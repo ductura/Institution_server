@@ -1,4 +1,4 @@
-import { Type } from "@sinclair/typebox";
+import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
@@ -13,6 +13,7 @@ import {
   REPORT_EXCLUSIONS_MAX,
 } from "./report-exclusions.ts";
 import { MUTATION_GUARD } from "./shared.ts";
+import { END } from "./teacher.ts";
 
 // PODUDARNOST-SRV (D-260): the check of a work's text against public sources, made by the separate
 // service of ductura/Ductura-plagijat-cisto. The server decides who may ask and sends the text; the
@@ -180,7 +181,40 @@ export const SimilarityExclusion = closed({
   ...EXCLUSION_RECORD,
 });
 
-const version = { revision: Revision, submitted: Type.Boolean() };
+/**
+ * PODUDARNOST-POSTAVKE-SRV: how the teacher of a course asks the share of one assignment to be
+ * counted. The report and `share` stay as they are; the page counts with these settings and always
+ * says so. minSource is in percent of the work; `without` is a kind of source that is left out.
+ */
+const COUNTING = {
+  categories: Type.Array(
+    Type.Union(SIMILARITY_MATCH_CATEGORIES.map((value) => Type.Literal(value))),
+    { minItems: 1, maxItems: 4, uniqueItems: true },
+  ),
+  minWords: Type.Union(([8, 10, 15, 20, 30] as const).map((value) => Type.Literal(value))),
+  minSource: Type.Union(([0, 0.5, 1, 2, 5] as const).map((value) => Type.Literal(value))),
+  without: Type.Union([Type.Literal("paper"), Type.Literal("web"), Type.Null()]),
+};
+/**
+ * own is false to return the assignment to the settings of the application; the other fields are
+ * then only checked. A kind named twice is 422 from the server (no uniqueItems in a request schema).
+ */
+export const SimilaritySettingsInput = closed({
+  own: Type.Boolean(),
+  ...COUNTING,
+  categories: Type.Array(COUNTING.categories.items, { minItems: 1, maxItems: 4 }),
+});
+export type SimilaritySettingsInput = Static<typeof SimilaritySettingsInput>;
+export const SimilaritySettings = closed({ ...COUNTING, setAt: Moment });
+export type SimilaritySettings = Static<typeof SimilaritySettings>;
+const SettingsOrNone = Type.Union([SimilaritySettings, Type.Null()]);
+
+const version = {
+  revision: Revision,
+  submitted: Type.Boolean(),
+  /** Of the assignment; null when its teacher set none. The student reads them before the first check. */
+  settings: SettingsOrNone,
+};
 
 /** Exactly one of these; the state names which. */
 export const SimilarityState = Type.Union([
@@ -311,7 +345,73 @@ export const workSimilarityExclusionRestorePost = defineRoute({
   errors: EXCLUSION_REFUSALS,
 });
 
+/** enabled is false while the check is turned off here; settings is null when none are set. */
+export const AssignmentSimilarity = closed({ enabled: Type.Boolean(), settings: SettingsOrNone });
+const assignmentParams = closed({
+  assignmentId: Type.String({
+    pattern: `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}${END}`,
+  }),
+});
+const ASSIGNMENT_PATH = "/api/v1/teacher/assignments/{assignmentId}/similarity-settings";
+const ASSIGNMENT_INVENTORY =
+  "app/api/teacher/assignments/[assignmentId]/similarity-settings/route.ts";
+const WHO =
+  "Only the teacher of the course of a course assignment: a student, a teacher of another course or institution, a mentorship assignment, an unknown and a malformed id all read the same 404.";
+
+export const teacherAssignmentSimilarityGet = defineRoute({
+  id: "teacher.assignment-similarity.get",
+  method: "GET",
+  path: ASSIGNMENT_PATH,
+  inventory: ASSIGNMENT_INVENTORY,
+  access: "course_teacher",
+  summary: `How the share of the similarity check is counted for one course assignment: {enabled, settings}; enabled is false while the check is turned off here, settings null while none are set. ${WHO}`,
+  request: { params: assignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the settings of the assignment",
+      body: AssignmentSimilarity,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherAssignmentSimilarityPut = defineRoute({
+  id: "teacher.assignment-similarity.put",
+  method: "PUT",
+  path: ASSIGNMENT_PATH,
+  inventory: ASSIGNMENT_INVENTORY,
+  access: "course_teacher",
+  summary: `Sets how the share of the similarity check is counted for one course assignment, exactly {own, categories, minWords, minSource, without}; own false returns it to the settings of the application. At least one kind of match, none twice. The students of the assignment read them at once in work.similarity.get, with the time they were set; no report changes. 503 while the check is turned off here. ${WHO}`,
+  request: {
+    params: assignmentParams,
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: SimilaritySettingsInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the settings now",
+      body: AssignmentSimilarity,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const workSimilarityRoutes = [
+  teacherAssignmentSimilarityGet,
+  teacherAssignmentSimilarityPut,
   workSimilarityGet,
   workSimilarityPost,
   workSimilaritySourceGet,
