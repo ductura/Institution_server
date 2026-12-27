@@ -22,7 +22,7 @@ Tablicu `institution.work_attachment` glavne baze, samo kroz `institution.add_wo
 
 ## Što izvozi
 
-`createWorkAttachments`, `isWorkAttachmentMediaType`, `WORK_ATTACHMENT_MAX_BYTES`, `WORK_ATTACHMENT_SVG_MAX_BYTES`, `WORK_ATTACHMENT_MEDIA_TYPES` i tipove `WorkAttachment`, `WorkAttachmentRecord`, `WorkAttachmentInput`, `WorkAttachmentAdd`, `WorkAttachmentList`, `WorkAttachmentRead`, `WorkAttachmentMediaType`, `WorkAttachments`.
+`createWorkAttachments`, `isWorkAttachmentMediaType`, `WORK_ATTACHMENT_MAX_BYTES`, `WORK_ATTACHMENT_SVG_MAX_BYTES`, `WORK_ATTACHMENTS_MAX_BYTES`, `WORK_ATTACHMENTS_MAX_COUNT` (granice cijelog rada; provodi ih baza, a `server/http/attachments/usage.pg.integration.test.ts` provjerava da su iste), `WORK_ATTACHMENT_MEDIA_TYPES` i tipove `WorkAttachment`, `WorkAttachmentRecord`, `WorkAttachmentInput`, `WorkAttachmentAdd`, `WorkAttachmentList`, `WorkAttachmentRead`, `WorkAttachmentMediaType`, `WorkAttachments`.
 
 ## Što ne smije uvoziti
 

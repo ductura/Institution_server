@@ -5335,6 +5335,13 @@ export type Operations = {
     success: { status: 200; body: { "attachmentId": string; "attachmentSha256": string; "mediaType": "image/svg+xml"; "byteSize": number; "pixelWidth": number | null; "pixelHeight": number | null; "created": boolean; "removedParts": number }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input";
   };
+  "work.attachments-usage.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "usedBytes": number; "count": number; "maxBytes": number; "maxCount": number }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "work.attachments.get": {
     params: { "attachmentId": string };
     query: undefined;

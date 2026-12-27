@@ -2324,6 +2324,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7843749752",
   },
+  // SL-1 (Daniel 27. 12. 2026.): how much of the image bound of a work is used; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/attachments/usage/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github#314",
+  },
   // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/research-attachments/route.ts": {
     methods: ["GET", "POST"],

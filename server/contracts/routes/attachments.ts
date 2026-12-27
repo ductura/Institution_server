@@ -145,9 +145,36 @@ export const workAttachmentSvgGet = defineRoute({
   errors: ERRORS,
 });
 
+// SL-1 (Daniel 27. 12. 2026.): the student sees the bound of a work before reaching it.
+export const workAttachmentsUsageGet = defineRoute({
+  id: "work.attachments-usage.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/attachments/usage",
+  inventory: "app/api/student/assignments/[assignmentId]/attachments/usage/route.ts",
+  access: "student_owner",
+  summary:
+    "How much of the bound of the caller's own work its images take: usedBytes and count of every stored attachment (PNG, JPEG and SVG), also one no longer in the text, and the bounds maxBytes and maxCount past which an upload is refused. The same bytes added twice count once. In a shared document each member has their own bound and sees only their own attachments. Anyone but the student of the work, and an unknown assignment, get the same 404.",
+  request: { params: workAttachmentPost.request.params },
+  responses: [
+    {
+      status: 200,
+      description: "Used and allowed space of the attachments of the work",
+      headers: ["cache-control"],
+      body: closed({
+        usedBytes: Type.Integer({ minimum: 0 }),
+        count: Type.Integer({ minimum: 0 }),
+        maxBytes: Type.Integer({ minimum: 1 }),
+        maxCount: Type.Integer({ minimum: 1 }),
+      }),
+    },
+  ],
+  errors: ERRORS,
+});
+
 export const attachmentRoutes = [
   workAttachmentPost,
   workAttachmentGet,
   workAttachmentSvgPost,
   workAttachmentSvgGet,
+  workAttachmentsUsageGet,
 ] as const;
