@@ -282,9 +282,9 @@ describe("a table the client writes without an id", () => {
   });
 
   describe("after a gap of the record", () => {
-    const afterGap = (before: unknown[][], event: unknown[]) => {
-      const segments = segmentsOf(before, [event]);
-      segments[1]!.events[0]!.sequence += 3;
+    const afterGap = (before: unknown[][], ...events: unknown[][]) => {
+      const segments = segmentsOf(before, events);
+      for (const event of segments[1]!.events) event.sequence += 3;
       return eventTexts(segments)[1];
     };
 
@@ -303,6 +303,15 @@ describe("a table the client writes without an id", () => {
       const [first, ...rest] = rewritten([["Gradovi"]]);
       const written = [first, rest[0], over([["Gradovi!"]]), rest[1]];
       expect(afterGap([], written)).toEqual([{ insertedCharacters: 1, removesText: false }]);
+    });
+
+    it("compares each later form with the one before it", () => {
+      const forms = ["ab", "abc", "abcdef"].map((cell) => rewritten([[cell]]));
+      expect(afterGap([], ...forms)).toEqual([
+        none,
+        { insertedCharacters: 1, removesText: false },
+        { insertedCharacters: 3, removesText: false },
+      ]);
     });
 
     it("still counts a table put in without taking anything out", () => {

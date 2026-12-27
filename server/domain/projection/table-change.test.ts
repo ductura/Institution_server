@@ -82,6 +82,25 @@ describe("rows and columns in another order", () => {
   });
 });
 
+describe("cells read in their places", () => {
+  it("when a merge is new and did not come with its rows", () => {
+    // The merge puts a plain space where the no-break one was, so three cells changed in their places.
+    const before = [["č😀"], ["\u00a0x"], [""], ["a b"]];
+    const after = [["č😀 x"], [""], ["a b"], [""]];
+    expect(change(before, after, [[], [merge(0, 0, 2, 1)]])).toEqual(text(4, true));
+  });
+
+  it("when only an empty row is found whole in another place", () => {
+    expect(change([["ab"], [""]], [[""], ["abx"]])).toEqual(text(3, true));
+  });
+
+  it("when a cell covered by a new merge has text", () => {
+    const before = [["Split", " x", "", "Split"]];
+    const after = [["Split", "x Split", "é", ""]];
+    expect(change(before, after, [[], [merge(0, 1, 1, 3)]])).toEqual(text(8, true));
+  });
+});
+
 describe("rows and columns that came or went", () => {
   it("compare a cell with its place only when that cell did not move", () => {
     expect(change([["mačka"]], [["mrak"], ["mačka"]])).toEqual(text(4));
