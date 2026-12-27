@@ -55,6 +55,7 @@ Kod:
 - Površina je `process_summary` ili `fast_path`; svaka druga je ZD422. Nastavnikovo čitanje upisuje se u `audit.access_log` kao ta površina, nikad kao `replay`, a unutar istog otvaranja ostaje jedan redak. Vlasnikovo i odbijeno čitanje ne upisuju se.
 - Tuđi rad, rad bez uvida i nepostojeći rad daju isti odgovor: bez redaka.
 - Priključak baze je `createSummaryStepsNotReceivedReader` u `server/database/replay-steps-not-received/`.
+- Od migracije `20261229190000` ovo čitanje i čitanje za reprodukciju uspoređuju glavu zapisa sa zadnjim segmentom, kao `app.read_process_summary_source`; kad se razlikuju, odgovor je bez redaka.
 
 ## Oznaka u sažetku procesa
 
@@ -79,7 +80,9 @@ Od API-ja 1.509.0 sažetak `ductus-process-summary-v1` ima neobavezno polje:
 
 Potvrda `ductus-submission-receipt-v2` ima polje `evidenceRecord` s vrijednostima `continuous` i `with_gaps`. Nema novih polja ni nove inačice.
 
-- Vrijednost određuje baza kad priprema potvrdu. Poslužitelj prima obje, potpisuje pripremljeni tekst i svaku drugu vrijednost odbija bez potvrde.
+- Vrijednost određuje baza kad priprema potvrdu (`app.prepare_submission_receipt`, migracija `20261229190000`, pgTAP `542`): `with_gaps` kad oznaku ima bar jedan segment do predane revizije, inače `continuous`. Oznaka nakon predane revizije ne ulazi u potvrdu. Ostala polja i njihov zapis su isti.
+- Poslužitelj prima obje, potpisuje pripremljeni tekst i svaku drugu vrijednost odbija bez potvrde.
+- Rad kojemu je potvrda izdana prije te migracije zadržava vrijednost iz potvrde, i kad njegov zapis ima oznaku. Sažetak i reprodukcija oznaku tada i dalje pokazuju.
 - Izdana potvrda se ne mijenja. Ponovljena predaja vraća istu potvrdu s vrijednošću koju ona nosi, bez novog potpisa.
 - Sva ostala polja i dalje moraju odgovarati rekonstrukciji i spremljenoj predaji.
 
