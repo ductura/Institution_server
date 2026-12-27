@@ -290,19 +290,25 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   flush();
 }
 
-function inlineOf(runs: readonly Run[]): InlineNode[] {
+/** The runs as text nodes: neighbours with the same marks are one node, joined once at its end. */
+export function inlineOf(runs: readonly Run[]): InlineNode[] {
   const nodes: InlineNode[] = [];
+  let group: { marks: Mark[]; parts: string[] } | undefined;
+  const flush = () => {
+    if (group === undefined) return;
+    nodes.push({ type: "text", text: group.parts.join("").normalize("NFC"), marks: group.marks });
+  };
   for (const run of runs) {
     if (!("text" in run)) continue;
     const text = cleanText(run.text);
     if (text === "") continue;
-    const last = nodes.at(-1);
-    if (last !== undefined && last.marks.join() === run.marks.join()) {
-      nodes[nodes.length - 1] = { ...last, text: (last.text + text).normalize("NFC") };
-    } else {
-      nodes.push({ type: "text", text, marks: [...run.marks] });
+    if (group === undefined || group.marks.join() !== run.marks.join()) {
+      flush();
+      group = { marks: [...run.marks], parts: [] };
     }
+    group.parts.push(text);
   }
+  flush();
   return nodes;
 }
 
