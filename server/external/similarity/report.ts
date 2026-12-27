@@ -55,6 +55,17 @@ function count(value: unknown, field: string): number {
   return value;
 }
 
+/** The word of the contract for a word of the service; a word that is not agreed is refused. */
+function named<T extends string>(
+  words: Readonly<Record<string, T>>,
+  value: unknown,
+  field: string,
+): T {
+  const word = Object.entries(words).find(([key]) => key === value)?.[1];
+  if (word === undefined) throw new Malformed(field);
+  return word;
+}
+
 const spans = (value: unknown, field: string): Span[] =>
   list(value, field).map((pair) => {
     const [start, end] = list(pair, field);
@@ -116,12 +127,34 @@ function sourceOf(value: unknown): Json {
   };
 }
 
+const RETRACTIONS = {
+  povucen: "retracted",
+  djelomicno: "partial",
+  upozorenje: "concern",
+} as const;
+const FOREIGN = { traje: "running", gotovo: "done", nepotpuno: "partial" } as const;
+
+/** An unknown kind is refused: a notice must not disappear without a word. */
+function retractionOf(value: unknown): Json | null {
+  if (value === null || value === undefined) return null;
+  const { vrsta, datum, url } = object(value, "literatura.povlacenje");
+  return {
+    kind: named(RETRACTIONS, vrsta, "literatura.povlacenje.vrsta"),
+    date: typeof datum === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(datum) ? datum : null,
+    url: address(url),
+  };
+}
+
 /** Null when the service has no list of works; an address that is not of the web leaves its work out. */
 function referencesOf(value: unknown): Json | null {
   if (value === null || value === undefined) return null;
   const references = object(value, "literatura");
   return {
     entries: count(references.stavki, "literatura.stavki"),
+    foreign:
+      references.strani === undefined
+        ? "off"
+        : named(FOREIGN, references.strani, "literatura.strani"),
     found: list(references.nadeno, "literatura.nadeno").flatMap((item) => {
       const work = object(item, "literatura.nadeno");
       const url = address(work.url);
@@ -136,6 +169,7 @@ function referencesOf(value: unknown): Json | null {
           year: typeof work.godina === "number" ? work.godina : null,
           url,
           otherYear: work.drugaGodina === true,
+          retraction: retractionOf(work.povlacenje),
         },
       ];
     }),

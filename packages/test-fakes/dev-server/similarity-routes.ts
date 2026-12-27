@@ -156,6 +156,7 @@ function report(now: Date) {
     // The third is a book: it is not in the list, and the report only counts it.
     references: {
       entries: REFERENCES.length,
+      foreign: "done",
       found: [
         {
           ...entry(REFERENCES[0]),
@@ -164,6 +165,7 @@ function report(now: Date) {
           year: 2019,
           url: "https://hrcak.example.invalid/mobilnost",
           otherYear: false,
+          retraction: null,
         },
         {
           ...entry(REFERENCES[1]),
@@ -172,6 +174,11 @@ function report(now: Date) {
           year: 2018,
           url: "https://dabar.example.invalid/navike-putnika",
           otherYear: true,
+          retraction: {
+            kind: "retracted",
+            date: "2020-02-06",
+            url: "https://doi.example.invalid/obavijest",
+          },
         },
       ],
     },

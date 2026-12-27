@@ -94,9 +94,11 @@
                   "author": "Horvatić, Lana",
                   "year": 2021,
                   "url": "https://hrcak.example.invalid/1",
-                  "otherYear": false
+                  "otherYear": false,
+                  "retraction": null
                 }
-              ]
+              ],
+              "foreign": "done"
             }
           },
           "exclusions": [],

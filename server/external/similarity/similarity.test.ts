@@ -51,10 +51,30 @@ it("gives the works of the bibliography that are in the list, or null without th
     report: {
       references: {
         entries: 2,
-        found: [{ title: "Cvatnja kadulje na otocima", year: 2019, otherYear: true }],
+        foreign: "done",
+        found: [
+          {
+            title: "Cvatnja kadulje na otocima",
+            year: 2019,
+            otherYear: true,
+            retraction: { kind: "retracted", date: "2020-02-06", url: "https://doi.example/r" },
+          },
+        ],
       },
     },
   });
+  const [work] = literatura.nadeno;
+  const domestic = { stavki: 2, nadeno: [{ ...work, povlacenje: undefined }] };
+  expect(reportWith({ literatura: domestic })).toMatchObject({
+    references: { foreign: "off", found: [{ retraction: null }] },
+  });
+  expect(() => reportWith({ literatura: { ...literatura, strani: "tajno" } })).toThrow(
+    "unexpected literatura.strani",
+  );
+  const unknown = { ...work, povlacenje: { vrsta: "tajno" } };
+  expect(() => reportWith({ literatura: { ...literatura, nadeno: [unknown] } })).toThrow(
+    "unexpected literatura.povlacenje.vrsta",
+  );
   expect(reportWith({ literatura: null })).toMatchObject({ references: null });
   expect(reportWith({ literatura: undefined })).toMatchObject({ references: null });
   const bad = { ...literatura.nadeno[0], url: "javascript:alert(1)" };

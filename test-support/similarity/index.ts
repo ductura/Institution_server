@@ -10,6 +10,7 @@ export const SIMILARITY_ANSWER = {
   web: { odlomaka: 2, nepretrazeno: 0, cijeliWeb: true, stranica: 1 },
   literatura: {
     stavki: 2,
+    strani: "gotovo",
     nadeno: [
       {
         pocetak: 0,
@@ -19,6 +20,7 @@ export const SIMILARITY_ANSWER = {
         godina: 2019,
         url: "https://hrcak.example/1",
         drugaGodina: true,
+        povlacenje: { vrsta: "povucen", datum: "2020-02-06", url: "https://doi.example/r" },
       },
     ],
   },

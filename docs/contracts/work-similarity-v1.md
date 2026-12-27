@@ -26,6 +26,8 @@ Servis prvo vraća usporedbu s vlastitom zbirkom i ranije pročitanim stranicama
 
 `report.references` (PODUDARNOST-LITERATURA, Daniel, 27. 12. 2026.: „kreni s ugradnjom provjere literature u aplikaciju”) kaže koje su stavke popisa literature pronađene u popisu radova s Hrčka i iz Dabra, s poveznicom na rad. `null` znači da usporedba nije napravljena. Popis nema knjiga ni većinu stranih izvora, pa nepronađena stavka ne znači da izvor ne postoji: vraća se samo ukupan broj stavki, bez popisa nepronađenih. Ne utječe na postotak.
 
+Kad je uključena pretraga interneta, servis strane radove traži i u Crossrefu; šalje samo naslov, prezime prvog autora, godinu i DOI iz literature, nikad tekst rada. `foreign` kaže je li ta provjera isključena (`off`), još traje (`running`), gotova je (`done`) ili Crossref nije odgovorio za sve (`partial`). `retraction` je obavijest izdavača da je rad povučen (`retracted`), djelomično povučen (`partial`) ili pod upozorenjem (`concern`).
+
 ## Izuzimanje izvora
 
 - Piše samo nastavnik ili mentor rada, i to nakon predaje. Student isti zapis čita, ali ga ne mijenja.

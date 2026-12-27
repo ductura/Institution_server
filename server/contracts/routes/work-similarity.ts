@@ -84,7 +84,7 @@ const Source = closed({
   readAt: Type.Union([Moment, Type.Null()]),
 });
 
-/** A work of the bibliography that is in the list of works of Hrčak and Dabar. */
+/** A work of the bibliography found in the list of works of Hrčak and Dabar, or in Crossref. */
 const Reference = closed({
   /** The entry in `text` of the report. */
   start: Offset,
@@ -95,6 +95,19 @@ const Reference = closed({
   url: HttpUrl,
   /** The year in the work differs from `year` by more than one. */
   otherYear: Type.Boolean(),
+  /** A notice of the publisher in Crossref that the work is retracted, in part or whole, or in doubt. */
+  retraction: Type.Union([
+    closed({
+      kind: Type.Union([
+        Type.Literal("retracted"),
+        Type.Literal("partial"),
+        Type.Literal("concern"),
+      ]),
+      date: Type.Union([Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" }), Type.Null()]),
+      url: Type.Union([HttpUrl, Type.Null()]),
+    }),
+    Type.Null(),
+  ]),
 });
 
 export const SimilarityReport = closed({
@@ -134,7 +147,20 @@ export const SimilarityReport = closed({
    * says nothing: only the number of entries is given, never which of them are missing.
    */
   references: Type.Union([
-    closed({ entries: Words, found: Type.Array(Reference, { maxItems: 5000 }) }),
+    closed({
+      entries: Words,
+      found: Type.Array(Reference, { maxItems: 5000 }),
+      /**
+       * Foreign works are looked up in Crossref only when the internet is searched: "off" when they
+       * are not, "running" while they are, "partial" when Crossref did not answer for every entry.
+       */
+      foreign: Type.Union([
+        Type.Literal("off"),
+        Type.Literal("running"),
+        Type.Literal("done"),
+        Type.Literal("partial"),
+      ]),
+    }),
     Type.Null(),
   ]),
 });
