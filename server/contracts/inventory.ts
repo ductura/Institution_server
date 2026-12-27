@@ -1300,6 +1300,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/student-studio.ts",
   },
+  // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's notes on named versions.
+  "app/api/works/[documentId]/version-notes/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/version-notes.ts",
+  },
+  "app/api/works/[documentId]/checkpoints/[revision]/note/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/version-notes.ts",
+  },
   // STUDIO-15-SRV (Ductura Studio 60 functions 55-57, LAB-EDITOR c.7663626718): the
   // live defence of a work; Ductus has no such route.
   "app/api/works/[documentId]/defence/route.ts": {
