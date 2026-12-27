@@ -54,6 +54,8 @@ export function readDocxV4(
   withImages = false,
   /** ED-POB-120-SRV: read the numbering part and answer document v5 with its lists. */
   withLists = false,
+  /** Only the blocks and marks of the two document v4 routes; see convert-v4.ts. */
+  basic = false,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -73,6 +75,7 @@ export function readDocxV4(
       ? { found, ...(attached === undefined ? {} : { attached }) }
       : undefined,
     withLists,
+    basic,
   );
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };

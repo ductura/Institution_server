@@ -18,6 +18,8 @@
 //   text boxes). Only kinds and numbers, never text, author or date.
 // With `lists` (ED-POB-120-SRV) the numbering part is read too and list items carry the level,
 // marker and start number of document v5 (numbering.ts); without it nothing here changes.
+// With `basic` the content keeps to the blocks and marks the two document v4 routes publish: the
+// underline is not marked, and an equation stays as LaTeX text and is counted.
 import { createHash } from "node:crypto";
 
 import {
@@ -295,6 +297,8 @@ type Reader = {
   readonly uuid: (() => string) | undefined;
   readonly footnote: (id: string) => string | null;
   readonly charge: Charge;
+  /** Only bold, italic and imported marks, and no formula nodes. */
+  readonly basic: boolean;
 };
 
 function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): InlineNodeV4[] {
@@ -313,7 +317,12 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
     let run: TextRun;
     if ("formula" in item) {
       const tex = cleanText(item.formula).trim();
-      if (atoms && tex !== "" && isAllowedTrimmedText(tex, MAX_INLINE_FORMULA_TEX_CODE_POINTS)) {
+      if (
+        atoms &&
+        !reader.basic &&
+        tex !== "" &&
+        isAllowedTrimmedText(tex, MAX_INLINE_FORMULA_TEX_CODE_POINTS)
+      ) {
         flush();
         emit({ type: "inlineFormula", tex });
         continue;
@@ -334,7 +343,7 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
     const text = cleanText(run.text);
     if (text === "") continue;
     const marks: MarkV4[] = [...run.marks];
-    if (run.underline) marks.push("underline");
+    if (run.underline && !reader.basic) marks.push("underline");
     marks.push("imported");
     if (group === undefined || group.marks.join() !== marks.join()) {
       flush();
@@ -374,7 +383,8 @@ function paragraphNode(kind: Kind, runs: readonly Run[], reader: Reader): Docume
 /**
  * A paragraph as blocks. An equation paragraph (`m:oMathPara`) outside a heading becomes a
  * formula block of its own, splitting the text around it; one that does not fit a formula
- * node is read in the line, where its LaTeX stays as text and is counted.
+ * node is read in the line, where its LaTeX stays as text and is counted. With `basic` the
+ * block is a paragraph of that LaTeX.
  */
 function paragraphNodes(kind: Kind, runs: readonly Run[], reader: Reader): DocumentNodeV5[] {
   const fits = (run: Run): run is { formula: string; display: true } =>
@@ -398,6 +408,10 @@ function paragraphNodes(kind: Kind, runs: readonly Run[], reader: Reader): Docum
   for (const run of runs) {
     if (fits(run)) {
       flush();
+      if (reader.basic) {
+        nodes.push(paragraphNode({ kind: "paragraph" }, [run], reader));
+        continue;
+      }
       const tex = cleanText(run.formula).trim();
       nodes.push({ type: "formula", id: newNodeId(reader.uuid), tex });
     } else buffer.push(run);
@@ -577,6 +591,7 @@ export function convertDocumentV4(
   maxBytes = MAX_EVIDENCE_SEGMENT_BYTES,
   images?: ImageSink,
   lists = false,
+  basic = false,
 ): ConvertedV4 | "CONTENT_TOO_LARGE" | null {
   const counts = new Map<ImportOmittedKindV2, number>();
   const omit: Omit = (kind) => counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -597,6 +612,7 @@ export function convertDocumentV4(
     omit,
     uuid,
     charge,
+    basic,
     footnote: footnoteReader(parts.footnotes, new Map(), omit),
   };
 

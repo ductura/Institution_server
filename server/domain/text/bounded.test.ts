@@ -1,7 +1,14 @@
 // The bound itself; that callers keep to it is in their own tests. Invented text only.
 import { describe, expect, it, vi } from "vitest";
 
-import { bounded, isBounded, MAX_COMBINING_MARKS, nfcOf, TextOutOfBounds } from "./index.ts";
+import {
+  bounded,
+  isBounded,
+  MAX_COMBINING_MARKS,
+  nfcInParts,
+  nfcOf,
+  TextOutOfBounds,
+} from "./index.ts";
 
 const ACUTE = "\u0301";
 const MOST = ACUTE.repeat(MAX_COMBINING_MARKS);
@@ -41,5 +48,18 @@ describe("bounded text", () => {
   it("takes ordinary Korean text written in parts", () => {
     const text = "\ud55c\uad6d\uc5b4 \ubb38\uc7a5. ".repeat(MAX_COMBINING_MARKS);
     expect(nfcOf(text.normalize("NFD"))).toBe(text);
+  });
+});
+
+describe("text in NFC that is never refused", () => {
+  it("is the NFC of a text within the bound", () => {
+    for (const text of ["", "S\u030cuma", `x${MOST}`, `${MOST}x${MOST}`, "\u1112\u1161\u11ab"]) {
+      expect(nfcInParts(text)).toBe(text.normalize("NFC"));
+    }
+  });
+
+  it("keeps every character of a longer text and what stands around it", () => {
+    const long = MOST.repeat(3);
+    expect(nfcInParts(`S\u030cx${long}c\u030c`)).toBe(`Šx${long}č`);
   });
 });
