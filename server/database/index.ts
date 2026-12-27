@@ -1424,6 +1424,12 @@ export {
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
 export {
+  createReplayMoments,
+  type ReplayComment,
+  type ReplayDeclaration,
+  type ReplayMoments,
+} from "./replay-moments/index.ts";
+export {
   createVersionNotes,
   isVersionNote,
   VERSION_NOTE_LIMIT,

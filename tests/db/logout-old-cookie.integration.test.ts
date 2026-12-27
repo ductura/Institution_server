@@ -110,6 +110,7 @@ import {
   createWorkVersionsSecondRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
+  createReplayMomentsRoutesFor,
   createVersionNotesRoutesFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
@@ -1429,6 +1430,13 @@ const SESSION_ROUTES = {
     method: "POST",
     path: `/api/v1/works/${randomUUID()}/checkpoints`,
     body: () => ({ name: "Izmišljena točka" }),
+    live: 404,
+  },
+  // R-13-SRV: the replay moments of a work it may not read are 404, as a missing work.
+  "work.replay-moments.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/replay-moments`,
+    body: () => undefined,
     live: 404,
   },
   // ED-POB-54-SRV: the notes on the versions of a work it does not own are 404, as a missing work.
@@ -6569,6 +6577,7 @@ const FACTORIES = [
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
+  "createReplayMomentsRoutesFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
   "createAiLevelRoutesFor",
@@ -7043,6 +7052,7 @@ const MOUNTED = [
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
+  ...createReplayMomentsRoutesFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),

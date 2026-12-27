@@ -4708,6 +4708,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { name: "Prije preslagivanja Analize" },
     },
   },
+  "work.replay-moments.get": {
+    request: { path: `/api/v1/works/${IDS.document}/replay-moments`, as: "nastavnik" },
+  },
   "work.version-notes.get": {
     request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },
   },

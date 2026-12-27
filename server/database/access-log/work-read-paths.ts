@@ -162,6 +162,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-steps-not-received/index.ts"],
   },
   {
+    // R-13-SRV: where the comments and the declarations stand in the replay, never their text.
+    fn: "app.read_replay_moments",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/540-replay-moments.sql",
+    callers: ["server/database/replay-moments/index.ts"],
+  },
+  {
     fn: "app.read_work_versions",
     returns: "content",
     surfaces: ["replay"],
