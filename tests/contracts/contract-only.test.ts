@@ -22,6 +22,7 @@ import {
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
@@ -552,6 +553,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore)",
     ids: ["work.export-pdf.get"],
     routes: () => [createWorkPdfRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // ED-POB-106: the same PDF with the uncited sources the student lists.
+    call: [
+      "createWorkPdfWithUncitedRouteFor(",
+      "          databases.main,",
+      "          process.env.DUCTURA_PDF_RENDERER_ORIGIN,",
+      "          imageStore,",
+      "        )",
+    ].join("\n"),
+    ids: ["work.export-pdf-with-uncited.get"],
+    routes: () => [createWorkPdfWithUncitedRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
@@ -1287,6 +1300,8 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.interview.get",
       "work.interview-questions.post",
       "work.interview-questions.delete",
+      "work.interview-question-close.post",
+      "work.interview-question-criterion.put",
       "work.interview-invite.post",
       "work.interview-appointment.put",
       "work.interview-held.post",
@@ -1480,6 +1495,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.attachments.get",
       "work.attachments-svg.post",
       "work.attachments-svg.get",
+      "work.attachments-usage.get",
     ],
     routes: () =>
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
@@ -2037,6 +2053,7 @@ describe("routes the entry point mounts itself", () => {
   it("server.ts mounts the settings PUT, the interface language and WebAuthn over the main database", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
+      "work.export-pdf-with-uncited.get",
       "work.repository-package.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
@@ -2272,6 +2289,8 @@ describe("routes the entry point mounts itself", () => {
       "work.interview.get",
       "work.interview-questions.post",
       "work.interview-questions.delete",
+      "work.interview-question-close.post",
+      "work.interview-question-criterion.put",
       "work.interview-invite.post",
       "work.interview-appointment.put",
       "work.interview-held.post",
@@ -2334,6 +2353,7 @@ describe("routes the entry point mounts itself", () => {
       "work.attachments.get",
       "work.attachments-svg.post",
       "work.attachments-svg.get",
+      "work.attachments-usage.get",
       "student.research-attachments.post",
       "student.research-attachments.get",
       "student.research-attachment.put",

@@ -4,6 +4,7 @@
 import "../guard/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
+import { hasListedSources, uncitedOf } from "../../../server/downloads/index.ts";
 import { ACCOUNT_HANDLERS } from "./account-routes.ts";
 import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
@@ -429,6 +430,33 @@ export const DEV_HANDLERS: Handlers = {
       body: successBody(
         "work.export-pdf.get",
       ) as Operations["work.export-pdf.get"]["success"]["body"],
+    };
+  },
+  // ED-POB-106: the same invented PDF, once the sources asked for are ones of the work.
+  "work.export-pdf-with-uncited.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.assignmentId === params.assignmentId && item.documentId === params.documentId,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const mentorsWork =
+      account.roles.includes("teacher") &&
+      state.mentorships.some(
+        (item) =>
+          item.assignmentId === work.assignmentId &&
+          item.documentId === work.documentId &&
+          item.mentorId === account.id,
+      );
+    if (work.studentId !== account.id && !mentorsWork) return { error: "not_found" };
+    const uncited = uncitedOf(new URLSearchParams(query));
+    const text = Buffer.from(work.document, "base64").toString("utf8");
+    if (uncited === "invalid" || !hasListedSources(text, uncited))
+      return { error: "invalid_input" };
+    return {
+      status: 200,
+      body: successBody(
+        "work.export-pdf-with-uncited.get",
+      ) as Operations["work.export-pdf-with-uncited.get"]["success"]["body"],
     };
   },
   "sources.lookup.post": ({ account, body }) => {

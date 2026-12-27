@@ -1689,6 +1689,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "work.interview-question-close.post": {
+    before: [ADD_QUESTION, INVITE],
+    request: {
+      path: `${INTERVIEW}/questions/${INTERVIEW_QUESTION_ID}/close`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { systemError: false, reason: "Izmišljeni razlog." },
+    },
+  },
+  "work.interview-question-criterion.put": {
+    before: [ADD_QUESTION],
+    request: {
+      method: "PUT",
+      path: `${INTERVIEW}/questions/${INTERVIEW_QUESTION_ID}/criterion`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { criterion: { rubricVersion: 0, criterionId: "sources" } },
+    },
+  },
   "work.interview-invite.post": { before: [ADD_QUESTION], request: INVITE },
   // PROC-RAZGOVOR-SRV: no provider in the dev server, so the teacher reads ai_disabled.
   "work.interview-question-suggestions.post": {
@@ -3068,6 +3087,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/work-attachments/00000000-0000-4000-8000-a00000000001/svg",
       as: "student",
     },
+  },
+  "work.attachments-usage.get": {
+    before: [ADD_ATTACHMENT, ADD_SVG_ATTACHMENT],
+    request: { path: `${STUDENT_ASSIGNMENT}/attachments/usage`, as: "student" },
   },
   // SRV-PRILOZI-ISTR: the research attachments of a work.
   "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
@@ -4741,6 +4764,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.export.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },
+  },
+  // ED-POB-106: the same invented work with every source listed.
+  "work.export-with-uncited.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/with-uncited?uncited=all`,
+      as: "nastavnik",
+    },
+  },
+  "work.export-pdf-with-uncited.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/assignments/${IDS.assignment}/works/${IDS.document}/export/pdf/with-uncited?uncited=all`,
+      as: "student",
+    },
   },
   // IZVOZ-ODT-SRV: the same invented work as the DOCX, so the ODT is an answer, not a 404.
   "work.export-odt.get": {

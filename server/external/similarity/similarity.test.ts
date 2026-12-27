@@ -45,6 +45,24 @@ it("names the copy to open: a page of a PDF, a page of the web or none", () => {
   expect(matchWith({ ...none, odlomakIzvora: null })).toMatchObject({ copy: null, source: null });
 });
 
+it("gives the works of the bibliography that are in the list, or null without the list", () => {
+  const { literatura } = DONE;
+  expect(similarityAnswerOf(DONE)).toMatchObject({
+    report: {
+      references: {
+        entries: 2,
+        found: [{ title: "Cvatnja kadulje na otocima", year: 2019, otherYear: true }],
+      },
+    },
+  });
+  expect(reportWith({ literatura: null })).toMatchObject({ references: null });
+  expect(reportWith({ literatura: undefined })).toMatchObject({ references: null });
+  const bad = { ...literatura.nadeno[0], url: "javascript:alert(1)" };
+  expect(reportWith({ literatura: { ...literatura, nadeno: [bad] } })).toMatchObject({
+    references: { entries: 2, found: [] },
+  });
+});
+
 it("leaves out an excluded source and an address that is not of the web", () => {
   const [source] = DONE.izvori;
   const { sources } = reportWith({

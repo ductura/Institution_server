@@ -83,6 +83,20 @@
               "notSearched": 0,
               "pages": 5,
               "wholeWeb": true
+            },
+            "references": {
+              "entries": 1,
+              "found": [
+                {
+                  "start": 108,
+                  "end": 144,
+                  "title": "Javni prijevoz",
+                  "author": "Horvatić, Lana",
+                  "year": 2021,
+                  "url": "https://hrcak.example.invalid/1",
+                  "otherYear": false
+                }
+              ]
             }
           },
           "exclusions": [],
@@ -175,7 +189,8 @@
               "notSearched": 0,
               "pages": 5,
               "wholeWeb": true
-            }
+            },
+            "references": null
           },
           "exclusions": [
             {

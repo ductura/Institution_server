@@ -116,6 +116,32 @@ function sourceOf(value: unknown): Json {
   };
 }
 
+/** Null when the service has no list of works; an address that is not of the web leaves its work out. */
+function referencesOf(value: unknown): Json | null {
+  if (value === null || value === undefined) return null;
+  const references = object(value, "literatura");
+  return {
+    entries: count(references.stavki, "literatura.stavki"),
+    found: list(references.nadeno, "literatura.nadeno").flatMap((item) => {
+      const work = object(item, "literatura.nadeno");
+      const url = address(work.url);
+      const title = text(work.naslov, "literatura.naslov").slice(0, TITLE_MAX);
+      if (url === null || title === "") return [];
+      return [
+        {
+          start: count(work.pocetak, "literatura.pocetak"),
+          end: count(work.kraj, "literatura.kraj"),
+          title,
+          author: textOrNull(work.autori, "literatura.autori", TITLE_MAX),
+          year: typeof work.godina === "number" ? work.godina : null,
+          url,
+          otherYear: work.drugaGodina === true,
+        },
+      ];
+    }),
+  };
+}
+
 function reportOf(answer: Json, report: Json): Json {
   const web = answer.web === null || answer.web === undefined ? null : object(answer.web, "web");
   return {
@@ -146,6 +172,7 @@ function reportOf(answer: Json, report: Json): Json {
             pages: count(web.stranica, "web.stranica"),
             wholeWeb: web.cijeliWeb === true,
           },
+    references: referencesOf(answer.literatura),
   };
 }
 

@@ -279,6 +279,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7393847587",
   },
+  // ED-POB-106: the exports whose literature also lists uncited sources; Ductus has no such routes.
+  "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/with-uncited/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/works/[documentId]/export/with-uncited/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063084126",
@@ -309,6 +318,16 @@ export const SERVER_SOURCES: Readonly<
   },
   "app/api/works/[documentId]/interview/questions/[questionId]/route.ts": {
     methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
+  },
+  // OC-55: closing one question of the interview; Ductus has no such route.
+  "app/api/works/[documentId]/interview/questions/[questionId]/close/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
+  },
+  // OC-54: linking one question of the interview to a rubric criterion; Ductus has no such route.
+  "app/api/works/[documentId]/interview/questions/[questionId]/criterion/route.ts": {
+    methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
   },
   // PROC-RAZGOVOR-SRV (Ductus#2064 c.7529236184; Daniel 8. 12. 2026.): suggested questions for the conversation; Ductus has no such route.
@@ -2321,6 +2340,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/work-attachments/[attachmentId]/svg/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7843749752",
+  },
+  // SL-1 (Daniel 27. 12. 2026.): how much of the image bound of a work is used; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/attachments/usage/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github#314",
   },
   // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/research-attachments/route.ts": {

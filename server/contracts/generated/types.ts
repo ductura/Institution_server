@@ -5335,6 +5335,13 @@ export type Operations = {
     success: { status: 200; body: { "attachmentId": string; "attachmentSha256": string; "mediaType": "image/svg+xml"; "byteSize": number; "pixelWidth": number | null; "pixelHeight": number | null; "created": boolean; "removedParts": number }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input";
   };
+  "work.attachments-usage.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "usedBytes": number; "count": number; "maxBytes": number; "maxCount": number }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "work.attachments.get": {
     params: { "attachmentId": string };
     query: undefined;
@@ -5360,7 +5367,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "reviewedRevision": number | null; "reviewedAt"?: string | null; "currentRevision": number; "fromRevision": number | null; "toRevision": number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "table"; "rows": ((string)[])[]; "header": boolean; "stripes": boolean; "landscape": boolean; "title"?: string; "source"?: string; "headerFill"?: string; "columnWidths"?: (number)[]; "widthPercent"?: number; "align"?: "center" | "right"; "rowHeights"?: (number)[]; "columnAligns"?: ("left" | "center" | "right")[]; "cellFills"?: ({ "color": string; "column": number; "row": number })[]; "merges"?: ({ "column": number; "columnSpan": number; "row": number; "rowSpan": number })[]; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "codeBlock"; "text": string; "language"?: string; "caption"?: string; "change": "unchanged" | "removed" | "added"; "blockId"?: string })[]; "moves": ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
+    success: { status: 200; body: { "reviewedRevision": number | null; "reviewedAt"?: string | null; "currentRevision": number; "fromRevision": number | null; "toRevision": number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "table"; "rows": ((string)[])[]; "header": boolean; "stripes": boolean; "landscape": boolean; "title"?: string; "source"?: string; "headerFill"?: string; "columnWidths"?: (number)[]; "widthPercent"?: number; "align"?: "center" | "right"; "rowHeights"?: (number)[]; "columnAligns"?: ("left" | "center" | "right")[]; "verticalAlign"?: "center" | "bottom"; "cellAligns"?: ({ "column": number; "row": number; "horizontal"?: "left" | "center" | "right"; "vertical"?: "top" | "center" | "bottom" })[]; "cellFills"?: ({ "color": string; "column": number; "row": number })[]; "merges"?: ({ "column": number; "columnSpan": number; "row": number; "rowSpan": number })[]; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "codeBlock"; "text": string; "language"?: string; "caption"?: string; "change": "unchanged" | "removed" | "added"; "blockId"?: string })[]; "moves": ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "work.changes-since-review.get": {
@@ -5608,6 +5615,13 @@ export type Operations = {
     success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string; "content-disposition"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
+  "work.export-pdf-with-uncited.get": {
+    params: { "assignmentId": string; "documentId": string };
+    query: { "uncited": string };
+    body: undefined;
+    success: { status: 200; body: { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdf"; "reportHash": null; "docxBase64": string; "noticeKey": "workExport.plainPdf" } | { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdfa-2u"; "reportHash": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "work.export-pdf.get": {
     params: { "assignmentId": string; "documentId": string };
     query: undefined;
@@ -5648,6 +5662,13 @@ export type Operations = {
     query: { "versionId"?: string };
     body: undefined;
     success: { status: 200; body: undefined; headers: { "content-disposition"?: string; "cache-control"?: string; "x-text-sha256"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "work.export-with-uncited.get": {
+    params: { "documentId": string };
+    query: { "uncited": string; "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "work.export.get": {
@@ -5745,7 +5766,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: { "consultationSlotId": string } | { "place": string; "at": string };
-    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
+    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean; "closing"?: { "closedAt": string; "systemError": boolean; "reason": string }; "criterion"?: { "rubricVersion": number; "criterionId": string; "title": string } })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input" | "conflict";
   };
   "work.interview-explanations.post": {
@@ -5759,14 +5780,14 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: { "date": string };
-    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
+    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean; "closing"?: { "closedAt": string; "systemError": boolean; "reason": string }; "criterion"?: { "rubricVersion": number; "criterionId": string; "title": string } })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input" | "conflict";
   };
   "work.interview-invite.post": {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
+    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean; "closing"?: { "closedAt": string; "systemError": boolean; "reason": string }; "criterion"?: { "rubricVersion": number; "criterionId": string; "title": string } })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "conflict";
   };
   "work.interview-notes.post": {
@@ -5782,6 +5803,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "filename": "priprema-za-razgovor.pdf"; "pdfBase64": string }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
+  "work.interview-question-close.post": {
+    params: { "documentId": string; "questionId": string };
+    query: undefined;
+    body: { "systemError": boolean; "reason": string };
+    success: { status: 200; body: { "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean; "closing"?: { "closedAt": string; "systemError": boolean; "reason": string }; "criterion"?: { "rubricVersion": number; "criterionId": string; "title": string } }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input" | "conflict";
+  };
+  "work.interview-question-criterion.put": {
+    params: { "documentId": string; "questionId": string };
+    query: undefined;
+    body: { "criterion": { "rubricVersion": number; "criterionId": string } | null };
+    success: { status: 200; body: { "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean; "closing"?: { "closedAt": string; "systemError": boolean; "reason": string }; "criterion"?: { "rubricVersion": number; "criterionId": string; "title": string } }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input" | "conflict";
   };
   "work.interview-question-suggestions.post": {
     params: { "documentId": string };
@@ -5801,14 +5836,14 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: { "paragraphRef"?: string | null; "questionText": string };
-    success: { status: 201; body: { "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean }; headers: {  } };
+    success: { status: 201; body: { "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean; "closing"?: { "closedAt": string; "systemError": boolean; "reason": string }; "criterion"?: { "rubricVersion": number; "criterionId": string; "title": string } }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input";
   };
   "work.interview.get": {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
+    success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean; "closing"?: { "closedAt": string; "systemError": boolean; "reason": string }; "criterion"?: { "rubricVersion": number; "criterionId": string; "title": string } })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
   };
   "work.marked-revision-plans.post": {
@@ -6298,7 +6333,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "state": "off" } | { "state": "not_submitted" } | { "state": "none"; "revision": number; "submitted": boolean } | { "state": "running"; "revision": number; "submitted": boolean } | { "state": "failed"; "revision": number; "submitted": boolean } | { "state": "outdated"; "revision": number; "submitted": boolean } | { "state": "unreadable"; "revision": number; "submitted": boolean; "reason": "too_little_text" | "not_readable" } | { "state": "done"; "revision": number; "submitted": boolean; "report": { "text": string; "percent": number; "matchedWords": number; "countedWords": number; "checkedAt": string; "sources": ({ "id": string; "title": string; "author": string | null; "year": number | null; "url": string | null; "words": number; "readAt": string | null })[]; "matches": ({ "sourceId": string; "category": "correctly-cited" | "cited-without-quotes" | "uncited" | "own-earlier"; "start": number; "end": number; "same": ({ "start": number; "end": number })[]; "words": number; "source": { "before": string; "text": string; "after": string; "same": ({ "start": number; "end": number })[]; "page": number | null } | null; "copy": { "part": "page" | "pdf"; "fragment": string } | null })[]; "notCompared": ({ "kind": "bibliography" | "footnote" | "template"; "start": number; "end": number })[]; "internet": { "running": boolean; "passages": number; "notSearched": number; "pages": number; "wholeWeb": boolean } | null }; "exclusions": ({ "exclusionId": string; "source": { "id": string; "title": string; "url": string | null }; "reason": "assignment_template" | "own_earlier_work" | "quotation" | "other"; "text": string; "excludedBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "excludedAt": string; "restoration": { "text": string; "restoredBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "restoredAt": string } | null })[]; "share": { "percent": number; "matchedWords": number } }; headers: {  } };
+    success: { status: 200; body: { "state": "off" } | { "state": "not_submitted" } | { "state": "none"; "revision": number; "submitted": boolean } | { "state": "running"; "revision": number; "submitted": boolean } | { "state": "failed"; "revision": number; "submitted": boolean } | { "state": "outdated"; "revision": number; "submitted": boolean } | { "state": "unreadable"; "revision": number; "submitted": boolean; "reason": "too_little_text" | "not_readable" } | { "state": "done"; "revision": number; "submitted": boolean; "report": { "text": string; "percent": number; "matchedWords": number; "countedWords": number; "checkedAt": string; "sources": ({ "id": string; "title": string; "author": string | null; "year": number | null; "url": string | null; "words": number; "readAt": string | null })[]; "matches": ({ "sourceId": string; "category": "correctly-cited" | "cited-without-quotes" | "uncited" | "own-earlier"; "start": number; "end": number; "same": ({ "start": number; "end": number })[]; "words": number; "source": { "before": string; "text": string; "after": string; "same": ({ "start": number; "end": number })[]; "page": number | null } | null; "copy": { "part": "page" | "pdf"; "fragment": string } | null })[]; "notCompared": ({ "kind": "bibliography" | "footnote" | "template"; "start": number; "end": number })[]; "internet": { "running": boolean; "passages": number; "notSearched": number; "pages": number; "wholeWeb": boolean } | null; "references": { "entries": number; "found": ({ "start": number; "end": number; "title": string; "author": string | null; "year": number | null; "url": string; "otherYear": boolean })[] } | null }; "exclusions": ({ "exclusionId": string; "source": { "id": string; "title": string; "url": string | null }; "reason": "assignment_template" | "own_earlier_work" | "quotation" | "other"; "text": string; "excludedBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "excludedAt": string; "restoration": { "text": string; "restoredBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "restoredAt": string } | null })[]; "share": { "percent": number; "matchedWords": number } }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "work.similarity.post": {

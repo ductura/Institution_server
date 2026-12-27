@@ -19,6 +19,15 @@ const WorkId = Type.String({
   pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])`,
 });
 
+const SOURCE = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+/** ED-POB-106: every source of the work that nothing cites, or the ones with these ids. */
+export const UncitedInLiterature = Type.String({
+  pattern: `^(?:all|${SOURCE}(?:,${SOURCE}){0,99})$`,
+  maxLength: 3699,
+  description:
+    'ED-POB-106: the sources of the work that no citation names and the literature lists all the same: "all", or up to 100 source ids separated by commas. The id of a source the work cites changes nothing; the id of a source the work does not have is 422.',
+});
+
 export const workExportGet = defineRoute({
   id: "work.export.get",
   method: "GET",
@@ -52,4 +61,27 @@ export const workExportGet = defineRoute({
   ],
 });
 
-export const workExportDocxRoutes = [workExportGet] as const;
+/**
+ * ED-POB-106: the same DOCX, whose literature also lists the uncited sources the student picked. A
+ * route of its own, so work.export.get and its bytes stay as they are for every client.
+ */
+export const workExportWithUncitedGet = defineRoute({
+  id: "work.export-with-uncited.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/with-uncited",
+  inventory: "app/api/works/[documentId]/export/with-uncited/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX of work.export.get, for the same readers and versions, whose literature also lists sources of the work that no citation names, picked in uncited. They are printed in the style of the work: a numeric style numbers them after the cited ones, any other sorts them among the cited ones. When uncited adds nothing, the bytes and X-Export-Snapshot-Sha256 are those of work.export.get.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      uncited: UncitedInLiterature,
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: workExportGet.responses,
+  errors: workExportGet.errors,
+});
+
+export const workExportDocxRoutes = [workExportGet, workExportWithUncitedGet] as const;

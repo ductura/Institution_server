@@ -40,6 +40,8 @@
 import { isPlainObject } from "../json/index.ts";
 import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import {
+  CITATION_ADDED_FIELDS_V5,
+  CITATION_LOCATOR_KINDS,
   isHeadingLevel,
   isMark,
   isPlainBlockType,
@@ -49,6 +51,8 @@ import {
   MARK_ORDER,
   MARK_V4_ORDER,
   MARK_V5_ORDER,
+  MAX_CITATION_AFFIX_CODE_POINTS,
+  MAX_CITATION_ALSO,
   MAX_CITATION_LOCATOR_CODE_POINTS,
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
@@ -135,6 +139,16 @@ export type EditStepCitation = { locator?: string; sourceId: SourceId; type: "ci
 export type EditStepInlineV2 = EditStepText | EditStepCitation;
 /** The atoms of `EDIT_STEP_FORMAT_V3` in their document form (contract v3 §3, §5). */
 export type EditStepCitationV3 = EditStepCitation & { rq?: RequestId; via?: string };
+/** A cited source beside the first, and the citation of `EDIT_STEP_FORMAT_V5` (contract v5 §2.13). */
+export type EditStepCitedSourceV5 = Omit<EditStepCitationV3, "rq" | "type"> & EditStepShownV5;
+export type EditStepCitationV5 = EditStepCitationV3 &
+  EditStepShownV5 & { also?: EditStepCitedSourceV5[] };
+type EditStepShownV5 = {
+  locatorKind?: string;
+  prefix?: string;
+  suffix?: string;
+  suppressAuthor?: true;
+};
 export type EditStepFootnote = { text: string; type: "footnote" };
 export type EditStepCrossReference = { targetId: NodeId; type: "crossReference" };
 export type EditStepInlineV3 =
@@ -454,20 +468,22 @@ function atomText(
 
 /**
  * Contract v2 §3.1: `sourceId`, and a locator of 1 to 100 allowed code points;
- * v3 §3.2 adds `via` (tidy text up to 200) and `rq` under a v3 budget only.
+ * v3 §3.2 adds `via` (tidy text up to 200) and `rq`, from a v3 budget on, and
+ * v5 §2.13 the fields of `shownV5` and `also`, under a v5 budget only.
  */
-function citation(value: unknown, path: string, budget: Budget): EditStepCitationV3 {
+function citation(value: unknown, path: string, budget: Budget): EditStepCitationV5 {
   const v3 = budget.version >= 3;
+  const v5 = budget.version === 5;
   const own = fields(
     value,
     path,
     ["type", "sourceId"],
-    v3 ? ["locator", "rq", "via"] : ["locator"],
+    v3 ? ["locator", "rq", "via", ...(v5 ? CITATION_ADDED_FIELDS_V5 : [])] : ["locator"],
   );
   if (!isSourceId(own.sourceId)) {
     reject("invalid_value", `${path}.sourceId`);
   }
-  const parsed: EditStepCitationV3 = { sourceId: own.sourceId, type: "citation" };
+  const parsed: EditStepCitationV5 = { sourceId: own.sourceId, type: "citation" };
   let bytes = MIN_OBJECT_BYTES;
   if ("locator" in own) {
     parsed.locator = atomText(
@@ -492,8 +508,58 @@ function citation(value: unknown, path: string, budget: Budget): EditStepCitatio
     );
     bytes += parsed.via.length;
   }
+  bytes += shownV5(own, parsed, path);
   spend(budget, bytes, path);
+  if ("also" in own) {
+    const also = items(own.also, `${path}.also`, "invalid_value");
+    if (also.length > MAX_CITATION_ALSO) reject("invalid_value", `${path}.also`);
+    parsed.also = also.map((item, i) => citedSource(item, `${path}.also[${i}]`, budget));
+  }
   return sortKeys(parsed);
+}
+
+/** How a source of a v5 citation is shown (contract v5 §2.13): its fields into `parsed`, their size. */
+function shownV5(own: Record<string, unknown>, parsed: EditStepShownV5, path: string): number {
+  let bytes = 0;
+  if ("locatorKind" in own) {
+    if (
+      !(CITATION_LOCATOR_KINDS as readonly unknown[]).includes(own.locatorKind) ||
+      !isAllowedTrimmedText(own.locator, MAX_CITATION_LOCATOR_CODE_POINTS)
+    ) {
+      reject("invalid_value", `${path}.locatorKind`);
+    }
+    parsed.locatorKind = own.locatorKind as string;
+    bytes += parsed.locatorKind.length;
+  }
+  for (const field of ["prefix", "suffix"] as const) {
+    if (!(field in own)) continue;
+    const affix = atomText(
+      own[field],
+      `${path}.${field}`,
+      MAX_CITATION_AFFIX_CODE_POINTS,
+      isAllowedTrimmedText,
+    );
+    parsed[field] = affix;
+    bytes += affix.length;
+  }
+  if ("suppressAuthor" in own) {
+    if (own.suppressAuthor !== true) reject("invalid_value", `${path}.suppressAuthor`);
+    parsed.suppressAuthor = true;
+  }
+  return bytes;
+}
+
+/** An item of `also`: the fields of a citation without `type`, `rq` and an `also` of its own. */
+function citedSource(value: unknown, path: string, budget: Budget): EditStepCitedSourceV5 {
+  const own = fields(
+    value,
+    path,
+    ["sourceId"],
+    ["locator", "locatorKind", "prefix", "suffix", "suppressAuthor", "via"],
+  );
+  const { type, ...source } = citation({ ...own, type: "citation" }, path, budget);
+  void type;
+  return source;
 }
 
 /** Contract v3 §3.3: tidy plain text of 1 to 2000 code points. */
@@ -1119,7 +1185,7 @@ export type EditStepInlineFormula = { tex: string; type: "inlineFormula" };
 export type EditStepFootnoteV4 = EditStepFootnote & { content?: unknown[] };
 export type EditStepInlineV4 =
   | EditStepTextV4
-  | EditStepCitationV3
+  | EditStepCitationV5
   | EditStepFootnoteV4
   | EditStepCrossReference
   | EditStepInlineFormula;

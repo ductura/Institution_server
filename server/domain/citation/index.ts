@@ -10,14 +10,17 @@ export {
   formatCitationInText,
   formatInText,
   formatNumericCitation,
+  groupedCitation,
   normalizePages,
   sortBibliography,
+  type LocatorWords,
 } from "./format.ts";
 export type { CitationWords } from "./footnote-notes.ts";
 export { formatIeeeBibliographyEntry } from "./ieee.ts";
 export { formatNumberedBibliographyEntry } from "./numbered.ts";
 export {
   hasCitations,
+  uncitedSourceIds,
   printedReferences,
   type CitingDocument,
   type PrintedCitation,

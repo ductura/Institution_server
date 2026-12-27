@@ -19,7 +19,7 @@
         "headers": {
           "cache-control": "private, no-store"
         },
-        "body": "<!doctype html><meta charset=\"utf-8\"><title>Izmišljena stranica</title><p><mark id=\"ductura-n0\">Građani srednje velikih gradova</mark></p>"
+        "body": "<!doctype html><meta charset=\"utf-8\"><title>Promet u gradovima</title><p><mark id=\"ductura-n0\">Građani srednje velikih gradova</mark></p>"
       }
     },
     {

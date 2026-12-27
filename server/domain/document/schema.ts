@@ -471,6 +471,44 @@ export function isCrossReferenceTarget(value: unknown): value is NodeId {
 /** The v2 citation with the optional `via` (§3.2) and `rq`. */
 export type CitationNodeV3 = CitationNode & { via?: string; rq?: RequestId };
 
+/** What a locator counts, in v5 (v5 §2.13): str., pogl., čl., st., t. */
+export const CITATION_LOCATOR_KINDS = ["page", "chapter", "article", "paragraph", "point"] as const;
+export type CitationLocatorKind = (typeof CITATION_LOCATOR_KINDS)[number];
+/** Longest `prefix` and `suffix` of a cited source, in code points (v5 §2.13). */
+export const MAX_CITATION_AFFIX_CODE_POINTS = 200;
+/** Most sources beside the first in one citation (v5 §2.13). */
+export const MAX_CITATION_ALSO = 19;
+
+/**
+ * One source of a v5 citation (v5 §2.13) and how it is shown. The fields of
+ * the first one stand on the citation itself, so a v4 citation is unchanged.
+ */
+export type CitedSourceV5 = {
+  sourceId: SourceId;
+  locator?: string;
+  locatorKind?: CitationLocatorKind;
+  prefix?: string;
+  suffix?: string;
+  /** The text already names the author; absent means the citation does. */
+  suppressAuthor?: true;
+  via?: string;
+};
+export type CitationNodeV5 = CitationNodeV3 & CitedSourceV5 & { also?: CitedSourceV5[] };
+
+/** The optional fields v5 adds to a citation; those of an item of `also` are all but `also`. */
+export const CITATION_ADDED_FIELDS_V5 = [
+  "also",
+  "locatorKind",
+  "prefix",
+  "suffix",
+  "suppressAuthor",
+] as const;
+
+/** Every source a citation names, in its order. A citation up to v4 names one. */
+export function citedSourcesOf(citation: CitationNodeV5): readonly CitedSourceV5[] {
+  return [citation, ...(citation.also ?? [])];
+}
+
 /** Plain text, no marks, one position (§3.3). Its number is derived. */
 export type FootnoteNode = { type: "footnote"; text: string };
 
@@ -586,7 +624,8 @@ export type InlineFormulaNode = { type: "inlineFormula"; tex: string };
 export const FOOTNOTE_CONTENT_MARKS = ["bold", "italic", "link"] as const;
 /** Most nodes of one footnote's `content`. */
 export const MAX_FOOTNOTE_CONTENT_NODES = 200;
-export type FootnoteContentNode = TextNodeV4 | CitationNodeV3;
+// The fields v5 adds to a citation are optional; the validator refuses them under v4.
+export type FootnoteContentNode = TextNodeV4 | CitationNodeV5;
 export type FootnoteNodeV4 = FootnoteNode & { content?: FootnoteContentNode[] };
 
 /**
@@ -785,11 +824,24 @@ export const TABLE_ALIGNS = ["center", "right"] as const;
 export const MAX_ROW_HEIGHT_PT = 400;
 export const COLUMN_ALIGNS = ["left", "center", "right"] as const;
 export const TABLE_LOOK_FIELDS = ["align", "columnAligns", "rowHeights", "widthPercent"] as const;
+/** Where the text of a cell stands (§2.14, §2.15): the whole table, and the cells that differ from it or their column. */
+export const CELL_VERTICAL_ALIGNS = ["top", "center", "bottom"] as const;
+export const TABLE_VERTICAL_ALIGNS = ["center", "bottom"] as const;
+export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
+/** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
+export type TableCellAlign = {
+  row: number;
+  column: number;
+  horizontal?: (typeof COLUMN_ALIGNS)[number];
+  vertical?: (typeof CELL_VERTICAL_ALIGNS)[number];
+};
 export type TableLook = {
   widthPercent?: number;
   align?: (typeof TABLE_ALIGNS)[number];
   rowHeights?: number[];
   columnAligns?: (typeof COLUMN_ALIGNS)[number][];
+  verticalAlign?: (typeof TABLE_VERTICAL_ALIGNS)[number];
+  cellAligns?: TableCellAlign[];
 };
 
 /** The chart kinds of an image made from a table (v5 §2.7). */
@@ -803,7 +855,7 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  */
 export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
 
-/** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11). */
+/** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
 /** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
 export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
@@ -833,7 +885,7 @@ export function markV5Type(mark: MarkV5): MarkV5Type {
 
 export type TextNodeV5 = { type: "text"; text: string; marks: MarkV5[] };
 export type InlineNodeV5 =
-  TextNodeV5 | CitationNodeV3 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
+  TextNodeV5 | CitationNodeV5 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
 
 export type ParagraphNodeV5 = {
   type: "paragraph";

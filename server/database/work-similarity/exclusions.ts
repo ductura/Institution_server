@@ -1,5 +1,5 @@
 // PODUDARNOST-IZUZIMANJE-SRV (D-260): the database port of a teacher's exclusions of sources of the
-// similarity check (20261229110000). As server/database/report-exclusions, whose record and refusals it
+// similarity check (20261229120000). As server/database/report-exclusions, whose record and refusals it
 // shares: each write and its read of the result run in one withActor transaction, every refusal is one
 // not_found (C-23), and the owner and the readers read the same record.
 import type { ActorTransaction, WithActor } from "../index.ts";

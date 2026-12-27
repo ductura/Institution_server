@@ -115,6 +115,7 @@ import {
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
   createWorkExportRouteFor,
+  createWorkExportWithUncitedRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createWorkExportSlidesRouteFor,
@@ -125,6 +126,7 @@ import {
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createWorkVersionRouteFor,
   createWorkCompareRouteFor,
@@ -1456,6 +1458,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ED-POB-106: the DOCX with uncited sources of a work it may not read is 404, as a missing work.
+  "work.export-with-uncited.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/with-uncited?uncited=all`,
+    body: () => undefined,
+    live: 404,
+  },
   // LEKTA-IZVOZ-VERZIJE: the rules of a work it may not read are 404, as a missing work.
   "work.export-rules.get": {
     method: "GET",
@@ -1543,6 +1552,12 @@ const SESSION_ROUTES = {
   "teacher.submissions-bulk.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/submissions-bulk/pdf?token=1763800000000.${"A".repeat(43)}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.export-pdf-with-uncited.get": {
+    method: "GET",
+    path: `/api/v1/assignments/${randomUUID()}/works/${randomUUID()}/export/pdf/with-uncited?uncited=all`,
     body: () => undefined,
     live: 404,
   },
@@ -1653,6 +1668,17 @@ const SESSION_ROUTES = {
     method: "DELETE",
     path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}`,
     body: () => undefined,
+    live: 403,
+  },
+  "work.interview-question-close.post": {
+    path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}/close`,
+    body: () => ({ systemError: false, reason: "Izmišljeni razlog." }),
+    live: 403,
+  },
+  "work.interview-question-criterion.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}/criterion`,
+    body: () => ({ criterion: null }),
     live: 403,
   },
   "work.interview-invite.post": {
@@ -2416,6 +2442,13 @@ const SESSION_ROUTES = {
   "work.attachments-svg.get": {
     method: "GET",
     path: `/api/v1/work-attachments/${randomUUID()}/svg`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SL-1: the used space of a work's images; a live session that is no student of the work gets 404.
+  "work.attachments-usage.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/usage`,
     body: () => undefined,
     live: 404,
   },
@@ -6659,6 +6692,7 @@ const FACTORIES = [
   "createWorkVersionsRouteFor",
   "createWorkVersionsSecondRouteFor",
   "createWorkExportRouteFor",
+  "createWorkExportWithUncitedRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
@@ -6672,6 +6706,7 @@ const FACTORIES = [
   "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
+  "createWorkPdfWithUncitedRouteFor",
   "createRepositoryPackageRouteFor",
   "createWorkVersionRouteFor",
   "createWorkCompareRouteFor",
@@ -7029,6 +7064,7 @@ const MOUNTED = [
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
+  createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),
@@ -7042,6 +7078,7 @@ const MOUNTED = [
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
+  createWorkPdfWithUncitedRouteFor(databases.main, undefined),
   createRepositoryPackageRouteFor(databases.main, undefined),
   createWorkVersionRouteFor(databases.main, evidenceDeps),
   createWorkCompareRouteFor(databases.main, evidenceDeps),

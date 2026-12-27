@@ -84,6 +84,19 @@ const Source = closed({
   readAt: Type.Union([Moment, Type.Null()]),
 });
 
+/** A work of the bibliography that is in the list of works of Hrčak and Dabar. */
+const Reference = closed({
+  /** The entry in `text` of the report. */
+  start: Offset,
+  end: Offset,
+  title: Type.String({ minLength: 1, maxLength: 2000 }),
+  author: Type.Union([Type.String({ maxLength: 2000 }), Type.Null()]),
+  year: Type.Union([Type.Integer({ minimum: 0, maximum: 9999 }), Type.Null()]),
+  url: HttpUrl,
+  /** The year in the work differs from `year` by more than one. */
+  otherYear: Type.Boolean(),
+});
+
 export const SimilarityReport = closed({
   text: Type.String({ maxLength: 4_194_304 }),
   /** round(100 * matchedWords / countedWords, 1) */
@@ -113,6 +126,15 @@ export const SimilarityReport = closed({
       pages: Words,
       wholeWeb: Type.Boolean(),
     }),
+    Type.Null(),
+  ]),
+  /**
+   * PODUDARNOST-LITERATURA: the bibliography against the list of works of Hrčak and Dabar; null when
+   * it was not compared. The list has no books and few foreign works, so an entry that is not found
+   * says nothing: only the number of entries is given, never which of them are missing.
+   */
+  references: Type.Union([
+    closed({ entries: Words, found: Type.Array(Reference, { maxItems: 5000 }) }),
     Type.Null(),
   ]),
 });

@@ -2,12 +2,14 @@
 // a whole document as the sheet shows them, in one of the styles an institution can choose. Pure:
 // the exports print this text and never format a citation themselves. A citation whose source is
 // missing, or lacks a field the style needs, keeps its place with a mark; nothing is invented.
-import type {
-  CanonicalDocumentV2,
-  CanonicalDocumentV3,
-  CitationNodeV3,
-  DocumentSourceV5,
-  RichDocument,
+import {
+  citedSourcesOf,
+  type CanonicalDocumentV2,
+  type CanonicalDocumentV3,
+  type CitationNodeV5,
+  type CitedSourceV5,
+  type DocumentSourceV5,
+  type RichDocument,
 } from "../document/index.ts";
 import { footnoteNotes, type CitationWords, type Cited } from "./footnote-notes.ts";
 import {
@@ -15,6 +17,8 @@ import {
   formatBibliographyEntry,
   formatCitationInText,
   formatNumericCitation,
+  groupedCitation,
+  locatorWord,
   sortBibliography,
 } from "./format.ts";
 import { formatNumberedBibliographyEntry } from "./numbered.ts";
@@ -42,7 +46,7 @@ type Block = { readonly type: string; readonly children?: readonly (Block | Inli
 type Place =
   | {
       readonly kind: "citation";
-      readonly node: CitationNodeV3;
+      readonly node: CitationNodeV5;
       readonly inNote: boolean;
       /** Another citation stands directly before it, with nothing between them. */
       readonly touches: boolean;
@@ -56,7 +60,7 @@ function placesOf(document: CitingDocument): Place[] {
     inline.forEach((node, index) => {
       if (node.type === "citation") {
         const touches = inline[index - 1]?.type === "citation";
-        places.push({ kind: "citation", node: node as CitationNodeV3, inNote, touches });
+        places.push({ kind: "citation", node: node as CitationNodeV5, inNote, touches });
       } else if (node.type === "footnote") {
         read(node.content ?? [], true);
         places.push({ kind: "footnote" });
@@ -108,14 +112,14 @@ function joined(texts: readonly string[], touches: readonly boolean[], missing: 
 
 type Listed = {
   readonly entries: readonly string[];
-  readonly inText: (sourceId: string, locator: string | undefined) => string | null;
+  readonly inText: (cited: CitedSourceV5) => string | null;
 };
 
 /** Numbers by first citation, in the text and in the list. */
 function numbered(
   cited: ReadonlyMap<string, IncompleteSource>,
   style: CitationStyle,
-  incomplete: string,
+  { incomplete, locators }: CitationWords,
 ): Listed {
   const numbers = new Map<string, number>();
   const entries: string[] = [];
@@ -129,11 +133,13 @@ function numbered(
   }
   return {
     entries,
-    inText: (id, locator) => {
-      const number = numbers.get(id);
+    inText: ({ sourceId, locator, locatorKind }) => {
+      const number = numbers.get(sourceId);
       return number === undefined
         ? null
-        : formatted(() => formatNumericCitation(number, style, locator));
+        : formatted(() =>
+            formatNumericCitation(number, style, locator, locatorWord(locatorKind, locators)),
+          );
     },
   };
 }
@@ -146,7 +152,7 @@ function byAuthor(
   cited: ReadonlyMap<string, IncompleteSource>,
   style: CitationStyle,
   letters: boolean,
-  incomplete: string,
+  { incomplete, locators }: CitationWords,
 ): Listed {
   const entryOf = (source: IncompleteSource) => formatBibliographyEntry(source, style, incomplete);
   // By id first, so that the letters do not depend on the order of the citations (as the sheet).
@@ -161,28 +167,42 @@ function byAuthor(
   const byId = new Map(ordered.map((source) => [source.id, source]));
   return {
     entries: ordered.map(entryOf),
-    inText: (id, locator) => {
-      const source = byId.get(id);
+    inText: ({ sourceId, locator, locatorKind, suppressAuthor }) => {
+      const source = byId.get(sourceId);
       return source === undefined
         ? null
-        : formatted(() => formatCitationInText(source, style, locator, incomplete));
+        : formatted(() =>
+            formatCitationInText(source, style, locator, incomplete, {
+              locatorWord: locatorWord(locatorKind, locators),
+              suppressAuthor,
+            }),
+          );
     },
   };
 }
 
-/** The sources by first citation, without the ones the document does not have. */
+/**
+ * The sources by first citation, without the ones the document does not have, then those the
+ * student lists though nothing cites them, in the order of the document.
+ */
 function citedSources(
   document: CitingDocument,
   places: readonly Place[],
+  uncited: readonly string[],
 ): Map<string, IncompleteSource> {
   const byId = new Map(document.sources.map((source) => [String(source.id), source]));
   const cited = new Map<string, IncompleteSource>();
   for (const place of places) {
     if (place.kind !== "citation") continue;
-    const source = byId.get(place.node.sourceId);
-    if (source !== undefined && !cited.has(source.id))
-      cited.set(source.id, sourceWithoutId(source));
+    for (const { sourceId } of citedSourcesOf(place.node)) {
+      const source = byId.get(sourceId);
+      if (source !== undefined && !cited.has(source.id))
+        cited.set(source.id, sourceWithoutId(source));
+    }
   }
+  for (const source of document.sources)
+    if (uncited.includes(source.id) && !cited.has(source.id))
+      cited.set(source.id, sourceWithoutId(source));
   return cited;
 }
 
@@ -205,12 +225,14 @@ function inFootnotes(
       notes.plain();
       return [];
     }
-    const { sourceId, locator, via } = place.node;
-    const asked: Cited = { sourceId, source: known.get(sourceId) ?? null, locator, via };
+    const [first, ...also] = citedSourcesOf(place.node).map((cited): Cited => ({
+      ...cited,
+      source: known.get(cited.sourceId) ?? null,
+    }));
     return [
       place.inNote
-        ? { text: notes.inNote(asked), footnote: false }
-        : { text: notes.note(asked), footnote: true },
+        ? { text: notes.inNote(first!, ...also), footnote: false }
+        : { text: notes.note(first!, ...also), footnote: true },
     ];
   });
 }
@@ -220,27 +242,42 @@ export function hasCitations(document: CitingDocument): boolean {
   return placesOf(document).some((place) => place.kind === "citation");
 }
 
+/** The sources of the document no citation names, in its order (ED-POB-106). */
+export function uncitedSourceIds(document: CitingDocument): string[] {
+  const cited = new Set<string>(
+    placesOf(document).flatMap((place) =>
+      place.kind === "citation" ? citedSourcesOf(place.node).map(({ sourceId }) => sourceId) : [],
+    ),
+  );
+  return document.sources.map(({ id }) => String(id)).filter((id) => !cited.has(id));
+}
+
+/** `uncited` names the sources that are listed though nothing cites them. */
 export function printedReferences(
   document: CitingDocument,
   styleId: PrintedStyleId,
   words: CitationWords,
+  uncited: readonly string[] = [],
 ): PrintedReferences {
   const style = PRINTED_STYLES[styleId];
   const places = placesOf(document);
-  const cited = citedSources(document, places);
+  const cited = citedSources(document, places, uncited);
   if (styleId === "fusnote") {
-    const { entries } = byAuthor(cited, style, false, words.incomplete);
+    const { entries } = byAuthor(cited, style, false, words);
     return { citations: inFootnotes(places, cited, style, words), entries };
   }
   const list =
-    style.style === "numeric"
-      ? numbered(cited, style, words.incomplete)
-      : byAuthor(cited, style, true, words.incomplete);
+    style.style === "numeric" ? numbered(cited, style, words) : byAuthor(cited, style, true, words);
   const inText = places.filter((place) => place.kind === "citation");
   const texts = joined(
     inText.map(({ node }) => {
-      const text = list.inText(node.sourceId, node.locator);
-      return text === null ? words.missingSource : withVia(text, node.via, words.citedAfter);
+      const parts = citedSourcesOf(node).map((cited) => {
+        const text = list.inText(cited);
+        return text === null
+          ? { text: words.missingSource }
+          : { ...cited, text: withVia(text, cited.via, words.citedAfter) };
+      });
+      return groupedCitation(parts, style);
     }),
     inText.map(({ touches }) => touches),
     words.missingSource,

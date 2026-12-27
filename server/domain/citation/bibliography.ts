@@ -1,16 +1,19 @@
-import type {
-  CanonicalDocumentV2,
-  CanonicalDocumentV3,
-  CitationNode,
-  DocumentSourceV5,
-  SourceId,
+import {
+  citedSourcesOf,
+  type CanonicalDocumentV2,
+  type CanonicalDocumentV3,
+  type CitedSourceV5,
+  type DocumentSourceV5,
+  type SourceId,
 } from "../document/schema.ts";
 import {
   assignYearSuffixes,
   formatBibliographyEntry,
   formatCitationInText,
   formatNumericCitation,
+  locatorWord,
   sortBibliography,
+  type LocatorWords,
 } from "./format.ts";
 import { formatNumberedBibliographyEntry } from "./numbered.ts";
 import type { CitationStyle } from "./style.ts";
@@ -37,7 +40,7 @@ export type BibliographyEntry = {
  */
 export type Bibliography = {
   entries: BibliographyEntry[];
-  /** Citations whose source is not in `sources`: no entry, a visible count (§3.3). */
+  /** Cited sources that are not in `sources`: no entry, a visible count (§3.3). */
   orphanCitations: number;
 };
 
@@ -76,10 +79,12 @@ export function deriveBibliography(
   for (const node of document.nodes) {
     for (const child of node.children) {
       if (child.type !== "citation") continue;
-      const source = byId.get(child.sourceId);
-      if (source === undefined) orphanCitations++;
-      else if (!cited.has(source.id))
-        cited.set(source.id, { ...withoutId(source), sourceId: source.id });
+      for (const { sourceId } of citedSourcesOf(child)) {
+        const source = byId.get(sourceId);
+        if (source === undefined) orphanCitations++;
+        else if (!cited.has(source.id))
+          cited.set(source.id, { ...withoutId(source), sourceId: source.id });
+      }
     }
   }
   if (style.style === "numeric") {
@@ -105,20 +110,26 @@ export function deriveBibliography(
 }
 
 /**
- * The in-text citation as shown, with the year suffix from `bibliography`
+ * One cited source as shown, with the year suffix from `bibliography`
  * and the locator as `formatCitationInText` shows it. `undefined` for a
  * citation whose source is not in the bibliography (an orphan). `incomplete`
- * is the mark the bibliography was derived with.
+ * is the mark the bibliography was derived with, `words` those of the kinds
+ * of locator of a v5 citation.
  */
 export function formatCitation(
-  citation: CitationNode,
+  citation: CitedSourceV5,
   bibliography: Bibliography,
   style: CitationStyle,
   incomplete?: string,
+  words?: LocatorWords,
 ): string | undefined {
   const entry = bibliography.entries.find((e) => e.sourceId === citation.sourceId);
   if (entry === undefined) return undefined;
+  const word = locatorWord(citation.locatorKind, words);
   if (style.style === "numeric")
-    return formatNumericCitation(entry.number!, style, citation.locator);
-  return formatCitationInText(entry.source, style, citation.locator, incomplete);
+    return formatNumericCitation(entry.number!, style, citation.locator, word);
+  return formatCitationInText(entry.source, style, citation.locator, incomplete, {
+    locatorWord: word,
+    suppressAuthor: citation.suppressAuthor,
+  });
 }

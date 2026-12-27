@@ -27,6 +27,7 @@ import {
   createCspReportRoutes,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createDatabases,
   createErrorReporter,
@@ -118,6 +119,7 @@ import {
   createWorkVersionsSecondRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
+  createWorkExportWithUncitedRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -909,6 +911,8 @@ async function main(): Promise<void> {
       createWorkVersionsSecondRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main, imageStore),
+      // ED-POB-106: the same DOCX with the uncited sources the student lists.
+      createWorkExportWithUncitedRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),
@@ -934,6 +938,14 @@ async function main(): Promise<void> {
       ...createSubmissionPackageRoutesFor(databases.main, APP_ORIGIN),
       excludePracticeAssignment(
         createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore),
+        databases.main,
+      ),
+      excludePracticeAssignment(
+        createWorkPdfWithUncitedRouteFor(
+          databases.main,
+          process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+          imageStore,
+        ),
         databases.main,
       ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.

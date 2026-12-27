@@ -8,6 +8,20 @@ export const SIMILARITY_ANSWER = {
   zavrseno: "2026-12-26T10:00:00.000Z",
   tekst: TEXT,
   web: { odlomaka: 2, nepretrazeno: 0, cijeliWeb: true, stranica: 1 },
+  literatura: {
+    stavki: 2,
+    nadeno: [
+      {
+        pocetak: 0,
+        kraj: 5,
+        naslov: "Cvatnja kadulje na otocima",
+        autori: "Barišić, Tena",
+        godina: 2019,
+        url: "https://hrcak.example/1",
+        drugaGodina: true,
+      },
+    ],
+  },
   izvori: [
     {
       id: SIMILARITY_SOURCE_ID,

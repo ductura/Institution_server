@@ -1,6 +1,6 @@
 # Provjera podudarnosti rada v1
 
-Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.491.0). Izuzimanje izvora (PODUDARNOST-IZUZIMANJE-SRV, Daniel, 26. 12. 2026.: „Kreni s boljom pretragom, pa izuzimanje izvora”) ima migraciju `20261229110000`. Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
+Zadatak: PODUDARNOST-SRV (Daniel, 26. 12. 2026.: „Ugradi to sad i u glavnu Ducturu”). Status: **aditivno, unatrag kompatibilno** (API 1.501.0). Izuzimanje izvora (PODUDARNOST-IZUZIMANJE-SRV, Daniel, 26. 12. 2026.: „Kreni s boljom pretragom, pa izuzimanje izvora”) ima migraciju `20261229120000`. Odluka: D-260 (Ductus `docs/DECISIONS.md`) i `.github` `docs/plan/PROVJERA-PODUDARNOSTI-ISTR.md`.
 
 ## Što radi
 
@@ -21,6 +21,10 @@ Zadano je isključeno: `GET` odgovara `{ "state": "off" }`, `POST` `503`. Radi s
 ## Izvještaj u dva koraka
 
 Servis prvo vraća usporedbu s vlastitom zbirkom i ranije pročitanim stranicama, a internet pretražuje nakon toga. Prvi rezultat je već `done`, ali nosi `internet.running: true`. Klijent tada mora napisati da pretraga još traje i pitati ponovno dok ne dobije `running: false`. Prvi rezultat se nikad ne prikazuje kao konačan.
+
+## Navedena literatura
+
+`report.references` (PODUDARNOST-LITERATURA, Daniel, 27. 12. 2026.: „kreni s ugradnjom provjere literature u aplikaciju”) kaže koje su stavke popisa literature pronađene u popisu radova s Hrčka i iz Dabra, s poveznicom na rad. `null` znači da usporedba nije napravljena. Popis nema knjiga ni većinu stranih izvora, pa nepronađena stavka ne znači da izvor ne postoji: vraća se samo ukupan broj stavki, bez popisa nepronađenih. Ne utječe na postotak.
 
 ## Izuzimanje izvora
 

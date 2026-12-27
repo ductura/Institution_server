@@ -6,6 +6,7 @@ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from 
 import type { TableLines } from "../../domain/index.ts";
 import { gridOf } from "./docx-table.ts";
 import type { ExportBlock, ExportModel, ExportRun, Layout } from "./model.ts";
+import { tableFitOf } from "./table-fit.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { xmlEscape } from "./xml.ts";
@@ -273,14 +274,18 @@ function tableXml(
   b: TableBlock,
   widthTwips: number,
   lead: Lead,
-  captionBelow: boolean,
-  lines: TableLines = "grid",
+  page: PageSetup,
 ): string {
+  const captionBelow = page.captions?.table === "below";
+  const lines: TableLines = page.tableLines ?? "grid";
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
   ctx.tableCount += 1;
   const grid = gridOf(b, columns, widthTwips);
   const width = grid.reduce((all, column) => all + column, 0);
+  const fit = tableFitOf(b, grid, page);
+  // A taller table kept whole would leave its caption alone on the page before.
+  const whole = page.tableWhole === true && fit.table;
   const columnXml = (column: number, repeated: number) => {
     const style = ctx.columns.get(
       String(column),
@@ -289,18 +294,24 @@ function tableXml(
     );
     return `<table:table-column table:style-name="${style}" table:number-columns-repeated="${repeated}"/>`;
   };
-  // With no caption above it the table itself starts the page. A short one stays with the caption
-  // below. LibreOffice then moves the whole table to the next page, so a longer one breaks over the
-  // pages as in the DOCX; there is no way to keep only its last row with the caption.
+  // With no caption above it the table itself starts the page. A short one, and one kept whole, stays
+  // with the caption below. LibreOffice then moves the whole table to the next page, so a longer one
+  // breaks over the pages as in the DOCX; there is no way to keep only its last row with the caption.
   const own = captionBelow ? lead : {};
+  const withNext = captionBelow
+    ? whole || b.rows.length <= KEPT_ROWS
+    : whole && b.source !== undefined;
   const flow =
     (own.breakBefore ? ' fo:break-before="page"' : "") +
-    (captionBelow && b.rows.length <= KEPT_ROWS ? ' fo:keep-with-next="always"' : "");
+    (withNext ? ' fo:keep-with-next="always"' : "") +
+    (whole ? ' style:may-break-between-rows="false"' : "");
   const tableStyle = ctx.tables.get(
     `${width} ${own.master ?? ""}${flow}${b.align ?? ""}`,
     (name) =>
       `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(width)}" table:align="${b.align ?? "left"}"${flow}/></style:style>`,
   );
+  // A row stays whole on a page, unless one may be taller than a page (table-fit.ts).
+  const keep = fit.rows ? "always" : "auto";
   const rows = b.rows
     .map((_row, r) => {
       const inHeader = b.header && r === 0;
@@ -309,17 +320,15 @@ function tableXml(
         tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines),
       ).join("");
       const minHeight = b.rowHeights?.[r] ?? 0;
-      const style =
-        minHeight > 0
-          ? ctx.rows.get(
-              String(minHeight),
-              (name) =>
-                `<style:style style:name="${name}" style:family="table-row"><style:table-row-properties style:min-row-height="${minHeight}pt"/></style:style>`,
-            )
-          : undefined;
+      const height = minHeight > 0 ? ` style:min-row-height="${minHeight}pt"` : "";
+      const style = ctx.rows.get(
+        `${keep}${height}`,
+        (name) =>
+          `<style:style style:name="${name}" style:family="table-row"><style:table-row-properties${height} fo:keep-together="${keep}"/></style:style>`,
+      );
       return {
         inHeader,
-        xml: `<table:table-row${style ? ` table:style-name="${style}"` : ""}>${cells}</table:table-row>`,
+        xml: `<table:table-row table:style-name="${style}">${cells}</table:table-row>`,
       };
     })
     .reduce(
@@ -595,7 +604,7 @@ export function renderOdt(
     const width = textWidthOf(page, landscape);
     body.push(
       b.kind === "table"
-        ? tableXml(ctx, b, width, lead, page.captions?.table === "below", page.tableLines)
+        ? tableXml(ctx, b, width, lead, page)
         : b.kind === "image"
           ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
           : block(ctx, b, lead),

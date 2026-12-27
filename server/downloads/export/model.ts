@@ -2,7 +2,7 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
-import { hasCitations, LIST_LEVELS, printedReferences } from "../../domain/index.ts";
+import { hasCitations, LIST_LEVELS, listedUncited, printedReferences } from "../../domain/index.ts";
 import type {
   BoxKind,
   CitationWords,
@@ -363,9 +363,10 @@ export function buildExportModel(
   layout?: PageSetup["layout"],
 ): ExportModel {
   const v5 = doc.schemaVersion === 5;
+  const uncited = listedUncited(doc, citations);
   const literature =
-    citations.kind === "styled" && hasCitations(doc)
-      ? printedReferences(doc, citations.style, labels.citations)
+    citations.kind === "styled" && (hasCitations(doc) || uncited.length > 0)
+      ? printedReferences(doc, citations.style, labels.citations, uncited)
       : undefined;
   const counters = [0, 0, 0];
   const boxCounts = new Map<BoxKind, number>();

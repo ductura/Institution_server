@@ -73,10 +73,18 @@ const PASSAGES: readonly Passage[] = [
 ];
 
 const [FIRST, SECOND, THIRD] = PASSAGES.map(({ text }) => text.replaceAll("|", ""));
-const BIBLIOGRAPHY =
-  "Literatura\nBarišić, T. (2019). Gradska mobilnost: pregled europskih iskustava.";
+const REFERENCES = [
+  "Barišić, T. (2019). Gradska mobilnost: pregled europskih iskustava.",
+  "Kovačević, M. (2015). Navike putnika u javnom prijevozu srednje velikih gradova.",
+  "Perković, S. (2008). Grad i promet. Zagreb: Naklada Lipa.",
+] as const;
+const BIBLIOGRAPHY = `Literatura\n${REFERENCES.join("\n")}`;
 const TEXT = `Uvod\nOvaj rad bavi se razlozima zbog kojih stanovnici biraju automobil umjesto javnog prijevoza.\n${FIRST}. U nastavku se taj nalaz uspoređuje s vlastitim opažanjima s triju stajališta.\n${SECOND} (Vijesti, 2023). Slično su odgovarali i putnici s kojima sam razgovarala.\nRasprava\n„${THIRD}” (Barišić, 2019, str. 4). Taj se zaključak može provjeriti i na primjeru iz ovog rada.\n${BIBLIOGRAPHY}`;
 
+const entry = (text: string) => ({
+  start: TEXT.indexOf(text),
+  end: TEXT.indexOf(text) + text.length,
+});
 const wordsOf = (text: string) => text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
 
 /** The parts outside |…| as ranges of the text without the marks. */
@@ -145,6 +153,28 @@ function report(now: Date) {
       { kind: "bibliography", start: TEXT.indexOf(BIBLIOGRAPHY), end: TEXT.length } as const,
     ],
     internet: { running: false, passages: 9, notSearched: 2, pages: 31, wholeWeb: true },
+    // The third is a book: it is not in the list, and the report only counts it.
+    references: {
+      entries: REFERENCES.length,
+      found: [
+        {
+          ...entry(REFERENCES[0]),
+          title: "Gradska mobilnost: pregled europskih iskustava",
+          author: "Barišić, Tena",
+          year: 2019,
+          url: "https://hrcak.example.invalid/mobilnost",
+          otherYear: false,
+        },
+        {
+          ...entry(REFERENCES[1]),
+          title: "Navike putnika u javnom prijevozu srednje velikih gradova",
+          author: "Kovačević, Marta",
+          year: 2018,
+          url: "https://dabar.example.invalid/navike-putnika",
+          otherYear: true,
+        },
+      ],
+    },
   };
 }
 
