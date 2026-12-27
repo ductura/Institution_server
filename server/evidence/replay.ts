@@ -573,10 +573,39 @@ export async function readReplayPage(
     );
   }
 
+  // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
+  // The commit freezes a private candidate; the database reader publishes it
+  // only after that exact revision's own receipt is signed, even if the head
+  // has since advanced. A pending candidate adds no event and does not change
+  // the listed record or this page's success status.
+  // Events of segments not on this page are dropped; a reader that fails
+  // fails the whole page. Read before the sessions, as the statements above.
+  let accepted;
+  try {
+    accepted = await deps.suggestions.readSuggestions(documentId);
+  } catch {
+    return unavailable("suggestions_unavailable");
+  }
+  if (accepted.status === "unauthenticated") return { status: "unauthenticated" };
+  if (accepted.status !== "found") return unavailable("suggestions_unavailable");
+  for (const event of accepted.events) {
+    if (onPage.has(event.segmentHash)) {
+      page.suggestions[event.segmentHash] = {
+        kind: "accepted_suggestion",
+        suggestionId: event.suggestionId,
+        authorRole: event.authorRole,
+        anchor: event.anchor,
+        beforeRevision: event.beforeRevision,
+      };
+    }
+  }
+
   // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
-  // and R-132: the arrival of this page's segments, from the same rows. A listed segment is still there
-  // unless a submission since cut it, and a record that no longer holds the
-  // head is a changed record, never a page with a session or an arrival missing.
+  // and R-132: the arrival of this page's segments, from the same rows. A
+  // listed segment is still there unless a submission since cut it, and a
+  // record that no longer holds the head is a changed record, never a page
+  // with a session or an arrival missing. Always the last read of a page: it
+  // confirms the cut every read above was made in.
   let accepts;
   try {
     accepts = await deps.sessions.readSessions(documentId);
@@ -596,33 +625,6 @@ export async function readReplayPage(
   for (const row of accepts.segments) {
     if (onPage.has(row.segmentHash)) {
       page.arrivals[row.segmentHash] = { receivedAt: row.acceptedAt, late: row.late };
-    }
-  }
-
-  // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
-  // The commit freezes a private candidate; the database reader publishes it
-  // only after that exact revision's own receipt is signed, even if the head
-  // has since advanced. A pending candidate adds no event and does not change
-  // the listed record or this page's success status.
-  // Events of segments not on this page are dropped; a reader that fails
-  // fails the whole page.
-  let accepted;
-  try {
-    accepted = await deps.suggestions.readSuggestions(documentId);
-  } catch {
-    return unavailable("suggestions_unavailable");
-  }
-  if (accepted.status === "unauthenticated") return { status: "unauthenticated" };
-  if (accepted.status !== "found") return unavailable("suggestions_unavailable");
-  for (const event of accepted.events) {
-    if (onPage.has(event.segmentHash)) {
-      page.suggestions[event.segmentHash] = {
-        kind: "accepted_suggestion",
-        suggestionId: event.suggestionId,
-        authorRole: event.authorRole,
-        anchor: event.anchor,
-        beforeRevision: event.beforeRevision,
-      };
     }
   }
   return { status: "ok", body: canonicalizeJcs(page) };

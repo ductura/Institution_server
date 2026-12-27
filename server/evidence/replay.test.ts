@@ -1791,12 +1791,27 @@ describe("readReplayPage with the client's statement of a segment (OPORAVAK-SLAN
     }
   });
 
-  it("reads the statements before the sessions, which alone show a record cut since", async () => {
+  it("reads the statements and the suggestions before the sessions, which alone show a record cut since", async () => {
     const record = await buildRecord([{}, { source: "unattributed" }]);
     const store = await storeOf(record);
     const kept = record.hashes.slice(0, 1);
+    const suggestionOf = (segmentHash: string): ReplaySuggestionEvent => ({
+      segmentHash,
+      suggestionId: "0e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b",
+      authorRole: "teacher",
+      anchor: {
+        nodeId: "0f1e2d3c-4b5a-4968-8776-655443322110",
+        quote: "tri trga",
+        prefix: "ima ",
+        suffix: ".",
+        startHint: 20,
+        endHint: 28,
+      },
+      revision: 2,
+      beforeRevision: 1,
+    });
     // A submission of the first revision cuts the second segment, with its
-    // statement, right before the read number `cutAt` after the listing.
+    // statement and suggestion, right before the read number `cutAt` after the listing.
     const readWithCut = async (cutAt: number) => {
       const order: string[] = [];
       const visible = (name: string) => {
@@ -1819,7 +1834,15 @@ describe("readReplayPage with the client's statement of a segment (OPORAVAK-SLAN
             };
           }),
         },
-        NO_SUGGESTIONS,
+        {
+          readSuggestions: vi.fn(async (): Promise<ReplaySuggestionsResult> => {
+            const marked = record.hashes[1] as string;
+            return {
+              status: "found",
+              events: visible("suggestions").includes(marked) ? [suggestionOf(marked)] : [],
+            };
+          }),
+        },
         NO_RESTORES,
         {
           readStepsNotReceived: vi.fn(async (): Promise<ReplayStepsNotReceivedResult> => {
@@ -1836,12 +1859,15 @@ describe("readReplayPage with the client's statement of a segment (OPORAVAK-SLAN
       return { order, result };
     };
 
-    const uncut = await readWithCut(3);
-    expect(uncut.order).toStrictEqual(["source", "statements", "sessions"]);
+    const uncut = await readWithCut(4);
+    expect(uncut.order).toStrictEqual(["source", "statements", "suggestions", "sessions"]);
     expect(uncut.result.status === "ok" && uncut.result.page.stepsNotReceived).toStrictEqual({
       [record.hashes[1] as string]: { statedBy: "client" },
     });
-    for (const cutAt of [1, 2]) {
+    expect(
+      uncut.result.status === "ok" && Object.keys(uncut.result.page.suggestions),
+    ).toStrictEqual([record.hashes[1]]);
+    for (const cutAt of [1, 2, 3]) {
       expect((await readWithCut(cutAt)).result).toStrictEqual({ status: "record_changed" });
     }
   });
