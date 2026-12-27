@@ -17,6 +17,10 @@ export type DocumentFormatV5 = {
   readonly paragraphAlignments: readonly string[];
   readonly maxParagraphIndent: number;
   readonly listLevels: number;
+  /** `listStyle` of a numbered and of a bullet item, and the largest `start`. */
+  readonly orderedListStyles: readonly string[];
+  readonly bulletListStyles: readonly string[];
+  readonly maxListStart: number;
   /** Longest `alt` of an image, in code points. */
   readonly maxImageAltCodePoints: number;
   /** One column of equal width in `columnWidths`; the widths add up to this times the columns. */
@@ -59,6 +63,7 @@ export type DocumentFormatV5 = {
 type SourceTypeFields = { readonly complete: readonly string[]; readonly other: readonly string[] };
 
 const KEYS = [
+  "bulletListStyles",
   "cellVerticalAlignments",
   "chartKinds",
   "citationAddedFields",
@@ -71,6 +76,7 @@ const KEYS = [
   "maxCitationAffixCodePoints",
   "maxCitationAlso",
   "maxImageAltCodePoints",
+  "maxListStart",
   "maxParagraphIndent",
   "maxRowHeightPt",
   "maxSourceDoiLength",
@@ -80,6 +86,7 @@ const KEYS = [
   "minColumnWidth",
   "minTableColumnPercent",
   "minTableWidthPercent",
+  "orderedListStyles",
   "paragraphAlignments",
   "schemaVersion",
   "sourceOptional",
@@ -146,6 +153,9 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     paragraphAlignments: words("paragraphAlignments"),
     maxParagraphIndent: count("maxParagraphIndent", 0),
     listLevels: count("listLevels", 1),
+    orderedListStyles: names(value.orderedListStyles, "orderedListStyles"),
+    bulletListStyles: words("bulletListStyles"),
+    maxListStart: count("maxListStart", 1),
     maxImageAltCodePoints: count("maxImageAltCodePoints", 1),
     columnWidthUnit: count("columnWidthUnit", 1),
     minColumnWidth: count("minColumnWidth", 1),

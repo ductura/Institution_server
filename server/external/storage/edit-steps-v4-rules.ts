@@ -139,6 +139,8 @@ const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
+const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
+const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
 
 /**
@@ -146,20 +148,22 @@ const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
  * v5 §11.1 t. 8). The browser's editor has neither `content` of a footnote
  * nor, in v4, `level` of a list item. In v5 its fields came in this order:
  * `alt`; the image's other two with the column widths; the look of a table.
- * The two newest groups may come in either order. A field added to v5 gets
- * its own entries here, not a choice with every other one.
+ * The fields of a citation and of cells may come in either order, and those of
+ * a list item (all together) before, between or after them. A field added to
+ * v5 gets its own entries here, not a choice with every other one.
  */
+const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
 const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
-    NEWEST_V5,
-    [TABLE_CELL_ALIGN],
-    [CITATION_SOURCES],
-    [],
-    [...NEWEST_V5, TABLE_LOOK],
-    [...NEWEST_V5, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE],
-    [...NEWEST_V5, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE, IMAGE_ALT],
+    ...[NEWEST_V5, [TABLE_CELL_ALIGN], [CITATION_SOURCES], []].flatMap((lacked) => [
+      [...lacked, ...LIST_LOOK],
+      lacked,
+    ]),
+    [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK],
+    [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE],
+    [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE, IMAGE_ALT],
   ].flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
@@ -181,7 +185,8 @@ export function editStepsV4Schema(): Schema {
  * a table, an image and a citation also with their added fields (the same
  * default; §9 t. 5 and 8),
  * and `strike` after `underline`, in the order of `MARK_V5_ORDER`. The level
- * of a list item is an attribute as in v4; its range is the reader's to check.
+ * of a list item is an attribute as in v4, beside `listStyle` and `start`; their
+ * values are the reader's to check.
  */
 export function editStepsV5Schema(): Schema {
   return richSchema(5);
@@ -218,8 +223,8 @@ function richSchema(version: RichSchemaVersion): Schema {
       doc: { content: "block+" },
       paragraph: textBlock("inline*", v5 ? ["align", "indent", "variantGroup"] : ["variantGroup"]),
       heading: { group: "block", content: "text*", attrs: attrsOf(["level"], []) },
-      bulletItem: textBlock("inline*", ["level"]),
-      orderedItem: textBlock("inline*", ["level"]),
+      bulletItem: textBlock("inline*", v5 ? ["level", "listStyle"] : ["level"]),
+      orderedItem: textBlock("inline*", v5 ? ["level", "listStyle", "start"] : ["level"]),
       quote: textBlock("inline*"),
       codeBlock: {
         ...textBlock("text*", ["caption", "language"]),
@@ -706,11 +711,13 @@ function normalizeSliceParagraphVariant(
   node: EditStepBlockV5 | EditStepInlineV5,
 ): EditStepBlockV5 | EditStepInlineV5 {
   if (!("attrs" in node)) return node;
-  const { variantGroup, level, align, indent, ...attrs } = node.attrs;
+  const { variantGroup, level, listStyle, start, align, indent, ...attrs } = node.attrs;
   const paragraph = node.type === "paragraph";
   const dropVariant = paragraph && variantGroup === null;
   // The optional list level (§2.3) comes back the same way.
   const dropLevel = LIST_ITEM_TYPES.has(node.type) && level === null;
+  const dropListStyle = LIST_ITEM_TYPES.has(node.type) && listStyle === null;
+  const dropStart = node.type === "orderedItem" && start === null;
   // And so do a v5 paragraph's alignment and indent (v5 §9 t. 1).
   const dropAlign = paragraph && align === null;
   const dropIndent = paragraph && indent === null;
@@ -720,6 +727,8 @@ function normalizeSliceParagraphVariant(
       ...attrs,
       ...(dropVariant || variantGroup === undefined ? {} : { variantGroup }),
       ...(dropLevel || level === undefined ? {} : { level }),
+      ...(dropListStyle || listStyle === undefined ? {} : { listStyle }),
+      ...(dropStart || start === undefined ? {} : { start }),
       ...(dropAlign || align === undefined ? {} : { align }),
       ...(dropIndent || indent === undefined ? {} : { indent }),
     },

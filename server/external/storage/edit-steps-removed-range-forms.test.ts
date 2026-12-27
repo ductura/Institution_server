@@ -38,23 +38,34 @@ const CITATION: Group = [
   ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
 ];
 const CELLS: Group = [["table"], ["cellAligns", "verticalAlign"]];
+const BULLET: Group = [["bulletItem"], ["listStyle"]];
+const ORDERED: Group = [["orderedItem"], ["listStyle", "start"]];
+const LIST = [BULLET, ORDERED];
 /** What each client's schema lacked, in the order the forms are tried. */
 const LACKED: Record<4 | 5, Group[][]> = {
   4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
   5: [
+    [FOOTNOTE, CITATION, CELLS, ...LIST],
+    [CITATION, CELLS, ...LIST],
     [FOOTNOTE, CITATION, CELLS],
     [CITATION, CELLS],
+    [FOOTNOTE, CELLS, ...LIST],
+    [CELLS, ...LIST],
     [FOOTNOTE, CELLS],
     [CELLS],
+    [FOOTNOTE, CITATION, ...LIST],
+    [CITATION, ...LIST],
     [FOOTNOTE, CITATION],
     [CITATION],
+    [FOOTNOTE, ...LIST],
+    [...LIST],
     [FOOTNOTE],
-    [FOOTNOTE, CITATION, CELLS, LOOK],
-    [CITATION, CELLS, LOOK],
-    [FOOTNOTE, CITATION, CELLS, LOOK, WIDTHS, SIDE],
-    [CITATION, CELLS, LOOK, WIDTHS, SIDE],
-    [FOOTNOTE, CITATION, CELLS, LOOK, WIDTHS, SIDE, ALT],
-    [CITATION, CELLS, LOOK, WIDTHS, SIDE, ALT],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK],
+    [CITATION, CELLS, ...LIST, LOOK],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT],
   ],
 };
 const absent = (...fields: string[]): Attrs =>
@@ -154,6 +165,24 @@ const RANGES: [string, 4 | 5, string, number][] = [
     "a value on one of two citations",
     5,
     canonical(paragraph(citation({ prefix: "usp." }), citation())),
+    0,
+  ],
+  [
+    "both list items",
+    5,
+    canonical(
+      { type: "bulletItem", attrs: { nodeId: "b", level: null, listStyle: null } },
+      { type: "orderedItem", attrs: { nodeId: "o", level: 1, listStyle: null, start: null } },
+    ),
+    1,
+  ],
+  [
+    "a start on one of two list items",
+    5,
+    canonical(
+      { type: "bulletItem", attrs: { nodeId: "b", level: null, listStyle: null } },
+      { type: "orderedItem", attrs: { nodeId: "o", level: 1, listStyle: null, start: 3 } },
+    ),
     0,
   ],
   [

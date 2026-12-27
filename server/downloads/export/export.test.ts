@@ -361,6 +361,49 @@ describe("stored DOCX v5", () => {
     expect(numbering).toContain('<w:ind w:left="3447" w:hanging="283"/>');
     expect(xml).not.toContain("1. </w:t>");
   });
+  it("writes the marker and the start of each list (v5 §2.16, §2.17)", () => {
+    const work = input([
+      { ...item(2, 0), listStyle: "decimalParen", start: 5 },
+      { ...item(3, 0), listStyle: "decimalParen" },
+      { ...item(4, 1), listStyle: "upperLetterDot" },
+      { ...item(5, 1), listStyle: "upperRomanDot" },
+      { ...item(6, 0), listStyle: "decimalParen", start: 1 },
+      item(7, 0),
+      { ...item(8, 0, "bulletItem"), listStyle: "dash" },
+      item(10, 0, "bulletItem"),
+      { ...item(11, 1), listStyle: "lowerLetterParen", start: 3 },
+    ]);
+    const files = entries(render(work).bytes);
+    const numbering = files.get("word/numbering.xml")!;
+    const ids = files.get("word/document.xml")!.matchAll(/<w:numId w:val="(\d+)"\/>/g);
+    expect(Array.from(ids, (m) => Number(m[1]))).toEqual([1, 1, 2, 3, 4, 5, 6, 7, 8]);
+    const instances = Array.from(numbering.matchAll(/<w:num .*?<\/w:num>/g), ([xml]) =>
+      [
+        ...xml.matchAll(/w:ilvl="(\d)"|w:(?:startOverride|start|numFmt|lvlText) w:val="([^"]+)"/g),
+      ].map((m) => m[1] ?? m[2]),
+    );
+    expect(instances).toEqual([
+      ["0", "5", "0", "5", "decimal", "%1)"],
+      ["1", "1", "1", "1", "upperLetter", "%2."],
+      ["1", "2", "1", "2", "upperRoman", "%2."],
+      ["0", "1", "0", "1", "decimal", "%1)"],
+      ["0", "2"],
+      ["0", "0", "1", "bullet", "–"],
+      [],
+      ["1", "3"],
+    ]);
+    const odt = renderWorkOdt(work);
+    if (odt.status !== "rendered") throw new Error(odt.reason);
+    const text = entries(odt.bytes)
+      .get("content.xml")!
+      .replace(/<[^>]+>/g, " ");
+    const markers = ["5)", "6)", "A.", "II.", "1)", "2.", "–", "•", "c)"];
+    let at = -1;
+    for (const marker of markers) {
+      at = text.indexOf(marker, at + 1);
+      expect(at, marker).toBeGreaterThan(-1);
+    }
+  });
   it("keeps forward references, missing targets and citations in text and footnotes", () => {
     const citation = { type: "citation", sourceId: id(40), locator: "12", via: "A & B" };
     const work = input(
