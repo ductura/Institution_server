@@ -368,16 +368,17 @@ export function editStepJsonV4(pmJson: unknown): unknown {
  *
  * One schema wrote the whole range, so a group of fields is left out of every
  * node or of none, and only while it is `null` on all of them: a value the
- * document holds is never dropped from the claim. That gives at most 2^8 forms
- * in v5 and 2^2 in v4, each the same content, and only for a range that holds
- * such nodes.
+ * document holds is never dropped from the claim. Every choice of such groups
+ * is one form, each the same content.
+ *
+ * The forms differ only in the attributes of the nodes that hold a group, so
+ * the rest of the range is written once and shared by all of them.
  */
 export function* olderRemovedRangeForms(
   version: RichSchemaVersion,
   canonical: string,
 ): Generator<string, void, void> {
-  type RangeNode = { type?: unknown; attrs?: Record<string, unknown>; content?: unknown };
-  const range = JSON.parse(canonical) as { content?: unknown };
+  const range = JSON.parse(canonical) as Record<string, unknown>;
   const nodes: RangeNode[] = [];
   const collect = (content: unknown) => {
     if (!Array.isArray(content)) return;
@@ -387,32 +388,89 @@ export function* olderRemovedRangeForms(
     }
   };
   collect(range.content);
-  const groups = version === 5 ? ADDED_TOGETHER_V5 : ADDED_TOGETHER_V4;
-  const held = groups.map(([types, fields]) => ({
-    fields,
-    attrs: nodes.flatMap(({ type, attrs }) =>
-      attrs &&
-      types.includes(type as string) &&
-      fields.every((field) => Object.hasOwn(attrs, field))
-        ? [attrs]
-        : [],
-    ),
-  }));
-  const absent = held.filter(
-    ({ fields, attrs }) =>
-      attrs.length > 0 && attrs.every((own) => fields.every((field) => own[field] === null)),
-  );
+  const absent = (version === 5 ? ADDED_TOGETHER_V5 : ADDED_TOGETHER_V4)
+    .map((group) => ({ group, attrs: nodes.flatMap((node) => attrsWith(group, node)) }))
+    .filter(
+      ({ group: [, fields], attrs }) =>
+        attrs.length > 0 && attrs.every((own) => fields.every((field) => own[field] === null)),
+    )
+    .map(({ group }) => group);
+  if (absent.length === 0) return;
+  const parts = rangeParts(range, absent);
   for (let form = 1; form < 2 ** absent.length; form += 1) {
-    absent.forEach(({ fields, attrs }, i) => {
-      for (const own of attrs) {
-        for (const field of fields) {
-          if (form & (1 << i)) delete own[field];
-          else own[field] = null;
-        }
-      }
-    });
-    yield jcs(range);
+    yield parts.map((part) => (typeof part === "string" ? part : part(form))).join("");
   }
+}
+
+type RangeNode = { type?: unknown; attrs?: Record<string, unknown>; content?: unknown };
+
+/** The attributes of `node` when it is of a type of the group and has all its fields. */
+const attrsWith = ([types, fields]: FieldGroup, { type, attrs }: RangeNode) =>
+  attrs && types.includes(type as string) && fields.every((field) => Object.hasOwn(attrs, field))
+    ? [attrs]
+    : [];
+
+/**
+ * The canonical JSON of a range in parts: text every form shares, and for the
+ * attributes of a node that holds some of `groups` their text in a given form
+ * (bit i set: group i is left out), written once for each choice it can show.
+ */
+function rangeParts(
+  range: Record<string, unknown>,
+  groups: readonly FieldGroup[],
+): (string | ((form: number) => string))[] {
+  const parts: (string | ((form: number) => string))[] = [];
+  let shared = "";
+  const attrsPart = (node: RangeNode, attrs: Record<string, unknown>) => {
+    const held = groups.reduce(
+      (bits, group, i) => (attrsWith(group, node).length > 0 ? bits | (1 << i) : bits),
+      0,
+    );
+    if (held === 0) {
+      shared += jcs(attrs);
+      return;
+    }
+    const written = new Map<number, string>();
+    parts.push(shared, (form) => {
+      const left = form & held;
+      let text = written.get(left);
+      if (text === undefined) {
+        const own = { ...attrs };
+        groups.forEach(([, fields], i) => {
+          if (left & (1 << i)) for (const field of fields) delete own[field];
+        });
+        text = jcs(own);
+        written.set(left, text);
+      }
+      return text;
+    });
+    shared = "";
+  };
+  // Keys in UTF-16 order, as JCS writes them.
+  const write = (node: Record<string, unknown>) => {
+    Object.keys(node)
+      .sort()
+      .forEach((key, i) => {
+        const value = node[key];
+        shared += `${i === 0 ? "{" : ","}${jcs(key)}:`;
+        if (key === "content" && Array.isArray(value)) {
+          shared += "[";
+          (value as Record<string, unknown>[]).forEach((child, at) => {
+            if (at > 0) shared += ",";
+            write(child);
+          });
+          shared += "]";
+        } else if (key === "attrs" && node !== range && value) {
+          attrsPart(node, value as Record<string, unknown>);
+        } else {
+          shared += jcs(value);
+        }
+      });
+    shared += "}";
+  };
+  write(range);
+  parts.push(shared);
+  return parts;
 }
 
 // --- checks against the document --------------------------------------------
