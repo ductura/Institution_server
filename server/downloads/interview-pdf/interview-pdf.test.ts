@@ -12,7 +12,11 @@ const INTERVIEW: InterviewPdfInput = {
   documentId: "demo-rad",
   invitedAt: "2026-11-20T10:00:00.000Z",
   questions: [
-    { id: QUESTION, paragraphRef: "p-3", questionText: "Kako je nastao ovaj odlomak?" },
+    {
+      id: QUESTION,
+      paragraphRef: "p-3",
+      questionText: "Kako je nastao ovaj odlomak?",
+    },
     {
       id: "c0300000-0000-4000-8000-000000000002",
       paragraphRef: null,
@@ -62,6 +66,24 @@ describe("interview PDF", () => {
     const document = await PDFDocument.load(bytes, { updateMetadata: false });
     expect(document.getPageCount()).toBeGreaterThan(3);
     expect(await textOf(bytes)).toContain("%PDF");
+  });
+
+  it("prints how a question was closed, with the answer to the system error check", async () => {
+    const closedWith = (systemError: boolean, reason: string) =>
+      renderInterviewPdf(
+        {
+          ...INTERVIEW,
+          questions: INTERVIEW.questions.map((question) => ({
+            ...question,
+            closing: { closedAt: "2026-11-26T08:00:00.000Z", systemError, reason },
+          })),
+        },
+        interviewPdfHr,
+      );
+    const bytes = await closedWith(true, "Izmišljeni razlog.");
+    expect(bytes).not.toEqual(await renderInterviewPdf(INTERVIEW, interviewPdfHr));
+    expect(bytes).not.toEqual(await closedWith(false, "Izmišljeni razlog."));
+    expect(bytes).not.toEqual(await closedWith(true, "Drugi izmišljeni razlog."));
   });
 
   it("has no field or label for an outcome, a grade, a sanction or a suspicion", () => {

@@ -19,6 +19,10 @@ export type InterviewPdfLabels = Readonly<{
   noQuestions: string;
   generalQuestion: string;
   paragraph: string;
+  closed: string;
+  closedSystemError: string;
+  closedNoSystemError: string;
+  closedReason: string;
   explanations: string;
   noExplanations: string;
   generalExplanation: string;
@@ -35,6 +39,7 @@ export type InterviewPdfInput = Readonly<{
     id: string;
     paragraphRef: string | null;
     questionText: string;
+    closing?: Readonly<{ closedAt: string; systemError: boolean; reason: string }>;
   }>[];
   explanations: readonly Readonly<{ questionId: string | null; text: string }>[];
   appointment:
@@ -169,6 +174,15 @@ export async function renderInterviewPdf(
         : `${labels.paragraph}: ${question.paragraphRef}`;
     add(`${index + 1}. ${about}`, 10, { gap: 10, color: SECONDARY });
     add(question.questionText, 11, { gap: 2, indent: 14 });
+    const { closing } = question;
+    if (closing === undefined) return;
+    const cause = closing.systemError ? labels.closedSystemError : labels.closedNoSystemError;
+    add(`${labels.closed}: ${instant(closing.closedAt)}. ${cause}`, 10, {
+      gap: 4,
+      color: SECONDARY,
+      indent: 14,
+    });
+    add(`${labels.closedReason}: ${closing.reason}`, 11, { gap: 2, indent: 14 });
   });
 
   add(labels.explanations, 15, { gap: 18 });

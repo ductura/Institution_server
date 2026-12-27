@@ -436,6 +436,8 @@ export const WORK_IDENTITY = {
     "work.interview-held.post",
     "work.interview-invite.post",
     "work.interview-pdf.get",
+    "work.interview-question-close.post",
+    "work.interview-question-criterion.put",
     "work.interview-question-suggestions.post",
     "work.interview-questions.delete",
     "work.interview-questions.post",
