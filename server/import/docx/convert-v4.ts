@@ -18,7 +18,7 @@
 //   text boxes). Only kinds and numbers, never text, author or date.
 // With `lists` (ED-POB-120-SRV) the numbering part is read too and list items carry the level,
 // marker and start number of document v5 (numbering.ts); without it nothing here changes.
-// With them the formatting the content does not carry is counted as well (formatting.ts).
+// With them the formatting neither this content nor the import carries is counted (formatting.ts).
 // With `basic` the content keeps to the blocks and marks the two document v4 routes publish: the
 // underline is not marked, and an equation stays as LaTeX text and is counted.
 import { createHash } from "node:crypto";
@@ -68,7 +68,12 @@ import {
   type TextRun,
   type V4Sink,
 } from "./convert.ts";
-import { createFormatting, type Formatting, type FormattingOmitted } from "./formatting.ts";
+import {
+  createFormatting,
+  type Formatting,
+  type FormattingOmitted,
+  type Place,
+} from "./formatting.ts";
 import { createListRun, createLists } from "./numbering.ts";
 import { MATH_NS, ommlToTex } from "./omml-to-tex.ts";
 import { IMPORT_IMAGE_MAX_BYTES, type DocxParts, type DocxImagePart } from "./package.ts";
@@ -104,7 +109,7 @@ export type ConvertedV4 = {
   readonly nodes: DocumentNodeV5[];
   readonly traces: ImportTraceV1[];
   readonly omitted: ImportOmittedV2[];
-  /** The formatting left out, by kind; only counted with `lists`, else empty. */
+  /** The formatting left out here and by the import, by kind; only counted with `lists`, else empty. */
   readonly formattingOmitted: FormattingOmitted[];
 };
 
@@ -428,6 +433,7 @@ function paragraphNodes(kind: Kind, runs: readonly Run[], reader: Reader): Docum
 function textSink(
   parts: string[],
   omit: Omit,
+  place: Exclude<Place, "body">,
   formatting?: Formatting,
   lists?: V4Sink["lists"],
 ): V4Sink {
@@ -444,7 +450,7 @@ function textSink(
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
     paragraph: (kind, runs) => {
-      formatting?.text(kind, runs, true);
+      formatting?.text(kind, runs, place);
       parts.push(plainText(runs, omit));
     },
     table: (table, context) => {
@@ -453,12 +459,6 @@ function textSink(
     },
   };
   return sink;
-}
-
-/** The paragraphs of a cell or footnote as one text; each boundary becomes a space. */
-function joined(parts: readonly string[], formatting: Formatting | undefined): string {
-  formatting?.lose("lineBreak", parts.filter((part) => part.trim() !== "").length - 1);
-  return nfcOf(parts.join(" ").trim());
 }
 
 const spanOf = (value: string | undefined, min: number) =>
@@ -490,9 +490,9 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       if (column + span > maxWidth) return null;
       const vMergeElement = tcPr === undefined ? undefined : childW(tcPr, "vMerge");
       const texts: string[] = [];
-      const formatting = context.v4?.formatting;
-      readBlocks(tc, { ...context, v4: textSink(texts, omit, formatting, context.v4?.lists) });
-      const text = joined(texts, formatting);
+      const { formatting, lists } = context.v4 ?? {};
+      readBlocks(tc, { ...context, v4: textSink(texts, omit, "cell", formatting, lists) });
+      const text = nfcOf(texts.join(" ").trim());
       if (text !== "" && !isAllowedText(text, MAX_TABLE_CELL_CODE_POINTS)) return null;
       placed.push({
         row: r,
@@ -523,9 +523,9 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       above.rowSpan += 1;
       if (cell.text !== "") {
         const anchor = grid[above.row]!;
-        const both = nfcOf(`${anchor[above.column]} ${cell.text}`.trim());
-        if (!isAllowedText(both, MAX_TABLE_CELL_CODE_POINTS)) return null;
-        anchor[above.column] = both;
+        const joined = nfcOf(`${anchor[above.column]} ${cell.text}`.trim());
+        if (!isAllowedText(joined, MAX_TABLE_CELL_CODE_POINTS)) return null;
+        anchor[above.column] = joined;
       }
       continue;
     }
@@ -596,10 +596,12 @@ function footnoteReader(
         traces: { insertion: 0, deletion: 0 },
         blocks: [],
         uuid: undefined,
-        v4: textSink(parts, omit, formatting),
+        v4: textSink(parts, omit, "footnote", formatting),
       });
-      const whole = joined(parts, formatting);
-      text = isAllowedTrimmedText(whole, MAX_FOOTNOTE_TEXT_CODE_POINTS) ? whole : null;
+      // Each end of a paragraph becomes a space.
+      formatting?.lose("lineBreak", parts.filter((part) => part.trim() !== "").length - 1);
+      const joined = nfcOf(parts.join(" ").trim());
+      text = isAllowedTrimmedText(joined, MAX_FOOTNOTE_TEXT_CODE_POINTS) ? joined : null;
       // A footnote left out whole is counted as one, not by its formatting too.
       if (text === null && saved !== undefined) formatting?.restore(saved);
     }
@@ -670,7 +672,7 @@ export function convertDocumentV4(
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
     paragraph: (kind, runs) => {
-      formatting?.text(kind, runs, false);
+      formatting?.text(kind, runs, "body");
       const nodes = paragraphNodes(kind, runs, reader).map((node) =>
         kind.kind === "orderedItem" ? run.numbered(node, kind.number) : node,
       );

@@ -86,8 +86,11 @@ WEB ovu rutu zove dok student još odlučuje. Kad student prihvati uvoz, ista da
 
 ### Izostavljeno oblikovanje: `formattingOmitted` (UVOZ-IZOSTAVLJENO-SRV)
 
-Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, count }]`: oblikovanje koje je u DOCX-u, a u `content` ga nema. Ostali pregledi to polje nemaju, a `omitted` i manifest su nepromijenjeni. Poslužitelj ga šalje uvijek: `[]` znači da ništa s popisa nije izostavljeno. Polja nema samo u odgovoru starijeg poslužitelja, pa je u ugovoru neobavezno.
+Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, count }]`: oblikovanje koje je u DOCX-u, a nema ga **ni** u `content` ovog odgovora **ni** u sadržaju koji sprema `work.imports.post`. Ostali pregledi to polje nemaju, a `omitted` i manifest su nepromijenjeni. Poslužitelj ga šalje uvijek: `[]` znači da ništa s popisa nije izostavljeno. Polja nema samo u odgovoru starijeg poslužitelja, pa je u ugovoru neobavezno.
 
+- Uvoz danas sprema dokument v2, koji tablicu razlaže u odlomke. Zato se podebljano, kurziv, naslovi, stavke popisa i granice odlomaka u ćeliji ne broje, iako ih tablica u `content` nema. Fusnota u v2 nema, pa se njihovo oblikovanje broji.
+- Ne broji se ni ono što `content` ima, a uvoz ne sprema: jednostruko podcrtavanje običnog teksta, formule te brojevi i razine popisa. To WEB navodi zasebnom rečenicom.
+- **Brojanje se mijenja kad uvoz prijeđe na dokument v5:** tada se oblikovanje u ćeliji doista gubi i mora se početi brojiti.
 - `kind` je kratka oznaka (`^[a-z][A-Za-z0-9]{0,63}$`), jednom po popisu, poredana po abecedi. Popis oznaka **nije zatvoren**: nepoznatu oznaku WEB prikazuje općim tekstom.
 - `count` je cijeli broj od 1. Popis ima najviše 32 stavke.
 - Samo oznake i brojevi, nikad tekst, boja ni odredište poveznice.
@@ -95,18 +98,18 @@ Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, co
 | `kind`           | Značenje za prikaz                                                                                                                                                        | `count` broji   |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | `alignment`      | poravnanje koje nije lijevo (sredina, desno, obostrano)                                                                                                                   | odlomke         |
-| `bold`           | podebljano u ćeliji tablice, fusnoti ili iz stila                                                                                                                         | dijelove teksta |
+| `bold`           | podebljano u fusnoti ili iz stila                                                                                                                                         | dijelove teksta |
 | `caps`           | velika ili mala velika slova kao oblikovanje (tekst ostaje kako je upisan)                                                                                                | dijelove teksta |
 | `color`          | boja teksta koja nije crna ni automatska                                                                                                                                  | dijelove teksta |
 | `fontSize`       | veličina slova zadana u samom tekstu                                                                                                                                      | dijelove teksta |
-| `headingLevel`   | naslovi razine 4 do 9 (postaju razina 3) i naslovi u ćeliji tablice (postaju tekst)                                                                                       | naslove         |
+| `headingLevel`   | naslovi razine 4 do 9 (postaju razina 3) i naslovi u fusnoti (postaju tekst)                                                                                              | naslove         |
 | `headingNumber`  | broj ili oznaka numeriranog naslova                                                                                                                                       | naslove         |
 | `highlight`      | isticanje ili sjenčanje teksta                                                                                                                                            | dijelove teksta |
 | `indent`         | uvlaka zadana na samom odlomku                                                                                                                                            | odlomke         |
-| `italic`         | kurziv u ćeliji tablice, fusnoti ili iz stila                                                                                                                             | dijelove teksta |
-| `lineBreak`      | prijelom retka, i kraj odlomka u ćeliji ili fusnoti (postaje razmak)                                                                                                      | prijelome       |
+| `italic`         | kurziv u fusnoti ili iz stila                                                                                                                                             | dijelove teksta |
+| `lineBreak`      | prijelom retka, i kraj odlomka u fusnoti (postaje razmak)                                                                                                                 | prijelome       |
 | `link`           | odredište poveznice (tekst poveznice ostaje)                                                                                                                              | poveznice       |
-| `listMarker`     | broj ili znak stavke popisa u ćeliji tablice ili fusnoti te citata u popisu                                                                                               | stavke          |
+| `listMarker`     | broj stavke popisa u ćeliji tablice, broj ili znak stavke u fusnoti te citata u popisu                                                                                    | stavke          |
 | `pageBreak`      | prijelom stranice, stupca ili odjeljka zadan u samom tekstu                                                                                                               | prijelome       |
 | `strikethrough`  | precrtano, jednostruko i dvostruko                                                                                                                                        | dijelove teksta |
 | `subscript`      | indeks (spušteni tekst)                                                                                                                                                   | dijelove teksta |

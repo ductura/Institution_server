@@ -7,7 +7,7 @@ import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
 
 import { W_NS } from "./convert.ts";
 import { createFormatting, FORMATTING_OMITTED_KINDS } from "./formatting.ts";
-import { readDocxV4 } from "./index.ts";
+import { readDocx, readDocxV4 } from "./index.ts";
 import type { XmlElement } from "./xml.ts";
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
@@ -67,13 +67,14 @@ const numbering = `<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:numFm
 const style = (id: string, type: string, inner: string, name = id) =>
   `<w:style w:type="${type}" w:styleId="${id}"><w:name w:val="${name}"/>${inner}</w:style>`;
 const NOTE = '<w:r><w:footnoteReference w:id="1"/></w:r>';
-const note = (runs: string) => ({ footnotes: `<w:footnote w:id="1">${p(runs)}</w:footnote>` });
+const noteOf = (content: string) => `<w:footnote w:id="1">${content}</w:footnote>`;
+const note = (runs: string) => ({ footnotes: noteOf(p(runs)) });
 
 /** For each kind a file with it, and the same file without it. */
 const CASES: [kind: string, having: string, without: string, parts?: Parts][] = [
   ["alignment", p(r(), '<w:jc w:val="center"/>'), p(r(), '<w:jc w:val="left"/>')],
   ["alignment", p(r(), '<w:jc w:val="both"/>'), p("", '<w:jc w:val="both"/>')],
-  ["bold", cell(p(r("<w:b/>"))), p(r("<w:b/>"))],
+  ["bold", p(r() + NOTE), cell(p(r("<w:b/>"))), note(r("<w:b/>"))],
   ["caps", p(r("<w:caps/>")), p(r('<w:caps w:val="0"/>'))],
   ["caps", p(r("<w:smallCaps/>")), p()],
   ["color", p(r('<w:color w:val="FF0000"/>')), p(r('<w:color w:val="auto"/>'))],
@@ -83,9 +84,9 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["highlight", p(r('<w:highlight w:val="yellow"/>')), p(r('<w:highlight w:val="none"/>'))],
   ["highlight", p(r('<w:shd w:fill="FFFF00"/>')), p(r('<w:shd w:fill="auto"/>'))],
   ["indent", p(r(), '<w:ind w:left="720"/>'), p(r(), '<w:ind w:left="0"/>')],
-  ["italic", cell(p(r("<w:i/>"))), p(r("<w:i/>"))],
+  ["italic", p(r() + NOTE), cell(p(r("<w:i/>"))), note(r("<w:i/>"))],
   ["lineBreak", p(`${r()}<w:r><w:br/></w:r>${r()}`), p(r() + r())],
-  ["lineBreak", cell(p() + p()), cell(p() + p(""))],
+  ["lineBreak", p(r() + NOTE), cell(p() + p()), { footnotes: noteOf(p() + p() + p("")) }],
   ["link", p(`<w:hyperlink r:id="rId9">${r()}</w:hyperlink>`), p()],
   ["link", p(`<w:hyperlink w:anchor="a">${r()}</w:hyperlink>`), p('<w:hyperlink r:id="rId9"/>')],
   ["listMarker", cell(p(r(), LISTED)), p(r(), LISTED), { numbering }],
@@ -263,6 +264,82 @@ describe("formatting in footnotes and tables", () => {
     const result = read(big);
     expect(result.omitted).toEqual([{ omittedKind: "table", count: 1 }]);
     expect(result.formattingOmitted).toEqual([{ kind: "strikethrough", count: 1 }]);
+  });
+});
+
+describe("what the review lists against what each of the two readers carries", () => {
+  /** One DOCX through the reader of the review and the one of work.imports.post. */
+  const both = (body: string, parts?: Parts) => {
+    const review = read(body, parts);
+    const stored = readDocx(pack(body, parts), IMPORT_READ_LIMITS);
+    if (!stored.ok) throw new Error(stored.code);
+    return {
+      lost: Object.fromEntries(review.formattingOmitted.map(({ kind, count }) => [kind, count])),
+      review: review.content.nodes,
+      stored: stored.content.nodes,
+    };
+  };
+  const BULLET = `<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>`;
+
+  it("leaves out what only the import keeps: the marks and blocks of a cell", () => {
+    const body = cell(
+      p(r("<w:b/>", "Zaglavlje")) +
+        p(r("<w:i/>", "Kurziv")) +
+        p(r("", "Naslov"), outline(1)) +
+        p(r("", "Stavka"), LISTED),
+    );
+    const { lost, review, stored } = both(body, { numbering: BULLET });
+    expect(review).toMatchObject([{ type: "table", rows: [["Zaglavlje Kurziv Naslov Stavka"]] }]);
+    expect(stored).toMatchObject([
+      { type: "paragraph", children: [{ text: "Zaglavlje", marks: ["bold"] }] },
+      { type: "paragraph", children: [{ text: "Kurziv", marks: ["italic"] }] },
+      { type: "heading", level: 2, children: [{ text: "Naslov" }] },
+      { type: "bulletItem", children: [{ text: "Stavka" }] },
+    ]);
+    expect(lost).toEqual({});
+  });
+
+  it("leaves out what only the review shows: underline, lists and formulas", () => {
+    const formula = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>";
+    const body =
+      p(r('<w:u w:val="single"/>')) + p(r(), LISTED.replace('"0"', '"1"')) + p(r() + formula);
+    const second = numbering.replace(
+      "</w:abstractNum>",
+      (end) =>
+        `<w:lvl w:ilvl="1"><w:numFmt w:val="decimal"/><w:lvlText w:val="%2."/></w:lvl>${end}`,
+    );
+    const { lost, review, stored } = both(body, { numbering: second });
+    expect(review).toMatchObject([
+      { children: [{ marks: ["underline", "imported"] }] },
+      { type: "orderedItem", level: 1 },
+      { children: [{ type: "text" }, { type: "inlineFormula", tex: "x" }] },
+    ]);
+    expect(stored).toMatchObject([
+      { children: [{ marks: [] }] },
+      { type: "bulletItem" },
+      { children: [{ type: "text", text: "Tekst" }] },
+    ]);
+    expect(JSON.stringify(stored)).not.toMatch(/underline|level|formula/iu);
+    expect(lost).toEqual({});
+  });
+
+  it("lists what neither has: the italic of a footnote, a number, a deep heading in a cell", () => {
+    const body =
+      p(r() + NOTE) + cell(p(r('<w:u w:val="single"/>'), LISTED) + p(r("<w:strike/>"), outline(5)));
+    const { lost, review, stored } = both(body, { numbering, ...note(r("<w:i/>", "Napomena")) });
+    expect(review).toMatchObject([
+      { children: [{ type: "text" }, { type: "footnote", text: "Napomena" }] },
+      { type: "table" },
+    ]);
+    expect(JSON.stringify(stored)).not.toContain("Napomena");
+    expect(stored).toMatchObject([{}, { type: "bulletItem" }, { type: "heading", level: 3 }]);
+    expect(lost).toEqual({
+      headingLevel: 1,
+      italic: 1,
+      listMarker: 1,
+      strikethrough: 1,
+      underline: 1,
+    });
   });
 });
 

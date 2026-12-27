@@ -1,5 +1,7 @@
 // The formatting of a DOCX that the content does not carry (UVOZ-IZOSTAVLJENO-SRV), counted by
-// kind for the review of an import. Only kinds and numbers, never text, a colour or a link target.
+// kind for the review of an import. Counted is what neither the review shows nor the import keeps:
+// work.imports.post still stores document v2 (convert.ts), which reads a table as paragraphs, so
+// the bold, italic, headings, list items and paragraphs of a cell are not lost. Only kinds and numbers, never text, a colour or a link target.
 //
 // A kind of text counts stretches: neighbouring runs of one paragraph that share it are one, as
 // Word splits a stretch into runs of its own. How a text looks is read as Word reads it: from the
@@ -169,6 +171,11 @@ function createStyles(root: XmlElement | null) {
 
 /** A private-use character is a symbol only in its font; the content keeps the code, not the font. */
 const PRIVATE_USE = /\p{Co}/gu;
+/**
+ * Where a text stands. The review shows a cell and a footnote as plain text; the import keeps the
+ * paragraphs of a cell with their kind and marks, and has no footnotes.
+ */
+export type Place = "body" | "cell" | "footnote";
 const hasText = (run: Run) => ("text" in run ? run.text.trim() !== "" : "formula" in run);
 export type Formatting = ReturnType<typeof createFormatting>;
 
@@ -236,28 +243,30 @@ export function createFormatting(root: XmlElement | null) {
       )
         lose("indent");
     },
-    /**
-     * Counts what the text of a read paragraph loses. In a `plain` place (a table cell or a
-     * footnote holds text only) nothing is carried, a heading or a list marker neither.
-     */
-    text(kind: BlockKind | ListKind, runs: readonly Run[], plain: boolean): void {
+    /** Counts what the text of a read paragraph loses in both the review and the import. */
+    text(kind: BlockKind | ListKind, runs: readonly Run[], place: Place): void {
       if (!runs.some(hasText)) return;
       if (kind.kind === "heading") {
-        if (plain || kind.deep) lose("headingLevel");
+        if (place === "footnote" || kind.deep) lose("headingLevel");
         if (kind.numbered) lose("headingNumber");
-      } else if (kind.kind === "quote" ? kind.numbered : plain && kind.kind !== "paragraph") {
+      } else if (kind.kind === "quote") {
+        if (kind.numbered) lose("listMarker");
+      } else if (
+        // The import keeps an item of a cell as a bullet: only its number is lost.
+        (place === "cell" && kind.kind === "orderedItem") ||
+        (place === "footnote" && kind.kind !== "paragraph")
+      )
         lose("listMarker");
-      }
       let before: readonly FormattingKind[] = [];
       for (const run of runs) {
         if (!("text" in run) || !hasText(run)) continue;
         const lost = (run.formatting ?? []).filter(
           (one) =>
-            plain ||
             !(
-              (one === "bold" && run.marks.includes("bold")) ||
-              (one === "italic" && run.marks.includes("italic")) ||
-              (one === "underline" && run.underline === true)
+              (place !== "footnote" &&
+                (one === "bold" || one === "italic") &&
+                run.marks.includes(one)) ||
+              (place === "body" && one === "underline" && run.underline === true)
             ),
         );
         for (const one of lost) if (!before.includes(one)) lose(one);
