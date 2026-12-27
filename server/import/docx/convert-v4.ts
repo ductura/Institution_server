@@ -21,24 +21,26 @@
 import { createHash } from "node:crypto";
 
 import {
-  isAllowedText,
-  isAllowedTrimmedText,
-  MAX_EVIDENCE_SEGMENT_BYTES,
-  MAX_FOOTNOTE_TEXT_CODE_POINTS,
-  MAX_FORMULA_TEX_CODE_POINTS,
-  MAX_INLINE_FORMULA_TEX_CODE_POINTS,
-  MAX_TABLE_CELLS,
-  MAX_TABLE_CELL_CODE_POINTS,
-  newNodeId,
-  validateDocumentV4,
   type DocumentNodeV4,
   type DocumentNodeV5,
   type ImageNode,
   type InlineNodeV4,
+  isAllowedText,
+  isAllowedTrimmedText,
   type MarkV4,
+  MAX_EVIDENCE_SEGMENT_BYTES,
+  MAX_FOOTNOTE_TEXT_CODE_POINTS,
+  MAX_FORMULA_TEX_CODE_POINTS,
+  MAX_INLINE_FORMULA_TEX_CODE_POINTS,
+  MAX_TABLE_CELL_CODE_POINTS,
+  MAX_TABLE_CELLS,
+  newNodeId,
+  nfcOf,
   type TableMerge,
   type TableNode,
   type TextNodeV4,
+  TextOutOfBounds,
+  validateDocumentV4,
 } from "../../domain/index.ts";
 import {
   IMPORT_OMITTED_KINDS_V2,
@@ -47,7 +49,6 @@ import {
   type ImportTraceV1,
 } from "../../contracts/index.ts";
 
-import { nfcOf, TextOutOfBounds } from "../bounded-text/index.ts";
 import {
   childW,
   cleanText,

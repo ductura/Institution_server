@@ -10,5 +10,6 @@ Uvoz i izvoz literature rada (SRV-LIT-UVOZ): datoteke iz Zotera i Mendeleya u Bi
 - Imena osoba u BibTeX-u: izvoz piše `{Prezime}, {Ime}`, svaki dio u svojim zagradama, pa zarez, riječ „and” i razmak u dijelu imena ostaju u tom dijelu i nakon ponovnog uvoza. Uvoz dijeli ime na zarezima izvan zagrada; kod „Prezime, Jr, Ime” sve prije zadnjeg zareza je prezime (zapis nema polje sufiksa), a „and others” nije osoba. RIS nema grupiranje: zarez u prezimenu čita se na prvom zarezu (granica formata).
 - `judgeCandidate(candidate, existing)` (SRV-LIT-UVOZ-ATOM) odlučuje o jednom unosu prema popisu kakav je sada: ponavljanje (DOI, inače naslov) ima prednost pred granicom, a popis na `MAX_DOCUMENT_SOURCES` ne prima ništa novo (`list_full`). Uvoznik ga zove za svaki unos u transakciji koja drži zaključavanje popisa rada (isto kao `save_work_source`), nad popisom pročitanim pod njim (`server/database/work-sources`). `planImport` odlučuje isto za cijelu datoteku odjednom.
 - Najviše 500 unosa po datoteci (`MAX_IMPORT_ENTRIES`).
+- Polje BibTeX-a koje nijedno polje zapisa ne može primiti ne normalizira se; unos koji bi ga sačuvao odbija se kao `invalid_record`, a ostali unosi iz iste datoteke čitaju se dalje.
 
 Ništa ne ocjenjuje i ne blokira predaju (D-222).

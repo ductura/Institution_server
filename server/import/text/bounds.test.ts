@@ -1,56 +1,19 @@
-// What text an import takes: the bound itself, and that the readers keep to it (PDF: ../pdf/read-pdf.test.ts). Invented text only.
+// What text an import takes: every reader keeps to the bound of server/domain/text (PDF: ../pdf/read-pdf.test.ts). Invented text only.
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
+import { MAX_COMBINING_MARKS } from "../../domain/index.ts";
 import { enc } from "../../../test-support/text-import/index.ts";
 import { readDocx, readDocxV4 } from "../docx/index.ts";
 import { readMarkdown } from "../markdown/index.ts";
 import { readOdt } from "../odt/index.ts";
 import { readTex } from "../tex/index.ts";
 
-import { bounded, MAX_COMBINING_MARKS, nfcOf, TextOutOfBounds } from "./index.ts";
-
 const ACUTE = "\u0301";
 const MOST = ACUTE.repeat(MAX_COMBINING_MARKS);
 const limits = IMPORT_READ_LIMITS;
 const TOO_LARGE = { ok: false, code: "CONTENT_TOO_LARGE" };
-
-describe("bounded text", () => {
-  it("is given back as it was written", () => {
-    for (const text of ["", "Šuma", "S\u030cuma", `x${MOST}`, `${MOST}x${MOST}`]) {
-      expect(bounded(text)).toBe(text);
-      expect(nfcOf(text)).toBe(text.normalize("NFC"));
-    }
-  });
-
-  it("is refused one mark above the bound, before it is normalized", () => {
-    const spy = vi.spyOn(String.prototype, "normalize");
-    expect(() => nfcOf(`x${MOST}${ACUTE}y`)).toThrow(TextOutOfBounds);
-    expect(spy).not.toHaveBeenCalled();
-    spy.mockRestore();
-  });
-
-  it("counts marks, not UTF-16 units", () => {
-    const wide = "\u{1d165}";
-    expect(bounded(wide.repeat(MAX_COMBINING_MARKS))).toHaveLength(2 * MAX_COMBINING_MARKS);
-    expect(() => bounded(wide.repeat(MAX_COMBINING_MARKS + 1))).toThrow(TextOutOfBounds);
-  });
-
-  it.each([
-    ["one letter", "\u{16d68}"],
-    ["two letters in turn", "\u1161\u{16d68}"],
-  ])("counts letters that join the one before them (%s)", (_name, letters) => {
-    const most = letters.repeat(MAX_COMBINING_MARKS / [...letters].length);
-    expect(bounded(`x${most}`)).toBe(`x${most}`);
-    expect(() => bounded(`x${most}\u{16d68}`)).toThrow(TextOutOfBounds);
-  });
-
-  it("takes ordinary Korean text written in parts", () => {
-    const text = "\ud55c\uad6d\uc5b4 \ubb38\uc7a5. ".repeat(MAX_COMBINING_MARKS);
-    expect(nfcOf(text.normalize("NFD"))).toBe(text);
-  });
-});
 
 const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const PACKAGE = "http://schemas.openxmlformats.org/package/2006";

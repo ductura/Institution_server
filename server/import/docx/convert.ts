@@ -10,20 +10,20 @@
 // insertions, deletions and comments. Text is NFC, without the FORBIDDEN code
 // points of document v2, a control character becoming a space.
 import {
-  canonicalMarks,
-  isForbiddenCodePoint,
-  newNodeId,
   type BulletListStyle,
+  canonicalMarks,
   type DocumentNodeV2,
   type HeadingLevel,
   type InlineNode,
+  isForbiddenCodePoint,
   type ListLevelV5,
   type Mark,
+  newNodeId,
+  nfcOf,
   type OrderedListStyle,
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
-import { nfcOf } from "../bounded-text/index.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";

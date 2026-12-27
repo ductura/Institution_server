@@ -6,10 +6,17 @@
 // into `omitted`, everything else into the reader's `ignored` count. Only
 // kinds and numbers leave this module, never the text that was left out.
 import {
+  bounded,
+  type CanonicalDocumentV4,
   canonicalizeJcs,
   CODE_LANGUAGES,
+  type CodeLanguage,
+  type DocumentNodeV4,
+  type DocumentSource,
+  type InlineNodeV4,
   isAllowedText,
   isAllowedTrimmedText,
+  type MarkV4,
   MAX_EVIDENCE_SEGMENT_BYTES,
   MAX_FIGURE_TEXT_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
@@ -17,15 +24,11 @@ import {
   MAX_TABLE_CELL_CODE_POINTS,
   MAX_TABLE_CELLS,
   newNodeId,
-  validateDocumentV4,
-  type CanonicalDocumentV4,
-  type CodeLanguage,
-  type DocumentNodeV4,
-  type DocumentSource,
-  type InlineNodeV4,
-  type MarkV4,
+  nfcOf,
   type SourceId,
   type TextNodeV4,
+  TextOutOfBounds,
+  validateDocumentV4,
 } from "../../domain/index.ts";
 import {
   IMPORT_OMITTED_KINDS_V2,
@@ -33,7 +36,6 @@ import {
   type ImportOmittedV2,
 } from "../../contracts/index.ts";
 
-import { bounded, nfcOf, TextOutOfBounds } from "../bounded-text/index.ts";
 import type { IrBlock, IrInline, IrResult } from "./ir.ts";
 
 /** Most code points of an inline formula (document v4 §4.1). */
