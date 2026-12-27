@@ -83,3 +83,39 @@ Granice: oblik kojeg u v5 nema postaje najbliži (`a.` postaje `a)`, `01.` posta
 `POST /api/v1/works/{documentId}/imports/review` (ugovor API-ja 1.510.0): isti ulaz, ista vrata, iste granice i greške te isti oblik odgovora kao pregled s popisima, ali se ne sprema ništa, ni privitak. `content` nema bloka `image`, a svaka slika iz DOCX-a broji se u `omitted` kao `image`, i ona koju bi pregled s popisima spremio.
 
 WEB ovu rutu zove dok student još odlučuje. Kad student prihvati uvoz, ista datoteka ide na `work.imports.preview-lists.post`, koji sprema slike i vraća sadržaj s njima. Svaki poziv daje novi `importId` i nove id-jeve blokova, pa se u rad dodaje sadržaj drugog odgovora.
+
+### Izostavljeno oblikovanje: `formattingOmitted` (UVOZ-IZOSTAVLJENO-SRV)
+
+Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, count }]`: oblikovanje koje je u DOCX-u, a u `content` ga nema. Ostali pregledi to polje nemaju, a `omitted` i manifest su nepromijenjeni. Poslužitelj ga šalje uvijek: `[]` znači da ništa s popisa nije izostavljeno. Polja nema samo u odgovoru starijeg poslužitelja, pa je u ugovoru neobavezno.
+
+- `kind` je kratka oznaka (`^[a-z][A-Za-z0-9]{0,63}$`), jednom po popisu, poredana po abecedi. Popis oznaka **nije zatvoren**: nepoznatu oznaku WEB prikazuje općim tekstom.
+- `count` je cijeli broj od 1. Popis ima najviše 32 stavke.
+- Samo oznake i brojevi, nikad tekst, boja ni odredište poveznice.
+
+| `kind`           | Značenje za prikaz                                                                      | `count` broji   |
+| ---------------- | --------------------------------------------------------------------------------------- | --------------- |
+| `alignment`      | poravnanje koje nije lijevo (sredina, desno, obostrano)                                 | odlomke         |
+| `bold`           | podebljano u ćeliji tablice, fusnoti ili iz stila                                       | dijelove teksta |
+| `caps`           | velika ili mala velika slova kao oblikovanje (tekst ostaje kako je upisan)              | dijelove teksta |
+| `color`          | boja teksta koja nije crna ni automatska                                                | dijelove teksta |
+| `fontSize`       | veličina slova zadana u samom tekstu                                                    | dijelove teksta |
+| `headingLevel`   | naslovi razine 4 do 9 (postaju razina 3) i naslovi u ćeliji tablice (postaju tekst)     | naslove         |
+| `headingNumber`  | broj ili oznaka numeriranog naslova                                                     | naslove         |
+| `highlight`      | isticanje ili sjenčanje teksta                                                          | dijelove teksta |
+| `indent`         | uvlaka zadana na samom odlomku                                                          | odlomke         |
+| `italic`         | kurziv u ćeliji tablice, fusnoti ili iz stila                                           | dijelove teksta |
+| `lineBreak`      | prijelom retka, i kraj odlomka u ćeliji ili fusnoti (postaje razmak)                    | prijelome       |
+| `link`           | odredište poveznice (tekst poveznice ostaje)                                            | poveznice       |
+| `listMarker`     | broj ili znak stavke popisa u ćeliji tablice ili fusnoti te citata u popisu             | stavke          |
+| `pageBreak`      | prijelom stranice, stupca ili odjeljka zadan u samom tekstu                             | prijelome       |
+| `strikethrough`  | precrtano, jednostruko i dvostruko                                                      | dijelove teksta |
+| `subscript`      | indeks (spušteni tekst)                                                                 | dijelove teksta |
+| `superscript`    | eksponent (podignuti tekst)                                                             | dijelove teksta |
+| `symbol`         | **izgubljen sadržaj**: znak umetnut iz fonta sa simbolima, kojeg u tekstu više nema     | znakove         |
+| `tab`            | tabulator (postaje razmak)                                                              | tabulatore      |
+| `underline`      | jednostruko podcrtano u ćeliji tablice, fusnoti ili iz stila                            | dijelove teksta |
+| `underlineStyle` | podcrtavanje koje nije jednostruko (dvostruko, valovito, točkasto); ne ostaje ni obično | dijelove teksta |
+
+Dio teksta je neprekinut niz istog oblikovanja unutar odlomka, koliko god ga Word razlomio. Izgled se čita kao u Wordu: iz samog teksta, pa stila znaka, stila odlomka i zadanih postavki datoteke; veličina, uvlaka i prijelom broje se samo kad su zadani izravno. Izgled koji naslovu, citatu i poveznici daje njihov stil ne broji se. Fusnota ili tablica izostavljena u cijelosti ostaje u `omitted` i njezino se oblikovanje ne broji dvaput.
+
+Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boje, stil tablice) i oblik oznake popisa sveden na najbliži.

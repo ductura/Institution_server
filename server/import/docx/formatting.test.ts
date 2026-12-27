@@ -1,0 +1,238 @@
+// UVOZ-IZOSTAVLJENO-SRV: the formatting of a DOCX the content does not carry, by kind. Packages
+// are built in memory with invented text.
+import { strToU8, zipSync } from "fflate";
+import { describe, expect, it } from "vitest";
+
+import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
+
+import { FORMATTING_OMITTED_KINDS } from "./formatting.ts";
+import { readDocxV4 } from "./index.ts";
+
+const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const PKG = "http://schemas.openxmlformats.org/package/2006";
+const TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml";
+const MATH = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+
+type Parts = { styles?: string; numbering?: string; footnotes?: string };
+
+function pack(body: string, parts: Parts = {}): Uint8Array {
+  const extra = Object.entries(parts);
+  return zipSync({
+    "[Content_Types].xml": strToU8(
+      `${HEAD}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${TYPE}.document.main+xml"/></Types>`,
+    ),
+    "_rels/.rels": strToU8(
+      `${HEAD}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    ),
+    "word/_rels/document.xml.rels": strToU8(
+      `${HEAD}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId9" Type="${REL}/hyperlink" Target="https://example.invalid/" TargetMode="External"/>${extra.map(([name], i) => `<Relationship Id="rId${i + 1}" Type="${REL}/${name}" Target="${name}.xml"/>`).join("")}</Relationships>`,
+    ),
+    "word/document.xml": strToU8(
+      `${HEAD}<w:document ${W} ${MATH} xmlns:r="${REL}"><w:body>${body}</w:body></w:document>`,
+    ),
+    ...Object.fromEntries(
+      extra.map(([name, xml]) => [
+        `word/${name}.xml`,
+        strToU8(`${HEAD}<w:${name} ${W}>${xml}</w:${name}>`),
+      ]),
+    ),
+  });
+}
+
+function read(body: string, parts?: Parts) {
+  const result = readDocxV4(
+    pack(body, parts),
+    IMPORT_READ_LIMITS,
+    undefined,
+    undefined,
+    false,
+    true,
+  );
+  if (!result.ok) throw new Error(result.code);
+  return result;
+}
+const lost = (body: string, parts?: Parts) =>
+  Object.fromEntries(read(body, parts).formattingOmitted.map(({ kind, count }) => [kind, count]));
+
+const r = (rPr = "", text = "Tekst") => `<w:r><w:rPr>${rPr}</w:rPr><w:t>${text}</w:t></w:r>`;
+const p = (runs = r(), pPr = "") => `<w:p><w:pPr>${pPr}</w:pPr>${runs}</w:p>`;
+const cell = (content: string) => `<w:tbl><w:tr><w:tc>${content}</w:tc></w:tr></w:tbl>`;
+const outline = (level: number) => `<w:outlineLvl w:val="${level}"/>`;
+const LISTED = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>';
+const numbering = `<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>`;
+const style = (id: string, type: string, inner: string, name = id) =>
+  `<w:style w:type="${type}" w:styleId="${id}"><w:name w:val="${name}"/>${inner}</w:style>`;
+const NOTE = '<w:r><w:footnoteReference w:id="1"/></w:r>';
+const note = (runs: string) => ({ footnotes: `<w:footnote w:id="1">${p(runs)}</w:footnote>` });
+
+/** For each kind a file with it, and the same file without it. */
+const CASES: [kind: string, having: string, without: string, parts?: Parts][] = [
+  ["alignment", p(r(), '<w:jc w:val="center"/>'), p(r(), '<w:jc w:val="left"/>')],
+  ["alignment", p(r(), '<w:jc w:val="both"/>'), p("", '<w:jc w:val="both"/>')],
+  ["bold", cell(p(r("<w:b/>"))), p(r("<w:b/>"))],
+  ["caps", p(r("<w:caps/>")), p(r('<w:caps w:val="0"/>'))],
+  ["caps", p(r("<w:smallCaps/>")), p()],
+  ["color", p(r('<w:color w:val="FF0000"/>')), p(r('<w:color w:val="auto"/>'))],
+  ["fontSize", p(r('<w:sz w:val="40"/>')), p(r('<w:szCs w:val="40"/>'))],
+  ["headingLevel", p(r(), outline(3)), p(r(), outline(2))],
+  ["headingNumber", p(r(), outline(0) + LISTED), p(r(), outline(0)), { numbering }],
+  ["highlight", p(r('<w:highlight w:val="yellow"/>')), p(r('<w:highlight w:val="none"/>'))],
+  ["highlight", p(r('<w:shd w:fill="FFFF00"/>')), p(r('<w:shd w:fill="auto"/>'))],
+  ["indent", p(r(), '<w:ind w:left="720"/>'), p(r(), '<w:ind w:left="0"/>')],
+  ["italic", cell(p(r("<w:i/>"))), p(r("<w:i/>"))],
+  ["lineBreak", p(`${r()}<w:r><w:br/></w:r>${r()}`), p(r() + r())],
+  ["lineBreak", cell(p() + p()), cell(p() + p(""))],
+  ["link", p(`<w:hyperlink r:id="rId9">${r()}</w:hyperlink>`), p()],
+  ["link", p(`<w:hyperlink w:anchor="a">${r()}</w:hyperlink>`), p('<w:hyperlink r:id="rId9"/>')],
+  ["listMarker", cell(p(r(), LISTED)), p(r(), LISTED), { numbering }],
+  ["pageBreak", p(`${r()}<w:r><w:br w:type="page"/></w:r>`), p()],
+  ["pageBreak", p(r(), "<w:pageBreakBefore/>"), p(r(), '<w:pageBreakBefore w:val="0"/>')],
+  ["pageBreak", p(r(), "<w:sectPr/>"), p(r(), '<w:sectPr><w:type w:val="continuous"/></w:sectPr>')],
+  ["strikethrough", p(r("<w:strike/>")), p(r('<w:strike w:val="false"/>'))],
+  ["strikethrough", p(r("<w:dstrike/>")), p()],
+  ["subscript", p(r('<w:vertAlign w:val="subscript"/>')), p(r('<w:vertAlign w:val="baseline"/>'))],
+  ["superscript", p(r('<w:vertAlign w:val="superscript"/>')), p()],
+  ["symbol", p(`${r()}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r>`), p()],
+  ["tab", p(`${r()}<w:r><w:tab/></w:r>${r()}`), p()],
+  ["underline", cell(p(r('<w:u w:val="single"/>'))), p(r('<w:u w:val="single"/>'))],
+  ["underlineStyle", p(r('<w:u w:val="double"/>')), p(r('<w:u w:val="none"/>'))],
+];
+
+describe("the formatting a DOCX import leaves out", () => {
+  it.each(CASES)("counts %s only when the file has it (%#)", (kind, having, without, parts) => {
+    expect(lost(having, parts)).toEqual({ [kind]: 1 });
+    expect(lost(without, parts)).toEqual({});
+  });
+
+  it("has a case for every kind, in code unit order", () => {
+    expect([...new Set(CASES.map(([kind]) => kind))]).toEqual([...FORMATTING_OMITTED_KINDS]);
+    expect([...FORMATTING_OMITTED_KINDS].sort()).toEqual([...FORMATTING_OMITTED_KINDS]);
+  });
+
+  it("lists several kinds at once, once each and in order", () => {
+    const body =
+      p(r("<w:strike/><w:b/>") + r('<w:color w:val="00B050"/>'), '<w:jc w:val="right"/>') +
+      p(r('<w:u w:val="wave"/>'), outline(4)) +
+      p(`<w:hyperlink r:id="rId9">${r("<w:strike/>")}</w:hyperlink>`);
+    expect(read(body).formattingOmitted).toEqual([
+      { kind: "alignment", count: 1 },
+      { kind: "color", count: 1 },
+      { kind: "headingLevel", count: 1 },
+      { kind: "link", count: 1 },
+      { kind: "strikethrough", count: 2 },
+      { kind: "underlineStyle", count: 1 },
+    ]);
+  });
+
+  it("counts a stretch of text once however Word splits it, and every symbol", () => {
+    const red = '<w:color w:val="FF0000"/>';
+    expect(lost(p(r(red) + r(`${red}<w:b/>`) + r("", " ") + r(red)))).toEqual({ color: 1 });
+    expect(lost(p(r(red) + r() + r(red)) + p(r(red)))).toEqual({ color: 3 });
+    const sym = '<w:sym w:font="Symbol" w:char="F061"/>';
+    expect(lost(p(`<w:r>${sym}${sym}<w:t>a</w:t>${sym}</w:r>`))).toEqual({ symbol: 3 });
+  });
+
+  it("counts nothing in deleted text and in the instruction of a field", () => {
+    const field = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`;
+    const inner = '<w:r><w:tab/><w:br/><w:sym w:font="Symbol" w:char="F061"/></w:r>';
+    expect(lost(p(`${r()}<w:del>${r("<w:strike/>")}</w:del>`))).toEqual({});
+    expect(lost(p(field("begin") + inner + field("separate") + r() + field("end")))).toEqual({});
+  });
+});
+
+describe("formatting from styles", () => {
+  const styles =
+    `<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults>` +
+    style("Base", "paragraph", '<w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:b/></w:rPr>') +
+    style(
+      "Own",
+      "paragraph",
+      '<w:basedOn w:val="Base"/><w:pPr><w:ind w:left="720"/><w:pageBreakBefore/></w:pPr><w:rPr><w:strike/><w:sz w:val="40"/></w:rPr>',
+    ) +
+    style("Strong", "character", "<w:rPr><w:b/></w:rPr>") +
+    style(
+      "Hyperlink",
+      "character",
+      '<w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr>',
+    ) +
+    style(
+      "H1",
+      "paragraph",
+      '<w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:color w:val="2F5496"/></w:rPr>',
+      "heading 1",
+    );
+  const own = '<w:pStyle w:val="Own"/>';
+
+  it("reads the paragraph style with its base, without its size, indent and break", () => {
+    expect(lost(p(r(), own), { styles })).toEqual({ alignment: 1, bold: 1, strikethrough: 1 });
+  });
+  it("lets the paragraph and the run undo what a style sets", () => {
+    const plain = r('<w:b w:val="0"/><w:strike w:val="0"/>');
+    expect(lost(p(plain, `${own}<w:jc w:val="left"/>`), { styles })).toEqual({});
+  });
+  it("counts the bold of a character style, and none where the run carries it", () => {
+    expect(lost(p(r('<w:rStyle w:val="Strong"/>')), { styles })).toEqual({ bold: 1 });
+    expect(lost(p(r('<w:rStyle w:val="Strong"/><w:b/>')), { styles })).toEqual({});
+  });
+  it("counts neither the look of a heading style nor that of a link style", () => {
+    expect(lost(p(r(), '<w:pStyle w:val="H1"/>'), { styles })).toEqual({});
+    const link = `<w:hyperlink r:id="rId9">${r('<w:rStyle w:val="Hyperlink"/>')}</w:hyperlink>`;
+    expect(lost(p(link), { styles })).toEqual({ link: 1 });
+  });
+  it("reads the default paragraph style and the defaults of the file", () => {
+    const byDefault = `<w:docDefaults><w:rPrDefault><w:rPr><w:color w:val="333333"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:jc w:val="both"/></w:pPr></w:style>`;
+    expect(lost(p(), { styles: byDefault })).toEqual({ alignment: 1, color: 1 });
+  });
+  it("ends on styles based on each other", () => {
+    const loop =
+      style("A", "paragraph", '<w:basedOn w:val="B"/>') +
+      style("B", "paragraph", '<w:basedOn w:val="A"/><w:rPr><w:strike/></w:rPr>');
+    expect(lost(p(r(), '<w:pStyle w:val="A"/>'), { styles: loop })).toEqual({ strikethrough: 1 });
+  });
+});
+
+describe("formatting in footnotes and tables", () => {
+  it("counts the text of a footnote, which carries no mark", () => {
+    expect(lost(p(r() + NOTE), note(r("<w:i/>")))).toEqual({ italic: 1 });
+    expect(lost(p(r() + NOTE), note(r()))).toEqual({});
+  });
+  it("counts a footnote left out whole only as a footnote", () => {
+    const long = read(p(r() + NOTE), note(r("<w:i/>", "a".repeat(20_000))));
+    expect(long.omitted).toEqual([{ omittedKind: "footnote", count: 1 }]);
+    expect(long.formattingOmitted).toEqual([]);
+  });
+  it("counts a table read again as paragraphs once, by what the paragraphs lose", () => {
+    const big = cell(p(r("<w:b/><w:strike/>")) + p(r("", "a".repeat(20_000))));
+    const result = read(big);
+    expect(result.omitted).toEqual([{ omittedKind: "table", count: 1 }]);
+    expect(result.formattingOmitted).toEqual([{ kind: "strikethrough", count: 1 }]);
+  });
+});
+
+it("counts nothing for the readers without lists", () => {
+  const result = readDocxV4(pack(p(r("<w:strike/>"))), IMPORT_READ_LIMITS);
+  expect(result.ok && result.formattingOmitted).toEqual([]);
+});
+
+it("counts a large document within the time the reader has", () => {
+  // Styles based on one another, many runs and a table that is read twice.
+  const styles = Array.from({ length: 1000 }, (_, i) =>
+    style(`S${i}`, "paragraph", `<w:basedOn w:val="S${i + 1}"/><w:rPr><w:strike/></w:rPr>`),
+  ).join("");
+  const word = (i: number) => ((i * 2_654_435_761) >>> 0).toString(36);
+  const runs = Array.from(
+    { length: 6000 },
+    (_, i) => r('<w:color w:val="FF0000"/>', word(i)) + r("", word(i + 6000)),
+  );
+  const paragraphs = Array.from({ length: 300 }, (_, i) =>
+    p(runs.slice(i * 20, i * 20 + 20).join(""), `<w:pStyle w:val="S${i}"/>`),
+  ).join("");
+  const started = Date.now();
+  expect(lost(paragraphs + cell(p(runs.join(""))), { styles })).toEqual({
+    color: 12_000,
+    strikethrough: 300,
+  });
+  expect(Date.now() - started).toBeLessThan(2000);
+});

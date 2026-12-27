@@ -304,7 +304,7 @@ export function createImportReviewRoute(
 }
 
 function previewRoute(
-  contract: typeof PREVIEW_CONTRACT,
+  contract: typeof PREVIEW_CONTRACT | typeof REVIEW_CONTRACT,
   imports: Imports,
   sizes: ImportSizeLimiter,
   images?: ImportImageStore,
@@ -365,6 +365,8 @@ function previewRoute(
           content: preview.content,
           traces: preview.traces,
           omitted: preview.omitted,
+          // Only the review publishes it: the other previews have a closed answer without it.
+          ...(contract === REVIEW_CONTRACT ? { formattingOmitted: preview.formattingOmitted } : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
         });

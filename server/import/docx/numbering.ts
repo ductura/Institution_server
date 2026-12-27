@@ -244,8 +244,11 @@ export function createLists(numbering: XmlElement | null) {
       return item ? { kind: "bulletItem", level: at } : kind;
     }
     const number = count(instance, index);
-    if (!item) return kind;
     const { marker } = definition;
+    if (kind.kind === "heading" || kind.kind === "quote") {
+      return marker === null ? kind : { ...kind, numbered: true };
+    }
+    if (!item) return kind;
     if (marker === null) return { kind: "paragraph" };
     if (marker.kind === "bulletItem") {
       const { style } = marker;
