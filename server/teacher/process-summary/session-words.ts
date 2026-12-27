@@ -72,6 +72,9 @@ export const SESSION_WORDS_BUDGET_MS = 5_000;
 /** Events replayed between two turns of the event loop. */
 export const SESSION_WORDS_PAUSE_EVERY = 500;
 
+/** Steps and hashes of one event between two turns of the event loop. */
+export const SESSION_WORDS_PAUSE_PARTS = 20;
+
 const DEFAULT_BUDGET: SessionWordsBudget = {
   limitMs: SESSION_WORDS_BUDGET_MS,
   now: () => performance.now(),
@@ -257,7 +260,22 @@ export async function tallySessionWords(
         replayed += 1;
         if (replayed % SESSION_WORDS_PAUSE_EVERY === 0) await pause();
         if (!inTime()) throw new Error("past the time bound");
-        current = replayer.apply(current, event);
+        const parts = replayer.applyInParts?.(current, event);
+        if (!parts) {
+          current = replayer.apply(current, event);
+          continue;
+        }
+        // The first part starts right after the check above.
+        for (let index = 0; ; index += 1) {
+          const part = parts.next();
+          if (part.done) {
+            current = part.value;
+            break;
+          }
+          if (index === 0) continue;
+          if (index % SESSION_WORDS_PAUSE_PARTS === 0) await pause();
+          if (!inTime()) throw new Error("past the time bound");
+        }
       }
       const { sha256 } = await digestCanonicalDocumentV2(replayer.toCanonical(current));
       if (sha256 !== segment.finalDocumentHash) throw new Error("final hash differs");

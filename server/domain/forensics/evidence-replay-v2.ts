@@ -22,6 +22,12 @@ export type EvidenceStepReplayerV2<TDocument> = {
   load(canonical: JcsJsonValue): TDocument;
   /** Applies every step of the event exactly, or throws. Never guesses. */
   apply(document: TDocument, event: EvidenceEvent): TDocument;
+  /**
+   * `apply` in parts: it yields before every step and every hash, so a caller
+   * can stop or pause inside an event. Read to its end it returns what `apply`
+   * returns, or throws what it throws.
+   */
+  applyInParts?(document: TDocument, event: EvidenceEvent): Generator<void, TDocument, void>;
   /** JSON form whose JCS string is hashed and compared. */
   toCanonical(document: TDocument): JcsJsonValue;
   /**

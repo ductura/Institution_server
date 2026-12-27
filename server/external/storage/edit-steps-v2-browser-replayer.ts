@@ -39,6 +39,7 @@ function createBrowserReplayer(
         if (next.done) {
           return next.value;
         }
+        if (next.value === null) continue;
         if ((await sha256WebCrypto(next.value.canonical)) !== next.value.recorded) {
           refuse("removed_range_hash");
         }

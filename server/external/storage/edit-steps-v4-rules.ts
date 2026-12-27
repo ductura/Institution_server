@@ -38,7 +38,12 @@ import {
 } from "../../domain/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
-import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
+import {
+  refuse,
+  removedRangeCanonical,
+  type RemovedRangeClaim,
+  type StepBoundary,
+} from "./edit-steps-v1-rules.ts";
 import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
@@ -90,7 +95,7 @@ export type EditStepsV4Document = {
 };
 
 /** The replay of one event: yields every claim in order, returns the state. */
-export type EditStepsV4Run = Generator<RemovedRangeClaim, EditStepsV4Document, void>;
+export type EditStepsV4Run = Generator<RemovedRangeClaim | StepBoundary, EditStepsV4Document, void>;
 
 /** The inline atoms of v4 (v3 §3 and §4.1) and their attributes, required first. */
 const INLINE_ATOMS: Readonly<Record<string, { required: string[]; optional: string[] }>> = {
@@ -878,6 +883,7 @@ function* runRichEditSteps(
   }
   let { doc, sources, cover } = state;
   for (const step of parsed.steps) {
+    yield null;
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
       sources = yield* applySourceStep(sources, step);
     } else if (step.stepType === "coverSet") {

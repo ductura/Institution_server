@@ -19,6 +19,7 @@ import {
   applySheetSteps,
   applySlideSteps,
   canonicalizeJcs,
+  EDIT_STEP_FORMAT_V5,
   isEvidenceSegment,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
   MAX_EVIDENCE_SEGMENT_BYTES,
@@ -26,6 +27,7 @@ import {
   parseSheetSteps,
   parseSlideSteps,
   REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_JCS,
   REVISION_ZERO_V5_SHA256,
   SHEET_STEP_FORMAT_V1,
   sheetRevisionZeroDocument,
@@ -35,7 +37,11 @@ import {
   type SlidesDocument,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
-import { createEditStepsV1Replayer, createEditStepsV4Replayer } from "../external/storage/index.ts";
+import {
+  createEditStepsV1Replayer,
+  createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
+} from "../external/storage/index.ts";
 
 import {
   COMMIT_STEP_CHECK_BUDGET_MS,
@@ -1221,10 +1227,15 @@ describe("createEvidenceService().commit checks the steps of every kind (F4S-V4-
   const SHEET = sheetRevisionZeroDocument().sheets[0]!.id;
   const sha = (doc: unknown) => createHash("sha256").update(canonicalizeJcs(doc)).digest("hex");
 
-  type Kind = "slides" | "spreadsheet";
+  type Kind = "slides" | "spreadsheet" | "text";
   const zeroOf = (kind: Kind): unknown =>
     kind === "slides" ? slidesRevisionZeroDocument() : sheetRevisionZeroDocument();
-  const format = (kind: Kind) => (kind === "slides" ? SLIDE_STEP_FORMAT_V1 : SHEET_STEP_FORMAT_V1);
+  const format = (kind: Kind) =>
+    kind === "text"
+      ? EDIT_STEP_FORMAT_V5
+      : kind === "slides"
+        ? SLIDE_STEP_FORMAT_V1
+        : SHEET_STEP_FORMAT_V1;
   const goodSteps = (kind: Kind): unknown[] =>
     kind === "slides"
       ? [{ type: "slideAdd", slideId: SLIDE, layout: "title", index: 1 }]
@@ -1293,7 +1304,7 @@ describe("createEvidenceService().commit checks the steps of every kind (F4S-V4-
         evidenceProfileId: golden.segment.evidenceProfileId,
         maxPayloadBytes: 262144,
         transactionKnown: false,
-        documentSchemaVersion: 1,
+        documentSchemaVersion: kind === "text" ? 5 : 1,
         documentKind: kind,
         state: {
           currentRevision: 0,
@@ -1407,6 +1418,29 @@ describe("createEvidenceService().commit checks the steps of every kind (F4S-V4-
       });
     });
   }
+
+  it("stops the check of a text commit inside one event of many steps", async () => {
+    const start = JSON.parse(REVISION_ZERO_V5_JCS) as unknown;
+    const steps = Array.from({ length: 50 }, () => ({
+      stepType: "replace",
+      from: 1,
+      to: 1,
+      slice: { content: [{ type: "text", text: "a" }] },
+    }));
+    // The one event is wrong: it does not end in the document it names.
+    const body = segmentOf("text", start, [{ steps, after: start }]);
+    let reads = 0;
+    const run = (limitMs: number) => {
+      reads = 0;
+      return service("text", start, null, {
+        textReplayerOf: () => createEditStepsV5Replayer(),
+        stepCheckBudget: { limitMs, now: () => reads++ },
+      }).run(body);
+    };
+    expect((await run(10)).status).toBe("stale_base");
+    expect(reads).toBeLessThan(20);
+    expect(await run(1_000)).toEqual({ status: "invalid" });
+  });
 
   it("keeps the default bound of the check", () => {
     expect(COMMIT_STEP_CHECK_BUDGET_MS).toBe(2_000);

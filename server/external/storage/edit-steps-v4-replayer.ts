@@ -10,7 +10,8 @@ import {
 } from "../../domain/index.ts";
 
 import { blockwiseDigest } from "./edit-steps-digest.ts";
-import { refuse, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
+import { checkClaims, toEnd } from "./edit-steps-v1-replayer.ts";
+import type { RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
 import {
   editStepsV4Canonical,
   editStepsV5Canonical,
@@ -20,7 +21,6 @@ import {
   runEditStepsV4,
   runEditStepsV5,
   type EditStepsV4Document,
-  type EditStepsV4Run,
 } from "./edit-steps-v4-rules.ts";
 
 /**
@@ -48,9 +48,8 @@ export function createEditStepsV4Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V4,
     load: loadEditStepsV4Document,
-    apply(state, event: EvidenceEventV5) {
-      return applyRun(4, runEditStepsV4(state, event));
-    },
+    apply: (state, event: EvidenceEventV5) => toEnd(applyV4(state, event)),
+    applyInParts: applyV4,
     toCanonical: editStepsV4Canonical,
     digest: digestV4,
   } satisfies EvidenceStepReplayerV2<EditStepsV4Document>;
@@ -65,35 +64,34 @@ export function createEditStepsV5Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V5,
     load: loadEditStepsV5Document,
-    apply(state, event: EvidenceEventV5) {
-      if (!browserParagraphDefaults(event)) return applyRun(5, runEditStepsV5(state, event));
-      // Browser v5 writes indent:0 even on an unindented paragraph. Apply
-      // its exact PM defaults for boundary checks and removed-range hashes.
-      // Keep the older explicit-zero spelling when that is the signed result.
-      try {
-        const entered = mapIndent(state, null, 0);
-        const result = mapIndent(applyRun(5, runEditStepsV5(entered, event)), 0, null);
-        if (digestV5(result).sha256 === event.afterDocumentHash) return result;
-      } catch {
-        // The original reader below still checks every step and removal.
-      }
-      return applyRun(5, runEditStepsV5(state, event));
-    },
+    apply: (state, event: EvidenceEventV5) => toEnd(applyV5(state, event)),
+    applyInParts: applyV5,
     toCanonical: editStepsV5Canonical,
     digest: digestV5,
   } satisfies EvidenceStepReplayerV2<EditStepsV4Document>;
 }
 
-/** Runs one event, checking each claim's hash at the point the rules ask for it. */
-function applyRun(version: 4 | 5, run: EditStepsV4Run): EditStepsV4Document {
-  for (let next = run.next(); ; next = run.next()) {
-    if (next.done) {
-      return next.value;
-    }
-    if (!claimHolds(version, next.value)) {
-      refuse("removed_range_hash");
-    }
+type Parts<TResult> = Generator<void, TResult, void>;
+
+function applyV4(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
+  return checkClaims(runEditStepsV4(state, event), (claim) => claimHolds(4, claim));
+}
+
+/** A caller that stops between two parts stops the event, not only its first reading. */
+function* applyV5(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
+  const read = (from: EditStepsV4Document) =>
+    checkClaims(runEditStepsV5(from, event), (claim) => claimHolds(5, claim));
+  if (!browserParagraphDefaults(event)) return yield* read(state);
+  // Browser v5 writes indent:0 even on an unindented paragraph. Apply
+  // its exact PM defaults for boundary checks and removed-range hashes.
+  // Keep the older explicit-zero spelling when that is the signed result.
+  try {
+    const result = mapIndent(yield* read(mapIndent(state, null, 0)), 0, null);
+    if (digestV5(result).sha256 === event.afterDocumentHash) return result;
+  } catch {
+    // The original reader below still checks every step and removal.
   }
+  return yield* read(state);
 }
 
 /**
@@ -101,9 +99,11 @@ function applyRun(version: 4 | 5, run: EditStepsV4Run): EditStepsV4Document {
  * whose schema has fewer optional fields wrote it. A missing or another
  * hash never holds.
  */
-function claimHolds(version: 4 | 5, { canonical, recorded }: RemovedRangeClaim): boolean {
+function* claimHolds(version: 4 | 5, { canonical, recorded }: RemovedRangeClaim): Parts<boolean> {
+  yield;
   if (sha256Hex(canonical) === recorded) return true;
   for (const form of olderRemovedRangeForms(version, canonical)) {
+    yield;
     if (sha256Hex(form) === recorded) return true;
   }
   return false;

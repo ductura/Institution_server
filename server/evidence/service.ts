@@ -41,6 +41,7 @@ import {
 import type { EvidencePayloadLocator, EvidencePayloadStore } from "../external/storage/index.ts";
 
 import { workKindOfContext } from "./ingest/index.ts";
+import { replayWithinBudget, type ReplayBudget } from "./replay-turns/index.ts";
 import { sheetStepReplayer, verifySheetCommit } from "./sheet/index.ts";
 import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
@@ -106,7 +107,7 @@ export type EvidenceCommitDependencies = {
 };
 
 /** A bound of the step check: a limit in milliseconds and the clock it is read on. */
-export type CommitStepCheckBudget = { limitMs: number; now: () => number };
+export type CommitStepCheckBudget = ReplayBudget;
 
 /** The service `http` commits through; it never throws. */
 export type EvidenceService = {
@@ -127,8 +128,8 @@ export const MAX_OBSERVED_AHEAD_MS = 120_000;
 
 /**
  * F4S-V4-REPLAY: how long the commit may spend applying one segment's steps
- * to the current document. One event costs about its own size (the step
- * appliers of every kind), and the replay yields between events; past this
+ * to the current document. The replay gives other requests a turn while it
+ * works (`replay-turns`), and for a text work also inside an event; past this
  * bound the check is not made, as when the document cannot be read (D-11),
  * so a long segment never holds the process and is never refused for it.
  */
@@ -138,39 +139,6 @@ const DEFAULT_STEP_CHECK_BUDGET: CommitStepCheckBudget = {
   limitMs: COMMIT_STEP_CHECK_BUDGET_MS,
   now: () => performance.now(),
 };
-
-/** The stop of a step check at its bound; never a verdict on the segment. */
-const STEP_CHECK_BUDGET_EXCEEDED = "step_check_budget_exceeded";
-
-/**
- * The replayer, stopped before an event once the bound is spent. The first
- * event always runs; `exceeded` tells the caller the stop was the bound.
- */
-function withinBudget<TDocument>(
-  replayer: EvidenceStepReplayerV2<TDocument>,
-  budget: CommitStepCheckBudget,
-): { replayer: EvidenceStepReplayerV2<TDocument>; exceeded: () => boolean } {
-  let startedAt: number | null = null;
-  let exceeded = false;
-  return {
-    replayer: {
-      transactionFormat: replayer.transactionFormat,
-      load: (canonical) => replayer.load(canonical),
-      apply(document, event) {
-        const now = budget.now();
-        startedAt ??= now;
-        if (exceeded || now - startedAt > budget.limitMs) {
-          exceeded = true;
-          throw new Error(STEP_CHECK_BUDGET_EXCEEDED);
-        }
-        return replayer.apply(document, event);
-      },
-      toCanonical: (document) => replayer.toCanonical(document),
-      ...(replayer.digest && { digest: replayer.digest }),
-    },
-    exceeded: () => exceeded,
-  };
-}
 
 /**
  * F4S-08: the segment's own steps applied to the document of the current
@@ -196,7 +164,7 @@ async function stepsReplayOnCurrent<TDocument>(
   } catch {
     return "not_checked";
   }
-  const bounded = withinBudget(replayer, budget);
+  const bounded = replayWithinBudget(replayer, budget);
   const replay = await replayEvidenceSegmentsV2(start, [segment], bounded.replayer);
   if (bounded.exceeded()) return "not_checked";
   return replay.ok && replay.documentSha256 === segment.finalDocumentHash ? "ok" : "refused";

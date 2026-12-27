@@ -13,6 +13,8 @@ import {
   refuse,
   removedRangeCanonical,
   runEditStepsV1,
+  type RemovedRangeClaim,
+  type StepBoundary,
 } from "./edit-steps-v1-rules.ts";
 
 /**
@@ -35,6 +37,32 @@ export function removedRangeSha256(document: PmNode, from: number, to: number): 
   return sha256Hex(removedRangeCanonical(document, from, to));
 }
 
+/** A claim whose recorded hash is that of its text. */
+export function* recordedHolds({ canonical, recorded }: RemovedRangeClaim) {
+  yield;
+  return sha256Hex(canonical) === recorded;
+}
+
+/** One event in parts, each claim checked by `holds` at the point the rules ask for it. */
+export function* checkClaims<TDocument>(
+  run: Generator<RemovedRangeClaim | StepBoundary, TDocument, void>,
+  holds: (claim: RemovedRangeClaim) => Generator<void, boolean, void>,
+): Generator<void, TDocument, void> {
+  for (let next = run.next(); ; next = run.next()) {
+    if (next.done) return next.value;
+    if (next.value === null) yield;
+    else if (!(yield* holds(next.value))) refuse("removed_range_hash");
+  }
+}
+
+/** The result of an event applied in parts, without stopping between them. */
+export function toEnd<TDocument>(run: Generator<void, TDocument, void>): TDocument {
+  for (;;) {
+    const next = run.next();
+    if (next.done) return next.value;
+  }
+}
+
 const digestV1 = blockwiseDigest<PmNode>({
   toCanonical: editStepsV1Canonical,
   documentOf: (document) => document,
@@ -47,17 +75,10 @@ export function createEditStepsV1Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V1,
     load: loadEditStepsV1Document,
-    apply(document: PmNode, event: EvidenceEventV5): PmNode {
-      const run = runEditStepsV1(document, event);
-      for (let next = run.next(); ; next = run.next()) {
-        if (next.done) {
-          return next.value;
-        }
-        if (sha256Hex(next.value.canonical) !== next.value.recorded) {
-          refuse("removed_range_hash");
-        }
-      }
-    },
+    apply: (document: PmNode, event: EvidenceEventV5) =>
+      toEnd(checkClaims(runEditStepsV1(document, event), recordedHolds)),
+    applyInParts: (document: PmNode, event: EvidenceEventV5) =>
+      checkClaims(runEditStepsV1(document, event), recordedHolds),
     toCanonical: editStepsV1Canonical,
     digest: digestV1,
   } satisfies EvidenceStepReplayerV2<PmNode>;
