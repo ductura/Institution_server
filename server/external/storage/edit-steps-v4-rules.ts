@@ -44,6 +44,7 @@ import {
   type RemovedRangeClaim,
   type StepBoundary,
 } from "./edit-steps-v1-rules.ts";
+import { stepWork } from "./edit-steps-work.ts";
 import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
@@ -94,8 +95,15 @@ export type EditStepsV4Document = {
   readonly cover: DocumentCover | null;
 };
 
-/** The replay of one event: yields every claim in order, returns the state. */
-export type EditStepsV4Run = Generator<RemovedRangeClaim | StepBoundary, EditStepsV4Document, void>;
+/**
+ * The replay of one event: yields every claim in order and after every step on
+ * the text its work (`edit-steps-work.ts`), returns the state.
+ */
+export type EditStepsV4Run = Generator<
+  RemovedRangeClaim | StepBoundary | number,
+  EditStepsV4Document,
+  void
+>;
 
 /** The inline atoms of v4 (v3 §3 and §4.1) and their attributes, required first. */
 const INLINE_ATOMS: Readonly<Record<string, { required: string[]; optional: string[] }>> = {
@@ -751,7 +759,7 @@ function* applyContentStep(
   if (result.doc.eq(document)) {
     refuse("step_changes_nothing");
   }
-  return settleBlocks(result.doc, unmarkAtoms);
+  return settleBlocks(result.doc, unmarkAtoms, document);
 }
 
 function* applySourceStep(
@@ -889,7 +897,9 @@ function* runRichEditSteps(
     } else if (step.stepType === "coverSet") {
       cover = yield* applyCoverStep(cover, step);
     } else {
-      doc = yield* applyContentStep(schema, doc, step);
+      const before = doc;
+      doc = yield* applyContentStep(schema, before, step);
+      yield stepWork(before, doc, step.stepType);
     }
   }
   return { doc, sources, cover };

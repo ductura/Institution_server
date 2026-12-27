@@ -17,18 +17,18 @@ const DEFAULT_PACE: ReplayPace = {
 
 /**
  * The replayer in turns: `before` runs before every event and every part of
- * one (`applyInParts`: each step and each hash), and a throw from it stops
- * the replay there; after `REPLAY_TURN_MS` of work the other requests get a
+ * one (`applyInParts`: each step and each hash) with the work the part
+ * counted, and a throw from it stops the replay there; after `REPLAY_TURN_MS` of work the other requests get a
  * turn. The result is the replayer's own.
  */
 export function replayInTurns<TDocument>(
   replayer: EvidenceStepReplayerV2<TDocument> | AsyncEvidenceStepReplayerV2<TDocument>,
-  before: () => void = () => undefined,
+  before: (work: number) => void = () => undefined,
   pace: ReplayPace = DEFAULT_PACE,
 ): AsyncEvidenceStepReplayerV2<TDocument> {
   let turnFrom: number | null = null;
-  const next = async () => {
-    before();
+  const next = async (work: number) => {
+    before(work);
     turnFrom ??= pace.now();
     if (pace.now() - turnFrom < REPLAY_TURN_MS) return;
     await pace.pause();
@@ -38,13 +38,13 @@ export function replayInTurns<TDocument>(
     transactionFormat: replayer.transactionFormat,
     load: (canonical) => replayer.load(canonical),
     async apply(document, event) {
-      await next();
+      await next(0);
       if (!replayer.applyInParts) return replayer.apply(document, event);
       const run = replayer.applyInParts(document, event);
       for (;;) {
         const part = run.next();
         if (part.done) return part.value;
-        await next();
+        await next(part.value ?? 0);
       }
     },
     toCanonical: (document) => replayer.toCanonical(document),
@@ -85,5 +85,32 @@ export function replayWithinBudget<TDocument>(
   return {
     replayer: replayInTurns(replayer, before, { now: pace.now, pause }),
     exceeded: () => exceeded,
+  };
+}
+
+/**
+ * `replayInTurns`, stopped once the work its replayer counted is above
+ * `limit`. The count depends only on the segment and the document, so the
+ * same input always ends the same way, on any machine; `exceeded` tells the
+ * caller that the limit stopped it.
+ */
+export function replayWithinWork<TDocument>(
+  replayer: EvidenceStepReplayerV2<TDocument>,
+  limit: number,
+  pace: ReplayPace = DEFAULT_PACE,
+): {
+  replayer: AsyncEvidenceStepReplayerV2<TDocument>;
+  exceeded: () => boolean;
+  work: () => number;
+} {
+  let spent = 0;
+  const before = (work: number) => {
+    spent += work;
+    if (spent > limit) throw new Error("replay_work_exceeded");
+  };
+  return {
+    replayer: replayInTurns(replayer, before, pace),
+    exceeded: () => spent > limit,
+    work: () => spent,
   };
 }

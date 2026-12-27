@@ -25,9 +25,13 @@ export type EvidenceStepReplayerV2<TDocument> = {
   /**
    * `apply` in parts: it yields before every step and every hash, so a caller
    * can stop or pause inside an event. Read to its end it returns what `apply`
-   * returns, or throws what it throws.
+   * returns, or throws what it throws. A replayer that counts its work yields
+   * it as a number, which depends only on the document and the event.
    */
-  applyInParts?(document: TDocument, event: EvidenceEvent): Generator<void, TDocument, void>;
+  applyInParts?(
+    document: TDocument,
+    event: EvidenceEvent,
+  ): Generator<number | void, TDocument, void>;
   /** JSON form whose JCS string is hashed and compared. */
   toCanonical(document: TDocument): JcsJsonValue;
   /**

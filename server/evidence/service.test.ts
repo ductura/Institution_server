@@ -33,6 +33,10 @@ import {
   sheetRevisionZeroDocument,
   SLIDE_STEP_FORMAT_V1,
   slidesRevisionZeroDocument,
+  replayEvidenceSegmentsV2,
+  REVISION_ZERO_V4_JCS,
+  type EvidenceSegment,
+  type JcsJsonValue,
   type SheetDocument,
   type SlidesDocument,
   verifyVersionedDocumentSnapshot,
@@ -43,6 +47,7 @@ import {
   createEditStepsV5Replayer,
 } from "../external/storage/index.ts";
 
+import { replayWithinWork } from "./replay-turns/index.ts";
 import {
   COMMIT_STEP_CHECK_BUDGET_MS,
   createEvidenceService,
@@ -145,6 +150,7 @@ function setup(
   revisionZero = V1_ZERO,
   workVersion?: number,
   extra: Partial<EvidenceCommitDependencies> = {},
+  studio: () => boolean = () => true,
 ) {
   const queries: { kind: string; values: readonly unknown[] }[] = [];
   const zeroReads: { kind: string; values: readonly unknown[] }[] = [];
@@ -169,7 +175,7 @@ function setup(
         });
         const row =
           kind === "studio"
-            ? { matched: true }
+            ? { matched: studio() }
             : kind === "context"
               ? snake(contextRow)
               : kind === "revision0"
@@ -1088,7 +1094,7 @@ describe("createEvidenceService().commit signing", () => {
       storageRefFor: vi.fn(async () => ({ status: "ok" as const, storageRef: "memory:ref" })),
     };
     const service = createEvidenceService({
-      committer: { readContext: real.readContext, commit },
+      committer: { ...real, commit },
       payloads,
     });
     return { service, commit };
@@ -1447,26 +1453,29 @@ describe("createEvidenceService().commit checks the steps of every kind (F4S-V4-
   });
 });
 
+const STUDIO_CONTEXT = {
+  ...CONTEXT_ROW,
+  currentRevision: "0",
+  documentHash: REVISION_ZERO_V4_SHA256,
+  headSegmentHash: null,
+  lastSequenceTo: "0",
+  evidenceProfileId: "standard-v1",
+};
+const STUDIO_DEPS = {
+  now: () => Date.parse("2026-12-19T16:00:00.000Z"),
+  acceptV4: true,
+  textReplayerOf: () => createEditStepsV4Replayer(),
+  history: { documentAt: async () => null, otherSessionBetween: async () => false },
+};
+
 it("binds the recorder's text, image and code projections to the signed digest after real replay", async () => {
   const segment = readFileSync(new URL("./fixtures/studio-segment.json", import.meta.url));
   const document = readFileSync(new URL("./fixtures/studio-document.json", import.meta.url));
-  const ctx = {
-    ...CONTEXT_ROW,
-    currentRevision: "0",
-    documentHash: REVISION_ZERO_V4_SHA256,
-    headSegmentHash: null,
-    lastSequenceTo: "0",
-    evidenceProfileId: "standard-v1",
-  };
   const request = { segment, document, documentId: "doc-a", baseRevision: 0 };
-  const { run, queries } = setup(ctx, REVISION_ZERO_V4_SHA256, 4, {
-    now: () => Date.parse("2026-12-19T16:00:00.000Z"),
-    acceptV4: true,
-    textReplayerOf: () => createEditStepsV4Replayer(),
-    history: { documentAt: async () => null, otherSessionBetween: async () => false },
-  });
+  const { run, queries } = setup(STUDIO_CONTEXT, REVISION_ZERO_V4_SHA256, 4, STUDIO_DEPS);
   expect(await run(request)).toMatchObject({ status: "stale_base" });
-  expect(queries.map((q) => q.kind)).toEqual(["context", "studio", "commit"]);
+  expect(queries.map((q) => q.kind)).toEqual(["context", "studio", "studio", "commit"]);
+  expect(queries[2]?.values).toEqual(queries[1]?.values);
   expect(queries[1]?.values).toEqual([
     "doc-a",
     "68bc2905-0d15-47ab-aae3-741f35976b85",
@@ -1489,5 +1498,123 @@ it("binds the recorder's text, image and code projections to the signed digest a
       "9c0e2243e7b56a350db0565021f094df77ab900f4152c06e293643be02388715",
     ],
   ]);
-  expect(queries[2]?.values[6]).toEqual(createHash("sha256").update(segment).digest("hex"));
+  expect(queries[3]?.values[6]).toEqual(createHash("sha256").update(segment).digest("hex"));
+});
+
+describe("createEvidenceService().commit bounds the work of a Studio import", () => {
+  const segment = readFileSync(new URL("./fixtures/studio-segment.json", import.meta.url));
+  const document = readFileSync(new URL("./fixtures/studio-document.json", import.meta.url));
+  const commit = async (
+    extra: Partial<EvidenceCommitDependencies> = {},
+    { studio, contextRow = STUDIO_CONTEXT, body = segment as Uint8Array }: StudioCase = {},
+  ) => {
+    const made = setup(
+      contextRow,
+      REVISION_ZERO_V4_SHA256,
+      4,
+      { ...STUDIO_DEPS, ...extra },
+      studio,
+    );
+    const outcome = await made.run({
+      segment: body,
+      document,
+      documentId: "doc-a",
+      baseRevision: 0,
+    });
+    return { ...made, outcome };
+  };
+  type StudioCase = {
+    studio?: () => boolean;
+    contextRow?: Record<string, unknown>;
+    body?: Uint8Array;
+  };
+  /** The work the fixture counts. */
+  const counted = async () => {
+    const bounded = replayWithinWork(createEditStepsV4Replayer(), Infinity);
+    const start = JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue;
+    const parsed = JSON.parse(segment.toString("utf8")) as EvidenceSegment;
+    expect(await replayEvidenceSegmentsV2(start, [parsed], bounded.replayer)).toMatchObject({
+      ok: true,
+    });
+    return bounded.work();
+  };
+
+  it("takes a segment exactly at the limit and refuses it one above, storing nothing", async () => {
+    const work = await counted();
+    expect(work).toBeGreaterThan(0);
+    expect((await commit({ studioWorkLimit: work })).outcome.status).toBe("stale_base");
+    const above = await commit({ studioWorkLimit: work - 1 });
+    expect(above.outcome).toEqual({ status: "invalid" });
+    expect(above.payloads.putImmutable).not.toHaveBeenCalled();
+    expect(above.queries.map((q) => q.kind)).toEqual(["context", "studio"]);
+  });
+
+  it("does not depend on the clock: a slow machine ends the same way", async () => {
+    let ms = 0;
+    const now = vi.spyOn(performance, "now").mockImplementation(() => (ms += 60_000));
+    try {
+      const stepCheckBudget = { limitMs: 0, now: () => (ms += 60_000) };
+      const studioWorkLimit = await counted();
+      const { outcome } = await commit({ stepCheckBudget, studioWorkLimit });
+      expect(outcome.status).toBe("stale_base");
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("still refuses steps that do not give the document", async () => {
+    const changed = segment
+      .toString("utf8")
+      .replace('"attr":"nodeId","pos":0', '"attr":"nodeId","pos":1');
+    expect(changed).not.toBe(segment.toString("utf8"));
+    const { outcome, payloads } = await commit({}, { body: new TextEncoder().encode(changed) });
+    expect(outcome).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+  });
+
+  it("refuses an import over a state no kept document hashes to", async () => {
+    const parsed = JSON.parse(segment.toString("utf8")) as EvidenceSegment;
+    const body = new TextEncoder().encode(
+      canonicalizeJcs({
+        ...parsed,
+        initialDocumentHash: "0".repeat(64),
+        events: parsed.events.map((event, index) =>
+          index === 0 ? { ...event, beforeDocumentHash: "0".repeat(64) } : event,
+        ),
+      } as never),
+    );
+    const contextRow = { ...STUDIO_CONTEXT, documentHash: "0".repeat(64) };
+    const documentAt = vi.fn(async () => null);
+    const history = { ...STUDIO_DEPS.history, documentAt };
+    expect((await commit({ history }, { contextRow, body })).outcome).toEqual({
+      status: "invalid",
+    });
+    expect(documentAt).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses an import without a receipt before the work is read or replayed", async () => {
+    const documentAt = vi.fn(async () => null);
+    const textReplayerOf = vi.fn(() => createEditStepsV4Replayer());
+    const history = { ...STUDIO_DEPS.history, documentAt };
+    const refused = await commit({ history, textReplayerOf }, { studio: () => false });
+    expect(refused.outcome).toEqual({ status: "invalid" });
+    expect(documentAt).not.toHaveBeenCalled();
+    expect(textReplayerOf).not.toHaveBeenCalled();
+    expect(refused.payloads.putImmutable).not.toHaveBeenCalled();
+  });
+
+  it("is unavailable when the receipt cannot be read, and refuses one gone by the commit", async () => {
+    const failing = () => {
+      throw new Error("no database");
+    };
+    expect((await commit({}, { studio: failing })).outcome).toEqual({
+      status: "unavailable",
+      stage: "context",
+      code: "context_failed",
+    });
+    const answers = [true, false];
+    const later = await commit({}, { studio: () => answers.shift()! });
+    expect(later.outcome).toEqual({ status: "invalid" });
+    expect(later.queries.map((q) => q.kind)).toEqual(["context", "studio", "studio"]);
+  });
 });

@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import type { EvidenceEvent, EvidenceStepReplayerV2 } from "../../domain/index.ts";
 
-import { REPLAY_TURN_MS, replayInTurns, replayWithinBudget } from "./replay-turns.ts";
+import {
+  REPLAY_TURN_MS,
+  replayInTurns,
+  replayWithinBudget,
+  replayWithinWork,
+} from "./replay-turns.ts";
 
 const EVENT = {} as EvidenceEvent;
 
@@ -78,6 +83,65 @@ describe("replayWithinBudget", () => {
     expect(await bounded.replayer.apply(0, EVENT)).toBe(1);
     await expect(bounded.replayer.apply(1, EVENT)).rejects.toThrow();
     expect(bounded.exceeded()).toBe(true);
+  });
+});
+
+describe("replayWithinWork", () => {
+  /** Adds 1 per part; each part counts `works` in turn. */
+  const working = (works: readonly number[]) => {
+    let applied = 0;
+    const replayer: EvidenceStepReplayerV2<number> = {
+      transactionFormat: "test",
+      load: () => 0,
+      apply: () => {
+        throw new Error("the parts are read instead");
+      },
+      *applyInParts(document) {
+        let next = document;
+        for (const work of works) {
+          applied += 1;
+          next += 1;
+          yield work;
+        }
+        return next;
+      },
+      toCanonical: (document) => document,
+    };
+    return { replayer, applied: () => applied };
+  };
+
+  it("takes work up to the limit exactly, added over all events", async () => {
+    const bounded = replayWithinWork(working([30, 20]).replayer, 100);
+    expect(await bounded.replayer.apply(0, EVENT)).toBe(2);
+    expect(await bounded.replayer.apply(2, EVENT)).toBe(4);
+    expect(bounded.work()).toBe(100);
+    expect(bounded.exceeded()).toBe(false);
+  });
+
+  it("stops at the part that goes one above the limit, and starts nothing after it", async () => {
+    const { replayer, applied } = working([60, 40, 1]);
+    const bounded = replayWithinWork(replayer, 99);
+    await expect(bounded.replayer.apply(0, EVENT)).rejects.toThrow("replay_work_exceeded");
+    expect(bounded.exceeded()).toBe(true);
+    expect(applied()).toBe(2);
+    await expect(bounded.replayer.apply(0, EVENT)).rejects.toThrow("replay_work_exceeded");
+    expect(applied()).toBe(2);
+  });
+
+  it("ends the same way however slow the clock is, and still lets others in", async () => {
+    let ms = 0;
+    let pauses = 0;
+    const pace = {
+      now: () => (ms += 60_000),
+      pause: () => {
+        pauses += 1;
+        return Promise.resolve();
+      },
+    };
+    const bounded = replayWithinWork(working([30, 20]).replayer, 50, pace);
+    expect(await bounded.replayer.apply(0, EVENT)).toBe(2);
+    expect(bounded.exceeded()).toBe(false);
+    expect(pauses).toBeGreaterThan(0);
   });
 });
 

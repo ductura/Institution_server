@@ -22,6 +22,7 @@ import {
   runEditStepsV5,
   type EditStepsV4Document,
 } from "./edit-steps-v4-rules.ts";
+import { claimWork, eventWork, respellWork } from "./edit-steps-work.ts";
 
 /**
  * Server replayer of `ductus-edit-steps-v4` (KR-V4-SRV, contract
@@ -39,6 +40,7 @@ const digestOf = (toCanonical: typeof editStepsV4Canonical) =>
     documentOf: (state) => state.doc,
     withDocument: (state, doc) => ({ ...state, doc }),
     bare: (doc) => ({ doc, sources: [], cover: null }),
+    besideDocument: (state) => [state.sources, state.cover],
   });
 const digestV4 = digestOf(editStepsV4Canonical);
 const digestV5 = digestOf(editStepsV5Canonical);
@@ -71,27 +73,37 @@ export function createEditStepsV5Replayer() {
   } satisfies EvidenceStepReplayerV2<EditStepsV4Document>;
 }
 
-type Parts<TResult> = Generator<void, TResult, void>;
+type Parts<TResult> = Generator<number | void, TResult, void>;
 
-function applyV4(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
-  return checkClaims(runEditStepsV4(state, event), (claim) => claimHolds(4, claim));
+function* applyV4(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
+  const result = yield* checkClaims(runEditStepsV4(state, event), (claim) => claimHolds(4, claim));
+  yield eventWork(state, result);
+  return result;
 }
 
 /** A caller that stops between two parts stops the event, not only its first reading. */
 function* applyV5(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
   const read = (from: EditStepsV4Document) =>
     checkClaims(runEditStepsV5(from, event), (claim) => claimHolds(5, claim));
-  if (!browserParagraphDefaults(event)) return yield* read(state);
+  const readAsWritten = function* () {
+    const result = yield* read(state);
+    yield eventWork(state, result);
+    return result;
+  };
+  if (!browserParagraphDefaults(event)) return yield* readAsWritten();
   // Browser v5 writes indent:0 even on an unindented paragraph. Apply
   // its exact PM defaults for boundary checks and removed-range hashes.
   // Keep the older explicit-zero spelling when that is the signed result.
   try {
-    const result = mapIndent(yield* read(mapIndent(state, null, 0)), 0, null);
+    const respelled = mapIndent(state, null, 0);
+    yield respellWork(state.doc, respelled.doc);
+    const result = mapIndent(yield* read(respelled), 0, null);
+    yield eventWork(state, result);
     if (digestV5(result).sha256 === event.afterDocumentHash) return result;
   } catch {
     // The original reader below still checks every step and removal.
   }
-  return yield* read(state);
+  return yield* readAsWritten();
 }
 
 /**
@@ -100,10 +112,10 @@ function* applyV5(state: EditStepsV4Document, event: EvidenceEventV5): Parts<Edi
  * hash never holds.
  */
 function* claimHolds(version: 4 | 5, { canonical, recorded }: RemovedRangeClaim): Parts<boolean> {
-  yield;
+  yield claimWork(canonical);
   if (sha256Hex(canonical) === recorded) return true;
   for (const form of olderRemovedRangeForms(version, canonical)) {
-    yield;
+    yield claimWork(form);
     if (sha256Hex(form) === recorded) return true;
   }
   return false;

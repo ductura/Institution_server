@@ -45,18 +45,19 @@ export function* recordedHolds({ canonical, recorded }: RemovedRangeClaim) {
 
 /** One event in parts, each claim checked by `holds` at the point the rules ask for it. */
 export function* checkClaims<TDocument>(
-  run: Generator<RemovedRangeClaim | StepBoundary, TDocument, void>,
-  holds: (claim: RemovedRangeClaim) => Generator<void, boolean, void>,
-): Generator<void, TDocument, void> {
+  run: Generator<RemovedRangeClaim | StepBoundary | number, TDocument, void>,
+  holds: (claim: RemovedRangeClaim) => Generator<number | void, boolean, void>,
+): Generator<number | void, TDocument, void> {
   for (let next = run.next(); ; next = run.next()) {
     if (next.done) return next.value;
     if (next.value === null) yield;
+    else if (typeof next.value === "number") yield next.value;
     else if (!(yield* holds(next.value))) refuse("removed_range_hash");
   }
 }
 
 /** The result of an event applied in parts, without stopping between them. */
-export function toEnd<TDocument>(run: Generator<void, TDocument, void>): TDocument {
+export function toEnd<TDocument>(run: Generator<number | void, TDocument, void>): TDocument {
   for (;;) {
     const next = run.next();
     if (next.done) return next.value;
@@ -68,6 +69,7 @@ const digestV1 = blockwiseDigest<PmNode>({
   documentOf: (document) => document,
   withDocument: (_document, next) => next,
   bare: (document) => document,
+  besideDocument: () => [],
 });
 
 /** Replayer of `ductus-edit-steps-v1` for `replayEvidenceSegmentsV2`. */

@@ -47,6 +47,7 @@ const digestOf = (version: EditStepsVersion) =>
     documentOf: (state) => state.doc,
     withDocument: (state, doc) => ({ ...state, doc }),
     bare: (doc) => ({ doc, sources: [] }),
+    besideDocument: (state) => [state.sources],
   });
 const digests = { 2: digestOf(2), 3: digestOf(3) } as const;
 
