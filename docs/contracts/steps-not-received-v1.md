@@ -1,13 +1,14 @@
 # Oznaka da raniji koraci nisu primljeni v1
 
-**Status: ugovor zadatka OPORAVAK-SLANJA** (`Risk: critical`, evidencija). Kad student nastavi rad svojim tekstom nakon koraka koje njegov uređaj nije uspio predati, prekid ostaje vidljiv u zapisu. Ugovor je aditivan: jedno novo neobavezno polje u zahtjevu postojećih ruta. Nijedan bajt segmenta, potvrda, potpis ni format evidencije se ne mijenja. API 1.502.0.
+**Status: ugovor zadatka OPORAVAK-SLANJA** (`Risk: critical`, evidencija). Kad student nastavi rad svojim tekstom nakon koraka koje njegov uređaj nije uspio predati, prekid ostaje vidljiv u zapisu. Ugovor je aditivan: jedno neobavezno polje u zahtjevu postojećih ruta (API 1.502.0) i jedno u odgovoru reprodukcije (API 1.505.0). Nijedan bajt segmenta, potvrda, potpis ni format evidencije se ne mijenja.
 
 Kod:
 
 - migracija `db/main/migrations/20261229130000_evidence_steps_not_received.sql` (tablica `evidence.steps_not_received`, `app.commit_evidence_segment` s 12 argumenata);
 - pgTAP `db/main/tests/533-evidence-steps-not-received.sql`;
 - priključak baze `server/database/commit-evidence.ts`, HTTP rub `server/http/evidence-commit.ts`;
-- ruta `server/contracts/routes/evidence.ts`, vektori `committed-steps-not-received` i `invalid-steps-not-received`.
+- ruta `server/contracts/routes/evidence.ts`, vektori `committed-steps-not-received` i `invalid-steps-not-received`;
+- čitanje za reprodukciju: migracija `db/main/migrations/20261229160000_replay_steps_not_received.sql` (`app.read_replay_steps_not_received` i pomoćna `app.replay_steps_not_received_marks`), pgTAP `db/main/tests/535-replay-steps-not-received.sql` i redci u `030-institution-access-matrix.sql`, priključak baze `server/database/replay-steps-not-received/`, stranica `server/evidence/replay.ts` (`readReplayPage`), HTTP rub `server/http/evidence-replay.ts`, vektor `first-page-steps-not-received`.
 
 ## Polje `stepsNotReceived`
 
@@ -30,7 +31,24 @@ Kod:
 - Tablica je samo za dodavanje, s prisilnim RLS-om; nijedna izvršna uloga nema pravo na njoj. Uključena je u izvoz ustanove pri izlasku i u noćnu provjeru okidača.
 - Strani ključevi na potvrdu i reviziju nemaju kaskadu: brisanje rada po zahtjevu ili isteku roka mora obrisati i oznaku, jer bez toga potvrda i revizija ne mogu nestati.
 
+## Oznaka u reprodukciji
+
+`POST /api/v1/evidence/replay` (`evidence.replay.post`), odgovor 200, neobavezno polje od API-ja 1.505.0:
+
+```json
+"stepsNotReceived": {
+  "<sha256 segmenta>": { "statedBy": "client" }
+}
+```
+
+- Ključ je hash segmenta **na toj stranici** čiji je commit nosio oznaku. Oznaka segmenta s druge stranice ne šalje se.
+- Kad nijedan segment stranice nema oznaku, nema ni polja.
+- `statedBy` je uvijek `client`: to je izjava klijenta, bez uzroka, broja koraka i bilo čega o studentu.
+- Vlasnik rada i nastavnik koji već ima pravo na reprodukciju dobivaju iste bajtove, uz isti presjek predaje kao `app.read_replay_source`. Svi ostali dobivaju odgovor kao za nepostojeći rad. Nastavnikovo čitanje upisuje se u `audit.access_log` kao `replay`, vlasnikovo ne.
+- Oznake se čitaju zadnje. Ako se ne mogu pročitati ili je redak neispravan, cijela stranica je 503 `context`, nikad stranica bez oznaka.
+- Ruta nema novih parametara, a sažetak procesa (`summary`) se ne mijenja.
+
 ## Kompatibilnost
 
 - Stari klijent polje ne šalje i radi kao dosad. Stari zapisi nemaju oznaku i ne dobivaju je naknadno.
-- Reprodukcija oznaku još ne šalje; to je zaseban korak, jednak za vlasnika i nastavnika.
+- Klijent koji polje `stepsNotReceived` u reprodukciji ne poznaje dobiva sve ostalo kao dosad.

@@ -54,6 +54,11 @@
 // R-132, R-169 (Ductus#2111): the page also says, for each of its segments,
 // the whole UTC minute in which the server accepted it and the transport
 // flag computed by evidence.segment_arrival. No finer timestamp is read.
+//
+// OPORAVAK-SLANJA: the page also names, for each of its segments whose commit
+// carried it, the client's statement that earlier steps were not received
+// (`stepsNotReceived`), read as the resolutions. A page without one has no
+// such key.
 import type {
   ReplayHead,
   ReplayResolutionReader,
@@ -61,6 +66,7 @@ import type {
   ReplaySegmentSession,
   ReplaySessionReader,
   ReplaySource,
+  ReplayStepsNotReceivedReader,
   ReplaySuggestionReader,
 } from "../database/index.ts";
 import {
@@ -133,6 +139,8 @@ export type ReplayReaderDeps = {
   readonly restores: ReplayRestoreReader;
   /** Bound to the same session as `source`; the accepted suggestions the record holds. */
   readonly suggestions: ReplaySuggestionReader;
+  /** Bound to the same session as `source`; the segments with the client's statement. */
+  readonly stepsNotReceived: ReplayStepsNotReceivedReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
@@ -202,6 +210,11 @@ export type ReplayPage = {
   suggestions: Record<string, ReplaySuggestion>;
   /** Per segment on this page: when the server accepted it. */
   arrivals: Record<string, ReplayArrival>;
+  /**
+   * Per segment on this page whose commit carried the client's statement that
+   * earlier steps were not received; absent when no segment of the page has it.
+   */
+  stepsNotReceived?: Record<string, { statedBy: "client" }>;
 };
 
 export type ReplayUnavailableReason =
@@ -215,6 +228,7 @@ export type ReplayUnavailableReason =
   | "restores_unavailable"
   | "sessions_unavailable"
   | "suggestions_unavailable"
+  | "steps_not_received_unavailable"
   | "start_missing";
 
 export type ReplayReadResult =
@@ -590,6 +604,24 @@ export async function readReplayPage(
         beforeRevision: event.beforeRevision,
       };
     }
+  }
+
+  // OPORAVAK-SLANJA: stored in the transaction of the commit, so a listed
+  // segment has it from its first listing. A reader that fails fails the
+  // whole page: the page never leaves the statement out in silence.
+  let stated;
+  try {
+    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
+  } catch {
+    return unavailable("steps_not_received_unavailable");
+  }
+  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
+  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
+  const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
+  if (notReceived.length > 0) {
+    page.stepsNotReceived = Object.fromEntries(
+      notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
+    );
   }
   return { status: "ok", body: canonicalizeJcs(page) };
 }

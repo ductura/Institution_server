@@ -209,6 +209,9 @@ function read(
       sessions: sessions(record.hashes),
       suggestions,
       restores: restores(restoreHash),
+      stepsNotReceived: {
+        readStepsNotReceived: async () => ({ status: "found", marks: [] }),
+      },
     },
     DOCUMENT,
     from,
