@@ -292,9 +292,12 @@ describe("a table the client writes without an id", () => {
       ["known before it", [first([["Grad"]])]],
       ["removed before it", [first([["abcde"]]), [remove(0)]]],
       ["never seen", []],
-    ])("claims nothing for a table %s, as when it is written in one step", (_, before) => {
-      expect(afterGap(before, rewritten([["Gradovi"]]))).toEqual([none]);
-    });
+    ])(
+      "starts from the first recorded form of a table %s, as when it is written in one step",
+      (_, before) => {
+        expect(afterGap(before, rewritten([["Gradovi"]]))).toEqual([none]);
+      },
+    );
 
     it("counts what is written in it from then on", () => {
       const [first, ...rest] = rewritten([["Gradovi"]]);

@@ -22,8 +22,8 @@ import {
  * by cell (table-change.ts). A table is known by the place where it stands,
  * never by its id alone: within one event two tables can have the same id.
  *
- * After a gap in the record no table is known to stand, so the first writing
- * in one claims nothing, in either of the two ways below.
+ * After a gap in the record a table is compared from its first recorded form
+ * on, whichever of the two ways below wrote that form.
  *
  * The client writes the replacement in one of two ways: one step over the old
  * table, or, for a table at the start of the document, the new table without
@@ -338,7 +338,7 @@ class Tables {
     const table = this.unnamed.splice(at, 1)[0]!;
     const { behind, first, position, grid, written } = table;
     this.named.push({ id, position, grid });
-    // What stood there is not known, so only what was written after it is told.
+    // After a gap this is its first recorded form, which later ones are compared with.
     if (behind === "unknown") return written;
     if (behind?.id === id) return add([this.change(behind.grid, first), written]);
     return inserted(table);
