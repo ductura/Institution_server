@@ -467,6 +467,7 @@ export const WORK_IDENTITY = {
     "work.page-shape.get",
     "work.prep.get",
     "work.reading-notes.get",
+    "work.replay-moments.get",
     "work.report-exclusion-restore.post",
     "work.report-exclusions.get",
     "work.report-exclusions.post",

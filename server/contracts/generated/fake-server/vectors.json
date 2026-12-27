@@ -117311,7 +117311,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.504.0",
+        "apiVersion": "1.506.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -117327,7 +117327,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.504.0",
+        "apiVersion": "1.506.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -317571,6 +317571,168 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000000000bd"
+      }
+    }
+  },
+  {
+    "route": "work.replay-moments.get",
+    "name": "moments",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "comments": [
+          {
+            "threadId": "00000000-0000-4000-8000-000000540001",
+            "commentId": "00000000-0000-4000-8000-000000540011",
+            "revision": 12
+          },
+          {
+            "threadId": "00000000-0000-4000-8000-000000540001",
+            "commentId": "00000000-0000-4000-8000-000000540012",
+            "revision": 19
+          },
+          {
+            "threadId": "00000000-0000-4000-8000-000000540002",
+            "commentId": "00000000-0000-4000-8000-000000540013",
+            "revision": 0
+          }
+        ],
+        "declarations": [
+          {
+            "attempt": 1,
+            "revision": 15
+          },
+          {
+            "attempt": 3,
+            "revision": 27
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.replay-moments.get",
+    "name": "empty",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "comments": [],
+        "declarations": []
+      }
+    }
+  },
+  {
+    "route": "work.replay-moments.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000054020001"
+      }
+    }
+  },
+  {
+    "route": "work.replay-moments.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-nema"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000054020002"
+      }
+    }
+  },
+  {
+    "route": "work.replay-moments.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000054020003"
+      }
+    }
+  },
+  {
+    "route": "work.replay-moments.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000054020004",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
       }
     }
   },

@@ -1300,6 +1300,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/student-studio.ts",
   },
+  // R-13-SRV (docs/contracts/replay-moments-v1.md): places of comments and declarations in the replay.
+  "app/api/works/[documentId]/replay-moments/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/replay-moments.ts",
+  },
   // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's notes on named versions.
   "app/api/works/[documentId]/version-notes/route.ts": {
     methods: ["GET"],
