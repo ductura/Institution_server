@@ -87,15 +87,19 @@ async function record(documentId = DOCUMENT) {
 }
 
 /** A database stand-in: the same row whoever asks, and a log of who asked. */
-function database(rows: Record<string, unknown>[] | Error) {
+function database(rows: Record<string, unknown>[] | Error, stated: Record<string, unknown>[] = []) {
   const tokens: (string | null | undefined)[] = [];
   const queries: unknown[][] = [];
   const withActor = vi.fn(async (token, fn) => {
     tokens.push(token);
     const tx: ActorTransaction = {
-      async query(_text, values) {
+      async query(text, values) {
         queries.push([...(values ?? [])]);
         if (rows instanceof Error) throw rows;
+        // OS-2: the client's statements that earlier steps were not received.
+        if (text.includes("app.read_process_summary_steps_not_received")) {
+          return { rows: structuredClone(stated), rowCount: stated.length } as never;
+        }
         return { rows: structuredClone(rows), rowCount: rows.length } as never;
       },
     };
@@ -163,8 +167,45 @@ describe("process summary route: one body for the owner and the teacher (B-13, D
       recordState: "complete",
     });
     // Who asks reaches the database only as the session token.
-    expect(db.tokens).toStrictEqual([ANA, VESNA]);
-    expect(db.queries).toStrictEqual([[DOCUMENT], [DOCUMENT]]);
+    expect([...db.tokens].sort()).toStrictEqual([ANA, ANA, VESNA, VESNA]);
+    // Each reader asks for the record, then for the statements of its steps (OS-2).
+    expect(db.queries.filter((values) => values.length === 1)).toStrictEqual([
+      [DOCUMENT],
+      [DOCUMENT],
+    ]);
+    expect(db.queries.filter((values) => values.length !== 1)).toStrictEqual([
+      [DOCUMENT, "process_summary"],
+      [DOCUMENT, "process_summary"],
+    ]);
+  });
+
+  it("shows the client's statement of steps not received, and none when the summary is unavailable (OS-2)", async () => {
+    const { store, hashes } = await record();
+    const db = database(
+      [
+        {
+          outcome: "found",
+          institution_id: FAK_A,
+          evidence_package_id: PACKAGE,
+          segment_hashes: hashes,
+        },
+      ],
+      [{ segment_hash: hashes[1], stated_by: "client" }],
+    );
+    const ask = (payloads: ProcessSummaryRouteDeps["payloads"]) =>
+      handleProcessSummaryRequest(
+        post({ documentId: DOCUMENT }),
+        deps({ withActor: db.withActor, payloads }),
+      );
+    const shown = await ask(store);
+    expect(shown.status).toBe(200);
+    expect(await shown.json()).toMatchObject({
+      stepsNotReceived: { evidenceKind: "declared", items: [{}] },
+      recordState: "has_gaps",
+    });
+    const missing = await ask(new InMemoryEvidencePayloadStore());
+    expect(missing.status).toBe(503);
+    expect(await missing.text()).not.toContain("stepsNotReceived");
   });
 
   it("returns the same bytes for the label of the work as for its own id", async () => {
@@ -187,7 +228,15 @@ describe("process summary route: one body for the owner and the teacher (B-13, D
     }
     expect(bodies[1]).toBe(bodies[0]);
     expect(bodies[1]).not.toContain(DOCUMENT);
-    expect(db.queries).toStrictEqual([[DOCUMENT], [DOCUMENT]]);
+    // Each reader asks for the record, then for the statements of its steps (OS-2).
+    expect(db.queries.filter((values) => values.length === 1)).toStrictEqual([
+      [DOCUMENT],
+      [DOCUMENT],
+    ]);
+    expect(db.queries.filter((values) => values.length !== 1)).toStrictEqual([
+      [DOCUMENT, "process_summary"],
+      [DOCUMENT, "process_summary"],
+    ]);
   });
 
   it("maps every source outcome to one closed answer", async () => {

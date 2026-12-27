@@ -9,6 +9,7 @@ import type {
   ProcessSummarySource,
   ProcessSummarySourceResult,
 } from "../application/ports/process-summary-source.ts";
+import type { ReplayStepsNotReceivedResult } from "../database/replay-steps-not-received/index.ts";
 import { EDIT_STEP_FORMAT_V1 } from "../domain/document/edit-step.ts";
 import { sha256WebCrypto } from "../domain/forensics/crypto.ts";
 import {
@@ -130,9 +131,96 @@ function deps(
   source: ProcessSummarySource,
   payloads: InstitutionEvidencePayloadReader,
   thresholds = THRESHOLDS,
-): ProcessSummaryReaderDeps {
-  return { source, payloads, thresholds };
+  stated: ReplayStepsNotReceivedResult | Error = { status: "found", marks: [] },
+) {
+  const readStepsNotReceived = vi.fn(async (_documentId: string) => {
+    if (stated instanceof Error) throw stated;
+    return stated;
+  });
+  return {
+    source,
+    payloads,
+    thresholds,
+    stepsNotReceived: { readStepsNotReceived },
+  } satisfies ProcessSummaryReaderDeps;
 }
+
+describe("readProcessSummary: the client's statement that earlier steps were not received (OS-2)", () => {
+  const marks = (...hashes: string[]): ReplayStepsNotReceivedResult => ({
+    status: "found",
+    marks: hashes.map((segmentHash) => ({ segmentHash, statedBy: "client" })),
+  });
+
+  it("shows the statement of a listed segment and drops one of a segment past the head", async () => {
+    const record = await buildRecord(WORK);
+    const store = await storeOf(record);
+    const ask = async (stated: ReplayStepsNotReceivedResult, count = 2) => {
+      const read = await readProcessSummary(
+        deps(sourceFor(found(record, count)), store, THRESHOLDS, stated),
+        DOCUMENT,
+      );
+      if (read.status !== "ok") throw new Error(read.status);
+      return read.body;
+    };
+    const plain = await ask(marks());
+    expect(plain).not.toContain("stepsNotReceived");
+    expect(JSON.parse(await ask(marks(record.hashes[1]!, record.hashes[2]!)))).toStrictEqual({
+      ...JSON.parse(plain),
+      stepsNotReceived: {
+        evidenceKind: "declared",
+        items: [{ previousEndedAt: at("10:05"), nextStartedAt: at("10:20") }],
+      },
+      recordState: "has_gaps",
+    });
+    // Only the segment past the listed head has one: the bytes are those of a record without it.
+    expect(await ask(marks(record.hashes[2]!))).toBe(plain);
+  });
+
+  it("asks with the reference of the request, which its transaction resolves again", async () => {
+    const record = await buildRecord(WORK);
+    const readSource = async () => found(record);
+    const given = deps({ readSource }, await storeOf(record));
+    expect(await readProcessSummary(given, "oznaka-izmisljena")).toMatchObject({ status: "ok" });
+    expect(given.stepsNotReceived.readStepsNotReceived.mock.calls).toStrictEqual([
+      ["oznaka-izmisljena"],
+    ]);
+  });
+
+  it("is unavailable when the statements cannot be read, never a summary without them", async () => {
+    const record = await buildRecord(WORK);
+    const store = await storeOf(record);
+    const ask = (stated: ReplayStepsNotReceivedResult | Error) =>
+      readProcessSummary(deps(sourceFor(found(record)), store, THRESHOLDS, stated), DOCUMENT);
+    const failed = { status: "unavailable", reason: "steps_not_received_unavailable" };
+    expect(await ask(new Error("izmišljeno"))).toStrictEqual(failed);
+    expect(await ask({ status: "unavailable", reason: "x" })).toStrictEqual(failed);
+    expect(await ask({ status: "unauthenticated" })).toStrictEqual({ status: "unauthenticated" });
+  });
+
+  it("answers no statement without a summary, and does not ask unless the record was found", async () => {
+    const record = await buildRecord(WORK);
+    const stated = marks(record.hashes[1]!);
+    const empty = new InMemoryEvidencePayloadStore();
+    for (const [source, answer] of [
+      [{ status: "not_found" }, { status: "not_found" }],
+      [{ status: "unauthenticated" }, { status: "unauthenticated" }],
+      [
+        { status: "unavailable", reason: "x" },
+        { status: "unavailable", reason: "source_unavailable" },
+      ],
+    ] as const) {
+      const given = deps(sourceFor(source), empty, THRESHOLDS, stated);
+      expect(await readProcessSummary(given, DOCUMENT)).toStrictEqual(answer);
+      expect(given.stepsNotReceived.readStepsNotReceived).not.toHaveBeenCalled();
+    }
+    // Found, but its segments cannot be read: the closed reason alone.
+    const given = deps(sourceFor(found(record)), empty, THRESHOLDS, stated);
+    expect(await readProcessSummary(given, DOCUMENT)).toStrictEqual({
+      status: "unavailable",
+      reason: "payload_missing",
+    });
+  });
+});
 
 describe("readProcessSummary: one answer for the owner and the teacher (B-13, D-80 point 6)", () => {
   it("gives Ana and Vesna byte-identical bodies, the JCS text of the one projection", async () => {

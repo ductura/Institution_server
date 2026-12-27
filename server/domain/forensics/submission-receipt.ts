@@ -28,8 +28,9 @@ export const SUBMISSION_RECEIPT_V1_SIGNING_INPUT_BYTES = 61;
  * refused. `evidenceHeadSegmentHash` is the last segment the reconstruction
  * replayed, the one that produced `revision`; `artifactSha256` is the hash of
  * the reconstructed document (BACKEND 4.1). `evidenceRecord` marks a record
- * with gaps (P1, D-11); this version of the server never issues `with_gaps`,
- * because it records no gaps yet.
+ * with gaps (P1, D-11): the database states `with_gaps` when a segment up to
+ * `revision` carries the client's statement that earlier steps were not
+ * received (OS-2), and `continuous` otherwise.
  */
 export type SubmissionReceiptPayloadV1 = {
   receiptSchema: typeof SUBMISSION_RECEIPT_SCHEMA_V1;

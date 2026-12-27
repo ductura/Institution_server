@@ -9,6 +9,7 @@ import type {
 } from "../application/ports/process-summary-source.ts";
 import { readProcessSummary } from "./process-summary-reader.ts";
 import type { ProcessSummaryThresholds } from "../domain/projection/process-summary.ts";
+import { createSummaryStepsNotReceivedReader } from "../database/replay-steps-not-received/index.ts";
 import type { WithActor } from "../database/with-actor.ts";
 import { withWork } from "../database/work-ref/index.ts";
 import { checkMutationRequest, readBodyWithLimit } from "../http/fetch-mutation-request.ts";
@@ -181,6 +182,11 @@ export async function handleProcessSummaryRequest(
     {
       source: sessionProcessSummarySource(deps.withActor, deps.sessionToken),
       payloads: deps.payloads,
+      stepsNotReceived: createSummaryStepsNotReceivedReader(
+        deps.withActor,
+        deps.sessionToken,
+        "process_summary",
+      ),
       thresholds: deps.thresholds,
     },
     (input as { documentId: string }).documentId,

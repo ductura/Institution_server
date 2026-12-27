@@ -43,6 +43,10 @@ const withActor: WithActor = async (token, read) => {
   if (token === expired) throw Object.assign(new Error("expired"), { code: "ZD401" });
   return read({
     async query<Row>(sql: string, parameters?: readonly unknown[]) {
+      if (sql.includes("app.read_process_summary_steps_not_received($1, $2)")) {
+        expect(parameters).toEqual([DOC, "process_summary"]);
+        return { rows: [], rowCount: 0 };
+      }
       expect(sql).toContain("app.read_process_summary_source($1)");
       const row =
         parameters?.[0] === DOC && (token === owner || token === teacher)
