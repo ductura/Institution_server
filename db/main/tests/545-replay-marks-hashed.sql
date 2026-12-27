@@ -223,7 +223,24 @@ FROM pair p;
 SELECT isnt(pg_temp.plan_of((p.before_fn || '(text,text[])')::regprocedure), 'list hashed, rows in proportion',
   'the check tells another shape apart: ' || p.before_fn)
 FROM pair p;
+-- The order of the resolutions is the revision's, not the table's or an index's: their rows are written
+-- again from the last revision to the first and read as they lie.
 SET LOCAL session_replication_role = replica;
+CREATE TEMP TABLE turned AS SELECT * FROM evidence.revision_resolution;
+DELETE FROM evidence.revision_resolution;
+INSERT INTO evidence.revision_resolution SELECT * FROM turned ORDER BY revision DESC;
+SET LOCAL enable_indexscan = off;
+SET LOCAL enable_bitmapscan = off;
+SELECT is(
+  pg_temp.ask_as('ductus_evidence', 'ana', format(
+    'SELECT string_agg(segment_hash, '';'' ORDER BY ordinality) FROM app.replay_resolution_marks(%L, %L::text[]) WITH ORDINALITY',
+    'doc-a', (SELECT hashes FROM list WHERE name = 'the whole record'))),
+  (SELECT string_agg(r.payload_sha256, ';' ORDER BY x.revision)
+     FROM turned x JOIN evidence.receipt r ON r.id = x.receipt_id AND r.evidence_package_id = x.evidence_package_id
+    WHERE x.document_id = 'doc-a'),
+  'app.replay_resolution_marks answers by revision, whatever order the rows lie in');
+RESET enable_indexscan;
+RESET enable_bitmapscan;
 DELETE FROM evidence.revision_resolution;
 DELETE FROM evidence.revision_restore;
 DELETE FROM evidence.steps_not_received;
