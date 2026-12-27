@@ -60,6 +60,8 @@ export async function appendDocxV4(input: DocxV4AppendInput): Promise<DocxV4Appe
     parsed.manifest.importId !== importId ||
     parsed.manifest.fileFormat !== "docx" ||
     parsed.manifest.importKind !== "file-upload" ||
+    // A preview with lists is v5 and is not appended here (ED-POB-120-SRV).
+    parsed.manifest.contentSchemaVersion !== 4 ||
     sha256Hex(artifact.manifestText) !== manifestSha256
   ) {
     return { ok: false, reason: "invalid_artifact" };

@@ -815,6 +815,15 @@ export const LIST_STYLES = {
   orderedItem: ORDERED_LIST_STYLES,
 } as const;
 
+/** The marker an item without `listStyle` shows at a level (v4 §2.3), repeating every three levels. */
+export const LEVEL_LIST_STYLES = {
+  bulletItem: ["disc", "circle", "square"],
+  orderedItem: ["decimalDot", "lowerLetterParen", "lowerRomanDot"],
+} as const satisfies {
+  bulletItem: readonly BulletListStyle[];
+  orderedItem: readonly OrderedListStyle[];
+};
+
 /** The largest `start` of a numbered item (v5 §2.17), as Word's. */
 export const MAX_LIST_START = 32_767;
 
