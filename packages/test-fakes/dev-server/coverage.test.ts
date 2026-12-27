@@ -5150,6 +5150,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.imports.preview-lists.post": {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-lists` },
   },
+  "work.imports.review.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review` } },
   "work.imports.studio.post": { request: STUDIO_POST },
   "work.imports.studio.get": {
     before: [STUDIO_POST],

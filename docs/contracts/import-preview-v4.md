@@ -75,3 +75,9 @@ Granice: slika do 5 MiB, najviše 50 različitih slika i 20 MiB po datoteci. Sli
 WEB mora poznavati ta polja prije nego što pozove rutu. Pregled se, kao ni ostali, još ne može potvrditi; uvoz kroz `work.imports.post` i dalje gubi oblik i broj.
 
 Granice: oblik kojeg u v5 nema postaje najbliži (`a.` postaje `a)`, `01.` postaje `1.`), a nepoznat znak uobičajeni znak razine. Popis od 0 počinje od 1. Od broja s više razina (1.1) ostaje samo vlastiti broj. Izričit početak jednak sljedećem broju se ne zapisuje jer je prikaz isti. Oznake popisa u ćelijama tablice nisu tekst i ne prenose se. Neispravan dio numeriranja odbija datoteku samo na ovoj ruti (`invalid_document`).
+
+## Pregled prije odluke: `work.imports.review.post` (UVOZ-PREGLED-BEZ-SLIKA-SRV)
+
+`POST /api/v1/works/{documentId}/imports/review` (ugovor API-ja 1.510.0): isti ulaz, ista vrata, iste granice i greške te isti oblik odgovora kao pregled s popisima, ali se ne sprema ništa, ni privitak. `content` nema bloka `image`, a svaka slika iz DOCX-a broji se u `omitted` kao `image`, i ona koju bi pregled s popisima spremio.
+
+WEB ovu rutu zove dok student još odlučuje. Kad student prihvati uvoz, ista datoteka ide na `work.imports.preview-lists.post`, koji sprema slike i vraća sadržaj s njima. Svaki poziv daje novi `importId` i nove id-jeve blokova, pa se u rad dodaje sadržaj drugog odgovora.

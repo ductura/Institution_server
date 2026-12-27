@@ -5,7 +5,7 @@ import { Value } from "@sinclair/typebox/value";
 import { strToU8, zipSync } from "fflate";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { ROUTES } from "../../contracts/index.ts";
+import { MAX_IMPORT_RAW_BYTES, ROUTES } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import type { ImportImageStore } from "../attachments/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -20,6 +20,7 @@ const NS =
   'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
 const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const CONTRACT = ROUTES.find((route) => route.id === "work.imports.preview-lists.post")!;
+const REVIEW = ROUTES.find((route) => route.id === "work.imports.review.post")!;
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2BgYGAAAAAFAAGKM+MAAAAAAElFTkSuQmCC",
   "base64",
@@ -35,7 +36,7 @@ const MATH = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>";
 const lvl = (level: number, format: string, text: string, start: number) =>
   `<w:lvl w:ilvl="${level}"><w:start w:val="${start}"/><w:numFmt w:val="${format}"/><w:lvlText w:val="${text}"/></w:lvl>`;
 
-const docx = () =>
+const docx = (more = "", parts: Record<string, Uint8Array> = {}) =>
   Buffer.from(
     zipSync({
       "[Content_Types].xml": strToU8(
@@ -48,12 +49,13 @@ const docx = () =>
         `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/></Relationships>`,
       ),
       "word/document.xml": strToU8(
-        `${HEAD}<w:document ${W} ${NS}><w:body>${item(0, '<w:r><w:rPr><w:u w:val="single"/></w:rPr><w:t>Prva</w:t></w:r>')}${item(3, `<w:r><w:t>Druga </w:t></w:r>${MATH}`)}<w:p><m:oMathPara>${MATH}</m:oMathPara></w:p><w:p><w:r><w:t>Tekst</w:t></w:r><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="1"/><wp:docPr id="1" name="s" descr="Hrpa lišća"/><a:graphic><a:graphicData><a:blip r:embed="rId7"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:body></w:document>`,
+        `${HEAD}<w:document ${W} ${NS}><w:body>${item(0, '<w:r><w:rPr><w:u w:val="single"/></w:rPr><w:t>Prva</w:t></w:r>')}${item(3, `<w:r><w:t>Druga </w:t></w:r>${MATH}`)}<w:p><m:oMathPara>${MATH}</m:oMathPara></w:p><w:p><w:r><w:t>Tekst</w:t></w:r><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="1"/><wp:docPr id="1" name="s" descr="Hrpa lišća"/><a:graphic><a:graphicData><a:blip r:embed="rId7"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>${more}</w:body></w:document>`,
       ),
       "word/numbering.xml": strToU8(
         `${HEAD}<w:numbering ${W}><w:abstractNum w:abstractNumId="0">${lvl(0, "upperRoman", "%1.", 4)}${lvl(3, "bullet", "–", 1)}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`,
       ),
       "word/media/a.png": PNG,
+      ...parts,
     }),
   ).toString("base64");
 
@@ -75,15 +77,15 @@ beforeEach(async () => {
 });
 afterEach(() => server.close());
 
-const send = (work = "izmisljeni-rad") =>
-  fetch(`http://127.0.0.1:${server.port}/api/v1/works/${work}/imports/preview-lists`, {
+const send = (route = "preview-lists", fileBase64 = docx()) =>
+  fetch(`http://127.0.0.1:${server.port}/api/v1/works/izmisljeni-rad/imports/${route}`, {
     method: "POST",
     headers: {
       origin: ORIGIN,
       "content-type": "application/json",
       cookie: `__Host-ductus_session=${TOKEN}`,
     },
-    body: JSON.stringify({ fileBase64: docx(), fileName: "Seminar.docx" }),
+    body: JSON.stringify({ fileBase64, fileName: "Seminar.docx" }),
   });
 
 type Preview = {
@@ -121,4 +123,89 @@ it("stores no picture for a work the gate refuses and answers 403", async () => 
 it("answers 503 when the store fails", async () => {
   store.mockRejectedValue(new Error("izmišljena greška pohrane"));
   expect((await send()).status).toBe(503);
+});
+
+// UVOZ-PREGLED-BEZ-SLIKA-SRV: the review before the student decides writes nothing.
+const NOTES = {
+  "word/_rels/document.xml.rels": strToU8(
+    `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId5" Type="${REL}/footnotes" Target="footnotes.xml"/><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/></Relationships>`,
+  ),
+  "word/footnotes.xml": strToU8(
+    `${HEAD}<w:footnotes ${W}><w:footnote w:id="1"><w:p><w:r><w:t>Bilješka</w:t></w:r></w:p></w:footnote></w:footnotes>`,
+  ),
+};
+const styled = (style: string, run: string) =>
+  `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${run}</w:p>`;
+const text = (value: string, marks = "") => `<w:r><w:rPr>${marks}</w:rPr><w:t>${value}</w:t></w:r>`;
+const EVERY_ELEMENT = [
+  styled("Heading1", text("Prvi")),
+  styled("Heading2", text("Drugi")),
+  styled("Heading3", text("Treći")),
+  styled("Quote", text("Navod")),
+  `<w:p>${text("Oznake", "<w:b/><w:i/>")}<w:r><w:footnoteReference w:id="1"/></w:r></w:p>`,
+  `<w:tbl><w:tr><w:tc><w:p>${text("A")}</w:p></w:tc><w:tc><w:p>${text("B")}</w:p></w:tc></w:tr></w:tbl>`,
+].join("");
+
+it("answers the review without a stored picture and counts it as left out", async () => {
+  store.mockResolvedValue(STORED);
+  const response = await send("review");
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as Preview;
+  expect(body.content.nodes.map((node) => node.type)).toEqual([
+    "orderedItem",
+    "bulletItem",
+    "formula",
+    "paragraph",
+  ]);
+  expect(body.omitted).toEqual([{ omittedKind: "image", count: 1 }]);
+  expect(store).not.toHaveBeenCalled();
+  // The one statement of the database is the gate, which only reads.
+  expect(query).toHaveBeenCalledTimes(1);
+  expect(query.mock.calls[0]![0]).toContain("import_gate");
+});
+
+it("gives every element the import reads in the published shape", async () => {
+  const response = await send("review", docx(EVERY_ELEMENT, NOTES));
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as Preview;
+  expect(Value.Check(REVIEW.responses[0]!.body!, body)).toBe(true);
+  expect(body.content.nodes.map((node) => node.type)).toEqual([
+    "orderedItem",
+    "bulletItem",
+    "formula",
+    "paragraph",
+    "heading",
+    "heading",
+    "heading",
+    "quote",
+    "paragraph",
+    "table",
+  ]);
+  const content = JSON.stringify(body.content);
+  for (const part of ["underline", "bold", "italic", "imported", "inlineFormula", "footnote"]) {
+    expect(content).toContain(`"${part}"`);
+  }
+});
+
+it.each(["not_allowed", "not_found", "unauthenticated"])(
+  "refuses the review as the preview with lists when the gate answers %s",
+  async (outcome) => {
+    query.mockReset().mockResolvedValue({ rows: [{ outcome }], rowCount: 1 });
+    const [review, preview] = [await send("review"), await send()];
+    expect(review.status).toBe(preview.status);
+    expect(review.status).toBeGreaterThanOrEqual(401);
+    expect(((await review.json()) as { error: string }).error).toBe(
+      ((await preview.json()) as { error: string }).error,
+    );
+  },
+);
+
+it("holds the file limits of the preview with lists", async () => {
+  expect(REVIEW.request).toEqual(CONTRACT.request);
+  expect(REVIEW.errors).toEqual(CONTRACT.errors);
+  const above = Buffer.alloc(MAX_IMPORT_RAW_BYTES + 1).toString("base64");
+  for (const route of ["review", "preview-lists"]) {
+    expect((await send(route, above)).status).toBe(413);
+    expect((await send(route, Buffer.from("%PDF-1.7").toString("base64"))).status).toBe(422);
+  }
 });
