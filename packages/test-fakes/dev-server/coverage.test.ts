@@ -4708,6 +4708,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { name: "Prije preslagivanja Analize" },
     },
   },
+  "work.version-notes.get": {
+    request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },
+  },
+  "work.version-note.put": {
+    before: [
+      commit("izmisljena-transakcija-1", 0),
+      {
+        path: `/api/v1/works/${IDS.document}/checkpoints`,
+        as: "student",
+        headers: ORIGIN,
+        body: { name: "Prije preslagivanja Analize" },
+      },
+    ],
+    request: {
+      method: "PUT",
+      path: `/api/v1/works/${IDS.document}/checkpoints/1/note`,
+      as: "student",
+      headers: ORIGIN,
+      body: { note: "Mentor traži kraći uvod.\nVratiti se ako ne uspije." },
+    },
+  },
   "work.export.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },

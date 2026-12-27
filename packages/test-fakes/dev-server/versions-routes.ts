@@ -48,6 +48,20 @@ function pointsOf(state: State, documentId: string): Map<number, string> {
   return points;
 }
 
+/** ED-POB-54: the student's notes on named versions, per work: revision -> note. */
+const NOTES = new WeakMap<object, Map<string, Map<number, string>>>();
+function versionNotesOf(state: State, documentId: string): Map<number, string> {
+  const works = NOTES.get(state) ?? new Map<string, Map<number, string>>();
+  NOTES.set(state, works);
+  const notes = works.get(documentId) ?? new Map<number, string>();
+  works.set(documentId, notes);
+  return notes;
+}
+/** Whether the versions list shows a name for this revision: cut at the submitted one. */
+const isNamed = (state: State, work: Work, revision: number): boolean =>
+  pointsOf(state, work.documentId).has(revision) &&
+  (work.submittedAt === null || revision <= work.revision);
+
 /** INT-27: when each revision of a work was saved, so the list names every saved point. */
 const SAVED_AT = new WeakMap<object, Map<string, Map<number, string>>>();
 function savedAtOf(state: State, documentId: string): Map<number, string> {
@@ -264,6 +278,35 @@ export const VERSIONS_HANDLERS: Handlers = {
     if (outcome === "saved") points.set(work.revision, body.name);
     key.remember(`${outcome} ${work.revision}`);
     return { status: 200, body: { outcome, revision: work.revision } };
+  },
+  // ED-POB-54: only the owner reads and writes, as collaboration.list_version_notes and set_version_note.
+  "work.version-notes.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || work.studentId !== account.id) return { error: "not_found" };
+    const before = query.beforeRevision === undefined ? Infinity : Number(query.beforeRevision);
+    const notes = [...versionNotesOf(state, work.documentId)]
+      .filter(([revision]) => revision < before && isNamed(state, work, revision))
+      .sort(([a], [b]) => b - a)
+      .map(([revision, note]) => ({ revision, note }));
+    const page = notes.slice(0, 200);
+    const next = notes.length > page.length ? page[page.length - 1]!.revision : null;
+    return { status: 200, body: { notes: page, nextBeforeRevision: next } };
+  },
+  "work.version-note.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    const revision = Number(params.revision);
+    if (work === undefined || work.studentId !== account.id || !isNamed(state, work, revision)) {
+      return { error: "not_found" };
+    }
+    if (body.note !== null && body.note.normalize("NFC") !== body.note) {
+      return { error: "invalid_input" };
+    }
+    const notes = versionNotesOf(state, work.documentId);
+    if (body.note === null) notes.delete(revision);
+    else notes.set(revision, body.note);
+    return { status: 200, body: { revision, note: body.note } };
   },
   // SRV-2004: the owner and the teacher get the same difference; only the teacher is held to sent revisions.
   "work.compare.get": ({ state, account, params, query }) => {
