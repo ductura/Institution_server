@@ -297,9 +297,8 @@ export const VERSIONS_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     const revision = Number(params.revision);
-    if (work === undefined || work.studentId !== account.id || !isNamed(state, work, revision)) {
-      return { error: "not_found" };
-    }
+    if (work === undefined || work.studentId !== account.id) return { error: "not_found" };
+    if (body.note !== null && !isNamed(state, work, revision)) return { error: "not_found" };
     if (body.note !== null && body.note.normalize("NFC") !== body.note) {
       return { error: "invalid_input" };
     }

@@ -39,6 +39,8 @@ it("keeps, changes and deletes the owner's note on a named version", () => {
   expect(list({ account: null })).toEqual({ error: "unauthorized" });
   expect(put("c\u030c")).toEqual({ error: "invalid_input" });
 
+  expect(put(null, other)).toEqual({ error: "not_found" });
+  expect(put(null, { params: { documentId, revision: "9" } })).toMatchObject({ status: 200 });
   expect(put(null)).toEqual({ status: 200, body: { revision: 4, note: null } });
   expect(list()).toEqual(page());
 });

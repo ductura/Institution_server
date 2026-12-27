@@ -88,6 +88,8 @@ it("keeps the student's note on a named version for her alone", async () => {
     expect(await notes.set("ana", "doc-a", 1, "Prvi red.\nDrugi red.")).toEqual({ status: "ok" });
     expect(await notes.list("ana", "doc-a", null)).toEqual(page([1, "Prvi red.\nDrugi red."]));
 
+    expect(await notes.set("ana", "doc-a", 2, null)).toEqual({ status: "ok" });
+
     for (const actor of ["vesna", "dora", "tomo"]) {
       expect(await notes.list(actor, "doc-a", null)).toEqual({ status: "not_found" });
       for (const note of ["Tuđa bilješka", null]) {

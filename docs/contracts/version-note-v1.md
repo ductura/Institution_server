@@ -17,10 +17,10 @@ Kod:
 | `PUT /api/v1/works/{documentId}/checkpoints/{revision}/note` | `work.version-note.put`  | `{ note }` | `{ revision, note }`            |
 
 - `notes` je popis `{ revision, note }`, najnovija verzija prva, najviše 200 po odgovoru. `nextBeforeRevision` se šalje kao `?beforeRevision=` za sljedeću stranicu, a `null` znači kraj.
-- `PUT` upisuje ili mijenja bilješku, a `{ "note": null }` je briše. Vrijedi zadnji upis. Ponovljeni isti zahtjev daje isti ishod.
+- `PUT` upisuje ili mijenja bilješku, a `{ "note": null }` je briše. Brisanje ne traži da verzija ima naziv. Vrijedi zadnji upis. Ponovljeni isti zahtjev daje isti ishod.
 - Bilješka je običan tekst od 1 do 500 kodnih točaka u obliku NFC. Prijelom retka (LF) smije biti unutar teksta. Drugi kontrolni znakovi, bidi kontrole i izolati te razmak ili prijelom na rubu nisu dopušteni. Isto pravilo provjeravaju ugovor (osim NFC-a), `isVersionNote`, CHECK tablice i `collaboration.set_version_note`.
 - Bilješke nisu na popisu verzija (`work.versions.get`) jer taj popis čita i nastavnik.
-- Odbijanja: bez žive sesije 401; tuđi, nepostojeći i neispravan rad te verzija bez naziva 404 (jedan odgovor, C-23); neispravan broj verzije, upit ili tijelo 422; čuvari mutacije i tijela (400, 403, 408, 413, 415) kao na ostalim rutama; neočekivana pogreška 503.
+- Odbijanja: bez žive sesije 401; tuđi, nepostojeći i neispravan rad te upis uz verziju bez naziva 404 (jedan odgovor, C-23); neispravan broj verzije, upit ili tijelo 422; čuvari mutacije i tijela (400, 403, 408, 413, 415) kao na ostalim rutama; neočekivana pogreška 503.
 
 ## Tko smije
 
@@ -33,15 +33,17 @@ Kod:
 
 Pravo upisa jednako je pravu imenovanja verzije (`app.record_revision_point`): imenuje samo nositelj dokumenta. Čitanje prati ono što kao autor rada vidi svaki trenutačni član tima. Pristup se provjerava iz odnosa pri svakom zahtjevu.
 
-Nakon predaje rada bilješka se i dalje može mijenjati, jer nije dio rada. Verzije nakon predane popis verzija ne pokazuje, pa ni njihova bilješka nije dostupna.
+Bilješka koju je student napisao prije nego što rad postane zajednički dokument tima poslije postaje čitljiva svim trenutačnim članovima. „Privatna” u ovom ugovoru vrijedi samo prema ustanovi, a ne prema članovima tima, pa je sučelje ne zove privatnom.
+
+Nakon predaje rada bilješka se i dalje može mijenjati, jer nije dio rada. Verzije nakon predane popis verzija ne pokazuje, pa se ni njihova bilješka ne vraća na popisu i ne može se upisati. Student je i dalje dobiva u izvozu vlastitih podataka i može je obrisati.
 
 ## Što bilješka nije
 
-Bilješka nije dio evidencije ni predaje. Ne ulazi u segmente, revizije, potvrde, sažetke, predani rad ni u jedan izvoz, a njezina promjena ne mijenja nijedan od tih zapisa.
+Bilješka nije dio evidencije ni predaje. Ne ulazi u segmente, revizije, potvrde, sažetke, predani rad ni u jedan izvoz rada, a njezina promjena ne mijenja nijedan od tih zapisa.
 
 ## Pohrana, brisanje i izvoz
 
 - `collaboration.version_note`: jedan redak po verziji, prisilni RLS s jednom politikom vlasnika sheme. Klijent tablicu ne dira; `ductus_app` smije izvršiti samo `list_version_notes` i `set_version_note`.
 - Briše se s podacima rada (`collaboration.purge_orphan_work_data`) i čeka iste pravne zastoje.
-- U studentovu izvozu vlastitih podataka bilješke nema, jednako kao ni naziva verzija.
-- Pri izlasku ustanove bilješka je privatna i ne predaje se ustanovi (nije u `app.institution_exit_sources`; iznimka s razlogom je u `db/main/tests/345-institution-exit.sql`), kao bilježnica Studija. Naziv verzije ustanovi se predaje; to je jedina razlika prema nazivu.
+- Ulazi u studentov izvoz vlastitih podataka (`profile.my-data-exports.post`, dio `versionNotes`) jer je njegov osobni zapis (S-4 u [student-studio-v1](student-studio-v1.md)): samo bilješke koje je napisao sam (`owner_id`), nikad tuđe, i one uz verzije nakon predane. Naziva verzija u tom izvozu nema.
+- Pri izlasku ustanove bilješka je prema ustanovi privatna i ne predaje se ustanovi (nije u `app.institution_exit_sources`; iznimka s razlogom je u `db/main/tests/345-institution-exit.sql`), kao bilježnica Studija. Naziv verzije ustanovi se predaje.

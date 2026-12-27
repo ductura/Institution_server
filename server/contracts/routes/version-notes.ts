@@ -8,7 +8,7 @@ import { WorkId } from "./versions.ts";
 
 // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's short
 // plain-text note on a named version of her work. It is about the work and
-// never part of it: no evidence, submission, summary or export carries it, and
+// never part of it: no evidence, submission, summary or export of the work carries it, and
 // no teacher reads it, so it is on routes of its own and not on
 // work.versions.get, which the teacher reads too.
 
@@ -64,7 +64,7 @@ export const workVersionNotePut = defineRoute({
   inventory: "app/api/works/[documentId]/checkpoints/[revision]/note/route.ts",
   access: "student_owner",
   summary:
-    "The student who owns the work writes, changes or deletes her note on one named version: the body is exactly {note}, 1 to 500 code points of plain text, NFC, line feeds allowed inside, without another control character, a bidi control or a space at either end, or null to delete the note. The last write stays. Answers 200 {revision, note}, the note as it is kept now. Also after the work is submitted, for the versions work.versions.get shows. The work, its evidence and its submission are unchanged. A version without a name, anyone but the owner, an unknown and a malformed work get one 404. A malformed revision or body is 422.",
+    "The student who owns the work writes, changes or deletes her note on one named version: the body is exactly {note}, 1 to 500 code points of plain text, NFC, line feeds allowed inside, without another control character, a bidi control or a space at either end, or null to delete the note. The last write stays. Answers 200 {revision, note}, the note as it is kept now. Also after the work is submitted, for the versions work.versions.get shows. The work, its evidence and its submission are unchanged. Deleting asks for no name, so a note on a version after the submitted one can be deleted too. Writing on a version without a name, anyone but the owner, an unknown and a malformed work get one 404. A malformed revision or body is 422.",
   request: {
     params: closed({ documentId: WorkId, revision: RevisionText }),
     contentType: "application/json",

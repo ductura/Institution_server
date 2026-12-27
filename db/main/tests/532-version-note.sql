@@ -25,6 +25,20 @@ CREATE FUNCTION pg_temp.point(p_name text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask('ana', format($q$ SELECT outcome || coalesce('@' || revision, '')
                                          FROM app.record_revision_point('doc-a', %L) $q$, p_name))
 $$;
+-- The notes in the export of one's own data (one open export at a time).
+CREATE FUNCTION pg_temp.exported(p_actor text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE
+  v_token text := 'izmisljeni-token-532-' || gen_random_uuid();
+  v_contents jsonb;
+BEGIN
+  PERFORM pg_temp.ask(p_actor, format('SELECT export_id::text FROM app.request_my_data_export(sha256(%L::bytea))', v_token));
+  v_contents := pg_temp.ask_as('ductus_app', 'anon',
+    format('SELECT contents::text FROM app.consume_my_data_export(sha256(%L::bytea))', v_token))::jsonb;
+  RETURN (SELECT coalesce(string_agg(concat_ws(':', n ->> 'documentId', n ->> 'assignmentId' = pg_temp.id('z1')::text,
+                                               'r' || (n ->> 'revision') || '=' || (n ->> 'note')), ',' ORDER BY i), 'none')
+            FROM jsonb_array_elements(v_contents -> 'versionNotes') WITH ORDINALITY AS e (n, i));
+END
+$$;
 CREATE FUNCTION pg_temp.kept() RETURNS text LANGUAGE sql AS $$
   SELECT coalesce(string_agg(document_id || ':r' || revision || '=' || note, ',' ORDER BY document_id COLLATE "C", revision), '')
     FROM collaboration.version_note
@@ -97,6 +111,7 @@ SELECT is(pg_temp.notes('ana', NULL, 1), 'r2=Kraća analiza', 'no more than aske
 SELECT is(pg_temp.note('ana', 1, NULL), 'false', 'she deletes one');
 SELECT is(pg_temp.note('ana', 1, NULL), 'false', 'deleting it again changes nothing');
 SELECT is(pg_temp.kept(), 'doc-a:r2=Kraća analiza', 'the other stays');
+SELECT is(pg_temp.note('ana', 99, NULL), 'false', 'deleting asks for no named version of her own work');
 SELECT is(pg_temp.note('ana', r, 'x'), 'ZD403: forbidden', format('no named revision %s', coalesce(r::text, 'NULL')))
 FROM unnest(ARRAY[0, -1, 3, NULL]::bigint[]) r;
 
@@ -160,8 +175,13 @@ SELECT is(pg_temp.note('ana', 2, 'Predana verzija'), 'true', 'the note of a subm
 SELECT is(pg_temp.notes('ana', NULL, 1), 'r2=Predana verzija', 'a note past the submitted version is neither shown nor counted');
 SELECT is(pg_temp.note('ana', 3, 'x'), 'ZD403: forbidden', 'nor written');
 SELECT is(pg_temp.notes('vesna'), 'ZD403: forbidden', 'submission opens the notes to no teacher');
+SELECT is(pg_temp.exported('ana'), 'doc-a:t:r2=Predana verzija,doc-a:t:r3=Nakon zahtjeva',
+  'the export of her own data holds her notes, also the one the list hides');
+SELECT is(pg_temp.exported('vesna'), 'none', 'the teacher''s export holds none');
+SELECT is(pg_temp.note('vesna', 3, NULL), 'ZD403: forbidden', 'the hidden note is not the teacher''s to delete');
+SELECT is(pg_temp.note('ana', 3, NULL), 'false', 'but she deletes it');
+SELECT is(pg_temp.kept(), 'doc-a:r2=Predana verzija', 'and it is gone');
 SELECT is(pg_temp.work_rows(), (SELECT rows FROM before), 'the submission and the evidence are as they were');
-DELETE FROM collaboration.version_note WHERE revision = 3;
 
 -- The mentor of a thesis is no author of it.
 SET CONSTRAINTS ALL DEFERRED;
@@ -218,6 +238,7 @@ SELECT ok(pg_temp.ask('dora', format($$ SELECT 1 FROM app.team_action({z1}, 'joi
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, true) $$),
   'opened doc-a', 'fixture: Ana''s work becomes the team''s document');
 SELECT is(pg_temp.notes('dora'), 'r2=Predana verzija', 'a member of the team reads the note of the shared document');
+SELECT is(pg_temp.exported('dora'), 'none', 'the note is Ana''s data, not in the member''s own export');
 SELECT is(pg_temp.note('dora', 2, 'x'), 'ZD403: forbidden', 'but, as with the name, does not write it');
 SELECT is(pg_temp.note('dora', 2, NULL), 'ZD403: forbidden', 'nor delete it');
 SELECT is(pg_temp.notes('boris'), 'ZD403: forbidden', 'a student outside the team reads nothing');
