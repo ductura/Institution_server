@@ -61,7 +61,6 @@ describe("decideSubmission", () => {
       decision: "submit",
       artifactSha256: "d".repeat(64),
       evidenceHeadSegmentHash: "c".repeat(64),
-      evidenceRecord: "continuous",
     });
   });
 
