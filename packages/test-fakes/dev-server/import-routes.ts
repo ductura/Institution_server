@@ -329,6 +329,8 @@ export const IMPORT_HANDLERS: Handlers = {
     previewOf(context, false) as Reply<"work.imports.preview-images.post">,
   // ED-POB-120-SRV: the same as document v5 with the lists of the DOCX.
   "work.imports.preview-lists.post": (context) => previewOf(context, true),
+
+  "work.imports.review.post": (context) => previewOf(context, true),
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

@@ -285,6 +285,7 @@ it("refuses the DOCX preview on a submitted work and writes nothing", async () =
           await db.query(
             `SELECT
             (SELECT to_jsonb(d) FROM evidence.document d WHERE d.id = 'doc-a') AS document,
+            (SELECT count(*)::integer FROM institution.work_attachment) AS attachments,
             (SELECT count(*)::integer FROM collaboration.import_event WHERE import_id::text <> ALL($1::text[])) AS prepared,
             (SELECT count(*)::integer FROM collaboration.import_confirmation WHERE import_id::text <> ALL($1::text[])) AS confirmed`,
             [earlier],
@@ -296,6 +297,8 @@ it("refuses the DOCX preview on a submitted work and writes nothing", async () =
       const preview = await post(STUDENT, `${url}/preview`, file);
       expect(preview.status).toBe(200);
       expect(await preview.json()).toMatchObject({ source: "import", fileFormat: "docx" });
+      expect(await state()).toEqual(before);
+      expect((await post(STUDENT, `${url}/review`, file)).status).toBe(200);
       expect(await state()).toEqual(before);
 
       // Prepare and confirm on revision 0, as the seed does before its commit.
@@ -328,7 +331,7 @@ it("refuses the DOCX preview on a submitted work and writes nothing", async () =
       // The submitted work: preview and prepare are refused, nothing changes.
       const submitted = await state();
       expect(submitted).toMatchObject({ prepared: 1, confirmed: 1 });
-      for (const target of [`${url}/preview`, url]) {
+      for (const target of [`${url}/preview`, `${url}/review`, url]) {
         const refused = await post(STUDENT, target, file);
         expect(refused.status).toBe(403);
         expect(await refused.json()).toMatchObject({ error: "import_not_allowed" });

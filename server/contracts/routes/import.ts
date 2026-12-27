@@ -454,6 +454,28 @@ export const workImportsPreviewListsPost = defineRoute({
   errors: workImportsPreviewPost.errors,
 });
 
+// UVOZ-PREGLED-BEZ-SLIKA-SRV: the review of work.imports.preview-lists.post before the student
+// decides, so it writes nothing at all: the pictures are only counted. The same request and answer.
+export const workImportsReviewPost = defineRoute({
+  id: "work.imports.review.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/review",
+  inventory: "app/api/works/[documentId]/imports/review/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.preview-lists.post (the same body, gate, limits, refusals and shape of the answer, content as document v5 with the lists of the DOCX), but nothing is stored, no attachment either: content has no image block and every picture of the DOCX is counted as image in omitted, also one that work.imports.preview-lists.post would store. It is the review to show before the student decides; work.imports.preview-lists.post then answers the content with its pictures. Every call gives a new importId and new block ids. It cannot be confirmed.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description:
+        "the review of a DOCX read as document v5 with its lists, its pictures counted as left out, nothing stored",
+      body: workImportsPreviewListsPost.responses[0].body,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
 /** The most imports of one work the list returns (the newest). */
 export const MAX_LISTED_IMPORTS = 200;
 
@@ -593,6 +615,7 @@ export const importRoutes = [
   workImportsPreviewPost,
   workImportsPreviewImagesPost,
   workImportsPreviewListsPost,
+  workImportsReviewPost,
   workImportsStudioPost,
   workImportsStudioGet,
 ] as const;
