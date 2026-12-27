@@ -55,6 +55,8 @@ const VALUES = ["underline", "color", "highlight", "shade", "script"] as const;
 type Value = (typeof VALUES)[number];
 type Look = Partial<Record<Toggle, boolean>> & Partial<Record<Value, FormattingKind | null>>;
 type Style = { look: Look; alignment: string | undefined };
+/** What one style element says itself; a style that ends the chain (a link style) has none. */
+type OwnStyle = Style & { basedOn: string | undefined };
 
 const LINK_STYLE = /^(?:followed ?hyperlink|hyperlink|(?:visited )?internet link)$/iu;
 const NATURAL = new Set(["left", "start"]);
@@ -96,7 +98,7 @@ function lookOf(rPr: XmlElement | undefined): Look {
 const alignmentOf = (pPr: XmlElement | undefined) =>
   valOf(pPr === undefined ? undefined : childW(pPr, "jc"));
 
-/** The styles of the file, each resolved once along its basedOn chain. */
+/** The styles of the file: each element is read once and each chain is resolved once. */
 function createStyles(root: XmlElement | null) {
   const elements = new Map<string, XmlElement>();
   let normal: string | undefined;
@@ -117,6 +119,22 @@ function createStyles(root: XmlElement | null) {
     const holder = docDefaults === undefined ? undefined : childW(docDefaults, outer);
     return holder === undefined ? undefined : childW(holder, inner);
   };
+  /** What each style element says itself, read once however many styles are based on it. */
+  const parts = new Map<string, OwnStyle | undefined>();
+  const ownOf = (id: string): OwnStyle | undefined => {
+    if (parts.has(id)) return parts.get(id);
+    const element = elements.get(id);
+    const own =
+      element === undefined || LINK_STYLE.test(valOf(childW(element, "name")) ?? "")
+        ? undefined
+        : {
+            look: lookOf(childW(element, "rPr")),
+            alignment: alignmentOf(childW(element, "pPr")),
+            basedOn: valOf(childW(element, "basedOn")),
+          };
+    parts.set(id, own);
+    return own;
+  };
   const known = new Map<string, Style>();
   const read = (id: string): Style => {
     const found = known.get(id);
@@ -126,13 +144,12 @@ function createStyles(root: XmlElement | null) {
     let at: string | undefined = id;
     while (at !== undefined && seen.size < MAX_STYLE_STEPS && !seen.has(at)) {
       seen.add(at);
-      const element = elements.get(at);
-      if (element === undefined) break;
-      if (LINK_STYLE.test(valOf(childW(element, "name")) ?? "")) break;
+      const own = ownOf(at);
+      if (own === undefined) break;
       // The nearer style wins, property by property.
-      result.look = { ...lookOf(childW(element, "rPr")), ...result.look };
-      result.alignment ??= alignmentOf(childW(element, "pPr"));
-      at = valOf(childW(element, "basedOn"));
+      result.look = { ...own.look, ...result.look };
+      result.alignment ??= own.alignment;
+      at = own.basedOn;
     }
     known.set(id, result);
     return result;
@@ -150,6 +167,8 @@ function createStyles(root: XmlElement | null) {
   };
 }
 
+/** A private-use character is a symbol only in its font; the content keeps the code, not the font. */
+const PRIVATE_USE = /\p{Co}/gu;
 const hasText = (run: Run) => ("text" in run ? run.text.trim() !== "" : "formula" in run);
 export type Formatting = ReturnType<typeof createFormatting>;
 
@@ -163,6 +182,10 @@ export function createFormatting(root: XmlElement | null) {
   };
   return {
     lose,
+    /** Counts the symbols typed as text. */
+    typed(text: string): void {
+      lose("symbol", text.match(PRIVATE_USE)?.length ?? 0);
+    },
     /** Opens a paragraph; its runs are read next. */
     open(pPr: XmlElement | undefined, kind: BlockKind): void {
       const own = kind.kind === "heading" || kind.kind === "quote";

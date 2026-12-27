@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
 
-import { FORMATTING_OMITTED_KINDS } from "./formatting.ts";
+import { W_NS } from "./convert.ts";
+import { createFormatting, FORMATTING_OMITTED_KINDS } from "./formatting.ts";
 import { readDocxV4 } from "./index.ts";
+import type { XmlElement } from "./xml.ts";
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -95,6 +97,7 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["subscript", p(r('<w:vertAlign w:val="subscript"/>')), p(r('<w:vertAlign w:val="baseline"/>'))],
   ["superscript", p(r('<w:vertAlign w:val="superscript"/>')), p()],
   ["symbol", p(`${r()}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r>`), p()],
+  ["symbol", p(r('<w:rFonts w:ascii="Symbol"/>', "a&#xF061;b")), p(r("", "aαb"))],
   ["tab", p(`${r()}<w:r><w:tab/></w:r>${r()}`), p()],
   ["underline", cell(p(r('<w:u w:val="single"/>'))), p(r('<w:u w:val="single"/>'))],
   ["underlineStyle", p(r('<w:u w:val="double"/>')), p(r('<w:u w:val="none"/>'))],
@@ -134,9 +137,21 @@ describe("the formatting a DOCX import leaves out", () => {
     expect(lost(p(`<w:r>${sym}${sym}<w:t>a</w:t>${sym}</w:r>`))).toEqual({ symbol: 3 });
   });
 
+  it("counts every symbol typed as text, whose code stays without its font", () => {
+    const typed = "&#xF061;a&#xE000;&#xF8FF;&#xF0000;&#x10FFFD;";
+    const result = read(p(r("", typed)));
+    expect(result.formattingOmitted).toEqual([{ kind: "symbol", count: 5 }]);
+    expect(result.content.nodes).toMatchObject([
+      { children: [{ text: "\u{F061}a\u{E000}\u{F8FF}\u{F0000}\u{10FFFD}" }] },
+    ]);
+    expect(lost(cell(p(r("", typed))))).toEqual({ symbol: 5 });
+    expect(lost(p(r() + NOTE), note(r("", `b${typed}`)))).toEqual({ symbol: 5 });
+  });
+
   it("counts nothing in deleted text and in the instruction of a field", () => {
     const field = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`;
-    const inner = '<w:r><w:tab/><w:br/><w:sym w:font="Symbol" w:char="F061"/></w:r>';
+    const inner =
+      '<w:r><w:tab/><w:br/><w:sym w:font="Symbol" w:char="F061"/><w:t>&#xF061;</w:t></w:r>';
     expect(lost(p(`${r()}<w:del>${r("<w:strike/>")}</w:del>`))).toEqual({});
     expect(lost(p(field("begin") + inner + field("separate") + r() + field("end")))).toEqual({});
   });
@@ -191,6 +206,46 @@ describe("formatting from styles", () => {
       style("B", "paragraph", '<w:basedOn w:val="A"/><w:rPr><w:strike/></w:rPr>');
     expect(lost(p(r(), '<w:pStyle w:val="A"/>'), { styles: loop })).toEqual({ strikethrough: 1 });
   });
+});
+
+it("reads each style element once, however many styles are based on it", () => {
+  const reads = new Map<string, number>();
+  const w = (local: string, val?: string, children: XmlElement[] = []): XmlElement => ({
+    ns: W_NS,
+    local,
+    attributes: val === undefined ? [] : [{ ns: W_NS, local: "val", value: val }],
+    children,
+  });
+  /** A style whose run properties count how often they are read. */
+  const counted = (id: string, basedOn: string, kind: string): XmlElement => ({
+    ...w("style", undefined, [
+      w("name", id),
+      w("basedOn", basedOn),
+      {
+        ...w("rPr"),
+        get children() {
+          reads.set(id, (reads.get(id) ?? 0) + 1);
+          return [w(kind)];
+        },
+      },
+    ]),
+    attributes: [{ ns: W_NS, local: "styleId", value: id }],
+  });
+  const ids = Array.from({ length: 500 }, (_, i) => `S${i}`);
+  // Two shared styles based on each other, and many styles based on them.
+  const root = w("styles", undefined, [
+    counted("Shared", "Loop", "strike"),
+    counted("Loop", "Shared", "caps"),
+    ...ids.map((id) => counted(id, "Shared", "smallCaps")),
+  ]);
+  const formatting = createFormatting(root);
+  for (const id of [...ids, ...ids, "Loop"]) {
+    formatting.open(w("pPr", undefined, [w("pStyle", id)]), { kind: "paragraph" });
+    expect(formatting.run(undefined)).toEqual(["strikethrough", "caps"]);
+    formatting.run(w("rPr", undefined, [w("rStyle", id)]));
+  }
+  expect(reads.size).toBe(502);
+  expect([...new Set(reads.values())]).toEqual([1]);
 });
 
 describe("formatting in footnotes and tables", () => {

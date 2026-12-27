@@ -307,7 +307,9 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       }
       case "t":
         if (!inInstruction()) {
-          text += child.children.filter((c): c is string => typeof c === "string").join("");
+          const typed = child.children.filter((c): c is string => typeof c === "string").join("");
+          lost?.typed(typed);
+          text += typed;
         }
         break;
       case "tab":
