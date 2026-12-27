@@ -13,11 +13,12 @@
 // the contract already has (ADR "Otvoreno za review" t. 5); nothing from the
 // file is run, opened or fetched.
 import {
+  type CanonicalDocumentV2,
   canonicalizeJcs,
   decodeStrictUtf8,
   MAX_EVIDENCE_SEGMENT_BYTES,
+  TextOutOfBounds,
   validateVersionedDocument,
-  type CanonicalDocumentV2,
 } from "../../domain/index.ts";
 import type {
   ImportReadLimitsV1,
@@ -25,7 +26,6 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
-import { TextOutOfBounds } from "../bounded-text/index.ts";
 import {
   elementsOf,
   openZip,

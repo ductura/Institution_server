@@ -14,16 +14,17 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 import {
+  type CanonicalDocumentV2,
   canonicalizeJcs,
+  type DocumentNodeV2,
   isForbiddenCodePoint,
   MAX_EVIDENCE_SEGMENT_BYTES,
   newNodeId,
+  nfcOf,
+  TextOutOfBounds,
   validateVersionedDocument,
-  type CanonicalDocumentV2,
-  type DocumentNodeV2,
 } from "../../domain/index.ts";
 
-import { nfcOf, TextOutOfBounds } from "../bounded-text/index.ts";
 import { hasPdfHeader } from "./signature.ts";
 
 export type PdfRead =

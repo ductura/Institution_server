@@ -5,10 +5,11 @@
 // document, then the content bound of a segment (L2). The first failure is
 // the answer, a code from the contract's closed list and nothing else.
 import {
+  type CanonicalDocumentV2,
   canonicalizeJcs,
   MAX_EVIDENCE_SEGMENT_BYTES,
+  TextOutOfBounds,
   validateVersionedDocument,
-  type CanonicalDocumentV2,
 } from "../../domain/index.ts";
 import type {
   ImportReadLimitsV1,
@@ -16,7 +17,6 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
-import { TextOutOfBounds } from "../bounded-text/index.ts";
 import { convertDocument } from "./convert.ts";
 import { readPackage } from "./package.ts";
 import { openZip } from "./zip.ts";

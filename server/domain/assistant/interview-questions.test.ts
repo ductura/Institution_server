@@ -14,6 +14,7 @@ import {
   parseInterviewQuestions,
   workTextOf,
 } from "./index.ts";
+import { MAX_COMBINING_MARKS, TextOutOfBounds } from "../text/index.ts";
 
 // Every text, name and time below is invented.
 const PROCESS_MARKERS = [
@@ -110,6 +111,17 @@ describe("workTextOf", () => {
     for (const value of [null, undefined, 3, "tekst", [], [{ text: "x" }]]) {
       expect(workTextOf(value)).toBe("");
     }
+  });
+
+  it("gives the text in NFC and refuses text out of bounds", () => {
+    const work = (text: string) => ({ nodes: [{ text }] });
+    const most = "\u0301".repeat(MAX_COMBINING_MARKS);
+    expect(workTextOf(work("S\u030cuma"))).toBe("Šuma");
+    expect(workTextOf(work(`x${most}`))).toBe(`x${most}`);
+    expect(() => workTextOf(work(`x${most}\u0301`))).toThrow(TextOutOfBounds);
+    expect(() => interviewQuestionsPortInput(`x${most}\u0301`, "model-test-1")).toThrow(
+      TextOutOfBounds,
+    );
   });
 });
 

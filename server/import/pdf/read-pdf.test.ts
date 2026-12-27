@@ -4,9 +4,8 @@ import { PDFDocument, PDFName, PDFString, StandardFonts, type PDFObject } from "
 import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
-import { canonicalizeJcs } from "../../domain/index.ts";
+import { canonicalizeJcs, MAX_COMBINING_MARKS } from "../../domain/index.ts";
 
-import { MAX_COMBINING_MARKS } from "../bounded-text/index.ts";
 import { requestIds } from "../request-ids/index.ts";
 
 import { preparePdfImport } from "./index.ts";

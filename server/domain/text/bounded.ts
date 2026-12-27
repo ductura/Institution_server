@@ -1,22 +1,28 @@
-// The one place where an import normalizes text it read. Text is taken as written or the whole
-// import is refused (CONTENT_TOO_LARGE); nothing is cut or changed to make it fit.
+// Text from outside is normalized here. It is taken as written or refused by the caller; nothing
+// is cut or changed to make it fit.
 
 /** Most combining marks in a row. No written language comes near it. */
 export const MAX_COMBINING_MARKS = 1000;
 
-/** Thrown for text no reader takes; each reader answers with CONTENT_TOO_LARGE. */
+/** Thrown for text over the bound; the caller answers with a refusal of its own. */
 export class TextOutOfBounds extends Error {}
 
 const MARKS = new RegExp(`\\p{M}{2,${MAX_COMBINING_MARKS + 1}}`, "gu");
 
-/** The text itself, when it is within the bound; one pass. */
-export function bounded(text: string): string {
+/** Whether the text is within the bound; one pass. */
+export function isBounded(text: string): boolean {
   for (const [marks] of text.matchAll(MARKS)) {
     // A mark may be two UTF-16 units, so the units only say which runs to count.
     if (marks.length > MAX_COMBINING_MARKS && [...marks].length > MAX_COMBINING_MARKS) {
-      throw new TextOutOfBounds();
+      return false;
     }
   }
+  return true;
+}
+
+/** The text itself, when it is within the bound. */
+export function bounded(text: string): string {
+  if (!isBounded(text)) throw new TextOutOfBounds();
   return text;
 }
 

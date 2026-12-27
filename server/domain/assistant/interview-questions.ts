@@ -19,6 +19,8 @@
  * question through. The teacher edits what is kept and saves it through the
  * interview preparation, which the student reads (C-4).
  */
+import { nfcOf } from "../text/index.ts";
+
 import { buildPortInput, type AssistantPortInput } from "./port.ts";
 
 /** The purpose key the port carries for this request; never a catalogue purpose. */
@@ -69,7 +71,7 @@ export function workTextOf(document: unknown): string {
   };
   walk(document, 0);
   if (line.trim() !== "") lines.push(line.trim());
-  return lines.join("\n").normalize("NFC");
+  return nfcOf(lines.join("\n"));
 }
 
 /** The text cut to `maxBytes` of UTF-8 at a code point boundary. */
@@ -99,7 +101,7 @@ export function interviewQuestionsPortInput(
   workText: string,
   modelId: string,
 ): { readonly input: AssistantPortInput; readonly truncated: boolean } {
-  const cut = cutToBytes(workText.normalize("NFC"), INTERVIEW_WORK_TEXT_MAX_BYTES);
+  const cut = cutToBytes(nfcOf(workText), INTERVIEW_WORK_TEXT_MAX_BYTES);
   return {
     truncated: cut.truncated,
     input: buildPortInput({

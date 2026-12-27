@@ -184,8 +184,7 @@ function names(value: string | undefined): {
 } {
   const people: Neutral["authors"] = [];
   const persons: SourcePerson[] = [];
-  let lost = false;
-  if (value === undefined) return { people, persons, lost };
+  if (value === undefined) return { people, persons, lost: false };
   // Split on the word "and" between white space at brace depth 0, in one pass.
   const parts: string[] = [];
   let depth = 0;
@@ -216,13 +215,14 @@ function names(value: string | undefined): {
     // One group of braces holds one name whole, a comma in it included: it is an organization.
     const result =
       wholeBraced(trimmed) !== null ? authorResult(trimmed, true, true) : personPart(trimmed);
-    lost ||= result.lost;
+    // One name that cannot be kept refuses the entry, so the names after it are not read.
+    if (result.lost) return { people, persons, lost: true };
     const author = result.author;
     if (author === null) continue;
     people.push(author);
     if (author.kind === "person") persons.push(author);
   }
-  return { people, persons, lost };
+  return { people, persons, lost: false };
 }
 
 // A Map, not an object: a file's type such as "constructor" or "__proto__" must not reach
