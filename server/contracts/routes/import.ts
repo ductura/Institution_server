@@ -454,6 +454,18 @@ export const workImportsPreviewListsPost = defineRoute({
   errors: workImportsPreviewPost.errors,
 });
 
+/** The most kinds one review lists in formattingOmitted. */
+export const MAX_FORMATTING_OMITTED = 32;
+/**
+ * UVOZ-IZOSTAVLJENO-SRV: one kind of formatting the content leaves out. `kind` is a code and not a
+ * closed list, so the server can name a new kind without a change of the contract; a client shows
+ * one it does not know under a general name. The kinds are in docs/contracts/import-preview-v4.md.
+ */
+const FormattingOmitted = closed({
+  kind: Type.String({ pattern: "^[a-z][A-Za-z0-9]{0,63}$" }),
+  count: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+});
+
 // UVOZ-PREGLED-BEZ-SLIKA-SRV: the review of work.imports.preview-lists.post before the student
 // decides, so it writes nothing at all: the pictures are only counted. The same request and answer.
 export const workImportsReviewPost = defineRoute({
@@ -470,7 +482,16 @@ export const workImportsReviewPost = defineRoute({
       status: 200,
       description:
         "the review of a DOCX read as document v5 with its lists, its pictures counted as left out, nothing stored",
-      body: workImportsPreviewListsPost.responses[0].body,
+      body: closed({
+        ...workImportsPreviewListsPost.responses[0].body.properties,
+        formattingOmitted: Type.Optional(
+          Type.Array(FormattingOmitted, {
+            maxItems: MAX_FORMATTING_OMITTED,
+            description:
+              "Since API 1.511.0: the formatting of the DOCX the content does not carry, each kind at most once, in code unit order of kind; [] when there is none. Absent from an older server.",
+          }),
+        ),
+      }),
     },
   ],
   errors: workImportsPreviewPost.errors,

@@ -11,16 +11,18 @@ export class TextOutOfBounds extends Error {}
 const MARK = "[\\p{M}\\u1161-\\u1175\\u11A8-\\u11C2\\u{16D67}\\u{16D68}]";
 const MARKS = new RegExp(`${MARK}{2,${MAX_COMBINING_MARKS + 1}}`, "gu");
 
-/** Whether the text is within the bound; one pass. */
-export function isBounded(text: string): boolean {
-  for (const [marks] of text.matchAll(MARKS)) {
+/** The places where a run goes over the bound, each at the end of its MAX_COMBINING_MARKS + 1. */
+function* overBound(text: string): Generator<number> {
+  for (const { 0: marks, index } of text.matchAll(MARKS)) {
     // A mark may be two UTF-16 units, so the units only say which runs to count.
     if (marks.length > MAX_COMBINING_MARKS && [...marks].length > MAX_COMBINING_MARKS) {
-      return false;
+      yield index + marks.length;
     }
   }
-  return true;
 }
+
+/** Whether the text is within the bound; one pass. */
+export const isBounded = (text: string): boolean => overBound(text).next().done === true;
 
 /** The text itself, when it is within the bound. */
 export function bounded(text: string): string {
@@ -30,3 +32,17 @@ export function bounded(text: string): string {
 
 /** The text in NFC, when it is within the bound. */
 export const nfcOf = (text: string): string => bounded(text).normalize("NFC");
+
+/**
+ * The text in NFC, whatever its length, for a text that must not be refused. Within the bound it
+ * is the NFC of the text; a longer run is normalized in parts and nothing is left out.
+ */
+export function nfcInParts(text: string): string {
+  let out = "";
+  let from = 0;
+  for (const end of overBound(text)) {
+    out += text.slice(from, end).normalize("NFC");
+    from = end;
+  }
+  return out + text.slice(from).normalize("NFC");
+}

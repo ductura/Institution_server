@@ -25,7 +25,12 @@ import {
   type PDFPage,
 } from "@cantoo/pdf-lib";
 
-import type { PrintedStyleId, RichDocument, VersionedDocument } from "../../../domain/index.ts";
+import {
+  nfcInParts,
+  type PrintedStyleId,
+  type RichDocument,
+  type VersionedDocument,
+} from "../../../domain/index.ts";
 import {
   buildExportModel,
   renderDocx,
@@ -163,7 +168,7 @@ const RAISED_BY = 0.35;
  */
 function printable(known: ReadonlySet<number>, text: string): string {
   let out = "";
-  for (const ch of text.normalize("NFC").replace(/\s+/gu, " "))
+  for (const ch of nfcInParts(text).replace(/\s+/gu, " "))
     out += known.has(ch.codePointAt(0)!) ? ch : "?";
   return out;
 }

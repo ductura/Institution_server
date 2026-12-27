@@ -198,6 +198,27 @@ it("gives every element the import reads in the published shape", async () => {
   }
 });
 
+// UVOZ-IZOSTAVLJENO-SRV: only the review names the formatting the content leaves out.
+it("lists the formatting left out on the review alone, outside the manifest", async () => {
+  const lost = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${text("Precrtano", "<w:strike/>")}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r></w:p>`;
+  type Review = Preview & { formattingOmitted?: unknown };
+  const review = (await (await send("review", docx(lost))).json()) as Review;
+  expect(review.formattingOmitted).toEqual([
+    { kind: "alignment", count: 1 },
+    { kind: "strikethrough", count: 1 },
+    { kind: "symbol", count: 1 },
+  ]);
+  expect(review.omitted).toEqual([{ omittedKind: "image", count: 1 }]);
+  expect(Value.Check(REVIEW.responses[0]!.body!, review)).toBe(true);
+  for (const route of ["preview", "preview-images", "preview-lists"]) {
+    const other = await send(route, docx(lost));
+    expect(other.status).toBe(200);
+    expect(await other.json()).not.toHaveProperty("formattingOmitted");
+  }
+  const none = (await (await send("review")).json()) as Review;
+  expect(none.formattingOmitted).toEqual([]);
+});
+
 it.each(["not_allowed", "not_found", "unauthenticated"])(
   "refuses the review as the preview with lists when the gate answers %s",
   async (outcome) => {
