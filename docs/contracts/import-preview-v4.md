@@ -40,6 +40,8 @@ Vrste u `omitted` (WEB ih prikazuje svojim tekstom iz kataloga poruka):
 
 Tablica v4: `rows` je niz redaka jednake širine s čistim tekstom ćelija (prazna ćelija je `""`), `header` je `true` kad je prvi redak u Wordu označen kao zaglavlje, a `merges` (ako postoji) navodi spojene ćelije `{row, column, rowSpan, columnSpan}`.
 
+Podcrtavanje i formule nisu u shemi ove rute ni pregleda sa slikama: podcrtani tekst dolazi bez oznake, a svaka jednadžba kao tekst LaTeX-a (samostalna kao zaseban odlomak) i broji se u `equation`. Oboje kao oznaku i čvor daju pregledi s popisima (dokument v5).
+
 ## Greške
 
 | Status    | `error`                          | Kada                                                |
