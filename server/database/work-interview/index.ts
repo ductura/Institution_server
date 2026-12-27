@@ -10,6 +10,10 @@ type RawInterview = {
     questionText: string;
     createdAt: string;
     mine: boolean;
+    /** Only on a closed question. */
+    closing?: { closedAt: string; systemError: boolean; reason: string };
+    /** Only on a question linked to a criterion the caller reads. */
+    criterion?: { rubricVersion: number; criterionId: string; title: string };
   }[];
   explanations: { id: string; questionId: string | null; text: string; createdAt: string }[];
   appointment:
@@ -52,7 +56,13 @@ function interview(raw: RawInterview): Interview {
     heldOn: raw.heldOn,
   };
 }
-const question = (raw: RawQuestion): RawQuestion => ({ ...raw, createdAt: utc(raw.createdAt) });
+const question = (raw: RawQuestion): RawQuestion => ({
+  ...raw,
+  createdAt: utc(raw.createdAt),
+  ...(raw.closing === undefined
+    ? {}
+    : { closing: { ...raw.closing, closedAt: utc(raw.closing.closedAt) } }),
+});
 const explanation = (raw: RawExplanation): RawExplanation => ({
   ...raw,
   createdAt: utc(raw.createdAt),
@@ -62,6 +72,10 @@ const GET_SQL = "SELECT institution.work_interview_get($1) AS result";
 const ADD_QUESTION_SQL = "SELECT institution.add_work_interview_question($1, $2, $3) AS result";
 const REMOVE_QUESTION_SQL =
   "SELECT institution.remove_work_interview_question($1, $2::uuid) AS result";
+const CLOSE_QUESTION_SQL =
+  "SELECT institution.close_work_interview_question($1, $2::uuid, $3::boolean, $4) AS result";
+const CRITERION_SQL =
+  "SELECT institution.set_work_interview_question_criterion($1, $2::uuid, $3::integer, $4) AS result";
 const INVITE_SQL = "SELECT institution.invite_work_interview($1) AS result";
 const APPOINTMENT_SQL =
   "SELECT institution.set_work_interview_appointment($1, $2::uuid, $3, $4::timestamptz) AS result";
@@ -100,6 +114,34 @@ export function createWorkInterviewStore(withActor: WithActor) {
     removeQuestion: async (token: string, documentId: string, questionId: string) => {
       await one<unknown>(token, REMOVE_QUESTION_SQL, documentId, [questionId]);
     },
+    closeQuestion: async (
+      token: string,
+      documentId: string,
+      questionId: string,
+      systemError: boolean,
+      reason: string,
+    ) =>
+      question(
+        await one<RawQuestion>(token, CLOSE_QUESTION_SQL, documentId, [
+          questionId,
+          systemError,
+          reason,
+        ]),
+      ),
+    /** Links the question to a rubric criterion; null removes the link. */
+    setCriterion: async (
+      token: string,
+      documentId: string,
+      questionId: string,
+      criterion: { rubricVersion: number; criterionId: string } | null,
+    ) =>
+      question(
+        await one<RawQuestion>(token, CRITERION_SQL, documentId, [
+          questionId,
+          criterion?.rubricVersion ?? null,
+          criterion?.criterionId ?? null,
+        ]),
+      ),
     invite: async (token: string, documentId: string) =>
       interview(await one<RawInterview>(token, INVITE_SQL, documentId)),
     setAppointment: async (
