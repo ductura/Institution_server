@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
 import { validateDocumentV5, type DocumentNodeV5 } from "../../domain/index.ts";
 
-import { readDocxV4 } from "./index.ts";
+import { convertDocumentV4 } from "./convert-v4.ts";
+import { readDocxV4, readXml, type XmlElement } from "./index.ts";
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -200,6 +201,82 @@ describe("the lists of a DOCX", () => {
       "# 1 upperLetterDot",
       "paragraph",
     ]);
+  });
+
+  it("keeps a numbered heading a heading, and its number is taken", () => {
+    const styles =
+      '<w:style w:type="paragraph" w:styleId="Naslov1"><w:name w:val="heading 1"/></w:style>';
+    const heading = p(
+      '<w:pStyle w:val="Naslov1"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>',
+    );
+    expect(listed(item(1) + heading + item(1), THREE + num(1, 0), styles)).toEqual([
+      "# 0",
+      "heading",
+      "# 0 start=3",
+    ]);
+  });
+
+  it("ends at styles based on each other, with the list one of them names", () => {
+    const style = (id: string, on: string, rest = "") =>
+      `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${id}"/><w:basedOn w:val="${on}"/>${rest}</w:style>`;
+    const named = '<w:pPr><w:numPr><w:ilvl w:val="1"/><w:numId w:val="1"/></w:numPr></w:pPr>';
+    const styles = style("A", "B") + style("B", "A", named) + style("C", "D") + style("D", "C");
+    const of = (id: string) => p(`<w:pStyle w:val="${id}"/>`);
+    expect(listed(of("A") + of("C") + of("B"), THREE + num(1, 0), styles)).toEqual([
+      "# 1",
+      "paragraph",
+      "# 1 start=2",
+    ]);
+  });
+
+  it("reads the styles and the numbering once, however many paragraphs name them", () => {
+    const parse = (name: string, xml: string) => {
+      const read = readXml(strToU8(`${HEAD}<w:${name} ${W}>${xml}</w:${name}>`), {
+        maxDepth: 64,
+        maxAttributes: 64,
+      });
+      if (!read.ok) throw new Error(name);
+      return read.root;
+    };
+    const readsWith = (paragraphs: number) => {
+      let reads = 0;
+      const counted = (element: XmlElement): XmlElement => {
+        const children = element.children.map((c) => (typeof c === "string" ? c : counted(c)));
+        return {
+          ...element,
+          get children() {
+            reads += 1;
+            return children;
+          },
+        };
+      };
+      const style =
+        '<w:style w:type="paragraph" w:styleId="A"><w:name w:val="A"/><w:pPr><w:numPr><w:ilvl w:val="1"/><w:numId w:val="1"/></w:numPr></w:pPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="B"><w:name w:val="B"/><w:basedOn w:val="A"/></w:style>';
+      const converted = convertDocumentV4(
+        {
+          document: parse(
+            "document",
+            `<w:body>${p('<w:pStyle w:val="B"/>').repeat(paragraphs)}</w:body>`,
+          ),
+          styles: counted(parse("styles", style)),
+          numbering: counted(parse("numbering", THREE + num(1, 0))),
+          comments: null,
+          footnotes: null,
+          headersFooters: 0,
+          image: () => null,
+        },
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
+      if (converted === null || converted === "CONTENT_TOO_LARGE") throw new Error("not read");
+      expect(short(converted.nodes)).toEqual(Array.from({ length: paragraphs }, () => "# 1"));
+      return reads;
+    };
+    expect(readsWith(1)).toBeGreaterThan(0);
+    expect(readsWith(200)).toBe(readsWith(1));
   });
 
   it("follows a list style to the list that defines it, and a level written again", () => {

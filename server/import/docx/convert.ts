@@ -50,7 +50,8 @@ export type StyleInfo = {
   basedOn: string | undefined;
   outline: number | undefined;
   list: boolean;
-  numPr: XmlElement | undefined;
+  numId: string | undefined;
+  ilvl: string | undefined;
 };
 
 export const isW = (element: XmlElement, local: string) =>
@@ -73,10 +74,12 @@ function outlineLevel(pPr: XmlElement | undefined): number | undefined {
   return Number(value);
 }
 
-function hasList(pPr: XmlElement | undefined): boolean {
+/** The list a style names, read once: `list` as v2 reads it, `numId` and `ilvl` as written. */
+function listOf(pPr: XmlElement | undefined): Pick<StyleInfo, "list" | "numId" | "ilvl"> {
   const numPr = pPr === undefined ? undefined : childW(pPr, "numPr");
-  if (numPr === undefined) return false;
-  return valOf(childW(numPr, "numId")) !== "0";
+  if (numPr === undefined) return { list: false, numId: undefined, ilvl: undefined };
+  const numId = valOf(childW(numPr, "numId"));
+  return { list: numId !== "0", numId, ilvl: valOf(childW(numPr, "ilvl")) };
 }
 
 function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
@@ -91,8 +94,7 @@ function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
       name: (valOf(childW(style, "name")) ?? "").toLowerCase(),
       basedOn: valOf(childW(style, "basedOn")),
       outline: outlineLevel(pPr),
-      list: hasList(pPr),
-      numPr: pPr === undefined ? undefined : childW(pPr, "numPr"),
+      ...listOf(pPr),
     });
   }
   return map;
@@ -307,7 +309,7 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
     return { kind: "heading", level: Math.min(outline + 1, 3) as HeadingLevel };
   }
   if (style.quote) return { kind: "quote" };
-  if (hasList(pPr) || style.list) return { kind: "bulletItem" };
+  if (listOf(pPr).list || style.list) return { kind: "bulletItem" };
   return { kind: "paragraph" };
 }
 

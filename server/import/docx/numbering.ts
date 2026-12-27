@@ -70,7 +70,8 @@ type Instance = {
 
 /** A number document v5 can hold; a list from 0, or from nonsense, begins at 1. */
 function startOf(element: XmlElement | undefined): number {
-  const value = Number(valOf(element));
+  const text = valOf(element);
+  const value = text !== undefined && /^[0-9]+$/u.test(text) ? Number(text) : 1;
   return isListStart(value) ? value : 1;
 }
 
@@ -164,10 +165,8 @@ function referenceOf(paragraph: XmlElement, styles: Context["styles"]) {
   while (id !== undefined && chain.size < 20 && !chain.has(id)) {
     chain.add(id);
     const style = styles.get(id);
-    if (style?.numPr !== undefined) {
-      numId ??= valOf(childW(style.numPr, "numId"));
-      styleLevel ??= levelIndex(valOf(childW(style.numPr, "ilvl")));
-    }
+    numId ??= style?.numId;
+    styleLevel ??= levelIndex(style?.ilvl);
     id = style?.basedOn;
   }
   return { numId, level, styleLevel, chain };
