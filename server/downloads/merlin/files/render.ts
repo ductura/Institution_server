@@ -171,6 +171,18 @@ function printable(known: ReadonlySet<number>, text: string): string {
 const widthOf = (font: PDFFont, { text, raised }: Piece, size: number): number =>
   font.widthOfTextAtSize(text, raised ? size * RAISED : size);
 
+/** The width of each character at size 1000, read from a font once. */
+const unitWidths = new WeakMap<PDFFont, Map<string, number>>();
+function unitWidthsOf(font: PDFFont): (ch: string) => number {
+  const known = unitWidths.get(font) ?? new Map<string, number>();
+  unitWidths.set(font, known);
+  return (ch) => {
+    const width = known.get(ch) ?? font.widthOfTextAtSize(ch, 1000);
+    known.set(ch, width);
+    return width;
+  };
+}
+
 /** The words of the pieces; a note number belongs to the word it follows. */
 function wordsOf(pieces: readonly Piece[]): Piece[][] {
   const words: Piece[][] = [[]];
@@ -183,26 +195,36 @@ function wordsOf(pieces: readonly Piece[]): Piece[][] {
   return words;
 }
 
-/** A word wider than the line is split by code points, so nothing is drawn past the margin. */
+/**
+ * A word wider than the line is split by code points, so nothing is drawn past the margin. The
+ * width of a part is the sum of its characters: the font of the work neither kerns nor joins them.
+ */
 function split(font: PDFFont, word: Piece[], size: number, width: number): Piece[][] {
   const total = word.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
   if (total <= width) return [word];
+  const unitWidth = unitWidthsOf(font);
   const out: Piece[][] = [[]];
   let used = 0;
   for (const piece of word) {
+    // Added up at size 1000 and scaled once, as the font itself measures a text.
+    const scale = (piece.raised ? size * RAISED : size) / 1000;
     let part = "";
+    let units = 0;
     for (const ch of piece.text) {
+      const wide = unitWidth(ch);
       const begun = part !== "" || out.at(-1)!.length > 0;
-      if (begun && used + widthOf(font, { ...piece, text: part + ch }, size) > width) {
+      if (begun && used + (units + wide) * scale > width) {
         if (part !== "") out.at(-1)!.push({ ...piece, text: part });
         out.push([]);
         part = "";
+        units = 0;
         used = 0;
       }
       part += ch;
+      units += wide;
     }
     out.at(-1)!.push({ ...piece, text: part });
-    used += widthOf(font, { ...piece, text: part }, size);
+    used += units * scale;
   }
   return out;
 }
