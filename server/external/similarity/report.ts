@@ -140,12 +140,18 @@ function reportOf(answer: Json, report: Json): Json {
       web === null
         ? null
         : {
+            running: web.traje === true,
             passages: count(web.odlomaka, "web.odlomaka"),
             notSearched: count(web.nepretrazeno, "web.nepretrazeno"),
             pages: count(web.stranica, "web.stranica"),
             wholeWeb: web.cijeliWeb === true,
           },
   };
+}
+
+function hasFirstResult(answer: Json): boolean {
+  if (answer.izvjestaj === null || answer.izvjestaj === undefined || !answer.web) return false;
+  return object(answer.web, "web").traje === true;
 }
 
 export function similarityAnswerOf(value: unknown): SimilarityAnswer {
@@ -155,6 +161,8 @@ export function similarityAnswerOf(value: unknown): SimilarityAnswer {
       return { state: "none" };
     case "u-redu":
     case "u-obradi":
+      // The first result is there while the internet is still searched.
+      if (hasFirstResult(answer)) break;
       return { state: "running" };
     case "nije-uspjelo":
       return { state: "failed" };

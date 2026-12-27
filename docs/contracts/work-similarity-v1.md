@@ -18,6 +18,10 @@ Zadano je isključeno: `GET` odgovara `{ "state": "off" }`, `POST` `503`. Radi s
 - `POST /api/v1/works/{documentId}/similarity/exclusions` (`work.similarity-exclusions.post`): nastavnik izuzima izvor, `{ sourceId, reason, text }`, `201`.
 - `POST /api/v1/works/{documentId}/similarity/exclusions/{exclusionId}/restore` (`work.similarity-exclusion-restore.post`): vraća izvor, `{ text }`, `200`.
 
+## Izvještaj u dva koraka
+
+Servis prvo vraća usporedbu s vlastitom zbirkom i ranije pročitanim stranicama, a internet pretražuje nakon toga. Prvi rezultat je već `done`, ali nosi `internet.running: true`. Klijent tada mora napisati da pretraga još traje i pitati ponovno dok ne dobije `running: false`. Prvi rezultat se nikad ne prikazuje kao konačan.
+
 ## Izuzimanje izvora
 
 - Piše samo nastavnik ili mentor rada, i to nakon predaje. Student isti zapis čita, ali ga ne mijenja.

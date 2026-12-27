@@ -144,7 +144,7 @@ function report(now: Date) {
     notCompared: [
       { kind: "bibliography", start: TEXT.indexOf(BIBLIOGRAPHY), end: TEXT.length } as const,
     ],
-    internet: { passages: 9, notSearched: 2, pages: 31, wholeWeb: true },
+    internet: { running: false, passages: 9, notSearched: 2, pages: 31, wholeWeb: true },
   };
 }
 

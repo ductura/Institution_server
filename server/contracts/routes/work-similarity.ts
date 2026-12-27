@@ -104,9 +104,15 @@ export const SimilarityReport = closed({
     }),
     { maxItems: 20_000 },
   ),
-  /** What was searched on the internet; null when nothing was. */
+  /** What was searched on the internet; null when nothing was. While running, this is a first result and may still change. */
   internet: Type.Union([
-    closed({ passages: Words, notSearched: Words, pages: Words, wholeWeb: Type.Boolean() }),
+    closed({
+      running: Type.Boolean(),
+      passages: Words,
+      notSearched: Words,
+      pages: Words,
+      wholeWeb: Type.Boolean(),
+    }),
     Type.Null(),
   ]),
 });
@@ -164,7 +170,7 @@ export const workSimilarityGet = defineRoute({
   inventory: "app/api/works/[documentId]/similarity/route.ts",
   access: "owner_or_course_teacher",
   summary:
-    "The check of the newest version of a work against public sources: {state}, off while the check is turned off here, none before one was asked for, running, failed, outdated when the text changed since, unreadable with a closed reason, or done with the report (the text compared, the share of matching words, the sources, every match with its place in the work and in the source, what was not compared and what was searched on the internet), the sources a teacher excluded with their reasons and restorations, and the share without them; the report itself never changes. Reading starts nothing. The owner and a teacher of the work read the same report of the submitted text; a teacher of a work that is not submitted reads not_submitted and nothing of a check the student made before. A teacher's read writes the access log. Another's, an unknown or a malformed work returns 404.",
+    "The check of the newest version of a work against public sources: {state}, off while the check is turned off here, none before one was asked for, running, failed, outdated when the text changed since, unreadable with a closed reason, or done with the report (the text compared, the share of matching words, the sources, every match with its place in the work and in the source, what was not compared and what was searched on the internet; while internet.running it is a first result that may still change), the sources a teacher excluded with their reasons and restorations, and the share without them; the report itself never changes. Reading starts nothing. The owner and a teacher of the work read the same report of the submitted text; a teacher of a work that is not submitted reads not_submitted and nothing of a check the student made before. A teacher's read writes the access log. Another's, an unknown or a malformed work returns 404.",
   request: { params },
   responses: [{ status: 200, description: "the state of the check", body: SimilarityState }],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],

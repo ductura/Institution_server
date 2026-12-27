@@ -57,6 +57,21 @@ it("leaves out an excluded source and an address that is not of the web", () => 
   expect(sources![0]).toMatchObject({ url: null });
 });
 
+it("gives the first result while the internet is still searched, and says that it runs", () => {
+  const web = { odlomaka: 3, nepretrazeno: 3, stranica: 1, cijeliWeb: false, traje: true };
+  const first = { ...DONE, stanje: "u-obradi", web };
+  expect(similarityAnswerOf(first)).toMatchObject({
+    state: "done",
+    report: { internet: { running: true, passages: 3, notSearched: 3 } },
+  });
+  // A report kept from an earlier check is not the result of the one that runs.
+  expect(similarityAnswerOf({ ...DONE, stanje: "u-obradi" })).toEqual({ state: "running" });
+  expect(similarityAnswerOf({ stanje: "u-obradi", raniji: null })).toEqual({ state: "running" });
+  expect(reportWith({ web: { ...web, traje: undefined } })).toMatchObject({
+    internet: { running: false },
+  });
+});
+
 it("says why there is no report, never 0 %", () => {
   expect(similarityAnswerOf({ stanje: "nema" })).toEqual({ state: "none" });
   expect(similarityAnswerOf({ stanje: "u-redu" })).toEqual({ state: "running" });
