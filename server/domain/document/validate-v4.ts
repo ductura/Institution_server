@@ -6,8 +6,9 @@
  * fields are refused, nothing is repaired, every error is collected and the
  * result is a fresh copy built from known fields only. One reader serves both
  * versions, parameterised by the version it reads by: v5 adds the `strike`
- * mark, paragraph `align` and `indent`, the list level 0 to 8, and the
- * optional table and image fields of §2.4 to §2.7; under v4 each of them is
+ * mark, paragraph `align` and `indent`, the list level 0 to 8, the
+ * optional table and image fields of §2.4 to §2.7 and the marker and start of
+ * a list (§2.16, §2.17); under v4 each of them is
  * refused exactly as before v5 existed.
  */
 
@@ -19,6 +20,7 @@ import {
   DOCUMENT_SCHEMA_VERSION_V4,
   DOCUMENT_SCHEMA_VERSION_V5,
   FOOTNOTE_CONTENT_MARKS,
+  LIST_STYLES,
   MAX_CODE_CAPTION_CODE_POINTS,
   MAX_FOOTNOTE_CONTENT_NODES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
@@ -26,6 +28,7 @@ import {
   MAX_INLINE_FORMULA_TEX_CODE_POINTS,
   isHeadingLevel,
   isListLevelOf,
+  isListStart,
   isNodeId,
   isParagraphAlignment,
   isParagraphIndent,
@@ -33,6 +36,7 @@ import {
   isSourceId,
   markV5Type,
   type BoxKind,
+  type BulletItemNodeV5,
   type CanonicalDocumentV4,
   type CanonicalDocumentV5,
   type CodeLanguage,
@@ -43,6 +47,7 @@ import {
   type ListLevelV5,
   type MarkV5,
   type NodeId,
+  type OrderedItemNodeV5,
   type ParagraphAlignment,
   type ParagraphIndent,
   type ParagraphNodeV5,
@@ -91,7 +96,7 @@ const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["table", TABLE_FIELDS],
   ["image", IMAGE_FIELDS],
 ]);
-/** v5 (§2): the blocks of v4, a paragraph, a table and an image with more optional fields. */
+/** v5 (§2): the blocks of v4, a paragraph, a list item, a table and an image with more optional fields. */
 const BLOCK_FIELDS: ReadonlyMap<
   RichSchemaVersion,
   ReadonlyMap<string, ReadonlySet<string>>
@@ -102,6 +107,8 @@ const BLOCK_FIELDS: ReadonlyMap<
     new Map([
       ...BLOCK_FIELDS_V4,
       ["paragraph", new Set(["type", "id", "children", "variantGroup", "align", "indent"])],
+      ["bulletItem", new Set(["type", "id", "level", "listStyle", "children"])],
+      ["orderedItem", new Set(["type", "id", "level", "listStyle", "start", "children"])],
       ["table", TABLE_FIELDS_V5],
       ["image", IMAGE_FIELDS_V5],
     ]),
@@ -229,6 +236,15 @@ function validateBlock(
   if (isListItem && Object.hasOwn(raw, "level") && !isListLevelOf(version, raw.level)) {
     errors.push({ path: `${path}.level`, code: "LIST_LEVEL_INVALID" });
   }
+  // v5 §2.16 and §2.17: on any other block, and in v4, the fields are UNKNOWN_FIELD above.
+  const hasListStyle = isListItem && fields.has("listStyle") && Object.hasOwn(raw, "listStyle");
+  if (hasListStyle && !(LIST_STYLES[type] as readonly unknown[]).includes(raw.listStyle)) {
+    errors.push({ path: `${path}.listStyle`, code: "LIST_STYLE_INVALID" });
+  }
+  const hasStart = type === "orderedItem" && fields.has("start") && Object.hasOwn(raw, "start");
+  if (hasStart && !isListStart(raw.start)) {
+    errors.push({ path: `${path}.start`, code: "LIST_START_INVALID" });
+  }
   const language = raw.language;
   if (type === "codeBlock" && Object.hasOwn(raw, "language")) {
     if (!(CODE_LANGUAGES as readonly unknown[]).includes(language)) {
@@ -289,8 +305,10 @@ function validateBlock(
         type,
         id,
         ...(Object.hasOwn(raw, "level") ? { level: raw.level as ListLevelV5 } : {}),
+        ...(hasListStyle ? { listStyle: raw.listStyle } : {}),
+        ...(hasStart ? { start: raw.start } : {}),
         children,
-      };
+      } as BulletItemNodeV5 | OrderedItemNodeV5;
     default:
       return { type: type as "quote", id, children };
   }

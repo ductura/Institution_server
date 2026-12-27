@@ -18,9 +18,12 @@ import {
   MAX_CITATION_ALSO,
   MAX_IMAGE_ALT_CODE_POINTS,
   MAX_PARAGRAPH_INDENT,
+  BULLET_LIST_STYLES,
   CELL_VERTICAL_ALIGNS,
   COLUMN_ALIGNS,
+  MAX_LIST_START,
   MAX_ROW_HEIGHT_PT,
+  ORDERED_LIST_STYLES,
   MIN_COLUMN_WIDTH,
   MIN_TABLE_COLUMN_PERCENT,
   MIN_TABLE_WIDTH_PERCENT,
@@ -44,6 +47,9 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.paragraphAlignments).toEqual(PARAGRAPH_ALIGNMENTS);
     expect(DOCUMENT_FORMAT_V5.maxParagraphIndent).toBe(MAX_PARAGRAPH_INDENT);
     expect(DOCUMENT_FORMAT_V5.listLevels).toBe(LIST_LEVELS);
+    expect(DOCUMENT_FORMAT_V5.orderedListStyles).toEqual(ORDERED_LIST_STYLES);
+    expect(DOCUMENT_FORMAT_V5.bulletListStyles).toEqual(BULLET_LIST_STYLES);
+    expect(DOCUMENT_FORMAT_V5.maxListStart).toBe(MAX_LIST_START);
     expect(DOCUMENT_FORMAT_V5.maxImageAltCodePoints).toBe(MAX_IMAGE_ALT_CODE_POINTS);
     expect(DOCUMENT_FORMAT_V5.columnWidthUnit).toBe(COLUMN_WIDTH_UNIT);
     expect(DOCUMENT_FORMAT_V5.minColumnWidth).toBe(MIN_COLUMN_WIDTH);

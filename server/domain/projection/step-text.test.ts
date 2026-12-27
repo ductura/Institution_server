@@ -497,3 +497,31 @@ describe("text outside tables stays counted as before", () => {
     ).toEqual([false, true, false, false]);
   });
 });
+
+describe("the marker or the start of a list item", () => {
+  it("is formatting: no text written and none removed (v5 §2.16, §2.17)", () => {
+    const item = {
+      type: "orderedItem",
+      attrs: { nodeId: A, level: null },
+      content: [] as unknown[],
+    };
+    const text = [{ type: "text", text: "Stavka" }];
+    const markup = (attrs: object) => ({
+      stepType: "replaceAround",
+      from: 2,
+      to: 10,
+      gapFrom: 3,
+      gapTo: 9,
+      insert: 1,
+      structure: true,
+      slice: { content: [{ type: "orderedItem", attrs: { nodeId: A, level: null, ...attrs } }] },
+    });
+    const [, styled, started] = read(
+      [insert(2, [{ ...item, content: text }])],
+      [markup({ listStyle: "upperRomanDot", start: null })],
+      [markup({ listStyle: "upperRomanDot", start: 4 })],
+    );
+    expect(styled).toEqual(none);
+    expect(started).toEqual(none);
+  });
+});

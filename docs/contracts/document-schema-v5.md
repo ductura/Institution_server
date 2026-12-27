@@ -1,4 +1,4 @@
-# Dokument v5: precrtano, poravnanje i uvlaka odlomka, popis do devet razina, neobavezna polja tablice i slike, nepotpun izvor, navod više izvora
+# Dokument v5: precrtano, poravnanje i uvlaka odlomka, popis do devet razina, oblik i početni broj popisa, neobavezna polja tablice i slike, nepotpun izvor, navod više izvora
 
 ED-OGL-POPISI-SRV, `Risk: critical`. Ovaj ugovor je nasljednik [`document-schema-v4.md`](document-schema-v4.md) (dalje „ugovor v4”) i opisuje samo razliku prema njemu. Sve što ovdje nije rečeno vrijedi kako piše u ugovoru v4, a preko njega u ugovoru v3 i Ductusovu ugovoru v2. Određuje dokument v5, format koraka `ductus-edit-steps-v5`, v5 reviziju nula i datoteku konstanti za klijenta. Kod dolazi u tri PR-a iz odjeljka 11, a četiri neobavezna polja tablice i slike (odjeljci 2.4 do 2.7) u dva PR-a iz odjeljka 11.1.
 
@@ -8,6 +8,7 @@ Izvori:
 - ED-POB-64-SRV (Ductus#2077, 22. 12. 2026.; plan editora, ductura/.github#247): opis slike, širine stupaca, tekst oko slike i izvor grafikona kao neobavezna polja v5; rad v4 s njima se odbija;
 - ED-POB-26-SRV (26. 12. 2026.): nepotpun izvor ostaje u radu i nosi oznaku, a svaka vrsta izvora ima DOI, ISBN, izdanje, prevoditelja, niz, stranice i datum pristupa (odjeljak 2.12);
 - ED-POB-29-SRV (26. 12. 2026.): više izvora u jednom navodu, tekst prije i poslije izvora, navod bez autora i vrsta mjesta u izvoru (odjeljak 2.13);
+- ED-POB-120-SRV (27. 12. 2026.): oblik oznake i početni broj popisa (odjeljci 2.16 i 2.17);
 - ugovor v4 u cijelosti, osobito odjeljci 2.3 (razina stavke), 3 (oznake), 9 (koraci) i 10 (revizija nula);
 - postojeći kod: `server/domain/document/{schema,validate,validate-v4,validate-marks-v4,edit-step,revision-zero,equality,normalize,text-blocks,word-count,consumers-v4}.ts`.
 
@@ -22,7 +23,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 - `schemaVersion` je JSON broj `5`; ključevi, `cover` i granica od 2 MiB kao u v4, a `sources` kao u v4 osim odjeljka 2.12.
 - `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` s istim skupom blokova kao `4`. Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
-- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`.
+- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
 
 ## 2. Nova polja
@@ -49,7 +50,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 
 ### 2.3 Razina stavke popisa (`level`)
 
-Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `0` do `8` (`LIST_LEVELS = 9` razina). Sve ostalo (`-1`, `9`, `1.5`, `-0`, `"1"`, `null`, `true`) daje `LIST_LEVEL_INVALID`, a na drugom bloku `UNKNOWN_FIELD`. U v4 granica ostaje `2`. Numeriranje po razini i oznake prve tri razine kao u v4; oznake razina 3 do 8 određuje PR 3 (izvoz) i prikaz.
+Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `0` do `8` (`LIST_LEVELS = 9` razina). Sve ostalo (`-1`, `9`, `1.5`, `-0`, `"1"`, `null`, `true`) daje `LIST_LEVEL_INVALID`, a na drugom bloku `UNKNOWN_FIELD`. U v4 granica ostaje `2`. Numeriranje po razini i oznake prve tri razine kao u v4; oznake razina 3 do 8 određuje PR 3 (izvoz) i prikaz. Oznaka po razini vrijedi dok stavka nema `listStyle` (2.16).
 
 ### 2.4 Opis slike (`alt`)
 
@@ -253,6 +254,32 @@ Klijent iznimku vodi sa svojom ćelijom, u istom koraku u kojem mijenja tablicu.
 
 Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjeravaju; dodavanje, brisanje ili premještanje retka ili stupca mijenja `rows` i pripadni niz u istom koraku, inače se korak odbija. Ako fakultet propisuje položaj ili poravnanje, to javlja provjera rada; dokument se zbog toga ne mijenja sam.
 
+### 2.16 Oblik oznake popisa (`listStyle`)
+
+```json
+{ "children": [], "id": "…", "listStyle": "decimalParen", "type": "orderedItem" }
+```
+
+- Neobavezno polje na `orderedItem` i `bulletItem`, na svakoj razini. Odsutno znači oznaku po razini, kao dosad.
+- Na `orderedItem` (`ORDERED_LIST_STYLES`): `decimalDot` (1.), `decimalParen` (`1)`), `lowerLetterParen` (`a)`), `upperLetterDot` (A.), `lowerRomanDot` (i.), `upperRomanDot` (I.).
+- Na `bulletItem` (`BULLET_LIST_STYLES`): `disc` (•), `circle` (◦), `square` (▪), `dash` (–).
+- Sve drugo daje `LIST_STYLE_INVALID`: oblik druge vrste stavke, nepoznata riječ, `""`, `null`, broj. Na drugom bloku i u v1 do v4 je `UNKNOWN_FIELD`.
+- Oblik vrijedi samo za oznaku svoje stavke. Ne mijenja brojenje i ne započinje novi popis: stavke 1., 2) i C. zaredom su jedan popis. Zato klijent oblik cijelog popisa zapisuje na svaku njegovu stavku te razine.
+- Oblik koji je jednak zadanom za razinu ostaje zapisan kako je poslan (odjeljak 2.2, „Odsutno nije jednako zadanom”).
+
+### 2.17 Početni broj popisa (`start`)
+
+```json
+{ "children": [], "id": "…", "start": 5, "type": "orderedItem" }
+```
+
+- Neobavezno polje samo na `orderedItem`: JSON cijeli broj od `1` do `32767` (`MAX_LIST_START`). Sve drugo (`0`, `-1`, `1.5`, `32768`, `"5"`, `null`) daje `LIST_START_INVALID`. Na `bulletItem`, drugom bloku i u v1 do v4 je `UNKNOWN_FIELD`.
+- **Značenje:** na ovoj stavci počinje novi popis i ona ima taj broj; sljedeće stavke iste razine broje od njega dalje. `start: 1` zato odvaja dva popisa koja stoje jedan do drugoga. Odsutno znači brojenje kao dosad: nastavak popisa, odnosno 1 na njegovu početku.
+- **Podrazina** počinje ispočetka ispod svake nove stavke više razine, osim ako njezina prva stavka ima svoj `start`. `start` više razine ne prenosi se na podrazinu.
+- Broj je uvijek broj, i kad ga oblik ispisuje slovom ili rimski: `start: 3` uz `lowerLetterParen` je c).
+- **Najveći broj:** iza stavke 32767 sljedeća stavka iste razine ima broj 1, pa nijedna stavka ne prelazi granicu.
+- **Ograničena duljina oznake:** slova idu a do z, pa aa, bb i tako do 30 puta z (broj 780), a zatim ispočetka od a. Oznaka tako ima najviše 31 znak, koliko prima Word ([MS-OI29500, 17.9.11](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/74f54646-dbe0-40ea-90c9-5ec70107e91d)). Ponovni početak je izbor ugovora i isti je u svim izvozima. Broj stavke se ne mijenja: ako iduća stavka ima brojčani oblik, nastavlja od njega.
+
 ## 3. Oznaka precrtanog teksta (`strike`)
 
 | Oznaka    | Zapis      | Pravilo atributa |
@@ -291,6 +318,8 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Izgled tablice (2.8 do 2.11, 2.14 i 2.15).** Tekst, broj riječi, podjela na blokove i hash tablice iza grafikona (2.7) ga ne čitaju. Replay v5 zna svih šest polja. Usporedba verzija ih prenosi, a odgovor rute `work.changes-since-review-structured.get` nosi ih kao neobavezna polja (ugovor API-ja 1.460.0, a `verticalAlign` i `cellAligns` 1.500.0). Izvoz u Word, ODT i PDF i datoteke za Merlin pišu polja 2.8 do 2.11; u PDF-u za Merlin najmanja visina retka zaokružuje se naviše na cijeli broj redaka teksta. `verticalAlign` i `cellAligns` izvoz još ne piše; to je zaseban zadatak i mora ući prije nego što ih klijent počne slati.
 
+**Oblik i početak popisa (2.16 i 2.17).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju oba polja; tekst, broj riječi i podjela na blokove ih ne čitaju. U zapisu nastanka njihova je promjena korak nad stavkom i nema napisanog ni obrisanog teksta. Usporedba verzija stavku ostavlja `unchanged`, a u `moves` je daje kao `changed` s `formatting: true` (neobavezno polje, ugovor API-ja 1.507.0) kad su se promijenili samo oblik ili početni broj. Izvoz u Word (pravo numeriranje), ODT i PDF, datoteke za Merlin i tekstni izvoz pišu oblik i broj. Uvoz iz Worda ih još ne čita (ED-POB-120-SRV, drugi dio).
+
 **Izvori (2.12).** Ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin i tekstni izvoz pišu nepotpun izvor s oznakom. Replay v5 čita i piše zapis izvora doslovno. Biblioteka izvora nije dio dokumenta. Zapis iz ovog odjeljka prima i vraća kroz `student.work-source-records.get` i `.put` (ugovor API-ja 1.486.0), a stare rute popisa i nastavnikova pregleda (`teacher.source-guidance.get`) vraćaju samo zapise koje i v2 može držati. Od ugovora 1.490.0 nastavnik sve izvore rada, s popisom polja koja nedostaju, čita kroz `teacher.source-guidance-records.get`. Uvoz datoteke kroz `student.work-source-records.import.post` prima i nepotpun unos i nova polja, a dovoljni su naslov i poznata vrsta: ništa se ne dopunjuje, pa web izvor bez datuma pristupa ostaje bez njega. Stari uvoz (`student.work-sources.import.post`) i dalje odbija nepotpun unos. Izvoz literature sadrži sve izvore, a polje kojeg nema izostavlja.
 
 **Navod više izvora (2.13).** Popis literature, ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin, tekstni izvoz i brzi put nastavnika čitaju sve izvore navoda. Stari brojčani izvoz bez odabranog stila piše ih u jednoj uglatoj zagradi. `normalizeDocument` i usporedba verzija prenose polja kako su zapisana, a broj riječi ih ne čita, kao ni `locator`. Uvoz ih ne stvara.
@@ -302,13 +331,13 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:
 
 1. **Atributi odlomka.** ProseMirror čvor `paragraph` ima atribute `align`, `indent` i `variantGroup`, svaki zadano `null`. `null` u koraku znači odsutno polje, pa ga projekcija u dokument izostavlja. Nevaljana vrijednost daje `invalid_value` s putem atributa; `align` ili `indent` na drugom čvoru `unknown_field`.
-2. **Razina.** `level` na `bulletItem` i `orderedItem` prima `0` do `8` (ili `null`); izvan raspona `invalid_value`.
-3. **Promjena poravnanja, uvlake i razine** je `setNodeMarkup`, dakle `replaceAround`, kao promjena `variantGroup` u v4.
+2. **Razina.** `level` na `bulletItem` i `orderedItem` prima `0` do `8` (ili `null`); izvan raspona `invalid_value`. Tako i `listStyle` na obje stavke te `start` na `orderedItem`: `null` znači odsutno polje, nevaljana vrijednost daje `invalid_value`, a polje na drugom čvoru `unknown_field`.
+3. **Promjena poravnanja, uvlake, razine, oblika i početnog broja** je `setNodeMarkup`, dakle `replaceAround`, kao promjena `variantGroup` u v4.
 4. **Precrtano.** `addMark` i `removeMark` rade i sa `strike`. Oznaka `strike` u sliceu bloka koda ili u `content` fusnote daje `invalid_node`.
 5. **Neobavezna polja atoma.** `alt`, `wrap` i `chartSource` na `image` te `columnWidths`, `widthPercent`, `align`, `rowHeights`, `columnAligns`, `verticalAlign` i `cellAligns` na `table` su atributi istog imena. Kao svako neobavezno polje atoma u v4, odsutno polje se u koraku izostavlja, a `null` daje `invalid_value`. Nevaljana vrijednost daje `invalid_value` s putem atributa, polje na drugom čvoru i višak ključa u `chartSource` `unknown_field`. Promjena polja je zamjena cijelog atoma s istim `nodeId` (ugovor v4, odjeljak 9, točka 3).
 6. **Izvor.** `sourceSet` prima izvor po odjeljku 2.12; `removedSha256` je hash bajtova zapisa koji se zamjenjuje, pa i nepotpunog. Pogreška je `invalid_value` s putem polja. U formatu v4 takav je izvor `invalid_value`.
 7. **Navod.** Pet polja iz odjeljka 2.13 su atributi čvora `citation` istog imena. Odsutno polje se u koraku izostavlja, a `null` i nevaljana vrijednost daju `invalid_value` s putem polja (npr. `….also[0].suffix`); višak ključa je `unknown_field`. Promjena navoda je zamjena cijelog atoma. U shemu klijenta svih pet ulazi odjednom: replay prima uklonjeni raspon potpisan bez njih samo ako ih na svim navodima raspona nema.
-8. **Izbor formata.** `parseEditSteps` prima pet formata (`ductus-edit-steps-v1` do `-v5`) i za nepoznat vraća `unsupported_format`. Format v4 i dalje odbija `align` i `indent` odlomka te polja iz točaka 5 i 7 (`unknown_field`), `strike` (`invalid_mark`) i razinu iznad 2 (`invalid_value`). Replay nad radom v5 prima samo `ductus-edit-steps-v5`, a nad radom v4 samo `-v4` (PR 2); shema replaya v5 je zasebna, pa stanje jedne verzije ne prolazi replayer druge (`invalid_document`).
+8. **Izbor formata.** `parseEditSteps` prima pet formata (`ductus-edit-steps-v1` do `-v5`) i za nepoznat vraća `unsupported_format`. Format v4 i dalje odbija `align` i `indent` odlomka, `listStyle` i `start` stavke te polja iz točaka 5 i 7 (`unknown_field`), `strike` (`invalid_mark`) i razinu iznad 2 (`invalid_value`). Replay nad radom v5 prima samo `ductus-edit-steps-v5`, a nad radom v4 samo `-v4` (PR 2); shema replaya v5 je zasebna, pa stanje jedne verzije ne prolazi replayer druge (`invalid_document`).
 
 ## 10. v5 revizija nula i otvaranje rada kao v5
 
@@ -341,7 +370,8 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 5. **TABLICA-POLJA-V5:** izgled tablice (2.8 do 2.11): validator, čitač koraka, replay, usporedba verzija, konstante, zlatni vektori i ovaj tekst. U shemu klijenta sva četiri polja ulaze odjednom: replay prima uklonjeni raspon potpisan bez njih samo ako nedostaju sva četiri.
 6. **Fusnota.** Shema klijenta nema `content` fusnote, pa replay prima i raspon potpisan bez njega, po pravilu iz ugovora v4, odjeljak 9, točka 4. `level` stavke popisa klijent v5 zna, pa raspon bez njega u v5 nije valjan.
 7. **TABLICA-PORAVNANJE-V5:** poravnanje ćelija (2.14 i 2.15), isti dijelovi. U shemu klijenta oba polja ulaze odjednom. Prvo ih mora primati poslužitelj, zatim ih klijent smije slati. Klijent koji u dokumentu v5 naiđe na polje koje ne poznaje ne otvara rad za uređivanje i ne ispušta to polje; isto vrijedi za svako buduće polje v5. Radnje nad tablicom (retci, stupci, spajanje, zalijepljeno) ulaze u klijenta zajedno s poljima, ne poslije.
-8. **Raspon starijeg klijenta.** Replay prima uklonjeni raspon samo u oblicima koje je neka shema klijenta v5 stvarno pisala, a ne u svakoj kombinaciji polja. Polja su u klijenta ulazila ovim redom: `alt`; `wrap`, `chartSource` i `columnWidths`; izgled tablice (2.8 do 2.11). Polja navoda (2.13) i poravnanje ćelija (2.14 i 2.15) smiju ući bilo kojim redom. Uz svaku shemu `content` fusnote smije nedostajati. Raspon koji nosi vrijednost polja prima se samo od sheme koja to polje ima. Buduće polje dobiva vlastite sheme na tom popisu.
+8. **Raspon starijeg klijenta.** Replay prima uklonjeni raspon samo u oblicima koje je neka shema klijenta v5 stvarno pisala, a ne u svakoj kombinaciji polja. Polja su u klijenta ulazila ovim redom: `alt`; `wrap`, `chartSource` i `columnWidths`; izgled tablice (2.8 do 2.11). Polja navoda (2.13) i poravnanje ćelija (2.14 i 2.15) smiju ući bilo kojim redom. Oblik i početak popisa (2.16 i 2.17) ulaze zajedno, prije, između ili poslije tih dviju skupina. Uz svaku shemu `content` fusnote smije nedostajati. Raspon koji nosi vrijednost polja prima se samo od sheme koja to polje ima. Buduće polje dobiva vlastite sheme na tom popisu.
+9. **ED-POB-120-SRV:** oblik i početak popisa (2.16 i 2.17). Redoslijed: web koji prima `formatting` u odgovoru usporedbe, poslužitelj, zatim web koji polja čita i čuva, pa tek onda web koji ih piše i koji zove novu rutu uvoza. Točka 7 (nepoznato polje) vrijedi i ovdje.
 
 ### 11.2 Nepotpun izvor: v5, bez v6
 
@@ -359,7 +389,7 @@ Odjeljak 2.13 samo dodaje neobavezna polja, pa svaki ranije valjan dokument v5 o
 
 ## 12. Klase ulaza i obavezni testovi
 
-Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni vektori v4 preimenovani u verziju 5 daju isti ishod, osim razine 3 koja je u v5 valjana). Novo:
+Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni vektori v4 preimenovani u verziju 5 daju isti ishod, osim razine 3 i polja `start` na `orderedItem`, koji su u v5 valjani). Novo:
 
 | Klasa | Ulaz                                                                                                                                                     | Ishod                                                                                                            |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -395,13 +425,20 @@ Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni ve
 | 97    | `cellAligns` prazan, izvan tablice, dvaput, bez reda, na pokrivenoj ćeliji, bez poravnanja, `null`; višak ključa                                         | `TABLE_CELL_ALIGNS_INVALID`; `UNKNOWN_FIELD`                                                                     |
 | 98    | promjena stupca ili cijele tablice uz iznimku ćelije                                                                                                     | prihvat, iznimka ostaje                                                                                          |
 | 99    | polja 2.14 i 2.15 u v4; u koraku v5 s vrijednosti, s `null`; raspon potpisan shemom bez njih                                                             | `UNKNOWN_FIELD`; prihvat, `invalid_value`; prihvat                                                               |
+| 100   | `listStyle` sa svakom vrijednošću na svojoj vrsti stavke; oblik druge vrste, nepoznata riječ, `null`; na odlomku                                         | prihvat; `LIST_STYLE_INVALID`; `UNKNOWN_FIELD`                                                                   |
+| 101   | `start` `1` i `32767`; `0`, `32768`, decimala, tekst, `null`; na `bulletItem`                                                                            | prihvat; `LIST_START_INVALID`; `UNKNOWN_FIELD`                                                                   |
+| 102   | polja 2.16 i 2.17 u v4; u koraku v5 s vrijednosti i s `null`; raspon potpisan shemom bez njih, s vrijednosti i bez nje                                   | `UNKNOWN_FIELD`; prihvat; prihvat bez vrijednosti, inače `removed_range_hash`                                    |
+| 103   | promjena samo oblika ili broja u usporedbi i u zapisu nastanka                                                                                           | `formatting: true`, bez napisanog i obrisanog teksta                                                             |
+| 104   | izvoz: dva susjedna popisa, podrazina sa svojim `start` i bez njega; dokument bez polja                                                                  | točni brojevi i oznake; isto kao prije                                                                           |
+| 105   | izvoz: `start` `32767` i stavka iza njega; slovni oblik na 780 i 781; mnogo stavki s najvećim brojem                                                     | 32767 pa 1; 30 puta z pa a; ograničena duljina oznake                                                            |
 
 Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument v5 s istim bajtovima; provjera je idempotentna; dokument v4 s poljem ili oznakom iz ovog ugovora v4 odbija točnom šifrom, a isti preimenovan u 5 prihvaća; nad pokvarenim dokumentom v4 obje verzije daju iste pogreške. Generatori i vektori koriste samo izmišljene podatke.
 
 ## Za klijenta
 
-- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `cellVerticalAlignments`, `chartKinds`, `markOrder` te polja i granice izvora (`sourceRequired`, `sourceOptional`, `sourceTypeFields`, `maxSourceEditionCodePoints`, `maxSourceSeriesCodePoints`, `maxSourceDoiLength`, `maxSourceTranslators`) i navoda (`citationAddedFields`, `citationLocatorKinds`, `maxCitationAffixCodePoints`, `maxCitationAlso`). Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta se ne mijenjaju. Za polja navoda iz 2.13 `API_VERSION` je 1.492.0.
+- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `orderedListStyles`, `bulletListStyles`, `maxListStart`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `cellVerticalAlignments`, `chartKinds`, `markOrder` te polja i granice izvora (`sourceRequired`, `sourceOptional`, `sourceTypeFields`, `maxSourceEditionCodePoints`, `maxSourceSeriesCodePoints`, `maxSourceDoiLength`, `maxSourceTranslators`) i navoda (`citationAddedFields`, `citationLocatorKinds`, `maxCitationAffixCodePoints`, `maxCitationAlso`). Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta se ne mijenjaju. Za polja navoda iz 2.13 `API_VERSION` je 1.492.0.
 - Editor v5 zadanu vrijednost ne piše: lijevo poravnanje, uvlaka 0 i razina 0 šalju se kao `null` (odsutno). Tab i Shift+Tab mijenjaju razinu od 0 do 8.
+- Zadani oblik popisa i nastavak brojenja isto su `null`. Kad Enter napravi novu stavku, ona preuzima `listStyle`, a `start` ne: prenesen `start` započeo bi novi popis. Kad se obriše ili premjesti prva stavka popisa, klijent `start` prenosi na novu prvu stavku. Promjena vrste stavke briše `start` i oblik druge vrste u istom koraku.
 - Zadano stanje tablice i slike isto se ne piše: jednake širine, slika bez teksta sa strane i prazan opis znače da polja nema. Na atomu se odsutno polje izostavlja, ne šalje se kao `null` (odjeljak 9, točka 5).
 - Dok rad nije v5 (odjeljak 10), klijent šalje dokument i korake verzije revizije nula rada, a polja i oznaku iz ovog ugovora ne šalje.
 
@@ -420,7 +457,9 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Zapis s poljem i bez njega daje dva hasha za isti prikaz (odjeljak 2.2), kao `level: 0` u v4.
 - Slika bez `alt` ne kaže je li ukrasna ili joj opis samo nedostaje.
 - Brisanje ili kopiranje tablice pod novim `id` ostavlja `chartSource` bez cilja; to je valjan dokument.
-- Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku ni precrtano; pročitani blokovi su v2 ili v4 (odjeljak 8), i u radu v5.
+- Rimska oznaka iznad 19 000 može imati više od 31 znaka (najviše 44), koliko Word navodi kao granicu; takav popis u Wordu nije provjeren.
+- Usporedba verzija promjenu između numerirane i nenumerirane stavke i promjenu razine ne javlja, kao ni prije.
+- Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku, precrtano ni oblik i početni broj popisa; pročitani blokovi su v2 ili v4 (odjeljak 8), i u radu v5.
 
 ## Otvorena pitanja
 

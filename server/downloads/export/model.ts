@@ -2,9 +2,16 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
-import { hasCitations, LIST_LEVELS, listedUncited, printedReferences } from "../../domain/index.ts";
+import {
+  hasCitations,
+  LIST_LEVELS,
+  listedUncited,
+  MAX_LIST_START,
+  printedReferences,
+} from "../../domain/index.ts";
 import type {
   BoxKind,
+  BulletListStyle,
   CitationWords,
   ExportCitations,
   RichDocument,
@@ -16,6 +23,7 @@ import type {
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
+  OrderedListStyle,
   PageSetup,
   PrintedCitation,
   TableCellFill,
@@ -88,16 +96,20 @@ type BlockShape =
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
       readonly level: ListLevelV5;
-      /** "•", "◦" or "▪" by level, as Word's default bullet list. */
+      readonly style: BulletListStyle;
+      /** "•", "◦" or "▪" by level, as Word's default bullet list, unless the item has its own. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
     }
   | {
       readonly kind: "ordered";
       readonly level: ListLevelV5;
-      /** Position among the items of its level since the last shallower item of the run (from 1). */
+      readonly style: OrderedListStyle;
+      /** Position among the items of its level since the last shallower item of the run (from 1 or `start`). */
       readonly number: number;
-      /** "1.", "a)" or "i." by level, as on the sheet of the editor. */
+      /** The item begins a list of its own (v5 §2.17). */
+      readonly starts?: true;
+      /** "1.", "a)" or "i." by level, as on the sheet of the editor, unless the item has its own. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
     }
@@ -267,9 +279,28 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   return runs;
 }
 
-const BULLETS = ["•", "◦", "▪"] as const;
+const BULLETS: readonly BulletListStyle[] = ["disc", "circle", "square"];
+/** What each bullet style shows (v5 §2.16). */
+export const BULLET_MARKERS: Readonly<Record<BulletListStyle, string>> = {
+  disc: "•",
+  circle: "◦",
+  square: "▪",
+  dash: "–",
+};
+const ORDERED: readonly OrderedListStyle[] = ["decimalDot", "lowerLetterParen", "lowerRomanDot"];
+
+/** The style an item shows: its own, or the one of its level (v4 §2.3), as the editor shows it. */
+export const bulletStyle = (level: number, own?: BulletListStyle) => own ?? BULLETS[level % 3]!;
+export const orderedStyle = (level: number, own?: OrderedListStyle) => own ?? ORDERED[level % 3]!;
 
 const LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
+/** Word holds at most 31 characters of a marker (MS-OI29500, 17.9.11): 30 letters and a mark. */
+const LETTER_NUMBERS = 26 * 30;
+
+/** The number an item of this style shows: letters begin again after 30 times z (§2.17). */
+export const shownNumber = (style: OrderedListStyle, n: number): number =>
+  style === "lowerLetterParen" || style === "upperLetterDot" ? ((n - 1) % LETTER_NUMBERS) + 1 : n;
 
 /** Word's lowerLetter: a to z, then aa, bb and so on. */
 function letters(n: number): string {
@@ -305,10 +336,24 @@ function roman(n: number): string {
   return out;
 }
 
-/** "1.", "a)" or "i.": the number of an item at its level (v4 §2.3), as the editor shows it. */
-export function orderedMarker(level: ListLevelV5, n: number): string {
-  if (level % 3 === 1) return `${letters(n)})`;
-  return `${level % 3 === 0 ? String(n) : roman(n)}.`;
+/** "1.", "a)" or "i.": the number of an item in its own style or the one of its level. */
+export function orderedMarker(level: ListLevelV5, count: number, own?: OrderedListStyle): string {
+  const style = orderedStyle(level, own);
+  const n = shownNumber(style, count);
+  switch (style) {
+    case "decimalDot":
+      return `${n}.`;
+    case "decimalParen":
+      return `${n})`;
+    case "lowerLetterParen":
+      return `${letters(n)})`;
+    case "upperLetterDot":
+      return `${letters(n).toUpperCase()}.`;
+    case "lowerRomanDot":
+      return `${roman(n)}.`;
+    case "upperRomanDot":
+      return `${roman(n).toUpperCase()}.`;
+  }
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
@@ -421,24 +466,31 @@ export function buildExportModel(
         break;
       case "bulletItem": {
         const level = node.level ?? 0;
+        const style = bulletStyle(level, "listStyle" in node ? node.listStyle : undefined);
         blocks.push({
           kind: "bullet",
           level,
-          marker: BULLETS[level % 3]!,
+          style,
+          marker: BULLET_MARKERS[style],
           runs: runsOf(node.children, notes),
         });
         break;
       }
       case "orderedItem": {
         const level = node.level ?? 0;
-        const number = (orderedRun[level] ?? 0) + 1;
+        const own = "listStyle" in node ? node.listStyle : undefined;
+        const start = "start" in node ? node.start : undefined;
+        // After the last number a list may have, 1 comes again (§2.17).
+        const number = start ?? ((orderedRun[level] ?? 0) % MAX_LIST_START) + 1;
         orderedRun[level] = number;
         orderedRun.fill(0, level + 1);
         blocks.push({
           kind: "ordered",
           level,
           number,
-          marker: orderedMarker(level, number),
+          ...(start !== undefined ? { starts: true } : {}),
+          style: orderedStyle(level, own),
+          marker: orderedMarker(level, number, own),
           runs: runsOf(node.children, notes),
         });
         break;
