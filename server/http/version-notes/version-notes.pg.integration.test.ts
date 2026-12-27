@@ -2,7 +2,7 @@
 // her note on a named version (collaboration.set_version_note) and reads it
 // back; the teacher of the assignment, a teacher of another course and another
 // student get not_found and change nothing, and the versions list the teacher
-// reads stays as it was. Every person, document and text is invented
+// reads stays as it was. After leaving the course she only deletes her note. Every person, document and text is invented
 // (db/main/tests/fixtures).
 import { readFileSync } from "node:fs";
 
@@ -107,6 +107,17 @@ it("keeps the student's note on a named version for her alone", async () => {
       expect(await notes.set("ana", "doc-a", 1, null)).toEqual({ status: "ok" });
       expect(await notes.list("ana", "doc-a", null)).toEqual(page());
     }
+
+    expect(await notes.set("ana", "doc-a", 1, "Zadnja")).toEqual({ status: "ok" });
+    await db.exec(`UPDATE institution.course_member SET member_to = now()
+                    WHERE user_id = pg_temp.id('ana') AND member_to IS NULL`);
+    expect(await notes.list("ana", "doc-a", null)).toEqual({ status: "not_found" });
+    expect(await notes.set("ana", "doc-a", 1, "Izmjena")).toEqual({ status: "not_found" });
+    expect(await notes.set("ana", "doc-a", 2, null)).toEqual({ status: "not_found" });
+    expect(await notes.set("ana", "doc-a", 1, null)).toEqual({ status: "ok" });
+    const { rows } = await db.query("SELECT 1 FROM collaboration.version_note");
+    expect(rows).toEqual([]);
+    expect(await notes.set("ana", "doc-a", 1, null)).toEqual({ status: "not_found" });
   } finally {
     await db.close();
   }

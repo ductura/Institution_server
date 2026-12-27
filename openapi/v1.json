@@ -461994,7 +461994,7 @@
         "x-max-body-bytes": 8192,
         "responses": {
           "200": {
-            "description": "the note as it is kept now",
+            "description": "the note as it is kept now; also the answer to who wrote the note, has left the team or the course and deletes it (that note only, and only when it is deleted now: everything else, a repeated request included, is the 404)",
             "content": {
               "application/json": {
                 "schema": {
