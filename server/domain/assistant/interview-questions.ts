@@ -93,7 +93,7 @@ export function cutToBytes(
 
 /**
  * The port input of one request: the instructions above, one data part with
- * the work's text (cut and marked when longer than the limit), no tool, the
+ * the work's text as workTextOf gives it, in NFC (cut and marked when longer than the limit), no tool, the
  * model of the server's configuration. There is no parameter for anything
  * else, so nothing else can reach the provider.
  */
@@ -101,7 +101,7 @@ export function interviewQuestionsPortInput(
   workText: string,
   modelId: string,
 ): { readonly input: AssistantPortInput; readonly truncated: boolean } {
-  const cut = cutToBytes(nfcOf(workText), INTERVIEW_WORK_TEXT_MAX_BYTES);
+  const cut = cutToBytes(workText, INTERVIEW_WORK_TEXT_MAX_BYTES);
   return {
     truncated: cut.truncated,
     input: buildPortInput({

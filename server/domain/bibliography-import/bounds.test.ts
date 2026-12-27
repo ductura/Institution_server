@@ -43,6 +43,13 @@ describe("a BibTeX field over the limits", () => {
     expect(read(fileWith(entry("los", fields)))).toEqual([expected, expected]);
   });
 
+  it("reads the longest title written with separate marks", () => {
+    const title = "\u03B1\u0313\u0300\u0345".repeat(1000);
+    const expected = { titles: ["Šuma", "\u1F82".repeat(1000), "Rijeka"], reasons: [] };
+    const file = fileWith(entry("dug", `title={${title}}, author={Horvat, Ana}`));
+    expect(read(file)).toEqual([expected, expected]);
+  });
+
   it("is not normalized", () => {
     const spy = vi.spyOn(String.prototype, "normalize");
     read(fileWith(entry("los", `title={x${MARKS}}, author={${LONG}, Ana}`)));

@@ -119,9 +119,14 @@ describe("workTextOf", () => {
     expect(workTextOf(work("S\u030cuma"))).toBe("Šuma");
     expect(workTextOf(work(`x${most}`))).toBe(`x${most}`);
     expect(() => workTextOf(work(`x${most}\u0301`))).toThrow(TextOutOfBounds);
-    expect(() => interviewQuestionsPortInput(`x${most}\u0301`, "model-test-1")).toThrow(
-      TextOutOfBounds,
-    );
+  });
+
+  it("gives a text the port input takes as it is", () => {
+    const text = workTextOf({ nodes: [{ text: `q${"\u0344".repeat(MAX_COMBINING_MARKS)}` }] });
+    const { input, truncated } = interviewQuestionsPortInput(text, "model-test-1");
+    expect(text).toBe(`q${"\u0308\u0301".repeat(MAX_COMBINING_MARKS)}`);
+    expect(input.data).toEqual([{ kind: "paragraph", text, truncated: false }]);
+    expect(truncated).toBe(false);
   });
 });
 
