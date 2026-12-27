@@ -23,7 +23,7 @@ const row = (
     ["revision", revision],
   ]);
 const comment = row("comment", T, C, null, "0");
-const declaration = row("declaration", null, null, 2, "7");
+const declaration = row("statement", null, null, 2, "7");
 
 function reading(answer: readonly object[] | object) {
   const asked: unknown[] = [];

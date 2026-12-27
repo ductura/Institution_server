@@ -44,7 +44,7 @@ function momentsOf(rows: readonly Record<string, unknown>[]) {
     if (!Number.isSafeInteger(revision)) throw new Error("Unexpected replay moment");
     if (kind === "comment" && typeof threadId === "string" && typeof commentId === "string") {
       comments.push({ threadId, commentId, revision });
-    } else if (kind === "declaration" && Number.isSafeInteger(attempt)) {
+    } else if (kind === "statement" && Number.isSafeInteger(attempt)) {
       declarations.push({ attempt: attempt as number, revision });
     } else {
       throw new Error("Unexpected replay moment");

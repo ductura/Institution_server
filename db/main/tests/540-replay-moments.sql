@@ -96,7 +96,7 @@ CREATE FUNCTION pg_temp.comments(p_actor text, p_doc text DEFAULT 'doc-a') RETUR
 $$;
 CREATE FUNCTION pg_temp.declarations(p_actor text, p_doc text DEFAULT 'doc-a') RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format($q$ SELECT coalesce(string_agg(attempt || '@' || revision, ' '), '-')
-    FROM app.read_replay_moments(%L) WHERE kind = 'declaration' $q$, p_doc))
+    FROM app.read_replay_moments(%L) WHERE kind = 'statement' $q$, p_doc))
 $$;
 CREATE FUNCTION pg_temp.refused(p_actor text, p_doc text DEFAULT 'doc-a') RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT count(*)::text FROM app.read_replay_moments(%L)', p_doc))
@@ -208,7 +208,7 @@ SELECT matches(shown, '^[0-9a-f-]{36}$', 'fixture: the teacher is shown a label'
 CREATE TEMP TABLE hidden_answer AS SELECT pg_temp.ask('vesna', format(
   $q$ SELECT jsonb_agg(to_jsonb(m))::text FROM collaboration.resolve_work_ref(%L) w, app.read_replay_moments(w.document_id) m $q$, shown)) AS v FROM label;
 SELECT is((SELECT string_agg(concat_ws(' ', m ->> 'kind', m ->> 'attempt', m ->> 'revision'), ', ' ORDER BY m ->> 'kind') FROM jsonb_array_elements(v::jsonb) m),
-  'comment 1, declaration 1 1', 'by the label the teacher reads the same places') FROM hidden_answer;
+  'comment 1, statement 1 1', 'by the label the teacher reads the same places') FROM hidden_answer;
 SELECT ok(v !~ 'doc-a' AND v !~ pg_temp.id('ana')::text AND v !~ pg_temp.sub(1)::text,
   'and the answer has no id of the work, the student or the submission') FROM hidden_answer;
 ROLLBACK TO SAVEPOINT hidden;

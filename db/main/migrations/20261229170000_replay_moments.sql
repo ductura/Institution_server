@@ -128,7 +128,7 @@ BEGIN
     RETURN;
   END IF;
   RETURN QUERY
-    SELECT 'declaration'::text, NULL::uuid, NULL::uuid, d.attempt, d.revision
+    SELECT 'statement'::text, NULL::uuid, NULL::uuid, d.attempt, d.revision
       FROM app.replay_declaration_marks(p_document_id, v_every) d
      ORDER BY d.attempt;
 END
