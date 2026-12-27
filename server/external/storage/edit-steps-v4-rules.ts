@@ -117,27 +117,38 @@ const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", read
   table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
 };
 
-/**
- * The fields some client's schema lacks, as clients got them: those of one
- * group came into a schema together, all or none. The browser's editor has
- * neither `content` of a footnote nor, in v4, `level` of a list item (its v5
- * schema has it). What it signs without today stands first, so that form is
- * the first one tried.
- */
+/** Fields that came into a client's schema together, all or none. */
 type FieldGroup = readonly [types: readonly string[], fields: readonly string[]];
-const FOOTNOTE_GROUP: FieldGroup = [["footnote"], ["content"]];
-const ADDED_TOGETHER_V4: readonly FieldGroup[] = [
-  FOOTNOTE_GROUP,
-  [["bulletItem", "orderedItem"], ["level"]],
-];
-const ADDED_TOGETHER_V5: readonly FieldGroup[] = [
-  FOOTNOTE_GROUP,
-  ...ADDED_ATOM_FIELDS_V5.image.map((field) => [["image"], [field]] as const),
-  [["table"], ["columnWidths"]],
-  [["table"], TABLE_LOOK_FIELDS],
-  [["citation"], CITATION_ADDED_FIELDS_V5],
-  [["table"], TABLE_CELL_ALIGN_FIELDS],
-];
+const FOOTNOTE_CONTENT: FieldGroup = [["footnote"], ["content"]];
+const ITEM_LEVEL: FieldGroup = [["bulletItem", "orderedItem"], ["level"]];
+const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
+const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
+const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
+const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
+const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
+const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
+
+/**
+ * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
+ * v5 §11.1 t. 8). The browser's editor has neither `content` of a footnote
+ * nor, in v4, `level` of a list item. In v5 its fields came in this order:
+ * `alt`; the image's other two with the column widths; the look of a table.
+ * The two newest groups may come in either order. A field added to v5 gets
+ * its own entries here, not a choice with every other one.
+ */
+const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
+const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
+  4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
+  5: [
+    NEWEST_V5,
+    [TABLE_CELL_ALIGN],
+    [CITATION_SOURCES],
+    [],
+    [...NEWEST_V5, TABLE_LOOK],
+    [...NEWEST_V5, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE],
+    [...NEWEST_V5, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE, IMAGE_ALT],
+  ].flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
+};
 
 const schemas = new Map<RichSchemaVersion, Schema>();
 
@@ -366,10 +377,9 @@ export function editStepJsonV4(pmJson: unknown): unknown {
  * footnote and, in v4, `level` of a list item in the browser's editor; the
  * added fields of an image, a table and a citation in the older v5 clients.
  *
- * One schema wrote the whole range, so a group of fields is left out of every
- * node or of none, and only while it is `null` on all of them: a value the
- * document holds is never dropped from the claim. Every choice of such groups
- * is one form, each the same content.
+ * One schema wrote the whole range, so a form leaves out what one client's
+ * schema lacked, on every node, and only while it is `null` on all of them: a
+ * value the document holds is never dropped from the claim.
  *
  * The forms differ only in the attributes of the nodes that hold a group, so
  * the rest of the range is written once and shared by all of them.
@@ -388,16 +398,27 @@ export function* olderRemovedRangeForms(
     }
   };
   collect(range.content);
-  const absent = (version === 5 ? ADDED_TOGETHER_V5 : ADDED_TOGETHER_V4)
-    .map((group) => ({ group, attrs: nodes.flatMap((node) => attrsWith(group, node)) }))
-    .filter(
-      ({ group: [, fields], attrs }) =>
-        attrs.length > 0 && attrs.every((own) => fields.every((field) => own[field] === null)),
-    )
-    .map(({ group }) => group);
-  if (absent.length === 0) return;
+  const absent: FieldGroup[] = [];
+  const valued = new Set<FieldGroup>();
+  for (const group of new Set(LACKED_BY_CLIENTS[version].flat())) {
+    const attrs = nodes.flatMap((node) => attrsWith(group, node));
+    if (attrs.length === 0) continue;
+    if (attrs.every((own) => group[1].every((field) => own[field] === null))) absent.push(group);
+    else valued.add(group);
+  }
+  // Bit i set: group i of `absent` is left out. A schema without a field the
+  // range has a value of did not sign it.
+  const forms = new Set(
+    LACKED_BY_CLIENTS[version]
+      .filter((lacked) => !lacked.some((group) => valued.has(group)))
+      .map((lacked) =>
+        absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0),
+      ),
+  );
+  forms.delete(0);
+  if (forms.size === 0) return;
   const parts = rangeParts(range, absent);
-  for (let form = 1; form < 2 ** absent.length; form += 1) {
+  for (const form of forms) {
     yield parts.map((part) => (typeof part === "string" ? part : part(form))).join("");
   }
 }

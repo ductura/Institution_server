@@ -5,7 +5,7 @@ import { olderRemovedRangeForms } from "./edit-steps-v4-rules.ts";
 
 // The forms of a removed range signed by a schema with fewer fields
 // (document-schema-v4.md §9 t. 4, document-schema-v5.md §11.1): which they
-// are, and that the range is not written again for each of them.
+// are, that today's client is tried first, and that the range is not written again for each of them.
 
 const written = vi.hoisted(() => ({ length: 0 }));
 vi.mock("../../domain/index.ts", async (original) => {
@@ -27,26 +27,44 @@ type Attrs = Record<string, unknown>;
 type RangeNode = { type: string; attrs?: Attrs; content?: RangeNode[]; [key: string]: unknown };
 type Group = [types: string[], fields: string[]];
 
-const GROUPS: Record<4 | 5, Group[]> = {
-  4: [
-    [["footnote"], ["content"]],
-    [["bulletItem", "orderedItem"], ["level"]],
-  ],
+const FOOTNOTE: Group = [["footnote"], ["content"]];
+const LEVEL: Group = [["bulletItem", "orderedItem"], ["level"]];
+const ALT: Group = [["image"], ["alt"]];
+const SIDE: Group = [["image"], ["chartSource", "wrap"]];
+const WIDTHS: Group = [["table"], ["columnWidths"]];
+const LOOK: Group = [["table"], ["align", "columnAligns", "rowHeights", "widthPercent"]];
+const CITATION: Group = [
+  ["citation"],
+  ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
+];
+const CELLS: Group = [["table"], ["cellAligns", "verticalAlign"]];
+/** What each client's schema lacked, in the order the forms are tried. */
+const LACKED: Record<4 | 5, Group[][]> = {
+  4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
   5: [
-    [["footnote"], ["content"]],
-    [["image"], ["alt"]],
-    [["image"], ["chartSource"]],
-    [["image"], ["wrap"]],
-    [["table"], ["columnWidths"]],
-    [["table"], ["align", "columnAligns", "rowHeights", "widthPercent"]],
-    [["citation"], ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"]],
-    [["table"], ["cellAligns", "verticalAlign"]],
+    [FOOTNOTE, CITATION, CELLS],
+    [CITATION, CELLS],
+    [FOOTNOTE, CELLS],
+    [CELLS],
+    [FOOTNOTE, CITATION],
+    [CITATION],
+    [FOOTNOTE],
+    [FOOTNOTE, CITATION, CELLS, LOOK],
+    [CITATION, CELLS, LOOK],
+    [FOOTNOTE, CITATION, CELLS, LOOK, WIDTHS, SIDE],
+    [CITATION, CELLS, LOOK, WIDTHS, SIDE],
+    [FOOTNOTE, CITATION, CELLS, LOOK, WIDTHS, SIDE, ALT],
+    [CITATION, CELLS, LOOK, WIDTHS, SIDE, ALT],
   ],
 };
 const absent = (...fields: string[]): Attrs =>
   Object.fromEntries(fields.map((field) => [field, null]));
 const fieldsOf = (type: string) =>
-  absent(...GROUPS[5].flatMap(([types, fields]) => (types.includes(type) ? fields : [])));
+  absent(
+    ...[FOOTNOTE, CITATION, CELLS, LOOK, WIDTHS, SIDE, ALT].flatMap(([types, fields]) =>
+      types.includes(type) ? fields : [],
+    ),
+  );
 
 const text = (value: string): RangeNode => ({
   type: "text",
@@ -78,7 +96,7 @@ const box = (...content: RangeNode[]): RangeNode => ({ type: "box", attrs: {}, c
 const canonical = (...content: RangeNode[]) =>
   canonicalizeJcs({ content, openStart: 1, openEnd: 0 } as unknown as JcsJsonValue);
 
-/** By definition: leave the chosen groups out of every node and write the whole range. */
+/** By definition: write the whole range without what a schema lacked, if it holds none of it. */
 function byDefinition(version: 4 | 5, range: string): string[] {
   const nodesOf = (nodes: RangeNode[]): RangeNode[] =>
     nodes.flatMap((node) => [node, ...nodesOf(node.content ?? [])]);
@@ -87,29 +105,32 @@ function byDefinition(version: 4 | 5, range: string): string[] {
     nodesOf(content)
       .filter(({ type, attrs }) => types.includes(type) && fields.every((f) => f in (attrs ?? {})))
       .map(({ attrs }) => attrs!);
-  const groups = GROUPS[version].filter((group) => {
-    const attrs = holding(group, read());
-    return attrs.length > 0 && attrs.every((own) => group[1].every((f) => own[f] === null));
-  });
-  return Array.from({ length: 2 ** groups.length - 1 }, (_, i) => {
+  const forms = LACKED[version].flatMap((groups) => {
     const copy = read();
-    groups.forEach((group, bit) => {
-      if (!((i + 1) & (1 << bit))) return;
-      for (const own of holding(group, copy)) for (const f of group[1]) delete own[f];
-    });
-    return canonicalizeJcs(copy as unknown as JcsJsonValue);
+    for (const group of groups) {
+      for (const own of holding(group, copy)) {
+        if (group[1].some((field) => own[field] !== null)) return [];
+      }
+    }
+    // Which nodes have the fields is asked of the range itself, not of the copy.
+    const held = groups.map((group) => [group, holding(group, copy)] as const);
+    for (const [[, fields], attrs] of held) {
+      for (const own of attrs) for (const field of fields) delete own[field];
+    }
+    return [canonicalizeJcs(copy as unknown as JcsJsonValue)];
   });
+  return [...new Set(forms)].filter((form) => form !== range);
 }
 
 const RANGES: [string, 4 | 5, string, number][] = [
   ["text alone", 5, canonical(paragraph(text("a"))), 0],
   ["an empty range", 5, canonical(), 0],
-  ["a table", 5, canonical(table(), table({ nodeId: "u" })), 7],
+  ["a table", 5, canonical(table(), table({ nodeId: "u" })), 3],
   [
     "every group",
     5,
     canonical(paragraph(text("č\u0000"), footnote(), citation()), image(), table()),
-    255,
+    13,
   ],
   [
     "nodes in a box",
@@ -117,7 +138,18 @@ const RANGES: [string, 4 | 5, string, number][] = [
     canonical(box(paragraph(citation(), footnote()), paragraph(citation()))),
     3,
   ],
-  ["a value on one of two tables", 5, canonical(table({ verticalAlign: "center" }), table()), 3],
+  [
+    "a newest value on one of two tables",
+    5,
+    canonical(table({ align: "center", verticalAlign: "center" }), table()),
+    0,
+  ],
+  [
+    "an older value on one of two tables",
+    5,
+    canonical(table({ columnWidths: [50, 150] }), table()),
+    2,
+  ],
   [
     "a value on one of two citations",
     5,
@@ -149,7 +181,7 @@ describe("the forms of a removed range signed by an older schema", () => {
       ]).flat(),
     );
     written.length = 0;
-    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(255);
+    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(13);
     expect(written.length).toBeLessThan(2 * range.length);
   });
 });

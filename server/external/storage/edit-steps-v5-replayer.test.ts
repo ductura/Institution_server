@@ -505,11 +505,15 @@ describe.each(FIELDS)("%s in the v5 replay (ED-POB-64-SRV-2)", (field, bare, val
       const step = remove(1, signedRange(known, plain));
       expect(() => replayer.apply(state, event([step]))).toThrow(/removed_range_hash/);
     }
-    // The look of a table came into the schema whole, and so did the alignment of its cells.
-    const groups: string[][] = [[...TABLE_LOOK_FIELDS], [...TABLE_CELL_ALIGN_FIELDS]];
-    const own = groups.find((fields) => fields.includes(field)) ?? [field];
-    const signed = remove(1, signedRange({ image: [field], table: own }, withField));
-    expect(replayer.toCanonical(replayer.apply(state, event([signed])))).toEqual(documentOf());
+    // Every schema that has the field signed the value, whichever others it lacks.
+    const having = Object.values(CLIENTS).filter((known) =>
+      known[bare.type as "image" | "table"].includes(field),
+    );
+    expect(having.length).toBeGreaterThan(0);
+    for (const known of having) {
+      const signed = remove(1, signedRange(known, withField));
+      expect(replayer.toCanonical(replayer.apply(state, event([signed])))).toEqual(documentOf());
+    }
   });
 });
 
