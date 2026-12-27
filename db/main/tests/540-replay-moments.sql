@@ -122,7 +122,7 @@ $$;
 CREATE TEMP TABLE f (name text, owner text, may text[]);
 INSERT INTO f VALUES
   ('app.read_replay_moments(text)', 'ductus_identity', '{ductus_app,ductus_identity}'),
-  ('app.replay_comment_revision(text,bigint,timestamptz)', 'ductus_evidence', '{ductus_evidence,ductus_identity}'),
+  ('app.replay_comment_revisions(text,bigint[],timestamptz[])', 'ductus_evidence', '{ductus_evidence,ductus_identity}'),
   ('app.replay_declaration_marks(text,boolean)', 'ductus_evidence', '{ductus_evidence,ductus_identity}');
 SELECT ok(p.prosecdef AND p.proconfig = ARRAY['search_path=""'] AND p.proowner = f.owner::regrole,
   f.name || ' is SECURITY DEFINER with an empty search_path, owned by ' || f.owner)
@@ -270,6 +270,16 @@ SELECT is(pg_temp.declarations(who), 'ZD403: forbidden', format('%s gets none', 
 
 -- 5. A comment does not stand after the last revision the replay shows, that of the live submission.
 SAVEPOINT live;
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash, created_at)
+VALUES ('doc-a', pg_temp.id('fak_a'), 2, 1, pg_temp.id('ana'), pg_temp.h('z'), now() - interval '1 day');
+RESET ROLE;
+SET LOCAL session_replication_role = replica;
+DO $$ BEGIN PERFORM pg_temp.thread(9, 2); PERFORM pg_temp.say(9, 1, 'teacher', 'poslije', '10:00'); END $$;
+SET LOCAL session_replication_role = origin;
+SELECT is(pg_temp.comments(who), 'poslije@2', format('%s: a returned or withdrawn submission is no limit', who)) FROM unnest(ARRAY['ana', 'vesna']) AS who;
+ROLLBACK TO SAVEPOINT live;
 SELECT is(pg_temp.submit() || ' ' || pg_temp.record(4), 'requested recorded', 'fixture: a live submission of revision 1');
 SET CONSTRAINTS ALL DEFERRED;
 SET LOCAL ROLE ductus_evidence;
