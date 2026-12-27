@@ -18,6 +18,11 @@ const exports = [
   ["teacher.merlin-roster-csv.get", "GET", `/api/v1/teacher/assignments/${ID}/merlin/csv`],
   ["work.export-pdf.get", "GET", `/api/v1/assignments/${ID}/works/demo-rad/export/pdf`],
   [
+    "work.export-pdf-with-uncited.get",
+    "GET",
+    `/api/v1/assignments/${ID}/works/demo-rad/export/pdf/with-uncited?uncited=all`,
+  ],
+  [
     "teacher.submissions-bulk-link.post",
     "POST",
     `/api/v1/teacher/assignments/${ID}/submissions-bulk-link`,

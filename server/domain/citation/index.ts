@@ -20,6 +20,7 @@ export { formatIeeeBibliographyEntry } from "./ieee.ts";
 export { formatNumberedBibliographyEntry } from "./numbered.ts";
 export {
   hasCitations,
+  uncitedSourceIds,
   printedReferences,
   type CitingDocument,
   type PrintedCitation,

@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
-import { createWorkPdfRoute } from "./index.ts";
+import { createWorkPdfRoute, createWorkPdfWithUncitedRoute } from "./index.ts";
 import { readPdfSource, type PdfSource } from "./read-source.ts";
 
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
@@ -372,6 +372,74 @@ it("renders every kind of stored text for the teacher and frees the renderer aft
     expect((await get()).status).toBe(200);
     current = stored('{"schemaVersion":99}');
     expect((await get()).status).toBe(503);
+  } finally {
+    await running.close();
+  }
+});
+
+it("lists the uncited sources the student picked, on a route of its own (ED-POB-106)", async () => {
+  const id = "0000000a-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const body = JSON.stringify({
+    schemaVersion: 4,
+    sources: [
+      {
+        id,
+        type: "book",
+        authors: [{ kind: "person", family: "Izmišljeni", given: "Ivo" }],
+        year: 2021,
+        title: "Nenavedena knjiga",
+        place: "Zagreb",
+        publisher: "Ogledna naklada",
+      },
+    ],
+    nodes: [
+      {
+        type: "paragraph",
+        id: "00000000-0000-4000-8000-000000000001",
+        children: [{ type: "text", text: "Izmišljeni tekst.", marks: [] }],
+      },
+    ],
+  });
+  const read = vi.fn(async (token: string): Promise<PdfSource> =>
+    token === NO_ACCESS
+      ? { status: "not_found" }
+      : {
+          status: "found",
+          kind: "saved",
+          body,
+          title: "Demo",
+          institution: "demo",
+          student: "Demo Student",
+          faculty: null,
+          citationStyle: "apa",
+        },
+  );
+  const convert = vi.fn(async (_docx: Buffer) => PDF);
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute(read, convert), createWorkPdfWithUncitedRoute(read, convert)],
+  });
+  const path = `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf`;
+  const get = (rest: string, token = OWNER) =>
+    fetch(`${path}${rest}`, { headers: { cookie: `__Host-ductus_session=${token}` } });
+  try {
+    expect((await get("")).status).toBe(200);
+    expect(convert.mock.lastCall![0].includes("Nenavedena knjiga")).toBe(false);
+    for (const uncited of ["all", id]) {
+      expect((await get(`/with-uncited?uncited=${uncited}`)).status).toBe(200);
+      expect(convert.mock.lastCall![0].includes("Nenavedena knjiga")).toBe(true);
+    }
+    const calls = read.mock.calls.length;
+    for (const rest of ["", "?uncited=x", "?uncited=all&uncited=all", "?uncited=all&format=pdf"])
+      expect((await get(`/with-uncited${rest}`)).status, rest).toBe(422);
+    expect(read).toHaveBeenCalledTimes(calls);
+    const unknown = "/with-uncited?uncited=0000000c-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    expect((await get(unknown)).status).toBe(422);
+    expect((await get(unknown, NO_ACCESS)).status).toBe(404);
+    expect(convert).toHaveBeenCalledTimes(3);
   } finally {
     await running.close();
   }
