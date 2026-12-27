@@ -24,12 +24,16 @@ const run = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r
 const para = (inner: string) => `<w:p>${inner}</w:p>`;
 const tc = (text: string) => `<w:tc>${para(run(text))}</w:tc>`;
 
+const M = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+const math = (text: string) => `<m:oMath><m:r><m:t>${text}</m:t></m:r></m:oMath>`;
+
 /** A seminar with a footnote, a table and an image. */
-function docx(): string {
+function docx(more = ""): string {
   const body =
     para(run("Kompost zrije") + '<w:r><w:footnoteReference w:id="1"/></w:r>' + run(" polako.")) +
     `<w:tbl><w:tr><w:trPr><w:tblHeader/></w:trPr>${tc("Ulaz")}${tc("Masa")}</w:tr><w:tr>${tc("Lišće")}${tc("12 kg")}</w:tr></w:tbl>` +
-    para("<w:r><w:drawing/></w:r>");
+    para("<w:r><w:drawing/></w:r>") +
+    more;
   return Buffer.from(
     zipSync({
       "[Content_Types].xml": strToU8(
@@ -41,7 +45,9 @@ function docx(): string {
       "word/_rels/document.xml.rels": strToU8(
         `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="${REL}/footnotes" Target="footnotes.xml"/></Relationships>`,
       ),
-      "word/document.xml": strToU8(`${HEAD}<w:document ${W}><w:body>${body}</w:body></w:document>`),
+      "word/document.xml": strToU8(
+        `${HEAD}<w:document ${W} ${M}><w:body>${body}</w:body></w:document>`,
+      ),
       "word/footnotes.xml": strToU8(
         `${HEAD}<w:footnotes ${W}><w:footnote w:id="1">${para(run("Izmišljeni izvor."))}</w:footnote></w:footnotes>`,
       ),
@@ -65,11 +71,16 @@ beforeEach(async () => {
 });
 afterEach(() => server.close());
 
-const url = (work = "izmisljeni-rad") =>
-  `http://127.0.0.1:${server.port}/api/v1/works/${work}/imports/preview`;
+const url = (work = "izmisljeni-rad", route = "preview") =>
+  `http://127.0.0.1:${server.port}/api/v1/works/${work}/imports/${route}`;
 const rows = (list: Record<string, unknown>[]) => ({ rows: list, rowCount: list.length });
-const send = (fileBase64: string, headers: Record<string, string> = {}, work?: string) =>
-  fetch(url(work), {
+const send = (
+  fileBase64: string,
+  headers: Record<string, string> = {},
+  work?: string,
+  route?: string,
+) =>
+  fetch(url(work, route), {
     method: "POST",
     headers: {
       origin: ORIGIN,
@@ -120,6 +131,42 @@ it("answers the DOCX as document v4 with its footnote, table and omissions, stor
   expect(query).toHaveBeenCalledTimes(1);
   expect(String(query.mock.calls[0]![0])).toContain("import_gate");
 });
+
+it.each(["preview", "preview-images"])(
+  "answers underline and equations within the published shape (%s)",
+  async (route) => {
+    query.mockResolvedValue(rows([{ outcome: "allowed" }]));
+    const contract = ROUTES.find((entry) => entry.id === `work.imports.${route}.post`)!;
+    const more =
+      para('<w:r><w:rPr><w:b/><w:u w:val="single"/></w:rPr><w:t>Podcrtano</w:t></w:r>') +
+      para(`${run("Masa ")}${math("m")}${run(" raste.")}`) +
+      para(`${run("Prije")}<m:oMathPara>${math("a")}${math("b")}</m:oMathPara>${run("Poslije")}`);
+    const response = await send(docx(more), {}, undefined, route);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      content: { nodes: { type: string; children?: unknown[] }[] };
+      omitted: unknown[];
+    };
+    expect(Value.Check(contract.responses[0]!.body!, body)).toBe(true);
+    const text = (value: string, ...marks: string[]) => [
+      { type: "text", text: value, marks: [...marks, "imported"] },
+    ];
+    expect(body.content.nodes.slice(3)).toEqual(
+      [
+        text("Podcrtano", "bold"),
+        text("Masa m raste."),
+        text("Prije"),
+        text("a"),
+        text("b"),
+        text("Poslije"),
+      ].map((children) => ({ type: "paragraph", id: expect.any(String) as string, children })),
+    );
+    expect(body.omitted).toEqual([
+      { omittedKind: "equation", count: 3 },
+      { omittedKind: "image", count: 1 },
+    ]);
+  },
+);
 
 it("keeps nothing between two reviews of the same bytes: a new import id and manifest each time", async () => {
   query.mockResolvedValue(rows([{ outcome: "allowed" }]));

@@ -67,6 +67,8 @@ export function prepareDocxImportV4(input: {
     input.attached,
     input.withImages === true,
     input.withLists === true,
+    // The routes without lists publish neither the underline nor formula nodes.
+    input.withLists !== true,
   );
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();
