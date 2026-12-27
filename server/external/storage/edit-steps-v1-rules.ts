@@ -77,7 +77,13 @@ export function refuse(code: string): never {
 export type RemovedRangeClaim = { readonly canonical: string; readonly recorded: unknown };
 
 /** The replay of one event: yields every claim in order, returns the document. */
-export type EditStepsV1Run = Generator<RemovedRangeClaim, PmNode, void>;
+export type EditStepsV1Run = Generator<RemovedRangeClaim | StepBoundary, PmNode, void>;
+
+/**
+ * Yielded before every step of an event. It claims nothing: a driver goes on,
+ * or lets its caller stop or pause there.
+ */
+export type StepBoundary = null;
 
 let f1Schema: Schema | null = null;
 
@@ -300,6 +306,7 @@ export function* runEditStepsV1(document: PmNode, event: EvidenceEventV5): EditS
   }
   let current = document;
   for (const step of parsed.steps) {
+    yield null;
     current = yield* applyStep(current, step);
   }
   return current;

@@ -33,7 +33,7 @@ const APP_LOGIN = "it_evidence_commit_resolution_app";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
 
-const students = ["ana", "eva", "iva", "lea", "mia", "nina", "tea", "dora"] as const;
+const students = ["ana", "eva", "iva", "lea", "mia", "nina", "tea", "dora", "zora"] as const;
 type Student = (typeof students)[number] | "strana";
 const id = {
   a: randomUUID(),
@@ -220,6 +220,8 @@ type Step = {
   segmentId?: string;
   /** Another snapshot than the one the final hash names. */
   snapshot?: string;
+  /** The client states that earlier steps from its device were not received (OPORAVAK-SLANJA). */
+  stepsNotReceived?: boolean;
 };
 
 /** The input the route builds after it verified the bytes; the segment hash is invented. */
@@ -255,6 +257,7 @@ function inputOf(context: EvidenceCommitContext, work: Work, step: Step): Eviden
     snapshot: step.snapshot ?? snapshot,
     aiTransferLinks: null,
     resolution: null,
+    ...(step.stepsNotReceived === undefined ? {} : { stepsNotReceived: step.stepsNotReceived }),
   };
 }
 
@@ -678,5 +681,37 @@ describe("a resolution and submission", () => {
     );
     expect(committed(done.outcome).revision).toBe(2);
     expectUnbrokenFromZero(await chainOf(nina), 2);
+  });
+});
+
+// OPORAVAK-SLANJA: device A's earlier steps were refused for good, so it keeps
+// its text in a new segment on the head and states that those steps were not
+// received. The statement is one row beside the revision; the chain is ordinary.
+describe("the mark that earlier steps were not received (OPORAVAK-SLANJA)", () => {
+  const marksOf = (work: Work) =>
+    rows<{ revision: number; statedBy: string }>(
+      `SELECT revision::int AS "revision", stated_by AS "statedBy"
+         FROM evidence.steps_not_received WHERE document_id = $1 ORDER BY revision`,
+      [work.documentId],
+    );
+
+  it("stores the mark with the accepted revision, and a retry must send the same", async () => {
+    const work = await openWork("zora");
+    const head = await deviceB("zora", work, 1, "zora");
+    expect(await marksOf(work)).toEqual([]);
+    const step = onHead(head, `tx-${suffix}-zora-a`, "Izmišljeni tekst s ovog uređaja");
+
+    const marked = await commit("zora", work, { ...step, stepsNotReceived: true });
+    expect(committed(marked.outcome).revision).toBe(2);
+    expect(await marksOf(work)).toEqual([{ revision: 2, statedBy: "client" }]);
+    expectUnbrokenFromZero(await chainOf(work), 2);
+
+    const again = await commit("zora", work, { ...step, stepsNotReceived: true });
+    expect(again.outcome).toMatchObject({ status: "duplicate", revision: 2 });
+    for (const change of [{}, { stepsNotReceived: false }]) {
+      const other = await commit("zora", work, { ...step, ...change });
+      expect(other.outcome).toEqual({ status: "txid_reused" });
+    }
+    expect(await marksOf(work)).toEqual([{ revision: 2, statedBy: "client" }]);
   });
 });

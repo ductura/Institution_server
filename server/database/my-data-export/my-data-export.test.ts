@@ -62,6 +62,14 @@ const PACKAGE = {
       body: "Predala sam nacrt.",
     },
   ],
+  versionNotes: [
+    {
+      documentId: "doc-a",
+      assignmentId: "33333333-3333-4333-8333-333333333333",
+      revision: 3,
+      note: "Prije mentorovih primjedbi",
+    },
+  ],
 };
 
 function fake(answer: (sql: string, token: string | null | undefined) => unknown) {
@@ -144,6 +152,7 @@ describe("consume", () => {
     expect(result.value.contents.workMessages).toEqual([
       { ...PACKAGE.workMessages[0], sentAt: "2026-12-12T09:00:00.000Z" },
     ]);
+    expect(result.value.contents.versionNotes).toEqual(PACKAGE.versionNotes);
   });
 
   it("a used, expired or unknown link is gone; a short hash never reaches the database", async () => {
@@ -241,6 +250,23 @@ describe("myDataContentsOf", () => {
     [
       "a work message whose body is not text",
       { ...PACKAGE, workMessages: [{ ...PACKAGE.workMessages[0], body: null }] },
+    ],
+    ["no notes on versions", { ...PACKAGE, versionNotes: undefined }],
+    [
+      "a note on revision zero",
+      { ...PACKAGE, versionNotes: [{ ...PACKAGE.versionNotes[0], revision: 0 }] },
+    ],
+    [
+      "a note assignment that is not a UUID",
+      { ...PACKAGE, versionNotes: [{ ...PACKAGE.versionNotes[0], assignmentId: "z1" }] },
+    ],
+    [
+      "an empty work of a note",
+      { ...PACKAGE, versionNotes: [{ ...PACKAGE.versionNotes[0], documentId: "" }] },
+    ],
+    [
+      "a note that is not text",
+      { ...PACKAGE, versionNotes: [{ ...PACKAGE.versionNotes[0], note: null }] },
     ],
   ])("refuses %s", (_name, value) => {
     expect(() => myDataContentsOf(value)).toThrow();

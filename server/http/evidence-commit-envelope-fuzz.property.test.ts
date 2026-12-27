@@ -63,7 +63,7 @@ async function formOutcome(request: EvidenceCommitRequest) {
   });
   const payloads = { putImmutable: vi.fn(), storageRefFor: vi.fn() };
   const service = createEvidenceService({
-    committer: { readContext, commit },
+    committer: { readContext, commit, studioReceiptsMatch: async () => false },
     payloads: payloads as never,
   });
   const outcome = await service.commit("t", request);

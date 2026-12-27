@@ -141,6 +141,8 @@ export const WORK_IDENTITY = {
     "work.source-notes.patch",
     "work.source-notes.post",
     "work.submitted-round.get",
+    "work.version-note.put",
+    "work.version-notes.get",
   ],
   /**
    * Staff about a person by name: the real id of the person, and nothing about a work under

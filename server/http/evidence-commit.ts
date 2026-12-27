@@ -81,12 +81,6 @@ export type EvidenceCommitOptions = {
   readonly pasteSource?: boolean;
 };
 
-/**
- * The commit request with the optional mark of the client that earlier steps
- * from this device were not received (OPORAVAK-SLANJA).
- */
-export type EvidenceCommitEnvelope = EvidenceCommitRequest & { readonly stepsNotReceived?: true };
-
 /** Standard base64 with padding that encodes back to the same text, into a buffer of its own. */
 function strictBase64(value: unknown): Uint8Array | null {
   if (typeof value !== "string" || !BASE64.test(value)) return null;
@@ -100,7 +94,7 @@ function strictBase64(value: unknown): Uint8Array | null {
  * conflictBaseRevision: M}, 0 <= M < baseRevision, each key written once. With
  * `stepsNotReceived` (OPORAVAK-SLANJA) it is exactly true; no mark is no key.
  */
-export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitEnvelope | null {
+export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | null {
   let body: Record<string, unknown> | null = null;
   let form: (typeof ENVELOPES)[number] = ENVELOPES[0];
   for (form of ENVELOPES) {

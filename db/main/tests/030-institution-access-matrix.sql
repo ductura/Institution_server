@@ -6592,6 +6592,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
   -- STUDIO-UGR-S7: 423-student-studio.sql covers each role, the mentor, a team member, scope and bounds.
   ('collaboration.get_student_studio(text)'), ('collaboration.save_student_studio(text,bigint,text)'),
+  -- ED-POB-54-SRV: 532-version-note.sql covers each role, the mentor, a team member, input and submission.
+  ('collaboration.list_version_notes(text,bigint,integer)'), ('collaboration.set_version_note(text,bigint,text)'),
   -- STUDIO-15-SRV: every role, relation, turn, input and bound cell is in 384-work-defence.sql.
   ('collaboration.read_work_defence(text)'), ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
   -- STUDIO-13-SRV: every role, relation, turn, input and bound cell is in 403-studio-mentoring.sql.
