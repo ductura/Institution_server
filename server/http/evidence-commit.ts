@@ -47,6 +47,14 @@ const PENDING_RETRY_AFTER = "2";
 const KEYS = ["documentId", "clientTransactionId", "baseRevision", "segments", "document"];
 /** F4-EDI-R05-SRV (B3): the same envelope with the resolution of a conflict. */
 const RESOLVED_KEYS = [...KEYS, "resolution"];
+/** OPORAVAK-SLANJA: either envelope with the mark that earlier steps were not received. */
+const MARK_KEY = "stepsNotReceived";
+const ENVELOPES = [
+  { keys: KEYS, resolved: false, marked: false },
+  { keys: RESOLVED_KEYS, resolved: true, marked: false },
+  { keys: [...KEYS, MARK_KEY], resolved: false, marked: true },
+  { keys: [...RESOLVED_KEYS, MARK_KEY], resolved: true, marked: true },
+] as const;
 // Linear on purpose: the grouped pattern of Ductus backtracks in V8 and throws
 // on a string of some 4.5 M characters, which the body limit still admits (a
 // 500 instead of a closed answer). The encode-back check below still fixes
@@ -83,11 +91,16 @@ function strictBase64(value: unknown): Uint8Array | null {
 /**
  * The envelope of 4.13 t. 2, or null for anything else (`gap` included). With
  * `resolution` (F4-EDI-R05-SRV B3) it is exactly {kind: "keep_local",
- * conflictBaseRevision: M}, 0 <= M < baseRevision, each key written once.
+ * conflictBaseRevision: M}, 0 <= M < baseRevision, each key written once. With
+ * `stepsNotReceived` (OPORAVAK-SLANJA) it is exactly true; no mark is no key.
  */
 export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | null {
-  const resolved = parseClosedObject(bytes, RESOLVED_KEYS);
-  const body = resolved ?? parseClosedObject(bytes, KEYS);
+  let body: Record<string, unknown> | null = null;
+  let form: (typeof ENVELOPES)[number] = ENVELOPES[0];
+  for (form of ENVELOPES) {
+    body = parseClosedObject(bytes, form.keys);
+    if (body !== null) break;
+  }
   if (body === null) return null;
   const { documentId, clientTransactionId, baseRevision, segments, document } = body;
   if (
@@ -103,20 +116,23 @@ export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | 
   const segment = strictBase64(segments[0]);
   const snapshot = strictBase64(document);
   if (segment === null || snapshot === null) return null;
-  if (resolved === null) {
-    return { documentId, clientTransactionId, baseRevision, segment, document: snapshot };
-  }
-  const resolution = resolved.resolution;
-  if (resolution === null || !isRevisionResolution(resolution, baseRevision)) return null;
-  // Six keys of the envelope and two of the resolution, and no other object:
-  // a key written twice inside the resolution, which JSON.parse drops, is refused.
-  if (objectKeysWritten(bytes) !== RESOLVED_KEYS.length + 2) return null;
-  return {
+  if (form.marked && body[MARK_KEY] !== true) return null;
+  const request = {
     documentId,
     clientTransactionId,
     baseRevision,
     segment,
     document: snapshot,
+    ...(form.marked ? { stepsNotReceived: true as const } : {}),
+  };
+  if (!form.resolved) return request;
+  const resolution = body.resolution;
+  if (resolution === null || !isRevisionResolution(resolution, baseRevision)) return null;
+  // The keys of the envelope and two of the resolution, and no other object:
+  // a key written twice inside the resolution, which JSON.parse drops, is refused.
+  if (objectKeysWritten(bytes) !== form.keys.length + 2) return null;
+  return {
+    ...request,
     resolution: { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },
   };
 }

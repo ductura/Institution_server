@@ -98,6 +98,14 @@ describe("P4 parseCommitEnvelope fuzz", () => {
     },
   );
 
+  test.prop([envelope, fc.jsonValue()])(
+    "OPORAVAK-SLANJA: stepsNotReceived is read only as true, and any other value is refused",
+    (e, value) => {
+      expect(parse({ ...body(e), stepsNotReceived: true })?.stepsNotReceived).toBe(true);
+      if (value !== true) expect(parse({ ...body(e), stepsNotReceived: value })).toBeNull();
+    },
+  );
+
   test.prop([envelope, fc.constantFrom(...KEYS)])(
     "N-19: a key written twice is refused, whatever its two values",
     (e, key) => {

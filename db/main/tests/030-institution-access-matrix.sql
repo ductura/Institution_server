@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12076);
+SELECT plan(12077);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3406,6 +3406,20 @@ FROM (VALUES
   ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
 ) AS c (actor, outcome);
 
+-- OPORAVAK-SLANJA: the mark that earlier steps were not received before a
+-- revision (evidence.steps_not_received) is written only through the
+-- 12-argument app.commit_evidence_segment and read by nobody yet; the table has
+-- forced RLS and no right for a runtime role (533-evidence-steps-not-received.sql).
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND ARRAY(SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
+                                         'ductus_identity', 'public']) r
+               WHERE has_table_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')) = '{}'
+    AND ARRAY(SELECT p.policyname || ' ' || p.cmd || ' ' || p.roles::text FROM pg_policies p
+      WHERE p.schemaname = 'evidence' AND p.tablename = c.relname)
+      = ARRAY['evidence_steps_not_received_owner ALL {ductus_evidence}'],
+  'OPORAVAK-SLANJA: evidence.steps_not_received has forced RLS and only the evidence owner has access')
+  FROM pg_class c WHERE c.oid = to_regclass('evidence.steps_not_received');
+
 -- 1f-quater. REPRO-SESIJE-SRV: the writing sessions of a record (session and
 -- acceptance minute of evidence.segment) are read only through
 -- app.read_replay_sessions; no table and no right on one changes. This
@@ -6378,6 +6392,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text)'),
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'),
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
+  -- OPORAVAK-SLANJA: every actor and case is in 533-evidence-steps-not-received.sql.
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
   ('app.consume_student_data_export(bytea)'), ('app.course_literature_delete(uuid,uuid)'),
   ('app.course_literature_put(uuid,jsonb,text,text,boolean)'), ('app.course_literature_read(uuid)'),
   ('app.create_qual_code(text,text)'), ('app.create_qual_material(text,text,text)'),
