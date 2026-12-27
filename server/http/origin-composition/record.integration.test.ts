@@ -53,7 +53,7 @@ let answer: (text: string) => unknown = () => [];
 
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 
-async function start(): Promise<string> {
+async function start(notes = false): Promise<string> {
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(text, values) {
@@ -71,7 +71,11 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: createOriginCompositionRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
+    routes: createOriginCompositionRoutesFor(
+      { withActor: withRefs(withRefs(withActor)) },
+      null,
+      notes,
+    ),
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
@@ -378,4 +382,46 @@ describe("work.origin-segments.post", () => {
     const got = await post(base, BODY);
     expect(got.status).toBe(503);
   });
+
+  // ED-POB-37: a range of a note of the block, only with the setting.
+  it("without the setting a range of a note is 422 and the database is not asked", async () => {
+    const base = await start();
+    const got = await post(base, {
+      ...BODY,
+      segments: [...BODY.segments, { ...BODY.segments[0], note: 0 }],
+    });
+    expect(got.status).toBe(422);
+    expect(seen).toEqual([]);
+  });
+
+  it("with the setting records the vector with notes", async () => {
+    const vector = VECTORS.find((v) => v.name === "recorded-with-notes")!;
+    const sent = vector.request.body as { revision: number; segments: unknown[] };
+    answer = savedTexts(sent.revision, { [BLOCK]: "Kuća 🏠." }, {}, [
+      { recorded: sent.segments.length },
+    ]);
+    const base = await start(true);
+    const got = await post(base, sent, vector.request.params.documentId);
+    expect(got.status).toBe(201);
+    expect(await got.json()).toEqual(vector.response.body);
+    expect(texts.at(-1)).toContain("app.work_origin_segments_record_notes(");
+    const stored = JSON.parse(seen.at(-1)![2] as string) as Record<string, unknown>[];
+    expect(stored.map((s) => [s.kind, s.note])).toEqual([
+      ["typed", undefined],
+      ["typed", 0],
+      // An entry of a note that was not recorded stays told apart from a paste.
+      ["unknown_input", 1],
+    ]);
+    expect(seen.at(-1)!.slice(6)).toEqual([JSON.stringify({ [BLOCK]: 7 }), "{}"]);
+  });
+
+  it.each([-1, 0.5, "0", null, 1_000_000])(
+    "with the setting the note %s is 422 and the database is not asked",
+    async (note) => {
+      const base = await start(true);
+      const got = await post(base, { ...BODY, segments: [{ ...BODY.segments[0], note }] });
+      expect(got.status).toBe(422);
+      expect(seen).toEqual([]);
+    },
+  );
 });

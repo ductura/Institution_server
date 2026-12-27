@@ -263,6 +263,14 @@ SELECT is(pg_temp.note('dora', 1, NULL, 'no-work'), 'ZD403: forbidden', 'the not
 SELECT is(pg_temp.note('dora', 1, 'Izmjena'), 'ZD403: forbidden', 'she does not change her own note');
 SELECT is(pg_temp.note('vesna', 1, NULL), 'ZD403: forbidden', 'the teacher does not delete it');
 SELECT is(pg_temp.note('boris', 1, NULL), 'ZD403: forbidden', 'nor does another student');
+-- Another institution: Tomo, also with a note of his own under the same document id.
+INSERT INTO collaboration.version_note (institution_id, document_id, revision, assignment_id, owner_id, note)
+VALUES (pg_temp.id('fak_b'), 'doc-a', 1, pg_temp.id('z3'), pg_temp.id('tomo'), 'Tomina');
+SELECT is(pg_temp.note('tomo', r, NULL, d), 'ZD403: forbidden', format('another institution: %s r%s', d, r))
+FROM (VALUES ('doc-a', 1), ('doc-a', 5), ('unknown', 1)) AS t (d, r);
+SELECT is((SELECT string_agg(note, ',' ORDER BY note) FROM collaboration.version_note WHERE document_id = 'doc-a' AND revision = 1),
+  'Dorina,Tomina', 'and both notes stay');
+DELETE FROM collaboration.version_note WHERE institution_id = pg_temp.id('fak_b');
 SELECT is(pg_temp.kept(), 'doc-a:r1=Dorina,doc-a:r2=Predana verzija,doc-a:r3=Anina,doc-a:r4=Dorina druga,doc-m:r1=Pitati za opseg,no-work:r1=Obrisani rad',
   'the refusals change nothing');
 -- The checks of the sweep come first: the work, its students and the task.

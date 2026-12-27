@@ -24,19 +24,19 @@ Kod:
 
 ## Tko smije
 
-| Osoba                                  | Čita | Upisuje, mijenja i briše |
-| -------------------------------------- | ---- | ------------------------ |
-| student, vlasnik rada                  | da   | da                       |
-| član tima na zajedničkom dokumentu     | da   | samo nositelj dokumenta  |
-| autor bilješke nakon izlaska           | ne   | samo briše svoju         |
-| nastavnik zadatka, mentor              | ne   | ne                       |
-| drugi student, drugi nastavnik, uprava | ne   | ne                       |
+| Osoba                                  | Čita | Upisuje, mijenja i briše                   |
+| -------------------------------------- | ---- | ------------------------------------------ |
+| student, vlasnik rada                  | da   | da                                         |
+| član tima na zajedničkom dokumentu     | da   | samo nositelj dokumenta; autor briše svoju |
+| autor bilješke nakon izlaska           | ne   | samo briše svoju                           |
+| nastavnik zadatka, mentor              | ne   | ne                                         |
+| drugi student, drugi nastavnik, uprava | ne   | ne                                         |
 
 Pravo upisa jednako je pravu imenovanja verzije (`app.record_revision_point`): imenuje samo nositelj dokumenta. Čitanje prati ono što kao autor rada vidi svaki trenutačni član tima. Pristup se provjerava iz odnosa pri svakom zahtjevu.
 
 Bilješka koju je student napisao prije nego što rad postane zajednički dokument tima poslije postaje čitljiva svim trenutačnim članovima. „Privatna” u ovom ugovoru vrijedi samo prema ustanovi, a ne prema članovima tima, pa je sučelje ne zove privatnom.
 
-Tko izađe iz tima ili kolegija, više ne čita, ne upisuje i ne mijenja bilješke, ali bilješku koju je sam zapisao (`owner_id`) i dalje smije obrisati istom rutom, s `{ "note": null }`. Rad i broj verzije ima u svojem izvozu. Odgovor je 200 samo kad je njegova bilješka upravo obrisana. Tuđa bilješka, verzija bez bilješke, nepoznat rad i ponovljeni zahtjev daju isti 404, pa odgovor ne govori postoji li tuđa bilješka (C-23). Brisanje najprije prolazi provjere upisa, a svako odbijanje je isti 404. Bilješke obrisanog rada briše samo čišćenje podataka rada.
+Tko izađe iz tima ili kolegija, više ne čita, ne upisuje i ne mijenja bilješke, ali bilješku koju je sam zapisao (`owner_id`) i dalje smije obrisati istom rutom, s `{ "note": null }`. Rad i broj verzije ima u svojem izvozu. Odgovor je 200 samo kad je njegova bilješka upravo obrisana. Tuđa bilješka, verzija bez bilješke, nepoznat rad i ponovljeni zahtjev daju isti 404, pa odgovor ne govori postoji li tuđa bilješka (C-23). Isto vrijedi za sadašnjeg člana tima koji nije nositelj dokumenta, a bilješku je sam zapisao; on bilješke i dalje čita. Prije takvog brisanja provjeravaju se rad, njegov student, autor bilješke i zadatak, a svako odbijanje je isti 404. Bilješke obrisanog rada briše samo čišćenje podataka rada.
 
 Nakon predaje rada bilješka se i dalje može mijenjati, jer nije dio rada. Verzije nakon predane popis verzija ne pokazuje, pa se ni njihova bilješka ne vraća na popisu i ne može se upisati. Student je i dalje dobiva u izvozu vlastitih podataka i može je obrisati.
 
