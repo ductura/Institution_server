@@ -134,7 +134,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     returns: "summary",
     surfaces: ["process_summary", "fast_path"],
     proof: "db/main/tests/541-process-summary-steps-not-received.sql",
-    callers: ["server/database/replay-steps-not-received/index.ts"],
+    callers: ["server/database/replay-steps-not-received/index.ts", "server/teacher/fast-path.ts"],
   },
   {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.

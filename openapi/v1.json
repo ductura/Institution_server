@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.508.0",
+    "version": "1.509.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -163063,6 +163063,37 @@
                             }
                           }
                         },
+                        "stepsNotReceived": {
+                          "additionalProperties": false,
+                          "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                          "type": "object",
+                          "required": ["evidenceKind", "items"],
+                          "properties": {
+                            "evidenceKind": {
+                              "const": "declared",
+                              "type": "string"
+                            },
+                            "items": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["nextStartedAt"],
+                                "properties": {
+                                  "previousEndedAt": {
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                    "type": "string"
+                                  },
+                                  "nextStartedAt": {
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
                         "recordState": {
                           "anyOf": [
                             {
@@ -163919,6 +163950,37 @@
                             "additionalProperties": false,
                             "type": "object",
                             "required": ["previousEndedAt", "nextStartedAt"],
+                            "properties": {
+                              "previousEndedAt": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                "type": "string"
+                              },
+                              "nextStartedAt": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "stepsNotReceived": {
+                      "additionalProperties": false,
+                      "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                      "type": "object",
+                      "required": ["evidenceKind", "items"],
+                      "properties": {
+                        "evidenceKind": {
+                          "const": "declared",
+                          "type": "string"
+                        },
+                        "items": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["nextStartedAt"],
                             "properties": {
                               "previousEndedAt": {
                                 "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
@@ -305258,6 +305320,37 @@
                                           }
                                         }
                                       },
+                                      "stepsNotReceived": {
+                                        "additionalProperties": false,
+                                        "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                                        "type": "object",
+                                        "required": ["evidenceKind", "items"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "declared",
+                                            "type": "string"
+                                          },
+                                          "items": {
+                                            "minItems": 1,
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["nextStartedAt"],
+                                              "properties": {
+                                                "previousEndedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                },
+                                                "nextStartedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
                                       "recordState": {
                                         "anyOf": [
                                           {
@@ -305509,6 +305602,37 @@
                                               "additionalProperties": false,
                                               "type": "object",
                                               "required": ["previousEndedAt", "nextStartedAt"],
+                                              "properties": {
+                                                "previousEndedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                },
+                                                "nextStartedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "stepsNotReceived": {
+                                        "additionalProperties": false,
+                                        "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                                        "type": "object",
+                                        "required": ["evidenceKind", "items"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "declared",
+                                            "type": "string"
+                                          },
+                                          "items": {
+                                            "minItems": 1,
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["nextStartedAt"],
                                               "properties": {
                                                 "previousEndedAt": {
                                                   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",

@@ -276,7 +276,6 @@ export async function submitWork(
     revision: record.revision,
     artifactSha256: decision.artifactSha256,
     evidenceHeadSegmentHash: decision.evidenceHeadSegmentHash,
-    evidenceRecord: decision.evidenceRecord,
     requestedAt: stored.requested_at,
     dueAt: stored.due_at,
     afterDeadline: stored.after_deadline,

@@ -1,3 +1,4 @@
+import { isSha256Hex } from "../declaration/shape.ts";
 import {
   verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainV2,
@@ -70,6 +71,12 @@ export type ProcessSummaryInput = {
   /** The head the server recorded for the package, `null` when empty. */
   head: EvidenceChainHeadV2 | null;
   thresholds: ProcessSummaryThresholds;
+  /**
+   * Hashes of the segments whose commit carried the client's statement that
+   * earlier steps were not received. One the record does not hold is ignored:
+   * the reader may know of a segment past the listed head. Left out is none.
+   */
+  stepsNotReceived?: readonly string[];
 };
 
 /** Two whole minutes in UTC, as the segment carries them (D-24). */
@@ -93,6 +100,16 @@ export type ProcessSummaryV1 = {
     evidenceKind: "observed";
     items: { previousEndedAt: string; nextStartedAt: string }[];
   };
+  /**
+   * Where the client stated that earlier steps were not received, in the
+   * order of the chain: the last minute recorded before (none before the
+   * first segment) and the first after. Declared, not observed; no cause, no
+   * number of steps, nothing of the writer. No key when there is none.
+   */
+  stepsNotReceived?: {
+    evidenceKind: "declared";
+    items: { previousEndedAt?: string; nextStartedAt: string }[];
+  };
   recordState: "complete" | "has_gaps";
 };
 
@@ -100,6 +117,7 @@ export type ProcessSummaryResult =
   { ok: true; summary: ProcessSummaryV1 } | { ok: false; reason: EvidenceChainFailureV2 };
 
 const INPUT_KEYS = new Set(["payloads", "head", "thresholds"]);
+const INPUT_KEYS_STATED = new Set([...INPUT_KEYS, "stepsNotReceived"]);
 const THRESHOLD_KEYS = new Set(["sessionBreakAboveMinutes", "pasteListedAboveCharacters"]);
 const MINUTE_MS = 60_000;
 
@@ -119,8 +137,15 @@ function hasExactKeys(value: Record<string, unknown>, keys: ReadonlySet<string>)
  * asks, or a switch for raw data, must not be silently accepted.
  */
 function assertInput(input: unknown): asserts input is ProcessSummaryInput {
-  if (!isPlainObject(input) || !hasExactKeys(input, INPUT_KEYS)) {
-    throw new Error("process-summary: input must have exactly payloads, head and thresholds");
+  const keys = isPlainObject(input) && "stepsNotReceived" in input ? INPUT_KEYS_STATED : INPUT_KEYS;
+  if (!isPlainObject(input) || !hasExactKeys(input, keys)) {
+    throw new Error(
+      "process-summary: input must have exactly payloads, head and thresholds, and may have stepsNotReceived",
+    );
+  }
+  const stated = input.stepsNotReceived;
+  if ("stepsNotReceived" in input && !(Array.isArray(stated) && stated.every(isSha256Hex))) {
+    throw new Error("process-summary: stepsNotReceived must be segment hashes");
   }
   if (!Array.isArray(input.payloads)) {
     throw new Error("process-summary: payloads must be an array");
@@ -218,10 +243,19 @@ export async function projectProcessSummary(
   const chain = await verifyEvidenceChainV2(payloads, input.head);
   if (!chain.ok) return { ok: false, reason: chain.reason };
 
+  const stated = new Set(input.stepsNotReceived);
+  const statedItems: NonNullable<ProcessSummaryV1["stepsNotReceived"]>["items"] = [];
   const segments: EvidenceSegment[] = [];
   for (const payload of payloads) {
     const verified = await verifyCanonicalEvidencePayloadV2(payload);
     if (!verified.ok) throw new Error("process-summary: verified payload no longer verifies");
+    if (stated.has(verified.sha256)) {
+      const previous = segments.at(-1);
+      statedItems.push({
+        ...(previous === undefined ? {} : { previousEndedAt: previous.observedEndedAt }),
+        nextStartedAt: verified.segment.observedStartedAt,
+      });
+    }
     segments.push(verified.segment);
   }
   // Every segment, not only the first: one segment of another format makes
@@ -273,7 +307,10 @@ export async function projectProcessSummary(
         smallerCount,
       },
       gaps: { evidenceKind: "observed", items: gapItems },
-      recordState: gapItems.length === 0 ? "complete" : "has_gaps",
+      ...(statedItems.length === 0
+        ? {}
+        : { stepsNotReceived: { evidenceKind: "declared" as const, items: statedItems } }),
+      recordState: gapItems.length === 0 && statedItems.length === 0 ? "complete" : "has_gaps",
     },
   };
 }
