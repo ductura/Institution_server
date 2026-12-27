@@ -47,6 +47,7 @@ import {
   type ImportTraceV1,
 } from "../../contracts/index.ts";
 
+import { nfcOf, TextOutOfBounds } from "../bounded-text/index.ts";
 import {
   childW,
   cleanText,
@@ -304,7 +305,7 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
   };
   const flush = () => {
     if (group === undefined) return;
-    emit({ type: "text", text: group.parts.join("").normalize("NFC"), marks: group.marks });
+    emit({ type: "text", text: nfcOf(group.parts.join("")), marks: group.marks });
     group = undefined;
   };
   for (const item of runs) {
@@ -456,7 +457,7 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       const vMergeElement = tcPr === undefined ? undefined : childW(tcPr, "vMerge");
       const texts: string[] = [];
       readBlocks(tc, { ...context, v4: textSink(texts, omit, context.v4?.lists) });
-      const text = texts.join(" ").trim().normalize("NFC");
+      const text = nfcOf(texts.join(" ").trim());
       if (text !== "" && !isAllowedText(text, MAX_TABLE_CELL_CODE_POINTS)) return null;
       placed.push({
         row: r,
@@ -487,7 +488,7 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       above.rowSpan += 1;
       if (cell.text !== "") {
         const anchor = grid[above.row]!;
-        const joined = `${anchor[above.column]} ${cell.text}`.trim().normalize("NFC");
+        const joined = nfcOf(`${anchor[above.column]} ${cell.text}`.trim());
         if (!isAllowedText(joined, MAX_TABLE_CELL_CODE_POINTS)) return null;
         anchor[above.column] = joined;
       }
@@ -560,7 +561,7 @@ function footnoteReader(
         uuid: undefined,
         v4: textSink(parts, omit),
       });
-      const joined = parts.join(" ").trim().normalize("NFC");
+      const joined = nfcOf(parts.join(" ").trim());
       text = isAllowedTrimmedText(joined, MAX_FOOTNOTE_TEXT_CODE_POINTS) ? joined : null;
     }
     cache.set(id, text);
@@ -702,7 +703,7 @@ export function convertDocumentV4(
       })),
     };
   } catch (error) {
-    if (!(error instanceof OutputTooLarge)) throw error;
+    if (!(error instanceof OutputTooLarge || error instanceof TextOutOfBounds)) throw error;
     return "CONTENT_TOO_LARGE";
   }
 }

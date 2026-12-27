@@ -16,6 +16,7 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
+import { TextOutOfBounds } from "../bounded-text/index.ts";
 import { convertDocument } from "./convert.ts";
 import { readPackage } from "./package.ts";
 import { openZip } from "./zip.ts";
@@ -46,7 +47,13 @@ export function readDocx(
   if (!zip.ok) return zip;
   const pkg = readPackage(zip.archive, limits);
   if (!pkg.ok) return pkg;
-  const converted = convertDocument(pkg.parts, uuid);
+  let converted;
+  try {
+    converted = convertDocument(pkg.parts, uuid);
+  } catch (thrown) {
+    if (thrown instanceof TextOutOfBounds) return { ok: false, code: "CONTENT_TOO_LARGE" };
+    throw thrown;
+  }
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   const content: CanonicalDocumentV2 = { schemaVersion: 2, nodes: converted.nodes, sources: [] };
   // The converter only builds what document v2 takes; a refusal here is a bug, read as a broken package.

@@ -33,6 +33,7 @@ import {
   type ImportOmittedV2,
 } from "../../contracts/index.ts";
 
+import { bounded, nfcOf, TextOutOfBounds } from "../bounded-text/index.ts";
 import type { IrBlock, IrInline, IrResult } from "./ir.ts";
 
 /** Most code points of an inline formula (document v4 §4.1). */
@@ -81,7 +82,7 @@ const jsonBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value), "
 /** Text the document accepts: NFC, every white space or control run one space, no edge spaces. */
 export function cleanText(value: string): string {
   let out = "";
-  for (const char of value.normalize("NFC")) {
+  for (const char of nfcOf(value)) {
     if (/\s/u.test(char) || !isAllowedText(char, 1)) {
       // A forbidden code point (control, line separator) reads as a space; text never survives it.
       out += " ";
@@ -190,6 +191,7 @@ export function buildDocument(ir: IrResult, options: BuildOptions = {}): TextImp
       if (text === "") out.pop();
       else out[out.length - 1] = { ...last, text };
     }
+    for (const node of out) if (node.type === "text") bounded(node.text);
     return out;
   };
 
@@ -207,7 +209,7 @@ export function buildDocument(ir: IrResult, options: BuildOptions = {}): TextImp
   };
 
   const tableBlock = (block: Extract<IrBlock, { k: "table" }>) => {
-    const width = Math.max(0, ...block.rows.map((row) => row.length));
+    const width = block.rows.reduce((most, row) => Math.max(most, row.length), 0);
     const rows = block.rows.map((row) => {
       const cells = row.map((cell) => cleanText(cell).trim());
       while (cells.length < width) cells.push("");
@@ -259,7 +261,7 @@ export function buildDocument(ir: IrResult, options: BuildOptions = {}): TextImp
   const codeBlock = (block: Extract<IrBlock, { k: "code" }>) => {
     // Code keeps its line breaks and indentation; only forbidden code points go.
     let text = "";
-    for (const char of block.text.normalize("NFC").replace(/\r\n?/g, "\n")) {
+    for (const char of nfcOf(block.text).replace(/\r\n?/g, "\n")) {
       text += char === "\n" || char === "\t" || isAllowedText(char, 1) ? char : " ";
     }
     text = text.replace(/\n+$/, "");
@@ -351,7 +353,7 @@ export function buildDocument(ir: IrResult, options: BuildOptions = {}): TextImp
       emit({ type: "paragraph", id: newNodeId(options.uuid), children: [] });
     }
   } catch (error) {
-    if (!(error instanceof OutputTooLarge)) throw error;
+    if (!(error instanceof OutputTooLarge || error instanceof TextOutOfBounds)) throw error;
     return { ok: false, code: "CONTENT_TOO_LARGE" };
   }
 

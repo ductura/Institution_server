@@ -25,7 +25,15 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
-import { elementsOf, openZip, readXml, type XmlElement, type ZipArchive } from "../docx/index.ts";
+import { TextOutOfBounds } from "../bounded-text/index.ts";
+import {
+  elementsOf,
+  openZip,
+  readXml,
+  walk,
+  type XmlElement,
+  type ZipArchive,
+} from "../docx/index.ts";
 
 import { ContentTooLarge, convertContent, OFFICE_NS } from "./convert.ts";
 import { hasOdtSignature, ODT_MIMETYPE } from "./signature.ts";
@@ -52,15 +60,6 @@ const EMBEDDED_ELEMENTS: ReadonlySet<string> = new Set([
 
 type Refused = { readonly ok: false; readonly code: ImportReadRejectCode };
 const refuse = (code: ImportReadRejectCode): Refused => ({ ok: false, code });
-
-/** Every element under `root`, root included; depth is bounded by the XML reader. */
-function* walk(root: XmlElement): Generator<XmlElement> {
-  const stack: XmlElement[] = [root];
-  for (let element = stack.pop(); element !== undefined; element = stack.pop()) {
-    yield element;
-    stack.push(...elementsOf(element));
-  }
-}
 
 /** A part only macros or embedded objects use, by its (lowercase) name. */
 function activePart(archive: ZipArchive): ImportReadRejectCode | null {
@@ -126,7 +125,8 @@ export function readOdt(
   try {
     converted = convertContent(contentXml.root, uuid);
   } catch (thrown) {
-    if (thrown instanceof ContentTooLarge) return refuse("CONTENT_TOO_LARGE");
+    if (thrown instanceof ContentTooLarge || thrown instanceof TextOutOfBounds)
+      return refuse("CONTENT_TOO_LARGE");
     throw thrown;
   }
   if (converted === null) return refuse("PACKAGE_INVALID");
