@@ -390,6 +390,8 @@ import {
   metricsIntervalMs,
   metricsIntervalProblems,
   nonProductionAddressProblems,
+  originSegmentNotes,
+  originSegmentNotesProblems,
   originTypedBound,
   originTypedBoundProblems,
   originTypedBoundUnsetLine,
@@ -461,6 +463,7 @@ const problems = [
   ...dictationProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
+  ...originSegmentNotesProblems(process.env),
   ...errorReportProblems(process.env),
   ...institutionsProblems(),
   ...facultyRulesProblems(),
@@ -705,7 +708,11 @@ async function main(): Promise<void> {
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
       // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
-      ...createOriginCompositionRoutesFor(databases.main, originTypedBound(process.env)),
+      ...createOriginCompositionRoutesFor(
+        databases.main,
+        originTypedBound(process.env),
+        originSegmentNotes(process.env),
+      ),
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
       ...createReportExclusionRoutesFor(databases.main),

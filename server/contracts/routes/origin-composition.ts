@@ -109,6 +109,32 @@ const UnknownInput = Type.Optional(
   }),
 );
 
+// ED-POB-37 (since API 1.503.0): a range may belong to a note (footnote) of the
+// block. The note has no id, and a snapshot belongs to one revision, so its place
+// among the notes of the block names it. The server accepts and answers it only
+// once the operator turns it on (ORIGIN_SEGMENT_NOTES), which waits for a
+// published web that reads the new fields: a client checks answers closed.
+
+/** The highest place of a note among the notes of its block. */
+export const ORIGIN_SEGMENT_NOTE_MAX = 999_999;
+
+const NoteAnswered = Type.Optional(
+  Type.Integer({
+    minimum: 0,
+    maximum: ORIGIN_SEGMENT_NOTE_MAX,
+    description:
+      "Since API 1.503.0: the range stands in the text of a note (footnote) of the block, start and end counted in that text; the value is the place of the note among the notes of the block in this revision, from 0, other atoms not counted. Absent: the block's own text. Sent only while the server has ranges of notes turned on.",
+  }),
+);
+const NoteSent = Type.Optional(
+  Type.Integer({
+    minimum: 0,
+    maximum: ORIGIN_SEGMENT_NOTE_MAX,
+    description:
+      "Since API 1.503.0: the place of the note (footnote) of the block the range stands in, among the notes of the block in this revision, from 0, other atoms not counted; start and end then count the code points of the note's text. Ranges overlap only within one text, the block's own or one note's. Absent: the block's own text. 422 while the server does not have ranges of notes turned on.",
+  }),
+);
+
 /** A block of the document: its node id (isNodeId). */
 const BlockId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -125,6 +151,7 @@ const Segment = closed({
   /** The segmentRef of work.assistant-match.post for this text, or null. */
   segmentRef: Type.Union([SegmentRef, Type.Null()]),
   unknownInput: UnknownInput,
+  note: NoteAnswered,
 });
 
 // PODRIJETLO-LEKTA-SRV (since API 1.374.0): with the ranges of a revision the
@@ -206,6 +233,7 @@ const SegmentInput = closed({
   kind: Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind))),
   segmentRef: Type.Optional(SegmentRef),
   unknownInput: UnknownInput,
+  note: NoteSent,
   /** The origin change of this work the range comes from (same kind). */
   changeId: Type.Optional(
     Type.String({ pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" }),
@@ -361,6 +389,12 @@ export const originSharesGet = defineRoute({
           { minItems: 7, maxItems: 7 },
         ),
         comparedWithSignedRecord: Type.Boolean(),
+        countVersion: Type.Optional(
+          Type.Union([Type.Literal(1), Type.Literal(2)], {
+            description:
+              "Since API 1.503.0: how the text of revision was counted. 1: the text of the blocks alone; the notes (footnotes) are in no number of this answer, which is how it was recorded then and says nothing about the student. 2: the text of the notes counts as that of the blocks, in characters and in textCharacters. The basis differs, so shares of 1 and of 2 are never compared or shown as a change. Always sent with 2; with 1 only while the server has ranges of notes turned on. Absent while revision is null.",
+          }),
+        ),
       }),
     },
   ],

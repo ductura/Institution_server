@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.501.0",
+    "version": "1.503.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -157947,7 +157947,7 @@
         "x-max-body-bytes": 64,
         "responses": {
           "201": {
-            "description": "the request is recorded; the token is shown only here",
+            "description": "the request is recorded; the token is shown only here. The messages of the package include those the caller wrote beside a work (workMessages); the package also holds the notes the caller wrote to named versions (versionNotes) and the caller's own Studio notebook (studioNotebooks)",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -428188,6 +428188,12 @@
                             "description": "Since API 1.257.0: true marks a range of kind pasted_unknown whose source was not confirmed as typing, a paste, an import or the assistant; absent otherwise. Only with kind pasted_unknown and without changeId, otherwise 422.",
                             "const": true,
                             "type": "boolean"
+                          },
+                          "note": {
+                            "minimum": 0,
+                            "maximum": 999999,
+                            "description": "Since API 1.503.0: the range stands in the text of a note (footnote) of the block, start and end counted in that text; the value is the place of the note among the notes of the block in this revision, from 0, other atoms not counted. Absent: the block's own text. Sent only while the server has ranges of notes turned on.",
+                            "type": "integer"
                           }
                         }
                       }
@@ -428541,6 +428547,12 @@
                           "description": "Since API 1.257.0: true marks a range of kind pasted_unknown whose source was not confirmed as typing, a paste, an import or the assistant; absent otherwise. Only with kind pasted_unknown and without changeId, otherwise 422.",
                           "const": true,
                           "type": "boolean"
+                        },
+                        "note": {
+                          "minimum": 0,
+                          "maximum": 999999,
+                          "description": "Since API 1.503.0: the place of the note (footnote) of the block the range stands in, among the notes of the block in this revision, from 0, other atoms not counted; start and end then count the code points of the note's text. Ranges overlap only within one text, the block's own or one note's. Absent: the block's own text. 422 while the server does not have ranges of notes turned on.",
+                          "type": "integer"
                         },
                         "changeId": {
                           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
@@ -429332,6 +429344,19 @@
                     },
                     "comparedWithSignedRecord": {
                       "type": "boolean"
+                    },
+                    "countVersion": {
+                      "description": "Since API 1.503.0: how the text of revision was counted. 1: the text of the blocks alone; the notes (footnotes) are in no number of this answer, which is how it was recorded then and says nothing about the student. 2: the text of the notes counts as that of the blocks, in characters and in textCharacters. The basis differs, so shares of 1 and of 2 are never compared or shown as a change. Always sent with 2; with 1 only while the server has ranges of notes turned on. Absent while revision is null.",
+                      "anyOf": [
+                        {
+                          "const": 1,
+                          "type": "number"
+                        },
+                        {
+                          "const": 2,
+                          "type": "number"
+                        }
+                      ]
                     }
                   }
                 }
