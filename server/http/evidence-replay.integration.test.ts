@@ -286,14 +286,14 @@ describe("A. access comes from the session and the database only", () => {
     // SRV-VRACANJE-VERZIJE-DNEVNIK: the restores after them, by the document id only.
     expect(queries[3]?.text).toContain("read_replay_restores");
     expect(queries[3]?.values).toEqual([DOC]);
-    // REPRO-SESIJE-SRV: the sessions after them, by the document id only.
-    expect(queries[4]?.text).toContain("read_replay_sessions_with_arrivals");
+    // OPORAVAK-SLANJA: the client's statements before the sessions, by the document id only.
+    expect(queries[4]?.text).toContain("read_replay_steps_not_received");
     expect(queries[4]?.values).toEqual([DOC]);
     // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions after them, by the document id only.
     expect(queries[5]?.text).toContain("read_replay_suggestions");
     expect(queries[5]?.values).toEqual([DOC]);
-    // OPORAVAK-SLANJA: the client's statements last, by the document id only.
-    expect(queries[6]?.text).toContain("read_replay_steps_not_received");
+    // REPRO-SESIJE-SRV: the sessions last, by the document id only.
+    expect(queries[6]?.text).toContain("read_replay_sessions_with_arrivals");
     expect(queries[6]?.values).toEqual([DOC]);
     for (const q of queries) expect(JSON.stringify(q.values)).not.toContain(TOKEN);
   });

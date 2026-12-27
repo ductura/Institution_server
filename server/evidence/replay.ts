@@ -553,30 +553,24 @@ export async function readReplayPage(
     }
   }
 
-  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
-  // and R-132: the arrival of this page's segments, from the same rows. A listed segment is still there
-  // unless a submission since cut it, and a record that no longer holds the
-  // head is a changed record, never a page with a session or an arrival missing.
-  let accepts;
+  // OPORAVAK-SLANJA: stored in the transaction of the commit, so a listed
+  // segment has it from its first listing. Read before the sessions: only they
+  // show that a submission since cut the record, so a statement cut away with
+  // its segment ends as a changed record, never as a page without it. A reader
+  // that fails fails the whole page.
+  let stated;
   try {
-    accepts = await deps.sessions.readSessions(documentId);
+    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
   } catch {
-    return unavailable("sessions_unavailable");
+    return unavailable("steps_not_received_unavailable");
   }
-  if (accepts.status === "unauthenticated") return { status: "unauthenticated" };
-  if (accepts.status !== "found") return unavailable("sessions_unavailable");
-  const sessions = sessionsOf(hashes, accepts.segments);
-  if (sessions === null) {
-    const again = await listing(deps.source, documentId);
-    if (again.status !== "found") return again;
-    if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
-    return unavailable("sessions_unavailable");
-  }
-  if (from === 0) page.sessions = sessions;
-  for (const row of accepts.segments) {
-    if (onPage.has(row.segmentHash)) {
-      page.arrivals[row.segmentHash] = { receivedAt: row.acceptedAt, late: row.late };
-    }
+  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
+  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
+  const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
+  if (notReceived.length > 0) {
+    page.stepsNotReceived = Object.fromEntries(
+      notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
+    );
   }
 
   // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
@@ -585,7 +579,7 @@ export async function readReplayPage(
   // has since advanced. A pending candidate adds no event and does not change
   // the listed record or this page's success status.
   // Events of segments not on this page are dropped; a reader that fails
-  // fails the whole page.
+  // fails the whole page. Read before the sessions, as the statements above.
   let accepted;
   try {
     accepted = await deps.suggestions.readSuggestions(documentId);
@@ -606,22 +600,32 @@ export async function readReplayPage(
     }
   }
 
-  // OPORAVAK-SLANJA: stored in the transaction of the commit, so a listed
-  // segment has it from its first listing. A reader that fails fails the
-  // whole page: the page never leaves the statement out in silence.
-  let stated;
+  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
+  // and R-132: the arrival of this page's segments, from the same rows. A
+  // listed segment is still there unless a submission since cut it, and a
+  // record that no longer holds the head is a changed record, never a page
+  // with a session or an arrival missing. Always the last read of a page: it
+  // confirms the cut every read above was made in.
+  let accepts;
   try {
-    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
+    accepts = await deps.sessions.readSessions(documentId);
   } catch {
-    return unavailable("steps_not_received_unavailable");
+    return unavailable("sessions_unavailable");
   }
-  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
-  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
-  const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
-  if (notReceived.length > 0) {
-    page.stepsNotReceived = Object.fromEntries(
-      notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
-    );
+  if (accepts.status === "unauthenticated") return { status: "unauthenticated" };
+  if (accepts.status !== "found") return unavailable("sessions_unavailable");
+  const sessions = sessionsOf(hashes, accepts.segments);
+  if (sessions === null) {
+    const again = await listing(deps.source, documentId);
+    if (again.status !== "found") return again;
+    if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
+    return unavailable("sessions_unavailable");
+  }
+  if (from === 0) page.sessions = sessions;
+  for (const row of accepts.segments) {
+    if (onPage.has(row.segmentHash)) {
+      page.arrivals[row.segmentHash] = { receivedAt: row.acceptedAt, late: row.late };
+    }
   }
   return { status: "ok", body: canonicalizeJcs(page) };
 }
