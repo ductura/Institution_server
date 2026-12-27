@@ -13,6 +13,7 @@
   "tableAlignments": ["center", "right"],
   "maxRowHeightPt": 400,
   "columnAlignments": ["left", "center", "right"],
+  "cellVerticalAlignments": ["top", "center", "bottom"],
   "chartKinds": ["bar", "line"],
   "sourceRequired": ["id", "type", "title"],
   "sourceOptional": ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],

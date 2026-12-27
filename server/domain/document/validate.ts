@@ -153,6 +153,9 @@ export const VALIDATION_ERROR_CODES = [
   "CITATION_SUFFIX_INVALID",
   "CITATION_SUPPRESS_AUTHOR_INVALID",
   "CITATION_ALSO_INVALID",
+  // Where the text of a cell stands (§2.14, §2.15), appended likewise.
+  "TABLE_VERTICAL_ALIGN_INVALID",
+  "TABLE_CELL_ALIGNS_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
