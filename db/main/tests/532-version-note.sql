@@ -128,6 +128,22 @@ SELECT throws_ok($$ INSERT INTO collaboration.version_note (institution_id, docu
   '23514', NULL, 'the table holds the same rule');
 SELECT is(pg_temp.work_rows(), (SELECT rows FROM before), 'no note changed the work, its names, evidence or submission');
 
+-- Past the deadline nothing changes: the note is no part of the work. Fixture
+-- only: a published version of the task is append-only, hence the replica role.
+SAVEPOINT past_deadline;
+SET LOCAL session_replication_role = replica;
+UPDATE institution.assignment_version SET opens_at = now() - interval '9 days', due_at = now() - interval '2 days'
+ WHERE assignment_id = pg_temp.id('z1');
+SET LOCAL session_replication_role = origin;
+SELECT is((SELECT count(*)::int FROM institution.assignment_version WHERE assignment_id = pg_temp.id('z1') AND due_at < now()), 2,
+  'fixture: the deadline of the task has passed');
+SELECT is(pg_temp.notes('ana'), 'r2=Kraća analiza', 'past the deadline she reads her note');
+SELECT is(pg_temp.note('ana', 2, 'Nakon roka'), 'true', 'changes it');
+SELECT is(pg_temp.note('ana', 2, NULL), 'false', 'and deletes it');
+SELECT is(pg_temp.notes('vesna'), 'ZD403: forbidden', 'the deadline opens the notes to no teacher');
+SELECT is(pg_temp.note('dora', 2, 'x'), 'ZD403: forbidden', 'nor to another student');
+ROLLBACK TO SAVEPOINT past_deadline;
+
 -- After submission the note stays hers to change. Revision 3 is written, named
 -- and noted after the request (as 312): past the submitted revision the versions
 -- list shows no name, so it has no note either.
