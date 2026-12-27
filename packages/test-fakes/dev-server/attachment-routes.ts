@@ -13,6 +13,9 @@ import type { Handlers } from "./server.ts";
 import { courseOfWork, courseTeachers, type State } from "./state.ts";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+// The bounds of one work, as in server/database/work-attachments.
+const WORK_MAX_BYTES = 100 * 1024 * 1024;
+const WORK_MAX_COUNT = 200;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function mediaTypeOf(bytes: Buffer): "image/png" | "image/jpeg" | null {
@@ -73,6 +76,24 @@ export const ATTACHMENT_HANDLERS: Handlers = {
         pixelWidth: null,
         pixelHeight: null,
         created: old === undefined,
+      },
+    };
+  },
+  "work.attachments-usage.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (w) => w.assignmentId === params.assignmentId.toLowerCase() && w.studentId === account.id,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const own = state.attachments.filter((a) => a.documentId === work.documentId);
+    return {
+      status: 200,
+      headers: { "cache-control": "private, no-store" },
+      body: {
+        usedBytes: own.reduce((sum, a) => sum + a.bytes.length, 0),
+        count: own.length,
+        maxBytes: WORK_MAX_BYTES,
+        maxCount: WORK_MAX_COUNT,
       },
     };
   },

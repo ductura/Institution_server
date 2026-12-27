@@ -2419,6 +2419,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SL-1: the used space of a work's images; a live session that is no student of the work gets 404.
+  "work.attachments-usage.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/usage`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-PRILOZI-ISTR: the research attachments of a work; a live session that is no party to the work gets 404.
   "student.research-attachments.post": {
     method: "POST",

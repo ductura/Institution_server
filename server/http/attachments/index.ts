@@ -5,6 +5,7 @@ import {
   workAttachmentPost,
   workAttachmentSvgGet,
   workAttachmentSvgPost,
+  workAttachmentsUsageGet,
   workIdFromPath,
 } from "../../contracts/index.ts";
 import { checkSession, liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -58,7 +59,7 @@ type Upload = (
 type Read = (
   attachments: Attachments,
   token: string,
-  attachmentId: string,
+  id: string,
 ) => Promise<{ status: "ok"; body: unknown } | { status: string }>;
 
 /** A bound checked before `upload`: the body fits, the bound is unknown, or it is over. */
@@ -118,10 +119,11 @@ function uploadRoute(
   };
 }
 
-/** GET of one image: the session cookie, the id in the path, then `read`. */
+/** GET of one image, or of what a work holds: the session cookie, the id in the path, then `read`. */
 function readRoute(
-  contract: typeof workAttachmentGet | typeof workAttachmentSvgGet,
+  contract: typeof workAttachmentGet | typeof workAttachmentSvgGet | typeof workAttachmentsUsageGet,
   attachments: Attachments,
+  param: "attachmentId" | "assignmentId",
   read: Read,
 ): Route {
   return {
@@ -129,12 +131,12 @@ function readRoute(
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
-      const attachmentId = workIdFromPath(params?.attachmentId ?? "");
-      if (attachmentId === null || !Value.Check(contract.request.params, { attachmentId })) {
+      const id = workIdFromPath(params?.[param] ?? "");
+      if (id === null || !Value.Check(contract.request.params, { [param]: id })) {
         return sendProblem(response, 404, "not_found");
       }
       try {
-        const result = await read(attachments, token, attachmentId);
+        const result = await read(attachments, token, id);
         if (result.status !== "ok")
           return sendProblem(response, REFUSALS.get(result.status) ?? 500, result.status);
         sendJson(response, 200, "body" in result ? result.body : undefined);
@@ -170,7 +172,7 @@ export function createAttachmentRoutes(
         return checkImportSize(byteLength, limit).ok ? "ok" : "too_large";
       },
     ),
-    readRoute(workAttachmentGet, attachments, (a, token, id) => a.read(token, id)),
+    readRoute(workAttachmentGet, attachments, "attachmentId", (a, token, id) => a.read(token, id)),
     // SLIKA-SVG-SRV: an SVG is sanitized before it is stored; its own two routes. The
     // faculty's image limit for the work type holds for it too, on the sanitized bytes
     // (what is stored), and never above the SVG bound of 512 KiB.
@@ -179,7 +181,13 @@ export function createAttachmentRoutes(
       if (limit === "unavailable") return { status: "unavailable" };
       return a.uploadSvg(token, work, (body as { svgBase64: string }).svgBase64, limit.maxBytes);
     }),
-    readRoute(workAttachmentSvgGet, attachments, (a, token, id) => a.readSvg(token, id)),
+    readRoute(workAttachmentSvgGet, attachments, "attachmentId", (a, token, id) =>
+      a.readSvg(token, id),
+    ),
+    // SL-1: how much of the bound of a work its images take.
+    readRoute(workAttachmentsUsageGet, attachments, "assignmentId", (a, token, id) =>
+      a.usage(token, id),
+    ),
   ];
 }
 

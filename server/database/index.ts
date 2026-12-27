@@ -647,6 +647,8 @@ export {
   isWorkAttachmentMediaType,
   WORK_ATTACHMENT_MAX_BYTES,
   WORK_ATTACHMENT_SVG_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_COUNT,
   WORK_ATTACHMENT_MEDIA_TYPES,
   type WorkAttachment,
   type WorkAttachmentAdd,

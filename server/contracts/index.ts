@@ -1162,6 +1162,7 @@ export {
   workAttachmentPost,
   workAttachmentSvgGet,
   workAttachmentSvgPost,
+  workAttachmentsUsageGet,
 } from "./routes/index.ts";
 export {
   researchAttachmentGet,
