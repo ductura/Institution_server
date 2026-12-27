@@ -15,7 +15,8 @@ SET LOCAL ROLE ductus_identity;
 -- she wrote herself (owner_id), and nothing else of the work. No such row, a
 -- note someone else wrote and an unknown work are one ZD403 (C-23), so the
 -- answer says nothing about other people's notes; a repeated request gets it
--- too. The notes of a deleted work are left to the sweep and its legal holds.
+-- too. The deletion makes the checks of the sweep first; the notes of a deleted
+-- work are left to the sweep.
 CREATE OR REPLACE FUNCTION collaboration.set_version_note(p_document_id text, p_revision bigint, p_note text)
 RETURNS boolean
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -28,7 +29,11 @@ BEGIN
   SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
   IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'student'
      OR scope.principal_id IS DISTINCT FROM actor.user_id THEN
-    IF p_note IS NULL THEN
+    IF p_note IS NULL
+       AND NOT app.is_on_legal_hold('work', p_document_id)
+       AND NOT app.is_on_legal_hold('student', actor.user_id::text)
+       AND NOT app.is_on_legal_hold('student', scope.principal_id::text)
+       AND NOT app.is_on_legal_hold('assignment', scope.assignment_id::text) THEN
       DELETE FROM collaboration.version_note n
        WHERE n.document_id = p_document_id AND n.institution_id = scope.institution_id AND n.revision = p_revision
          AND n.owner_id = actor.user_id AND n.institution_id = actor.institution_id;

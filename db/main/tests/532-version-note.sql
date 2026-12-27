@@ -265,6 +265,25 @@ SELECT is(pg_temp.note('vesna', 1, NULL), 'ZD403: forbidden', 'the teacher does 
 SELECT is(pg_temp.note('boris', 1, NULL), 'ZD403: forbidden', 'nor does another student');
 SELECT is(pg_temp.kept(), 'doc-a:r1=Dorina,doc-a:r2=Predana verzija,doc-a:r3=Anina,doc-a:r4=Dorina druga,doc-m:r1=Pitati za opseg,no-work:r1=Obrisani rad',
   'the refusals change nothing');
+-- The checks of the sweep come first: the work, its students and the task.
+CREATE FUNCTION pg_temp.held(p_type text, p_subject text, p_actor text, p_revision bigint) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_answer text;
+BEGIN
+  INSERT INTO evidence.legal_hold (institution_id, subject_type, subject_id, case_reference, placed_by)
+  VALUES (pg_temp.id('fak_a'), p_type, p_subject, 'Predmet 9/2026', pg_temp.id('iva'));
+  v_answer := pg_temp.note(p_actor, p_revision, NULL);
+  UPDATE evidence.legal_hold SET released_at = now(), release_request_ref = 'Zahtjev 9/2026', release_reason = 'Predmet zatvoren.'
+   WHERE released_at IS NULL;
+  RETURN v_answer;
+END
+$$;
+SELECT is(pg_temp.held('work', 'doc-a', 'dora', 1), 'ZD403: forbidden', 'the check of the work gives the common refusal');
+SELECT is(pg_temp.held('student', pg_temp.id('dora')::text, 'dora', 1), 'ZD403: forbidden', 'and of the note''s author');
+SELECT is(pg_temp.held('student', pg_temp.id('ana')::text, 'dora', 1), 'ZD403: forbidden', 'and of the work''s holder');
+SELECT is(pg_temp.held('assignment', pg_temp.id('z1')::text, 'dora', 1), 'ZD403: forbidden', 'and of the task');
+SELECT is((SELECT count(*) FROM collaboration.version_note WHERE document_id = 'doc-a' AND revision = 1), 1::bigint, 'and the note stays');
 SELECT is(pg_temp.note('dora', 1, NULL), 'false', 'who left the course deletes the note she wrote');
 SELECT is(pg_temp.note('dora', 1, NULL), 'ZD403: forbidden', 'the repeated request gets the refusal');
 SELECT ok(pg_temp.ask('ana', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$) = '1', 'fixture: Ana leaves the team');
