@@ -116,6 +116,8 @@ function parse(text: string, limits: XmlLimits): XmlElement {
   // A character outside the XML Char production is malformed wherever it stands (X1).
   if (NOT_XML_CHAR.test(text)) throw new Refusal("XML_INVALID");
 
+  // One string per namespace name, so two declarations of it are the same string.
+  const names = new Map<string, string>();
   const stack: { element: XmlElement; scope: Scope }[] = [];
   let root: XmlElement | null = null;
   const rootScope: Scope = {
@@ -240,7 +242,7 @@ function parse(text: string, limits: XmlLimits): XmlElement {
     if (root !== null && stack.length === 0) throw new Refusal("XML_INVALID");
     if (stack.length + 1 > limits.maxDepth) throw new Refusal("XML_TOO_DEEP");
     const parentScope = stack.at(-1)?.scope ?? rootScope;
-    const element = build(pending, parentScope);
+    const element = build(pending, parentScope, names);
     const top = stack.at(-1);
     if (top === undefined) root = element.element;
     else top.element.children.push(element.element);
@@ -265,7 +267,11 @@ function resolve(scope: Scope, prefix: string): string {
   throw new Refusal("XML_INVALID");
 }
 
-function build(pending: Pending, parentScope: Scope): { element: XmlElement; scope: Scope } {
+function build(
+  pending: Pending,
+  parentScope: Scope,
+  names: Map<string, string>,
+): { element: XmlElement; scope: Scope } {
   let declared: Map<string, string> | null = null;
   for (const { name, value } of pending.raw) {
     if (name === "xmlns" || name.startsWith("xmlns:")) {
@@ -276,7 +282,9 @@ function build(pending: Pending, parentScope: Scope): { element: XmlElement; sco
         throw new Refusal("XML_INVALID");
       }
       if (prefix !== "" && value === "") throw new Refusal("XML_INVALID");
-      declared.set(prefix, value);
+      const known = names.get(value);
+      if (known === undefined) names.set(value, value);
+      declared.set(prefix, known ?? value);
     }
   }
   // An element without declarations shares its parent's scope; one with them adds only its own.
@@ -313,4 +321,13 @@ export function attributeOf(element: XmlElement, ns: string, local: string): str
 /** The element children, without text. */
 export function elementsOf(element: XmlElement): XmlElement[] {
   return element.children.filter((child): child is XmlElement => typeof child !== "string");
+}
+
+/** Every element under `root`, root included; depth is bounded by the XML reader. */
+export function* walk(root: XmlElement): Generator<XmlElement> {
+  const stack: XmlElement[] = [root];
+  for (let element = stack.pop(); element !== undefined; element = stack.pop()) {
+    yield element;
+    for (const child of element.children) if (typeof child !== "string") stack.push(child);
+  }
 }

@@ -23,6 +23,7 @@ import {
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
+import { nfcOf } from "../bounded-text/index.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -162,7 +163,7 @@ export function cleanText(text: string): string {
     if (codePoint <= 0x1f || (codePoint >= 0x7f && codePoint <= 0x9f)) out += " ";
     else if (!isForbiddenCodePoint(codePoint)) out += char;
   }
-  return out.normalize("NFC");
+  return nfcOf(out);
 }
 
 /**
@@ -323,7 +324,7 @@ export function inlineOf(runs: readonly Run[]): InlineNode[] {
   let group: { marks: Mark[]; parts: string[] } | undefined;
   const flush = () => {
     if (group === undefined) return;
-    nodes.push({ type: "text", text: group.parts.join("").normalize("NFC"), marks: group.marks });
+    nodes.push({ type: "text", text: nfcOf(group.parts.join("")), marks: group.marks });
   };
   for (const run of runs) {
     if (!("text" in run)) continue;

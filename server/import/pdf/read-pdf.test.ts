@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
 import { canonicalizeJcs } from "../../domain/index.ts";
 
+import { MAX_COMBINING_MARKS } from "../bounded-text/index.ts";
 import { requestIds } from "../request-ids/index.ts";
 
 import { preparePdfImport } from "./index.ts";
@@ -313,5 +314,29 @@ describe("PDF comment traces", () => {
       ok: false,
       code: "PDF_INVALID",
     });
+  });
+
+  it("takes text within the bound of the import and refuses more", async () => {
+    /** A page whose one line reads as `length` combining marks. */
+    const marks = async (length: number) => {
+      const document = await PDFDocument.create();
+      const page = document.addPage();
+      const { context } = document;
+      const toUnicode = context.stream(
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /X def /CMapType 2 def 1 begincodespacerange <00> <ff> endcodespacerange 1 beginbfchar <41> <0301> endbfchar endcmap end end",
+      );
+      const font = dictionary(document, [
+        ["Type", PDFName.of("Font")],
+        ["Subtype", PDFName.of("Type1")],
+        ["BaseFont", PDFName.of("Helvetica")],
+        ["ToUnicode", context.register(toUnicode)],
+      ]);
+      page.node.setFontDictionary(PDFName.of("F1"), context.register(font));
+      const line = context.stream(`BT /F1 1 Tf 20 700 Td (${"A".repeat(length)}) Tj ET`);
+      page.node.set(PDFName.of("Contents"), context.register(line));
+      return readPdf(await document.save(), IMPORT_READ_LIMITS);
+    };
+    expect((await marks(MAX_COMBINING_MARKS)).ok).toBe(true);
+    expect(await marks(MAX_COMBINING_MARKS + 1)).toEqual({ ok: false, code: "CONTENT_TOO_LARGE" });
   });
 });
