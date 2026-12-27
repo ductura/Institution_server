@@ -368,6 +368,102 @@ describe("a second table with the id of one that stands", () => {
   });
 });
 
+describe("writing in a footnote", () => {
+  const note = (text: string) => ({ type: "footnote", text });
+  const text = (value: string) => ({ type: "text", text: value });
+  const paragraph = (...content: unknown[]) => ({
+    type: "paragraph",
+    attrs: { nodeId: null },
+    content,
+  });
+  const over = (from: number, to: number, ...content: unknown[]) => ({
+    stepType: "replace",
+    from,
+    to,
+    slice: { content },
+  });
+  const edit = (from: number, value: string) => over(from, from + 1, note(value));
+  const one = { insertedCharacters: 1, removesText: false };
+
+  it("is known in a paragraph that gets its id after it, also inside a box", () => {
+    const box = {
+      type: "box",
+      attrs: { nodeId: null },
+      content: [paragraph(text("a"), note("b"))],
+    };
+    const [put, first, second] = read(
+      [insert(0, [paragraph(text("Red"), note("ab")), box]), named(0, A), named(6, B)],
+      [edit(4, "abc")],
+      [edit(9, "bc")],
+    );
+    expect(put).toEqual({ insertedCharacters: 7, removesText: false });
+    expect([first, second]).toEqual([one, one]);
+  });
+
+  it("is followed through every step of one event and of the segments after it", () => {
+    const wrap = {
+      stepType: "replaceAround",
+      from: 0,
+      to: 6,
+      gapFrom: 0,
+      gapTo: 6,
+      insert: 1,
+      structure: true,
+      slice: { content: [{ type: "box", attrs: { nodeId: null } }] },
+    };
+    const result = eventTexts(
+      segmentsOf(
+        [[insert(1, [text("a"), note("ab")]), edit(2, "abc"), insert(1, [text("😀")])]],
+        [[wrap], [edit(5, "abcd")], [over(2, 3)], [edit(4, "abcde")]],
+      ),
+    );
+    expect(result[0]).toEqual([{ insertedCharacters: 5, removesText: false }]);
+    expect(result[1]).toEqual([none, one, { insertedCharacters: 0, removesText: true }, one]);
+  });
+
+  it("pairs several in order, and a range with other text stays a removal", () => {
+    const start = [insert(1, [note("ab"), note("cd"), text("e")])];
+    expect(read(start, [over(1, 3, note("abX"), note("cdY"))])[1]).toEqual({
+      insertedCharacters: 2,
+      removesText: false,
+    });
+    expect(read(start, [over(1, 3, note("ab"))])[1]).toEqual({
+      insertedCharacters: 0,
+      removesText: true,
+    });
+    expect(read(start, [over(2, 4, note("cdY"))])[1]).toEqual({ ...one, removesText: true });
+  });
+
+  it("is new where another atom or a letter stood", () => {
+    const start = [insert(1, [text("a"), { type: "citation", sourceId: "s" }, note("abc")])];
+    for (const from of [1, 2])
+      expect(read(start, [edit(from, "abc")])[1]).toEqual({
+        insertedCharacters: 3,
+        removesText: true,
+      });
+  });
+
+  it.each(["paste", "drop"])("counts whole when the source is %s", (source) => {
+    const segments = segmentsOf([[insert(1, [note("ab")])], [edit(1, "abc")]]);
+    Object.assign(segments[0]!.events[1]!, { source });
+    expect(eventTexts(segments)[0]![1]).toEqual({ insertedCharacters: 3, removesText: true });
+  });
+
+  it("claims nothing on the first edit after a gap, but a paste stays whole", () => {
+    const after = (source: string) => {
+      const segments = segmentsOf(
+        [[insert(1, [note("ab")])]],
+        [[edit(1, "abcdef")], [edit(1, "abcdefg")]],
+      );
+      for (const event of segments[1]!.events) event.sequence += 3;
+      Object.assign(segments[1]!.events[0]!, { source });
+      return eventTexts(segments)[1];
+    };
+    expect(after("editor")).toEqual([none, one]);
+    expect(after("paste")).toEqual([{ insertedCharacters: 6, removesText: true }, one]);
+  });
+});
+
 describe("text outside tables stays counted as before", () => {
   it("counts blocks, a footnote once and a box, and skips an atom without text", () => {
     const text = (value: string) => ({ type: "text", text: value });
