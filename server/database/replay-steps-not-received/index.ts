@@ -26,6 +26,12 @@ export type ReplayStepsNotReceivedReader = {
 type Row = Record<string, unknown>;
 
 const SQL = "SELECT segment_hash, stated_by FROM app.read_replay_steps_not_received($1)";
+// OS-2: the same rows for the process summary, logged as the surface named and never as a replay.
+const SUMMARY_SQL =
+  "SELECT segment_hash, stated_by FROM app.read_process_summary_steps_not_received($1, $2)";
+
+/** Where the summary is read: its own routes, or the teacher's fast path. */
+export type SummarySurface = "process_summary" | "fast_path";
 
 /** ZD401: no open session (DAN-85). Anything else is rethrown. */
 function isUnauthenticated(error: unknown): boolean {
@@ -33,7 +39,7 @@ function isUnauthenticated(error: unknown): boolean {
 }
 
 /**
- * The rows of app.read_replay_steps_not_received, checked: a SHA-256 hash
+ * The rows of either read, checked: a SHA-256 hash
  * once, stated by the client. Any other row makes the whole answer
  * unavailable, never a shorter one.
  */
@@ -56,12 +62,32 @@ export function createReplayStepsNotReceivedReader(
   withActor: WithActor,
   token: string,
 ): ReplayStepsNotReceivedReader {
+  return stepsNotReceivedReader(withActor, token, SQL, []);
+}
+
+/** The same reader for the process summary (20261229180000). */
+export function createSummaryStepsNotReceivedReader(
+  withActor: WithActor,
+  token: string,
+  surface: SummarySurface,
+): ReplayStepsNotReceivedReader {
+  return stepsNotReceivedReader(withActor, token, SUMMARY_SQL, [surface]);
+}
+
+function stepsNotReceivedReader(
+  withActor: WithActor,
+  token: string,
+  sql: string,
+  rest: readonly string[],
+): ReplayStepsNotReceivedReader {
   return {
     async readStepsNotReceived(documentId) {
       let rows: Row[];
       try {
         rows = (
-          await withWork(withActor, token, documentId, (tx, { id }) => tx.query<Row>(SQL, [id]))
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(sql, [id, ...rest]),
+          )
         ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };

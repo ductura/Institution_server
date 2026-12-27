@@ -129,6 +129,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-restores/index.ts"],
   },
   {
+    // OS-2: the client's statements for the process summary and the fast path.
+    fn: "app.read_process_summary_steps_not_received",
+    returns: "summary",
+    surfaces: ["process_summary", "fast_path"],
+    proof: "db/main/tests/541-process-summary-steps-not-received.sql",
+    callers: ["server/database/replay-steps-not-received/index.ts"],
+  },
+  {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
     // Still executable by the web role, now called from SQL by the arrivals reader.
     fn: "app.read_replay_sessions",

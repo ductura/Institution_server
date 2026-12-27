@@ -557,9 +557,11 @@ export type {
   ReplayStepsNotReceivedMark,
   ReplayStepsNotReceivedReader,
   ReplayStepsNotReceivedResult,
+  SummarySurface,
 } from "./replay-steps-not-received/index.ts";
 export {
   createReplayStepsNotReceivedReader,
+  createSummaryStepsNotReceivedReader,
   stepsNotReceivedResult,
 } from "./replay-steps-not-received/index.ts";
 export type {

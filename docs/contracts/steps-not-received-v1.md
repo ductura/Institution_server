@@ -48,6 +48,14 @@ Kod:
 - Oznake se čitaju prije sesija pisanja, koje se čitaju zadnje i potvrđuju presjek cijele stranice; zapis promijenjen tijekom čitanja završava kao promijenjen zapis. Ako se ne mogu pročitati ili je redak neispravan, cijela stranica je 503 `context`, nikad stranica bez oznaka.
 - Ruta nema novih parametara, a sažetak procesa (`summary`) se ne mijenja.
 
+## Čitanje za sažetak procesa
+
+`app.read_process_summary_steps_not_received(rad, površina)` (migracija `20261229180000`, pgTAP `541`) daje iste retke kao čitanje za reprodukciju, istim čitateljima i uz isti presjek predaje.
+
+- Površina je `process_summary` ili `fast_path`; svaka druga je ZD422. Nastavnikovo čitanje upisuje se u `audit.access_log` kao ta površina, nikad kao `replay`, a unutar istog otvaranja ostaje jedan redak. Vlasnikovo i odbijeno čitanje ne upisuju se.
+- Tuđi rad, rad bez uvida i nepostojeći rad daju isti odgovor: bez redaka.
+- Priključak baze je `createSummaryStepsNotReceivedReader` u `server/database/replay-steps-not-received/`.
+
 ## Kompatibilnost
 
 - Stari klijent polje ne šalje i radi kao dosad. Stari zapisi nemaju oznaku i ne dobivaju je naknadno.
