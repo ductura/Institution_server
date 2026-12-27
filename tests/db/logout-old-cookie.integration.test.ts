@@ -7362,8 +7362,24 @@ const sessionEnd = async (token: string) =>
     )
   ).rows[0];
 
-async function expectLive(token: string): Promise<void> {
-  for (const id of SESSION_IDS)
+/** The routes in order, in four parts, so no test comes near its time limit as routes are added. */
+const PART_SIZE = Math.ceil(SESSION_IDS.length / 4);
+const SESSION_PARTS = [0, 1, 2, 3].map((n) => ({
+  part: n + 1,
+  ids: SESSION_IDS.slice(n * PART_SIZE, (n + 1) * PART_SIZE),
+}));
+
+/** The routes that store a problem report of the session's account. */
+const REPORTING: ReadonlySet<SessionRouteId> = new Set([
+  "support.problem-report.post",
+  "support.problem-reports.post",
+]);
+
+async function expectLive(
+  token: string,
+  ids: readonly SessionRouteId[] = SESSION_IDS,
+): Promise<void> {
+  for (const id of ids)
     expect([id, (await call(id, token)).status]).toEqual([id, SESSION_ROUTES[id].live]);
 }
 
@@ -7494,113 +7510,121 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
       (r) => !internal(r) && !addin(r) && r.contract.errors.some((e) => e.status === 401),
     );
     expect(with401.map((r) => r.contract.id).sort()).toEqual([...SESSION_IDS].sort());
+    // T0, T1 run the routes in parts: together they are every route, each once.
+    expect(SESSION_PARTS.flatMap(({ ids }) => ids)).toEqual(SESSION_IDS);
   });
 
-  it("T0, T1: live before logout, then 401 of each route's contract with the old cookie", async () => {
-    const [token = ""] = await signIn(1);
-    await expectLive(token);
-    // A registration ceremony of this session, signed before logout and sent after it.
-    const issued = await post("/api/v1/auth/webauthn/challenge", token, {
-      purpose: "registration",
-    });
-    const { challenge } = (await issued.json()) as { challenge: string };
-    const made = createSoftwareAuthenticator({
-      rpId: new URL(ORIGIN).hostname,
-      origin: ORIGIN,
-    }).register(Buffer.from(challenge, "base64url"));
-    const registration = {
-      clientDataJSON: made.clientDataJSON.toString("base64url"),
-      authenticatorData: made.authenticatorData.toString("base64url"),
-      credentialId: made.credentialId.toString("base64url"),
-    };
-    await expectSignedOut(await post("/api/v1/auth/logout", token));
-    expect(await sessionEnd(token)).toMatchObject({ reason: "logout" });
-    expect(await savedLocale(token)).toEqual(["en"]);
-    expect(await storedReports(token)).toBe(2);
-    for (const id of SESSION_IDS) {
-      const answer = await call(
-        id,
-        token,
-        id === "profile.interface-locale.post"
-          ? { locale: "hr" }
-          : id === "auth.webauthn-registration.post"
-            ? registration
-            : undefined,
-      );
-      const body: unknown = await answer.json();
-      const old =
-        id.startsWith("settings.") ||
-        id.startsWith("profile.") ||
-        id === "support.problem-report.post" ||
-        id === "support.problem-reports.post" ||
-        id === "support.problem-reports.get" ||
-        id === "support.problem-report-status.post" ||
-        id === "support.problem-report-escalations.post" ||
-        id === "support.my-problem-reports.get" ||
-        id === "support.network-tools.get" ||
-        id === "support.network-tool-runs.post" ||
-        id === "infrastructure.permission.get" ||
-        // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
-        id === "app-admin.me.get" ||
-        // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
-        id === "app-admin.lekta-faculty-requests.get" ||
-        // LM-POPRAVI-SRV: the list and the change answer the problem body too.
-        id.startsWith("app-admin.lekta-editor-repair.") ||
-        id.startsWith("lekta.") ||
-        id === "platform.service-notices.get" ||
-        id === "infrastructure.metrics.get" ||
-        id === "sources.lookup.post" ||
-        id === "sources.lookup-url.post" ||
-        id === "sources.search.post" ||
-        id.startsWith("citations.") ||
-        id === "course.aggregate.get" ||
-        id.startsWith("analysis.") ||
-        id.startsWith("institution.") ||
-        id.startsWith("teacher.") ||
-        id.startsWith("notifications.") ||
-        id.startsWith("live.") ||
-        id.startsWith("collaboration.") ||
-        id.startsWith("projection.") ||
-        id.startsWith("student.") ||
-        id.startsWith("student-work.") ||
-        id.startsWith("work.") ||
-        id.startsWith("cloud-imports.") ||
-        id.startsWith("gdocs.") ||
-        id.startsWith("push.") ||
-        id.startsWith("mentorship.") ||
-        id.startsWith("practice.") ||
-        id.startsWith("peer-review.") ||
-        id.startsWith("auth.webauthn-") ||
-        // IDE-2FA-SRV-RUTE: the second factor routes answer the problem body, as WebAuthn does.
-        id.startsWith("auth.second-factor.") ||
-        id.startsWith("auth.totp-") ||
-        id.startsWith("me.pins.") ||
-        id.startsWith("me.profile-photo") ||
-        id.startsWith("profile.presence.") ||
-        id.startsWith("profile.away.") ||
-        // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
-        id.startsWith("course.") ||
-        // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
-        // {status} body the two older evidence routes keep.
-        id.startsWith("evidence.log-") ||
-        // PORUKE-SRV: the conversation routes answer the problem body.
-        id.startsWith("messages.") ||
-        // LTI13-SRV: the signed-in LTI routes answer the problem body.
-        id.startsWith("lti.")
-          ? expect.objectContaining({ code: "unauthorized" })
-          : id.startsWith("ops.")
-            ? expect.objectContaining({ code: "unauthenticated" })
-            : EVIDENCE_401;
-      expect([id, answer.status, body]).toEqual([id, 401, old]);
-      const spec = MOUNTED.find((r) => r.contract.id === id)?.contract.errors.find(
-        (e) => e.status === 401,
-      );
-      expect(Value.Check(spec?.body as never, body)).toBe(true);
-    }
-    expect(await savedLocale(token)).toEqual(["en"]);
-    // Only the two reports submitted with the live session were written.
-    expect(await storedReports(token)).toBe(2);
-  });
+  it.each(SESSION_PARTS)(
+    "T0, T1: live before logout, then 401 of each route's contract with the old cookie, part $part",
+    async ({ ids }) => {
+      const [token = ""] = await signIn(1);
+      await expectLive(token, ids);
+      // What the live session wrote: the language and one report by each route that submits one.
+      const locale = ids.includes("profile.interface-locale.post") ? ["en"] : [];
+      const reports = ids.filter((id) => REPORTING.has(id)).length;
+      // A registration ceremony of this session, signed before logout and sent after it.
+      const issued = await post("/api/v1/auth/webauthn/challenge", token, {
+        purpose: "registration",
+      });
+      const { challenge } = (await issued.json()) as { challenge: string };
+      const made = createSoftwareAuthenticator({
+        rpId: new URL(ORIGIN).hostname,
+        origin: ORIGIN,
+      }).register(Buffer.from(challenge, "base64url"));
+      const registration = {
+        clientDataJSON: made.clientDataJSON.toString("base64url"),
+        authenticatorData: made.authenticatorData.toString("base64url"),
+        credentialId: made.credentialId.toString("base64url"),
+      };
+      await expectSignedOut(await post("/api/v1/auth/logout", token));
+      expect(await sessionEnd(token)).toMatchObject({ reason: "logout" });
+      expect(await savedLocale(token)).toEqual(locale);
+      expect(await storedReports(token)).toBe(reports);
+      for (const id of ids) {
+        const answer = await call(
+          id,
+          token,
+          id === "profile.interface-locale.post"
+            ? { locale: "hr" }
+            : id === "auth.webauthn-registration.post"
+              ? registration
+              : undefined,
+        );
+        const body: unknown = await answer.json();
+        const old =
+          id.startsWith("settings.") ||
+          id.startsWith("profile.") ||
+          id === "support.problem-report.post" ||
+          id === "support.problem-reports.post" ||
+          id === "support.problem-reports.get" ||
+          id === "support.problem-report-status.post" ||
+          id === "support.problem-report-escalations.post" ||
+          id === "support.my-problem-reports.get" ||
+          id === "support.network-tools.get" ||
+          id === "support.network-tool-runs.post" ||
+          id === "infrastructure.permission.get" ||
+          // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
+          id === "app-admin.me.get" ||
+          // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
+          id === "app-admin.lekta-faculty-requests.get" ||
+          // LM-POPRAVI-SRV: the list and the change answer the problem body too.
+          id.startsWith("app-admin.lekta-editor-repair.") ||
+          id.startsWith("lekta.") ||
+          id === "platform.service-notices.get" ||
+          id === "infrastructure.metrics.get" ||
+          id === "sources.lookup.post" ||
+          id === "sources.lookup-url.post" ||
+          id === "sources.search.post" ||
+          id.startsWith("citations.") ||
+          id === "course.aggregate.get" ||
+          id.startsWith("analysis.") ||
+          id.startsWith("institution.") ||
+          id.startsWith("teacher.") ||
+          id.startsWith("notifications.") ||
+          id.startsWith("live.") ||
+          id.startsWith("collaboration.") ||
+          id.startsWith("projection.") ||
+          id.startsWith("student.") ||
+          id.startsWith("student-work.") ||
+          id.startsWith("work.") ||
+          id.startsWith("cloud-imports.") ||
+          id.startsWith("gdocs.") ||
+          id.startsWith("push.") ||
+          id.startsWith("mentorship.") ||
+          id.startsWith("practice.") ||
+          id.startsWith("peer-review.") ||
+          id.startsWith("auth.webauthn-") ||
+          // IDE-2FA-SRV-RUTE: the second factor routes answer the problem body, as WebAuthn does.
+          id.startsWith("auth.second-factor.") ||
+          id.startsWith("auth.totp-") ||
+          id.startsWith("me.pins.") ||
+          id.startsWith("me.profile-photo") ||
+          id.startsWith("profile.presence.") ||
+          id.startsWith("profile.away.") ||
+          // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
+          id.startsWith("course.") ||
+          // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
+          // {status} body the two older evidence routes keep.
+          id.startsWith("evidence.log-") ||
+          // PORUKE-SRV: the conversation routes answer the problem body.
+          id.startsWith("messages.") ||
+          // LTI13-SRV: the signed-in LTI routes answer the problem body.
+          id.startsWith("lti.")
+            ? expect.objectContaining({ code: "unauthorized" })
+            : id.startsWith("ops.")
+              ? expect.objectContaining({ code: "unauthenticated" })
+              : EVIDENCE_401;
+        expect([id, answer.status, body]).toEqual([id, 401, old]);
+        const spec = MOUNTED.find((r) => r.contract.id === id)?.contract.errors.find(
+          (e) => e.status === 401,
+        );
+        expect(Value.Check(spec?.body as never, body)).toBe(true);
+      }
+      expect(await savedLocale(token)).toEqual(locale);
+      // Only the reports submitted with the live session were written.
+      expect(await storedReports(token)).toBe(reports);
+    },
+  );
 
   it("the owner submitted-round route rejects a logged-out session", async () => {
     const [token = ""] = await signIn(1);

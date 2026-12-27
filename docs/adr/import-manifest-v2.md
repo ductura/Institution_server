@@ -76,7 +76,7 @@ Zadatak UVOZ-DOCX-FUSNOTE-SRV. Vlasnik je odobrio: (a) novu aditivnu rutu uvoza 
 
 ### 5.1 Manifest
 
-- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` ili `5` za DOCX, `2` za PDF i ODT. `5` daje samo pregled s popisima `work.imports.preview-lists.post` (ED-POB-120-SRV); on se ne sprema, a dodavanje u rad (`append-v4.ts`) i dalje prima samo `4`. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
+- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` ili `5` za DOCX, `2` za PDF i ODT. `5` daju samo pregledi s popisima `work.imports.preview-lists.post` (ED-POB-120-SRV) i `work.imports.review.post` (UVOZ-PREGLED-BEZ-SLIKA-SRV); oni se ne spremaju, a dodavanje u rad (`append-v4.ts`) i dalje prima samo `4`. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
 - `omitted` je popis `{omittedKind, count}`, `count ≥ 1`, svaka vrsta najviše jednom, kanonskim redom (redoslijed kodnih jedinica, kao JCS): `comment`, `endnote`, `equation`, `field`, `footnote`, `headerFooter`, `image`, `table`, `textBox`. Samo vrsta i broj: nikad tekst, autor, datum ni naziv datoteke (M1, M15, K8, D-292).
 - Uz `pdf` i `odt` ključa `omitted` nema, jer njihovi čitači ništa ne broje. Prazan popis značio bi „ništa nije izostavljeno”, a to nitko nije provjerio.
 - B3: poslužitelj popis računa sam; razlika daje novi kod `OMITTED_MISMATCH` (popis `IMPORT_MANIFEST_V2_REJECT_CODES`). Kodovi v1 se ne mijenjaju.

@@ -3,12 +3,19 @@
 // values only.
 import { Value } from "@sinclair/typebox/value";
 import { strToU8, zipSync } from "fflate";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MAX_IMPORT_RAW_BYTES, ROUTES } from "../../contracts/index.ts";
+import { errorBody, MAX_IMPORT_RAW_BYTES, ROUTES } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import type { ImportImageStore } from "../attachments/index.ts";
-import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import {
+  createAccountRateLimiter,
+  createDatabases,
+  createLayers,
+  readRateLimitConfig,
+  startServer,
+  type Running,
+} from "../index.ts";
 
 import { CEILING_IMPORT_SIZE_LIMITER, createImportRoutesFor } from "./index.ts";
 
@@ -77,15 +84,19 @@ beforeEach(async () => {
 });
 afterEach(() => server.close());
 
-const send = (route = "preview-lists", fileBase64 = docx()) =>
+/** What a request sends in place of a valid body and its headers. */
+type Changed = { body?: string; headers?: Record<string, string> };
+
+const send = (route = "preview-lists", fileBase64 = docx(), changed: Changed = {}) =>
   fetch(`http://127.0.0.1:${server.port}/api/v1/works/izmisljeni-rad/imports/${route}`, {
     method: "POST",
     headers: {
       origin: ORIGIN,
       "content-type": "application/json",
       cookie: `__Host-ductus_session=${TOKEN}`,
+      ...changed.headers,
     },
-    body: JSON.stringify({ fileBase64, fileName: "Seminar.docx" }),
+    body: changed.body ?? JSON.stringify({ fileBase64, fileName: "Seminar.docx" }),
   });
 
 type Preview = {
@@ -208,4 +219,89 @@ it("holds the file limits of the preview with lists", async () => {
     expect((await send(route, above)).status).toBe(413);
     expect((await send(route, Buffer.from("%PDF-1.7").toString("base64"))).status).toBe(422);
   }
+});
+
+const answers = (outcome: string) => () =>
+  query.mockReset().mockResolvedValue({ rows: [{ outcome }], rowCount: 1 });
+const fails = (code: string) => () =>
+  query.mockReset().mockRejectedValue(Object.assign(new Error("izmišljena greška"), { code }));
+const NOTHING = () => undefined;
+const headers = (changed: Record<string, string>): Changed => ({ headers: changed });
+const upload = (bytes: Uint8Array): Changed => ({
+  body: JSON.stringify({ fileBase64: Buffer.from(bytes).toString("base64"), fileName: null }),
+});
+
+describe.each([
+  { route: "preview-lists", contract: CONTRACT },
+  { route: "review", contract: REVIEW },
+])("every refusal of $route has the published body", ({ route, contract }) => {
+  it.each<[string, number, string, () => unknown, Changed]>([
+    ["no session", 401, "unauthorized", NOTHING, headers({ cookie: "" })],
+    ["another origin", 403, "origin_mismatch", NOTHING, headers({ origin: "https://x.invalid" })],
+    ["a submitted work", 403, "import_not_allowed", answers("not_allowed"), {}],
+    ["another's work", 404, "not_found", fails("ZD403"), {}],
+    [
+      "a large file",
+      413,
+      "body_too_large",
+      NOTHING,
+      upload(Buffer.alloc(MAX_IMPORT_RAW_BYTES + 1)),
+    ],
+    [
+      "another media type",
+      415,
+      "unsupported_media_type",
+      NOTHING,
+      headers({ "content-type": "text/plain" }),
+    ],
+    ["a body that is not JSON", 400, "invalid_json", NOTHING, { body: "{" }],
+    ["a body of another shape", 422, "invalid_input", NOTHING, { body: '{"fileName":null}' }],
+    ["a file that is no DOCX", 422, "invalid_document", NOTHING, upload(Buffer.from("%PDF-1.7"))],
+    ["a database that fails", 503, "unavailable", fails("08006"), {}],
+  ])("%s: %i %s", async (_name, status, code, arrange, changed) => {
+    arrange();
+    const response = await send(route, undefined, changed);
+    const body = (await response.json()) as { error: string };
+    expect([response.status, body.error]).toEqual([status, code]);
+    const published = contract.errors.find((e) => e.status === status && e.code === code);
+    expect(published).toBeDefined();
+    const schema = published!.body ?? errorBody(code, status);
+    expect(typeof schema === "object" && Value.Check(schema, body)).toBe(true);
+    expect(store).not.toHaveBeenCalled();
+  });
+});
+
+it("counts the requests of an account on both previews by the same limit", async () => {
+  await server.close();
+  const { limits } = readRateLimitConfig({
+    ["DUCTURA_RATE_LIMIT_DEFAULT_PER_ACCOUNT"]: "2",
+  });
+  server = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    databases: createDatabases(),
+    routes: createAccountRateLimiter(
+      limits,
+      {
+        currentActor: async () => ({ userId: "demo-a", institutionId: "demo-faculty" }),
+        currentActorWithInstitution: async () => ({
+          userId: null,
+          institutionId: null,
+          institutionSlug: null,
+        }),
+      },
+      () => 0,
+    )(createImportRoutesFor({ withActor }, CEILING_IMPORT_SIZE_LIMITER, store)),
+  });
+  const statuses = async (route: string) => {
+    const list: number[] = [];
+    for (let n = 0; n < 12; n += 1) list.push((await send(route)).status);
+    return list;
+  };
+  store.mockResolvedValue(STORED);
+  const existing = await statuses("preview-lists");
+  expect(existing).toContain(200);
+  expect(existing).toContain(429);
+  expect(await statuses("review")).toEqual(existing);
 });
