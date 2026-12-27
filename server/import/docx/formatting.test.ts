@@ -81,6 +81,8 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["fontSize", p(r('<w:sz w:val="40"/>')), p(r('<w:szCs w:val="40"/>'))],
   ["headingLevel", p(r(), outline(3)), p(r(), outline(2))],
   ["headingNumber", p(r(), outline(0) + LISTED), p(r(), outline(0)), { numbering }],
+  ["hiddenText", p(r("<w:vanish/>")), p(r('<w:vanish w:val="0"/><w:webHidden/>'))],
+  ["hiddenText", p(r("<w:specVanish/>")), p(r('<w:specVanish w:val="0"/>'))],
   ["highlight", p(r('<w:highlight w:val="yellow"/>')), p(r('<w:highlight w:val="none"/>'))],
   ["highlight", p(r('<w:shd w:fill="FFFF00"/>')), p(r('<w:shd w:fill="auto"/>'))],
   ["indent", p(r(), '<w:ind w:left="720"/>'), p(r(), '<w:ind w:left="0"/>')],
@@ -249,10 +251,65 @@ it("reads each style element once, however many styles are based on it", () => {
   expect([...new Set(reads.values())]).toEqual([1]);
 });
 
+describe("hidden text, which the content shows", () => {
+  const vanish = "<w:rPr><w:vanish/></w:rPr>";
+  const styles =
+    style("Base", "paragraph", vanish) +
+    style("Below", "paragraph", '<w:basedOn w:val="Base"/>') +
+    style("Shown", "paragraph", '<w:basedOn w:val="Base"/><w:rPr><w:vanish w:val="0"/></w:rPr>') +
+    style("Special", "paragraph", "<w:rPr><w:specVanish/></w:rPr>") +
+    style("Hidden", "character", vanish) +
+    style("Hyperlink", "character", `<w:rPr><w:color w:val="0563C1"/><w:vanish/></w:rPr>`) +
+    style("H1", "paragraph", '<w:rPr><w:color w:val="2F5496"/><w:vanish/></w:rPr>', "heading 1") +
+    style("Q", "paragraph", vanish, "Quote");
+  const named = (id: string, runs = r()) => p(runs, `<w:pStyle w:val="${id}"/>`);
+
+  it.each(["Base", "Below", "Special", "H1", "Q"])("counts it from the style %s", (id) => {
+    expect(lost(named(id), { styles })).toEqual({ hiddenText: 1 });
+  });
+  it("counts it from a character style and the style of a link", () => {
+    expect(lost(p(r('<w:rStyle w:val="Hidden"/>')), { styles })).toEqual({ hiddenText: 1 });
+    expect(lost(p(r('<w:rStyle w:val="Hyperlink"/>')), { styles })).toEqual({ hiddenText: 1 });
+  });
+  it("counts none where the text is shown again", () => {
+    expect(lost(named("Shown"), { styles })).toEqual({});
+    expect(lost(named("Base", r('<w:vanish w:val="0"/>')), { styles })).toEqual({});
+    // Hidden by both styles is shown, as for every toggle.
+    expect(lost(named("Base", r('<w:rStyle w:val="Hidden"/>')), { styles })).toEqual({});
+  });
+  it("counts stretches, in cells and footnotes too, and keeps the text", () => {
+    const hidden = r("<w:vanish/>", "skriveno");
+    expect(lost(p(hidden + hidden + r() + hidden))).toEqual({ hiddenText: 2 });
+    expect(lost(cell(p(hidden)))).toEqual({ hiddenText: 1 });
+    expect(lost(p(r() + NOTE), note(hidden))).toEqual({ hiddenText: 1 });
+    expect(JSON.stringify(read(p(hidden)).content)).toContain("skriveno");
+  });
+  it("counts neither deleted text nor a hidden end of a paragraph", () => {
+    const deleted = `<w:del><w:r><w:rPr><w:vanish/></w:rPr><w:delText>x</w:delText></w:r></w:del>`;
+    const result = read(p(r() + deleted, vanish));
+    expect(result.formattingOmitted).toEqual([]);
+    expect(result.traces).toEqual([{ traceKind: "deletion", count: 1 }]);
+  });
+});
+
 describe("formatting in footnotes and tables", () => {
   it("counts the text of a footnote, which carries no mark", () => {
     expect(lost(p(r() + NOTE), note(r("<w:i/>")))).toEqual({ italic: 1 });
     expect(lost(p(r() + NOTE), note(r()))).toEqual({});
+  });
+  it("counts a heading a style names in a footnote as a heading, not by its look", () => {
+    const styles =
+      style("N", "paragraph", "<w:rPr><w:b/></w:rPr>", "heading 1") +
+      style("O", "paragraph", `<w:basedOn w:val="N"/>`) +
+      style("L", "paragraph", `<w:pPr>${LISTED}</w:pPr>`) +
+      style("Q", "paragraph", "<w:rPr><w:i/></w:rPr>", "Quote");
+    const inNote = (id: string, runs = r()) =>
+      lost(p(r() + NOTE), { styles, footnotes: noteOf(p(runs, `<w:pStyle w:val="${id}"/>`)) });
+    expect(inNote("N")).toEqual({ headingLevel: 1 });
+    expect(inNote("O")).toEqual({ headingLevel: 1 });
+    expect(inNote("N", r("<w:i/>"))).toEqual({ headingLevel: 1, italic: 1 });
+    expect(inNote("L")).toEqual({ listMarker: 1 });
+    expect(inNote("Q")).toEqual({ italic: 1 });
   });
   it("counts a footnote left out whole only as a footnote", () => {
     const long = read(p(r() + NOTE), note(r("<w:i/>", "a".repeat(20_000))));

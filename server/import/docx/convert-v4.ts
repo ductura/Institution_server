@@ -58,6 +58,7 @@ import {
   commentCount,
   isW,
   readBlocks,
+  readStyles,
   valOf,
   W_NS,
   walkDocument,
@@ -270,15 +271,29 @@ function countOther(
   graphic(element);
 }
 
+const COMMAND_END = /\\[A-Za-z]+$/u;
+/** `text` after LaTeX kept as text: a space where its first letter would run into a command. */
+const afterTex = (tex: string, text: string) =>
+  COMMAND_END.test(tex) && /^\p{L}/u.test(text) ? ` ${text}` : text;
+
 /** The text runs joined, without footnote references (each counted as left out). */
 function plainText(runs: readonly Run[], omit: Omit): string {
   let text = "";
+  /** The LaTeX the text ends with, if it does. */
+  let tex = "";
   for (const run of runs) {
-    if ("text" in run) text += cleanText(run.text);
-    else if ("formula" in run) {
+    if ("text" in run) {
+      const next = cleanText(run.text);
+      if (next === "") continue;
+      text += afterTex(tex, next);
+      tex = "";
+    } else if ("formula" in run) {
       // A table cell or footnote holds text only: the LaTeX stays there, and is counted.
       omit("equation");
-      text += cleanText(run.formula);
+      const next = cleanText(run.formula);
+      if (next === "") continue;
+      text += afterTex(tex, next);
+      tex = next;
     } else omit("footnote");
   }
   return text;
@@ -313,6 +328,8 @@ type Reader = {
 function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): InlineNodeV4[] {
   const nodes: InlineNodeV4[] = [];
   let group: { marks: MarkV4[]; parts: string[] } | undefined;
+  /** The LaTeX the last text ends with, if it does. */
+  let lastTex = "";
   const emit = (node: InlineNodeV4) => {
     reader.charge(jsonBytes(node) + (nodes.length === 0 ? 0 : 1));
     nodes.push(node);
@@ -324,6 +341,7 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
   };
   for (const item of runs) {
     let run: TextRun;
+    let ownTex = "";
     if ("formula" in item) {
       const tex = cleanText(item.formula).trim();
       if (
@@ -333,6 +351,7 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
         isAllowedTrimmedText(tex, MAX_INLINE_FORMULA_TEX_CODE_POINTS)
       ) {
         flush();
+        lastTex = "";
         emit({ type: "inlineFormula", tex });
         continue;
       }
@@ -340,17 +359,21 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
       reader.omit("equation");
       if (tex === "") continue;
       run = { text: tex, marks: [] };
+      ownTex = tex;
     } else if (!("text" in item)) {
       const text = atoms ? reader.footnote(item.footnote) : null;
       if (text === null) reader.omit("footnote");
       else {
         flush();
+        lastTex = "";
         emit({ type: "footnote", text });
       }
       continue;
     } else run = item;
-    const text = cleanText(run.text);
-    if (text === "") continue;
+    const clean = cleanText(run.text);
+    if (clean === "") continue;
+    const text = afterTex(lastTex, clean);
+    lastTex = ownTex;
     const marks: MarkV4[] = [...run.marks];
     if (run.underline && !reader.basic) marks.push("underline");
     marks.push("imported");
@@ -439,6 +462,7 @@ function textSink(
 ): V4Sink {
   const sink: V4Sink = {
     omit,
+    footnote: place === "footnote",
     // An item in a cell is counted as Word counts it, so the list goes on right after the table.
     ...(lists === undefined ? {} : { lists }),
     ...(formatting === undefined ? {} : { formatting }),
@@ -568,7 +592,7 @@ function isSimpleTable(table: XmlElement): boolean {
 /** The footnote texts by id, each read once and only when referenced. */
 function footnoteReader(
   footnotes: XmlElement | null,
-  styles: Context["styles"],
+  stylesPart: XmlElement | null,
   omit: Omit,
   formatting: Formatting | undefined,
 ): (id: string) => string | null {
@@ -582,6 +606,8 @@ function footnoteReader(
     }
   }
   const cache = new Map<string, string | null>();
+  // Styles only name block kinds. A footnote gives text alone, so only the counts need them.
+  let styles: Context["styles"] | undefined;
   return (id) => {
     if (cache.has(id)) return cache.get(id)!;
     const note = byId.get(id);
@@ -589,6 +615,7 @@ function footnoteReader(
     if (note !== undefined) {
       const parts: string[] = [];
       const saved = formatting?.save();
+      styles ??= formatting === undefined ? new Map() : readStyles(stylesPart);
       // Its own walk: footnote traces never enter the traces of the main part (as v1).
       readBlocks(note, {
         styles,
@@ -634,13 +661,12 @@ export function convertDocumentV4(
     blocks.push(node);
   };
   const formatting = lists ? createFormatting(parts.styles) : undefined;
-  // Styles only name block kinds; a footnote gives text alone, so it needs none.
   const reader: Reader = {
     omit,
     uuid,
     charge,
     basic,
-    footnote: footnoteReader(parts.footnotes, new Map(), omit, formatting),
+    footnote: footnoteReader(parts.footnotes, parts.styles, omit, formatting),
   };
 
   // Pictures met while a paragraph is read follow it as image blocks (main body only).
