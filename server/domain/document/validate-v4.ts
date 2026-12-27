@@ -16,7 +16,6 @@ import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import {
   BOX_KINDS,
   CODE_LANGUAGES,
-  DOCUMENT_SCHEMA_VERSION_V3,
   DOCUMENT_SCHEMA_VERSION_V4,
   DOCUMENT_SCHEMA_VERSION_V5,
   FOOTNOTE_CONTENT_MARKS,
@@ -425,8 +424,7 @@ function validateAtom(
 ): InlineNodeV5 | null {
   if (raw.type === "footnote") return validateFootnoteV4(raw, path, version, errors);
   if (raw.type === "crossReference") return validateCrossReference(raw, path, errors);
-  if (raw.type === "citation")
-    return validateCitation(raw, path, DOCUMENT_SCHEMA_VERSION_V3, errors);
+  if (raw.type === "citation") return validateCitation(raw, path, version, errors);
   checkUnknownFields(raw, INLINE_FORMULA_FIELDS, path, errors);
   const tex = optionalText(
     raw,
@@ -519,7 +517,7 @@ function validateFootnoteContent(
     const type = isPlainObject(item) ? item.type : undefined;
     if (type === "citation") {
       previous = null;
-      const citation = validateCitation(item as Raw, itemPath, DOCUMENT_SCHEMA_VERSION_V3, errors);
+      const citation = validateCitation(item as Raw, itemPath, version, errors);
       if (citation) content.push(citation);
       return;
     }

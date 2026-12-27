@@ -1305,6 +1305,12 @@ SELECT bag_eq(
     'work_interview_get(p_document_id text) definer app',
     'add_work_interview_question(p_document_id text, p_paragraph_ref text, p_question_text text) definer app',
     'remove_work_interview_question(p_document_id text, p_question_id uuid) definer app',
+    'work_interview_question_json(q institution.work_interview_question, p_actor_id uuid)',
+    'work_interview_question_for_change(c record, p_question_id uuid)',
+    'close_work_interview_question(p_document_id text, p_question_id uuid, p_system_error boolean, p_reason text) definer app',
+    'rubric_criterion_title(p_assignment_id uuid, p_version integer, p_criterion_id text)',
+    'work_interview_question_criterion(q institution.work_interview_question)',
+    'set_work_interview_question_criterion(p_document_id text, p_question_id uuid, p_rubric_version integer, p_criterion_id text) definer app',
     'invite_work_interview(p_document_id text) definer app',
     'set_work_interview_appointment(p_document_id text, p_slot_id uuid, p_place text, p_at timestamp with time zone) definer app',
     'mark_work_interview_held(p_document_id text, p_date date) definer app',
@@ -6756,6 +6762,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.admin_faculty_ai_records()'),
   ('institution.admin_publish_faculty_ai_record(text,integer,jsonb)'),
   ('institution.admin_check_faculty_ai_record(text,integer)'),
+  -- OC-55: every actor and case is in 530-work-interview-question-closing.sql.
+  ('institution.close_work_interview_question(text,uuid,boolean,text)'),
+  -- OC-54: every actor and case is in 531-work-interview-question-criterion.sql.
+  ('institution.set_work_interview_question_criterion(text,uuid,integer,text)'),
   -- SRV-OBAV-ARHIVA: every actor and case is in 316-notification-archive.sql.
   ('institution.archive_notification(uuid)'), ('institution.snooze_notification(uuid,timestamp with time zone)'),
   ('institution.restore_notification(uuid)'), ('institution.notification_states(uuid[])'),

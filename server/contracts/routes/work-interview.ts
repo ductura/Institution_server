@@ -33,6 +33,27 @@ const Text = (maxLength: number) => Type.String({ minLength: 1, maxLength });
 /** The interview is kept 30 days without an invitation (O1); one constant, in SQL. */
 export const WORK_INTERVIEW_DRAFT_DAYS = 30;
 
+/**
+ * How a question was closed (OC-55): whether the cause was a system error, checked first, and the
+ * reason in the teacher's words. Closing is final and says nothing about the work itself.
+ */
+const Closing = closed({
+  closedAt: Instant,
+  systemError: Type.Boolean(),
+  reason: Text(2000),
+});
+const CriterionId = Type.String({ pattern: "^[a-z0-9][a-z0-9_-]{0,31}$" });
+const RubricVersion = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+/**
+ * The rubric criterion a teacher linked the question to by hand (OC-54). It says only which
+ * criterion the question is about. At rubricVersion 0 the title is the message key
+ * workingCriteria.<id>, as in the student's rubric.
+ */
+const Criterion = closed({
+  rubricVersion: RubricVersion,
+  criterionId: CriterionId,
+  title: Type.String({ minLength: 1, maxLength: 120 }),
+});
 const Question = closed({
   id: Id,
   /** The paragraph the question is about; null is a general question. */
@@ -41,6 +62,10 @@ const Question = closed({
   createdAt: Instant,
   /** True for the caller's own question: before the invitation only those are read. */
   mine: Type.Boolean(),
+  /** Present only on a closed question. */
+  closing: Type.Optional(Closing),
+  /** Present only on a linked question, and to the student only while the criterion is in the rubric they read. */
+  criterion: Type.Optional(Criterion),
 });
 const Explanation = closed({
   id: Id,
@@ -145,6 +170,45 @@ export const workInterviewRoutes = [
     request: { params: closed({ documentId: DocumentId, questionId: Id }) },
     responses: [{ status: 204, description: "removed" }],
     errors: [...errors, ...originGuard],
+  }),
+  defineRoute({
+    id: "work.interview-question-close.post",
+    method: "POST",
+    path: `${PATH}/questions/{questionId}/close`,
+    inventory: "app/api/works/[documentId]/interview/questions/[questionId]/close/route.ts",
+    access: "owner_or_course_teacher",
+    summary:
+      "A teacher of the work closes a question after the invitation, once, with a reason. The first step is the check whether the cause is a system error, so systemError is required and has no default. The student reads the closing and may still explain. Before the invitation, and for a question already closed, 409; an unknown question 403. A closed question is not removed (403).",
+    request: {
+      contentType: "application/json",
+      maxBodyBytes: 16_384,
+      params: closed({ documentId: DocumentId, questionId: Id }),
+      body: closed({ systemError: Type.Boolean(), reason: Text(2000) }),
+    },
+    responses: [{ status: 200, description: "the closed question", body: Question }],
+    errors: [...mutationErrors, error(409, "conflict")],
+  }),
+  defineRoute({
+    id: "work.interview-question-criterion.put",
+    method: "PUT",
+    path: `${PATH}/questions/{questionId}/criterion`,
+    inventory: "app/api/works/[documentId]/interview/questions/[questionId]/criterion/route.ts",
+    access: "owner_or_course_teacher",
+    summary:
+      "A teacher of the work links a question to one criterion of the assignment's rubric by hand, or removes the link with null. The link is about the conversation only: it changes no mark and no published assessment, and nothing is linked automatically. The criterion is one of the rubric version in force (version 0 are the six default criteria), otherwise 422. Before the invitation only the author of the question links it; a closed question is 409, an unknown one 403. The student reads the criterion only while it is in the rubric they read; otherwise the question carries none.",
+    request: {
+      contentType: "application/json",
+      maxBodyBytes: 1_024,
+      params: closed({ documentId: DocumentId, questionId: Id }),
+      body: closed({
+        criterion: Type.Union([
+          closed({ rubricVersion: RubricVersion, criterionId: CriterionId }),
+          Type.Null(),
+        ]),
+      }),
+    },
+    responses: [{ status: 200, description: "the question", body: Question }],
+    errors: [...mutationErrors, error(409, "conflict")],
   }),
   defineRoute({
     id: "work.interview-invite.post",
