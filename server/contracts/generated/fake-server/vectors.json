@@ -19409,6 +19409,68 @@
   },
   {
     "route": "evidence.replay.post",
+    "name": "first-page-steps-not-received",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-evidencije-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "ductus-protocol": "1"
+      },
+      "body": {
+        "documentId": "dokument-izmisljeni-zv-6",
+        "from": 0
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "arrivals": {
+          "453277d4e93ede5c10c1e3606911a74867d62ee38b33d68f87ef52ef472c5f71": {
+            "late": false,
+            "receivedAt": "2026-10-12T08:03:00.000Z"
+          }
+        },
+        "from": 0,
+        "head": {
+          "segmentCount": 1,
+          "segmentHash": "453277d4e93ede5c10c1e3606911a74867d62ee38b33d68f87ef52ef472c5f71"
+        },
+        "next": null,
+        "replayFormat": "ductus-evidence-replay-v1",
+        "resolutions": {},
+        "restores": {},
+        "resumeDocuments": {},
+        "segmentCount": 1,
+        "segments": [
+          "{\"canonicalization\":\"RFC8785-JCS\",\"captureContext\":{\"editorModel\":\"prosemirror\",\"transactionFormat\":\"ductus-edit-steps-v1\"},\"documentId\":\"dokument-izmisljeni-zv-6\",\"events\":[{\"afterDocumentHash\":\"d51563468ff4df2afb2a6f7909c7426108a7e0b1425fa7e6847d71f3e5419d1e\",\"beforeDocumentHash\":\"df89679f4a77a27f4c669a12c443a728423d36f1247b693733c96b455f172535\",\"sequence\":1,\"source\":\"unattributed\",\"steps\":[{\"from\":1,\"slice\":{\"content\":[{\"text\":\"Izmišljeni početak o čaju i šumi. \",\"type\":\"text\"}]},\"stepType\":\"replace\",\"to\":1}],\"touchedNodeIds\":[\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\"]},{\"afterDocumentHash\":\"c4653a345dc2b69e192e1cccc63c6bdaec210c1d806da446d2150bdf38e1111f\",\"beforeDocumentHash\":\"d51563468ff4df2afb2a6f7909c7426108a7e0b1425fa7e6847d71f3e5419d1e\",\"sequence\":2,\"source\":\"unattributed\",\"steps\":[{\"from\":35,\"slice\":{\"content\":[{\"text\":\"Zalijepljeni dio 😀. \",\"type\":\"text\"}]},\"stepType\":\"replace\",\"to\":35},{\"from\":1,\"slice\":{\"content\":[{\"text\":\"Đ: \",\"type\":\"text\"}]},\"stepType\":\"replace\",\"to\":1}],\"touchedNodeIds\":[\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\"]}],\"evidenceProfileId\":\"standard-v1\",\"evidenceSchema\":\"ductus-evidence-segment-v2\",\"finalDocumentHash\":\"c4653a345dc2b69e192e1cccc63c6bdaec210c1d806da446d2150bdf38e1111f\",\"hashAlgorithm\":\"sha256\",\"initialDocumentHash\":\"df89679f4a77a27f4c669a12c443a728423d36f1247b693733c96b455f172535\",\"observedEndedAt\":\"2026-10-12T08:02:00.000Z\",\"observedStartedAt\":\"2026-10-12T08:01:00.000Z\",\"predecessorSegmentHash\":null,\"segmentId\":\"odsjecak-zv-1\",\"sequenceFrom\":1,\"sequenceTo\":2,\"sessionId\":\"sesija-izmisljena-zv-1\"}"
+        ],
+        "sessions": [
+          {
+            "endedAt": "2026-10-12T08:03:00.000Z",
+            "firstIndex": 0,
+            "lastIndex": 0,
+            "number": 1,
+            "startedAt": "2026-10-12T08:03:00.000Z"
+          }
+        ],
+        "startDocument": "{\"nodes\":[{\"children\":[],\"id\":\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\",\"type\":\"paragraph\"},{\"children\":[],\"id\":\"8b3e2d71-6c4f-4a90-b5d2-e17f0a9c3b46\",\"type\":\"paragraph\"}],\"schemaVersion\":1}",
+        "stepsNotReceived": {
+          "453277d4e93ede5c10c1e3606911a74867d62ee38b33d68f87ef52ef472c5f71": {
+            "statedBy": "client"
+          }
+        },
+        "suggestions": {}
+      }
+    }
+  },
+  {
+    "route": "evidence.replay.post",
     "name": "empty-record",
     "request": {
       "headers": {
@@ -117311,7 +117373,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.502.0",
+        "apiVersion": "1.505.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -117327,7 +117389,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.502.0",
+        "apiVersion": "1.505.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.502.0",
+    "version": "1.505.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -26140,6 +26140,24 @@
                             },
                             "late": {
                               "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "stepsNotReceived": {
+                      "additionalProperties": false,
+                      "description": "Per segment hash on this page whose commit carried `stepsNotReceived`: the client stated that earlier steps from the device were not received. It is the client's own statement and names no cause, no number of steps and nothing of the writer. Present only when a segment of the page has it; the same for owner and teacher. Since 1.505.0.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["statedBy"],
+                          "properties": {
+                            "statedBy": {
+                              "const": "client",
+                              "type": "string"
                             }
                           }
                         }
