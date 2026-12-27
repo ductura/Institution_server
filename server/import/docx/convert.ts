@@ -24,20 +24,28 @@ import {
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
+import type { Formatting, FormattingKind } from "./formatting.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
 export type BlockKind =
   | { kind: "paragraph" }
-  | { kind: "heading"; level: HeadingLevel }
+  /** `deep` is a level below the three a document has; `numbered` has a number or marker in Word. */
+  | { kind: "heading"; level: HeadingLevel; deep?: true; numbered?: true }
   | { kind: "bulletItem" }
-  | { kind: "quote" };
+  | { kind: "quote"; numbered?: true };
 /** A list item as its Word list shows it; only the reader of document v5 (numbering.ts) makes one. */
 export type ListKind =
   | { kind: "bulletItem"; level: ListLevelV5; listStyle?: BulletListStyle }
   | { kind: "orderedItem"; level: ListLevelV5; listStyle?: OrderedListStyle; number: number };
-export type TextRun = { text: string; marks: Mark[]; underline?: boolean };
+export type TextRun = {
+  text: string;
+  marks: Mark[];
+  underline?: boolean;
+  /** The formatting it shows in Word, carried or not; only with `V4Sink.formatting`. */
+  formatting?: readonly FormattingKind[];
+};
 /** A footnote reference in the text; only the v4 reader (convert-v4.ts) makes one. */
 export type FootnoteRun = { footnote: string };
 /**
@@ -66,7 +74,7 @@ export const valOf = (element: XmlElement | undefined) =>
   element === undefined ? undefined : attributeOf(element, W_NS, "val");
 
 /** A w:b or w:i toggle: present without a value, or with a true value. */
-function toggle(element: XmlElement | undefined): boolean {
+export function toggle(element: XmlElement | undefined): boolean {
   if (element === undefined) return false;
   const value = valOf(element);
   return value === undefined || ["1", "true", "on"].includes(value.toLowerCase());
@@ -183,6 +191,8 @@ export type V4Sink = {
     kind: BlockKind,
     styles: Context["styles"],
   ) => BlockKind | ListKind;
+  /** Counts the formatting the content leaves out (formatting.ts); without it none is. */
+  readonly formatting?: Formatting;
   /** A table, in place of reading its cells as paragraphs. */
   table(table: XmlElement, context: Context): void;
 };
@@ -224,7 +234,12 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
         context.v4?.omit("field");
         collectRuns(child, context, runs);
         break;
-      case "hyperlink":
+      case "hyperlink": {
+        const before = runs.length;
+        collectRuns(child, context, runs);
+        context.v4?.formatting?.link(child, runs.slice(before));
+        break;
+      }
       case "smartTag":
       case "customXml":
       case "moveTo":
@@ -258,11 +273,18 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
     if (childW(rPr, "ins") !== undefined) context.traces.insertion += 1;
     if (childW(rPr, "del") !== undefined) context.traces.deletion += 1;
   }
+  const lost = context.v4?.formatting;
+  const formatting = lost?.run(rPr);
   const inInstruction = () => context.fields.open?.instruction === true;
   let text = "";
   const flush = () => {
     if (text === "") return;
-    runs.push({ text, marks: canonicalMarks(marks), ...(underline ? { underline } : {}) });
+    runs.push({
+      text,
+      marks: canonicalMarks(marks),
+      ...(underline ? { underline } : {}),
+      ...(formatting === undefined ? {} : { formatting }),
+    });
     text = "";
   };
   for (const child of elementsOf(run)) {
@@ -285,13 +307,25 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       }
       case "t":
         if (!inInstruction()) {
-          text += child.children.filter((c): c is string => typeof c === "string").join("");
+          const typed = child.children.filter((c): c is string => typeof c === "string").join("");
+          lost?.typed(typed);
+          text += typed;
         }
         break;
       case "tab":
       case "br":
       case "cr":
-        if (!inInstruction()) text += " ";
+        if (inInstruction()) break;
+        text += " ";
+        if (child.local === "tab") lost?.lose("tab");
+        else {
+          const type = attributeOf(child, W_NS, "type");
+          lost?.lose(type === "page" || type === "column" ? "pageBreak" : "lineBreak");
+        }
+        break;
+      case "sym":
+        // A character of a symbol font, named by its code there: it has no text to keep.
+        if (!inInstruction()) lost?.lose("symbol");
         break;
       case "noBreakHyphen":
         if (!inInstruction()) text += "-";
@@ -345,7 +379,8 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
   const style = styleKind(styles, valOf(pPr === undefined ? undefined : childW(pPr, "pStyle")));
   const outline = outlineLevel(pPr) ?? style.outline;
   if (outline !== undefined && outline <= 8) {
-    return { kind: "heading", level: Math.min(outline + 1, 3) as HeadingLevel };
+    const level = Math.min(outline + 1, 3) as HeadingLevel;
+    return { kind: "heading", level, ...(outline > 2 ? { deep: true } : {}) };
   }
   if (style.quote) return { kind: "quote" };
   if (listOf(pPr).list || style.list) return { kind: "bulletItem" };
@@ -354,8 +389,12 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
 
 function readParagraph(paragraph: XmlElement, context: Context): void {
   const runs: Run[] = [];
-  collectRuns(paragraph, context, runs);
   const kind = blockKind(paragraph, context.styles);
+  const formatting = context.v4?.formatting;
+  const pPr = formatting === undefined ? undefined : childW(paragraph, "pPr");
+  formatting?.open(pPr, kind);
+  collectRuns(paragraph, context, runs);
+  formatting?.paragraph(pPr, runs);
   if (context.v4 !== undefined) {
     const listed = context.v4.lists?.(paragraph, kind, context.styles);
     context.v4.paragraph(listed ?? kind, runs);

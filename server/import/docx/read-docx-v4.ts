@@ -18,6 +18,7 @@ import type {
 } from "../../contracts/index.ts";
 
 import { convertDocumentV4, type ExtractedImage, type ImageAttachment } from "./convert-v4.ts";
+import type { FormattingOmitted } from "./formatting.ts";
 import { readPackage } from "./package.ts";
 import { openZip } from "./zip.ts";
 
@@ -30,6 +31,8 @@ export type DocxReadV4 =
       readonly contentCanonical: string;
       readonly traces: ImportTraceV1[];
       readonly omitted: ImportOmittedV2[];
+      /** The formatting the content does not carry; only counted with the lists, else empty. */
+      readonly formattingOmitted: FormattingOmitted[];
       /** The distinct PNG and JPEG pictures of the main part within the import bounds. */
       readonly images: readonly ExtractedImage[];
     }
@@ -98,6 +101,7 @@ export function readDocxV4(
     contentCanonical,
     traces: converted.traces,
     omitted: converted.omitted,
+    formattingOmitted: converted.formattingOmitted,
     images: found,
   };
 }

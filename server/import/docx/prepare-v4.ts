@@ -21,6 +21,7 @@ import {
 import type { RichDocument } from "../../domain/index.ts";
 
 import type { ExtractedImage, ImageAttachment } from "./convert-v4.ts";
+import type { FormattingOmitted } from "./formatting.ts";
 import { readDocxV4 } from "./read-docx-v4.ts";
 
 export type DocxImportPreviewV4 = {
@@ -34,6 +35,8 @@ export type DocxImportPreviewV4 = {
   readonly contentCanonical: string;
   readonly traces: readonly ImportTraceV1[];
   readonly omitted: readonly ImportOmittedV2[];
+  /** Outside the manifest: only the review shows it; see readDocxV4. */
+  readonly formattingOmitted: readonly FormattingOmitted[];
   readonly rawByteLength: number;
   readonly fileName: string | null;
   /** The pictures of the file (UVOZ-SLIKA); in the first pass none is in the content yet. */
@@ -105,6 +108,7 @@ export function prepareDocxImportV4(input: {
       contentCanonical: read.contentCanonical,
       traces: read.traces,
       omitted: read.omitted,
+      formattingOmitted: read.formattingOmitted,
       rawByteLength: input.bytes.length,
       fileName: input.fileName === null ? null : normalizeImportFileName(input.fileName),
       images: read.images,

@@ -122,7 +122,7 @@ const studioWorks = new WeakMap<
   { receipts: Map<string, StudioReceipt>; blocks: Map<string, StudioDetail> }
 >();
 
-type ReviewReply = Reply<"work.imports.preview-lists.post">;
+type ReviewReply = Reply<"work.imports.review.post">;
 
 /** The review of a DOCX: document v4, or v5 with its lists (ED-POB-120-SRV). */
 function previewOf(
@@ -133,6 +133,7 @@ function previewOf(
     body,
   }: Pick<Context<"work.imports.preview.post">, "state" | "account" | "params" | "body">,
   withLists: boolean,
+  review = false,
 ): ReviewReply {
   if (account === null) return { error: "unauthorized" };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -169,6 +170,7 @@ function previewOf(
       content: preview.content as ListsBody["content"],
       traces: [...preview.traces],
       omitted: [...preview.omitted],
+      ...(review ? { formattingOmitted: [...preview.formattingOmitted] } : {}),
       rawByteLength: preview.rawByteLength,
       fileName: preview.fileName,
     },
@@ -328,9 +330,10 @@ export const IMPORT_HANDLERS: Handlers = {
   "work.imports.preview-images.post": (context) =>
     previewOf(context, false) as Reply<"work.imports.preview-images.post">,
   // ED-POB-120-SRV: the same as document v5 with the lists of the DOCX.
-  "work.imports.preview-lists.post": (context) => previewOf(context, true),
+  "work.imports.preview-lists.post": (context) =>
+    previewOf(context, true) as Reply<"work.imports.preview-lists.post">,
 
-  "work.imports.review.post": (context) => previewOf(context, true),
+  "work.imports.review.post": (context) => previewOf(context, true, true),
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

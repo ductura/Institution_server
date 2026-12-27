@@ -14,15 +14,15 @@ Tijelo zahtjeva je isto kao za `work.imports.post`. Prima samo DOCX.
 
 ## Odgovor 200
 
-| Polje                        | Što                                                                                                                                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `importId`, `manifestSha256` | id i SHA-256 kanonskog manifesta `ductus-import-manifest-v2`; ništa se ne sprema, pa svaki poziv daje novi id                                                                                              |
-| `source`, `evidenceKind`     | uvijek `import` i `imported`                                                                                                                                                                               |
-| `fileFormat`                 | uvijek `docx`                                                                                                                                                                                              |
-| `content`                    | dokument v4: `paragraph`, `heading` (razina 1 do 3), `bulletItem`, `quote` i `table`; tekst s oznakama `bold`, `italic` i uvijek `imported`; fusnota kao inline atom `{ "type": "footnote", "text": "…" }` |
-| `traces`                     | tragovi kao u `work.imports.post` (`comment`, `deletion`, `insertion`, s brojem)                                                                                                                           |
-| `omitted`                    | što nije preneseno, `{ "omittedKind": "...", "count": n }`, kanonskim redom; prazan popis znači da čitač nije ništa izostavio                                                                              |
-| `rawByteLength`, `fileName`  | veličina datoteke i normalizirani naziv ili `null`                                                                                                                                                         |
+| Polje                        | Što                                                                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `importId`, `manifestSha256` | id i SHA-256 kanonskog manifesta `ductus-import-manifest-v2`; ništa se ne sprema, pa svaki poziv daje novi id                                                                                                                                                                  |
+| `source`, `evidenceKind`     | uvijek `import` i `imported`                                                                                                                                                                                                                                                   |
+| `fileFormat`                 | uvijek `docx`                                                                                                                                                                                                                                                                  |
+| `content`                    | dokument v4: `paragraph`, `heading` (razina 1 do 3), `bulletItem`, `quote` i `table`; tekst s oznakama `bold`, `italic` i uvijek `imported`; fusnota kao inline atom `{ "type": "footnote", "text": "…" }`                                                                     |
+| `traces`                     | tragovi kao u `work.imports.post` (`comment`, `deletion`, `insertion`, s brojem)                                                                                                                                                                                               |
+| `omitted`                    | što nije preneseno, `{ "omittedKind": "...", "count": n }`, kanonskim redom; prazan popis znači da čitač nije izostavio ništa s popisa vrsta niže. Iznimka: na ovoj ruti i pregledu sa slikama podcrtavanje se ne prenosi i ne broji, pa samo podcrtan tekst daje prazan popis |
+| `rawByteLength`, `fileName`  | veličina datoteke i normalizirani naziv ili `null`                                                                                                                                                                                                                             |
 
 Vrste u `omitted` (WEB ih prikazuje svojim tekstom iz kataloga poruka):
 
@@ -83,3 +83,42 @@ Granice: oblik kojeg u v5 nema postaje najbliži (`a.` postaje `a)`, `01.` posta
 `POST /api/v1/works/{documentId}/imports/review` (ugovor API-ja 1.510.0): isti ulaz, ista vrata, iste granice i greške te isti oblik odgovora kao pregled s popisima, ali se ne sprema ništa, ni privitak. `content` nema bloka `image`, a svaka slika iz DOCX-a broji se u `omitted` kao `image`, i ona koju bi pregled s popisima spremio.
 
 WEB ovu rutu zove dok student još odlučuje. Kad student prihvati uvoz, ista datoteka ide na `work.imports.preview-lists.post`, koji sprema slike i vraća sadržaj s njima. Svaki poziv daje novi `importId` i nove id-jeve blokova, pa se u rad dodaje sadržaj drugog odgovora.
+
+### Izostavljeno oblikovanje: `formattingOmitted` (UVOZ-IZOSTAVLJENO-SRV)
+
+Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, count }]`: oblikovanje koje je u DOCX-u, a nema ga **ni** u `content` ovog odgovora **ni** u sadržaju koji sprema `work.imports.post`. Ostali pregledi to polje nemaju, a `omitted` i manifest su nepromijenjeni. Poslužitelj ga šalje uvijek: `[]` znači da ništa s popisa nije izostavljeno. Polja nema samo u odgovoru starijeg poslužitelja, pa je u ugovoru neobavezno.
+
+- Uvoz danas sprema dokument v2, koji tablicu razlaže u odlomke. Zato se podebljano, kurziv, naslovi, stavke popisa i granice odlomaka u ćeliji ne broje, iako ih tablica u `content` nema. Fusnota u v2 nema, pa se njihovo oblikovanje broji.
+- Ne broji se ni ono što `content` ima, a uvoz ne sprema: jednostruko podcrtavanje običnog teksta, formule te brojevi i razine popisa. To WEB navodi zasebnom rečenicom.
+- **Brojanje se mijenja kad uvoz prijeđe na dokument v5:** tada se oblikovanje u ćeliji doista gubi i mora se početi brojiti.
+- `kind` je kratka oznaka (`^[a-z][A-Za-z0-9]{0,63}$`), jednom po popisu, poredana po abecedi. Popis oznaka **nije zatvoren**: nepoznatu oznaku WEB prikazuje općim tekstom.
+- `count` je cijeli broj od 1. Popis ima najviše 32 stavke.
+- Samo oznake i brojevi, nikad tekst, boja ni odredište poveznice.
+
+| `kind`           | Značenje za prikaz                                                                                                                                                        | `count` broji   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `alignment`      | poravnanje koje nije lijevo (sredina, desno, obostrano)                                                                                                                   | odlomke         |
+| `bold`           | podebljano u fusnoti ili iz stila                                                                                                                                         | dijelove teksta |
+| `caps`           | velika ili mala velika slova kao oblikovanje (tekst ostaje kako je upisan)                                                                                                | dijelove teksta |
+| `color`          | boja teksta koja nije crna ni automatska                                                                                                                                  | dijelove teksta |
+| `fontSize`       | veličina slova zadana u samom tekstu                                                                                                                                      | dijelove teksta |
+| `headingLevel`   | naslovi razine 4 do 9 (postaju razina 3) i naslovi u fusnoti (postaju tekst)                                                                                              | naslove         |
+| `headingNumber`  | broj ili oznaka numeriranog naslova                                                                                                                                       | naslove         |
+| `highlight`      | isticanje ili sjenčanje teksta                                                                                                                                            | dijelove teksta |
+| `indent`         | uvlaka zadana na samom odlomku                                                                                                                                            | odlomke         |
+| `italic`         | kurziv u fusnoti ili iz stila                                                                                                                                             | dijelove teksta |
+| `lineBreak`      | prijelom retka, i kraj odlomka u fusnoti (postaje razmak)                                                                                                                 | prijelome       |
+| `link`           | odredište poveznice (tekst poveznice ostaje)                                                                                                                              | poveznice       |
+| `listMarker`     | broj stavke popisa u ćeliji tablice, broj ili znak stavke u fusnoti te citata u popisu                                                                                    | stavke          |
+| `pageBreak`      | prijelom stranice, stupca ili odjeljka zadan u samom tekstu                                                                                                               | prijelome       |
+| `strikethrough`  | precrtano, jednostruko i dvostruko                                                                                                                                        | dijelove teksta |
+| `subscript`      | indeks (spušteni tekst)                                                                                                                                                   | dijelove teksta |
+| `superscript`    | eksponent (podignuti tekst)                                                                                                                                               | dijelove teksta |
+| `symbol`         | **izgubljen sadržaj**: znak iz fonta sa simbolima; umetnutog u tekstu više nema, a upisan (privatno područje Unicodea) ostaje bez svojeg fonta, pa se ne vidi kao u Wordu | znakove         |
+| `tab`            | tabulator (postaje razmak)                                                                                                                                                | tabulatore      |
+| `underline`      | jednostruko podcrtano u ćeliji tablice, fusnoti ili iz stila                                                                                                              | dijelove teksta |
+| `underlineStyle` | podcrtavanje koje nije jednostruko (dvostruko, valovito, točkasto); ne ostaje ni obično                                                                                   | dijelove teksta |
+
+Dio teksta je neprekinut niz istog oblikovanja unutar odlomka, koliko god ga Word razlomio. Izgled se čita kao u Wordu: iz samog teksta, pa stila znaka, stila odlomka i zadanih postavki datoteke; veličina, uvlaka i prijelom broje se samo kad su zadani izravno. Izgled koji naslovu, citatu i poveznici daje njihov stil ne broji se. Fusnota ili tablica izostavljena u cijelosti ostaje u `omitted` i njezino se oblikovanje ne broji dvaput.
+
+Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boje, stil tablice) i oblik oznake popisa sveden na najbliži.
