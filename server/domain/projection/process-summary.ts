@@ -145,8 +145,8 @@ function assertInput(input: unknown): asserts input is ProcessSummaryInput {
  * code points, whatever the listing threshold, 0 when there is none.
  * `deletionCount` is the number of recorded events, of any source, with at
  * least one step that removes text; typing over a selection is one deletion,
- * and writing in a table cell is none (step-text.ts). The segments are the
- * whole chain, from its start.
+ * and writing in a table cell or a footnote is none (step-text.ts). The
+ * segments are the whole chain, from its start.
  * Both count recorded actions only, never time or rhythm (PRODUCT §5 rule 4).
  */
 export function pasteAndDeletionCounts(segments: readonly EvidenceSegment[]): {

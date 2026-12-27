@@ -22,6 +22,10 @@ import type { EvidenceSegment } from "../forensics/index.ts";
  * an id, the removal of the old one next to it and, at the end of the change,
  * the old id given to the new table. Only that last step says that it is the
  * same table, so a table without an id is counted once its id is known.
+ *
+ * A footnote is one atom too, and has no id: it is known by its place alone,
+ * and an edit of it counts only the part of its text that changed. A paste or
+ * a drop counts the text of its footnotes whole.
  */
 export type EventText = { insertedCharacters: number; removesText: boolean };
 
@@ -136,19 +140,120 @@ function add(parts: readonly EventText[]): EventText {
 }
 
 /**
- * Where a position before the step is after it, null when the step removed it. Read for a table, which takes one
- * position, so a position at the end of the changed range lies behind it.
+ * Where a position before the step is after it, null when the step removed it. Read for a table or a footnote, which
+ * takes one position, so a position at the end of the changed range lies behind it.
  */
-function moved(step: Step, position: number): number | null {
+function movedBy(step: Step): (position: number) => number | null {
   const from = step.from ?? 0;
   const to = step.to ?? 0;
-  if (position < from) return position;
   const { content = [], openStart = 0, openEnd = 0 } = step.slice ?? {};
   const added = content.reduce((sum, node) => sum + sizeOf(node), 0) - openStart - openEnd;
-  if (step.stepType === "replace") return position < to ? null : position + added - (to - from);
   const { gapFrom = from, gapTo = to, insert = 0 } = step;
-  if (position >= to) return position + added - (gapFrom - from) - (to - gapTo);
-  return position >= gapFrom && position < gapTo ? position + insert - (gapFrom - from) : null;
+  return (position) => {
+    if (position < from) return position;
+    if (step.stepType === "replace") return position < to ? null : position + added - (to - from);
+    if (position >= to) return position + added - (gapFrom - from) - (to - gapTo);
+    return position >= gapFrom && position < gapTo ? position + insert - (gapFrom - from) : null;
+  };
+}
+
+type Footnote = { position: number; text: string };
+
+const footnoteText = (node: TextNode): string | null =>
+  node.type === "footnote" && typeof node.text === "string" ? node.text : null;
+
+/** The footnotes in the nodes, at any depth, in the order of their places from `start` on. */
+function footnotesIn(content: readonly TextNode[], start: number): Footnote[] {
+  const found: Footnote[] = [];
+  let position = start;
+  for (const node of content) {
+    const text = footnoteText(node);
+    if (text !== null) found.push({ position, text });
+    else if (node.content) found.push(...footnotesIn(node.content, position + 1));
+    position += sizeOf(node);
+  }
+  return found;
+}
+
+/** The footnotes of the chain as last recorded, each by its place. */
+class Footnotes {
+  /**
+   * Those known to stand in the document, parted at the last change: the ones in front of it in their order, and the
+   * ones behind it with the nearest last, whose places all lack `offset`. Writing on moves none of them one by one.
+   */
+  private before: Footnote[] = [];
+  private behind: Footnote[] = [];
+  private offset = 0;
+  /** Whether every step from the start of the chain was read, so every footnote is known. */
+  private complete = true;
+
+  /** What was written in a gap of the record is not known, so no footnote is. */
+  forget(): void {
+    this.before = [];
+    this.behind = [];
+    this.complete = false;
+  }
+
+  /**
+   * The text change of one step, from `counted`, which has its footnotes whole. Footnotes the step puts in place of
+   * others in a line of text are paired with them in order; with `whole` nothing is compared.
+   */
+  read(step: Step, whole: boolean, counted: EventText): EventText {
+    if (step.stepType !== "replace" && step.stepType !== "replaceAround") return counted;
+    const from = step.from ?? 0;
+    const to = step.to ?? 0;
+    const old = this.shift(step, from, to);
+    if (step.stepType !== "replace") return counted;
+    const { content = [], openStart = 0 } = step.slice ?? {};
+    for (const note of footnotesIn(content, from - openStart)) this.before.push(note);
+    if (from === to || step.structure === true) return counted;
+
+    const now = content.map(footnoteText).filter((text) => text !== null);
+    const oneForOne = to === from + 1 && content.length === 1 && now.length === 1;
+    // After a gap it is not known what stood here, so an edit claims nothing.
+    if (!whole && oneForOne && old.length === 0 && !this.complete) return NOTHING;
+    const changes = whole
+      ? []
+      : now.slice(0, old.length).map((text, i) => cellChange(old[i]!, text));
+    const kept = changes.reduce(
+      (sum, change, i) => sum + characters(now[i]!) - change.insertedCharacters,
+      0,
+    );
+    // Whether anything but footnotes was in the range, or some text of theirs is gone.
+    const removesText =
+      counted.removesText &&
+      (old.length < to - from ||
+        old.some((text, i) => (changes[i] ? changes[i].removesText : text !== "")));
+    return { insertedCharacters: counted.insertedCharacters - kept, removesText };
+  }
+
+  /** Moves the footnotes as the step moves them; returns the texts of those in its range. */
+  private shift(step: Step, from: number, to: number): string[] {
+    if (this.before.length === 0 && this.behind.length === 0) return [];
+    while (this.before.length > 0 && this.before.at(-1)!.position >= from) {
+      const { position, text } = this.before.pop()!;
+      this.behind.push({ position: position - this.offset, text });
+    }
+    for (const note of this.takeBehind(from)) this.before.push(note);
+    const after = movedBy(step);
+    const inRange = this.takeBehind(to);
+    for (const { position, text } of inRange) {
+      const place = after(position);
+      if (place !== null) this.before.push({ position: place, text });
+    }
+    this.offset += after(to)! - to;
+    return inRange.map(({ text }) => text);
+  }
+
+  /** Takes out the nearest footnotes behind the last change, up to `limit`. */
+  private takeBehind(limit: number): Footnote[] {
+    const taken: Footnote[] = [];
+    while (this.behind.length > 0 && this.behind.at(-1)!.position + this.offset < limit) {
+      const { position, text } = this.behind.pop()!;
+      taken.push({ position: position + this.offset, text });
+    }
+    return taken;
+  }
 }
 
 /** A table of the document as the steps read so far leave it. */
@@ -179,10 +284,11 @@ class Tables {
   private complete = true;
   /** The table put in by the step before this one, when that step did nothing else. */
   private justPut: Unnamed | null = null;
+  private readonly footnotes = new Footnotes();
 
-  /** The text change of one event. */
-  event(steps: readonly Step[]): EventText {
-    const parts = steps.map((step) => this.read(step));
+  /** The text change of one event; `whole` when its footnotes count whole. */
+  event(steps: readonly Step[], whole: boolean): EventText {
+    const parts = steps.map((step) => this.footnotes.read(step, whole, this.read(step)));
     // A table left without an id is a new one.
     parts.push(...this.unnamed.map((table) => inserted(table)));
     this.unnamed = [];
@@ -195,6 +301,7 @@ class Tables {
     for (const { id, rows } of this.named) this.beforeGap.set(id, rows);
     this.named = [];
     this.complete = false;
+    this.footnotes.forget();
   }
 
   private read(step: Step): EventText {
@@ -296,8 +403,10 @@ class Tables {
 
   /** Moves the tables as the step moves them; returns what the removed ones without an id had brought. */
   private shift(step: Step): EventText[] {
+    if (this.named.length === 0 && this.unnamed.length === 0) return [];
+    const after = movedBy(step);
     const stays = (table: Table): boolean => {
-      const position = moved(step, table.position);
+      const position = after(table.position);
       if (position !== null) table.position = position;
       return position !== null;
     };
@@ -333,8 +442,8 @@ function inserted({ behind, first, written }: Unnamed): EventText {
 
 /**
  * The text change of every event, by segment and event in chain order. The
- * segments must be the chain from its start, or a table's earlier form is not
- * known.
+ * segments must be the chain from its start, or the earlier form of a table or
+ * a footnote is not known.
  */
 export function eventTexts(segments: readonly EvidenceSegment[]): EventText[][] {
   const tables = new Tables();
@@ -346,7 +455,8 @@ export function eventTexts(segments: readonly EvidenceSegment[]): EventText[][] 
         (last === undefined || event.beforeDocumentHash === last.afterDocumentHash);
       if (!continues) tables.forget();
       last = event;
-      return tables.event(event.steps as readonly unknown[] as readonly Step[]);
+      const whole = event.source === "paste" || event.source === "drop";
+      return tables.event(event.steps as readonly unknown[] as readonly Step[], whole);
     }),
   );
 }
