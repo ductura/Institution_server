@@ -62,3 +62,16 @@ Pregled se još ne može potvrditi: baza prima samo manifest v1. Uvoz u rad i da
 `POST /api/v1/works/{documentId}/imports/preview-images`: isti ulaz, ista vrata i iste greške kao pregled iznad, koji ostaje nepromijenjen (proširenje njegova odgovora lomi ugovor). Razlika: PNG i JPEG slike iz DOCX-a spremaju se kao privici rada istim putem kao `work.attachment.post` (bez metapodataka, uz ograničenja veličine i kvotu rada), a `content` ima blok `image` iza odlomka koji ga je sadržavao: `attachmentId`, `attachmentSha256`, `widthPercent` (20 do 100, iz veličine u Wordu), `align: center`. Alt tekst iz DOCX-a se ne prenosi: dokument v4 nema polje za alt tekst, a `title` je vidljiv naslov slike (Word često sam upiše generirani opis). Dodavanje polja `alt` je odluka o ugovoru dokumenta (vlasnik).
 
 Granice: slika do 5 MiB, najviše 50 različitih slika i 20 MiB po datoteci. Slika koju spremanje ne prihvaća (drugi tip, GIF/EMF/SVG, slika vezana izvana, preko granice, kvota rada) ostaje u `omitted` kao `image`. Jedini zapis je privitak (samo dodavanje; isti bajtovi su isti privitak); sam uvoz se još ne sprema.
+
+## Pregled s popisima: `work.imports.preview-lists.post` (ED-POB-120-SRV)
+
+`POST /api/v1/works/{documentId}/imports/preview-lists` (ugovor API-ja 1.508.0): isti ulaz, ista vrata, iste greške i isto spremanje slika kao pregled sa slikama. Oba starija pregleda ostaju nepromijenjena. Razlika je u `content`, koji je dokument v5 (`schemaVersion: 5`), i u popisima:
+
+- `level` je razina iz Worda, 0 do 8 (stariji pregledi režu na 2).
+- `listStyle` je oblik oznake ([shema v5](document-schema-v5.md), odjeljak 2.16). Izostavljen je kad je oblik uobičajen za tu razinu.
+- `start` je broj stavke (odjeljak 2.17). Piše se samo kad se razlikuje od broja koji bi stavka dobila brojenjem; tako se čuvaju popis koji počinje od 4 i dva odvojena popisa zaredom.
+- `orderedItem` dolazi za svako brojčano ili slovno numeriranje, a `bulletItem` za znak.
+
+WEB mora poznavati ta polja prije nego što pozove rutu. Pregled se, kao ni ostali, još ne može potvrditi; uvoz kroz `work.imports.post` i dalje gubi oblik i broj.
+
+Granice: oblik kojeg u v5 nema postaje najbliži (`a.` postaje `a)`, `01.` postaje `1.`), a nepoznat znak uobičajeni znak razine. Popis od 0 počinje od 1. Od broja s više razina (1.1) ostaje samo vlastiti broj. Izričit početak jednak sljedećem broju se ne zapisuje jer je prikaz isti. Oznake popisa u ćelijama tablice nisu tekst i ne prenose se. Neispravan dio numeriranja odbija datoteku samo na ovoj ruti (`invalid_document`).

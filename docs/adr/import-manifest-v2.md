@@ -30,7 +30,7 @@ Razlike prema v1:
 | `traces` uz `odt`      | —                             | obvezan, može biti `[]`                                            |
 | `importKind` uz `odt`  | —                             | samo `file-upload`                                                 |
 | `savedAt`              | samo `cloud-version` + `docx` | isto                                                               |
-| `contentSchemaVersion` | —                             | `4` uz `docx`, `2` uz `pdf` i `odt` (§5)                           |
+| `contentSchemaVersion` | —                             | `4` ili `5` uz `docx`, `2` uz `pdf` i `odt` (§5)                   |
 | `omitted`              | —                             | uz `docx` obvezan, može biti `[]`; uz `pdf` i `odt` zabranjen (§5) |
 
 Element traga je isti kao u v1: `{traceKind, count}`, `count ≥ 1`, najviše tri elementa, svaka vrsta jednom, kanonskim redom. Kanonski oblik, red ključeva i tri hasha računaju se kao u v1.
@@ -76,7 +76,7 @@ Zadatak UVOZ-DOCX-FUSNOTE-SRV. Vlasnik je odobrio: (a) novu aditivnu rutu uvoza 
 
 ### 5.1 Manifest
 
-- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` za DOCX, `2` za PDF i ODT. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
+- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` ili `5` za DOCX, `2` za PDF i ODT. `5` daje samo pregled s popisima `work.imports.preview-lists.post` (ED-POB-120-SRV); on se ne sprema, a dodavanje u rad (`append-v4.ts`) i dalje prima samo `4`. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
 - `omitted` je popis `{omittedKind, count}`, `count ≥ 1`, svaka vrsta najviše jednom, kanonskim redom (redoslijed kodnih jedinica, kao JCS): `comment`, `endnote`, `equation`, `field`, `footnote`, `headerFooter`, `image`, `table`, `textBox`. Samo vrsta i broj: nikad tekst, autor, datum ni naziv datoteke (M1, M15, K8, D-292).
 - Uz `pdf` i `odt` ključa `omitted` nema, jer njihovi čitači ništa ne broje. Prazan popis značio bi „ništa nije izostavljeno”, a to nitko nije provjerio.
 - B3: poslužitelj popis računa sam; razlika daje novi kod `OMITTED_MISMATCH` (popis `IMPORT_MANIFEST_V2_REJECT_CODES`). Kodovi v1 se ne mijenjaju.

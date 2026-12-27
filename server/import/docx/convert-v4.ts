@@ -16,6 +16,8 @@
 // - what the content leaves out is counted by kind (comments, endnotes,
 //   equations, field codes, footnotes, headers and footers, images, tables,
 //   text boxes). Only kinds and numbers, never text, author or date.
+// With `lists` (ED-POB-120-SRV) the numbering part is read too and list items carry the level,
+// marker and start number of document v5 (numbering.ts); without it nothing here changes.
 import { createHash } from "node:crypto";
 
 import {
@@ -30,6 +32,7 @@ import {
   newNodeId,
   validateDocumentV4,
   type DocumentNodeV4,
+  type DocumentNodeV5,
   type ImageNode,
   type InlineNodeV4,
   type MarkV4,
@@ -55,10 +58,12 @@ import {
   walkDocument,
   type BlockKind,
   type Context,
+  type ListKind,
   type Run,
   type TextRun,
   type V4Sink,
 } from "./convert.ts";
+import { createListRun, createLists } from "./numbering.ts";
 import { MATH_NS, ommlToTex } from "./omml-to-tex.ts";
 import { IMPORT_IMAGE_MAX_BYTES, type DocxParts, type DocxImagePart } from "./package.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
@@ -89,7 +94,8 @@ const TABLE_LEVEL_BLOCKS = new Set(["p", "tbl", "tc", "sdt", "customXml", "ins",
 const ROW_LEVEL_BLOCKS = new Set(["p", "tbl", "tr", "sdt", "customXml", "ins", "del"]);
 
 export type ConvertedV4 = {
-  readonly nodes: DocumentNodeV4[];
+  /** Nodes of document v4; with `lists` of document v5. */
+  readonly nodes: DocumentNodeV5[];
   readonly traces: ImportTraceV1[];
   readonly omitted: ImportOmittedV2[];
 };
@@ -338,7 +344,9 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
   return nodes;
 }
 
-function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): DocumentNodeV4 {
+type Kind = BlockKind | ListKind;
+
+function paragraphNode(kind: Kind, runs: readonly Run[], reader: Reader): DocumentNodeV5 {
   const heading = kind.kind === "heading";
   const children = inlineNodes(runs, reader, !heading);
   const id = newNodeId(reader.uuid);
@@ -349,7 +357,16 @@ function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): D
   if (kind.kind === "heading") {
     return { type: "heading" as const, id, level: kind.level, children: children as TextNodeV4[] };
   }
-  return { type: kind.kind, id, children };
+  if (!("level" in kind)) return { type: kind.kind, id, children };
+  const shown = {
+    id,
+    children,
+    ...(kind.level === 0 ? {} : { level: kind.level }),
+  };
+  // Two branches, so each item type keeps only the styles of its own.
+  return kind.kind === "bulletItem"
+    ? { type: kind.kind, ...shown, ...(kind.listStyle ? { listStyle: kind.listStyle } : {}) }
+    : { type: kind.kind, ...shown, ...(kind.listStyle ? { listStyle: kind.listStyle } : {}) };
 }
 
 /**
@@ -357,14 +374,14 @@ function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): D
  * formula block of its own, splitting the text around it; one that does not fit a formula
  * node is read in the line, where its LaTeX stays as text and is counted.
  */
-function paragraphNodes(kind: BlockKind, runs: readonly Run[], reader: Reader): DocumentNodeV4[] {
+function paragraphNodes(kind: Kind, runs: readonly Run[], reader: Reader): DocumentNodeV5[] {
   const fits = (run: Run): run is { formula: string; display: true } =>
     "formula" in run &&
     run.display &&
     kind.kind !== "heading" &&
     isAllowedTrimmedText(cleanText(run.formula).trim(), MAX_FORMULA_TEX_CODE_POINTS);
   if (!runs.some(fits)) return [paragraphNode(kind, runs, reader)];
-  const nodes: DocumentNodeV4[] = [];
+  const nodes: DocumentNodeV5[] = [];
   let buffer: Run[] = [];
   let own = kind;
   const flush = () => {
@@ -388,9 +405,11 @@ function paragraphNodes(kind: BlockKind, runs: readonly Run[], reader: Reader): 
 }
 
 /** A sink that only gathers plain text (a table cell, a footnote); a nested table is flattened. */
-function textSink(parts: string[], omit: Omit): V4Sink {
+function textSink(parts: string[], omit: Omit, lists?: V4Sink["lists"]): V4Sink {
   const sink: V4Sink = {
     omit,
+    // An item in a cell is counted as Word counts it, so the list goes on right after the table.
+    ...(lists === undefined ? {} : { lists }),
     other: (element, runs) =>
       countOther(
         element,
@@ -436,7 +455,7 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       if (column + span > maxWidth) return null;
       const vMergeElement = tcPr === undefined ? undefined : childW(tcPr, "vMerge");
       const texts: string[] = [];
-      readBlocks(tc, { ...context, v4: textSink(texts, omit) });
+      readBlocks(tc, { ...context, v4: textSink(texts, omit, context.v4?.lists) });
       const text = texts.join(" ").trim().normalize("NFC");
       if (text !== "" && !isAllowedText(text, MAX_TABLE_CELL_CODE_POINTS)) return null;
       placed.push({
@@ -555,17 +574,20 @@ export function convertDocumentV4(
   uuid?: () => string,
   maxBytes = MAX_EVIDENCE_SEGMENT_BYTES,
   images?: ImageSink,
+  lists = false,
 ): ConvertedV4 | "CONTENT_TOO_LARGE" | null {
   const counts = new Map<ImportOmittedKindV2, number>();
   const omit: Omit = (kind) => counts.set(kind, (counts.get(kind) ?? 0) + 1);
-  const blocks: DocumentNodeV4[] = [];
-  let size = jsonBytes({ schemaVersion: 4, nodes: [], sources: [] });
+  const blocks: DocumentNodeV5[] = [];
+  const run = createListRun();
+  let size = jsonBytes({ schemaVersion: lists ? 5 : 4, nodes: [], sources: [] });
   const charge: Charge = (bytes) => {
     size += bytes;
     if (size > maxBytes) throw new OutputTooLarge();
   };
-  const emit = (node: DocumentNodeV4, envelopeBytes: number) => {
+  const emit = (node: DocumentNodeV5, envelopeBytes: number) => {
     charge(envelopeBytes + (blocks.length === 0 ? 0 : 1));
+    run.push(node);
     blocks.push(node);
   };
   // Styles only name block kinds; a footnote gives text alone, so it needs none.
@@ -592,8 +614,10 @@ export function convertDocumentV4(
     for (const node of pending.splice(0)) emit(node, jsonBytes(node));
   };
 
+  const listed = lists ? createLists(parts.numbering) : undefined;
   const sink: V4Sink = {
     omit,
+    ...(listed === undefined ? {} : { lists: listed }),
     other: (element, runs) =>
       countOther(
         element,
@@ -602,7 +626,9 @@ export function convertDocumentV4(
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
     paragraph: (kind, runs) => {
-      const nodes = paragraphNodes(kind, runs, reader);
+      const nodes = paragraphNodes(kind, runs, reader).map((node) =>
+        kind.kind === "orderedItem" ? run.numbered(node, kind.number) : node,
+      );
       // A paragraph that only held a picture says nothing beside it.
       const first = nodes[0];
       const bare =

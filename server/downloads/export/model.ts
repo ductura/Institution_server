@@ -6,6 +6,7 @@ import {
   hasCitations,
   LIST_LEVELS,
   listedUncited,
+  LEVEL_LIST_STYLES,
   MAX_LIST_START,
   printedReferences,
 } from "../../domain/index.ts";
@@ -279,7 +280,6 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   return runs;
 }
 
-const BULLETS: readonly BulletListStyle[] = ["disc", "circle", "square"];
 /** What each bullet style shows (v5 §2.16). */
 export const BULLET_MARKERS: Readonly<Record<BulletListStyle, string>> = {
   disc: "•",
@@ -287,11 +287,12 @@ export const BULLET_MARKERS: Readonly<Record<BulletListStyle, string>> = {
   square: "▪",
   dash: "–",
 };
-const ORDERED: readonly OrderedListStyle[] = ["decimalDot", "lowerLetterParen", "lowerRomanDot"];
 
 /** The style an item shows: its own, or the one of its level (v4 §2.3), as the editor shows it. */
-export const bulletStyle = (level: number, own?: BulletListStyle) => own ?? BULLETS[level % 3]!;
-export const orderedStyle = (level: number, own?: OrderedListStyle) => own ?? ORDERED[level % 3]!;
+export const bulletStyle = (level: number, own?: BulletListStyle): BulletListStyle =>
+  own ?? LEVEL_LIST_STYLES.bulletItem[level % 3]!;
+export const orderedStyle = (level: number, own?: OrderedListStyle): OrderedListStyle =>
+  own ?? LEVEL_LIST_STYLES.orderedItem[level % 3]!;
 
 const LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
 

@@ -7,8 +7,8 @@
 import {
   canonicalizeJcs,
   MAX_EVIDENCE_SEGMENT_BYTES,
-  validateDocumentV4,
-  type CanonicalDocumentV4,
+  validateRichDocument,
+  type RichDocument,
 } from "../../domain/index.ts";
 import type {
   ImportOmittedV2,
@@ -24,7 +24,8 @@ import { openZip } from "./zip.ts";
 export type DocxReadV4 =
   | {
       readonly ok: true;
-      readonly content: CanonicalDocumentV4;
+      /** Document v4, or v5 when the lists were asked for. */
+      readonly content: RichDocument;
       /** JCS of the content: the text whose SHA-256 is `contentSha256`. */
       readonly contentCanonical: string;
       readonly traces: ImportTraceV1[];
@@ -51,6 +52,8 @@ export function readDocxV4(
    * counted as left out: no picture part is read or hashed.
    */
   withImages = false,
+  /** ED-POB-120-SRV: read the numbering part and answer document v5 with its lists. */
+  withLists = false,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -59,7 +62,7 @@ export function readDocxV4(
   }
   const zip = openZip(bytes, limits);
   if (!zip.ok) return zip;
-  const pkg = readPackage(zip.archive, limits, { footnotes: true });
+  const pkg = readPackage(zip.archive, limits, { footnotes: true, numbering: withLists });
   if (!pkg.ok) return pkg;
   const found: ExtractedImage[] = [];
   const converted = convertDocumentV4(
@@ -69,11 +72,16 @@ export function readDocxV4(
     withImages || attached !== undefined
       ? { found, ...(attached === undefined ? {} : { attached }) }
       : undefined,
+    withLists,
   );
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
-  const checked = validateDocumentV4({ schemaVersion: 4, nodes: converted.nodes, sources: [] });
-  // The converter only builds what document v4 takes; a refusal here is a bug, read as a broken package.
+  const schemaVersion = withLists ? 5 : 4;
+  const checked = validateRichDocument(
+    { schemaVersion, nodes: converted.nodes, sources: [] },
+    schemaVersion,
+  );
+  // The converter only builds what the document version takes; a refusal here is a bug, read as a broken package.
   if (!checked.ok) return { ok: false, code: "PACKAGE_INVALID" };
   const content = checked.doc;
   const contentCanonical = canonicalizeJcs(content);
