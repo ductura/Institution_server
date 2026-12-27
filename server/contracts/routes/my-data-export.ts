@@ -80,8 +80,7 @@ export const myDataExportsPost = defineRoute({
   responses: [
     {
       status: 201,
-      description:
-        "the request is recorded; the token is shown only here. The messages of the package include those the caller wrote beside a work (workMessages); the package also holds the notes the caller wrote to named versions (versionNotes) and the caller's own Studio notebook (studioNotebooks)",
+      description: "the request is recorded; the token is shown only here",
       body: closed({ exportId: ExportId, token: LinkToken, expiresAt: Instant }),
       headers: ["cache-control"],
     },

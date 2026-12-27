@@ -2,11 +2,10 @@
 // block, from the environment. ORIGIN_SEGMENT_NOTES "on" turns it on; unset or
 // "off" keeps it off: a range with `note` is 422 and every answer is as before.
 // Anything else is a startup problem, never a silent default. It is turned on by
-// the operator at a release, only once the published web reads the new fields
-// (docs/contracts/origin-segments-v1.md); the repository turns it on for no
-// environment. Only an own data property counts: an inherited key is as if
-// unset, and a getter is refused without being called. The problem names the
-// variable, never its value.
+// the operator at a release, only once the published web reads the new fields;
+// the repository turns it on for no environment. Only an own data property
+// counts: an inherited key is as if unset, and a getter is refused without
+// being called. The problem names the variable, never its value.
 type Env = Readonly<Record<string, string | undefined>>;
 
 const NOTES = "ORIGIN_SEGMENT_NOTES";

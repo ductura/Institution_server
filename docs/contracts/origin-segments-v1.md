@@ -68,6 +68,8 @@ Poslužitelj prima i šalje `note` samo uz `ORIGIN_SEGMENT_NOTES=on` (`server/se
 
 Kartica otvorena prije koraka 2 do osvježavanja kartu rada koji ima raspon bilješke čita kao nedostupnu; zapisani podaci se ne mijenjaju. Ako se postavka poslije isključi, zapisani rasponi bilješki ostaju u bazi, a karta ih izostavlja, jer bi bez `note` izgledali kao rasponi bloka. Udjeli tih revizija i dalje broje bilješke i to kazuju (`countVersion: 2`).
 
+Kad revizija ima **samo** raspone bilješki, `work.origin-segments.get` uz isključenu postavku odgovara kao da nijedna nije zapisana (`revision: null`, bez `lektaEdits`), a `work.origin-shares.get` istu reviziju i dalje navodi kao zapisanu. Karta tada tvrdi manje nego što zapis zna; klijent je prikazuje kao da karte nema, ne kao da je tekst bez zapisa. Ponovno uključivanje postavke vraća i kartu.
+
 ## Promjene Lekte (`lektaEdits`)
 
 PODRIJETLO-LEKTA-SRV (API 1.374.0, migracija `20261224500000_lekta_edit.sql`). Za svaku promjenu koju je Lekta napravila, a koja stoji u reviziji, bilježe se raspon i tekst koji je zamijenila. To je ulaz za `withoutLekta` u Labu (`ductura/Lab` `shared/paste-sign.ts`, `LektaEdit { blockId, start, end, before }`). Prije mjerenja koliko je student preradio zalijepljeni tekst, Lab vraća svaku Lektinu promjenu, pa se Lektine promjene ne broje kao studentove.
