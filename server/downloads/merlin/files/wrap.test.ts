@@ -46,6 +46,24 @@ function partsOf(word: readonly Piece[], size: number, width: number): Piece[][]
   return out;
 }
 
+/**
+ * Whether every line holds as much of the word as fits. Two whole measures a line tell it: the
+ * line fits, and with the next character it does not. Only a single character may be too wide.
+ */
+function isFilled(text: string, lines: readonly Piece[][], size: number, width: number): boolean {
+  const texts = lines.map((line) => line.map((piece) => piece.text).join(""));
+  const fits = (part: string) => font.widthOfTextAtSize(part, size) <= width;
+  return (
+    texts.join("") === text &&
+    lines.every((line) => line.length === 1 && Object.keys(line[0]!).join() === "text") &&
+    texts.every((part, i) => {
+      const [next] = texts[i + 1] ?? "";
+      const alone = [...part].length === 1;
+      return part !== "" && (alone || fits(part)) && (next === undefined || !fits(part + next));
+    })
+  );
+}
+
 /** Every word of every text in a JSON value. */
 function wordsIn(value: unknown): string[] {
   if (typeof value === "string") return value.split(/\s+/u).filter((word) => word !== "");
@@ -69,13 +87,15 @@ describe("a word wider than its line", () => {
     );
     expect(words.size).toBeGreaterThan(50);
     let broken = 0;
+    const wrong: unknown[] = [];
     for (const text of words)
       for (const size of SIZES)
         for (const width of WIDTHS) {
-          const expected = partsOf([{ text }], size, width);
-          expect(wrap(font, [{ text }], size, width)).toEqual(expected);
-          if (expected.length > 1) broken += 1;
+          const lines = wrap(font, [{ text }], size, width);
+          if (!isFilled(text, lines, size, width)) wrong.push({ text, size, width });
+          if (lines.length > 1) broken += 1;
         }
+    expect(wrong).toEqual([]);
     expect(broken).toBeGreaterThan(100);
   });
 
