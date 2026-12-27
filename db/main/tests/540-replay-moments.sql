@@ -1,5 +1,5 @@
 -- R-13-SRV (20261229170000, docs/contracts/replay-moments-v1.md): where the comments and the declarations
--- of a work stand in its replay, and who reads which. The team is in 502 (read_replay_moments). Every
+-- of a work stand in its replay, and who reads which. The team reads are in 502 too (read_replay_moments). Every
 -- person, text and date is invented (fixtures/evidence-acceptance.inc: Ana's work doc-a on Z1 of K1, which
 -- Vesna teaches; Marko teaches K2; Dora studies in K1, Boris in none; Tomo and Petra are of another faculty).
 BEGIN;
@@ -149,7 +149,7 @@ RESET ROLE;
 SET CONSTRAINTS ALL IMMEDIATE;
 SET LOCAL session_replication_role = replica;
 DO $$ BEGIN
-  PERFORM pg_temp.thread(n, r) FROM (VALUES (1, 2), (2, NULL), (3, NULL), (4, 5), (5, NULL)) AS t (n, r);
+  PERFORM pg_temp.thread(n, r) FROM (VALUES (1, 2), (2, NULL), (3, NULL), (4, 5), (5, NULL), (6, NULL)) AS t (n, r);
   PERFORM pg_temp.say(1, 1, 'teacher', 'uz-drugu', '10:21');
   PERFORM pg_temp.say(1, 2, 'student', 'odgovor', '10:46');
   PERFORM pg_temp.say(1, 3, 'teacher', 'nacrt', '10:47', 'draft');
@@ -159,10 +159,12 @@ DO $$ BEGIN
   PERFORM pg_temp.say(3, 2, 'student', 'u-prozoru', '10:34:59');
   PERFORM pg_temp.say(4, 1, 'teacher', 'novija-revizija', '10:41');
   PERFORM pg_temp.say(5, 1, 'teacher', 'na-kraju', '23:00');
+  PERFORM pg_temp.say(6, 1, 'teacher', 'obrisan-prvi', '10:51', 'deleted');
+  PERFORM pg_temp.say(6, 2, 'student', 'odgovor-obrisanom', '10:52');
 END $$;
 SET LOCAL session_replication_role = origin;
-CREATE TEMP TABLE placed AS SELECT 'uz-drugu@2 odgovor@4 prije-prve@0 na-granici@3 u-prozoru@3 novija-revizija@5 na-kraju@6'::text AS shown;
-SELECT is(pg_temp.comments('ana'), shown, 'each comment and reply has its own revision; a draft and a deleted one are absent') FROM placed;
+CREATE TEMP TABLE placed AS SELECT 'uz-drugu@2 odgovor@4 prije-prve@0 na-granici@3 u-prozoru@3 novija-revizija@5 na-kraju@6 odgovor-obrisanom@5'::text AS shown;
+SELECT is(pg_temp.comments('ana'), shown, 'each comment and reply has its own revision; a draft and a deleted one are absent, a reply under a deleted one stays') FROM placed;
 SELECT is(pg_temp.comments('vesna'), shown, 'the teacher gets the same places') FROM placed;
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(comment_id::text, ' ' ORDER BY comment_id) FROM app.read_replay_moments('doc-a') $$),
   pg_temp.ask('ana', $$ SELECT string_agg(comment_id::text, ' ' ORDER BY comment_id) FROM collaboration.list_comments('doc-a') WHERE body IS NOT NULL $$),
@@ -191,6 +193,26 @@ SELECT is(pg_temp.refused('ana'), pg_temp.ask('ana', $$ SELECT count(*)::text FR
   'who left the course is answered as by the list of comments');
 ROLLBACK TO SAVEPOINT comments;
 
+-- With hidden names the teacher reads by the label of the work, as the port resolves it, and the answer names nobody.
+SAVEPOINT hidden;
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.set_anonymous_grading({z1}, true)::text $$), 'true', 'fixture: the names on Z1 are hidden');
+SELECT is(pg_temp.require('true'), 'true', 'fixture: a declaration is required');
+SELECT is(pg_temp.call('ana','pkg-a','request-1',pg_temp.descriptor(),0,repeat('a',64),repeat('d',64),repeat('b',64)), 'reserved', 'fixture: Ana commits revision 1, hidden');
+SELECT is(pg_temp.save(0, true) #>> '{statement,state}', 'confirmed', 'fixture: she confirms a declaration');
+SELECT is(pg_temp.submit() || ' ' || pg_temp.record(1), 'requested recorded', 'fixture: and submits');
+SET LOCAL session_replication_role = replica;
+DO $$ BEGIN PERFORM pg_temp.thread(7, 1); PERFORM pg_temp.say(7, 1, 'student', 'uz-rad', '10:00'); END $$;
+SET LOCAL session_replication_role = origin;
+CREATE TEMP TABLE label AS SELECT pg_temp.ask('vesna', $$ SELECT shown_id::text FROM collaboration.shown_work_refs('{doc-a}') $$) AS shown;
+SELECT matches(shown, '^[0-9a-f-]{36}$', 'fixture: the teacher is shown a label') FROM label;
+CREATE TEMP TABLE hidden_answer AS SELECT pg_temp.ask('vesna', format(
+  $q$ SELECT jsonb_agg(to_jsonb(m))::text FROM collaboration.resolve_work_ref(%L) w, app.read_replay_moments(w.document_id) m $q$, shown)) AS v FROM label;
+SELECT is((SELECT string_agg(concat_ws(' ', m ->> 'kind', m ->> 'attempt', m ->> 'revision'), ', ' ORDER BY m ->> 'kind') FROM jsonb_array_elements(v::jsonb) m),
+  'comment 1, declaration 1 1', 'by the label the teacher reads the same places') FROM hidden_answer;
+SELECT ok(v !~ 'doc-a' AND v !~ pg_temp.id('ana')::text AND v !~ pg_temp.sub(1)::text,
+  'and the answer has no id of the work, the student or the submission') FROM hidden_answer;
+ROLLBACK TO SAVEPOINT hidden;
+
 -- 4. Declarations: the student has the history, the teacher the live one.
 SELECT is(pg_temp.call('ana','pkg-a','request-1',pg_temp.descriptor(),0,repeat('a',64),repeat('d',64),repeat('b',64)), 'reserved', 'fixture: Ana commits revision 1');
 SELECT is(pg_temp.submit() || ' ' || pg_temp.record(1), 'requested recorded', 'fixture: a submission without a declaration');
@@ -210,6 +232,38 @@ SELECT is(pg_temp.submit() || ' ' || pg_temp.record(3), 'requested recorded', 'f
 SELECT is(pg_temp.declarations('ana') || ' | ' || pg_temp.declarations('vesna'), '2@1 3@1 | 3@1', 'the student has both, the teacher the live one');
 SELECT is(pg_temp.declarations('vesna') <> '-', pg_temp.ask('vesna', $$ SELECT payload_jcs IS NOT NULL FROM app.teacher_declaration({z1}, {ana}) $$) = 'true',
   'as the teacher''s view of the declaration');
+-- A teacher of the seminar group and a member of the team who gave no declaration read the comments only.
+SAVEPOINT others;
+SET LOCAL session_replication_role = replica;
+DO $$ BEGIN PERFORM pg_temp.thread(7, 1); PERFORM pg_temp.say(7, 1, 'teacher', 'uz-rad', '10:00'); END $$;
+SET LOCAL session_replication_role = origin;
+INSERT INTO ref VALUES ('g1', pg_temp.ask('vesna', $$ SELECT institution.create_seminar_group({k1}, 'Grupa 1') $$)::uuid);
+SELECT is(pg_temp.ask('vesna', q), 'ok', 'fixture: ' || what) FROM (VALUES
+  ('Vesna holds K1', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {vesna}) $$),
+  ('Marko teaches the group', $$ SELECT 'ok' FROM institution.assign_group_teacher({g1}, {marko}) $$),
+  ('Ana is in the group', $$ SELECT 'ok' FROM institution.assign_group_student({g1}, {ana}) $$)) AS f (what, q);
+SELECT is(pg_temp.comments('marko') || ' | ' || pg_temp.declarations('marko'), 'uz-rad@1 | -', 'the teacher of the seminar group: the comments, no declaration');
+SET LOCAL ROLE ductus_identity;
+INSERT INTO institution.assignment_team_setting
+  (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 3, 'student_choice', 'shared_document', pg_temp.id('vesna'));
+INSERT INTO institution.work_team (id, institution_id, assignment_id, created_by)
+VALUES ('00000000-0000-4000-8000-000000540d01', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana'));
+INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000540d01', pg_temp.id(who), 'join', pg_temp.id(who), 'student'
+  FROM unnest(ARRAY['ana', 'dora']) AS who;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id)
+VALUES ('doc-a', pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000540d01', pg_temp.id('ana'));
+RESET ROLE;
+SELECT is(pg_temp.comments('dora') || ' | ' || pg_temp.declarations('dora'), 'uz-rad@1 | -', 'another member of the team: the comments, not the declaration she did not give');
+SELECT is(pg_temp.comments('ana') || ' | ' || pg_temp.declarations('ana'), 'uz-rad@1 | 2@1 3@1', 'the holder keeps both');
+SET LOCAL ROLE ductus_identity;
+INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000540d01', pg_temp.id('dora'), 'leave', pg_temp.id('dora'), 'student');
+RESET ROLE;
+SELECT is(pg_temp.refused('dora'), 'ZD403: forbidden', 'a former member of the team reads nothing');
+ROLLBACK TO SAVEPOINT others;
 DO $$ BEGIN PERFORM pg_temp.withdrawn(pg_temp.sub(3)); END $$;
 SELECT is(pg_temp.declarations('ana') || ' | ' || pg_temp.declarations('vesna'), '2@1 3@1 | -', 'a withdrawn one stays with the student only');
 SELECT is(pg_temp.declarations(who), 'ZD403: forbidden', format('%s gets none', who)) FROM unnest(ARRAY['marko', 'dora', 'tomo', 'petra']) AS who;
