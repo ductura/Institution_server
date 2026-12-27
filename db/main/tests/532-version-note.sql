@@ -3,6 +3,7 @@
 -- reads it; the teacher, the mentor, another student and a member who left get
 -- the answer of an unknown work. Only a version with a name the versions list
 -- shows has a note, and no note changes the work, its evidence or submission.
+-- Who left the team or the course still deletes the note she wrote, and no other.
 -- Every person, document, text and hash is invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
@@ -246,6 +247,60 @@ SELECT is(pg_temp.notes('vesna'), 'ZD403: forbidden', 'nor does the teacher');
 UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('dora') AND member_to IS NULL;
 SELECT is(pg_temp.notes('dora'), 'ZD403: forbidden', 'leaving the course ends the reading');
+
+-- Who left deletes the note she wrote and nothing else; every refusal is the
+-- answer of an unknown work. Dora has left the course; Ana, the holder, leaves
+-- the team. Fixture only: the rows are written directly.
+INSERT INTO collaboration.version_note (institution_id, document_id, revision, assignment_id, owner_id, note)
+VALUES (pg_temp.id('fak_a'), 'doc-a', 1, pg_temp.id('z1'), pg_temp.id('dora'), 'Dorina'),
+       (pg_temp.id('fak_a'), 'doc-a', 3, pg_temp.id('z1'), pg_temp.id('ana'), 'Anina'),
+       (pg_temp.id('fak_a'), 'doc-a', 4, pg_temp.id('z1'), pg_temp.id('dora'), 'Dorina druga'),
+       (pg_temp.id('fak_a'), 'no-work', 1, pg_temp.id('z1'), pg_temp.id('dora'), 'Obrisani rad');
+SELECT is(pg_temp.note('dora', 2, NULL), 'ZD403: forbidden', 'who left the course does not delete someone else''s note');
+SELECT is(pg_temp.note('dora', 5, NULL), 'ZD403: forbidden', 'and gets the same answer where there is no note');
+SELECT is(pg_temp.note('dora', 1, NULL, 'unknown'), 'ZD403: forbidden', 'and for an unknown work');
+SELECT is(pg_temp.note('dora', 1, NULL, 'no-work'), 'ZD403: forbidden', 'the note of a deleted work is left to the sweep');
+SELECT is(pg_temp.note('dora', 1, 'Izmjena'), 'ZD403: forbidden', 'she does not change her own note');
+SELECT is(pg_temp.note('vesna', 1, NULL), 'ZD403: forbidden', 'the teacher does not delete it');
+SELECT is(pg_temp.note('boris', 1, NULL), 'ZD403: forbidden', 'nor does another student');
+-- Another institution: Tomo, also with a note of his own under the same document id.
+INSERT INTO collaboration.version_note (institution_id, document_id, revision, assignment_id, owner_id, note)
+VALUES (pg_temp.id('fak_b'), 'doc-a', 1, pg_temp.id('z3'), pg_temp.id('tomo'), 'Tomina');
+SELECT is(pg_temp.note('tomo', r, NULL, d), 'ZD403: forbidden', format('another institution: %s r%s', d, r))
+FROM (VALUES ('doc-a', 1), ('doc-a', 5), ('unknown', 1)) AS t (d, r);
+SELECT is((SELECT string_agg(note, ',' ORDER BY note) FROM collaboration.version_note WHERE document_id = 'doc-a' AND revision = 1),
+  'Dorina,Tomina', 'and both notes stay');
+DELETE FROM collaboration.version_note WHERE institution_id = pg_temp.id('fak_b');
+SELECT is(pg_temp.kept(), 'doc-a:r1=Dorina,doc-a:r2=Predana verzija,doc-a:r3=Anina,doc-a:r4=Dorina druga,doc-m:r1=Pitati za opseg,no-work:r1=Obrisani rad',
+  'the refusals change nothing');
+-- The checks of the sweep come first: the work, its students and the task.
+CREATE FUNCTION pg_temp.held(p_type text, p_subject text, p_actor text, p_revision bigint) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_answer text;
+BEGIN
+  INSERT INTO evidence.legal_hold (institution_id, subject_type, subject_id, case_reference, placed_by)
+  VALUES (pg_temp.id('fak_a'), p_type, p_subject, 'Predmet 9/2026', pg_temp.id('iva'));
+  v_answer := pg_temp.note(p_actor, p_revision, NULL);
+  UPDATE evidence.legal_hold SET released_at = now(), release_request_ref = 'Zahtjev 9/2026', release_reason = 'Predmet zatvoren.'
+   WHERE released_at IS NULL;
+  RETURN v_answer;
+END
+$$;
+SELECT is(pg_temp.held('work', 'doc-a', 'dora', 1), 'ZD403: forbidden', 'the check of the work gives the common refusal');
+SELECT is(pg_temp.held('student', pg_temp.id('dora')::text, 'dora', 1), 'ZD403: forbidden', 'and of the note''s author');
+SELECT is(pg_temp.held('student', pg_temp.id('ana')::text, 'dora', 1), 'ZD403: forbidden', 'and of the work''s holder');
+SELECT is(pg_temp.held('assignment', pg_temp.id('z1')::text, 'dora', 1), 'ZD403: forbidden', 'and of the task');
+SELECT is((SELECT count(*) FROM collaboration.version_note WHERE document_id = 'doc-a' AND revision = 1), 1::bigint, 'and the note stays');
+SELECT is(pg_temp.note('dora', 1, NULL), 'false', 'who left the course deletes the note she wrote');
+SELECT is(pg_temp.note('dora', 1, NULL), 'ZD403: forbidden', 'the repeated request gets the refusal');
+SELECT ok(pg_temp.ask('ana', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$) = '1', 'fixture: Ana leaves the team');
+SELECT is(pg_temp.notes('ana'), 'ZD403: forbidden', 'the holder who left the team reads no notes');
+SELECT is(pg_temp.note('ana', 3, 'Izmjena'), 'ZD403: forbidden', 'nor writes one');
+SELECT is(pg_temp.note('ana', 4, NULL), 'ZD403: forbidden', 'nor deletes the note another member wrote');
+SELECT is(pg_temp.note('ana', 3, NULL), 'false', 'but deletes the note she wrote');
+SELECT is(pg_temp.kept(), 'doc-a:r2=Predana verzija,doc-a:r4=Dorina druga,doc-m:r1=Pitati za opseg,no-work:r1=Obrisani rad', 'and only that one');
+DELETE FROM collaboration.version_note WHERE document_id = 'no-work' OR revision = 4;
 
 -- The work's deletion takes the notes; the sweep waits for the legal holds.
 SET LOCAL ROLE ductus_retention;
