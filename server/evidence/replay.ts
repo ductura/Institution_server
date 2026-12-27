@@ -553,6 +553,26 @@ export async function readReplayPage(
     }
   }
 
+  // OPORAVAK-SLANJA: stored in the transaction of the commit, so a listed
+  // segment has it from its first listing. Read before the sessions: only they
+  // show that a submission since cut the record, so a statement cut away with
+  // its segment ends as a changed record, never as a page without it. A reader
+  // that fails fails the whole page.
+  let stated;
+  try {
+    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
+  } catch {
+    return unavailable("steps_not_received_unavailable");
+  }
+  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
+  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
+  const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
+  if (notReceived.length > 0) {
+    page.stepsNotReceived = Object.fromEntries(
+      notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
+    );
+  }
+
   // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
   // and R-132: the arrival of this page's segments, from the same rows. A listed segment is still there
   // unless a submission since cut it, and a record that no longer holds the
@@ -604,24 +624,6 @@ export async function readReplayPage(
         beforeRevision: event.beforeRevision,
       };
     }
-  }
-
-  // OPORAVAK-SLANJA: stored in the transaction of the commit, so a listed
-  // segment has it from its first listing. A reader that fails fails the
-  // whole page: the page never leaves the statement out in silence.
-  let stated;
-  try {
-    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
-  } catch {
-    return unavailable("steps_not_received_unavailable");
-  }
-  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
-  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
-  const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
-  if (notReceived.length > 0) {
-    page.stepsNotReceived = Object.fromEntries(
-      notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
-    );
   }
   return { status: "ok", body: canonicalizeJcs(page) };
 }

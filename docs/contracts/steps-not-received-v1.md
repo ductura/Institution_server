@@ -45,7 +45,7 @@ Kod:
 - Kad nijedan segment stranice nema oznaku, nema ni polja.
 - `statedBy` je uvijek `client`: to je izjava klijenta, bez uzroka, broja koraka i bilo čega o studentu.
 - Vlasnik rada i nastavnik koji već ima pravo na reprodukciju dobivaju iste bajtove, uz isti presjek predaje kao `app.read_replay_source`. Svi ostali dobivaju odgovor kao za nepostojeći rad. Nastavnikovo čitanje upisuje se u `audit.access_log` kao `replay`, vlasnikovo ne.
-- Oznake se čitaju zadnje. Ako se ne mogu pročitati ili je redak neispravan, cijela stranica je 503 `context`, nikad stranica bez oznaka.
+- Oznake se čitaju prije sesija pisanja, koje jedine otkrivaju da se zapis u međuvremenu promijenio; takvo čitanje završava kao promijenjen zapis. Ako se ne mogu pročitati ili je redak neispravan, cijela stranica je 503 `context`, nikad stranica bez oznaka.
 - Ruta nema novih parametara, a sažetak procesa (`summary`) se ne mijenja.
 
 ## Kompatibilnost
