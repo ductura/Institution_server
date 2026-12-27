@@ -7,7 +7,7 @@
 // Word splits a stretch into runs of its own. How a text looks is read as Word reads it: from the
 // run, else its character style, else its paragraph style, else the defaults of the file. The
 // paragraph style of a heading or a quote is not counted, for the block has a look of its own; nor
-// is the look the style of a link gives it. Size, indent and breaks count only when set in the text
+// is the look the style of a link gives it. Hidden text always counts, for the content shows it. Size, indent and breaks count only when set in the text
 // itself. The font, the spacing and the look of a table (borders, shading, its style) are not
 // listed.
 import { childW, toggle, valOf, W_NS, type BlockKind, type ListKind, type Run } from "./convert.ts";
@@ -22,6 +22,7 @@ export const FORMATTING_OMITTED_KINDS = [
   "fontSize",
   "headingLevel",
   "headingNumber",
+  "hiddenText",
   "highlight",
   "indent",
   "italic",
@@ -40,7 +41,7 @@ export const FORMATTING_OMITTED_KINDS = [
 export type FormattingKind = (typeof FORMATTING_OMITTED_KINDS)[number];
 export type FormattingOmitted = { readonly kind: FormattingKind; readonly count: number };
 
-const TOGGLES = ["b", "i", "strike", "dstrike", "caps", "smallCaps"] as const;
+const TOGGLES = ["b", "i", "strike", "dstrike", "caps", "smallCaps", "vanish"] as const;
 type Toggle = (typeof TOGGLES)[number];
 const TOGGLE_KINDS: Record<Toggle, FormattingKind> = {
   b: "bold",
@@ -49,15 +50,16 @@ const TOGGLE_KINDS: Record<Toggle, FormattingKind> = {
   dstrike: "strikethrough",
   caps: "caps",
   smallCaps: "caps",
+  vanish: "hiddenText",
 };
 const isToggle = (local: string): local is Toggle => (TOGGLES as readonly string[]).includes(local);
 
 /** The other properties of a text; null is a property set to its plain value. */
-const VALUES = ["underline", "color", "highlight", "shade", "script"] as const;
+const VALUES = ["underline", "color", "highlight", "shade", "script", "specVanish"] as const;
 type Value = (typeof VALUES)[number];
 type Look = Partial<Record<Toggle, boolean>> & Partial<Record<Value, FormattingKind | null>>;
 type Style = { look: Look; alignment: string | undefined };
-/** What one style element says itself; a style that ends the chain (a link style) has none. */
+/** What one style element says itself; a link style ends the chain and says only if it hides. */
 type OwnStyle = Style & { basedOn: string | undefined };
 
 const LINK_STYLE = /^(?:followed ?hyperlink|hyperlink|(?:visited )?internet link)$/iu;
@@ -91,11 +93,18 @@ function lookOf(rPr: XmlElement | undefined): Look {
     else if (local === "highlight") look.highlight = value === "none" ? null : "highlight";
     else if (local === "shd")
       look.shade = paints(attributeOf(child, W_NS, "fill"), "ffffff") ? "highlight" : null;
+    else if (local === "specVanish") look.specVanish = toggle(child) ? "hiddenText" : null;
     else if (local === "vertAlign")
       look.script = value === "superscript" || value === "subscript" ? value : null;
   }
   return look;
 }
+
+/** Of a look that does not count, whether it hides the text: the content shows that text. */
+const hidingOf = ({ vanish, specVanish }: Look): Look => ({
+  ...(vanish === undefined ? {} : { vanish }),
+  ...(specVanish === undefined ? {} : { specVanish }),
+});
 
 const alignmentOf = (pPr: XmlElement | undefined) =>
   valOf(pPr === undefined ? undefined : childW(pPr, "jc"));
@@ -126,14 +135,17 @@ function createStyles(root: XmlElement | null) {
   const ownOf = (id: string): OwnStyle | undefined => {
     if (parts.has(id)) return parts.get(id);
     const element = elements.get(id);
-    const own =
-      element === undefined || LINK_STYLE.test(valOf(childW(element, "name")) ?? "")
-        ? undefined
+    let own: OwnStyle | undefined;
+    if (element !== undefined) {
+      const look = lookOf(childW(element, "rPr"));
+      own = LINK_STYLE.test(valOf(childW(element, "name")) ?? "")
+        ? { look: hidingOf(look), alignment: undefined, basedOn: undefined }
         : {
-            look: lookOf(childW(element, "rPr")),
+            look,
             alignment: alignmentOf(childW(element, "pPr")),
             basedOn: valOf(childW(element, "basedOn")),
           };
+    }
     parts.set(id, own);
     return own;
   };
@@ -197,7 +209,8 @@ export function createFormatting(root: XmlElement | null) {
     open(pPr: XmlElement | undefined, kind: BlockKind): void {
       const own = kind.kind === "heading" || kind.kind === "quote";
       const id = valOf(pPr === undefined ? undefined : childW(pPr, "pStyle"));
-      style = own ? undefined : styles.paragraph(id);
+      const named = styles.paragraph(id);
+      style = own ? named && { look: hidingOf(named.look), alignment: undefined } : named;
     },
     /** The formatting a run shows, carried or not. */
     run(rPr: XmlElement | undefined): readonly FormattingKind[] {
