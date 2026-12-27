@@ -76,6 +76,7 @@ const LIST_CONTRACT = find("work.imports.get");
 const PREVIEW_CONTRACT = find("work.imports.preview.post");
 const PREVIEW_IMAGES_CONTRACT = find("work.imports.preview-images.post");
 const PREVIEW_LISTS_CONTRACT = find("work.imports.preview-lists.post");
+const REVIEW_CONTRACT = find("work.imports.review.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -288,6 +289,18 @@ export function createImportPreviewListsRoute(
   sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
 ): Route {
   return previewRoute(PREVIEW_LISTS_CONTRACT, imports, sizes, images, true);
+}
+
+/**
+ * POST /api/v1/works/{documentId}/imports/review (work.imports.review.post,
+ * UVOZ-PREGLED-BEZ-SLIKA-SRV): the review with lists before the student decides. It has no
+ * picture store, so nothing is written and every picture is counted as left out.
+ */
+export function createImportReviewRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(REVIEW_CONTRACT, imports, sizes, undefined, true);
 }
 
 function previewRoute(
@@ -526,7 +539,7 @@ function createStudioRoutes(
   ];
 }
 
-/** The seven routes over main's application withActor, with the faculties' size limits. */
+/** The import routes over main's application withActor, with the faculties' size limits. */
 export function createImportRoutesFor(
   main: { withActor: WithActor },
   sizes: ImportSizeLimiter = createImportSizeLimiterFor(main),
@@ -540,6 +553,7 @@ export function createImportRoutesFor(
     createImportPreviewRoute(imports, sizes),
     createImportPreviewImagesRoute(imports, images, sizes),
     createImportPreviewListsRoute(imports, images, sizes),
+    createImportReviewRoute(imports, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }

@@ -1233,6 +1233,12 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  // UVOZ-PREGLED-BEZ-SLIKA-SRV: the review that stores nothing asks the same gate.
+  "work.imports.review.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/review`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.studio.post": {
     path: `/api/v1/works/${randomUUID()}/imports/studio`,
     body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),
