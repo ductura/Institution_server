@@ -2,7 +2,13 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
-import { hasCitations, LIST_LEVELS, listedUncited, printedReferences } from "../../domain/index.ts";
+import {
+  hasCitations,
+  LIST_LEVELS,
+  listedUncited,
+  MAX_LIST_START,
+  printedReferences,
+} from "../../domain/index.ts";
 import type {
   BoxKind,
   BulletListStyle,
@@ -289,6 +295,13 @@ export const orderedStyle = (level: number, own?: OrderedListStyle) => own ?? OR
 
 const LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
+/** Word holds at most 31 characters of a marker (MS-OI29500, 17.9.11): 30 letters and a mark. */
+const LETTER_NUMBERS = 26 * 30;
+
+/** The number an item of this style shows: letters begin again after 30 times z (§2.17). */
+export const shownNumber = (style: OrderedListStyle, n: number): number =>
+  style === "lowerLetterParen" || style === "upperLetterDot" ? ((n - 1) % LETTER_NUMBERS) + 1 : n;
+
 /** Word's lowerLetter: a to z, then aa, bb and so on. */
 function letters(n: number): string {
   const letter = LOWER_LETTERS[(n - 1) % 26] ?? "";
@@ -324,8 +337,10 @@ function roman(n: number): string {
 }
 
 /** "1.", "a)" or "i.": the number of an item in its own style or the one of its level. */
-export function orderedMarker(level: ListLevelV5, n: number, own?: OrderedListStyle): string {
-  switch (orderedStyle(level, own)) {
+export function orderedMarker(level: ListLevelV5, count: number, own?: OrderedListStyle): string {
+  const style = orderedStyle(level, own);
+  const n = shownNumber(style, count);
+  switch (style) {
     case "decimalDot":
       return `${n}.`;
     case "decimalParen":
@@ -465,7 +480,8 @@ export function buildExportModel(
         const level = node.level ?? 0;
         const own = "listStyle" in node ? node.listStyle : undefined;
         const start = "start" in node ? node.start : undefined;
-        const number = start ?? (orderedRun[level] ?? 0) + 1;
+        // After the last number a list may have, 1 comes again (§2.17).
+        const number = start ?? ((orderedRun[level] ?? 0) % MAX_LIST_START) + 1;
         orderedRun[level] = number;
         orderedRun.fill(0, level + 1);
         blocks.push({

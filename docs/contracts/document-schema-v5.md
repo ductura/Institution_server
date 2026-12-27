@@ -277,6 +277,8 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 - **Značenje:** na ovoj stavci počinje novi popis i ona ima taj broj; sljedeće stavke iste razine broje od njega dalje. `start: 1` zato odvaja dva popisa koja stoje jedan do drugoga. Odsutno znači brojenje kao dosad: nastavak popisa, odnosno 1 na njegovu početku.
 - **Podrazina** počinje ispočetka ispod svake nove stavke više razine, osim ako njezina prva stavka ima svoj `start`. `start` više razine ne prenosi se na podrazinu.
 - Broj je uvijek broj, i kad ga oblik ispisuje slovom ili rimski: `start: 3` uz `lowerLetterParen` je c).
+- **Najveći broj:** iza stavke 32767 sljedeća stavka iste razine ima broj 1, pa nijedna stavka ne prelazi granicu.
+- **Ograničena duljina oznake:** slova idu a do z, pa aa, bb i tako do 30 puta z (broj 780), a zatim ispočetka od a. Oznaka tako ima najviše 31 znak, koliko prima Word ([MS-OI29500, 17.9.11](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/74f54646-dbe0-40ea-90c9-5ec70107e91d)). Ponovni početak je izbor ugovora i isti je u svim izvozima. Broj stavke se ne mijenja: ako iduća stavka ima brojčani oblik, nastavlja od njega.
 
 ## 3. Oznaka precrtanog teksta (`strike`)
 
@@ -369,7 +371,7 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 6. **Fusnota.** Shema klijenta nema `content` fusnote, pa replay prima i raspon potpisan bez njega, po pravilu iz ugovora v4, odjeljak 9, točka 4. `level` stavke popisa klijent v5 zna, pa raspon bez njega u v5 nije valjan.
 7. **TABLICA-PORAVNANJE-V5:** poravnanje ćelija (2.14 i 2.15), isti dijelovi. U shemu klijenta oba polja ulaze odjednom. Prvo ih mora primati poslužitelj, zatim ih klijent smije slati. Klijent koji u dokumentu v5 naiđe na polje koje ne poznaje ne otvara rad za uređivanje i ne ispušta to polje; isto vrijedi za svako buduće polje v5. Radnje nad tablicom (retci, stupci, spajanje, zalijepljeno) ulaze u klijenta zajedno s poljima, ne poslije.
 8. **Raspon starijeg klijenta.** Replay prima uklonjeni raspon samo u oblicima koje je neka shema klijenta v5 stvarno pisala, a ne u svakoj kombinaciji polja. Polja su u klijenta ulazila ovim redom: `alt`; `wrap`, `chartSource` i `columnWidths`; izgled tablice (2.8 do 2.11). Polja navoda (2.13) i poravnanje ćelija (2.14 i 2.15) smiju ući bilo kojim redom. Oblik i početak popisa (2.16 i 2.17) ulaze zajedno, prije, između ili poslije tih dviju skupina. Uz svaku shemu `content` fusnote smije nedostajati. Raspon koji nosi vrijednost polja prima se samo od sheme koja to polje ima. Buduće polje dobiva vlastite sheme na tom popisu.
-9. **ED-POB-120-SRV:** oblik i početak popisa (2.16 i 2.17). Redoslijed: poslužitelj, zatim web koji polja čita i čuva, pa tek onda web koji ih piše i koji zove novu rutu uvoza. Točka 7 (nepoznato polje) vrijedi i ovdje.
+9. **ED-POB-120-SRV:** oblik i početak popisa (2.16 i 2.17). Redoslijed: web koji prima `formatting` u odgovoru usporedbe, poslužitelj, zatim web koji polja čita i čuva, pa tek onda web koji ih piše i koji zove novu rutu uvoza. Točka 7 (nepoznato polje) vrijedi i ovdje.
 
 ### 11.2 Nepotpun izvor: v5, bez v6
 
@@ -428,6 +430,7 @@ Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni ve
 | 102   | polja 2.16 i 2.17 u v4; u koraku v5 s vrijednosti i s `null`; raspon potpisan shemom bez njih, s vrijednosti i bez nje                                   | `UNKNOWN_FIELD`; prihvat; prihvat bez vrijednosti, inače `removed_range_hash`                                    |
 | 103   | promjena samo oblika ili broja u usporedbi i u zapisu nastanka                                                                                           | `formatting: true`, bez napisanog i obrisanog teksta                                                             |
 | 104   | izvoz: dva susjedna popisa, podrazina sa svojim `start` i bez njega; dokument bez polja                                                                  | točni brojevi i oznake; isto kao prije                                                                           |
+| 105   | izvoz: `start` `32767` i stavka iza njega; slovni oblik na 780 i 781; mnogo stavki s najvećim brojem                                                     | 32767 pa 1; 30 puta z pa a; ograničena duljina oznake                                                            |
 
 Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument v5 s istim bajtovima; provjera je idempotentna; dokument v4 s poljem ili oznakom iz ovog ugovora v4 odbija točnom šifrom, a isti preimenovan u 5 prihvaća; nad pokvarenim dokumentom v4 obje verzije daju iste pogreške. Generatori i vektori koriste samo izmišljene podatke.
 
@@ -454,6 +457,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Zapis s poljem i bez njega daje dva hasha za isti prikaz (odjeljak 2.2), kao `level: 0` u v4.
 - Slika bez `alt` ne kaže je li ukrasna ili joj opis samo nedostaje.
 - Brisanje ili kopiranje tablice pod novim `id` ostavlja `chartSource` bez cilja; to je valjan dokument.
+- Rimska oznaka iznad 19 000 može imati više od 31 znaka (najviše 44), koliko Word navodi kao granicu; takav popis u Wordu nije provjeren.
 - Usporedba verzija promjenu između numerirane i nenumerirane stavke i promjenu razine ne javlja, kao ni prije.
 - Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku, precrtano ni oblik i početni broj popisa; pročitani blokovi su v2 ili v4 (odjeljak 8), i u radu v5.
 

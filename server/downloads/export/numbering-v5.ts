@@ -1,5 +1,11 @@
 import { LIST_LEVELS } from "../../domain/index.ts";
-import { BULLET_MARKERS, bulletStyle, orderedStyle, type ExportBlock } from "./model.ts";
+import {
+  BULLET_MARKERS,
+  bulletStyle,
+  orderedStyle,
+  shownNumber,
+  type ExportBlock,
+} from "./model.ts";
 
 type Item = Extract<ExportBlock, { kind: "bullet" | "ordered" }>;
 
@@ -33,7 +39,8 @@ function definition(bullet: boolean): string {
 
 // Allocate one instance per restarted counter so skipped levels need no synthetic items. An
 // item with a marker of its own needs an instance that writes its level again; a counter
-// that goes on in another marker goes on from its number.
+// that goes on in another marker goes on from its number. Where the shown number begins
+// again, so does the instance, so Word never counts further than the other exports.
 export function createNumbering() {
   const instances: string[] = [];
   const active = new Map<string, { readonly id: number; readonly style: Item["style"] }>();
@@ -46,15 +53,16 @@ export function createNumbering() {
         : usual
           ? "bullet"
           : `bullet ${item.level} ${item.style}`;
+      const number = item.kind === "bullet" ? 1 : shownNumber(item.style, item.number);
       let instance = active.get(key);
       if (
         instance === undefined ||
-        (!bullet && (item.starts || item.number === 1 || instance.style !== item.style))
+        (!bullet && (item.starts || number === 1 || instance.style !== item.style))
       ) {
         instance = { id: instances.length + 1, style: item.style };
         active.set(key, instance);
-        const start = bullet ? "" : `<w:startOverride w:val="${item.number}"/>`;
-        const level = usual ? "" : levelOf(item.style, item.level, bullet ? 1 : item.number);
+        const start = bullet ? "" : `<w:startOverride w:val="${number}"/>`;
+        const level = usual ? "" : levelOf(item.style, item.level, number);
         const override =
           start + level && `<w:lvlOverride w:ilvl="${item.level}">${start}${level}</w:lvlOverride>`;
         instances.push(
