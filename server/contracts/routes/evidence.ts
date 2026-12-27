@@ -307,6 +307,16 @@ const COMMIT_REQUEST = {
         },
       ),
     ),
+    // OPORAVAK-SLANJA: the client continues after steps it could not deliver.
+    stepsNotReceived: Type.Optional(
+      Type.Literal(true, {
+        description:
+          "Only when earlier steps from this device were not received before this commit: the " +
+          "client states it and the record keeps it beside the new revision as the client's " +
+          "statement. Every event of such a segment is unattributed (422 invalid otherwise). A " +
+          "retry sends the same mark, or none if the first had none (409 txid_reused otherwise).",
+      }),
+    ),
   }),
 };
 
