@@ -535,7 +535,7 @@ function footnoteReader(
       // Its own walk: footnote traces never enter the traces of the main part (as v1).
       readBlocks(note, {
         styles,
-        fields: [],
+        fields: { open: undefined },
         traces: { insertion: 0, deletion: 0 },
         blocks: [],
         uuid: undefined,
@@ -625,7 +625,7 @@ export function convertDocumentV4(
         const saved = {
           insertion: context.traces.insertion,
           deletion: context.traces.deletion,
-          fields: [...context.fields],
+          field: context.fields.open,
           counts: new Map(counts),
         };
         for (const child of elementsOf(table)) {
@@ -648,7 +648,7 @@ export function convertDocumentV4(
         }
         context.traces.insertion = saved.insertion;
         context.traces.deletion = saved.deletion;
-        context.fields.splice(0, context.fields.length, ...saved.fields);
+        context.fields.open = saved.field;
         counts.clear();
         saved.counts.forEach((count, kind) => counts.set(kind, count));
       }

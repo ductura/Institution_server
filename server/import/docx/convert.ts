@@ -167,10 +167,16 @@ export type V4Sink = {
   table(table: XmlElement, context: Context): void;
 };
 
+/**
+ * An open field, on top of those it stands in. `instruction` is true while it, or a field around
+ * it, is in its instruction part (begin to separate).
+ */
+export type OpenField = { readonly instruction: boolean; readonly outer: OpenField | undefined };
+
 export type Context = {
   readonly styles: Map<string, StyleInfo>;
-  /** Open fields: true while in the instruction part (begin to separate). */
-  readonly fields: boolean[];
+  /** The innermost open field; a field itself never changes, so a walk can go back to one. */
+  readonly fields: { open: OpenField | undefined };
   readonly traces: { insertion: number; deletion: number };
   readonly blocks: DocumentNodeV2[];
   readonly uuid: (() => string) | undefined;
@@ -232,7 +238,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
     if (childW(rPr, "ins") !== undefined) context.traces.insertion += 1;
     if (childW(rPr, "del") !== undefined) context.traces.deletion += 1;
   }
-  const inInstruction = () => context.fields.includes(true);
+  const inInstruction = () => context.fields.open?.instruction === true;
   let text = "";
   const flush = () => {
     if (text === "") return;
@@ -247,12 +253,14 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
     switch (child.local) {
       case "fldChar": {
         const type = attributeOf(child, W_NS, "fldCharType");
+        const { open } = context.fields;
         if (type === "begin") {
-          context.fields.push(true);
+          context.fields.open = { instruction: true, outer: open };
           context.v4?.omit("field");
-        } else if (type === "separate" && context.fields.length > 0)
-          context.fields[context.fields.length - 1] = false;
-        else if (type === "end") context.fields.pop();
+        } else if (type === "separate" && open !== undefined) {
+          const { outer } = open;
+          context.fields.open = { instruction: outer?.instruction === true, outer };
+        } else if (type === "end") context.fields.open = open?.outer;
         break;
       }
       case "t":
@@ -397,7 +405,7 @@ export function walkDocument(
   if (body === undefined) return null;
   const context: Context = {
     styles: readStyles(parts.styles),
-    fields: [],
+    fields: { open: undefined },
     traces: { insertion: 0, deletion: 0 },
     blocks: [],
     uuid,
