@@ -5,7 +5,7 @@ import data from "./document-format-v5.json" with { type: "json" };
  * docs/contracts/document-schema-v5.md): the version, the step format, the
  * paragraph alignments, the deepest paragraph indent, the number of list
  * levels, the bounds of the optional table and image fields (ED-POB-64-SRV),
- * the fields of a source (ED-POB-26-SRV)
+ * the fields of a source (ED-POB-26-SRV), what a citation adds (ED-POB-29-SRV)
  * and the canonical mark order. The data @ductura/contracts publishes
  * as document/format-v5.json; read strictly here, so a stray key or a value
  * of another shape fails at load. tests/contracts/document-format-domain.test.ts
@@ -46,6 +46,14 @@ export type DocumentFormatV5 = {
   readonly maxSourceSeriesCodePoints: number;
   readonly maxSourceDoiLength: number;
   readonly maxSourceTranslators: number;
+  /** The optional fields a citation of v5 has beyond v4 (ED-POB-29-SRV). */
+  readonly citationAddedFields: readonly string[];
+  /** The `locatorKind` of a cited source. */
+  readonly citationLocatorKinds: readonly string[];
+  /** Longest `prefix` and `suffix` of a cited source, in code points. */
+  readonly maxCitationAffixCodePoints: number;
+  /** The most sources in `also`, beside the first. */
+  readonly maxCitationAlso: number;
   readonly markOrder: readonly string[];
 };
 type SourceTypeFields = { readonly complete: readonly string[]; readonly other: readonly string[] };
@@ -53,11 +61,15 @@ type SourceTypeFields = { readonly complete: readonly string[]; readonly other: 
 const KEYS = [
   "cellVerticalAlignments",
   "chartKinds",
+  "citationAddedFields",
+  "citationLocatorKinds",
   "columnAlignments",
   "columnWidthUnit",
   "format",
   "listLevels",
   "markOrder",
+  "maxCitationAffixCodePoints",
+  "maxCitationAlso",
   "maxImageAltCodePoints",
   "maxParagraphIndent",
   "maxRowHeightPt",
@@ -151,6 +163,10 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxSourceSeriesCodePoints: count("maxSourceSeriesCodePoints", 1),
     maxSourceDoiLength: count("maxSourceDoiLength", 1),
     maxSourceTranslators: count("maxSourceTranslators", 1),
+    citationAddedFields: names(value.citationAddedFields, "citationAddedFields"),
+    citationLocatorKinds: words("citationLocatorKinds"),
+    maxCitationAffixCodePoints: count("maxCitationAffixCodePoints", 1),
+    maxCitationAlso: count("maxCitationAlso", 1),
     markOrder: words("markOrder"),
   });
 }

@@ -101,7 +101,7 @@ export function figureTexts(
 }
 
 /**
- * §5.1 and v5 §2.5, §2.8 to §2.11, §2.13, §2.14. Merges, fills and the fields of v5 are checked
+ * §5.1 and v5 §2.5, §2.8 to §2.11, §2.14, §2.15. Merges, fills and the fields of v5 are checked
  * against the rows only when those are valid. In v4 the latter are the caller's UNKNOWN_FIELD.
  */
 export function validateTable(

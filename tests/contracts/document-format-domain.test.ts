@@ -7,11 +7,15 @@ import { describe, expect, it } from "vitest";
 import { DOCUMENT_FORMAT_V5 } from "../../server/contracts/index.ts";
 import {
   CHART_KINDS,
+  CITATION_ADDED_FIELDS_V5,
+  CITATION_LOCATOR_KINDS,
   COLUMN_WIDTH_UNIT,
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
   LIST_LEVELS,
   MARK_V5_ORDER,
+  MAX_CITATION_AFFIX_CODE_POINTS,
+  MAX_CITATION_ALSO,
   MAX_IMAGE_ALT_CODE_POINTS,
   MAX_PARAGRAPH_INDENT,
   CELL_VERTICAL_ALIGNS,
@@ -53,6 +57,36 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments.slice(1)).toEqual(TABLE_VERTICAL_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.chartKinds).toEqual(CHART_KINDS);
     expect(DOCUMENT_FORMAT_V5.markOrder).toEqual(MARK_V5_ORDER);
+  });
+
+  it("holds what a citation adds, and the validator takes exactly that (§2.13)", () => {
+    const format = DOCUMENT_FORMAT_V5;
+    expect(format.citationAddedFields).toEqual(CITATION_ADDED_FIELDS_V5);
+    expect(format.citationLocatorKinds).toEqual(CITATION_LOCATOR_KINDS);
+    expect(format.maxCitationAffixCodePoints).toBe(MAX_CITATION_AFFIX_CODE_POINTS);
+    expect(format.maxCitationAlso).toBe(MAX_CITATION_ALSO);
+    const sourceId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const citing = (fields: object) =>
+      validateDocumentV5({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [
+          {
+            type: "paragraph",
+            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            children: [{ type: "citation", sourceId, locator: "7", ...fields }],
+          },
+        ],
+      }).ok;
+    for (const locatorKind of format.citationLocatorKinds)
+      expect(citing({ locatorKind }), locatorKind).toBe(true);
+    for (const field of ["prefix", "suffix"]) {
+      expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints) })).toBe(true);
+      expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints + 1) })).toBe(false);
+    }
+    const others = (length: number) => Array.from({ length }, () => ({ sourceId }));
+    expect(citing({ also: others(format.maxCitationAlso) })).toBe(true);
+    expect(citing({ also: others(format.maxCitationAlso + 1) })).toBe(false);
   });
 
   it("holds the domain's source fields, and the validator takes exactly those (§2.12)", () => {

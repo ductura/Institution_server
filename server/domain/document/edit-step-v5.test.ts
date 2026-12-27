@@ -333,3 +333,53 @@ describe("sourceSet of v5 (§2.12)", () => {
     });
   });
 });
+
+describe("a citation of several sources in a step (§2.13)", () => {
+  const S1 = "cccccccc-cccc-4ccc-8ccc-000000000001";
+  const added = {
+    locatorKind: "article",
+    prefix: "usp.",
+    suffix: "bilj. 3",
+    suppressAuthor: true,
+    also: [{ sourceId: P1, locator: "4", locatorKind: "point", prefix: "i", via: "Alfa" }],
+  };
+  const cite = (extra: object = {}) =>
+    insert([{ type: "citation", sourceId: S1, locator: "7", ...extra }]);
+  const at = "$[0].slice.content[0]";
+
+  it("takes the fields, and v4 refuses each as unknown", () => {
+    expect(v5(cite(added))).toEqual({ ok: true, steps: [cite(added)] });
+    for (const [field, value] of Object.entries(added)) {
+      expect(v5(cite({ [field]: value })).ok, field).toBe(true);
+      expect(v4(cite({ [field]: value }))).toEqual({
+        ok: false,
+        code: "unknown_field",
+        path: `${at}.${field}`,
+      });
+    }
+  });
+
+  it("refuses a null, a wrong value and a stray field, by its path", () => {
+    for (const [extra, code, path] of [
+      ...Object.keys(added).map((field) => [{ [field]: null }, "invalid_value", field] as const),
+      [{ prefix: " a" }, "invalid_value", "prefix"],
+      [{ suppressAuthor: false }, "invalid_value", "suppressAuthor"],
+      [{ locatorKind: "stranica" }, "invalid_value", "locatorKind"],
+      [{ locator: "7 ", locatorKind: "page" }, "invalid_value", "locatorKind"],
+      [{ also: [] }, "invalid_value", "also"],
+      [{ also: Array.from({ length: 20 }, () => ({ sourceId: P1 })) }, "invalid_value", "also"],
+      [{ also: [{ sourceId: P1, suffix: "" }] }, "invalid_value", "also[0].suffix"],
+      [{ also: [{ sourceId: P1, rq: P1 }] }, "unknown_field", "also[0].rq"],
+      [{ also: [{ sourceId: P1, also: [] }] }, "unknown_field", "also[0].also"],
+    ] as const) {
+      expect(v5(cite(extra)), JSON.stringify(extra)).toEqual({
+        ok: false,
+        code,
+        path: `${at}.${path}`,
+      });
+    }
+    expect(refused(v5(insert([{ type: "citation", sourceId: S1, locatorKind: "page" }])))).toBe(
+      "invalid_value",
+    );
+  });
+});

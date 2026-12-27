@@ -86,7 +86,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-16)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-21)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -101,6 +101,11 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "SOURCE_DOI_INVALID",
       "SOURCE_ISBN_INVALID",
       "SOURCE_TRANSLATOR_INVALID",
+      "CITATION_LOCATOR_KIND_INVALID",
+      "CITATION_PREFIX_INVALID",
+      "CITATION_SUFFIX_INVALID",
+      "CITATION_SUPPRESS_AUTHOR_INVALID",
+      "CITATION_ALSO_INVALID",
       "TABLE_VERTICAL_ALIGN_INVALID",
       "TABLE_CELL_ALIGNS_INVALID",
     ]);
@@ -560,7 +565,7 @@ describe("the look of a table (§2.8 to §2.11)", () => {
   });
 });
 
-describe("where the text of a cell stands (§2.13, §2.14)", () => {
+describe("where the text of a cell stands (§2.14, §2.15)", () => {
   const cells = (...cellAligns: unknown[]) => ({ cellAligns });
   const refuses = (node: object, field: string, code: string) =>
     expect(errorsOf(doc(node))).toEqual([[`$.nodes[0].${field}`, code]]);
@@ -665,7 +670,7 @@ describe("where the text of a cell stands (§2.13, §2.14)", () => {
   });
 });
 
-describe("the optional fields together (§2.4 to §2.11, §2.13, §2.14)", () => {
+describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15)", () => {
   const ADDED: [object, string][] = [
     [image({ alt: "Graf" }), "alt"],
     [table(1, { columnWidths: [100] }), "columnWidths"],
@@ -948,5 +953,119 @@ describe("sources of v5 (§2.12)", () => {
     expect(bad({ url: FULL.web.url })).toEqual([["$.sources[0].url", "UNKNOWN_FIELD"]]);
     expect(bad({ journal: "Časopis" })).toEqual([["$.sources[0].journal", "UNKNOWN_FIELD"]]);
     expect(bad({ incomplete: true })).toEqual([["$.sources[0].incomplete", "UNKNOWN_FIELD"]]);
+  });
+});
+
+describe("a citation of several sources (§2.13)", () => {
+  const S1 = "cccccccc-cccc-4ccc-8ccc-000000000001";
+  const S2 = "cccccccc-cccc-4ccc-8ccc-000000000002";
+  const cite = (fields: object = {}) => ({ type: "citation", sourceId: S1, ...fields });
+  const citing = (fields: object) => doc(paragraph({}, cite(fields)));
+  const AT = "$.nodes[0].children[0]";
+  const every = {
+    locator: "2",
+    locatorKind: "chapter",
+    prefix: "usp.",
+    suffix: "bilj. 3",
+    suppressAuthor: true,
+    via: "Alfa",
+  };
+
+  it("accepts every field, on the first source and on the others, in a note too", () => {
+    for (const locatorKind of ["page", "chapter", "article", "paragraph", "point"])
+      accepts(citing({ locator: "2", locatorKind }));
+    const whole = {
+      ...every,
+      also: [{ sourceId: S2, ...every }, { sourceId: S1 }, { sourceId: S2 }],
+    };
+    accepts(citing(whole));
+    accepts(citing({ prefix: "č".repeat(200), suffix: "\u{1F600}".repeat(200) }));
+    accepts(citing({ also: Array.from({ length: 19 }, () => ({ sourceId: S2 })) }));
+    accepts(
+      doc(paragraph({}, { type: "footnote", text: "Vidi", content: [text("Vidi "), cite(whole)] })),
+    );
+  });
+
+  it.each<[string, readonly unknown[], string]>([
+    [
+      "prefix",
+      ["", " a", "a ", "a\nb", "\u00a0a", "a".repeat(201), 1, null],
+      "CITATION_PREFIX_INVALID",
+    ],
+    [
+      "suffix",
+      ["", " a", "a ", "a\nb", "a\u2028", "a".repeat(201), [], null],
+      "CITATION_SUFFIX_INVALID",
+    ],
+    ["suppressAuthor", [false, null, 1, "true"], "CITATION_SUPPRESS_AUTHOR_INVALID"],
+    ["locatorKind", ["", "PAGE", "stranica", null, 1, ["page"]], "CITATION_LOCATOR_KIND_INVALID"],
+    [
+      "also",
+      [[], {}, null, "x", Array.from({ length: 20 }, () => ({ sourceId: S2 }))],
+      "CITATION_ALSO_INVALID",
+    ],
+  ])("refuses a wrong %s, of the first source and of another", (field, values, code) => {
+    for (const value of values) {
+      expect(errorsOf(citing({ locator: "2", [field]: value }))).toEqual([
+        [`${AT}.${field}`, code],
+      ]);
+      if (field === "also") continue;
+      const also = [{ sourceId: S2 }, { sourceId: S2, locator: "2", [field]: value }];
+      expect(errorsOf(citing({ also }))).toEqual([[`${AT}.also[1].${field}`, code]]);
+    }
+  });
+
+  it("a kind needs a locator that starts and ends with a sign", () => {
+    for (const fields of [{}, { locator: " 2" }, { locator: "2 " }, { locator: " " }]) {
+      expect(errorsOf(citing({ ...fields, locatorKind: "article" }))).toEqual([
+        [`${AT}.locatorKind`, "CITATION_LOCATOR_KIND_INVALID"],
+      ]);
+      // Without a kind such a locator stays valid, as in v4.
+      accepts(citing(fields));
+    }
+    // A locator that is itself wrong has its own code only.
+    expect(errorsOf(citing({ locator: "", locatorKind: "page" }))).toEqual([
+      [`${AT}.locator`, "CITATION_LOCATOR_INVALID"],
+    ]);
+  });
+
+  it("another source is only a source: no type, question or further sources", () => {
+    for (const [item, errors] of [
+      [{ sourceId: S2, type: "citation" }, [["type", "UNKNOWN_FIELD"]]],
+      [{ sourceId: S2, rq: A }, [["rq", "UNKNOWN_FIELD"]]],
+      [{ sourceId: S2, also: [{ sourceId: S1 }] }, [["also", "UNKNOWN_FIELD"]]],
+      [{ sourceId: S2, note: "a" }, [["note", "UNKNOWN_FIELD"]]],
+      [{ locator: "2" }, [["sourceId", "CITATION_SOURCE_ID_INVALID"]]],
+    ] as const) {
+      expect(errorsOf(citing({ also: [item] }))).toEqual(
+        errors.map(([field, code]) => [`${AT}.also[0].${field}`, code]),
+      );
+    }
+    for (const item of [null, S2, [S2]])
+      expect(errorsOf(citing({ also: [item] }))).toEqual([
+        [`${AT}.also[0]`, "CITATION_ALSO_INVALID"],
+      ]);
+  });
+
+  it("v2 to v4 know none of the fields", () => {
+    for (const schemaVersion of [2, 3, 4]) {
+      for (const [field, value] of Object.entries({ ...every, also: [{ sourceId: S2 }] })) {
+        if (field === "locator" || field === "via") continue;
+        const old = { ...citing({ locator: "2", [field]: value }), schemaVersion };
+        expect(errorsOf(old, validateVersionedDocument)).toEqual([
+          [`${AT}.${field}`, "UNKNOWN_FIELD"],
+        ]);
+      }
+    }
+  });
+
+  it("the consumers keep the fields, and see that they differ", () => {
+    const whole = citing({ ...every, also: [{ sourceId: S2, ...every }] }) as CanonicalDocumentV5;
+    expect(normalizeDocument(whole)).toEqual(whole);
+    expect(documentsEqual(whole, structuredClone(whole))).toBe(true);
+    const plain = citing({ locator: "2", via: "Alfa" }) as CanonicalDocumentV5;
+    expect(documentsEqual(whole, plain)).toBe(false);
+    expect(contentEqual(whole, plain)).toBe(false);
+    expect(documentWordCount(whole)).toBe(documentWordCount(plain));
   });
 });

@@ -1,6 +1,6 @@
 /**
  * How a table of document v5 stands on the page (docs/contracts/
- * document-schema-v5.md §2.8 to §2.11, §2.13, §2.14): its width and place, the least height
+ * document-schema-v5.md §2.8 to §2.11, §2.14, §2.15): its width and place, the least height
  * of its rows and where the text stands in its columns and cells. A value that
  * says nothing more than its absence is refused, never dropped. The one
  * exception is a cell that names the alignment its column or table has too:
@@ -67,7 +67,7 @@ export function validateTableLook(
   return look;
 }
 
-/** §2.14: a cell of the table that no merge covers, with at least one alignment of its own. */
+/** §2.15: a cell of the table that no merge covers, with at least one alignment of its own. */
 function cellAligns(
   value: unknown,
   path: string,

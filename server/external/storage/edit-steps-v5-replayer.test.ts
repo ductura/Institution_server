@@ -629,3 +629,101 @@ describe("an incomplete source (§2.12)", () => {
     expect(() => v4.apply(state, event([{ stepType: "sourceSet", source: first }]))).toThrow();
   });
 });
+
+describe("a citation of several sources (§2.13)", () => {
+  const S1 = "cccccccc-cccc-4ccc-8ccc-000000000001";
+  const S2 = "cccccccc-cccc-4ccc-8ccc-000000000002";
+  const old = { sourceId: S1, locator: "7" };
+  const full = {
+    ...old,
+    locatorKind: "chapter",
+    prefix: "usp.",
+    suffix: "bilj. 3",
+    suppressAuthor: true,
+    also: [{ sourceId: S2, locator: "4", locatorKind: "point" }, { sourceId: S1 }],
+  };
+  const documentWith = (...citations: object[]) =>
+    ({
+      schemaVersion: 5,
+      nodes: [
+        {
+          type: "paragraph",
+          id: P0,
+          children: [
+            { type: "text", text: "Uvod.", marks: [] },
+            ...citations.map((citation) => ({ type: "citation", ...citation })),
+          ],
+        },
+      ],
+      sources: [],
+    }) as unknown as JcsJsonValue;
+  const FROM = 6;
+  const V4_NAMES = ["locator", "rq", "sourceId", "via"];
+  const V5_NAMES = [...V4_NAMES, "also", "locatorKind", "prefix", "suffix", "suppressAuthor"];
+  const signed = (names: readonly string[], ...citations: Record<string, unknown>[]) =>
+    sha256(
+      canonicalizeJcs({
+        content: citations.map((citation) => ({
+          type: "citation",
+          attrs: Object.fromEntries(names.map((name) => [name, citation[name] ?? null])),
+        })),
+      } as unknown as JcsJsonValue),
+    );
+  const swap = (removedSha256: string, size: number, ...citations: object[]) => ({
+    stepType: "replace",
+    from: FROM,
+    to: FROM + size,
+    removedSha256,
+    ...(citations.length > 0
+      ? { slice: { content: citations.map((fields) => ({ type: "citation", ...fields })) } }
+      : {}),
+  });
+  const after = (state: EditStepsV4Document, step: object) =>
+    replayer.toCanonical(replayer.apply(state, event([step])));
+
+  it("is loaded, written, changed and taken away with the same bytes", () => {
+    for (const citation of [old, full]) {
+      const document = documentWith(citation);
+      expect(replayer.toCanonical(replayer.load(document))).toEqual(document);
+      expect(validateDocumentV5(document).ok).toBe(true);
+    }
+    const plain = replayer.load(documentWith(old));
+    expect(after(plain, swap(signed(V5_NAMES, old), 1, full))).toEqual(documentWith(full));
+    const whole = replayer.load(documentWith(full));
+    expect(after(whole, swap(signed(V5_NAMES, full), 1, old))).toEqual(documentWith(old));
+    expect(after(whole, swap(signed(V5_NAMES, full), 1))).toEqual(documentWith());
+  });
+
+  it("a removed range signed by a schema without the fields still replays", () => {
+    const state = replayer.load(documentWith(old, { sourceId: S2 }));
+    // Computed outside this code (Python, json.dumps with sorted keys).
+    const recorded = "81b67e896790f2e3bad7f6ca2f0cd7394c9fc512b0219c94db21b62c6592823e";
+    expect(signed(V4_NAMES, old, { sourceId: S2 })).toBe(recorded);
+    expect(after(state, swap(recorded, 2))).toEqual(documentWith());
+  });
+
+  it("a value the document holds is never left out, nor one field of the five alone", () => {
+    const { also, ...withoutAlso } = full;
+    expect(also).toBeDefined();
+    const state = replayer.load(documentWith(full));
+    for (const hash of [
+      signed(V4_NAMES, full),
+      signed(V5_NAMES, old),
+      signed(V5_NAMES, withoutAlso),
+      signed(V5_NAMES, { ...full, also: [...full.also].reverse() }),
+    ])
+      expect(() => after(state, swap(hash, 1))).toThrow(/removed_range_hash/);
+    const plain = replayer.load(documentWith(old));
+    const partly = V5_NAMES.filter((name) => name !== "also");
+    expect(() => after(plain, swap(signed(partly, old), 1))).toThrow(/removed_range_hash/);
+    // Both citations were written by one schema.
+    const mixed = replayer.load(documentWith(old, full));
+    expect(() => after(mixed, swap(signed(V4_NAMES, old, full), 2))).toThrow(/removed_range_hash/);
+    expect(after(mixed, swap(signed(V5_NAMES, old, full), 2))).toEqual(documentWith());
+  });
+
+  it("the replay of v4 has none of the fields", () => {
+    const names = Object.keys(editStepsV4Schema().nodes.citation!.spec.attrs!).sort();
+    expect(names).toEqual([...V4_NAMES].sort());
+  });
+});
