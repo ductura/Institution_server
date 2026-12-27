@@ -39,8 +39,11 @@ export type FootnoteRun = { footnote: string };
 export type FormulaRun = { formula: string; display: boolean };
 export type Run = TextRun | FootnoteRun | FormulaRun;
 type StyleInfo = {
-  name: string;
-  basedOn: string | undefined;
+  /** The kind its name gives, read once per style. */
+  heading: number | undefined;
+  quote: boolean;
+  /** The style it is based on, linked once; one the file does not define counts by its id. */
+  basedOn: StyleInfo | undefined;
   outline: number | undefined;
   list: boolean;
 };
@@ -71,50 +74,69 @@ function hasList(pPr: XmlElement | undefined): boolean {
   return valOf(childW(numPr, "numId")) !== "0";
 }
 
+const HEADING_NAME = /^(?:heading|naslov) ?([1-9])$/u;
+const QUOTE_NAME = /^(?:quote|intense quote|citat|istaknuti citat)$/u;
+
+/** What a style name alone says about its paragraphs. */
+function kindOfName(rawName: string): Pick<StyleInfo, "heading" | "quote"> {
+  const name = rawName.toLowerCase();
+  const heading = HEADING_NAME.exec(name);
+  return {
+    heading: heading === null ? undefined : Number(heading[1]) - 1,
+    quote: QUOTE_NAME.test(name),
+  };
+}
+
+/** A style the file names but does not define: only its id says something. */
+const undefinedStyle = (id: string): StyleInfo => ({
+  ...kindOfName(id),
+  basedOn: undefined,
+  outline: undefined,
+  list: false,
+});
+
 function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
   const map = new Map<string, StyleInfo>();
   if (styles === null || !isW(styles, "styles")) return map;
+  const parents = new Map<StyleInfo, string>();
   for (const style of elementsOf(styles)) {
     if (!isW(style, "style") || attributeOf(style, W_NS, "type") !== "paragraph") continue;
     const id = attributeOf(style, W_NS, "styleId");
     if (id === undefined) continue;
     const pPr = childW(style, "pPr");
-    map.set(id, {
-      name: (valOf(childW(style, "name")) ?? "").toLowerCase(),
-      basedOn: valOf(childW(style, "basedOn")),
+    const info: StyleInfo = {
+      ...kindOfName(valOf(childW(style, "name")) ?? ""),
+      basedOn: undefined,
       outline: outlineLevel(pPr),
       list: hasList(pPr),
-    });
+    };
+    map.set(id, info);
+    const parent = valOf(childW(style, "basedOn"));
+    if (parent !== undefined) parents.set(info, parent);
   }
+  // Linked after all are read: a style may be based on a later one.
+  for (const [info, parent] of parents) info.basedOn = map.get(parent) ?? undefinedStyle(parent);
   return map;
 }
-
-const HEADING_NAME = /^(?:heading|naslov) ?([1-9])$/u;
-const QUOTE_NAME = /^(?:quote|intense quote|citat|istaknuti citat)$/u;
 
 /** The kind of a paragraph style, along its basedOn chain (at most 20 steps, no cycle). */
 function styleKind(
   styles: Map<string, StyleInfo>,
   styleId: string | undefined,
-): {
-  outline?: number;
-  quote: boolean;
-  list: boolean;
-} {
-  const result: { outline?: number; quote: boolean; list: boolean } = { quote: false, list: false };
-  const seen = new Set<string>();
-  let id = styleId;
-  for (let step = 0; id !== undefined && step < 20 && !seen.has(id); step += 1) {
-    seen.add(id);
-    const style = styles.get(id);
-    const name = style?.name ?? id.toLowerCase();
-    const heading = HEADING_NAME.exec(name);
-    if (result.outline === undefined && heading !== null) result.outline = Number(heading[1]) - 1;
-    if (result.outline === undefined && style?.outline !== undefined)
-      result.outline = style.outline;
-    if (QUOTE_NAME.test(name)) result.quote = true;
-    if (style?.list === true) result.list = true;
-    id = style?.basedOn;
+): Pick<StyleInfo, "outline" | "quote" | "list"> {
+  const result: Pick<StyleInfo, "outline" | "quote" | "list"> = {
+    outline: undefined,
+    quote: false,
+    list: false,
+  };
+  const seen = new Set<StyleInfo>();
+  let style = styleId === undefined ? undefined : (styles.get(styleId) ?? undefinedStyle(styleId));
+  for (let step = 0; style !== undefined && step < 20 && !seen.has(style); step += 1) {
+    seen.add(style);
+    result.outline ??= style.heading ?? style.outline;
+    if (style.quote) result.quote = true;
+    if (style.list) result.list = true;
+    style = style.basedOn;
   }
   return result;
 }
