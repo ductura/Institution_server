@@ -186,6 +186,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_private_note', '357-teacher-private-note.sql'),
     ('collaboration', 'teacher_studio', '381-teacher-studio.sql'),
     ('collaboration', 'student_studio', '423-student-studio.sql'),
+    ('collaboration', 'version_note', '532-version-note.sql'),
     ('collaboration', 'studio_exchange', '383-studio-exchange.sql'),
     ('collaboration', 'studio_assessment', '384-studio-assessment.sql'),
     ('collaboration', 'work_defence_event', '384-work-defence.sql'),
@@ -253,6 +254,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'segment_ai_transfer', '275-evidence-segment-v4-ingest.sql'),
     ('evidence', 'segment_author', '348-team-document-evidence.sql'),
     ('evidence', 'signing_key', '047-evidence-acceptance-signature.sql'),
+    ('evidence', 'steps_not_received', '533-evidence-steps-not-received.sql'),
     ('evidence', 'submission', '061-submission.sql'),
     ('evidence', 'submission_confirmation_code', '067-submission-receipt.sql'),
     ('evidence', 'submission_note', '147-submission-note.sql'),
@@ -260,7 +262,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_receipt_issuance', '063-submission-receipt-issuance.sql'),
     ('evidence', 'submission_request', '060-submission-request.sql'),
     ('evidence', 'submission_request_message', '411-submission-message.sql'),
-    ('evidence', 'submission_request_origin_rules', '516-submission-origin-rules.sql'),
+    ('evidence', 'submission_request_origin_rules', '550-submission-origin-rules.sql'),
     ('evidence', 'submission_request_retention', '500-submission-retention.sql'),
     ('evidence', 'submission_reconstruction', '262-submission-reconstruction.sql'),
     ('evidence', 'submission_return', '206-work-return-for-revision.sql'),
@@ -508,7 +510,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 412, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 414, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

@@ -26,7 +26,10 @@ beforeAll(async () => {
   const bytes = new Map(work.hashes.map((hash, index) => [hash, work.segments[index]!]));
   const withActor: WithActor = async (_token, read) =>
     read({
-      async query<Row>() {
+      async query<Row>(sql: string) {
+        if (sql.includes("app.read_process_summary_steps_not_received($1, $2)")) {
+          return { rows: [], rowCount: 0 };
+        }
         // The database answers snake_case keys; built from pairs (naming-convention).
         const row = Object.fromEntries([
           ["outcome", "found"],

@@ -64,7 +64,7 @@ const ROOT = join(import.meta.dirname, "../..");
 const PATH = "/api/v1/submission";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
-const STUDENTS = ["ana", "bruno", "cvita", "dora", "ema", "fran"] as const;
+const STUDENTS = ["ana", "bruno", "cvita", "dora", "ema", "fran", "gita"] as const;
 type Student = (typeof STUDENTS)[number];
 const id = {
   a: randomUUID(),
@@ -322,7 +322,12 @@ type Work = { documentId: string; revision: number };
  * chained from revision 0. Every edit inserts invented text at the start of
  * the first paragraph; the hashes are those of the server's own replayer.
  */
-async function write(who: Student, segments: readonly (readonly Edit[])[]): Promise<Work> {
+async function write(
+  who: Student,
+  segments: readonly (readonly Edit[])[],
+  /** Index of the segment whose commit states that earlier steps were not received. */
+  marked?: number,
+): Promise<Work> {
   const opened = await post("/api/v1/evidence/open", { assignmentId: id.z1, start: true }, who);
   expect(opened.status).toBe(200);
   const { documentId, documentHash, evidenceProfileId } = opened.body as {
@@ -389,6 +394,7 @@ async function write(who: Student, segments: readonly (readonly Edit[])[]): Prom
         baseRevision: revision,
         segments: [Buffer.from(segment, "utf8").toString("base64")],
         document: Buffer.from(documentText, "utf8").toString("base64"),
+        ...(index === marked ? { stepsNotReceived: true } : {}),
       },
       who,
     );
@@ -548,6 +554,28 @@ describe("POST /api/v1/submission over submitWork (SRV-18)", () => {
     expect(answer.status, answer.text).toBe(200);
     expect(answer.body.status).toBe("submitted");
     await expectVerifiable(answer.body.receipt);
+  });
+
+  it("OS-2: a record with steps stated as not received gives with_gaps, signed once, the same bytes on a repeat", async () => {
+    const gita = await write(
+      "gita",
+      [
+        [{ source: "editor", text: "Izmišljeni zapis o vjetru. " }],
+        [{ source: "unattributed", text: "Nastavak izmišljenog zapisa. " }],
+        [{ source: "editor", text: "Završna izmišljena rečenica. " }],
+      ],
+      1,
+    );
+    const answer = await post(PATH, gita, "gita");
+    expect(answer.status, answer.text).toBe(200);
+    expect(answer.body).toMatchObject({
+      status: "submitted",
+      receipt: { payload: { revision: gita.revision, evidenceRecord: "with_gaps" } },
+    });
+    await expectVerifiable(answer.body.receipt);
+    const again = await post(PATH, gita, "gita");
+    expect([again.status, again.text]).toEqual([200, answer.text]);
+    expect(await receiptRows("gita")).toBe("1");
   });
 });
 

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "kbfdj",
   "profil": "kbfdj-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbfdj/drafts/kbfdj-diplomski.json",
-      "sha256": "4dec0cb82e7579aab968fdaa2e08c4da1434d9118022368d06d8ca239a2caa34"
+      "sha256": "b64d6c469f7d23e67cc2cb029e792e32ec6f75b82b262b884719e00da5263fd3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
@@ -176,6 +176,26 @@
       "quote": "sažetak od 250 riječi i 3 do 5 ključnih riječi, i to navedenim redoslijedom",
       "sourceId": "kbfdj-pravilnik-diplomski-2025",
       "sourcePage": "Prilog 2 \"Upute za izradu diplomskoga rada\", str. 18",
+      "scored": true
+    },
+    {
+      "id": "kbfdj-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfdj/kbfdj-pravilnik-diplomski-2025.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "kbfdj-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Naslov rada, sažetak i ključne riječi trebaju biti navedene i na hrvatskom i na engleskom jeziku.",
+      "sourceId": "kbfdj-pravilnik-diplomski-2025",
+      "sourcePage": "PDF str. 3",
       "scored": true
     },
     {

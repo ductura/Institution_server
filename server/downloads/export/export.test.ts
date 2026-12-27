@@ -5,7 +5,14 @@ import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
-import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
+import {
+  MAX_LIST_START,
+  newNodeId,
+  ORDERED_LIST_STYLES,
+  type CanonicalDocumentV4,
+  type CanonicalDocumentV5,
+  type NodeId,
+} from "../../domain/index.ts";
 import { A4_PAGE, xmlEscape } from "./docx.ts";
 import { pageSetupOf } from "./faculty-page.ts";
 import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
@@ -361,6 +368,99 @@ describe("stored DOCX v5", () => {
     expect(numbering).toContain('<w:ind w:left="3447" w:hanging="283"/>');
     expect(xml).not.toContain("1. </w:t>");
   });
+  it("writes the marker and the start of each list (v5 §2.16, §2.17)", () => {
+    const work = input([
+      { ...item(2, 0), listStyle: "decimalParen", start: 5 },
+      { ...item(3, 0), listStyle: "decimalParen" },
+      { ...item(4, 1), listStyle: "upperLetterDot" },
+      { ...item(5, 1), listStyle: "upperRomanDot" },
+      { ...item(6, 0), listStyle: "decimalParen", start: 1 },
+      item(7, 0),
+      { ...item(8, 0, "bulletItem"), listStyle: "dash" },
+      item(10, 0, "bulletItem"),
+      { ...item(11, 1), listStyle: "lowerLetterParen", start: 3 },
+    ]);
+    const files = entries(render(work).bytes);
+    const numbering = files.get("word/numbering.xml")!;
+    const ids = files.get("word/document.xml")!.matchAll(/<w:numId w:val="(\d+)"\/>/g);
+    expect(Array.from(ids, (m) => Number(m[1]))).toEqual([1, 1, 2, 3, 4, 5, 6, 7, 8]);
+    const instances = Array.from(numbering.matchAll(/<w:num .*?<\/w:num>/g), ([xml]) =>
+      [
+        ...xml.matchAll(/w:ilvl="(\d)"|w:(?:startOverride|start|numFmt|lvlText) w:val="([^"]+)"/g),
+      ].map((m) => m[1] ?? m[2]),
+    );
+    expect(instances).toEqual([
+      ["0", "5", "0", "5", "decimal", "%1)"],
+      ["1", "1", "1", "1", "upperLetter", "%2."],
+      ["1", "2", "1", "2", "upperRoman", "%2."],
+      ["0", "1", "0", "1", "decimal", "%1)"],
+      ["0", "2"],
+      ["0", "0", "1", "bullet", "–"],
+      [],
+      ["1", "3"],
+    ]);
+    const odt = renderWorkOdt(work);
+    if (odt.status !== "rendered") throw new Error(odt.reason);
+    const text = entries(odt.bytes)
+      .get("content.xml")!
+      .replace(/<[^>]+>/g, " ");
+    const markers = ["5)", "6)", "A.", "II.", "1)", "2.", "–", "•", "c)"];
+    let at = -1;
+    for (const marker of markers) {
+      at = text.indexOf(marker, at + 1);
+      expect(at, marker).toBeGreaterThan(-1);
+    }
+  });
+  /** Per `w:num` the start it overrides, and which one each paragraph is in. */
+  const numbered = (nodes: unknown[]) => {
+    const files = entries(render(input(nodes)).bytes);
+    const read = (name: string, pattern: RegExp) =>
+      Array.from(files.get(name)!.matchAll(pattern), (m) => Number(m[1]));
+    return {
+      starts: read("word/numbering.xml", /<w:startOverride w:val="(\d+)"\/>/g),
+      ids: read("word/document.xml", /<w:numId w:val="(\d+)"\/>/g),
+    };
+  };
+  it("begins a new list at a start of the same style (v5 §2.17)", () => {
+    expect(numbered([item(2, 0), item(3, 0), { ...item(4, 0), start: 5 }, item(5, 0)])).toEqual({
+      starts: [1, 5],
+      ids: [1, 1, 2, 2],
+    });
+  });
+  it("counts from 1 after the last number, and letters from a after 30 times z (v5 §2.17)", () => {
+    expect(numbered([{ ...item(2, 0), start: MAX_LIST_START }, item(3, 0), item(4, 0)])).toEqual({
+      starts: [MAX_LIST_START, 1],
+      ids: [1, 2, 2],
+    });
+    const letter = (n: number) => ({ ...item(n, 0), listStyle: "upperLetterDot" });
+    const letters = [{ ...letter(2), start: 780 }, letter(3), letter(4), item(5, 0)];
+    expect(numbered(letters)).toEqual({ starts: [780, 1, 783], ids: [1, 2, 2, 3] });
+    const model = buildExportModel(
+      { schemaVersion: 5, sources: [], nodes: letters } as unknown as CanonicalDocumentV5,
+      LABELS,
+      { kind: "legacy" },
+    );
+    expect(model.blocks.map((block) => "marker" in block && block.marker)).toEqual([
+      `${"Z".repeat(30)}.`,
+      "A.",
+      "B.",
+      "783.",
+    ]);
+  });
+  it("keeps every marker short", () => {
+    const longest = (style: (typeof ORDERED_LIST_STYLES)[number]) =>
+      Math.max(
+        ...Array.from({ length: MAX_LIST_START }, (_, i) => orderedMarker(0, i + 1, style).length),
+      );
+    expect(Object.fromEntries(ORDERED_LIST_STYLES.map((s) => [s, longest(s)]))).toEqual({
+      decimalDot: 6,
+      decimalParen: 6,
+      lowerLetterParen: 31,
+      upperLetterDot: 31,
+      lowerRomanDot: 44,
+      upperRomanDot: 44,
+    });
+  });
   it("keeps forward references, missing targets and citations in text and footnotes", () => {
     const citation = { type: "citation", sourceId: id(40), locator: "12", via: "A & B" };
     const work = input(
@@ -625,6 +725,7 @@ describe("student print layout", () => {
     titlePageTemplateId: null,
     declarationId: null,
     tableLines: "grid" as const,
+    tableWhole: null,
     rules,
   });
   const start = rule("page-number-start-at-intro", true);

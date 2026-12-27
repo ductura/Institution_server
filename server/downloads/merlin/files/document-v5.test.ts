@@ -61,6 +61,21 @@ async function page(pdf: Uint8Array): Promise<{ lines: Line[]; strokes: number }
 const LONG = "Izmišljena rečenica o kompostu ponavlja se dok ne ispuni redak. ".repeat(5).trim();
 
 describe("the PDF of a v5 work", () => {
+  it("writes a long list from the highest start in bounded time", async () => {
+    const styles = ["lowerLetterParen", "upperLetterDot", "lowerRomanDot", "decimalDot"];
+    const items = Array.from({ length: 2000 }, (_, i) => ({
+      type: "orderedItem",
+      id: uuid(i + 1),
+      start: i % 2 === 0 ? 32_767 : 780,
+      listStyle: styles[i % 4],
+      children: [text("stavka")],
+    }));
+    const begun = performance.now();
+    const { pdf } = await files(work(items));
+    expect(performance.now() - begun).toBeLessThan(5000);
+    expect((await page(pdf)).lines[0]!.text).toBe("g) stavka");
+  }, 20_000);
+
   it("aligns and indents its paragraphs", async () => {
     const { pdf } = await files(
       work([

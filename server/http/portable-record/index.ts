@@ -22,7 +22,9 @@ import {
   PENDING_DAILY_ROOT,
   PORTABLE_RECORD_FILENAME,
   type PortableDailyRootSource,
+  type PortableListSigner,
 } from "../../downloads/index.ts";
+import type { SigningKeyProvider } from "../../external/keys/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -36,11 +38,15 @@ import {
   type SubmissionConfirmationCode,
 } from "../index.ts";
 
-const CONTRACT = (() => {
-  const found = ROUTES.find((route) => route.id === "student.portable-record.get");
-  if (found === undefined) throw new Error("no contract student.portable-record.get");
+function contractOf(id: string): Route["contract"] {
+  const found = ROUTES.find((route) => route.id === id);
+  if (found === undefined) throw new Error(`no contract ${id}`);
   return found;
-})();
+}
+
+const CONTRACT = contractOf("student.portable-record.get");
+/** R-25: the same record with a signed list of files (format v2), on its own path. */
+const SIGNED_CONTRACT = contractOf("student.portable-record-second.get");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -67,11 +73,14 @@ export type PortableRecordRouteDeps = {
   readonly origin: string | null;
   /** The bound confirmation code of the submission, under the same session; none if not live (Dizajn 1.1). */
   readonly code: SubmissionConfirmationCode;
+  /** R-25: with a signer the route is student.portable-record-second.get and its list is signed. */
+  readonly signList?: PortableListSigner;
 };
 
 export function createPortableRecordRoute(deps: PortableRecordRouteDeps): Route {
+  const contract = deps.signList === undefined ? CONTRACT : SIGNED_CONTRACT;
   return {
-    contract: CONTRACT,
+    contract,
     async handle(request, response, params) {
       const site = request.headersDistinct["sec-fetch-site"];
       if (site !== undefined && (site.length !== 1 || site[0] !== "same-origin")) {
@@ -99,7 +108,7 @@ export function createPortableRecordRoute(deps: PortableRecordRouteDeps): Route 
           submissionId,
           read.rows.receiptPayload,
           response,
-          CONTRACT.id,
+          contract.id,
         );
         if (confirmation === null) return;
         const built = await buildPortableRecord({
@@ -109,6 +118,7 @@ export function createPortableRecordRoute(deps: PortableRecordRouteDeps): Route 
           origin: deps.origin,
           labels: receiptPdfHr,
           confirmationCode: confirmation.code,
+          ...(deps.signList === undefined ? {} : { signList: deps.signList }),
         });
         if (built.status === "refused") {
           unavailable(response, built.reason);
@@ -124,7 +134,7 @@ export function createPortableRecordRoute(deps: PortableRecordRouteDeps): Route 
         });
         response.end(Buffer.from(built.bytes));
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), CONTRACT.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
       }
     },
@@ -141,6 +151,37 @@ export function createPortableRecordRouteFor(
     dailyRoot: PENDING_DAILY_ROOT,
     origin,
     code: createSubmissionConfirmationCodeFor(main.withActor),
+  });
+}
+
+/** The process's signer as the signer of a list; a key that is not reachable signs nothing. */
+export function listSignerOf(
+  signer: Pick<SigningKeyProvider, "sign" | "publicVerificationKey">,
+): PortableListSigner {
+  return async (input) => {
+    try {
+      const signature = await signer.sign(input);
+      if (!signature.ok) return null;
+      const key = await signer.publicVerificationKey();
+      return key.ok ? { key: key.value, signature: signature.value } : null;
+    } catch {
+      return null;
+    }
+  };
+}
+
+/** R-25: the route of the record with a signed list, over the same reads and the process's signer. */
+export function createSignedPortableRecordRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  origin: string | null,
+  signer: Pick<SigningKeyProvider, "sign" | "publicVerificationKey">,
+): Route {
+  return createPortableRecordRoute({
+    read: createPortableRecordReader(main.withActor),
+    dailyRoot: PENDING_DAILY_ROOT,
+    origin,
+    code: createSubmissionConfirmationCodeFor(main.withActor),
+    signList: listSignerOf(signer),
   });
 }
 

@@ -225,3 +225,52 @@ describe("parseCommitEnvelope with the resolution of a conflict (F4-EDI-R05-SRV 
     ).toBeNull();
   });
 });
+
+// OPORAVAK-SLANJA: the client states that earlier steps from its device were
+// not received before this commit; the only written value is true.
+describe("parseCommitEnvelope with the mark of steps not received (OPORAVAK-SLANJA)", () => {
+  const envelope = {
+    documentId: "rad-izmisljeni-3",
+    clientTransactionId: "tx-oporavak-3",
+    baseRevision: 7,
+    segments: [Buffer.from("{}").toString("base64")],
+    document: Buffer.from("{}").toString("base64"),
+  };
+  const resolution = { kind: "keep_local", conflictBaseRevision: 2 };
+  const text = (body: unknown) => new TextEncoder().encode(JSON.stringify(body));
+  const raw = (tail: string) =>
+    new TextEncoder().encode(JSON.stringify(envelope).replace(/}$/, `,${tail}}`));
+
+  it("reads the mark alone and beside a resolution, and no key without it", () => {
+    const alone = parseCommitEnvelope(text({ ...envelope, stepsNotReceived: true }));
+    expect(alone).toMatchObject({ documentId: "rad-izmisljeni-3", stepsNotReceived: true });
+    expect(alone).not.toHaveProperty("resolution");
+    expect(
+      parseCommitEnvelope(text({ ...envelope, resolution, stepsNotReceived: true })),
+    ).toMatchObject({ baseRevision: 7, resolution, stepsNotReceived: true });
+    for (const body of [envelope, { ...envelope, resolution }]) {
+      expect(parseCommitEnvelope(text(body))).not.toBeNull();
+      expect(parseCommitEnvelope(text(body))).not.toHaveProperty("stepsNotReceived");
+    }
+  });
+
+  it.each([
+    ["false", `"stepsNotReceived":false`],
+    ["null", `"stepsNotReceived":null`],
+    ["a number", `"stepsNotReceived":1`],
+    ["a text", `"stepsNotReceived":"true"`],
+    ["an object", `"stepsNotReceived":{"count":3}`],
+    ["the mark written twice", `"stepsNotReceived":false,"stepsNotReceived":true`],
+    ["a reason beside it", `"stepsNotReceived":true,"reason":"x"`],
+    [
+      "false beside a resolution",
+      `"resolution":{"kind":"keep_local","conflictBaseRevision":2},"stepsNotReceived":false`,
+    ],
+    [
+      "a resolution whose base is written twice",
+      `"resolution":{"kind":"keep_local","conflictBaseRevision":9,"conflictBaseRevision":2},"stepsNotReceived":true`,
+    ],
+  ])("is no envelope with %s (422 invalid)", (_, tail) => {
+    expect(parseCommitEnvelope(raw(tail))).toBeNull();
+  });
+});

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "kifst-graduate",
@@ -10,7 +10,7 @@
   "naziv": "Kineziološki fakultet u Splitu: diplomski rad",
   "status": "potvrdeno",
   "porijeklo": "official",
-  "sourceUrl": "https://web.kifst.unist.hr/wp-content/uploads/2022/02/UPUTE-ZA-IZRADU-DIPLOMSKOG-RADA-STRUCNA-TEMA.pdf",
+  "sourceUrl": "https://web.kifst.unist.hr/wp-content/uploads/2026/03/UPUTE-ZA-IZRADU-ZAVRSNOG-DIPL.-RADA-STRUCNA-TEMA.docx",
   "sourcePage": 1,
   "zadaniFont": "Times New Roman",
   "polja": [
@@ -43,6 +43,7 @@
       "group": 0,
       "align": "center",
       "font": "Times New Roman",
+      "sizePt": 16,
       "uppercase": true,
       "fixedText": "SVEUČILIŠNI DIPLOMSKI STUDIJ KINEZIOLOGIJE"
     },
@@ -101,12 +102,17 @@
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
+      "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/kifst/kifst.pdf",
-      "sha256": "3e8c1c64d65d5427dade6c25e0bf4a7df0535a56309f5270afff7d4d52533a0a",
-      "sourceId": "kifst-upute-diplomski-2022"
+      "datoteka": "data/sources/kifst/kifst-upute-strucna-tema-2026.docx",
+      "sha256": "2f750f7792e7e01c0e9e16d0352e40848accdab69a35a4f607143c88cb20bb82",
+      "sourceId": "kifst-upute-strucna-tema-2026"
+    },
+    {
+      "datoteka": "data/sources/kifst/kifst-upute-znanstvena-tema-2026.docx",
+      "sha256": "836c53e7a91e2fa8de1ef985b5c0affc4344c3285bd0bf6d373ac9e0abab28d7",
+      "sourceId": "kifst-upute-znanstvena-tema-2026"
     }
   ],
   "lokator": "kifst-graduate"

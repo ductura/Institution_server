@@ -282,7 +282,7 @@ describe("table (contract v4 §5.1)", () => {
     expect(content).toContain("9 &lt;%&gt;");
     expectBalanced(content);
     // Every row has three cells, covered or not.
-    for (const row of content.match(/<table:table-row>[\s\S]*?<\/table:table-row>/g) ?? []) {
+    for (const row of content.match(/<table:table-row [^>]*>[\s\S]*?<\/table:table-row>/g) ?? []) {
       expect((row.match(/<table:(?:covered-)?table-cell\b/g) ?? []).length).toBe(3);
     }
   });
@@ -315,10 +315,11 @@ describe("table (contract v4 §5.1)", () => {
         [...props!.matchAll(/fo:border-(\w+)="0\.5pt solid #000000"/gu)].map((m) => m[1]).join(" "),
       ]),
     );
-    const rows = [...content.matchAll(/<table:table-row>.*?<\/table:table-row>/gu)].map(([row]) =>
-      [...row.matchAll(/<table:table-cell table:style-name="(\w+)"/gu)].map((m) =>
-        linesOf.get(m[1]),
-      ),
+    const rows = [...content.matchAll(/<table:table-row [^>]*>.*?<\/table:table-row>/gu)].map(
+      ([row]) =>
+        [...row.matchAll(/<table:table-cell table:style-name="(\w+)"/gu)].map((m) =>
+          linesOf.get(m[1]),
+        ),
     );
     expect(rows).toEqual(lines);
     expect(content).not.toMatch(/fo:border-(?:left|right)|fo:border="0/u);
@@ -328,6 +329,18 @@ describe("table (contract v4 §5.1)", () => {
     const content = contentOf(docOf(table(1)));
     expect(content).toContain('fo:border="0.5pt solid #000000"');
     expect(content).not.toMatch(/fo:border-/u);
+  });
+
+  it("keeps every row whole on a page", () => {
+    const content = contentOf(docOf(table(1)));
+    const style =
+      /style:name="(\w+)" style:family="table-row"><style:table-row-properties fo:keep-together="always"/u.exec(
+        content,
+      )?.[1];
+    expect(style).toBeDefined();
+    const rows = [...content.matchAll(/<table:table-row [^>]*>/gu)].map(([row]) => row);
+    expect(rows.length).toBeGreaterThan(1);
+    expect(new Set(rows)).toEqual(new Set([`<table:table-row table:style-name="${style}">`]));
   });
 
   it("has no header block without a header row", () => {

@@ -307,6 +307,16 @@ const COMMIT_REQUEST = {
         },
       ),
     ),
+    // OPORAVAK-SLANJA: the client continues after steps it could not deliver.
+    stepsNotReceived: Type.Optional(
+      Type.Literal(true, {
+        description:
+          "Only when earlier steps from this device were not received before this commit: the " +
+          "client states it and the record keeps it beside the new revision as the client's " +
+          "statement. Every event of such a segment is unattributed (422 invalid otherwise). A " +
+          "retry sends the same mark, or none if the first had none (409 txid_reused otherwise).",
+      }),
+    ),
   }),
 };
 
@@ -830,6 +840,23 @@ export const replay = defineRoute({
                 "The device minute is in the segment. A fact " +
                 "of transport, never of the writer: no delay is named, and the order of the " +
                 "record is that of the chain. The same for owner and teacher. Since 1.472.0.",
+            },
+          ),
+        ),
+        // OPORAVAK-SLANJA: per segment on this page whose commit carried the client's statement.
+        // Absent when no segment of the page has one.
+        stepsNotReceived: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ statedBy: Type.Literal("client") }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose commit carried `stepsNotReceived`: the " +
+                "client stated that earlier steps from the device were not received. It is the " +
+                "client's own statement and names no cause, no number of steps and nothing of " +
+                "the writer. Present only when a segment of the page has it; the same for owner " +
+                "and teacher. Since 1.505.0.",
             },
           ),
         ),

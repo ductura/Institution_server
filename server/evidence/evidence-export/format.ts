@@ -112,6 +112,42 @@ export type EvidenceExportNotice = {
     readonly rules: string;
     readonly empty: string;
     readonly shortened: string;
+    /** R-73: the submissions of the work and what each was taken under. */
+    readonly submissions: {
+      readonly title: string;
+      readonly none: string;
+      readonly notListed: string;
+      readonly shortened: string;
+      readonly submission: string;
+      readonly api: string;
+      readonly components: string;
+      readonly citationStyle: string;
+      readonly printVersion: string;
+      readonly release: string;
+      readonly profile: string;
+      readonly notRecorded: string;
+    };
+  };
+  /** R-35: the nine answers (ALCOA+) about the quality of this record, each with its limit. */
+  readonly quality: {
+    readonly title: string;
+    /** Instead of the answers when the record holds no segment: nothing was there to check. */
+    readonly empty: string;
+    readonly attributable: string;
+    readonly legible: string;
+    readonly contemporaneous: string;
+    readonly original: string;
+    readonly accurate: string;
+    readonly complete: string;
+    /** After `complete`, before the counted number. */
+    readonly gaps: string;
+    /** After the gaps, when the record starts from a text that is in the export. */
+    readonly start: string;
+    /** After the gaps, when the record starts from a text the server did not keep. */
+    readonly startNotKept: string;
+    readonly consistent: string;
+    readonly enduring: string;
+    readonly available: string;
   };
   readonly notSubmission: string;
   readonly integrity: string;

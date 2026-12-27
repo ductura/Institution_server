@@ -15,6 +15,7 @@ import {
   createReplayRestoreReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplayStepsNotReceivedReader,
   createReplaySuggestionReader,
   type ReplayHead,
   type WithActor,
@@ -147,6 +148,8 @@ export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route
             restores: createReplayRestoreReader(options.withActor, read.token),
             // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions, through the same viewers.
             suggestions: createReplaySuggestionReader(options.withActor, read.token),
+            // OPORAVAK-SLANJA: the client's statements, through the same viewers.
+            stepsNotReceived: createReplayStepsNotReceivedReader(options.withActor, read.token),
           },
           body.documentId,
           body.from,

@@ -554,6 +554,17 @@ export {
 export { sessionTeamDocumentChanges, teamDocumentChangesResult } from "./team-document-changes.ts";
 export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
 export type {
+  ReplayStepsNotReceivedMark,
+  ReplayStepsNotReceivedReader,
+  ReplayStepsNotReceivedResult,
+  SummarySurface,
+} from "./replay-steps-not-received/index.ts";
+export {
+  createReplayStepsNotReceivedReader,
+  createSummaryStepsNotReceivedReader,
+  stepsNotReceivedResult,
+} from "./replay-steps-not-received/index.ts";
+export type {
   ReplayRestoreMark,
   ReplayRestoreReader,
   ReplayRestoresResult,
@@ -590,9 +601,11 @@ export {
   bibliographyRecordWithId,
   isBibliographyFormat,
   parseBibliographyFile,
+  parseBibliographyFileRecords,
   planBibliographyImport,
   serializeBibliography,
   type BibliographyFormat,
+  type BibliographyRejection,
   compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,
@@ -602,8 +615,12 @@ export {
   type StoredSource,
   type WorkSource,
   type WorkSourceImport,
+  type WorkSourceRecordImport,
   type WorkSourceInput,
   type WorkSourceList,
+  type WorkSourceRecordList,
+  type WorkSourceRecordSave,
+  type WorkSourceRecordV5,
   type WorkSourceRemove,
   type WorkSourceRequirement,
   type WorkSourceSave,
@@ -641,6 +658,8 @@ export {
   isWorkAttachmentMediaType,
   WORK_ATTACHMENT_MAX_BYTES,
   WORK_ATTACHMENT_SVG_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_COUNT,
   WORK_ATTACHMENT_MEDIA_TYPES,
   type WorkAttachment,
   type WorkAttachmentAdd,
@@ -893,6 +912,9 @@ export {
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {
   createEvidenceExportReader,
+  createSubmittedUnderReader,
+  type SubmittedUnder,
+  type SubmittedUnderReader,
   type EvidenceExportReader,
   type EvidenceExportSegmentRow,
   type EvidenceExportSource,
@@ -1403,6 +1425,20 @@ export {
   type RevisionPoint,
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
+export {
+  createReplayMoments,
+  type ReplayComment,
+  type ReplayDeclaration,
+  type ReplayMoments,
+} from "./replay-moments/index.ts";
+export {
+  createVersionNotes,
+  isVersionNote,
+  VERSION_NOTE_LIMIT,
+  VERSION_NOTES_PAGE_SIZE,
+  type VersionNote,
+  type VersionNotes,
+} from "./version-notes/index.ts";
 export {
   COURSE_ROLLOUT_STATES,
   COURSE_ROLLOUTS_MAX,

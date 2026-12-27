@@ -147,7 +147,6 @@ describe("the profile of a faculty for a kind of work", () => {
 
   it.each([
     // The documents name one study or another level, though Lekta lists the profile for the faculty.
-    ["efzg", "seminar_paper", "efzg-seminarski"],
     ["fgag", "bachelor_thesis", "fgag-zavrsni"],
     ["fpzpu", "master_thesis", "fpzpu-diplomski"],
     ["kbfst", "master_thesis", "kbfst-diplomski"],
@@ -155,6 +154,13 @@ describe("the profile of a faculty for a kind of work", () => {
     ["pmf", "doctoral_thesis", "pmf-doktorski"],
   ] as const)("is only offered when its documents are for a part: %s %s", (unit, kind, id) => {
     expect(facultyProfileOf(unit, kind)).toEqual({ kind: "choose", profileIds: [id] });
+  });
+
+  it("offers every guideline whose documents are for a part, and picks none", () => {
+    expect(facultyProfileOf("efzg", "seminar_paper")).toEqual({
+      kind: "choose",
+      profileIds: ["efzg-integrirani-seminarski", "efzg-seminarski"],
+    });
   });
 
   it("needs a review, a finished profile and no other one, also of those without a package", () => {

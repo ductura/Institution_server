@@ -22,7 +22,7 @@ requireLoopbackDatabaseUrl(
   "The migration test runs only against a loopback database (DATABASE_URL).",
 );
 const MIGRATIONS = fileURLToPath(new URL("../../db/main/migrations/", import.meta.url));
-const TARGET = "20261228270000_submission_origin_rules.sql";
+const TARGET = "20261229270000_submission_origin_rules.sql";
 
 function section(file: string, which: "up" | "down") {
   const text = readFileSync(`${MIGRATIONS}${file}`, "utf8");

@@ -16,26 +16,34 @@
 // - what the content leaves out is counted by kind (comments, endnotes,
 //   equations, field codes, footnotes, headers and footers, images, tables,
 //   text boxes). Only kinds and numbers, never text, author or date.
+// With `lists` (ED-POB-120-SRV) the numbering part is read too and list items carry the level,
+// marker and start number of document v5 (numbering.ts); without it nothing here changes.
+// With them the formatting neither this content nor the import carries is counted (formatting.ts).
+// With `basic` the content keeps to the blocks and marks the two document v4 routes publish: the
+// underline is not marked, and an equation stays as LaTeX text and is counted.
 import { createHash } from "node:crypto";
 
 import {
+  type DocumentNodeV4,
+  type DocumentNodeV5,
+  type ImageNode,
+  type InlineNodeV4,
   isAllowedText,
   isAllowedTrimmedText,
+  type MarkV4,
   MAX_EVIDENCE_SEGMENT_BYTES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   MAX_FORMULA_TEX_CODE_POINTS,
   MAX_INLINE_FORMULA_TEX_CODE_POINTS,
-  MAX_TABLE_CELLS,
   MAX_TABLE_CELL_CODE_POINTS,
+  MAX_TABLE_CELLS,
   newNodeId,
-  validateDocumentV4,
-  type DocumentNodeV4,
-  type ImageNode,
-  type InlineNodeV4,
-  type MarkV4,
+  nfcOf,
   type TableMerge,
   type TableNode,
   type TextNodeV4,
+  TextOutOfBounds,
+  validateDocumentV4,
 } from "../../domain/index.ts";
 import {
   IMPORT_OMITTED_KINDS_V2,
@@ -50,15 +58,24 @@ import {
   commentCount,
   isW,
   readBlocks,
+  readStyles,
   valOf,
   W_NS,
   walkDocument,
   type BlockKind,
   type Context,
+  type ListKind,
   type Run,
   type TextRun,
   type V4Sink,
 } from "./convert.ts";
+import {
+  createFormatting,
+  type Formatting,
+  type FormattingOmitted,
+  type Place,
+} from "./formatting.ts";
+import { createListRun, createLists } from "./numbering.ts";
 import { MATH_NS, ommlToTex } from "./omml-to-tex.ts";
 import { IMPORT_IMAGE_MAX_BYTES, type DocxParts, type DocxImagePart } from "./package.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
@@ -89,9 +106,12 @@ const TABLE_LEVEL_BLOCKS = new Set(["p", "tbl", "tc", "sdt", "customXml", "ins",
 const ROW_LEVEL_BLOCKS = new Set(["p", "tbl", "tr", "sdt", "customXml", "ins", "del"]);
 
 export type ConvertedV4 = {
-  readonly nodes: DocumentNodeV4[];
+  /** Nodes of document v4; with `lists` of document v5. */
+  readonly nodes: DocumentNodeV5[];
   readonly traces: ImportTraceV1[];
   readonly omitted: ImportOmittedV2[];
+  /** The formatting left out here and by the import, by kind; only counted with `lists`, else empty. */
+  readonly formattingOmitted: FormattingOmitted[];
 };
 
 type Omit = (kind: ImportOmittedKindV2) => void;
@@ -251,15 +271,29 @@ function countOther(
   graphic(element);
 }
 
+const COMMAND_END = /\\[A-Za-z]+$/u;
+/** `text` after LaTeX kept as text: a space where its first letter would run into a command. */
+const afterTex = (tex: string, text: string) =>
+  COMMAND_END.test(tex) && /^\p{L}/u.test(text) ? ` ${text}` : text;
+
 /** The text runs joined, without footnote references (each counted as left out). */
 function plainText(runs: readonly Run[], omit: Omit): string {
   let text = "";
+  /** The LaTeX the text ends with, if it does. */
+  let tex = "";
   for (const run of runs) {
-    if ("text" in run) text += cleanText(run.text);
-    else if ("formula" in run) {
+    if ("text" in run) {
+      const next = cleanText(run.text);
+      if (next === "") continue;
+      text += afterTex(tex, next);
+      tex = "";
+    } else if ("formula" in run) {
       // A table cell or footnote holds text only: the LaTeX stays there, and is counted.
       omit("equation");
-      text += cleanText(run.formula);
+      const next = cleanText(run.formula);
+      if (next === "") continue;
+      text += afterTex(tex, next);
+      tex = next;
     } else omit("footnote");
   }
   return text;
@@ -287,26 +321,37 @@ type Reader = {
   readonly uuid: (() => string) | undefined;
   readonly footnote: (id: string) => string | null;
   readonly charge: Charge;
+  /** Only bold, italic and imported marks, and no formula nodes. */
+  readonly basic: boolean;
 };
 
 function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): InlineNodeV4[] {
   const nodes: InlineNodeV4[] = [];
   let group: { marks: MarkV4[]; parts: string[] } | undefined;
+  /** The LaTeX the last text ends with, if it does. */
+  let lastTex = "";
   const emit = (node: InlineNodeV4) => {
     reader.charge(jsonBytes(node) + (nodes.length === 0 ? 0 : 1));
     nodes.push(node);
   };
   const flush = () => {
     if (group === undefined) return;
-    emit({ type: "text", text: group.parts.join("").normalize("NFC"), marks: group.marks });
+    emit({ type: "text", text: nfcOf(group.parts.join("")), marks: group.marks });
     group = undefined;
   };
   for (const item of runs) {
     let run: TextRun;
+    let ownTex = "";
     if ("formula" in item) {
       const tex = cleanText(item.formula).trim();
-      if (atoms && tex !== "" && isAllowedTrimmedText(tex, MAX_INLINE_FORMULA_TEX_CODE_POINTS)) {
+      if (
+        atoms &&
+        !reader.basic &&
+        tex !== "" &&
+        isAllowedTrimmedText(tex, MAX_INLINE_FORMULA_TEX_CODE_POINTS)
+      ) {
         flush();
+        lastTex = "";
         emit({ type: "inlineFormula", tex });
         continue;
       }
@@ -314,19 +359,23 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
       reader.omit("equation");
       if (tex === "") continue;
       run = { text: tex, marks: [] };
+      ownTex = tex;
     } else if (!("text" in item)) {
       const text = atoms ? reader.footnote(item.footnote) : null;
       if (text === null) reader.omit("footnote");
       else {
         flush();
+        lastTex = "";
         emit({ type: "footnote", text });
       }
       continue;
     } else run = item;
-    const text = cleanText(run.text);
-    if (text === "") continue;
+    const clean = cleanText(run.text);
+    if (clean === "") continue;
+    const text = afterTex(lastTex, clean);
+    lastTex = ownTex;
     const marks: MarkV4[] = [...run.marks];
-    if (run.underline) marks.push("underline");
+    if (run.underline && !reader.basic) marks.push("underline");
     marks.push("imported");
     if (group === undefined || group.marks.join() !== marks.join()) {
       flush();
@@ -338,7 +387,9 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
   return nodes;
 }
 
-function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): DocumentNodeV4 {
+type Kind = BlockKind | ListKind;
+
+function paragraphNode(kind: Kind, runs: readonly Run[], reader: Reader): DocumentNodeV5 {
   const heading = kind.kind === "heading";
   const children = inlineNodes(runs, reader, !heading);
   const id = newNodeId(reader.uuid);
@@ -349,22 +400,32 @@ function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): D
   if (kind.kind === "heading") {
     return { type: "heading" as const, id, level: kind.level, children: children as TextNodeV4[] };
   }
-  return { type: kind.kind, id, children };
+  if (!("level" in kind)) return { type: kind.kind, id, children };
+  const shown = {
+    id,
+    children,
+    ...(kind.level === 0 ? {} : { level: kind.level }),
+  };
+  // Two branches, so each item type keeps only the styles of its own.
+  return kind.kind === "bulletItem"
+    ? { type: kind.kind, ...shown, ...(kind.listStyle ? { listStyle: kind.listStyle } : {}) }
+    : { type: kind.kind, ...shown, ...(kind.listStyle ? { listStyle: kind.listStyle } : {}) };
 }
 
 /**
  * A paragraph as blocks. An equation paragraph (`m:oMathPara`) outside a heading becomes a
  * formula block of its own, splitting the text around it; one that does not fit a formula
- * node is read in the line, where its LaTeX stays as text and is counted.
+ * node is read in the line, where its LaTeX stays as text and is counted. With `basic` the
+ * block is a paragraph of that LaTeX.
  */
-function paragraphNodes(kind: BlockKind, runs: readonly Run[], reader: Reader): DocumentNodeV4[] {
+function paragraphNodes(kind: Kind, runs: readonly Run[], reader: Reader): DocumentNodeV5[] {
   const fits = (run: Run): run is { formula: string; display: true } =>
     "formula" in run &&
     run.display &&
     kind.kind !== "heading" &&
     isAllowedTrimmedText(cleanText(run.formula).trim(), MAX_FORMULA_TEX_CODE_POINTS);
   if (!runs.some(fits)) return [paragraphNode(kind, runs, reader)];
-  const nodes: DocumentNodeV4[] = [];
+  const nodes: DocumentNodeV5[] = [];
   let buffer: Run[] = [];
   let own = kind;
   const flush = () => {
@@ -379,6 +440,10 @@ function paragraphNodes(kind: BlockKind, runs: readonly Run[], reader: Reader): 
   for (const run of runs) {
     if (fits(run)) {
       flush();
+      if (reader.basic) {
+        nodes.push(paragraphNode({ kind: "paragraph" }, [run], reader));
+        continue;
+      }
       const tex = cleanText(run.formula).trim();
       nodes.push({ type: "formula", id: newNodeId(reader.uuid), tex });
     } else buffer.push(run);
@@ -388,9 +453,19 @@ function paragraphNodes(kind: BlockKind, runs: readonly Run[], reader: Reader): 
 }
 
 /** A sink that only gathers plain text (a table cell, a footnote); a nested table is flattened. */
-function textSink(parts: string[], omit: Omit): V4Sink {
+function textSink(
+  parts: string[],
+  omit: Omit,
+  place: Exclude<Place, "body">,
+  formatting?: Formatting,
+  lists?: V4Sink["lists"],
+): V4Sink {
   const sink: V4Sink = {
     omit,
+    footnote: place === "footnote",
+    // An item in a cell is counted as Word counts it, so the list goes on right after the table.
+    ...(lists === undefined ? {} : { lists }),
+    ...(formatting === undefined ? {} : { formatting }),
     other: (element, runs) =>
       countOther(
         element,
@@ -398,7 +473,10 @@ function textSink(parts: string[], omit: Omit): V4Sink {
         undefined,
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
-    paragraph: (_kind, runs) => parts.push(plainText(runs, omit)),
+    paragraph: (kind, runs) => {
+      formatting?.text(kind, runs, place);
+      parts.push(plainText(runs, omit));
+    },
     table: (table, context) => {
       omit("table");
       readBlocks(table, { ...context, v4: sink });
@@ -436,8 +514,9 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       if (column + span > maxWidth) return null;
       const vMergeElement = tcPr === undefined ? undefined : childW(tcPr, "vMerge");
       const texts: string[] = [];
-      readBlocks(tc, { ...context, v4: textSink(texts, omit) });
-      const text = texts.join(" ").trim().normalize("NFC");
+      const { formatting, lists } = context.v4 ?? {};
+      readBlocks(tc, { ...context, v4: textSink(texts, omit, "cell", formatting, lists) });
+      const text = nfcOf(texts.join(" ").trim());
       if (text !== "" && !isAllowedText(text, MAX_TABLE_CELL_CODE_POINTS)) return null;
       placed.push({
         row: r,
@@ -468,7 +547,7 @@ function tableNode(table: XmlElement, context: Context, omit: Omit): TableNode |
       above.rowSpan += 1;
       if (cell.text !== "") {
         const anchor = grid[above.row]!;
-        const joined = `${anchor[above.column]} ${cell.text}`.trim().normalize("NFC");
+        const joined = nfcOf(`${anchor[above.column]} ${cell.text}`.trim());
         if (!isAllowedText(joined, MAX_TABLE_CELL_CODE_POINTS)) return null;
         anchor[above.column] = joined;
       }
@@ -513,8 +592,9 @@ function isSimpleTable(table: XmlElement): boolean {
 /** The footnote texts by id, each read once and only when referenced. */
 function footnoteReader(
   footnotes: XmlElement | null,
-  styles: Context["styles"],
+  stylesPart: XmlElement | null,
   omit: Omit,
+  formatting: Formatting | undefined,
 ): (id: string) => string | null {
   const byId = new Map<string, XmlElement>();
   if (footnotes !== null && isW(footnotes, "footnotes")) {
@@ -526,23 +606,31 @@ function footnoteReader(
     }
   }
   const cache = new Map<string, string | null>();
+  // Styles only name block kinds. A footnote gives text alone, so only the counts need them.
+  let styles: Context["styles"] | undefined;
   return (id) => {
     if (cache.has(id)) return cache.get(id)!;
     const note = byId.get(id);
     let text: string | null = null;
     if (note !== undefined) {
       const parts: string[] = [];
+      const saved = formatting?.save();
+      styles ??= formatting === undefined ? new Map() : readStyles(stylesPart);
       // Its own walk: footnote traces never enter the traces of the main part (as v1).
       readBlocks(note, {
         styles,
-        fields: [],
+        fields: { open: undefined },
         traces: { insertion: 0, deletion: 0 },
         blocks: [],
         uuid: undefined,
-        v4: textSink(parts, omit),
+        v4: textSink(parts, omit, "footnote", formatting),
       });
-      const joined = parts.join(" ").trim().normalize("NFC");
+      // Each end of a paragraph becomes a space.
+      formatting?.lose("lineBreak", parts.filter((part) => part.trim() !== "").length - 1);
+      const joined = nfcOf(parts.join(" ").trim());
       text = isAllowedTrimmedText(joined, MAX_FOOTNOTE_TEXT_CODE_POINTS) ? joined : null;
+      // A footnote left out whole is counted as one, not by its formatting too.
+      if (text === null && saved !== undefined) formatting?.restore(saved);
     }
     cache.set(id, text);
     return text;
@@ -555,25 +643,30 @@ export function convertDocumentV4(
   uuid?: () => string,
   maxBytes = MAX_EVIDENCE_SEGMENT_BYTES,
   images?: ImageSink,
+  lists = false,
+  basic = false,
 ): ConvertedV4 | "CONTENT_TOO_LARGE" | null {
   const counts = new Map<ImportOmittedKindV2, number>();
   const omit: Omit = (kind) => counts.set(kind, (counts.get(kind) ?? 0) + 1);
-  const blocks: DocumentNodeV4[] = [];
-  let size = jsonBytes({ schemaVersion: 4, nodes: [], sources: [] });
+  const blocks: DocumentNodeV5[] = [];
+  const run = createListRun();
+  let size = jsonBytes({ schemaVersion: lists ? 5 : 4, nodes: [], sources: [] });
   const charge: Charge = (bytes) => {
     size += bytes;
     if (size > maxBytes) throw new OutputTooLarge();
   };
-  const emit = (node: DocumentNodeV4, envelopeBytes: number) => {
+  const emit = (node: DocumentNodeV5, envelopeBytes: number) => {
     charge(envelopeBytes + (blocks.length === 0 ? 0 : 1));
+    run.push(node);
     blocks.push(node);
   };
-  // Styles only name block kinds; a footnote gives text alone, so it needs none.
+  const formatting = lists ? createFormatting(parts.styles) : undefined;
   const reader: Reader = {
     omit,
     uuid,
     charge,
-    footnote: footnoteReader(parts.footnotes, new Map(), omit),
+    basic,
+    footnote: footnoteReader(parts.footnotes, parts.styles, omit, formatting),
   };
 
   // Pictures met while a paragraph is read follow it as image blocks (main body only).
@@ -592,8 +685,11 @@ export function convertDocumentV4(
     for (const node of pending.splice(0)) emit(node, jsonBytes(node));
   };
 
+  const listed = lists ? createLists(parts.numbering) : undefined;
   const sink: V4Sink = {
     omit,
+    ...(listed === undefined ? {} : { lists: listed }),
+    ...(formatting === undefined ? {} : { formatting }),
     other: (element, runs) =>
       countOther(
         element,
@@ -602,7 +698,10 @@ export function convertDocumentV4(
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
     paragraph: (kind, runs) => {
-      const nodes = paragraphNodes(kind, runs, reader);
+      formatting?.text(kind, runs, "body");
+      const nodes = paragraphNodes(kind, runs, reader).map((node) =>
+        kind.kind === "orderedItem" ? run.numbered(node, kind.number) : node,
+      );
       // A paragraph that only held a picture says nothing beside it.
       const first = nodes[0];
       const bare =
@@ -625,8 +724,9 @@ export function convertDocumentV4(
         const saved = {
           insertion: context.traces.insertion,
           deletion: context.traces.deletion,
-          fields: [...context.fields],
+          field: context.fields.open,
           counts: new Map(counts),
+          formatting: formatting?.save(),
         };
         for (const child of elementsOf(table)) {
           if (child.ns !== W_NS) countOther(child, omit);
@@ -648,9 +748,10 @@ export function convertDocumentV4(
         }
         context.traces.insertion = saved.insertion;
         context.traces.deletion = saved.deletion;
-        context.fields.splice(0, context.fields.length, ...saved.fields);
+        context.fields.open = saved.field;
         counts.clear();
         saved.counts.forEach((count, kind) => counts.set(kind, count));
+        if (saved.formatting !== undefined) formatting?.restore(saved.formatting);
       }
       omit("table");
       readBlocks(table, context);
@@ -674,9 +775,10 @@ export function convertDocumentV4(
         omittedKind,
         count: counts.get(omittedKind)!,
       })),
+      formattingOmitted: formatting?.omitted() ?? [],
     };
   } catch (error) {
-    if (!(error instanceof OutputTooLarge)) throw error;
+    if (!(error instanceof OutputTooLarge || error instanceof TextOutOfBounds)) throw error;
     return "CONTENT_TOO_LARGE";
   }
 }

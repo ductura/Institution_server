@@ -89,12 +89,14 @@ async function fixture(
       async query<R>(sql: string, values?: readonly unknown[]) {
         calls(sql, values);
         statements.push(sql);
-        if (sql.includes("institution.work_sources(")) {
+        if (/institution\.work_source(?:s|_records)\(/u.test(sql)) {
           lists += 1;
           const other = beforeList?.(lists);
           if (other !== undefined) rows = [...rows, other];
           // The list as it was when the read began, however long the read takes.
-          const seen = rows;
+          const seen = sql.includes("work_source_records(")
+            ? rows
+            : rows.filter((row) => row.extended !== true);
           if (listDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, listDelayMs));
           return { rows: seen as R[], rowCount: seen.length };
         }
@@ -112,6 +114,13 @@ async function fixture(
           rows = [...rows, row];
           return { rows: [row] as R[], rowCount: 1 };
         }
+        if (sql.includes("institution.save_work_source_record(")) {
+          const record = JSON.parse(String(values?.[1])) as { id: string };
+          const [doi, isbn, undated, extended] = values?.slice(2) ?? [];
+          const row = stored({ id: record.id, record, doi, isbn, undated, extended });
+          rows = [...rows, row];
+          return { rows: [row] as R[], rowCount: 1 };
+        }
         return { rows: [{ touched: true }] as R[], rowCount: 1 };
       },
     });
@@ -124,7 +133,7 @@ async function fixture(
     routes: createWorkSourceBibliographyRoutesFor({ withActor }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/student/assignments/${ASSIGNMENT}/bibliography`;
-  return { upload: base, download: base, calls, transactions };
+  return { upload: base, download: base, records: `${base}-records`, calls, transactions };
 }
 
 const post = (url: string, body: unknown, headers: Record<string, string> = HEADERS) =>
@@ -158,6 +167,77 @@ it("adds new entries, skips a repeat of the list, rejects what cannot be a sourc
     { index: 0, of: EXISTING, by: "title" },
     { index: 1, of: body.imported[0]!.id, by: "doi" },
   ]);
+});
+
+// ED-POB-26-SRV: the import that keeps an entry as document v5 holds a source.
+const INCOMPLETE_FILE = [
+  "TY  - BOOK",
+  "TI  - Knjiga bez ijednog podatka",
+  "ET  - 2. izdanje",
+  "ER  - ",
+  "",
+  "TY  - BOOK",
+  "AU  - Bez, Naslova",
+  "ER  - ",
+].join("\n");
+
+it("keeps an incomplete entry with what the file has, and exports it again", async () => {
+  const { records, upload, download, calls } = await fixture([stored()]);
+  const answer = await post(records, { format: "ris", text: INCOMPLETE_FILE });
+  expect(answer.status).toBe(200);
+  const body = (await answer.json()) as { imported: { id: string }[] };
+  expect(body).toEqual({
+    imported: [
+      {
+        id: expect.any(String),
+        record: {
+          id: body.imported[0]?.id,
+          type: "book",
+          title: "Knjiga bez ijednog podatka",
+          edition: "2. izdanje",
+        },
+        missing: ["authors", "year", "place", "publisher"],
+        requirement: null,
+        createdAt: INSTANT.toISOString(),
+        updatedAt: INSTANT.toISOString(),
+      },
+    ],
+    duplicates: [],
+    rejected: [{ index: 1, reason: "missing_title" }],
+  });
+  const [save] = calls.mock.calls.filter(([sql]) =>
+    String(sql).includes("save_work_source_record("),
+  );
+  // No DOI, no ISBN, no year, and marked as a record only v5 can hold.
+  expect(save?.[1]?.slice(2)).toEqual([null, null, true, true]);
+
+  // The same file again adds nothing, and the import of complete records still refuses the entry.
+  const again = await (await post(records, { format: "ris", text: INCOMPLETE_FILE })).json();
+  expect(again).toMatchObject({
+    imported: [],
+    duplicates: [{ index: 0, of: body.imported[0]?.id, by: "title" }],
+  });
+  const old = await (await post(upload, { format: "ris", text: INCOMPLETE_FILE })).json();
+  expect(old).toMatchObject({ imported: [], rejected: [{ index: 0 }, { index: 1 }] });
+
+  const file = await fetch(`${download}?format=bibtex`, { headers: { cookie: COOKIE } });
+  const exported = (await file.json()) as { count: number; text: string };
+  expect(exported.count).toBe(2);
+  expect(exported.text).toContain("Knjiga bez ijednog podatka");
+  expect(exported.text).toContain("edition = {2. izdanje}");
+  expect(exported.text).not.toMatch(/undefined|null/u);
+});
+
+it("refuses the records import as the other one, without saving", async () => {
+  const { records, calls } = await fixture([]);
+  const file = { format: "ris", text: INCOMPLETE_FILE };
+  const anonymous = { origin: ORIGIN, "content-type": "application/json" };
+  expect((await post(records, file, anonymous)).status).toBe(401);
+  expect((await post(records, file, { ...HEADERS, origin: "https://x.invalid" })).status).toBe(403);
+  expect((await post(records, { ...file, extra: 1 })).status).toBe(422);
+  expect((await post(records, { format: "csl-json", text: "[]" })).status).toBe(422);
+  expect((await post(records.replace(ASSIGNMENT, "%zz"), file)).status).toBe(404);
+  expect(calls.mock.calls.filter(([sql]) => /save_work_source/u.test(String(sql)))).toEqual([]);
 });
 
 it("refuses a bad session, media type, JSON, shape or file without saving anything", async () => {
@@ -389,7 +469,7 @@ it("re-reads the list under the work's lock for each entry: another session's sa
     expect(statements[0]).toContain(
       "pg_advisory_xact_lock(pg_catalog.hashtextextended('work_source:' || $1::uuid || ':' || app.current_user_id(), 0))",
     );
-    expect(statements[1]).toContain("institution.work_sources(");
+    expect(statements[1]).toContain("institution.work_source_records(");
     expect(statements.slice(2).every((sql) => sql.includes("save_work_source("))).toBe(true);
   }
 });

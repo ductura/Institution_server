@@ -1,11 +1,13 @@
 export {
   freezeExportSnapshot,
+  listedUncited,
   type ExportCapability,
   type ExportCitations,
   type ExportCover,
   type ExportSnapshot,
   type ExportSnapshotInput,
   type PageSetup,
+  type UncitedSources,
 } from "./export-snapshot.ts";
 // NF-PORTFELJ: the files of the student's process portfolio and their offline check.
 export {

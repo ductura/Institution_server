@@ -38,6 +38,9 @@ export const merlinHr = {
       ibid: "Ibid.",
       workCited: "nav. dj.",
       pages: "str.",
+      // Before a locator of another kind (document v5 §2.13).
+      locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
+      incomplete: "[nepotpuno]",
     },
     // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
     notes: "Bilješke",

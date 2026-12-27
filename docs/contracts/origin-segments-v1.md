@@ -1,6 +1,6 @@
 # Rasponi podrijetla po odlomku v1
 
-Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.7140935386; NF-5 PG-2, karta podrijetla). Status: **aditivno, unatrag kompatibilno** (API 1.113.0; `unknownInput` od API 1.257.0, ORIG-VRSTA-SRV; `lektaEdits` od API 1.374.0, PODRIJETLO-LEKTA-SRV). Ovisi o SRV-0910 (`work.origin-composition.get`, migracija `20261213100300`) i SRV-1230 (`work.assistant-match.*`, migracija `20261213100800`).
+Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.7140935386; NF-5 PG-2, karta podrijetla). Status: **aditivno, unatrag kompatibilno** (API 1.113.0; `unknownInput` od API 1.257.0, ORIG-VRSTA-SRV; `lektaEdits` od API 1.374.0, PODRIJETLO-LEKTA-SRV; `note` od API 1.503.0, ED-POB-37, uz postavku „Rasponi bilješki” niže). Ovisi o SRV-0910 (`work.origin-composition.get`, migracija `20261213100300`) i SRV-1230 (`work.assistant-match.*`, migracija `20261213100800`).
 
 ## Zašto
 
@@ -23,7 +23,7 @@ Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.71
 200 {
   revision: integer | null,            // revizija kojoj rasponi pripadaju; null kad nijedna nije zapisana
   segments: [                          // najviše 10000, redom kako su zapisani
-    { blockId, start, end, kind, segmentRef, unknownInput? }
+    { blockId, start, end, kind, segmentRef, note?, unknownInput? }
   ],
   lektaEdits: [                        // od API 1.374.0, ovaj poslužitelj ga uvijek šalje; promjene Lekte iste revizije
     { blockId, start, end, before }
@@ -31,19 +31,44 @@ Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.71
 }
 ```
 
-| Polje          | Značenje                                                                                                          |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `blockId`      | ID bloka revizije (`isNodeId`, UUID verzije 1 do 8)                                                               |
-| `start`        | prva točka (code point) raspona u tekstu bloka iz `textBlocksOf`, od 0                                            |
-| `end`          | točka iza zadnje (isključivo), veća od `start`, najviše 10 000 000                                                |
-| `kind`         | vrsta iz zatvorenog popisa; raspon vezan uz promjenu koju je student naknadno objasnio čita se kao `pasted_known` |
-| `segmentRef`   | `segmentRef` koji je klijent poslao u `work.assistant-match.post` za taj tekst, inače `null`                      |
-| `unknownInput` | samo `true`, uz `kind: "pasted_unknown"`: izvor unosa nije potvrđen (od API 1.257.0); inače polja nema            |
+| Polje          | Značenje                                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `blockId`      | ID bloka revizije (`isNodeId`, UUID verzije 1 do 8)                                                                                      |
+| `start`        | prva točka (code point) raspona u tekstu bloka iz `textBlocksOf`, od 0                                                                   |
+| `end`          | točka iza zadnje (isključivo), veća od `start`, najviše 10 000 000                                                                       |
+| `kind`         | vrsta iz zatvorenog popisa; raspon vezan uz promjenu koju je student naknadno objasnio čita se kao `pasted_known`                        |
+| `segmentRef`   | `segmentRef` koji je klijent poslao u `work.assistant-match.post` za taj tekst, inače `null`                                             |
+| `unknownInput` | samo `true`, uz `kind: "pasted_unknown"`: izvor unosa nije potvrđen (od API 1.257.0); inače polja nema                                   |
+| `note`         | samo za raspon bilješke: njezin redni broj među bilješkama (fusnotama) tog bloka u toj reviziji, od 0 (od API 1.503.0); inače polja nema |
 
 - **Revizija:** bez `?revision` vraćaju se rasponi zadnje zapisane revizije; s `?revision=n` rasponi zadnje zapisane revizije koja je ≤ n. `revision` u odgovoru kaže koja je to revizija, pa klijent zna odgovaraju li rasponi tekstu koji prikazuje.
 - **Razrješavanje nalaza podudaranja:** nalaz iz `work.assistant-match.get` nosi `segmentRef`; svi rasponi s istim `segmentRef` su njegov položaj (jedan `segmentRef` može pokriti više blokova).
-- Rasponi istog bloka se ne preklapaju (smiju se dodirivati).
+- Rasponi istog teksta (bloka ili jedne bilješke) se ne preklapaju (smiju se dodirivati).
 - Greške: 401 `unauthorized`; 404 `not_found` (tuđi, nepoznat ili neispravan rad, isti odgovor); 422 `invalid_input` (upit koji nije točno `?revision=n`, n cijeli broj od 0 do 2^53−1); 503 `unavailable` (i za redak koji ugovor ne dopušta).
+
+## Rasponi bilješki (`note`)
+
+ED-POB-37 (API 1.503.0, migracija `20261229140000_origin_segment_note.sql`). Raspon smije pripadati bilješci (fusnoti) bloka.
+
+- `note` je redni broj bilješke u bloku te revizije, od 0 do 999999. Broje se samo bilješke, ne i drugi atomi. Vrijedi samo za reviziju kojoj raspon pripada: kad se bilješka doda ili premjesti, u sljedećoj reviziji ima drugi broj.
+- Uz `note` su `start` i `end` točke (code point) u polju `text` te bilješke. Bez `note` sve je kao prije, a atom u tekstu bloka i dalje ima 0 znakova.
+- Kad bilješka ima i oblikovani sadržaj (`content`), i dalje se broji njezin `text`. Navod unutar bilješke nema svoj raspon.
+- Preklapanje se gleda unutar istog teksta: raspon bloka i raspon njegove bilješke, ili rasponi dviju bilješki, smiju imati iste točke.
+- `note` koji nije cijeli broj od 0 do 999999 je 422. Bilješka koje u reviziji nema i `end` iza kraja njezina teksta zapisuju se kao i raspon izvan bloka: revizija tada nema udjela (`mismatch`, [origin-shares-v1.md](origin-shares-v1.md)).
+- Provjera ukupne duljine raspona `typed` (D-316) ostaje ista i zbraja i raspone bilješki.
+- **Bilješka kojoj način unosa nije zabilježen** (npr. napisana prije nego što je uređivač slao `note`): klijent joj šalje raspon s `kind: "pasted_unknown"` i `unknownInput: true`. Prikaz je tada „način unosa nije zabilježen”, odvojeno od neobjašnjenog lijepljenja.
+
+### Postavka i red objave
+
+Poslužitelj prima i šalje `note` samo uz `ORIGIN_SEGMENT_NOTES=on` (`server/settings/origin-segment-notes.ts`). Zadano je isključeno; u repou nije uključeno ni za jedno okruženje, a uključivanje je radnja pri objavi uz odobrenje vlasnika. Dok je isključeno, raspon s `note` je 422, a odgovori su bajt po bajt kao prije.
+
+1. Objavljen je poslužitelj s isključenom postavkom.
+2. Objavljen je web koji čita `note` i `countVersion`. **Prije toga se postavka ne uključuje:** web odbija odgovor s poljem koje ne poznaje.
+3. Postavka se uključuje, pa web počinje slati `note`.
+
+Kartica otvorena prije koraka 2 do osvježavanja kartu rada koji ima raspon bilješke čita kao nedostupnu; zapisani podaci se ne mijenjaju. Ako se postavka poslije isključi, zapisani rasponi bilješki ostaju u bazi, a karta ih izostavlja, jer bi bez `note` izgledali kao rasponi bloka. Udjeli tih revizija i dalje broje bilješke i to kazuju (`countVersion: 2`).
+
+Kad revizija ima **samo** raspone bilješki, `work.origin-segments.get` uz isključenu postavku odgovara kao da nijedna nije zapisana (`revision: null`, bez `lektaEdits`), a `work.origin-shares.get` istu reviziju i dalje navodi kao zapisanu. Karta tada tvrdi manje nego što zapis zna; klijent je prikazuje kao da karte nema, ne kao da je tekst bez zapisa. Ponovno uključivanje postavke vraća i kartu.
 
 ## Promjene Lekte (`lektaEdits`)
 
@@ -72,7 +97,7 @@ SRV-KARTA-RASPON-RUTA (Ductus#2055, varijanta A; API 1.115.0). `POST /api/v1/wor
 ```
 { revision: integer,                  // revizija koju je student spremio
   segments: [                         // 1 do 10000
-    { blockId, start, end, kind, segmentRef?, unknownInput?, changeId? }
+    { blockId, start, end, kind, note?, segmentRef?, unknownInput?, changeId? }
   ],
   lektaEdits?: [                      // od API 1.374.0; 0 do 10000 promjena Lekte ove revizije
     { blockId, start, end, before }
@@ -82,7 +107,7 @@ SRV-KARTA-RASPON-RUTA (Ductus#2055, varijanta A; API 1.115.0). `POST /api/v1/wor
 
 - Upisuje samo student vlasnik rada. Nastavnik, mentor i bilo tko drugi dobivaju 404 kao za nepoznat rad; rasponi se čitaju samo kroz `work.origin-segments.get`.
 - Jedan upis po reviziji; drugi upis iste revizije je 409 `conflict` i ništa ne mijenja.
-- 422 `invalid_input`: tijelo koje nije točno ovo, prazan raspon (`end` ≤ `start`), revizija koju student nije spremio, `pasted_known` bez `changeId` ili `changeId` druge vrste ili drugog rada, preklapanje raspona istog bloka, `unknownInput` uz vrstu koja nije `pasted_unknown` ili uz `changeId`. Za `lektaEdits`: `end` < `start`, prazan raspon s praznim `before`, `before` dulji od 2000 znakova, s kontrolnim znakom (osim prijeloma retka i tabulatora) ili nepotpunim surogatom, te preklapanje promjena istog bloka; promjena koja ne stoji prema spremljenom tekstu revizije i revizije prije nje (gore), i revizija bez spremljenog teksta.
+- 422 `invalid_input`: tijelo koje nije točno ovo, prazan raspon (`end` ≤ `start`), revizija koju student nije spremio, `pasted_known` bez `changeId` ili `changeId` druge vrste ili drugog rada, preklapanje raspona istog bloka ili iste bilješke, `note` koji nije cijeli broj od 0 do 999999 ili je postavka isključena, `unknownInput` uz vrstu koja nije `pasted_unknown` ili uz `changeId`. Za `lektaEdits`: `end` < `start`, prazan raspon s praznim `before`, `before` dulji od 2000 znakova, s kontrolnim znakom (osim prijeloma retka i tabulatora) ili nepotpunim surogatom, te preklapanje promjena istog bloka; promjena koja ne stoji prema spremljenom tekstu revizije i revizije prije nje (gore), i revizija bez spremljenog teksta.
 - Ostale greške: 401 `unauthorized`, 415, 400 `invalid_json`, 413, 408, 403 (zaštita mutacije), 503 `unavailable`.
 
 ## Pohrana
@@ -97,7 +122,8 @@ Migracija `20261218100000_origin_segments.sql`:
 - Migracija `20261224500000_lekta_edit.sql` (PODRIJETLO-LEKTA-SRV) dodaje `evidence.lekta_edit`: jedna snimka promjena Lekte po (rad, revizija), samo dodavanje, `ENABLE` i `FORCE ROW LEVEL SECURITY`, strani ključ na `evidence.document_revision`. Provjere u tablici: `start_at` ≥ 0, `end_at` ≥ `start_at`, `before_text` najviše 2000 znakova bez kontrolnih znakova osim prijeloma retka i tabulatora, i ništa zamijenjeno ničim nije dopušteno. `app.work_origin_segments_record_lekta(document, revision, segments, bound, reserve, lekta jsonb)` u jednoj transakciji zapisuje raspone (kao `app.work_origin_segments_record`) i promjene (`app.lekta_edits_add`: zatvoren skup ključeva `{blockId, start, end, before}`, nepreklapanje, ZD409 za drugi upis). HTTP sloj od API 1.374.0 uvijek zove tu funkciju, a bez promjena joj šalje `[]`. `app.work_lekta_edits(document, revision)` čita promjene točno te revizije, uz isti pristup kao `app.work_origin_segments`.
 - Migracija `20261225300000_lekta_revision_texts.sql` (PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV) dodaje `app.work_lekta_revision_texts(document, revision)`: samo student vlasnik (`app.origin_work_access(…, true)`; nastavnik i svi ostali ZD403, ZD401 bez sesije, ZD422 za reviziju izvan 0 do 2^53−1; od migracije `20261227700000` i sadašnji član tima zajedničkog dokumenta, samo čitanje, a zapis podrijetla ostaje vlasniku) čita spremljeni tekst (`evidence.document_checkpoint`) revizije i revizije prije nje, svaki samo dok mu bajtovi daju sažetak revizije. Ne piše ništa. HTTP sloj je zove u istoj transakciji kao upis, prije njega: kad `lektaEdits` nije prazan radi provjere promjena, a od API 1.453.0 pri svakom upisu radi duljine blokova. Uz promjene zatim čita promjene zabilježene s revizijom prije (`app.work_lekta_edits`).
 - Migracija `20261227850000_origin_shares.sql` (ORIG-UPIS, OU-1a) dodaje uz snimku duljinu teksta revizije (`text_characters`) i podatak stoje li svi rasponi u svojim blokovima (`fits_text`). HTTP sloj od API 1.453.0 zove `app.work_origin_segments_record_text(document, revision, segments, bound, reserve, lekta, blocks jsonb)`, gdje je `blocks` duljina svakog bloka spremljenog teksta koju je izbrojio poslužitelj. Tijelo zahtjeva i odgovor se ne mijenjaju: raspon izvan teksta i dalje se zapisuje, ali revizija tada nema udjela ([origin-shares-v1.md](origin-shares-v1.md)).
-- pgTAP: `db/main/tests/508-origin-shares.sql`, `db/main/tests/337-origin-typed-check.sql`, `db/main/tests/246-origin-segments.sql`, `db/main/tests/398-lekta-edit.sql`, `db/main/tests/409-lekta-revision-texts.sql` i retci u `030-institution-access-matrix.sql`.
+- Migracija `20261229140000_origin_segment_note.sql` (ED-POB-37) dodaje stupce `note` i `count_version` (način brojanja: `NULL` samo blokovi, 2 i bilješke). Prijašnji retci ostaju kakvi jesu. Uz uključenu postavku HTTP sloj zove `app.work_origin_segments_record_notes(…, blocks, notes jsonb)` i `app.work_origin_segments_notes(document, revision)`, a duljine bilješki broji poslužitelj iz spremljenog teksta. Bez nje zove iste funkcije kao prije. Pristup je isti; nema nove tablice ni politike.
+- pgTAP: `db/main/tests/534-origin-segment-note.sql`, `db/main/tests/508-origin-shares.sql`, `db/main/tests/337-origin-typed-check.sql`, `db/main/tests/246-origin-segments.sql`, `db/main/tests/398-lekta-edit.sql`, `db/main/tests/409-lekta-revision-texts.sql` i retci u `030-institution-access-matrix.sql`.
 
 ## Poznate granice
 

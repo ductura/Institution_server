@@ -584,6 +584,22 @@ const SAVE_SOURCE: Step = {
   headers: ORIGIN,
   body: { record: WORK_SOURCE },
 };
+const SOURCE_RECORDS = `${STUDENT_ASSIGNMENT}/source-records`;
+/** ED-POB-26-SRV: a source without its author, year and publisher. */
+const SAVE_INCOMPLETE: Step = {
+  ...SAVE_SOURCE,
+  path: `${SOURCE_RECORDS}/${WORK_SOURCE.id}`,
+  body: {
+    record: { id: WORK_SOURCE.id, type: "book", title: WORK_SOURCE.title, place: "Lipovac" },
+  },
+};
+const IMPORT_INCOMPLETE: Step = {
+  path: `${STUDENT_ASSIGNMENT}/bibliography-records`,
+  as: "student",
+  method: "POST",
+  headers: ORIGIN,
+  body: { format: "bibtex", text: "@book{k, title={Knjiga bez podataka}, edition={2. izdanje}}" },
+};
 const SOURCE_NOTES = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/notes`;
 const NOTE_ID = randomUUID();
 const ADD_NOTE: Step = {
@@ -1646,6 +1662,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "DELETE",
       headers: ORIGIN,
+    },
+  },
+  "work.interview-question-close.post": {
+    before: [ADD_QUESTION, INVITE],
+    request: {
+      path: `${INTERVIEW}/questions/${INTERVIEW_QUESTION_ID}/close`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { systemError: false, reason: "Izmišljeni razlog." },
+    },
+  },
+  "work.interview-question-criterion.put": {
+    before: [ADD_QUESTION],
+    request: {
+      method: "PUT",
+      path: `${INTERVIEW}/questions/${INTERVIEW_QUESTION_ID}/criterion`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { criterion: { rubricVersion: 0, criterionId: "sources" } },
     },
   },
   "work.interview-invite.post": { before: [ADD_QUESTION], request: INVITE },
@@ -2958,6 +2993,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  // R-25: the record with a signed list of files.
+  "student.portable-record-second.get": {
+    before: SUBMIT_STEPS,
+    prepare: (state) => {
+      const receipt = state.works.find(
+        (work) => work.submissionReceipt !== null,
+      )?.submissionReceipt;
+      if (receipt) Object.assign(receipt.payload, { submissionId: PORTABLE_SUBMISSION });
+    },
+    request: {
+      path: `/api/v1/student/submissions/${PORTABLE_SUBMISSION}/portable-record/v2`,
+      as: "student",
+    },
+  },
   // NF-S-EVID-IZVOZ-SRV: the owner's evidence export of the seeded work.
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
@@ -3013,6 +3062,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/work-attachments/00000000-0000-4000-8000-a00000000001/svg",
       as: "student",
     },
+  },
+  "work.attachments-usage.get": {
+    before: [ADD_ATTACHMENT, ADD_SVG_ATTACHMENT],
+    request: { path: `${STUDENT_ASSIGNMENT}/attachments/usage`, as: "student" },
   },
   // SRV-PRILOZI-ISTR: the research attachments of a work.
   "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
@@ -3159,6 +3212,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student.work-sources.put": { request: SAVE_SOURCE },
+  "student.work-source-records.get": {
+    before: [SAVE_SOURCE],
+    request: { path: SOURCE_RECORDS, as: "student" },
+  },
+  "student.work-source-records.put": { request: SAVE_INCOMPLETE },
   "student.work-sources.check.post": {
     before: [SAVE_SOURCE],
     request: {
@@ -3189,6 +3247,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "student.work-source-records.import.post": { request: IMPORT_INCOMPLETE },
   "student.work-sources.export.get": {
     before: [SAVE_SOURCE],
     // The method is named: the path with a query would otherwise be read as a source id.
@@ -3210,6 +3269,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.source-guidance.get": {
     before: [SAVE_SOURCE],
     request: { path: `${TEACHER_WORK}/source-guidance`, as: "nastavnik" },
+  },
+  "teacher.source-guidance-records.get": {
+    before: [SAVE_INCOMPLETE],
+    request: { path: `${TEACHER_WORK}/source-guidance-records`, as: "nastavnik" },
   },
   "teacher.source-recommendation.put": { request: RECOMMEND },
   "teacher.source-recommendation.delete": {
@@ -4645,9 +4708,48 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { name: "Prije preslagivanja Analize" },
     },
   },
+  "work.replay-moments.get": {
+    request: { path: `/api/v1/works/${IDS.document}/replay-moments`, as: "nastavnik" },
+  },
+  "work.version-notes.get": {
+    request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },
+  },
+  "work.version-note.put": {
+    before: [
+      commit("izmisljena-transakcija-1", 0),
+      {
+        path: `/api/v1/works/${IDS.document}/checkpoints`,
+        as: "student",
+        headers: ORIGIN,
+        body: { name: "Prije preslagivanja Analize" },
+      },
+    ],
+    request: {
+      method: "PUT",
+      path: `/api/v1/works/${IDS.document}/checkpoints/1/note`,
+      as: "student",
+      headers: ORIGIN,
+      body: { note: "Mentor traži kraći uvod.\nVratiti se ako ne uspije." },
+    },
+  },
   "work.export.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },
+  },
+  // ED-POB-106: the same invented work with every source listed.
+  "work.export-with-uncited.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/with-uncited?uncited=all`,
+      as: "nastavnik",
+    },
+  },
+  "work.export-pdf-with-uncited.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/assignments/${IDS.assignment}/works/${IDS.document}/export/pdf/with-uncited?uncited=all`,
+      as: "student",
+    },
   },
   // IZVOZ-ODT-SRV: the same invented work as the DOCX, so the ODT is an answer, not a 404.
   "work.export-odt.get": {
@@ -5045,6 +5147,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.imports.preview-images.post": {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-images` },
   },
+  "work.imports.preview-lists.post": {
+    request: { ...POST_IMPORT, path: `${IMPORTS}/preview-lists` },
+  },
+  "work.imports.review.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review` } },
   "work.imports.studio.post": { request: STUDIO_POST },
   "work.imports.studio.get": {
     before: [STUDIO_POST],
@@ -7357,6 +7463,45 @@ function routeOf(step: Step): RouteId {
 const ROUTES = Object.keys(ROUTE_TABLE) as RouteId[];
 
 describe("dev fake server covers the whole contract", () => {
+  it("keeps an incomplete source with its mark and out of the v2 list", async () => {
+    const state = createState();
+    const saved = await run(state, SAVE_INCOMPLETE);
+    expect(saved.status).toBe(200);
+    expect(JSON.parse(saved.body)).toMatchObject({ missing: ["authors", "year", "publisher"] });
+    const read = SCENARIOS["student.work-sources.get"].request;
+    expect(JSON.parse((await run(state, read)).body)).toEqual({ sources: [] });
+    expect((await run(state, SAVE_SOURCE)).status).toBe(404);
+    const records: Step = { path: SOURCE_RECORDS, as: "student" };
+    expect((await run(state, records)).body).toBe(`{"sources":[${saved.body}]}`);
+    const complete = { ...SAVE_INCOMPLETE, body: { record: { ...WORK_SOURCE, doi: "10.1234/x" } } };
+    expect((await run(state, complete)).status).toBe(200);
+    expect(JSON.parse((await run(state, read)).body)).toMatchObject({
+      sources: [{ id: WORK_SOURCE.id, doi: "10.1234/x", undated: false }],
+    });
+  });
+  it("imports an incomplete source, exports it and shows it to the teacher", async () => {
+    const state = createState();
+    const { imported } = JSON.parse((await run(state, IMPORT_INCOMPLETE)).body);
+    expect(imported).toMatchObject([
+      {
+        record: { type: "book", title: "Knjiga bez podataka", edition: "2. izdanje" },
+        missing: ["authors", "year", "place", "publisher"],
+      },
+    ]);
+    expect(JSON.parse((await run(state, IMPORT_INCOMPLETE)).body)).toEqual({
+      imported: [],
+      duplicates: [{ index: 0, of: imported[0].id, by: "title" }],
+      rejected: [],
+    });
+    const file = await run(state, SCENARIOS["student.work-sources.export.get"].request);
+    expect(JSON.parse(file.body)).toMatchObject({ count: 1 });
+    const of = async (id: RouteId) =>
+      JSON.parse((await run(state, SCENARIOS[id].request)).body).sources;
+    expect(await of("teacher.source-guidance-records.get")).toEqual([
+      { ...imported[0], proofCount: 0 },
+    ]);
+    expect(await of("teacher.source-guidance.get")).toEqual([]);
+  });
   it("refuses a work source whose record lacks its fields, and stores nothing", async () => {
     const state = createState();
     const step = { ...SAVE_SOURCE, body: { record: { id: WORK_SOURCE.id } } };

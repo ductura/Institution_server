@@ -1,0 +1,328 @@
+// ED-POB-120-SRV: the preview with lists answers document v5: the level, the marker and the first
+// number of a list as Word shows them, beside the pictures of the preview with images. Invented
+// values only.
+import { Value } from "@sinclair/typebox/value";
+import { strToU8, zipSync } from "fflate";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { errorBody, MAX_IMPORT_RAW_BYTES, ROUTES } from "../../contracts/index.ts";
+import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import type { ImportImageStore } from "../attachments/index.ts";
+import {
+  createAccountRateLimiter,
+  createDatabases,
+  createLayers,
+  readRateLimitConfig,
+  startServer,
+  type Running,
+} from "../index.ts";
+
+import { CEILING_IMPORT_SIZE_LIMITER, createImportRoutesFor } from "./index.ts";
+
+const ORIGIN = "https://ductura.example.invalid";
+const TOKEN = "A".repeat(43);
+const HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
+const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+const NS =
+  'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const CONTRACT = ROUTES.find((route) => route.id === "work.imports.preview-lists.post")!;
+const REVIEW = ROUTES.find((route) => route.id === "work.imports.review.post")!;
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2BgYGAAAAAFAAGKM+MAAAAAAElFTkSuQmCC",
+  "base64",
+);
+const STORED = {
+  attachmentId: "22222222-2222-4222-8222-222222222222",
+  attachmentSha256: "b".repeat(64),
+};
+
+const item = (level: number, run: string) =>
+  `<w:p><w:pPr><w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="1"/></w:numPr></w:pPr>${run}</w:p>`;
+const MATH = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>";
+const lvl = (level: number, format: string, text: string, start: number) =>
+  `<w:lvl w:ilvl="${level}"><w:start w:val="${start}"/><w:numFmt w:val="${format}"/><w:lvlText w:val="${text}"/></w:lvl>`;
+
+const docx = (more = "", parts: Record<string, Uint8Array> = {}) =>
+  Buffer.from(
+    zipSync({
+      "[Content_Types].xml": strToU8(
+        `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+      ),
+      "_rels/.rels": strToU8(
+        `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
+      ),
+      "word/_rels/document.xml.rels": strToU8(
+        `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/></Relationships>`,
+      ),
+      "word/document.xml": strToU8(
+        `${HEAD}<w:document ${W} ${NS}><w:body>${item(0, '<w:r><w:rPr><w:u w:val="single"/></w:rPr><w:t>Prva</w:t></w:r>')}${item(3, `<w:r><w:t>Druga </w:t></w:r>${MATH}`)}<w:p><m:oMathPara>${MATH}</m:oMathPara></w:p><w:p><w:r><w:t>Tekst</w:t></w:r><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="1"/><wp:docPr id="1" name="s" descr="Hrpa lišća"/><a:graphic><a:graphicData><a:blip r:embed="rId7"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>${more}</w:body></w:document>`,
+      ),
+      "word/numbering.xml": strToU8(
+        `${HEAD}<w:numbering ${W}><w:abstractNum w:abstractNumId="0">${lvl(0, "upperRoman", "%1.", 4)}${lvl(3, "bullet", "–", 1)}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`,
+      ),
+      "word/media/a.png": PNG,
+      ...parts,
+    }),
+  ).toString("base64");
+
+const query = vi.fn<ActorTransaction["query"]>();
+const withActor: WithActor = (_token, run) => run({ query: query as ActorTransaction["query"] });
+const store = vi.fn<ImportImageStore>();
+let server: Running;
+
+beforeEach(async () => {
+  query.mockReset().mockResolvedValue({ rows: [{ outcome: "allowed" }], rowCount: 1 });
+  store.mockReset();
+  server = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    databases: createDatabases(),
+    routes: createImportRoutesFor({ withActor }, CEILING_IMPORT_SIZE_LIMITER, store),
+  });
+});
+afterEach(() => server.close());
+
+/** What a request sends in place of a valid body and its headers. */
+type Changed = { body?: string; headers?: Record<string, string> };
+
+const send = (route = "preview-lists", fileBase64 = docx(), changed: Changed = {}) =>
+  fetch(`http://127.0.0.1:${server.port}/api/v1/works/izmisljeni-rad/imports/${route}`, {
+    method: "POST",
+    headers: {
+      origin: ORIGIN,
+      "content-type": "application/json",
+      cookie: `__Host-ductus_session=${TOKEN}`,
+      ...changed.headers,
+    },
+    body: changed.body ?? JSON.stringify({ fileBase64, fileName: "Seminar.docx" }),
+  });
+
+type Preview = {
+  omitted: unknown[];
+  content: { schemaVersion: number; nodes: Record<string, unknown>[] };
+};
+
+it("answers document v5 with the level, marker and first number of a list", async () => {
+  store.mockResolvedValue(STORED);
+  const response = await send();
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as Preview;
+  expect(Value.Check(CONTRACT.responses[0]!.body!, body)).toBe(true);
+  expect(body.content.schemaVersion).toBe(5);
+  expect(body.content.nodes).toMatchObject([
+    { type: "orderedItem", listStyle: "upperRomanDot", start: 4 },
+    { type: "bulletItem", level: 3, listStyle: "dash" },
+    { type: "formula" },
+    { type: "paragraph" },
+    { type: "image", ...STORED },
+  ]);
+  const [first, second] = body.content.nodes.map((node) => JSON.stringify(node));
+  expect(first).toContain("underline");
+  expect(second).toContain("inlineFormula");
+  expect(body.omitted).toEqual([]);
+  expect(store.mock.calls[0]!.slice(0, 2)).toEqual([TOKEN, "izmisljeni-rad"]);
+});
+
+it("stores no picture for a work the gate refuses and answers 403", async () => {
+  query.mockReset().mockResolvedValue({ rows: [{ outcome: "not_allowed" }], rowCount: 1 });
+  expect((await send()).status).toBe(403);
+  expect(store).not.toHaveBeenCalled();
+});
+
+it("answers 503 when the store fails", async () => {
+  store.mockRejectedValue(new Error("izmišljena greška pohrane"));
+  expect((await send()).status).toBe(503);
+});
+
+// UVOZ-PREGLED-BEZ-SLIKA-SRV: the review before the student decides writes nothing.
+const NOTES = {
+  "word/_rels/document.xml.rels": strToU8(
+    `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId5" Type="${REL}/footnotes" Target="footnotes.xml"/><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/></Relationships>`,
+  ),
+  "word/footnotes.xml": strToU8(
+    `${HEAD}<w:footnotes ${W}><w:footnote w:id="1"><w:p><w:r><w:t>Bilješka</w:t></w:r></w:p></w:footnote></w:footnotes>`,
+  ),
+};
+const styled = (style: string, run: string) =>
+  `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${run}</w:p>`;
+const text = (value: string, marks = "") => `<w:r><w:rPr>${marks}</w:rPr><w:t>${value}</w:t></w:r>`;
+const EVERY_ELEMENT = [
+  styled("Heading1", text("Prvi")),
+  styled("Heading2", text("Drugi")),
+  styled("Heading3", text("Treći")),
+  styled("Quote", text("Navod")),
+  `<w:p>${text("Oznake", "<w:b/><w:i/>")}<w:r><w:footnoteReference w:id="1"/></w:r></w:p>`,
+  `<w:tbl><w:tr><w:tc><w:p>${text("A")}</w:p></w:tc><w:tc><w:p>${text("B")}</w:p></w:tc></w:tr></w:tbl>`,
+].join("");
+
+it("answers the review without a stored picture and counts it as left out", async () => {
+  store.mockResolvedValue(STORED);
+  const response = await send("review");
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as Preview;
+  expect(body.content.nodes.map((node) => node.type)).toEqual([
+    "orderedItem",
+    "bulletItem",
+    "formula",
+    "paragraph",
+  ]);
+  expect(body.omitted).toEqual([{ omittedKind: "image", count: 1 }]);
+  expect(store).not.toHaveBeenCalled();
+  // The one statement of the database is the gate, which only reads.
+  expect(query).toHaveBeenCalledTimes(1);
+  expect(query.mock.calls[0]![0]).toContain("import_gate");
+});
+
+it("gives every element the import reads in the published shape", async () => {
+  const response = await send("review", docx(EVERY_ELEMENT, NOTES));
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as Preview;
+  expect(Value.Check(REVIEW.responses[0]!.body!, body)).toBe(true);
+  expect(body.content.nodes.map((node) => node.type)).toEqual([
+    "orderedItem",
+    "bulletItem",
+    "formula",
+    "paragraph",
+    "heading",
+    "heading",
+    "heading",
+    "quote",
+    "paragraph",
+    "table",
+  ]);
+  const content = JSON.stringify(body.content);
+  for (const part of ["underline", "bold", "italic", "imported", "inlineFormula", "footnote"]) {
+    expect(content).toContain(`"${part}"`);
+  }
+});
+
+// UVOZ-IZOSTAVLJENO-SRV: only the review names the formatting the content leaves out.
+it("lists the formatting left out on the review alone, outside the manifest", async () => {
+  const lost = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${text("Precrtano", "<w:strike/>")}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r></w:p>`;
+  type Review = Preview & { formattingOmitted?: unknown };
+  const review = (await (await send("review", docx(lost))).json()) as Review;
+  expect(review.formattingOmitted).toEqual([
+    { kind: "alignment", count: 1 },
+    { kind: "strikethrough", count: 1 },
+    { kind: "symbol", count: 1 },
+  ]);
+  expect(review.omitted).toEqual([{ omittedKind: "image", count: 1 }]);
+  expect(Value.Check(REVIEW.responses[0]!.body!, review)).toBe(true);
+  for (const route of ["preview", "preview-images", "preview-lists"]) {
+    const other = await send(route, docx(lost));
+    expect(other.status).toBe(200);
+    expect(await other.json()).not.toHaveProperty("formattingOmitted");
+  }
+  const none = (await (await send("review")).json()) as Review;
+  expect(none.formattingOmitted).toEqual([]);
+});
+
+it.each(["not_allowed", "not_found", "unauthenticated"])(
+  "refuses the review as the preview with lists when the gate answers %s",
+  async (outcome) => {
+    query.mockReset().mockResolvedValue({ rows: [{ outcome }], rowCount: 1 });
+    const [review, preview] = [await send("review"), await send()];
+    expect(review.status).toBe(preview.status);
+    expect(review.status).toBeGreaterThanOrEqual(401);
+    expect(((await review.json()) as { error: string }).error).toBe(
+      ((await preview.json()) as { error: string }).error,
+    );
+  },
+);
+
+it("holds the file limits of the preview with lists", async () => {
+  expect(REVIEW.request).toEqual(CONTRACT.request);
+  expect(REVIEW.errors).toEqual(CONTRACT.errors);
+  const above = Buffer.alloc(MAX_IMPORT_RAW_BYTES + 1).toString("base64");
+  for (const route of ["review", "preview-lists"]) {
+    expect((await send(route, above)).status).toBe(413);
+    expect((await send(route, Buffer.from("%PDF-1.7").toString("base64"))).status).toBe(422);
+  }
+});
+
+const answers = (outcome: string) => () =>
+  query.mockReset().mockResolvedValue({ rows: [{ outcome }], rowCount: 1 });
+const fails = (code: string) => () =>
+  query.mockReset().mockRejectedValue(Object.assign(new Error("izmišljena greška"), { code }));
+const NOTHING = () => undefined;
+const headers = (changed: Record<string, string>): Changed => ({ headers: changed });
+const upload = (bytes: Uint8Array): Changed => ({
+  body: JSON.stringify({ fileBase64: Buffer.from(bytes).toString("base64"), fileName: null }),
+});
+
+describe.each([
+  { route: "preview-lists", contract: CONTRACT },
+  { route: "review", contract: REVIEW },
+])("every refusal of $route has the published body", ({ route, contract }) => {
+  it.each<[string, number, string, () => unknown, Changed]>([
+    ["no session", 401, "unauthorized", NOTHING, headers({ cookie: "" })],
+    ["another origin", 403, "origin_mismatch", NOTHING, headers({ origin: "https://x.invalid" })],
+    ["a submitted work", 403, "import_not_allowed", answers("not_allowed"), {}],
+    ["another's work", 404, "not_found", fails("ZD403"), {}],
+    [
+      "a large file",
+      413,
+      "body_too_large",
+      NOTHING,
+      upload(Buffer.alloc(MAX_IMPORT_RAW_BYTES + 1)),
+    ],
+    [
+      "another media type",
+      415,
+      "unsupported_media_type",
+      NOTHING,
+      headers({ "content-type": "text/plain" }),
+    ],
+    ["a body that is not JSON", 400, "invalid_json", NOTHING, { body: "{" }],
+    ["a body of another shape", 422, "invalid_input", NOTHING, { body: '{"fileName":null}' }],
+    ["a file that is no DOCX", 422, "invalid_document", NOTHING, upload(Buffer.from("%PDF-1.7"))],
+    ["a database that fails", 503, "unavailable", fails("08006"), {}],
+  ])("%s: %i %s", async (_name, status, code, arrange, changed) => {
+    arrange();
+    const response = await send(route, undefined, changed);
+    const body = (await response.json()) as { error: string };
+    expect([response.status, body.error]).toEqual([status, code]);
+    const published = contract.errors.find((e) => e.status === status && e.code === code);
+    expect(published).toBeDefined();
+    const schema = published!.body ?? errorBody(code, status);
+    expect(typeof schema === "object" && Value.Check(schema, body)).toBe(true);
+    expect(store).not.toHaveBeenCalled();
+  });
+});
+
+it("counts the requests of an account on both previews by the same limit", async () => {
+  await server.close();
+  const { limits } = readRateLimitConfig({
+    ["DUCTURA_RATE_LIMIT_DEFAULT_PER_ACCOUNT"]: "2",
+  });
+  server = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    databases: createDatabases(),
+    routes: createAccountRateLimiter(
+      limits,
+      {
+        currentActor: async () => ({ userId: "demo-a", institutionId: "demo-faculty" }),
+        currentActorWithInstitution: async () => ({
+          userId: null,
+          institutionId: null,
+          institutionSlug: null,
+        }),
+      },
+      () => 0,
+    )(createImportRoutesFor({ withActor }, CEILING_IMPORT_SIZE_LIMITER, store)),
+  });
+  const statuses = async (route: string) => {
+    const list: number[] = [];
+    for (let n = 0; n < 12; n += 1) list.push((await send(route)).status);
+    return list;
+  };
+  store.mockResolvedValue(STORED);
+  const existing = await statuses("preview-lists");
+  expect(existing).toContain(200);
+  expect(existing).toContain(429);
+  expect(await statuses("review")).toEqual(existing);
+});

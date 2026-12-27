@@ -10,10 +10,13 @@ import {
   createWorkSources,
   isBibliographyFormat,
   parseBibliographyFile,
+  parseBibliographyFileRecords,
   serializeBibliography,
   type BibliographyFormat,
+  type BibliographyRejection,
   type WithActor,
-  type WorkSource,
+  type WorkSourceImport,
+  type WorkSourceRecordImport,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
@@ -29,6 +32,9 @@ import {
 } from "../index.ts";
 
 const UPLOAD = ROUTES.find((route) => route.id === "student.work-sources.import.post")!;
+const UPLOAD_RECORDS = ROUTES.find(
+  (route) => route.id === "student.work-source-records.import.post",
+)!;
 const DOWNLOAD = ROUTES.find((route) => route.id === "student.work-sources.export.get")!;
 
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
@@ -72,7 +78,9 @@ async function serialized<T>(key: string, run: () => Promise<T>): Promise<T> {
  * SRV-LIT-UVOZ: the literature of a work as a file of a reference manager. Both routes touch the
  * caller's own source list only: an assignment the caller cannot reach is 404, as for the list
  * itself. The file is read in memory and never stored; the sources go in through the same
- * RPC as a source typed by hand (createWorkSources.importSource, around save_work_source).
+ * RPC as a source typed by hand (createWorkSources.importSource and importRecord). The export
+ * holds every source of the list, the incomplete ones and those with fields only v5 has too
+ * (ED-POB-26-SRV).
  */
 export function createWorkSourceBibliographyRoutesFor({
   withActor,
@@ -80,9 +88,29 @@ export function createWorkSourceBibliographyRoutesFor({
   withActor: WithActor;
 }): Route[] {
   const workSources = createWorkSources(withActor);
-  return [
-    {
-      contract: UPLOAD,
+
+  /** An upload whose file is read into candidates, each saved by one call. */
+  function uploadRoute(
+    contract: typeof UPLOAD,
+    read: (
+      format: BibliographyFormat,
+      text: string,
+    ) =>
+      | { readonly ok: false }
+      | {
+          readonly ok: true;
+          readonly candidates: readonly {
+            readonly index: number;
+            readonly save: (
+              token: string,
+              assignmentId: string,
+            ) => Promise<WorkSourceImport | WorkSourceRecordImport>;
+          }[];
+          readonly rejected: readonly BibliographyRejection[];
+        },
+  ): Route {
+    return {
+      contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return refuse(response, 401, "unauthorized");
@@ -92,7 +120,7 @@ export function createWorkSourceBibliographyRoutesFor({
         }
         const raw = await readBodyWithLimit(
           request,
-          UPLOAD.request.maxBodyBytes ?? 0,
+          contract.request.maxBodyBytes ?? 0,
           BODY_TIMEOUT_MS,
         );
         if (!raw.ok) return refuse(response, raw.status, raw.reason);
@@ -100,7 +128,7 @@ export function createWorkSourceBibliographyRoutesFor({
         if (!json.ok) return sendProblem(response, 400, "invalid_json");
         const assignmentId = assignmentOf(params?.assignmentId);
         if (assignmentId === undefined) return sendProblem(response, 404, "not_found");
-        if (!Value.Check(UPLOAD.request.body!, json.value)) {
+        if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
         const { format, text } = json.value as { format: BibliographyFormat; text: string };
@@ -123,23 +151,13 @@ export function createWorkSourceBibliographyRoutesFor({
             const list = await workSources.list(token, assignmentId, null);
             if (list.status === "unauthorized") return refusal(401, "unauthorized");
             if (list.status !== "read") return refusal(404, "not_found");
-            const parsed = parseBibliographyFile(
-              format,
-              text,
-              new Date().toISOString().slice(0, 10),
-            );
+            const parsed = read(format, text);
             if (!parsed.ok) return refusal(422, "invalid_input");
-            const imported: WorkSource[] = [];
+            const imported: unknown[] = [];
             const duplicates: { index: number; of: string; by: "doi" | "title" }[] = [];
             const rejected = [...parsed.rejected];
-            for (const { index, entry } of parsed.entries) {
-              const outcome = await workSources.importSource(token, {
-                assignmentId,
-                record: bibliographyRecordWithId(entry.draft, randomUUID()),
-                doi: entry.doi,
-                isbn: entry.isbn,
-                undated: entry.undated,
-              });
+            for (const { index, save } of parsed.candidates) {
+              const outcome = await save(token, assignmentId);
               if (outcome.status === "saved") imported.push(outcome.source);
               else if (outcome.status === "duplicate")
                 duplicates.push({ index, of: outcome.of, by: outcome.by });
@@ -155,11 +173,50 @@ export function createWorkSourceBibliographyRoutesFor({
             return true;
           });
         } catch (error) {
-          return unavailable(response, UPLOAD.id, error);
+          return unavailable(response, contract.id, error);
         }
         if (done) void recordActivity(token, withActor).catch(() => undefined);
       },
-    },
+    };
+  }
+
+  return [
+    uploadRoute(UPLOAD, (format, text) => {
+      const parsed = parseBibliographyFile(format, text, new Date().toISOString().slice(0, 10));
+      if (!parsed.ok) return parsed;
+      return {
+        ok: true,
+        rejected: parsed.rejected,
+        candidates: parsed.entries.map(({ index, entry }) => ({
+          index,
+          save: (token, assignmentId) =>
+            workSources.importSource(token, {
+              assignmentId,
+              record: bibliographyRecordWithId(entry.draft, randomUUID()),
+              doi: entry.doi,
+              isbn: entry.isbn,
+              undated: entry.undated,
+            }),
+        })),
+      };
+    }),
+    // ED-POB-26-SRV: an entry that lacks a field is kept as an incomplete source.
+    uploadRoute(UPLOAD_RECORDS, (format, text) => {
+      const parsed = parseBibliographyFileRecords(format, text);
+      if (!parsed.ok) return parsed;
+      return {
+        ok: true,
+        rejected: parsed.rejected,
+        candidates: parsed.entries.map(({ index, draft }) => ({
+          index,
+          save: (token, assignmentId) =>
+            workSources.importRecord(token, {
+              assignmentId,
+              record: { ...draft, id: randomUUID() },
+            }),
+        })),
+      };
+    }),
     {
       contract: DOWNLOAD,
       async handle(request, response, params) {
@@ -170,10 +227,18 @@ export function createWorkSourceBibliographyRoutesFor({
         const format = formatOf(request.url);
         if (!isBibliographyFormat(format)) return sendProblem(response, 422, "invalid_input");
         try {
-          const list = await workSources.list(token, assignmentId, null);
+          const list = await workSources.listRecords(token, assignmentId);
           if (list.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
           if (list.status !== "read") return sendProblem(response, 404, "not_found");
-          const text = serializeBibliography(format, list.sources);
+          const text = serializeBibliography(
+            format,
+            list.sources.map(({ record }) => ({
+              record,
+              doi: record.doi ?? null,
+              isbn: record.isbn ?? null,
+              undated: record.year === undefined,
+            })),
+          );
           // A file the import would refuse is not written: the export keeps to the same limit.
           if (text.length > BIBLIOGRAPHY_TEXT_LIMIT) return sendProblem(response, 413, "too_large");
           sendJson(response, 200, {

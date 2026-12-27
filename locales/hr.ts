@@ -2167,6 +2167,50 @@ export const hr = {
         "Pravila zabilježena u potvrđenim odsječcima (shema odsječka / format promjena / profil bilježenja)",
       empty: "Nema potvrđenih odsječaka.",
       shortened: "Popis je skraćen. Sve su oznake u pojedinačnim odsječcima.",
+      // R-73: what every submission of the work was taken under, one line each.
+      submissions: {
+        title: "Predaje ovog rada i verzije pod kojima su zaprimljene, od najnovije:",
+        none: "Rad nije predan, pa nema verzije ni pravila predaje.",
+        notListed: "Popis predaja nije dostupan u ovom izvozu. To ne znači da rad nije predan.",
+        shortened: "Popis predaja je skraćen. Starije predaje nisu navedene.",
+        submission: "Predaja",
+        api: "verzija API-ja",
+        components: "otisak popisa komponenti (SHA-256)",
+        citationStyle: "stil navođenja",
+        printVersion: "inačica ispisa",
+        release: "izdanje pravila oblikovanja",
+        profile: "profil pravila",
+        notRecorded: "nije zabilježeno",
+      },
+    },
+    // R-35: nine answers (ALCOA+) about this record: what was checked at export, and the limit.
+    quality: {
+      title:
+        "Devet pitanja o kvaliteti ovog zapisa (ALCOA+). Svaki odgovor kaže što zapis sadrži ili što je provjereno pri izvozu te što se iz njega ne vidi:",
+      empty: "Kvaliteta zapisa (ALCOA+) nije provjerena jer u izvozu nema potvrđenih odsječaka.",
+      attributable:
+        "Pripisivost: svaka potvrda nosi oznaku računa na koji se rad vodi. U zajedničkom dokumentu tima to je račun nositelja dokumenta, a ne člana koji je poslao izmjenu. Oznaka računa ne pokazuje tko je tekst napisao.",
+      legible:
+        "Čitljivost: sve su datoteke tekst u kodiranju UTF-8 i otvaraju se bez Ducture. Popis datoteka s njihovim otiscima je u datoteci manifest.json.",
+      contemporaneous:
+        "Pravodobnost: uz svaki odsječak zapisani su vrijeme na uređaju i vrijeme primitka na poslužitelju, oba na minutu. Vrijeme na uređaju ovisi o satu uređaja.",
+      original:
+        "Izvorni zapis: odsječci su u izvozu bajt po bajt onakvi kakve je poslužitelj primio, a otisak svakog jednak je otisku u potvrdi. Podrijetlo teksta prije upisa u rad ne vidi se.",
+      accurate:
+        "Točnost: pri izvozu je provjereno da je svaka potvrda valjano potpisana i da pripada svojem odsječku. Točnost sadržaja rada nije provjeravana.",
+      complete:
+        "Potpunost: zapis seže do zadnje revizije koju je poslužitelj potvrdio. Izmjene koje nisu stigle na poslužitelj nisu u njemu. Praznina ne govori ništa o tome kako je rad pisan.",
+      gaps: "Broj praznina u zapisu:",
+      start:
+        "Zapis počinje od već postojećeg teksta, koji je u datoteci dokument-0.json; kako je on nastao, ne vidi se.",
+      startNotKept:
+        "Zapis počinje od već postojećeg teksta koji na poslužitelju nije sačuvan, pa ga u izvozu nema.",
+      consistent:
+        "Dosljednost: pri izvozu je provjereno da svaki odsječak navodi otisak prethodnog, pa se redoslijed ne može neprimjetno promijeniti, a odsječak u sredini ne može se izostaviti.",
+      enduring:
+        "Trajnost: ovaj izvoz ne ovisi o Ducturi i vrijedi dok čuvate cijelu datoteku. Koliko se dugo zapis čuva na poslužitelju, određuje ustanova.",
+      available:
+        "Dostupnost: provjera ne traži mrežu, račun ni pristup Ducturi. Izvoz možete ponovno preuzeti dok imate pristup radu.",
     },
     notSubmission:
       "Ovo nije predaja. Datoteka sadrži zapis Vašeg rada do zadnje revizije koju je poslužitelj potvrdio. Rad se predaje samo u aplikaciji.",

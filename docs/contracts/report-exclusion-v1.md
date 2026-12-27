@@ -29,7 +29,7 @@ Nijedan od njih nije nastavnikovo isključenje s razlogom i vraćanjem, pa je do
 
 Točno jedna vrsta:
 
-- `{ kind: "origin_segment", revision, blockId, start, end }`: raspon zapisan za dokument rada u toj reviziji s točno tim blokom, početkom i krajem (kako ga daje `work.origin-segments.get`).
+- `{ kind: "origin_segment", revision, blockId, start, end }`: raspon zapisan za dokument rada u toj reviziji s točno tim blokom, početkom i krajem (kako ga daje `work.origin-segments.get`). Samo raspon bloka: raspon bilješke (`note`, [origin-segments-v1.md](origin-segments-v1.md)) se zasad ne isključuje i odbija se s `422`, a ne tiho ni kao da ga nema.
 - `{ kind: "assistant_match", segmentRef, messageId }`: nalaz podudaranja rada s tim odlomkom i odgovorom. Dok je prekidač `assistantMatchEnabled` isključen, takva se isključenja ne pišu, ne vraćaju i ne čitaju (kao i sami nalazi).
 
 ## Razlog
@@ -39,7 +39,7 @@ Točno jedna vrsta:
 ## Rute
 
 - `GET /api/v1/works/{documentId}/report-exclusions` (`work.report-exclusions.get`, `owner_or_course_teacher`): `200 { exclusions: [ { exclusionId, target, reason, text, excludedBy: {name, role}, excludedAt, restoration: null | { text, restoredBy, restoredAt } } ] }`, redom kako su napravljena, najviše 1000.
-- `POST /api/v1/works/{documentId}/report-exclusions` (`work.report-exclusions.post`, `course_teacher`): tijelo točno `{ target, reason, text }`, odgovor `201` s isključenjem. Stavka koja je već isključena i nije vraćena: `409`. Neispravno tijelo ili rad s 1000 isključenja: `422`.
+- `POST /api/v1/works/{documentId}/report-exclusions` (`work.report-exclusions.post`, `course_teacher`): tijelo točno `{ target, reason, text }`, odgovor `201` s isključenjem. Stavka koja je već isključena i nije vraćena: `409`. Neispravno tijelo, raspon bilješke ili rad s 1000 isključenja: `422`.
 - `POST /api/v1/works/{documentId}/report-exclusions/{exclusionId}/restore` (`work.report-exclusion-restore.post`, `course_teacher`): tijelo točno `{ text }`, odgovor `200` s isključenjem i vraćanjem. Već vraćeno: `409`; `exclusionId` koji nije UUID: `422`.
 
 Vlasnik koji piše, tko nema odnos, tuđ, nepoznat ili neispravan rad i stavka ili isključenje koje ne postoji dobivaju isti `404`. Nastavničke rute pokriva i postavka druge faze prijave (`403 second_factor_required`).

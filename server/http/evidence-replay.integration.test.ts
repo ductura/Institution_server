@@ -31,6 +31,9 @@ const read = (name: string) =>
   ) as { vectors: Vector[] };
 const { vectors } = read("evidence.replay.post");
 const FIRST = vectors.find((v) => v.name === "first-page")!;
+// OPORAVAK-SLANJA: the vector of a page whose one segment has the client's statement.
+const STATED = vectors.find((v) => v.name === "first-page-steps-not-received")!;
+const STATED_SEGMENT = (STATED.response.body as { segments: string[] }).segments[0]!;
 const ORIGIN = FIRST.request.headers.origin!;
 const TOKEN = "izmisljeni-token-evidencije-000000000000001";
 const INSTITUTION = "11111111-1111-4111-8111-111111111111";
@@ -44,6 +47,8 @@ const HASH = sha(SEGMENT);
 // restore, its last change of the source `unattributed`; the vector's ends in a paste.
 const RESTORE_SEGMENT = SEGMENT.replace('"source":"paste"', '"source":"unattributed"');
 const RESTORE_HASH = sha(RESTORE_SEGMENT);
+const STATED_DOC = "dokument-izmisljeni-zv-6";
+const STATED_HASH = sha(STATED_SEGMENT);
 
 type Row = Record<string, unknown>;
 // The source row per document: what app.read_replay_source answers for this session.
@@ -93,6 +98,13 @@ const suggestionRow = (hash: string, revision: unknown, before: unknown): Row =>
   revision,
   beforeRevision: before,
 });
+// OPORAVAK-SLANJA: what app.read_replay_steps_not_received answers for this session, per document.
+let stated: Record<string, Row[] | Error> = {};
+const statedRow = (hash: string, by: unknown): Row =>
+  Object.fromEntries([
+    ["segment_hash", hash],
+    ["stated_by", by],
+  ]);
 const queries: { text: string; values: readonly unknown[] | undefined; token: unknown }[] = [];
 // A row of app.read_replay_source; its column names are the database's, which
 // only server/database names in code, so the row is built from pairs here.
@@ -110,6 +122,11 @@ const withActor = (async (token, fn) => {
       if (text.includes("read_replay_checkpoints")) {
         const asked = (values?.[1] ?? []) as string[];
         const rows = checkpoints.filter((r) => asked.includes(r.content_hash as string));
+        return { rows: rows as never[], rowCount: rows.length };
+      }
+      if (text.includes("read_replay_steps_not_received")) {
+        const rows = stated[String(values?.[0])] ?? [];
+        if (rows instanceof Error) throw rows;
         return { rows: rows as never[], rowCount: rows.length };
       }
       if (text.includes("read_replay_suggestions")) {
@@ -148,10 +165,15 @@ function reset() {
   checkpoints = [{ content_hash: sha(page.startDocument), body: page.startDocument }];
   resolutions = [];
   restores = [];
-  sessions = [sessionRow(HASH, "sesija-izmisljena-zv-1", MINUTE)];
+  sessions = [
+    sessionRow(HASH, "sesija-izmisljena-zv-1", MINUTE),
+    sessionRow(STATED_HASH, "sesija-izmisljena-zv-1", MINUTE),
+  ];
   suggestions = [];
+  stated = { [STATED_DOC]: [statedRow(STATED_HASH, "client")] };
   sources = {
     [DOC]: found([HASH]),
+    [STATED_DOC]: found([STATED_HASH]),
     "dokument-izmisljeni-zv-2": found([]),
     "dokument-izmisljeni-zv-4": { outcome: "unavailable" },
     // Listed, but its object is not in the institution's storage.
@@ -209,6 +231,12 @@ beforeAll(async () => {
     segmentHash: RESTORE_HASH,
     canonicalPayload: RESTORE_SEGMENT,
   });
+  await store.putImmutable({
+    institutionId: INSTITUTION,
+    evidencePackageId: PACKAGE,
+    segmentHash: STATED_HASH,
+    canonicalPayload: STATED_SEGMENT,
+  });
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -250,7 +278,7 @@ describe("every vector of evidence.replay.post", () => {
 describe("A. access comes from the session and the database only", () => {
   it("the token goes only to withActor; the RPC gets only the document id", async () => {
     await post(JSON.stringify({ documentId: DOC, from: 0 }));
-    expect(queries.map((q) => q.token)).toEqual([TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TOKEN]);
+    expect(queries.map((q) => q.token)).toEqual(Array(7).fill(TOKEN));
     expect(queries[0]?.values).toEqual([DOC]);
     // F4-EDI-R05-SRV (B2): the resolutions are read last, by the document id only.
     expect(queries[2]?.text).toContain("read_replay_resolutions");
@@ -258,12 +286,15 @@ describe("A. access comes from the session and the database only", () => {
     // SRV-VRACANJE-VERZIJE-DNEVNIK: the restores after them, by the document id only.
     expect(queries[3]?.text).toContain("read_replay_restores");
     expect(queries[3]?.values).toEqual([DOC]);
-    // REPRO-SESIJE-SRV: the sessions after them, by the document id only.
-    expect(queries[4]?.text).toContain("read_replay_sessions_with_arrivals");
+    // OPORAVAK-SLANJA: the client's statements before the sessions, by the document id only.
+    expect(queries[4]?.text).toContain("read_replay_steps_not_received");
     expect(queries[4]?.values).toEqual([DOC]);
-    // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions last, by the document id only.
+    // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions after them, by the document id only.
     expect(queries[5]?.text).toContain("read_replay_suggestions");
     expect(queries[5]?.values).toEqual([DOC]);
+    // REPRO-SESIJE-SRV: the sessions last, by the document id only.
+    expect(queries[6]?.text).toContain("read_replay_sessions_with_arrivals");
+    expect(queries[6]?.values).toEqual([DOC]);
     for (const q of queries) expect(JSON.stringify(q.values)).not.toContain(TOKEN);
   });
 
@@ -495,6 +526,52 @@ describe("SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of the record on the page",
     const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
     expect(answer.status).toBe(503);
     expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+  });
+});
+
+describe("OPORAVAK-SLANJA: the client's statement of a segment on the page", () => {
+  const ask = () => post(JSON.stringify({ documentId: DOC, from: 0 }));
+
+  it("names only the segments of the page, beside their stored bytes, as the JCS text", async () => {
+    stated[DOC] = [statedRow(HASH, "client"), statedRow("e".repeat(64), "client")];
+    const answer = await ask();
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body.stepsNotReceived).toEqual({ [HASH]: { statedBy: "client" } });
+    expect(body.segments).toEqual([SEGMENT]);
+    expect(answer.body).toBe(JSON.stringify(body));
+    expect(answer.body).not.toContain("e".repeat(64));
+  });
+
+  it("a page without the statement has no key", async () => {
+    stated[DOC] = [statedRow("e".repeat(64), "client")];
+    const answer = await ask();
+    expect(answer.status).toBe(200);
+    expect(JSON.parse(answer.body)).toEqual(FIRST.response.body);
+  });
+
+  it("a statement by anyone else, or one that cannot be read, is 503 context, never a page without it", async () => {
+    for (const rows of [
+      [statedRow(HASH, "server")],
+      [statedRow(HASH, "client"), statedRow(HASH, "client")],
+      new Error("izmisljeno"),
+    ]) {
+      stated[DOC] = rows;
+      const answer = await ask();
+      expect(answer.status).toBe(503);
+      expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+    }
+  });
+
+  it("ZD401 from the statements is 401; a work the source does not find never asks for them", async () => {
+    stated[DOC] = Object.assign(new Error("izmisljeno"), { code: "ZD401" });
+    const answer = await ask();
+    expect(answer.status).toBe(401);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unauthenticated" });
+    queries.length = 0;
+    const foreign = await post(JSON.stringify({ documentId: "dokument-tudji-1", from: 0 }));
+    expect(foreign.status).toBe(404);
+    expect(queries.some((q) => q.text.includes("steps_not_received"))).toBe(false);
   });
 });
 

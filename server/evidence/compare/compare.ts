@@ -48,6 +48,7 @@ import {
   type StructuredCompareEntry,
   structuredBlocksOf,
 } from "./blocks.ts";
+import { replayInTurns } from "../replay-turns/index.ts";
 
 /** The most segments one comparison replays: the later revision may be at most this. */
 export const MAX_COMPARE_SEGMENTS = 10_000;
@@ -136,6 +137,7 @@ async function replayTo<TDocument>(
   const start = await findEvidenceStartBreakV2(JSON.parse(zero) as JcsJsonValue, first, replayer);
   if (!start.ok) return "replay_failed";
   if (start.discontinuity !== null) return "record_break";
+  const inTurns = replayInTurns(replayer);
   let document = zero;
   let atFrom = "";
   let previous: EvidenceSegment | null = null;
@@ -148,7 +150,7 @@ async function replayTo<TDocument>(
     const replayed = await replayEvidenceSegmentsV2(
       JSON.parse(document) as JcsJsonValue,
       [segment],
-      replayer,
+      inTurns,
     );
     if (!replayed.ok) {
       return replayed.reason === "unsupported_format" ? "unsupported_format" : "replay_failed";

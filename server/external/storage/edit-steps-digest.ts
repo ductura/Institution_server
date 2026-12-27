@@ -17,12 +17,22 @@ type BlockwiseState<TState> = {
   withDocument(state: TState, document: PmNode): TState;
   /** A state of `document` alone, with no sources and no cover. */
   bare(document: PmNode): TState;
+  /** Everything in `state` beside the document; parts that never change once made. */
+  besideDocument(state: TState): readonly unknown[];
 };
 
 type BlockText = {
   readonly bytes: Uint8Array;
   /** Ids of the block and of the blocks inside it, in lower case. */
   readonly ids: readonly string[];
+};
+
+/** The canonical text around the blocks, and what it was made from. */
+type RestText = {
+  readonly document: PmNode;
+  readonly beside: readonly unknown[];
+  readonly head: Uint8Array;
+  readonly tail: Uint8Array;
 };
 
 const encoder = new TextEncoder();
@@ -38,6 +48,8 @@ function blockwiseCanonical<TState extends object>(
   form: BlockwiseState<TState>,
 ): (state: TState) => readonly Uint8Array[] {
   const texts = new WeakMap<PmNode, BlockText>();
+  /** The last text around the blocks, by the first block it was read with. */
+  const rests = new WeakMap<PmNode, RestText>();
 
   const blockText = (document: PmNode, block: PmNode): BlockText => {
     const known = texts.get(block);
@@ -53,6 +65,41 @@ function blockwiseCanonical<TState extends object>(
     const text = { bytes: encoder.encode(canonicalizeJcs(node)), ids };
     texts.set(block, text);
     return text;
+  };
+
+  /** Everything but the blocks, read by `toCanonical` too, with the first block alone. */
+  const restText = (state: TState, document: PmNode, first: PmNode): RestText => {
+    const beside = form.besideDocument(state);
+    const known = rests.get(first);
+    if (
+      known !== undefined &&
+      known.document.hasMarkup(document.type, document.attrs, document.marks) &&
+      known.beside.length === beside.length &&
+      known.beside.every((part, index) => part === beside[index])
+    ) {
+      return known;
+    }
+    const alone = document.copy(Fragment.from(first));
+    const rest = form.toCanonical(form.withDocument(state, alone)) as Record<string, JcsJsonValue>;
+    let head = "";
+    let text = "{";
+    for (const [index, key] of Object.keys(rest).sort().entries()) {
+      text += `${index > 0 ? "," : ""}${JSON.stringify(key)}:`;
+      if (key === "nodes") {
+        head = `${text}[`;
+        text = "]";
+      } else {
+        text += canonicalizeJcs(rest[key]!);
+      }
+    }
+    const made = {
+      document: alone,
+      beside,
+      head: encoder.encode(head),
+      tail: encoder.encode(`${text}}`),
+    };
+    rests.set(first, made);
+    return made;
   };
 
   /** The parts, or `null` where the whole document has to be read instead. */
@@ -71,23 +118,8 @@ function blockwiseCanonical<TState extends object>(
       if (index > 0) nodes.push(COMMA);
       nodes.push(bytes);
     }
-    // Everything but the blocks, read by `toCanonical` too.
-    const rest = form.toCanonical(
-      form.withDocument(state, document.copy(Fragment.from(first))),
-    ) as Record<string, JcsJsonValue>;
-    const parts: Uint8Array[] = [];
-    let text = "{";
-    for (const [index, key] of Object.keys(rest).sort().entries()) {
-      text += `${index > 0 ? "," : ""}${JSON.stringify(key)}:`;
-      if (key === "nodes") {
-        parts.push(encoder.encode(`${text}[`), ...nodes);
-        text = "]";
-      } else {
-        text += canonicalizeJcs(rest[key]!);
-      }
-    }
-    parts.push(encoder.encode(`${text}}`));
-    return parts;
+    const { head, tail } = restText(state, document, first);
+    return [head, ...nodes, tail];
   };
 
   return (state) => {
@@ -99,6 +131,28 @@ function blockwiseCanonical<TState extends object>(
     }
     return parts ?? [encoder.encode(canonicalizeJcs(form.toCanonical(state)))];
   };
+}
+
+const CHUNK_BYTES = 64 * 1024;
+
+/** SHA-256 of the parts one after another; small parts are hashed together. */
+function sha256OfParts(parts: readonly Uint8Array[]): string {
+  const hash = createHash("sha256");
+  const chunk = new Uint8Array(CHUNK_BYTES);
+  let filled = 0;
+  for (const part of parts) {
+    if (filled + part.length > CHUNK_BYTES) {
+      hash.update(chunk.subarray(0, filled));
+      filled = 0;
+    }
+    if (part.length > CHUNK_BYTES) {
+      hash.update(part);
+    } else {
+      chunk.set(part, filled);
+      filled += part.length;
+    }
+  }
+  return hash.update(chunk.subarray(0, filled)).digest("hex");
 }
 
 /**
@@ -116,13 +170,11 @@ export function blockwiseDigest<TState extends object>(
     const before = known.get(state);
     if (before) return before;
     const parts = canonicalParts(state);
-    const hash = createHash("sha256");
-    for (const part of parts) hash.update(part);
     const digest: EvidenceDocumentDigestV2 = {
       get canonical() {
         return Buffer.concat(parts).toString("utf8");
       },
-      sha256: hash.digest("hex"),
+      sha256: sha256OfParts(parts),
     };
     known.set(state, digest);
     return digest;

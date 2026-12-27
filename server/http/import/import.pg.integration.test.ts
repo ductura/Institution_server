@@ -6,17 +6,20 @@
 // db/main/tests/208-import-event.sql. Every person, document and text is
 // invented; the documents are those of the shared pgTAP fixture.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { strToU8, zipSync } from "fflate";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { createWorkAttachments, type WithActor } from "../../database/index.ts";
+import { createImportImageStoreFor, type ImportImageStore } from "../attachments/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 
-import { createImportRoutesFor } from "./index.ts";
+import { CEILING_IMPORT_SIZE_LIMITER, createImportRoutesFor } from "./index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const ORIGIN = "https://ductura.example.invalid";
@@ -49,7 +52,10 @@ async function pdf(): Promise<string> {
 type TestDatabase = Awaited<ReturnType<typeof createTestDatabase>>;
 
 /** The shared fixture and the import routes on the real RPCs, for doc-a. */
-async function serveImports(db: TestDatabase) {
+async function serveImports(
+  db: TestDatabase,
+  imagesFor?: (withActor: WithActor) => ImportImageStore,
+) {
   // Another suite may have committed its own imports to this database. Every
   // other row, of any work, is written by this test and has to be accounted for.
   const { rows } = await db.query<{ ids: string[] }>(
@@ -82,7 +88,9 @@ async function serveImports(db: TestDatabase) {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createImportRoutesFor({ withActor }),
+    routes: imagesFor
+      ? createImportRoutesFor({ withActor }, CEILING_IMPORT_SIZE_LIMITER, imagesFor(withActor))
+      : createImportRoutesFor({ withActor }),
   });
   const url = `http://127.0.0.1:${server.port}/api/v1/works/doc-a/imports`;
   const post = (token: string, target: string, body: unknown) =>
@@ -285,6 +293,7 @@ it("refuses the DOCX preview on a submitted work and writes nothing", async () =
           await db.query(
             `SELECT
             (SELECT to_jsonb(d) FROM evidence.document d WHERE d.id = 'doc-a') AS document,
+            (SELECT count(*)::integer FROM institution.work_attachment) AS attachments,
             (SELECT count(*)::integer FROM collaboration.import_event WHERE import_id::text <> ALL($1::text[])) AS prepared,
             (SELECT count(*)::integer FROM collaboration.import_confirmation WHERE import_id::text <> ALL($1::text[])) AS confirmed`,
             [earlier],
@@ -296,6 +305,8 @@ it("refuses the DOCX preview on a submitted work and writes nothing", async () =
       const preview = await post(STUDENT, `${url}/preview`, file);
       expect(preview.status).toBe(200);
       expect(await preview.json()).toMatchObject({ source: "import", fileFormat: "docx" });
+      expect(await state()).toEqual(before);
+      expect((await post(STUDENT, `${url}/review`, file)).status).toBe(200);
       expect(await state()).toEqual(before);
 
       // Prepare and confirm on revision 0, as the seed does before its commit.
@@ -328,7 +339,7 @@ it("refuses the DOCX preview on a submitted work and writes nothing", async () =
       // The submitted work: preview and prepare are refused, nothing changes.
       const submitted = await state();
       expect(submitted).toMatchObject({ prepared: 1, confirmed: 1 });
-      for (const target of [`${url}/preview`, url]) {
+      for (const target of [`${url}/preview`, `${url}/review`, url]) {
         const refused = await post(STUDENT, target, file);
         expect(refused.status).toBe(403);
         expect(await refused.json()).toMatchObject({ error: "import_not_allowed" });
@@ -339,5 +350,96 @@ it("refuses the DOCX preview on a submitted work and writes nothing", async () =
     }
   } finally {
     await db.close();
+  }
+});
+
+const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2BgYGAAAAAFAAGKM+MAAAAAAElFTkSuQmCC",
+  "base64",
+);
+/** An invented DOCX with one paragraph and one picture. */
+const WITH_PICTURE = Buffer.from(
+  zipSync({
+    "[Content_Types].xml": strToU8(
+      `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+    ),
+    "_rels/.rels": strToU8(
+      `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    ),
+    "word/_rels/document.xml.rels": strToU8(
+      `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/></Relationships>`,
+    ),
+    "word/document.xml": strToU8(
+      `${HEAD}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${REL}" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body><w:p><w:r><w:t>Tekst uz sliku</w:t></w:r><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="1"/><a:graphic><a:graphicData><a:blip r:embed="rId7"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:body></w:document>`,
+    ),
+    "word/media/a.png": PNG,
+  }),
+).toString("base64");
+
+it("the review adds no attachment, no file and no used space", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "uvoz-pregled-"));
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    const { server, url, post, withActor } = await serveImports(db, (actor) =>
+      createImportImageStoreFor(
+        { withActor: actor },
+        { ["DUCTURA_ATTACHMENT_DIRECTORY"]: directory },
+        directory,
+      ),
+    );
+    try {
+      const attachments = createWorkAttachments(withActor);
+      const assignment = (await attachments.assignmentOfWork(STUDENT, "doc-a"))!;
+      // The used space of a work is the sum of its list (SL-1).
+      const state = async () => ({
+        listed: await attachments.list(STUDENT, assignment, null),
+        stored: (
+          await db.query<{ count: number; bytes: number }>(
+            `SELECT count(*)::integer AS count, coalesce(sum(byte_size), 0)::integer AS bytes
+             FROM institution.work_attachment`,
+          )
+        ).rows[0]!,
+        files: readdirSync(directory).length,
+      });
+      const file = { fileBase64: WITH_PICTURE, fileName: "Slika.docx" };
+      const before = await state();
+      expect(before).toMatchObject({ listed: { status: "read", attachments: [] }, files: 0 });
+
+      const unsaved = await post(STUDENT, `${url}/review`, file);
+      expect(unsaved.status).toBe(200);
+      expect(await unsaved.json()).toMatchObject({
+        omitted: [{ omittedKind: "image", count: 1 }],
+        content: { schemaVersion: 5, nodes: [{ type: "paragraph" }] },
+      });
+      expect(await state()).toEqual(before);
+
+      // Another student and the teacher find no work on either route.
+      for (const target of ["preview-lists", "review"]) {
+        for (const token of [OTHER_STUDENT, TEACHER]) {
+          const refused = await post(token, `${url}/${target}`, file);
+          expect(refused.status).toBe(404);
+          expect(await refused.json()).toMatchObject({ error: "not_found" });
+        }
+      }
+      expect(await state()).toEqual(before);
+
+      // The control: the preview with lists stores the same picture, so the state can change.
+      const saved = await post(STUDENT, `${url}/preview-lists`, file);
+      expect(saved.status).toBe(200);
+      expect(await saved.json()).toMatchObject({ omitted: [] });
+      const after = await state();
+      expect(after).toMatchObject({
+        listed: { attachments: [{ mediaType: "image/png" }] },
+        stored: { count: before.stored.count + 1 },
+        files: 1,
+      });
+      expect(after.stored.bytes).toBeGreaterThan(before.stored.bytes);
+    } finally {
+      await server.close();
+    }
+  } finally {
+    await db.close();
+    rmSync(directory, { recursive: true, force: true });
   }
 });

@@ -1,4 +1,4 @@
--- R-155 (20261228270000): the student's click binds the thresholds of origin in force to the request,
+-- R-155 (20261229270000): the student's click binds the thresholds of origin in force to the request,
 -- whole and for good, and the comparison of a submitted work follows them, not those of today. The
 -- teacher and the student get one answer. Requests from before the record are in
 -- tests/db/submission-origin-rules-migration.integration.test.ts. Everything is invented.

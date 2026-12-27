@@ -9,7 +9,7 @@
 // footers live in styles.xml, which is never read. The traces count
 // office:annotation (not office:annotation-end) and each text:changed-region
 // by its text:deletion or text:insertion; a text:format-change is neither.
-// Text goes through the same cleaning as DOCX (cleanText). Text is counted as
+// Text goes through the same cleaning and joining as DOCX (inlineOf). Text is counted as
 // it is built, so a part that would make more text than one segment holds is
 // refused while reading (L2), never built first.
 import {
@@ -18,12 +18,11 @@ import {
   newNodeId,
   type DocumentNodeV2,
   type HeadingLevel,
-  type InlineNode,
   type Mark,
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
-import { attributeOf, cleanText, elementsOf, type XmlElement } from "../docx/index.ts";
+import { attributeOf, elementsOf, inlineOf, type XmlElement } from "../docx/index.ts";
 
 export const OFFICE_NS = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
 export const TEXT_NS = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
@@ -140,21 +139,6 @@ function collectRuns(element: XmlElement, context: Context, runs: Run[], marks: 
       collectRuns(child, context, runs, marks);
     }
   }
-}
-
-function inlineOf(runs: readonly Run[]): InlineNode[] {
-  const nodes: InlineNode[] = [];
-  for (const run of runs) {
-    const text = cleanText(run.text);
-    if (text === "") continue;
-    const last = nodes.at(-1);
-    if (last !== undefined && last.marks.join() === run.marks.join()) {
-      nodes[nodes.length - 1] = { ...last, text: (last.text + text).normalize("NFC") };
-    } else {
-      nodes.push({ type: "text", text, marks: [...run.marks] });
-    }
-  }
-  return nodes;
 }
 
 function readParagraph(paragraph: XmlElement, context: Context, inList: boolean): void {

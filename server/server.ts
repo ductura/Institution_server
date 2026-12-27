@@ -27,6 +27,7 @@ import {
   createCspReportRoutes,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createDatabases,
   createErrorReporter,
@@ -84,6 +85,8 @@ import {
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
+  createReplayMomentsRoutesFor,
+  createVersionNotesRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
@@ -117,6 +120,7 @@ import {
   createWorkVersionsSecondRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
+  createWorkExportWithUncitedRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -124,6 +128,7 @@ import {
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
@@ -386,6 +391,8 @@ import {
   metricsIntervalMs,
   metricsIntervalProblems,
   nonProductionAddressProblems,
+  originSegmentNotes,
+  originSegmentNotesProblems,
   originTypedBound,
   originTypedBoundProblems,
   originTypedBoundUnsetLine,
@@ -457,6 +464,7 @@ const problems = [
   ...dictationProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
+  ...originSegmentNotesProblems(process.env),
   ...errorReportProblems(process.env),
   ...institutionsProblems(),
   ...facultyRulesProblems(),
@@ -701,7 +709,11 @@ async function main(): Promise<void> {
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
       // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
-      ...createOriginCompositionRoutesFor(databases.main, originTypedBound(process.env)),
+      ...createOriginCompositionRoutesFor(
+        databases.main,
+        originTypedBound(process.env),
+        originSegmentNotes(process.env),
+      ),
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
       ...createReportExclusionRoutesFor(databases.main),
@@ -716,6 +728,8 @@ async function main(): Promise<void> {
       createReviewFlagsRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
+      ...createVersionNotesRoutesFor(databases.main),
+      ...createReplayMomentsRoutesFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       ...createTeacherSecondFactorRoutesFor(databases.main),
@@ -905,6 +919,8 @@ async function main(): Promise<void> {
       createWorkVersionsSecondRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main, imageStore),
+      // ED-POB-106: the same DOCX with the uncited sources the student lists.
+      createWorkExportWithUncitedRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),
@@ -920,6 +936,8 @@ async function main(): Promise<void> {
       createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
       // SRV-1312: the portable record of the student's own submission, a checked deterministic ZIP.
       createPortableRecordRouteFor(databases.main, APP_ORIGIN),
+      // R-25: the same record with its list of files signed (format v2), over the one signer.
+      createSignedPortableRecordRouteFor(databases.main, APP_ORIGIN, evidenceDeps.signer),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
       // NF-PORTFELJ: the student's process portfolio across the whole study.
@@ -928,6 +946,14 @@ async function main(): Promise<void> {
       ...createSubmissionPackageRoutesFor(databases.main, APP_ORIGIN),
       excludePracticeAssignment(
         createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore),
+        databases.main,
+      ),
+      excludePracticeAssignment(
+        createWorkPdfWithUncitedRouteFor(
+          databases.main,
+          process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+          imageStore,
+        ),
         databases.main,
       ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.

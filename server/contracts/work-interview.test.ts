@@ -25,6 +25,8 @@ describe("work interview contracts", () => {
       "work.interview.get",
       "work.interview-questions.post",
       "work.interview-questions.delete",
+      "work.interview-question-close.post",
+      "work.interview-question-criterion.put",
       "work.interview-invite.post",
       "work.interview-appointment.put",
       "work.interview-held.post",

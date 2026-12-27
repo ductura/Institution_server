@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fizos",
   "profil": "fizos-diplomski",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fizos/drafts/fizos-diplomski.json",
-      "sha256": "18f69cc693a5b4afcbe3d5b9d176907e0c1fd6c3e8516ef10f8ff5d7ad74591e"
+      "sha256": "f22188a3422dca404b0d070a690fa53932729911e41baacc5cb1ee2ae70c99eb"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
       "sha256": "d28861ec52fa0f83c4ba6e9716b07e0ff614aa37659cbb328aaa8c78378f424f",
       "sourceId": "fizos-opce-upute-diplomski"
+    },
+    {
+      "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+      "sha256": "6eb31c5c251f87a492a6f3de1467900eac3005403973b7f63e5fc7ee778ebd24",
+      "sourceId": "fizos-upute-diplomski-2024"
     }
   ],
   "pravila": [
@@ -30,7 +35,7 @@
       "vrijednost": [
         "Times New Roman"
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
         "lokator": "str. 1"
@@ -43,7 +48,7 @@
       "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "str. 1",
-      "scored": true
+      "scored": false
     },
     {
       "id": "fizos-diplomski--font-size",
@@ -52,7 +57,7 @@
       "vrijednost": [
         12
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
         "lokator": "str. 1"
@@ -65,14 +70,14 @@
       "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "str. 1",
-      "scored": true
+      "scored": false
     },
     {
       "id": "fizos-diplomski--line-spacing",
       "podrucje": "format",
       "opis": "Prored",
       "vrijednost": 1.5,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
         "lokator": "str. 1"
@@ -85,7 +90,7 @@
       "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "str. 1",
-      "scored": true
+      "scored": false
     },
     {
       "id": "fizos-diplomski--margins",
@@ -97,7 +102,7 @@
         "bottom": 2.5,
         "left": 2.5
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
         "lokator": "str. 1"
@@ -110,14 +115,14 @@
       "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "str. 1",
-      "scored": true
+      "scored": false
     },
     {
       "id": "fizos-diplomski--paper-size",
       "podrucje": "format",
       "opis": "Format papira A4",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
         "lokator": "str. 1"
@@ -130,14 +135,14 @@
       "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "str. 1",
-      "scored": true
+      "scored": false
     },
     {
       "id": "fizos-diplomski--page-numbers",
       "podrucje": "format",
       "opis": "Numeracija stranica (donji desni kut)",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
         "lokator": "str. 1"
@@ -150,14 +155,14 @@
       "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "str. 1",
-      "scored": true
+      "scored": false
     },
     {
       "id": "fizos-diplomski--access-date",
       "podrucje": "citation",
       "opis": "Datum pristupa mrežnoj stranici",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
         "lokator": "Primjeri citiranja u popisu literature, Mrežna stranica"
@@ -170,6 +175,340 @@
       "quote": "Prezime i inicijali imena autora stranice/institucije, naslov teksta, naslov cijele stranice, adresa stranice i datum pristupa.",
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "Primjeri citiranja u popisu literature, Mrežna stranica",
+      "scored": false
+    },
+    {
+      "id": "fizos-diplomski--paper-size-2024",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-diplomski--paper-size-2024",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--margins-2024",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-diplomski--margins-2024",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--font-2024",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-diplomski--font-2024",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--font-size-2024",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-diplomski--font-size-2024",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--line-spacing-2024",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-diplomski--line-spacing-2024",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--heading-rules-2024",
+      "podrucje": "structure",
+      "opis": "Oblik naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "bold": true,
+            "uppercase": true
+          },
+          "2": {
+            "uppercase": false
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-diplomski--heading-rules-2024",
+      "checkId": "heading-rules",
+      "label": "Oblik naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Nazive poglavlja pisati velikim podebljanim (bold) slovima, a nazive potpoglavlja malim slovima.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--page-numbers-2024",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-diplomski--page-numbers-2024",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--page-number-start-at-intro-2024",
+      "podrucje": "format",
+      "opis": "Arapski brojevi od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 8."
+      },
+      "ruleId": "fizos-diplomski--page-number-start-at-intro-2024",
+      "checkId": "page-number-start-at-intro",
+      "label": "Arapski brojevi od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice od UVODA se numeriraju arapskim brojkama u donjem desnom kutu",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 8.",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--toc-2024",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 7. SADRŽAJ"
+      },
+      "ruleId": "fizos-diplomski--toc-2024",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "SADRŽAJ je kazalo pojedinih naslova (poglavlja) s navođenjem stranica.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 7. SADRŽAJ",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--abstract-length-2024",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 5. i 6."
+      },
+      "ruleId": "fizos-diplomski--abstract-length-2024",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "SAŽETAK NA ENGLESKOM JEZIKU",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 5. i 6.",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--required-sections-2024",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja",
+      "vrijednost": [
+        "uvod",
+        "zakljucak",
+        "literatura",
+        "zivotopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 9., 13., 14. i 17."
+      },
+      "ruleId": "fizos-diplomski--required-sections-2024",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Poglavlje LITERATURA sadrži popis svih izvornika",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 9., 13., 14. i 17.",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--element-caption-rules-figure-2024",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 10."
+      },
+      "ruleId": "fizos-diplomski--element-caption-rules-figure-2024",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj slike i opis slike idu ispod slike",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 10.",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--element-caption-rules-table-2024",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 10."
+      },
+      "ruleId": "fizos-diplomski--element-caption-rules-table-2024",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj tablice i opis tablice uvijek idu iznad tablice.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 10.",
+      "scored": true
+    },
+    {
+      "id": "fizos-diplomski--element-sources-2024",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu sliku i tablicu",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 10."
+      },
+      "ruleId": "fizos-diplomski--element-sources-2024",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu sliku i tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako je tablica preuzeta iz nekog drugog izvora taj izvor se navodi u zagradama.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 10.",
+      "scored": false
+    },
+    {
+      "id": "fizos-diplomski--access-date-2024",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "lokator": "t. 14., Mrežna stranica"
+      },
+      "ruleId": "fizos-diplomski--access-date-2024",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Prezime i inicijali imena autora stranice/institucije, naslov teksta, naslov cijele stranice, adresa stranice i datum pristupa.",
+      "sourceId": "fizos-upute-diplomski-2024",
+      "sourcePage": "t. 14., Mrežna stranica",
       "scored": false
     }
   ]

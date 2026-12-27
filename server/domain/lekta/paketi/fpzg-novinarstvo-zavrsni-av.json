@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-novinarstvo-zavrsni-av",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
-      "sha256": "d77787a97db9ea6168f122a597b2f6d273868d9bead2987b4535041f38417b7d"
+      "sha256": "50d1ab0bffb80081ee423ad1b6b375ad1adfac1b145c89421d240aa7a98a7c01"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
       "sha256": "56df35ca9ab16a3650f6599ca481928dfdc7a2d081321529ba3219a34fe9be9b",
       "sourceId": "fpzg-pravila-navodenja-citiranja"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+      "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
+      "sourceId": "fpzg-upute-akademski-radovi"
     }
   ],
   "pravila": [
@@ -41,6 +46,28 @@
       "quote": "Pravila navodenja bibliografskih jedinica i citatnica na Fakultetu politickih znanosti. Unutartekstna citatnica navodi se u obliku (prezime, godina), npr. (Becker, 2007), (Petak, 2001).",
       "sourceId": "fpzg-pravila-navodenja-citiranja",
       "sourcePage": "str. 1, naslov i primjeri unutartekstnih citatnica"
+    },
+    {
+      "id": "fpzg-novinarstvo-zavrsni-av--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 18 (Popis literature)"
+      },
+      "ruleId": "fpzg-novinarstvo-zavrsni-av--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Upute donose temeljne naputke za izradu svih vrsta akademske proze; studente svih razina studija upucuju se da ih prouce. Popis literature gradi se tako da se izvori redaju abecedno prema prezimenu autora i kronoloskim redom za radove istog autora. Ako se navodi vise radova istog autora koji imaju istu godinu izdanja, treba ih razlikovati slovima (a, b, c itd) iza godine izdanja.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 18 (Popis literature)"
     }
   ]
 }

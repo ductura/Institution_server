@@ -57,8 +57,9 @@ Miješani segment koji uz prihvaćenu zamjenu sadrži dodatnu studentsku izmjenu
 ## Pristup i dosljednost
 
 - Iste osobe i isti presjek predaje kao `app.read_replay_source` i `app.read_replay_sessions`: student vlasnik i nastavnik zadatka (C-23); svi ostali dobivaju isto što i za nepostojeći rad (bez redaka, ruta 404 već na izvoru). Vlasnik i nastavnik dobivaju iste bajtove (PRODUCT §5 pravilo 5). Nastavnikovo čitanje upisuje se u `audit.access_log` kao `replay`, vlasnikovo ne.
+- Od migracije `20261229200000` (pgTAP `543`) čitanje uspoređuje glavu zapisa sa zadnjim segmentom, kao `app.read_process_summary_source`; kad se razlikuju, odgovor je bez redaka.
 - Uz valjan spremljeni sadržaj i kontekst, čekajuća potvrda sama po sebi ne mijenja HTTP 200 reprodukcije, njezine segmente ni povijest. Izostaje samo unos nepotpisane primjene u `suggestions`; ostali potvrđeni unosi ostaju. Nakon potpisa unos se može pojaviti pri ponovnom čitanju iste stranice. Odgovor čitanja podrijetla do tada ne sadrži taj raspon.
-- Događaji se čitaju nakon popisa zapisa, kao razrješenja (`resolutions`); čitač koji ne uspije ruši cijelu stranicu (503), nikad stranicu bez događaja. Neispravan redak (hash, ID, uloga, sidro, revizija) daje 503.
+- Događaji se čitaju nakon popisa zapisa, kao razrješenja (`resolutions`), a prije sesija pisanja, koje potvrđuju presjek cijele stranice; čitač koji ne uspije ruši cijelu stranicu (503), nikad stranicu bez događaja. Neispravan redak (hash, ID, uloga, sidro, revizija) daje 503.
 - `app.replay_segment_revisions` izvršava samo `ductus_identity` (vlasnik `ductus_evidence`), `app.read_replay_suggestions` samo `ductus_app` (vlasnik `ductus_identity`); ustanova dolazi iz sesije, nikad iz parametra. Runtime uloge nemaju izravan pristup privatnoj poveznici. Javna provjera potpisa ne dodaje prava na tablicama ni ovlasti workeru.
 
 ## Granice

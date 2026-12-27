@@ -34,7 +34,7 @@ export async function readProcessSummaryDetails(
 
   const segments = accepted.map((bytes) => JSON.parse(decodeStrictUtf8(bytes)!) as EvidenceSegment);
   const summary = JSON.parse(result.body) as ProcessSummaryV1;
-  // D-317: outside the signed summary, one item per session in its order; left
+  // D-317: outside the summary, one item per session in its order; left
   // out when the process is already counting as much as it may.
   const sessionWords = await sessionWordsCounter.count(
     await chainHead(accepted),

@@ -5,10 +5,11 @@
 // document, then the content bound of a segment (L2). The first failure is
 // the answer, a code from the contract's closed list and nothing else.
 import {
+  type CanonicalDocumentV2,
   canonicalizeJcs,
   MAX_EVIDENCE_SEGMENT_BYTES,
+  TextOutOfBounds,
   validateVersionedDocument,
-  type CanonicalDocumentV2,
 } from "../../domain/index.ts";
 import type {
   ImportReadLimitsV1,
@@ -46,7 +47,13 @@ export function readDocx(
   if (!zip.ok) return zip;
   const pkg = readPackage(zip.archive, limits);
   if (!pkg.ok) return pkg;
-  const converted = convertDocument(pkg.parts, uuid);
+  let converted;
+  try {
+    converted = convertDocument(pkg.parts, uuid);
+  } catch (thrown) {
+    if (thrown instanceof TextOutOfBounds) return { ok: false, code: "CONTENT_TOO_LARGE" };
+    throw thrown;
+  }
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   const content: CanonicalDocumentV2 = { schemaVersion: 2, nodes: converted.nodes, sources: [] };
   // The converter only builds what document v2 takes; a refusal here is a bug, read as a broken package.

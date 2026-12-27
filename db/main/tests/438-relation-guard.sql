@@ -175,7 +175,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.work_document_in_assignment app.read_my_access_log app.open_student_work app.student_workspace app.student_effective_due_at
     app.student_late_exception_until app.student_withdrawal_terms app.request_work_deletion app.read_assignment_rubric_student
     app.read_assignment_title_page app.trash_draft app.trashed_drafts app.restore_draft
-    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*3 app.read_own_reconstruction_checkpoint
+    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*4 app.read_own_reconstruction_checkpoint
     app.request_submission*2 app.record_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
     app.attach_submission_receipt app.attach_withdrawal_receipt app.read_submission_receipt app.read_submission_record
     app.read_submission_word_source app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
@@ -195,7 +195,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.list_notifications*2 institution.list_mentor_change_notifications institution.list_mentor_substitute_notifications
     institution.list_mentorship_notifications institution.list_retention_warning_notifications institution.list_rubric_change_notifications
     institution.request_deadline_change institution.request_deadline_extension*2 institution.withdraw_deadline_request
-    institution.withdraw_deadline_extension_request institution.set_student_task_plan institution.student_task_plan
+    institution.withdraw_deadline_extension_request institution.set_student_task_plan institution.student_task_plan institution.student_task_plan_basis
     institution.student_archive institution.student_assignment_differs_from_faculty_rule institution.student_assignment_progress
     institution.student_assignments institution.student_deadline_extension_requests institution.student_deadline_extension_requests_v2
     institution.student_deadline_history institution.student_deadline_requests institution.student_faculty_exam_terms_v2

@@ -10,6 +10,7 @@ export {
   workAttachmentPost,
   workAttachmentSvgGet,
   workAttachmentSvgPost,
+  workAttachmentsUsageGet,
 } from "./attachments.ts";
 export { downloadsRoutes } from "./downloads.ts";
 export { receiptPdfRoutes } from "./receipt-pdf.ts";
@@ -90,6 +91,8 @@ export {
   BIBLIOGRAPHY_TEXT_MAX,
   studentSourcesRoutes,
   WorkSourceRecord,
+  WorkSourceRecordV5,
+  WorkSourceV5,
 } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {
@@ -101,6 +104,8 @@ export { SourceProof, sourceProofsRoutes } from "./source-proofs.ts";
 export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
+export { replayMomentsRoutes } from "./replay-moments.ts";
+export { VERSION_NOTE_MAX, versionNotesRoutes } from "./version-notes.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
 export { workExportOdtRoutes } from "./work-export-odt.ts";
 export { workExportTextRoutes } from "./work-export-text.ts";

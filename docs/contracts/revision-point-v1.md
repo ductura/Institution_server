@@ -50,3 +50,4 @@ Kod:
 - Točka spremljena nakon predaje ne pojavljuje se u popisu jer popis reže točke na predanoj reviziji (postojeće ponašanje); ruta tada i dalje vraća `saved`. Klijent bi inače dao potvrdu za točku koja se ne vidi, pa WEB zadatak „Spremi točku” mora to obraditi (npr. gumb nedostupan nakon predaje ili poruka uz potvrdu). Otvoreno za WEB.
 - Granica prototipa od 10 točaka nije na poslužitelju; broj je ograničen brojem revizija, a naziv s 80 znakova.
 - Nazivi točaka nisu u izvozu podataka studenta; to je zaseban zadatak ako se traži.
+- Studentova bilješka uz imenovanu verziju ima svoje rute i svoj ugovor: [version-note-v1](version-note-v1.md).

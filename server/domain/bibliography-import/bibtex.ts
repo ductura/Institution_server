@@ -1,5 +1,4 @@
 // BibTeX (Zotero "BibTeX", Mendeley "BibTeX"): reading and writing. Pure: no I/O.
-import { finish } from "./build.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
 import {
   authorResult,
@@ -12,11 +11,11 @@ import {
 } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
+  type Built,
   type EntryRejection,
   type ExportableSource,
-  type ImportedEntry,
   type Neutral,
-  type ParsedFile,
+  type ReadFile,
 } from "./types.ts";
 import type { SourcePerson } from "../document/index.ts";
 
@@ -185,8 +184,7 @@ function names(value: string | undefined): {
 } {
   const people: Neutral["authors"] = [];
   const persons: SourcePerson[] = [];
-  let lost = false;
-  if (value === undefined) return { people, persons, lost };
+  if (value === undefined) return { people, persons, lost: false };
   // Split on the word "and" between white space at brace depth 0, in one pass.
   const parts: string[] = [];
   let depth = 0;
@@ -217,13 +215,14 @@ function names(value: string | undefined): {
     // One group of braces holds one name whole, a comma in it included: it is an organization.
     const result =
       wholeBraced(trimmed) !== null ? authorResult(trimmed, true, true) : personPart(trimmed);
-    lost ||= result.lost;
+    // One name that cannot be kept refuses the entry, so the names after it are not read.
+    if (result.lost) return { people, persons, lost: true };
     const author = result.author;
     if (author === null) continue;
     people.push(author);
     if (author.kind === "person") persons.push(author);
   }
-  return { people, persons, lost };
+  return { people, persons, lost: false };
 }
 
 // A Map, not an object: a file's type such as "constructor" or "__proto__" must not reach
@@ -262,6 +261,7 @@ function neutralOf(entry: RawEntry): Neutral {
   const editors = editorNames.persons;
   // An editor that is an organization cannot be kept: the record holds persons only.
   const lost = authorsLost || editorNames.lost || editorNames.people.length !== editors.length;
+  const translators = names(raw("translator"));
   const date = f("date") ?? f("year");
   const container =
     kind === "article" ? (f("journal") ?? f("journaltitle")) : (f("booktitle") ?? f("maintitle"));
@@ -285,19 +285,27 @@ function neutralOf(entry: RawEntry): Neutral {
     accessed: isoDateOf(f("urldate") ?? f("accessed")),
     doi: unescapeRaw(raw("doi") ?? "").replace(/\s+/gu, "") || undefined,
     isbn: f("isbn"),
+    series: f("series"),
+    edition: f("edition"),
+    translators: translators.persons,
+    // An organization is no translator (contract v5 §2.12), so it could not be kept.
+    translatorLost: translators.lost || translators.people.length !== translators.persons.length,
   };
 }
 
-export function parseBibtex(source: string, today: string): ParsedFile {
+export function parseBibtex<Kept>(
+  source: string,
+  build: (neutral: Neutral) => Built<Kept>,
+): ReadFile<Kept> {
   const raw = scan(source);
   if (raw === null) return { ok: false, reason: "unreadable" };
   if (raw.length === 0) return { ok: false, reason: "empty" };
   if (raw.length > MAX_IMPORT_ENTRIES) return { ok: false, reason: "too_many_entries" };
-  const entries: { index: number; entry: ImportedEntry }[] = [];
+  const entries: { index: number; kept: Kept }[] = [];
   const rejected: EntryRejection[] = [];
   raw.forEach((item, index) => {
-    const built = finish(neutralOf(item), today);
-    if (built.ok) entries.push({ index, entry: built.entry });
+    const built = build(neutralOf(item));
+    if (built.ok) entries.push({ index, kept: built.kept });
     else rejected.push({ index, ...built.rejection });
   });
   return { ok: true, entries, rejected };
@@ -332,14 +340,14 @@ const personName = (p: SourcePerson) => `{${escapeBibtex(p.family)}}, {${escapeB
 
 /** A citation key that is the same for the same list: family name, year, then a letter on a clash. */
 function keyOf(source: ExportableSource, used: Set<string>): string {
-  const first = source.record.authors[0];
+  const first = source.record.authors?.[0];
   const family =
     first === undefined ? "source" : first.kind === "person" ? first.family : first.name;
   const ascii = family
     .normalize("NFKD")
     .replace(/\p{M}+/gu, "")
     .replace(/[^A-Za-z0-9]+/gu, "");
-  const stem = `${ascii === "" ? "source" : ascii}${source.undated ? "" : source.record.year}`;
+  const stem = `${ascii === "" ? "source" : ascii}${source.undated ? "" : (source.record.year ?? "")}`;
   let key = stem;
   for (let n = 0; used.has(key); n += 1)
     key = `${stem}${"abcdefghijklmnopqrstuvwxyz"[n % 26]}${n >= 26 ? n : ""}`;
@@ -353,6 +361,9 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
   for (const source of sources) {
     const r = source.record;
     const fields: [string, string][] = [];
+    const pages = () => {
+      if (r.pages !== undefined) fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
+    };
     const type =
       r.type === "article"
         ? "article"
@@ -361,27 +372,34 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
           : r.type === "book"
             ? "book"
             : "incollection";
-    fields.push(["author", escapeAuthors(r)]);
+    if (r.authors !== undefined) fields.push(["author", escapeAuthors(r.authors)]);
     fields.push(["title", `{${escapeBibtex(r.title)}}`]);
-    if (!source.undated) fields.push(["year", String(r.year)]);
+    if (!source.undated && r.year !== undefined) fields.push(["year", String(r.year)]);
     if (r.type === "article") {
-      fields.push(["journal", escapeBibtex(r.journal)]);
+      if (r.journal !== undefined) fields.push(["journal", escapeBibtex(r.journal)]);
       if (r.volume !== undefined) fields.push(["volume", escapeBibtex(r.volume)]);
       if (r.issue !== undefined) fields.push(["number", escapeBibtex(r.issue)]);
-      if (r.pages !== undefined) fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
+      pages();
     } else if (r.type === "book" || r.type === "chapter") {
       if (r.type === "chapter") {
-        fields.push(["editor", r.editors.map(personName).join(" and ")]);
-        fields.push(["booktitle", escapeBibtex(r.bookTitle)]);
-        if (r.pages !== undefined)
-          fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
+        if (r.editors !== undefined)
+          fields.push(["editor", r.editors.map(personName).join(" and ")]);
+        if (r.bookTitle !== undefined) fields.push(["booktitle", escapeBibtex(r.bookTitle)]);
       }
-      if (r.place !== NO_PLACE) fields.push(["address", escapeBibtex(r.place)]);
-      if (r.publisher !== NO_PUBLISHER) fields.push(["publisher", escapeBibtex(r.publisher)]);
+      pages();
+      if (r.place !== undefined && r.place !== NO_PLACE)
+        fields.push(["address", escapeBibtex(r.place)]);
+      if (r.publisher !== undefined && r.publisher !== NO_PUBLISHER)
+        fields.push(["publisher", escapeBibtex(r.publisher)]);
     } else {
-      fields.push(["url", escapeRaw(r.url)]);
-      fields.push(["urldate", r.accessed]);
+      if (r.url !== undefined) fields.push(["url", escapeRaw(r.url)]);
+      pages();
     }
+    if (r.edition !== undefined) fields.push(["edition", escapeBibtex(r.edition)]);
+    if (r.series !== undefined) fields.push(["series", escapeBibtex(r.series)]);
+    if (r.translator !== undefined)
+      fields.push(["translator", r.translator.map(personName).join(" and ")]);
+    if (r.accessed !== undefined) fields.push(["urldate", r.accessed]);
     if (source.doi !== null) fields.push(["doi", escapeRaw(source.doi)]);
     if (source.isbn !== null) fields.push(["isbn", source.isbn]);
     out.push(
@@ -391,8 +409,8 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
   return out.join("\n");
 }
 
-function escapeAuthors(r: ExportableSource["record"]): string {
-  return r.authors
+function escapeAuthors(authors: Neutral["authors"]): string {
+  return authors
     .map((a) => (a.kind === "person" ? personName(a) : `{${escapeBibtex(a.name)}}`))
     .join(" and ");
 }

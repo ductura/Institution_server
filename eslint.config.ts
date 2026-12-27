@@ -155,6 +155,8 @@ const ENV_NAMES = [
   // The coarse bound on typed ranges (ED-NEMOGUC-UNOS-SRV, D-316, server/settings/origin-typed-bound.ts).
   "ORIGIN_TYPED_BOUND",
   "ORIGIN_TYPED_RESERVE",
+  // Whether ranges of origin may belong to notes (ED-POB-37, server/settings/origin-segment-notes.ts).
+  "ORIGIN_SEGMENT_NOTES",
   // The test mode of the server (S-1H.7, DAN-938-1, server/settings).
   "DUCTURA_MODE",
   // The staging deployment (STG-PRIJAVA, Ductus#2055, server/settings).

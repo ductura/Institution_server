@@ -9,6 +9,7 @@ import { Step } from "@tiptap/pm/transform";
 
 import {
   BLOCK_ATOM_TYPES_V4,
+  CITATION_ADDED_FIELDS_V5,
   LIST_ITEM_TYPES,
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
@@ -21,7 +22,7 @@ import {
   validateVersionedDocument,
   type DocumentCover,
   type DocumentNodeV5,
-  type DocumentSource,
+  type DocumentSourceV5,
   type EditStepBlockV5,
   type EditStepInlineV5,
   type EditStepMarkV5,
@@ -32,11 +33,18 @@ import {
   type JcsJsonValue,
   type MarkV5,
   type RichSchemaVersion,
+  TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
 } from "../../domain/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
-import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
+import {
+  refuse,
+  removedRangeCanonical,
+  type RemovedRangeClaim,
+  type StepBoundary,
+} from "./edit-steps-v1-rules.ts";
+import { stepWork } from "./edit-steps-work.ts";
 import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
@@ -45,7 +53,8 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  * `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2; docs/contracts/
  * document-schema-v5.md §9), which is v4 with the schema of v5: a paragraph
  * also has `align` and `indent`, a table `columnWidths` and its look, an image `alt`,
- * `wrap` and `chartSource` (ED-POB-64-SRV-2), and `strike` is a mark. Each
+ * `wrap` and `chartSource` (ED-POB-64-SRV-2), a citation the fields of §2.13,
+ * and `strike` is a mark. Each
  * version reads only its own format and its own documents. Shared by
  * any driver like the v1 to v3 rules: no Node module is imported here; the
  * driver checks each claim's hash (`edit-steps-v4-replayer.ts`).
@@ -82,12 +91,19 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
 /** The state a v4 replay carries: the ProseMirror document, the sources and the cover. */
 export type EditStepsV4Document = {
   readonly doc: PmNode;
-  readonly sources: readonly DocumentSource[];
+  readonly sources: readonly DocumentSourceV5[];
   readonly cover: DocumentCover | null;
 };
 
-/** The replay of one event: yields every claim in order, returns the state. */
-export type EditStepsV4Run = Generator<RemovedRangeClaim, EditStepsV4Document, void>;
+/**
+ * The replay of one event: yields every claim in order and after every step on
+ * the text its work (`edit-steps-work.ts`), returns the state.
+ */
+export type EditStepsV4Run = Generator<
+  RemovedRangeClaim | StepBoundary | number,
+  EditStepsV4Document,
+  void
+>;
 
 /** The inline atoms of v4 (v3 §3 and §4.1) and their attributes, required first. */
 const INLINE_ATOMS: Readonly<Record<string, { required: string[]; optional: string[] }>> = {
@@ -107,18 +123,49 @@ const optional = (names: readonly string[]) =>
 const attrsOf = (req: readonly string[], opt: readonly string[]) =>
   Object.fromEntries([...required(req), ...optional(["nodeId", ...opt])]);
 
-/** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.7), by node type. */
-const ADDED_ATOM_FIELDS_V5: Readonly<Record<"image" | "table", readonly string[]>> = {
+/** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
+const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
+  citation: CITATION_ADDED_FIELDS_V5,
   image: ["alt", "chartSource", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS],
+  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
 };
 
-/** The added fields as clients got them: those of one group came into a schema together, all or none. */
-const ADDED_TOGETHER: readonly (readonly ["image" | "table", readonly string[]])[] = [
-  ...ADDED_ATOM_FIELDS_V5.image.map((field) => ["image", [field]] as const),
-  ["table", ["columnWidths"]],
-  ["table", TABLE_LOOK_FIELDS],
-];
+/** Fields that came into a client's schema together, all or none. */
+type FieldGroup = readonly [types: readonly string[], fields: readonly string[]];
+const FOOTNOTE_CONTENT: FieldGroup = [["footnote"], ["content"]];
+const ITEM_LEVEL: FieldGroup = [["bulletItem", "orderedItem"], ["level"]];
+const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
+const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
+const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
+const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
+const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
+const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
+const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
+const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
+
+/**
+ * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
+ * v5 §11.1 t. 8). The browser's editor has neither `content` of a footnote
+ * nor, in v4, `level` of a list item. In v5 its fields came in this order:
+ * `alt`; the image's other two with the column widths; the look of a table.
+ * The fields of a citation and of cells may come in either order, and those of
+ * a list item (all together) before, between or after them. A field added to
+ * v5 gets its own entries here, not a choice with every other one.
+ */
+const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
+const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
+const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
+  4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
+  5: [
+    ...[NEWEST_V5, [TABLE_CELL_ALIGN], [CITATION_SOURCES], []].flatMap((lacked) => [
+      [...lacked, ...LIST_LOOK],
+      lacked,
+    ]),
+    [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK],
+    [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE],
+    [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE, IMAGE_ALT],
+  ].flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
+};
 
 const schemas = new Map<RichSchemaVersion, Schema>();
 
@@ -135,9 +182,11 @@ export function editStepsV4Schema(): Schema {
 /**
  * The ProseMirror schema of document v5 (v5 §9 t. 1 and 4): that of v4, a
  * paragraph also with `align` and `indent` (default `null`, an absent field),
- * a table and an image also with their added fields (the same default; §9 t. 5),
+ * a table, an image and a citation also with their added fields (the same
+ * default; §9 t. 5 and 8),
  * and `strike` after `underline`, in the order of `MARK_V5_ORDER`. The level
- * of a list item is an attribute as in v4; its range is the reader's to check.
+ * of a list item is an attribute as in v4, beside `listStyle` and `start`; their
+ * values are the reader's to check.
  */
 export function editStepsV5Schema(): Schema {
   return richSchema(5);
@@ -147,7 +196,7 @@ function richSchema(version: RichSchemaVersion): Schema {
   const cached = schemas.get(version);
   if (cached) return cached;
   const v5 = version === 5;
-  const added = (type: "image" | "table") => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
+  const added = (type: "citation" | "image" | "table") => (v5 ? ADDED_ATOM_FIELDS_V5[type] : []);
   const inlineAtom = (name: string) => ({
     group: "inline",
     inline: true,
@@ -155,6 +204,7 @@ function richSchema(version: RichSchemaVersion): Schema {
     attrs: Object.fromEntries([
       ...required(INLINE_ATOMS[name]!.required),
       ...optional(INLINE_ATOMS[name]!.optional),
+      ...optional(name === "citation" ? added(name) : []),
     ]),
   });
   const textBlock = (content: string, opt: readonly string[] = []) => ({
@@ -173,8 +223,8 @@ function richSchema(version: RichSchemaVersion): Schema {
       doc: { content: "block+" },
       paragraph: textBlock("inline*", v5 ? ["align", "indent", "variantGroup"] : ["variantGroup"]),
       heading: { group: "block", content: "text*", attrs: attrsOf(["level"], []) },
-      bulletItem: textBlock("inline*", ["level"]),
-      orderedItem: textBlock("inline*", ["level"]),
+      bulletItem: textBlock("inline*", v5 ? ["level", "listStyle"] : ["level"]),
+      orderedItem: textBlock("inline*", v5 ? ["level", "listStyle", "start"] : ["level"]),
       quote: textBlock("inline*"),
       codeBlock: {
         ...textBlock("text*", ["caption", "language"]),
@@ -335,50 +385,131 @@ export function editStepJsonV4(pmJson: unknown): unknown {
   return copy;
 }
 
-// --- removed ranges signed before the fields of ED-POB-64 -------------------
+// --- removed ranges signed by a schema with fewer fields ---------------------
 
 /**
  * The forms a removed range may have been signed in besides `canonical`
- * (v5 §11.1). ProseMirror writes every attribute its schema knows, so a
- * range with a table or an image signed by a client whose schema lacks some
- * of the added atom fields has no such key where this schema writes `null`:
- * none of them in the first v5 clients, `alt` alone in the browser's, and
- * no look of the table before TABLICA-POLJA-V5.
+ * (v4 §9 t. 4, v5 §11.1). ProseMirror writes every attribute its schema
+ * knows, so where a client's schema lacks an optional field, the range it
+ * signed has no such key while this schema writes `null`: `content` of a
+ * footnote and, in v4, `level` of a list item in the browser's editor; the
+ * added fields of an image, a table and a citation in the older v5 clients.
  *
- * One schema wrote the whole range, so a group of fields (`ADDED_TOGETHER`) is
- * left out of every atom or of none, and only while it is `null` on all of them: a value the document
- * holds is never dropped from the claim. That gives at most 2^5 forms, each
- * the same content. A v4 range has none of these keys and gives no form.
+ * One schema wrote the whole range, so a form leaves out what one client's
+ * schema lacked, on every node, and only while it is `null` on all of them: a
+ * value the document holds is never dropped from the claim.
+ *
+ * The forms differ only in the attributes of the nodes that hold a group, so
+ * the rest of the range is written once and shared by all of them.
  */
-export function* olderRemovedRangeForms(canonical: string): Generator<string, void, void> {
-  type Atom = { type?: unknown; attrs?: Record<string, unknown> };
-  const range = JSON.parse(canonical) as { content?: Atom[] };
-  const { content } = range;
-  if (!Array.isArray(content)) return;
-  // The atoms are blocks of the top level (a box holds only paragraphs).
-  const held = ADDED_TOGETHER.map(([type, fields]) => ({
-    fields,
-    attrs: content.flatMap((node) =>
-      node.type === type && node.attrs && fields.every((field) => Object.hasOwn(node.attrs!, field))
-        ? [node.attrs]
-        : [],
-    ),
-  }));
-  const absent = held.filter(
-    ({ fields, attrs }) =>
-      attrs.length > 0 && attrs.every((own) => fields.every((field) => own[field] === null)),
-  );
-  for (let form = 1; form < 2 ** absent.length; form += 1) {
-    absent.forEach(({ fields, attrs }, i) => {
-      for (const own of attrs) {
-        for (const field of fields) {
-          if (form & (1 << i)) delete own[field];
-          else own[field] = null;
-        }
-      }
-    });
-    yield jcs(range);
+export function* olderRemovedRangeForms(
+  version: RichSchemaVersion,
+  canonical: string,
+): Generator<string, void, void> {
+  const range = JSON.parse(canonical) as Record<string, unknown>;
+  const nodes: RangeNode[] = [];
+  const collect = (content: unknown) => {
+    if (!Array.isArray(content)) return;
+    for (const node of content as RangeNode[]) {
+      nodes.push(node);
+      collect(node.content);
+    }
+  };
+  collect(range.content);
+  const absent: FieldGroup[] = [];
+  const valued = new Set<FieldGroup>();
+  for (const group of new Set(LACKED_BY_CLIENTS[version].flat())) {
+    const attrs = nodes.flatMap((node) => attrsWith(group, node));
+    if (attrs.length === 0) continue;
+    if (attrs.every((own) => group[1].every((field) => own[field] === null))) absent.push(group);
+    else valued.add(group);
   }
+  // Bit i set: group i of `absent` is left out. A schema without a field the
+  // range has a value of did not sign it.
+  const forms = new Set(
+    LACKED_BY_CLIENTS[version]
+      .filter((lacked) => !lacked.some((group) => valued.has(group)))
+      .map((lacked) =>
+        absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0),
+      ),
+  );
+  forms.delete(0);
+  if (forms.size === 0) return;
+  const parts = rangeParts(range, absent);
+  for (const form of forms) {
+    yield parts.map((part) => (typeof part === "string" ? part : part(form))).join("");
+  }
+}
+
+type RangeNode = { type?: unknown; attrs?: Record<string, unknown>; content?: unknown };
+
+/** The attributes of `node` when it is of a type of the group and has all its fields. */
+const attrsWith = ([types, fields]: FieldGroup, { type, attrs }: RangeNode) =>
+  attrs && types.includes(type as string) && fields.every((field) => Object.hasOwn(attrs, field))
+    ? [attrs]
+    : [];
+
+/**
+ * The canonical JSON of a range in parts: text every form shares, and for the
+ * attributes of a node that holds some of `groups` their text in a given form
+ * (bit i set: group i is left out), written once for each choice it can show.
+ */
+function rangeParts(
+  range: Record<string, unknown>,
+  groups: readonly FieldGroup[],
+): (string | ((form: number) => string))[] {
+  const parts: (string | ((form: number) => string))[] = [];
+  let shared = "";
+  const attrsPart = (node: RangeNode, attrs: Record<string, unknown>) => {
+    const held = groups.reduce(
+      (bits, group, i) => (attrsWith(group, node).length > 0 ? bits | (1 << i) : bits),
+      0,
+    );
+    if (held === 0) {
+      shared += jcs(attrs);
+      return;
+    }
+    const written = new Map<number, string>();
+    parts.push(shared, (form) => {
+      const left = form & held;
+      let text = written.get(left);
+      if (text === undefined) {
+        const own = { ...attrs };
+        groups.forEach(([, fields], i) => {
+          if (left & (1 << i)) for (const field of fields) delete own[field];
+        });
+        text = jcs(own);
+        written.set(left, text);
+      }
+      return text;
+    });
+    shared = "";
+  };
+  // Keys in UTF-16 order, as JCS writes them.
+  const write = (node: Record<string, unknown>) => {
+    Object.keys(node)
+      .sort()
+      .forEach((key, i) => {
+        const value = node[key];
+        shared += `${i === 0 ? "{" : ","}${jcs(key)}:`;
+        if (key === "content" && Array.isArray(value)) {
+          shared += "[";
+          (value as Record<string, unknown>[]).forEach((child, at) => {
+            if (at > 0) shared += ",";
+            write(child);
+          });
+          shared += "]";
+        } else if (key === "attrs" && node !== range && value) {
+          attrsPart(node, value as Record<string, unknown>);
+        } else {
+          shared += jcs(value);
+        }
+      });
+    shared += "}";
+  };
+  write(range);
+  parts.push(shared);
+  return parts;
 }
 
 // --- checks against the document --------------------------------------------
@@ -580,11 +711,13 @@ function normalizeSliceParagraphVariant(
   node: EditStepBlockV5 | EditStepInlineV5,
 ): EditStepBlockV5 | EditStepInlineV5 {
   if (!("attrs" in node)) return node;
-  const { variantGroup, level, align, indent, ...attrs } = node.attrs;
+  const { variantGroup, level, listStyle, start, align, indent, ...attrs } = node.attrs;
   const paragraph = node.type === "paragraph";
   const dropVariant = paragraph && variantGroup === null;
   // The optional list level (§2.3) comes back the same way.
   const dropLevel = LIST_ITEM_TYPES.has(node.type) && level === null;
+  const dropListStyle = LIST_ITEM_TYPES.has(node.type) && listStyle === null;
+  const dropStart = node.type === "orderedItem" && start === null;
   // And so do a v5 paragraph's alignment and indent (v5 §9 t. 1).
   const dropAlign = paragraph && align === null;
   const dropIndent = paragraph && indent === null;
@@ -594,6 +727,8 @@ function normalizeSliceParagraphVariant(
       ...attrs,
       ...(dropVariant || variantGroup === undefined ? {} : { variantGroup }),
       ...(dropLevel || level === undefined ? {} : { level }),
+      ...(dropListStyle || listStyle === undefined ? {} : { listStyle }),
+      ...(dropStart || start === undefined ? {} : { start }),
       ...(dropAlign || align === undefined ? {} : { align }),
       ...(dropIndent || indent === undefined ? {} : { indent }),
     },
@@ -633,13 +768,13 @@ function* applyContentStep(
   if (result.doc.eq(document)) {
     refuse("step_changes_nothing");
   }
-  return settleBlocks(result.doc, unmarkAtoms);
+  return settleBlocks(result.doc, unmarkAtoms, document);
 }
 
 function* applySourceStep(
-  sources: readonly DocumentSource[],
+  sources: readonly DocumentSourceV5[],
   step: Extract<EditStepV5, { stepType: "sourceSet" | "sourceRemove" }>,
-): Generator<RemovedRangeClaim, readonly DocumentSource[], void> {
+): Generator<RemovedRangeClaim, readonly DocumentSourceV5[], void> {
   const id = step.stepType === "sourceSet" ? step.source.id : step.sourceId;
   const index = sources.findIndex((source) => source.id === id);
   if (step.stepType === "sourceRemove") {
@@ -765,12 +900,15 @@ function* runRichEditSteps(
   }
   let { doc, sources, cover } = state;
   for (const step of parsed.steps) {
+    yield null;
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
       sources = yield* applySourceStep(sources, step);
     } else if (step.stepType === "coverSet") {
       cover = yield* applyCoverStep(cover, step);
     } else {
-      doc = yield* applyContentStep(schema, doc, step);
+      const before = doc;
+      doc = yield* applyContentStep(schema, before, step);
+      yield stepWork(before, doc, step.stepType);
     }
   }
   return { doc, sources, cover };
@@ -836,7 +974,7 @@ function loadRichDocument(version: RichSchemaVersion, canonical: JcsJsonValue) {
     content: (valid.doc.nodes as DocumentNodeV5[]).map((node) => documentBlockToPm(schema, node)),
   });
   doc.check();
-  const { sources, cover } = valid.doc as { sources: DocumentSource[]; cover?: DocumentCover };
+  const { sources, cover } = valid.doc as { sources: DocumentSourceV5[]; cover?: DocumentCover };
   return { doc, sources, cover: cover ?? null };
 }
 

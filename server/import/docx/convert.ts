@@ -10,26 +10,42 @@
 // insertions, deletions and comments. Text is NFC, without the FORBIDDEN code
 // points of document v2, a control character becoming a space.
 import {
+  type BulletListStyle,
   canonicalMarks,
-  isForbiddenCodePoint,
-  newNodeId,
   type DocumentNodeV2,
   type HeadingLevel,
   type InlineNode,
+  isForbiddenCodePoint,
+  type ListLevelV5,
   type Mark,
+  newNodeId,
+  nfcOf,
+  type OrderedListStyle,
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
+import type { Formatting, FormattingKind } from "./formatting.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
 export type BlockKind =
   | { kind: "paragraph" }
-  | { kind: "heading"; level: HeadingLevel }
+  /** `deep` is a level below the three a document has; `numbered` has a number or marker in Word. */
+  | { kind: "heading"; level: HeadingLevel; deep?: true; numbered?: true }
   | { kind: "bulletItem" }
-  | { kind: "quote" };
-export type TextRun = { text: string; marks: Mark[]; underline?: boolean };
+  | { kind: "quote"; numbered?: true };
+/** A list item as its Word list shows it; only the reader of document v5 (numbering.ts) makes one. */
+export type ListKind =
+  | { kind: "bulletItem"; level: ListLevelV5; listStyle?: BulletListStyle }
+  | { kind: "orderedItem"; level: ListLevelV5; listStyle?: OrderedListStyle; number: number };
+export type TextRun = {
+  text: string;
+  marks: Mark[];
+  underline?: boolean;
+  /** The formatting it shows in Word, carried or not; only with `V4Sink.formatting`. */
+  formatting?: readonly FormattingKind[];
+};
 /** A footnote reference in the text; only the v4 reader (convert-v4.ts) makes one. */
 export type FootnoteRun = { footnote: string };
 /**
@@ -38,11 +54,16 @@ export type FootnoteRun = { footnote: string };
  */
 export type FormulaRun = { formula: string; display: boolean };
 export type Run = TextRun | FootnoteRun | FormulaRun;
-type StyleInfo = {
-  name: string;
-  basedOn: string | undefined;
+export type StyleInfo = {
+  /** The kind its name gives, read once per style. */
+  heading: number | undefined;
+  quote: boolean;
+  /** The style it is based on, linked once; one the file does not define counts by its id. */
+  basedOn: StyleInfo | undefined;
   outline: number | undefined;
   list: boolean;
+  numId: string | undefined;
+  ilvl: string | undefined;
 };
 
 export const isW = (element: XmlElement, local: string) =>
@@ -53,7 +74,7 @@ export const valOf = (element: XmlElement | undefined) =>
   element === undefined ? undefined : attributeOf(element, W_NS, "val");
 
 /** A w:b or w:i toggle: present without a value, or with a true value. */
-function toggle(element: XmlElement | undefined): boolean {
+export function toggle(element: XmlElement | undefined): boolean {
   if (element === undefined) return false;
   const value = valOf(element);
   return value === undefined || ["1", "true", "on"].includes(value.toLowerCase());
@@ -65,56 +86,79 @@ function outlineLevel(pPr: XmlElement | undefined): number | undefined {
   return Number(value);
 }
 
-function hasList(pPr: XmlElement | undefined): boolean {
+/** The list a style names, read once: `list` as v2 reads it, `numId` and `ilvl` as written. */
+function listOf(pPr: XmlElement | undefined): Pick<StyleInfo, "list" | "numId" | "ilvl"> {
   const numPr = pPr === undefined ? undefined : childW(pPr, "numPr");
-  if (numPr === undefined) return false;
-  return valOf(childW(numPr, "numId")) !== "0";
-}
-
-function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
-  const map = new Map<string, StyleInfo>();
-  if (styles === null || !isW(styles, "styles")) return map;
-  for (const style of elementsOf(styles)) {
-    if (!isW(style, "style") || attributeOf(style, W_NS, "type") !== "paragraph") continue;
-    const id = attributeOf(style, W_NS, "styleId");
-    if (id === undefined) continue;
-    const pPr = childW(style, "pPr");
-    map.set(id, {
-      name: (valOf(childW(style, "name")) ?? "").toLowerCase(),
-      basedOn: valOf(childW(style, "basedOn")),
-      outline: outlineLevel(pPr),
-      list: hasList(pPr),
-    });
-  }
-  return map;
+  if (numPr === undefined) return { list: false, numId: undefined, ilvl: undefined };
+  const numId = valOf(childW(numPr, "numId"));
+  return { list: numId !== "0", numId, ilvl: valOf(childW(numPr, "ilvl")) };
 }
 
 const HEADING_NAME = /^(?:heading|naslov) ?([1-9])$/u;
 const QUOTE_NAME = /^(?:quote|intense quote|citat|istaknuti citat)$/u;
 
+/** What a style name alone says about its paragraphs. */
+function kindOfName(rawName: string): Pick<StyleInfo, "heading" | "quote"> {
+  const name = rawName.toLowerCase();
+  const heading = HEADING_NAME.exec(name);
+  return {
+    heading: heading === null ? undefined : Number(heading[1]) - 1,
+    quote: QUOTE_NAME.test(name),
+  };
+}
+
+/** The one StyleInfo of an id. A style the file names but does not define has only its id. */
+export function styleOf(styles: Map<string, StyleInfo>, id: string): StyleInfo {
+  let style = styles.get(id);
+  if (style === undefined) {
+    style = { ...kindOfName(id), ...listOf(undefined), basedOn: undefined, outline: undefined };
+    styles.set(id, style);
+  }
+  return style;
+}
+
+export function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
+  const map = new Map<string, StyleInfo>();
+  if (styles === null || !isW(styles, "styles")) return map;
+  const parents = new Map<StyleInfo, string>();
+  for (const style of elementsOf(styles)) {
+    if (!isW(style, "style") || attributeOf(style, W_NS, "type") !== "paragraph") continue;
+    const id = attributeOf(style, W_NS, "styleId");
+    if (id === undefined) continue;
+    const pPr = childW(style, "pPr");
+    const info: StyleInfo = {
+      ...kindOfName(valOf(childW(style, "name")) ?? ""),
+      basedOn: undefined,
+      outline: outlineLevel(pPr),
+      ...listOf(pPr),
+    };
+    map.set(id, info);
+    const parent = valOf(childW(style, "basedOn"));
+    if (parent !== undefined) parents.set(info, parent);
+  }
+  // Linked after all are read: a style may be based on a later one.
+  for (const [info, parent] of parents) info.basedOn = styleOf(map, parent);
+  return map;
+}
+
 /** The kind of a paragraph style, along its basedOn chain (at most 20 steps, no cycle). */
 function styleKind(
   styles: Map<string, StyleInfo>,
   styleId: string | undefined,
-): {
-  outline?: number;
-  quote: boolean;
-  list: boolean;
-} {
-  const result: { outline?: number; quote: boolean; list: boolean } = { quote: false, list: false };
-  const seen = new Set<string>();
-  let id = styleId;
-  for (let step = 0; id !== undefined && step < 20 && !seen.has(id); step += 1) {
-    seen.add(id);
-    const style = styles.get(id);
-    const name = style?.name ?? id.toLowerCase();
-    const heading = HEADING_NAME.exec(name);
-    if (result.outline === undefined && heading !== null) result.outline = Number(heading[1]) - 1;
-    if (result.outline === undefined && style?.outline !== undefined)
-      result.outline = style.outline;
-    if (QUOTE_NAME.test(name)) result.quote = true;
-    if (style?.list === true) result.list = true;
-    id = style?.basedOn;
+): Pick<StyleInfo, "outline" | "quote" | "list"> {
+  const result: Pick<StyleInfo, "outline" | "quote" | "list"> = {
+    outline: undefined,
+    quote: false,
+    list: false,
+  };
+  const seen = new Set<StyleInfo>();
+  let style = styleId === undefined ? undefined : styleOf(styles, styleId);
+  for (let step = 0; style !== undefined && step < 20 && !seen.has(style); step += 1) {
+    seen.add(style);
+    result.outline ??= style.heading ?? style.outline;
+    if (style.quote) result.quote = true;
+    if (style.list) result.list = true;
+    style = style.basedOn;
   }
   return result;
 }
@@ -127,7 +171,7 @@ export function cleanText(text: string): string {
     if (codePoint <= 0x1f || (codePoint >= 0x7f && codePoint <= 0x9f)) out += " ";
     else if (!isForbiddenCodePoint(codePoint)) out += char;
   }
-  return out.normalize("NFC");
+  return nfcOf(out);
 }
 
 /**
@@ -140,15 +184,31 @@ export type V4Sink = {
   /** An element outside WordprocessingML, or a drawing, picture or object: counted by kind. */
   other(element: XmlElement, runs?: Run[]): void;
   /** A paragraph read, in place of the v2 block. */
-  paragraph(kind: BlockKind, runs: readonly Run[]): void;
+  paragraph(kind: BlockKind | ListKind, runs: readonly Run[]): void;
+  /** The list of a paragraph from the numbering part; without it every list item is a bullet. */
+  readonly lists?: (
+    paragraph: XmlElement,
+    kind: BlockKind,
+    styles: Context["styles"],
+  ) => BlockKind | ListKind;
+  /** Counts the formatting the content leaves out (formatting.ts); without it none is. */
+  readonly formatting?: Formatting;
+  /** Set where the text is read for a footnote, which has no blocks. */
+  readonly footnote?: boolean;
   /** A table, in place of reading its cells as paragraphs. */
   table(table: XmlElement, context: Context): void;
 };
 
+/**
+ * An open field, on top of those it stands in. `instruction` is true while it, or a field around
+ * it, is in its instruction part (begin to separate).
+ */
+export type OpenField = { readonly instruction: boolean; readonly outer: OpenField | undefined };
+
 export type Context = {
   readonly styles: Map<string, StyleInfo>;
-  /** Open fields: true while in the instruction part (begin to separate). */
-  readonly fields: boolean[];
+  /** The innermost open field; a field itself never changes, so a walk can go back to one. */
+  readonly fields: { open: OpenField | undefined };
   readonly traces: { insertion: number; deletion: number };
   readonly blocks: DocumentNodeV2[];
   readonly uuid: (() => string) | undefined;
@@ -176,7 +236,12 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
         context.v4?.omit("field");
         collectRuns(child, context, runs);
         break;
-      case "hyperlink":
+      case "hyperlink": {
+        const before = runs.length;
+        collectRuns(child, context, runs);
+        context.v4?.formatting?.link(child, runs.slice(before));
+        break;
+      }
       case "smartTag":
       case "customXml":
       case "moveTo":
@@ -210,11 +275,18 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
     if (childW(rPr, "ins") !== undefined) context.traces.insertion += 1;
     if (childW(rPr, "del") !== undefined) context.traces.deletion += 1;
   }
-  const inInstruction = () => context.fields.includes(true);
+  const lost = context.v4?.formatting;
+  const formatting = lost?.run(rPr);
+  const inInstruction = () => context.fields.open?.instruction === true;
   let text = "";
   const flush = () => {
     if (text === "") return;
-    runs.push({ text, marks: canonicalMarks(marks), ...(underline ? { underline } : {}) });
+    runs.push({
+      text,
+      marks: canonicalMarks(marks),
+      ...(underline ? { underline } : {}),
+      ...(formatting === undefined ? {} : { formatting }),
+    });
     text = "";
   };
   for (const child of elementsOf(run)) {
@@ -225,23 +297,37 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
     switch (child.local) {
       case "fldChar": {
         const type = attributeOf(child, W_NS, "fldCharType");
+        const { open } = context.fields;
         if (type === "begin") {
-          context.fields.push(true);
+          context.fields.open = { instruction: true, outer: open };
           context.v4?.omit("field");
-        } else if (type === "separate" && context.fields.length > 0)
-          context.fields[context.fields.length - 1] = false;
-        else if (type === "end") context.fields.pop();
+        } else if (type === "separate" && open !== undefined) {
+          const { outer } = open;
+          context.fields.open = { instruction: outer?.instruction === true, outer };
+        } else if (type === "end") context.fields.open = open?.outer;
         break;
       }
       case "t":
         if (!inInstruction()) {
-          text += child.children.filter((c): c is string => typeof c === "string").join("");
+          const typed = child.children.filter((c): c is string => typeof c === "string").join("");
+          lost?.typed(typed);
+          text += typed;
         }
         break;
       case "tab":
       case "br":
       case "cr":
-        if (!inInstruction()) text += " ";
+        if (inInstruction()) break;
+        text += " ";
+        if (child.local === "tab") lost?.lose("tab");
+        else {
+          const type = attributeOf(child, W_NS, "type");
+          lost?.lose(type === "page" || type === "column" ? "pageBreak" : "lineBreak");
+        }
+        break;
+      case "sym":
+        // A character of a symbol font, named by its code there: it has no text to keep.
+        if (!inInstruction()) lost?.lose("symbol");
         break;
       case "noBreakHyphen":
         if (!inInstruction()) text += "-";
@@ -268,19 +354,25 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   flush();
 }
 
-function inlineOf(runs: readonly Run[]): InlineNode[] {
+/** The runs as text nodes: neighbours with the same marks are one node, joined once at its end. */
+export function inlineOf(runs: readonly Run[]): InlineNode[] {
   const nodes: InlineNode[] = [];
+  let group: { marks: Mark[]; parts: string[] } | undefined;
+  const flush = () => {
+    if (group === undefined) return;
+    nodes.push({ type: "text", text: nfcOf(group.parts.join("")), marks: group.marks });
+  };
   for (const run of runs) {
     if (!("text" in run)) continue;
     const text = cleanText(run.text);
     if (text === "") continue;
-    const last = nodes.at(-1);
-    if (last !== undefined && last.marks.join() === run.marks.join()) {
-      nodes[nodes.length - 1] = { ...last, text: (last.text + text).normalize("NFC") };
-    } else {
-      nodes.push({ type: "text", text, marks: [...run.marks] });
+    if (group === undefined || group.marks.join() !== run.marks.join()) {
+      flush();
+      group = { marks: [...run.marks], parts: [] };
     }
+    group.parts.push(text);
   }
+  flush();
   return nodes;
 }
 
@@ -289,19 +381,25 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
   const style = styleKind(styles, valOf(pPr === undefined ? undefined : childW(pPr, "pStyle")));
   const outline = outlineLevel(pPr) ?? style.outline;
   if (outline !== undefined && outline <= 8) {
-    return { kind: "heading", level: Math.min(outline + 1, 3) as HeadingLevel };
+    const level = Math.min(outline + 1, 3) as HeadingLevel;
+    return { kind: "heading", level, ...(outline > 2 ? { deep: true } : {}) };
   }
   if (style.quote) return { kind: "quote" };
-  if (hasList(pPr) || style.list) return { kind: "bulletItem" };
+  if (listOf(pPr).list || style.list) return { kind: "bulletItem" };
   return { kind: "paragraph" };
 }
 
 function readParagraph(paragraph: XmlElement, context: Context): void {
   const runs: Run[] = [];
-  collectRuns(paragraph, context, runs);
   const kind = blockKind(paragraph, context.styles);
+  const formatting = context.v4?.formatting;
+  const pPr = formatting === undefined ? undefined : childW(paragraph, "pPr");
+  formatting?.open(pPr, kind, context.v4?.footnote);
+  collectRuns(paragraph, context, runs);
+  formatting?.paragraph(pPr, runs);
   if (context.v4 !== undefined) {
-    context.v4.paragraph(kind, runs);
+    const listed = context.v4.lists?.(paragraph, kind, context.styles);
+    context.v4.paragraph(listed ?? kind, runs);
     return;
   }
   const children = inlineOf(runs);
@@ -369,7 +467,7 @@ export function walkDocument(
   if (body === undefined) return null;
   const context: Context = {
     styles: readStyles(parts.styles),
-    fields: [],
+    fields: { open: undefined },
     traces: { insertion: 0, deletion: 0 },
     blocks: [],
     uuid,

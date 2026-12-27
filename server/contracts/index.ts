@@ -175,6 +175,8 @@ import {
   teacherSecondFactorRoutes,
   aiLevelRoutes,
   TOO_MANY_REQUESTS,
+  replayMomentsRoutes,
+  versionNotesRoutes,
   versionsRoutes,
   workExportDocxRoutes,
   workExportOdtRoutes,
@@ -812,6 +814,7 @@ export {
 } from "./routes/index.ts";
 export {
   POINT_NAME_MAX,
+  VERSION_NOTE_MAX,
   RESTORE_MAX_FROM_REVISION,
   RHYTHM_MAX_GAP_MS,
   RHYTHM_MAX_GAPS,
@@ -987,6 +990,8 @@ export {
   SourceProof,
   WORKING_CRITERION_IDS,
   WorkSourceRecord,
+  WorkSourceRecordV5,
+  WorkSourceV5,
 } from "./routes/index.ts";
 export {
   AssignmentRubricInput,
@@ -1160,6 +1165,7 @@ export {
   workAttachmentPost,
   workAttachmentSvgGet,
   workAttachmentSvgPost,
+  workAttachmentsUsageGet,
 } from "./routes/index.ts";
 export {
   researchAttachmentGet,
@@ -1414,6 +1420,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
+  ...versionNotesRoutes,
+  ...replayMomentsRoutes,
   ...workExportDocxRoutes,
   ...workExportOdtRoutes,
   ...workExportTextRoutes,

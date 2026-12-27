@@ -99,6 +99,19 @@ export function blocksOf(canonical: string): CompareBlock[] | null {
  */
 const IMAGES = new WeakMap<StructuredCompareBlock, string>();
 
+/**
+ * The marker and the start of each list item that has them (v5 §2.16, §2.17),
+ * kept like the pictures. They are the look of a list, not its text: the
+ * difference by blocks never reads them, only `moveSummary` does.
+ */
+const LIST_LOOKS = new WeakMap<StructuredCompareBlock, string>();
+
+function noteListLook(block: CompareBlock, { listStyle, start }: Record<string, unknown>): void {
+  if (listStyle !== undefined || start !== undefined) {
+    LIST_LOOKS.set(block, JSON.stringify([listStyle ?? null, start ?? null]));
+  }
+}
+
 /** The lines of a plain block that are present, one under another. */
 const linesOf = (...lines: unknown[]): CompareBlock => ({
   kind: "paragraph",
@@ -117,7 +130,10 @@ function plainBlockOf(value: unknown): CompareBlock | null {
   switch (value.type) {
     case "orderedItem": {
       const text = textOf(value.children);
-      return text === null ? null : { kind: "bulletItem", text };
+      if (text === null) return null;
+      const block: CompareBlock = { kind: "bulletItem", text };
+      noteListLook(block, value);
+      return block;
     }
     case "codeBlock": {
       const text = textOf(value.children);
@@ -160,9 +176,10 @@ function textBlockOf(value: unknown): CompareBlock | null {
   if (value.type === "heading" && Number.isSafeInteger(value.level)) {
     return { kind: "heading", level: value.level as number, text };
   }
-  return PLAIN.has(value.type)
-    ? { kind: value.type as "paragraph" | "bulletItem" | "quote", text }
-    : null;
+  if (!PLAIN.has(value.type)) return null;
+  const block: CompareBlock = { kind: value.type as "paragraph" | "bulletItem" | "quote", text };
+  if (value.type === "bulletItem") noteListLook(block, value);
+  return block;
 }
 
 /**
@@ -325,12 +342,14 @@ export type BlockPlace = { readonly position: number; readonly heading: string |
  * decision of 30. 11. 2026, editor analysis group A). `moved`: the same id and
  * the same shown content at another place (the diff by blocks shows it as a
  * removed block and an added one). `changed`: the same id with another shown
- * content, at whatever place. `from` is the place in the reviewed version and
- * `to` the place in the current one.
+ * content, at whatever place; with `formatting` the text is the same and only
+ * the marker or the start of a list item is another. `from` is the place in the
+ * reviewed version and `to` the place in the current one.
  */
 export type CompareMove = {
   readonly nodeId: string;
   readonly state: "moved" | "changed";
+  readonly formatting?: true;
   readonly from: BlockPlace;
   readonly to: BlockPlace;
 };
@@ -405,8 +424,12 @@ export function moveSummary(
   for (const [nodeId, j2] of now) {
     const i2 = was.get(nodeId);
     if (i2 === undefined) continue;
-    if (keyOf(before[i2]!) === keyOf(after[j2]!)) same.push({ i: i2, j: j2, nodeId });
-    else moves.push({ nodeId, state: "changed", from: from[i2]!, to: to[j2]! });
+    const [old, current] = [before[i2]!, after[j2]!];
+    const place = { from: from[i2]!, to: to[j2]! };
+    if (keyOf(old) !== keyOf(current)) moves.push({ nodeId, state: "changed", ...place });
+    else if (LIST_LOOKS.get(old) !== LIST_LOOKS.get(current)) {
+      moves.push({ nodeId, state: "changed", formatting: true, ...place });
+    } else same.push({ i: i2, j: j2, nodeId });
   }
   same.sort((x, y) => x.i - y.i);
   const keptIds = new Set<string>();
