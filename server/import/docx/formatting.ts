@@ -1,15 +1,17 @@
 // The formatting of a DOCX that the content does not carry (UVOZ-IZOSTAVLJENO-SRV), counted by
 // kind for the review of an import. Counted is what neither the review shows nor the import keeps:
 // work.imports.post still stores document v2 (convert.ts), which reads a table as paragraphs, so
-// the bold, italic, headings, list items and paragraphs of a cell are not lost. Only kinds and numbers, never text, a colour or a link target.
+// the bold, italic, headings, list items and paragraphs of a cell are not lost. Only kinds and
+// numbers, never text, a colour or a link target.
 //
 // A kind of text counts stretches: neighbouring runs of one paragraph that share it are one, as
 // Word splits a stretch into runs of its own. How a text looks is read as Word reads it: from the
 // run, else its character style, else its paragraph style, else the defaults of the file. The
 // paragraph style of a heading or a quote is not counted, for the block has a look of its own; nor
-// is the look the style of a link gives it. Hidden text always counts, for the content shows it. Size, indent and breaks count only when set in the text
-// itself. The font, the spacing and the look of a table (borders, shading, its style) are not
-// listed.
+// is the look the style of a link gives it. A quote in a footnote is plain text, so there its
+// look counts. Hidden text always counts, for the content shows it. Size, indent and breaks count
+// only when set in the text itself. The font, the spacing and the look of a table (borders,
+// shading, its style) are not listed.
 import { childW, toggle, valOf, W_NS, type BlockKind, type ListKind, type Run } from "./convert.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
@@ -205,9 +207,9 @@ export function createFormatting(root: XmlElement | null) {
     typed(text: string): void {
       lose("symbol", text.match(PRIVATE_USE)?.length ?? 0);
     },
-    /** Opens a paragraph; its runs are read next. */
-    open(pPr: XmlElement | undefined, kind: BlockKind): void {
-      const own = kind.kind === "heading" || kind.kind === "quote";
+    /** Opens a paragraph; its runs are read next. A footnote has no quote to look like one. */
+    open(pPr: XmlElement | undefined, kind: BlockKind, footnote = false): void {
+      const own = kind.kind === "heading" || (kind.kind === "quote" && !footnote);
       const id = valOf(pPr === undefined ? undefined : childW(pPr, "pStyle"));
       const named = styles.paragraph(id);
       style = own ? named && { look: hidingOf(named.look), alignment: undefined } : named;

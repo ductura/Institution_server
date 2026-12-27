@@ -117,7 +117,7 @@ export function styleOf(styles: Map<string, StyleInfo>, id: string): StyleInfo {
   return style;
 }
 
-function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
+export function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
   const map = new Map<string, StyleInfo>();
   if (styles === null || !isW(styles, "styles")) return map;
   const parents = new Map<StyleInfo, string>();
@@ -193,6 +193,8 @@ export type V4Sink = {
   ) => BlockKind | ListKind;
   /** Counts the formatting the content leaves out (formatting.ts); without it none is. */
   readonly formatting?: Formatting;
+  /** Set where the text is read for a footnote, which has no blocks. */
+  readonly footnote?: boolean;
   /** A table, in place of reading its cells as paragraphs. */
   table(table: XmlElement, context: Context): void;
 };
@@ -392,7 +394,7 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   const kind = blockKind(paragraph, context.styles);
   const formatting = context.v4?.formatting;
   const pPr = formatting === undefined ? undefined : childW(paragraph, "pPr");
-  formatting?.open(pPr, kind);
+  formatting?.open(pPr, kind, context.v4?.footnote);
   collectRuns(paragraph, context, runs);
   formatting?.paragraph(pPr, runs);
   if (context.v4 !== undefined) {

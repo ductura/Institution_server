@@ -297,6 +297,20 @@ describe("formatting in footnotes and tables", () => {
     expect(lost(p(r() + NOTE), note(r("<w:i/>")))).toEqual({ italic: 1 });
     expect(lost(p(r() + NOTE), note(r()))).toEqual({});
   });
+  it("counts a heading a style names in a footnote as a heading, not by its look", () => {
+    const styles =
+      style("N", "paragraph", "<w:rPr><w:b/></w:rPr>", "heading 1") +
+      style("O", "paragraph", `<w:basedOn w:val="N"/>`) +
+      style("L", "paragraph", `<w:pPr>${LISTED}</w:pPr>`) +
+      style("Q", "paragraph", "<w:rPr><w:i/></w:rPr>", "Quote");
+    const inNote = (id: string, runs = r()) =>
+      lost(p(r() + NOTE), { styles, footnotes: noteOf(p(runs, `<w:pStyle w:val="${id}"/>`)) });
+    expect(inNote("N")).toEqual({ headingLevel: 1 });
+    expect(inNote("O")).toEqual({ headingLevel: 1 });
+    expect(inNote("N", r("<w:i/>"))).toEqual({ headingLevel: 1, italic: 1 });
+    expect(inNote("L")).toEqual({ listMarker: 1 });
+    expect(inNote("Q")).toEqual({ italic: 1 });
+  });
   it("counts a footnote left out whole only as a footnote", () => {
     const long = read(p(r() + NOTE), note(r("<w:i/>", "a".repeat(20_000))));
     expect(long.omitted).toEqual([{ omittedKind: "footnote", count: 1 }]);

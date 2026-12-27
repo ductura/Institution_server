@@ -58,6 +58,7 @@ import {
   commentCount,
   isW,
   readBlocks,
+  readStyles,
   valOf,
   W_NS,
   walkDocument,
@@ -461,6 +462,7 @@ function textSink(
 ): V4Sink {
   const sink: V4Sink = {
     omit,
+    footnote: place === "footnote",
     // An item in a cell is counted as Word counts it, so the list goes on right after the table.
     ...(lists === undefined ? {} : { lists }),
     ...(formatting === undefined ? {} : { formatting }),
@@ -590,7 +592,7 @@ function isSimpleTable(table: XmlElement): boolean {
 /** The footnote texts by id, each read once and only when referenced. */
 function footnoteReader(
   footnotes: XmlElement | null,
-  styles: Context["styles"],
+  stylesPart: XmlElement | null,
   omit: Omit,
   formatting: Formatting | undefined,
 ): (id: string) => string | null {
@@ -604,6 +606,8 @@ function footnoteReader(
     }
   }
   const cache = new Map<string, string | null>();
+  // Styles only name block kinds. A footnote gives text alone, so only the counts need them.
+  let styles: Context["styles"] | undefined;
   return (id) => {
     if (cache.has(id)) return cache.get(id)!;
     const note = byId.get(id);
@@ -611,6 +615,7 @@ function footnoteReader(
     if (note !== undefined) {
       const parts: string[] = [];
       const saved = formatting?.save();
+      styles ??= formatting === undefined ? new Map() : readStyles(stylesPart);
       // Its own walk: footnote traces never enter the traces of the main part (as v1).
       readBlocks(note, {
         styles,
@@ -656,13 +661,12 @@ export function convertDocumentV4(
     blocks.push(node);
   };
   const formatting = lists ? createFormatting(parts.styles) : undefined;
-  // Styles only name block kinds; a footnote gives text alone, so it needs none.
   const reader: Reader = {
     omit,
     uuid,
     charge,
     basic,
-    footnote: footnoteReader(parts.footnotes, new Map(), omit, formatting),
+    footnote: footnoteReader(parts.footnotes, parts.styles, omit, formatting),
   };
 
   // Pictures met while a paragraph is read follow it as image blocks (main body only).
