@@ -22,6 +22,7 @@ import {
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
@@ -552,6 +553,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore)",
     ids: ["work.export-pdf.get"],
     routes: () => [createWorkPdfRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // ED-POB-106: the same PDF with the uncited sources the student lists.
+    call: [
+      "createWorkPdfWithUncitedRouteFor(",
+      "          databases.main,",
+      "          process.env.DUCTURA_PDF_RENDERER_ORIGIN,",
+      "          imageStore,",
+      "        )",
+    ].join("\n"),
+    ids: ["work.export-pdf-with-uncited.get"],
+    routes: () => [createWorkPdfWithUncitedRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
@@ -2039,6 +2052,7 @@ describe("routes the entry point mounts itself", () => {
   it("server.ts mounts the settings PUT, the interface language and WebAuthn over the main database", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
+      "work.export-pdf-with-uncited.get",
       "work.repository-package.get",
       "student.assignment-work.get",
       "student.my-assignments.get",

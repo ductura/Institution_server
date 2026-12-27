@@ -2,6 +2,10 @@ import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createSnapshotPdf,
   freezePdfSource,
+  hasListedSources,
+  styledCitations,
+  uncitedOf,
+  type UncitedSources,
   localPdfConverter,
   type ConvertDocx,
 } from "../../downloads/index.ts";
@@ -20,13 +24,33 @@ const PROBLEMS = new Map<string, number>([
   ["unavailable", 503],
 ]);
 
-export function createWorkPdfRoute(
+type PdfDeps = readonly [
   read: ReadPdfSource,
   convert: ConvertDocx | undefined,
-  images?: ScopedImageLoader,
+  images?: ScopedImageLoader | undefined,
+];
+
+export const createWorkPdfRoute = (...deps: PdfDeps): Route =>
+  pdfRoute("work.export-pdf.get", () => undefined, ...deps);
+
+/** ED-POB-106: the same PDF, whose literature also lists the uncited sources the student picked. */
+export const createWorkPdfWithUncitedRoute = (...deps: PdfDeps): Route =>
+  pdfRoute(
+    "work.export-pdf-with-uncited.get",
+    (url) => {
+      const query = new URLSearchParams((url ?? "").split("?").slice(1).join("?"));
+      return [...query.keys()].some((key) => key !== "uncited") ? "invalid" : uncitedOf(query);
+    },
+    ...deps,
+  );
+
+function pdfRoute(
+  id: "work.export-pdf.get" | "work.export-pdf-with-uncited.get",
+  listed: (url: string | undefined) => UncitedSources | undefined | "invalid",
+  ...[read, convert, images]: PdfDeps
 ): Route {
-  const contract = ROUTES.find((route) => route.id === "work.export-pdf.get");
-  if (contract === undefined) throw new Error("Missing work.export-pdf.get contract");
+  const contract = ROUTES.find((route) => route.id === id);
+  if (contract === undefined) throw new Error(`Missing ${id} contract`);
   let rendering = false;
   return {
     contract,
@@ -41,15 +65,19 @@ export function createWorkPdfRoute(
       const document = workIdFromPath(params?.documentId ?? "");
       if (!UUID.test(assignment) || document === null)
         return sendProblem(response, 404, "not_found");
+      const uncited = listed(request.url);
+      if (uncited === "invalid") return sendProblem(response, 422, "invalid_input");
       const source = await read(token, assignment, document);
       if (source.status !== "found")
         return sendProblem(response, PROBLEMS.get(source.status) ?? 503, source.status);
+      if (!hasListedSources(source.body, uncited))
+        return sendProblem(response, 422, "invalid_input");
       if (convert === undefined || rendering) return sendProblem(response, 503, "unavailable");
       rendering = true;
       try {
         const snapshot = await freezePdfSource({
           ...source,
-          citations: { kind: "styled", style: source.citationStyle },
+          citations: styledCitations(source.citationStyle, uncited),
           expiresAt: new Date(Date.now() + DAY_MS).toISOString(),
           cover: {
             institution: source.institution,
@@ -86,16 +114,24 @@ export function createWorkPdfRoute(
   };
 }
 
-export function createWorkPdfRouteFor(
+type PdfFactoryArguments = readonly [
   main: Pick<Databases["main"], "withActor">,
   rendererOrigin: string | undefined,
   storage?: { env: NodeJS.ProcessEnv; root: string },
-): Route {
-  return createWorkPdfRoute(
-    readPdfSource(main.withActor),
-    localPdfConverter(rendererOrigin),
-    storage && createWorkImageLoaderFor(main, storage),
-  );
+];
+
+const pdfDepsFor = (...[main, rendererOrigin, storage]: PdfFactoryArguments): PdfDeps => [
+  readPdfSource(main.withActor),
+  localPdfConverter(rendererOrigin),
+  storage && createWorkImageLoaderFor(main, storage),
+];
+
+export function createWorkPdfRouteFor(...all: PdfFactoryArguments): Route {
+  return createWorkPdfRoute(...pdfDepsFor(...all));
+}
+
+export function createWorkPdfWithUncitedRouteFor(...all: PdfFactoryArguments): Route {
+  return createWorkPdfWithUncitedRoute(...pdfDepsFor(...all));
 }
 
 // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
