@@ -154,6 +154,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-source.ts"],
   },
   {
+    // OPORAVAK-SLANJA: each segment of the record with the client's statement.
+    fn: "app.read_replay_steps_not_received",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/535-replay-steps-not-received.sql",
+    callers: ["server/database/replay-steps-not-received/index.ts"],
+  },
+  {
     fn: "app.read_work_versions",
     returns: "content",
     surfaces: ["replay"],

@@ -554,6 +554,15 @@ export {
 export { sessionTeamDocumentChanges, teamDocumentChangesResult } from "./team-document-changes.ts";
 export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
 export type {
+  ReplayStepsNotReceivedMark,
+  ReplayStepsNotReceivedReader,
+  ReplayStepsNotReceivedResult,
+} from "./replay-steps-not-received/index.ts";
+export {
+  createReplayStepsNotReceivedReader,
+  stepsNotReceivedResult,
+} from "./replay-steps-not-received/index.ts";
+export type {
   ReplayRestoreMark,
   ReplayRestoreReader,
   ReplayRestoresResult,
