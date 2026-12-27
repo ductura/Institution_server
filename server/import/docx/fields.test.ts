@@ -17,6 +17,7 @@ const partsOf = (body: string) => ({
 });
 const v4PartsOf = (body: string) => ({
   ...partsOf(body),
+  numbering: null,
   footnotes: null,
   headersFooters: 0,
   image: () => null,

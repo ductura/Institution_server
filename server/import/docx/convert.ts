@@ -13,10 +13,13 @@ import {
   canonicalMarks,
   isForbiddenCodePoint,
   newNodeId,
+  type BulletListStyle,
   type DocumentNodeV2,
   type HeadingLevel,
   type InlineNode,
+  type ListLevelV5,
   type Mark,
+  type OrderedListStyle,
 } from "../../domain/index.ts";
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
@@ -29,6 +32,10 @@ export type BlockKind =
   | { kind: "heading"; level: HeadingLevel }
   | { kind: "bulletItem" }
   | { kind: "quote" };
+/** A list item as its Word list shows it; only the reader of document v5 (numbering.ts) makes one. */
+export type ListKind =
+  | { kind: "bulletItem"; level: ListLevelV5; listStyle?: BulletListStyle }
+  | { kind: "orderedItem"; level: ListLevelV5; listStyle?: OrderedListStyle; number: number };
 export type TextRun = { text: string; marks: Mark[]; underline?: boolean };
 /** A footnote reference in the text; only the v4 reader (convert-v4.ts) makes one. */
 export type FootnoteRun = { footnote: string };
@@ -38,7 +45,7 @@ export type FootnoteRun = { footnote: string };
  */
 export type FormulaRun = { formula: string; display: boolean };
 export type Run = TextRun | FootnoteRun | FormulaRun;
-type StyleInfo = {
+export type StyleInfo = {
   /** The kind its name gives, read once per style. */
   heading: number | undefined;
   quote: boolean;
@@ -46,6 +53,8 @@ type StyleInfo = {
   basedOn: StyleInfo | undefined;
   outline: number | undefined;
   list: boolean;
+  numId: string | undefined;
+  ilvl: string | undefined;
 };
 
 export const isW = (element: XmlElement, local: string) =>
@@ -68,10 +77,12 @@ function outlineLevel(pPr: XmlElement | undefined): number | undefined {
   return Number(value);
 }
 
-function hasList(pPr: XmlElement | undefined): boolean {
+/** The list a style names, read once: `list` as v2 reads it, `numId` and `ilvl` as written. */
+function listOf(pPr: XmlElement | undefined): Pick<StyleInfo, "list" | "numId" | "ilvl"> {
   const numPr = pPr === undefined ? undefined : childW(pPr, "numPr");
-  if (numPr === undefined) return false;
-  return valOf(childW(numPr, "numId")) !== "0";
+  if (numPr === undefined) return { list: false, numId: undefined, ilvl: undefined };
+  const numId = valOf(childW(numPr, "numId"));
+  return { list: numId !== "0", numId, ilvl: valOf(childW(numPr, "ilvl")) };
 }
 
 const HEADING_NAME = /^(?:heading|naslov) ?([1-9])$/u;
@@ -87,13 +98,15 @@ function kindOfName(rawName: string): Pick<StyleInfo, "heading" | "quote"> {
   };
 }
 
-/** A style the file names but does not define: only its id says something. */
-const undefinedStyle = (id: string): StyleInfo => ({
-  ...kindOfName(id),
-  basedOn: undefined,
-  outline: undefined,
-  list: false,
-});
+/** The one StyleInfo of an id. A style the file names but does not define has only its id. */
+export function styleOf(styles: Map<string, StyleInfo>, id: string): StyleInfo {
+  let style = styles.get(id);
+  if (style === undefined) {
+    style = { ...kindOfName(id), ...listOf(undefined), basedOn: undefined, outline: undefined };
+    styles.set(id, style);
+  }
+  return style;
+}
 
 function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
   const map = new Map<string, StyleInfo>();
@@ -108,14 +121,14 @@ function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
       ...kindOfName(valOf(childW(style, "name")) ?? ""),
       basedOn: undefined,
       outline: outlineLevel(pPr),
-      list: hasList(pPr),
+      ...listOf(pPr),
     };
     map.set(id, info);
     const parent = valOf(childW(style, "basedOn"));
     if (parent !== undefined) parents.set(info, parent);
   }
   // Linked after all are read: a style may be based on a later one.
-  for (const [info, parent] of parents) info.basedOn = map.get(parent) ?? undefinedStyle(parent);
+  for (const [info, parent] of parents) info.basedOn = styleOf(map, parent);
   return map;
 }
 
@@ -130,7 +143,7 @@ function styleKind(
     list: false,
   };
   const seen = new Set<StyleInfo>();
-  let style = styleId === undefined ? undefined : (styles.get(styleId) ?? undefinedStyle(styleId));
+  let style = styleId === undefined ? undefined : styleOf(styles, styleId);
   for (let step = 0; style !== undefined && step < 20 && !seen.has(style); step += 1) {
     seen.add(style);
     result.outline ??= style.heading ?? style.outline;
@@ -162,7 +175,13 @@ export type V4Sink = {
   /** An element outside WordprocessingML, or a drawing, picture or object: counted by kind. */
   other(element: XmlElement, runs?: Run[]): void;
   /** A paragraph read, in place of the v2 block. */
-  paragraph(kind: BlockKind, runs: readonly Run[]): void;
+  paragraph(kind: BlockKind | ListKind, runs: readonly Run[]): void;
+  /** The list of a paragraph from the numbering part; without it every list item is a bullet. */
+  readonly lists?: (
+    paragraph: XmlElement,
+    kind: BlockKind,
+    styles: Context["styles"],
+  ) => BlockKind | ListKind;
   /** A table, in place of reading its cells as paragraphs. */
   table(table: XmlElement, context: Context): void;
 };
@@ -328,7 +347,7 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
     return { kind: "heading", level: Math.min(outline + 1, 3) as HeadingLevel };
   }
   if (style.quote) return { kind: "quote" };
-  if (hasList(pPr) || style.list) return { kind: "bulletItem" };
+  if (listOf(pPr).list || style.list) return { kind: "bulletItem" };
   return { kind: "paragraph" };
 }
 
@@ -337,7 +356,8 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   collectRuns(paragraph, context, runs);
   const kind = blockKind(paragraph, context.styles);
   if (context.v4 !== undefined) {
-    context.v4.paragraph(kind, runs);
+    const listed = context.v4.lists?.(paragraph, kind, context.styles);
+    context.v4.paragraph(listed ?? kind, runs);
     return;
   }
   const children = inlineOf(runs);
