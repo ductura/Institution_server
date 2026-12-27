@@ -22,6 +22,10 @@ export const WORK_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
 /** SLIKA-SVG-SRV (migration 20261224800000): an SVG, already sanitized, is at most 512 KiB. */
 export const WORK_ATTACHMENT_SVG_MAX_BYTES = 512 * 1024;
 
+/** What one work holds together; institution.add_work_attachment refuses more (ZD422). */
+export const WORK_ATTACHMENTS_MAX_BYTES = 100 * 1024 * 1024;
+export const WORK_ATTACHMENTS_MAX_COUNT = 200;
+
 /** The largest size of one attachment of this type. */
 const maxBytesOf = (mediaType: WorkAttachmentMediaType): number =>
   mediaType === "image/svg+xml" ? WORK_ATTACHMENT_SVG_MAX_BYTES : WORK_ATTACHMENT_MAX_BYTES;

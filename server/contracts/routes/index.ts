@@ -10,6 +10,7 @@ export {
   workAttachmentPost,
   workAttachmentSvgGet,
   workAttachmentSvgPost,
+  workAttachmentsUsageGet,
 } from "./attachments.ts";
 export { downloadsRoutes } from "./downloads.ts";
 export { receiptPdfRoutes } from "./receipt-pdf.ts";
