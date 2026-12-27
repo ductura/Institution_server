@@ -28,4 +28,18 @@ describe("bounded text", () => {
     expect(bounded(wide.repeat(MAX_COMBINING_MARKS))).toHaveLength(2 * MAX_COMBINING_MARKS);
     expect(() => bounded(wide.repeat(MAX_COMBINING_MARKS + 1))).toThrow(TextOutOfBounds);
   });
+
+  it.each([
+    ["one letter", "\u{16d68}"],
+    ["two letters in turn", "\u1161\u{16d68}"],
+  ])("counts letters that join the one before them (%s)", (_name, letters) => {
+    const most = letters.repeat(MAX_COMBINING_MARKS / [...letters].length);
+    expect(bounded(`x${most}`)).toBe(`x${most}`);
+    expect(() => bounded(`x${most}\u{16d68}`)).toThrow(TextOutOfBounds);
+  });
+
+  it("takes ordinary Korean text written in parts", () => {
+    const text = "\ud55c\uad6d\uc5b4 \ubb38\uc7a5. ".repeat(MAX_COMBINING_MARKS);
+    expect(nfcOf(text.normalize("NFD"))).toBe(text);
+  });
 });

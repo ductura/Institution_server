@@ -1,13 +1,15 @@
 // Text from outside is normalized here. It is taken as written or refused by the caller; nothing
 // is cut or changed to make it fit.
 
-/** Most combining marks in a row. No written language comes near it. */
+/** Most combining characters in a row. No written language comes near it. */
 export const MAX_COMBINING_MARKS = 1000;
 
 /** Thrown for text over the bound; the caller answers with a refusal of its own. */
 export class TextOutOfBounds extends Error {}
 
-const MARKS = new RegExp(`\\p{M}{2,${MAX_COMBINING_MARKS + 1}}`, "gu");
+// The characters NFC may join to the one before them.
+const MARK = "[\\p{M}\\u1161-\\u1175\\u11A8-\\u11C2\\u{16D67}\\u{16D68}]";
+const MARKS = new RegExp(`${MARK}{2,${MAX_COMBINING_MARKS + 1}}`, "gu");
 
 /** Whether the text is within the bound; one pass. */
 export function isBounded(text: string): boolean {
