@@ -60,6 +60,12 @@ export type EvidenceCommitRequest = {
    * conflictBaseRevision, over a conflict; absent or null when it resolves none.
    */
   resolution?: EvidenceRevisionResolution | null;
+  /**
+   * OPORAVAK-SLANJA: the client states that earlier steps from its device were
+   * not received before this commit (docs/contracts/steps-not-received-v1.md);
+   * absent when it states nothing.
+   */
+  stepsNotReceived?: true;
 };
 
 export type EvidenceCommitRequestOutcome =
@@ -284,7 +290,8 @@ async function prepareAndCommit(
     baseRevision > MAX_BASE_REVISION ||
     !(segment instanceof Uint8Array) ||
     !(document instanceof Uint8Array) ||
-    !isRevisionResolution(resolution, baseRevision)
+    !isRevisionResolution(resolution, baseRevision) ||
+    (request.stepsNotReceived !== undefined && request.stepsNotReceived !== true)
   ) {
     return { status: "invalid" };
   }
@@ -308,6 +315,12 @@ async function prepareAndCommit(
     return { status: "invalid" };
   }
   if (verified.byteLength > context.maxPayloadBytes) return { status: "too_large" };
+  // OPORAVAK-SLANJA: text kept after steps that were not received has no known
+  // source, so every change of such a segment says exactly that.
+  const stepsNotReceived = request.stepsNotReceived === true;
+  if (stepsNotReceived && !s.events.every((event) => event.source === "unattributed")) {
+    return { status: "invalid" };
+  }
   // SRV-V13-EVIDENCE-SLAJD: the kind of the work decides the validator. A
   // slides work is judged by the slides validator and step format; a text work
   // takes the checks below, unchanged.
@@ -534,6 +547,7 @@ async function prepareAndCommit(
         resolution === null
           ? null
           : { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },
+      stepsNotReceived,
     },
     signing,
   );

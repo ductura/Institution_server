@@ -575,7 +575,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['document'] === 'string') &&
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution'].includes(key))
+      (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
     )
   }
   })(),
@@ -602,7 +603,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['document'] === 'string') &&
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution'].includes(key))
+      (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
     )
   }
   })(),
@@ -629,7 +631,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['document'] === 'string') &&
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution'].includes(key))
+      (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
     )
   }
   })(),

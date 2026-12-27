@@ -250,6 +250,8 @@ describe("createEvidenceService().commit", () => {
       null,
       // F4-EDI-R05-SRV: no resolution sent, none passed on.
       null,
+      // OPORAVAK-SLANJA: the client stated nothing about steps not received.
+      false,
     ]);
   });
 
@@ -259,11 +261,54 @@ describe("createEvidenceService().commit", () => {
       await run({ resolution: { kind: "keep_local", conflictBaseRevision } });
     }
     await run({ resolution: null });
-    expect(queries.filter((q) => q.kind === "commit").map((q) => q.values.at(-1))).toEqual([
+    expect(queries.filter((q) => q.kind === "commit").map((q) => q.values[10])).toEqual([
       JSON.stringify({ kind: "keep_local", conflictBaseRevision: 0 }),
       JSON.stringify({ kind: "keep_local", conflictBaseRevision: 2 }),
       null,
     ]);
+  });
+
+  describe("the mark that earlier steps were not received (OPORAVAK-SLANJA)", () => {
+    const withSources = (sourceOf: (index: number) => string) =>
+      segmentWith({
+        events: golden.segment.events.map((event, i) => ({ ...event, source: sourceOf(i) })),
+      });
+    const unattributed = withSources(() => "unattributed");
+
+    it("passes the mark to the commit, also beside a resolution, and false without one", async () => {
+      const { run, queries } = setup();
+      const resolution = { kind: "keep_local" as const, conflictBaseRevision: 2 };
+      await run({ segment: unattributed, stepsNotReceived: true });
+      await run({ segment: unattributed, stepsNotReceived: true, resolution });
+      await run({ segment: unattributed });
+      const commits = queries.filter((q) => q.kind === "commit").map((q) => q.values);
+      expect(commits.map((values) => values[11])).toEqual([true, true, false]);
+      expect(commits.map((values) => values[10])).toEqual([null, JSON.stringify(resolution), null]);
+    });
+
+    it("passes the mark of a retry on, so the database compares it", async () => {
+      const { run, queries } = setup({ ...CONTEXT_ROW, transactionKnown: true });
+      await run({ segment: unattributed, stepsNotReceived: true });
+      expect(queries.find((q) => q.kind === "commit")?.values[11]).toBe(true);
+    });
+
+    it("refuses the mark when any change of the segment names another source", async () => {
+      expect(golden.segment.events.length).toBeGreaterThan(1);
+      const last = golden.segment.events.length - 1;
+      for (const segment of [
+        withSources(() => "editor"),
+        withSources((i) => (i === last ? "editor" : "unattributed")),
+      ]) {
+        const { run, queries, payloads } = setup();
+        // The same segment without the mark goes on to the commit.
+        expect((await run({ segment })).status).toBe("stale_base");
+        payloads.putImmutable.mockClear();
+        queries.length = 0;
+        expect(await run({ segment, stepsNotReceived: true })).toEqual({ status: "invalid" });
+        expect(queries.some((q) => q.kind === "commit")).toBe(false);
+        expect(payloads.putImmutable).not.toHaveBeenCalled();
+      }
+    });
   });
 
   it("writes nothing for a known idempotency key and names the object it stored before", async () => {
@@ -382,6 +427,10 @@ describe("createEvidenceService().commit", () => {
       "a resolution that is no object",
       { resolution: "keep_local" as unknown as NonNullable<EvidenceCommitRequest["resolution"]> },
     ],
+    ...[false, null, "true"].map((mark): [string, Partial<EvidenceCommitRequest>] => [
+      `a mark of steps not received that is ${JSON.stringify(mark)}`,
+      { stepsNotReceived: mark as unknown as true },
+    ]),
   ] as [string, Partial<EvidenceCommitRequest>][])(
     "refuses %s as invalid before reading any state",
     async (_, change) => {
