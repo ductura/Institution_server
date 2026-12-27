@@ -282,24 +282,41 @@ describe("a table the client writes without an id", () => {
   });
 
   describe("after a gap of the record", () => {
-    const afterGap = (before: unknown[][], event: unknown[]) => {
-      const segments = segmentsOf(before, [event]);
-      segments[1]!.events[0]!.sequence += 3;
+    const afterGap = (before: unknown[][], ...events: unknown[][]) => {
+      const segments = segmentsOf(before, events);
+      for (const event of segments[1]!.events) event.sequence += 3;
       return eventTexts(segments)[1];
     };
 
-    it("counts the text it did not have when it was last known", () => {
-      expect(afterGap([first([["Grad"]])], rewritten([["Gradovi"]]))).toEqual([
-        { insertedCharacters: 3, removesText: true },
+    it.each<[string, unknown[][]]>([
+      ["known before it", [first([["Grad"]])]],
+      ["removed before it", [first([["abcde"]]), [remove(0)]]],
+      ["never seen", []],
+    ])(
+      "starts from the first recorded form of a table %s, as when it is written in one step",
+      (_, before) => {
+        expect(afterGap(before, rewritten([["Gradovi"]]))).toEqual([none]);
+      },
+    );
+
+    it("counts what is written in it from then on", () => {
+      const [first, ...rest] = rewritten([["Gradovi"]]);
+      const written = [first, rest[0], over([["Gradovi!"]]), rest[1]];
+      expect(afterGap([], written)).toEqual([{ insertedCharacters: 1, removesText: false }]);
+    });
+
+    it("compares each later form with the one before it", () => {
+      const forms = ["ab", "abc", "abcdef"].map((cell) => rewritten([[cell]]));
+      expect(afterGap([], ...forms)).toEqual([
+        none,
+        { insertedCharacters: 1, removesText: false },
+        { insertedCharacters: 3, removesText: false },
       ]);
     });
 
-    it.each<[string, unknown[][]]>([
-      ["removed before it", [first([["abcde"]]), [remove(0)]]],
-      ["never seen", []],
-    ])("is a new table with the id of a table %s", (_, before) => {
-      expect(afterGap(before, rewritten([["abcde"]]))).toEqual([
-        { insertedCharacters: 5, removesText: true },
+    it("still counts a table put in without taking anything out", () => {
+      expect(afterGap([], [insert(0, [flat([["abcde"]])]), named(0, A)])).toEqual([
+        { insertedCharacters: 5, removesText: false },
       ]);
     });
   });
@@ -310,7 +327,7 @@ describe("a table the client writes without an id", () => {
       rewritten([["xyzw"], ["de"]]),
       rewritten([["de"], ["xyzw"], [""]]),
     );
-    expect(other).toEqual({ insertedCharacters: 4, removesText: false });
+    expect(other).toEqual({ insertedCharacters: 4, removesText: true });
     expect(moved).toEqual(none);
   });
 
@@ -323,6 +340,18 @@ describe("a table the client writes without an id", () => {
       ]),
     );
     expect(grown).toEqual({ insertedCharacters: 6, removesText: false });
+  });
+});
+
+describe("rows that change places", () => {
+  it.each([
+    ["editor", none],
+    ["paste", { insertedCharacters: 4, removesText: true }],
+    ["drop", { insertedCharacters: 4, removesText: true }],
+  ])("when the source is %s", (source, expected) => {
+    const segments = segmentsOf([created([["ab"], ["cd"]]), [write([["cd"], ["ab"]])]]);
+    Object.assign(segments[0]!.events[1]!, { source });
+    expect(eventTexts(segments)[0]![1]).toEqual(expected);
   });
 });
 

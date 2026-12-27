@@ -28,7 +28,7 @@ import { eventTexts } from "./step-text.ts";
  * ordering by size. Lists follow the order of the chain. The view of a work
  * adds the largest single paste and a count of deletions
  * (`pasteAndDeletionCounts`, owner decision 4. 12., PRIKAZ-RADA-SRV-POLJA),
- * outside this signed summary, and the raw words added and deleted per session
+ * outside this summary, and the raw words added and deleted per session
  * (`countSessionWords`, D-317, PRIKAZ-RADA-SRV-RIJECI-SESIJE), also outside it;
  * any rate or share from them is the client's, never computed here.
  */
