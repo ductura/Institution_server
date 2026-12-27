@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12089);
+SELECT plan(12101);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3568,6 +3568,28 @@ SELECT is_empty(
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_process_summary_restores('doc-nema') $$), 1, 9),
   c.outcome, format('VR-2b: %s reads the restores of a missing work for its summary: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
+-- 1f-octies. OS-2: the client's statement of a segment for the process summary,
+-- only through app.read_process_summary_steps_not_received; the owner, the
+-- teacher, a stranger, the cut and the access log are in
+-- 541-process-summary-steps-not-received.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute the read'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.read_process_summary_steps_not_received(text,text)', 'EXECUTE') $$,
+  'OS-2: only ductus_app and the owner execute the read'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_process_summary_steps_not_received('doc-nema', 'process_summary') $$), 1, 9),
+  c.outcome, format('OS-2: %s reads the statements of a missing work for its summary: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),

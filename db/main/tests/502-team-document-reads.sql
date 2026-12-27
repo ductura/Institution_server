@@ -49,6 +49,7 @@ INSERT INTO read_path (label, call) VALUES
   ('read_replay_steps_not_received', $$app.read_replay_steps_not_received('doc-a')$$),
   ('read_replay_moments', $$app.read_replay_moments('doc-a')$$),
   ('read_process_summary_restores', $$app.read_process_summary_restores('doc-a')$$),
+  ('read_process_summary_steps_not_received', $$app.read_process_summary_steps_not_received('doc-a', 'process_summary')$$),
   ('read_replay_sessions_with_arrivals', $$app.read_replay_sessions_with_arrivals('doc-a')$$),
   ('read_replay_sessions', $$app.read_replay_sessions('doc-a')$$),
   ('read_replay_suggestions', $$app.read_replay_suggestions('doc-a')$$),

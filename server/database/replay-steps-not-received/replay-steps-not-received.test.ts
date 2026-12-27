@@ -5,7 +5,12 @@ import { describe, expect, it } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
-import { createReplayStepsNotReceivedReader, stepsNotReceivedResult } from "./index.ts";
+import {
+  createReplayStepsNotReceivedReader,
+  createSummaryStepsNotReceivedReader,
+  stepsNotReceivedResult,
+  type SummarySurface,
+} from "./index.ts";
 
 const TOKEN = "izmisljeni-token-citatelja-0000000000000001";
 const DOCUMENT = "izmisljeni-rad-0001";
@@ -28,7 +33,13 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { reader: createReplayStepsNotReceivedReader(withRefs(withActor), TOKEN), seen };
+  const bound = withRefs(withActor);
+  return {
+    reader: createReplayStepsNotReceivedReader(bound, TOKEN),
+    summary: (surface: SummarySurface) =>
+      createSummaryStepsNotReceivedReader(bound, TOKEN, surface),
+    seen,
+  };
 }
 
 describe("createReplayStepsNotReceivedReader", () => {
@@ -53,6 +64,34 @@ describe("createReplayStepsNotReceivedReader", () => {
     await expect(fake(coded("08006")).reader.readStepsNotReceived(DOCUMENT)).rejects.toThrow(
       "izmišljeno",
     );
+  });
+});
+
+describe("createSummaryStepsNotReceivedReader", () => {
+  it.each(["process_summary", "fast_path"] as const)(
+    "reads the same rows through the function of the summary, as %s, never the replay's",
+    async (surface) => {
+      const { summary, seen } = fake([row(HASH)]);
+      expect(await summary(surface).readStepsNotReceived(DOCUMENT)).toStrictEqual({
+        status: "found",
+        marks: [{ segmentHash: HASH, statedBy: "client" }],
+      });
+      expect(seen).toStrictEqual([
+        {
+          token: TOKEN,
+          sql: expect.stringContaining("app.read_process_summary_steps_not_received($1, $2)"),
+          values: [DOCUMENT, surface],
+        },
+      ]);
+    },
+  );
+
+  it("answers a malformed row and a closed session as the reader of the replay", async () => {
+    const read = (answer: unknown[] | Error) =>
+      fake(answer).summary("process_summary").readStepsNotReceived(DOCUMENT);
+    expect(await read([row(HASH, "server")])).toMatchObject({ status: "unavailable" });
+    expect(await read(coded("ZD401"))).toStrictEqual({ status: "unauthenticated" });
+    await expect(read(coded("08006"))).rejects.toThrow("izmišljeno");
   });
 });
 

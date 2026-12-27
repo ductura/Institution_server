@@ -27,7 +27,10 @@ import { createMilestoneTemplate } from "../milestone-template/index.ts";
 import { createMilestoneVersions } from "../milestone-versions/index.ts";
 import { createOriginKind } from "../origin-kind/index.ts";
 import { createReplayRestoreReader } from "../replay-restores/index.ts";
-import { createReplayStepsNotReceivedReader } from "../replay-steps-not-received/index.ts";
+import {
+  createReplayStepsNotReceivedReader,
+  createSummaryStepsNotReceivedReader,
+} from "../replay-steps-not-received/index.ts";
 import { createReportExclusions } from "../report-exclusions/index.ts";
 import { createReviewFlagsReader } from "../review-flags/index.ts";
 import { readWorkCitationStyle, readWorkSubmissionCitationStyles } from "../settings/index.ts";
@@ -172,6 +175,11 @@ const ACTS: readonly Act[] = [
   ...port("replay steps not received", (w) => createReplayStepsNotReceivedReader(w, "t"), {
     read: (s) => s.readStepsNotReceived(LABEL),
   }),
+  ...port(
+    "summary steps not received",
+    (w) => createSummaryStepsNotReceivedReader(w, "t", "process_summary"),
+    { read: (s) => s.readStepsNotReceived(LABEL) },
+  ),
   ...port("replay source", (w) => createReplaySource(w, "t"), {
     read: (s) => s.readSource(LABEL),
     checkpoints: (s) => s.readCheckpoints(LABEL, [HASH]),
