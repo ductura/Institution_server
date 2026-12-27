@@ -341,6 +341,19 @@ describe("work.interview-question-suggestions.post", () => {
     expect(portCalls(run.port)).toHaveLength(0);
   });
 
+  it.each([
+    ["the text of the work", `x${"\u0301".repeat(1001)}`],
+    // In NFC the first letter is a letter and a mark, so only the port input is over the bound.
+    ["the port input", `\u0958${"\u0301".repeat(1000)}`],
+  ])("releases the reservation when %s is out of bounds", async (_name, text) => {
+    const body = bodyOf(text);
+    const run = await start({ text: { status: "ok", revision: 4, body, hash: hashOf(body) } });
+    expect(await problem(await post(run.base))).toEqual({ status: 503, code: "unavailable" });
+    expect(run.calls.map((c) => c.name)).toEqual(["begin", "submittedText", "finish"]);
+    expect(run.calls[2]!.args).toEqual([TEACHER, REQUEST_ID, false, null]);
+    expect(portCalls(run.port)).toHaveLength(0);
+  });
+
   it("settles at the reported amount, or the whole reservation, when the provider fails", async () => {
     for (const [branch, spent] of [
       [{ branch: "provider_error", actualMicro: 3n }, 3n],
