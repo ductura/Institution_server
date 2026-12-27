@@ -38,6 +38,8 @@ export type PageSetup = {
   readonly captions?: { readonly table?: "below"; readonly figure?: "above" };
   /** TABLICA-WORD-SRV: only where the faculty wants no lines between columns, so other pages stay equal. */
   readonly tableLines?: "three";
+  /** TABLICA-CIJELA: only where the faculty wants a table that fits a page whole on it. */
+  readonly tableWhole?: true;
 };
 
 export type ExportCover = {
