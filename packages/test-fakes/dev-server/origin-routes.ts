@@ -19,6 +19,8 @@
 // state. work.origin-composition-second.get answers the seven kinds; the six
 // of work.origin-composition.get count unknown_input as pasted_unknown, as
 // app.origin_composition_of does.
+// ED-POB-37: a range with `note` is recorded and answered as by a server that has
+// the ranges of notes turned on; without one every answer is as before.
 // ORIG-UPIS: work.origin-shares.get answers the shares of the same ranges. The
 // invented ranges cover their revision whole; for recorded ones the fake holds no
 // text, so the length is unknown_length, as on the server without the text.
@@ -146,6 +148,7 @@ type Segment = {
   kind: (typeof FAKE_ORIGIN_SHARES)[number]["kind"];
   segmentRef: string | null;
   unknownInput?: true;
+  note?: number;
 };
 const RECORDED = new WeakMap<object, Recorded[]>();
 
@@ -273,6 +276,8 @@ export const ORIGIN_HANDLERS: Handlers = {
           characters,
         })),
         comparedWithSignedRecord: false,
+        // ED-POB-37: a revision counted with its notes says so.
+        ...(segments.some((s) => s.note !== undefined) ? { countVersion: 2 } : {}),
       },
     };
   },
@@ -313,6 +318,7 @@ export const ORIGIN_HANDLERS: Handlers = {
         kind: s.kind,
         segmentRef: s.segmentRef ?? null,
         ...(s.unknownInput === true ? { unknownInput: true as const } : {}),
+        ...(s.note === undefined ? {} : { note: s.note }),
       })),
       lektaEdits: lektaEdits.map((e) => ({
         blockId: e.blockId,

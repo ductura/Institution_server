@@ -21,6 +21,7 @@ type Segment = {
   kind: string;
   segmentRef: string | null;
   unknownInput?: true;
+  note?: number;
 };
 type LektaEdit = { blockId: string; start: number; end: number; before: string };
 type Vector = {
@@ -64,10 +65,11 @@ const rowsOf = (revision: number, segments: readonly Segment[]) =>
     end: s.end,
     kind: s.unknownInput ? "unknown_input" : s.kind,
     segmentRef: s.segmentRef,
+    ...(s.note === undefined ? {} : { note: s.note }),
   }));
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 
-async function start(): Promise<string> {
+async function start(notes = false): Promise<string> {
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(text, values) {
@@ -84,7 +86,11 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: createOriginCompositionRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
+    routes: createOriginCompositionRoutesFor(
+      { withActor: withRefs(withRefs(withActor)) },
+      null,
+      notes,
+    ),
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
@@ -116,12 +122,81 @@ const urlOf = (base: string, v: Vector) =>
 describe("work.origin-segments.get", () => {
   it.each(VECTORS.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
     answer = answerOf(v);
-    const base = await start();
+    const base = await start(v.name === "with-notes");
     const got = await fetch(urlOf(base, v), { headers: v.request.headers ?? {} });
     expect(got.status).toBe(v.response.status);
     const body = (await got.json()) as Record<string, unknown>;
     if (v.response.status < 300) expect(body).toEqual(v.response.body);
     else expect(body).toEqual({ ...v.response.body, requestId: got.headers.get("x-request-id") });
+  });
+
+  // ED-POB-37: without the setting the bytes of the answer are those of before,
+  // and the ranges are read with the statement of before, which knows no note.
+  it("without the setting answers the same bytes as before, from the read without notes", async () => {
+    const texts: string[] = [];
+    answer = (text) => {
+      texts.push(text);
+      return isLekta(text)
+        ? []
+        : rowsOf(4, [
+            { blockId: BLOCK, start: 0, end: 9, kind: "typed", segmentRef: null },
+            { blockId: BLOCK, start: 9, end: 20, kind: "x", segmentRef: null, unknownInput: true },
+          ]);
+    };
+    const base = await start();
+    const got = await fetch(`${base}/works/izmisljeni-rad-0001/origin-segments`, {
+      headers: COOKIE,
+    });
+    expect(await got.text()).toBe(
+      `{"revision":4,"segments":[{"blockId":"${BLOCK}","start":0,"end":9,"kind":"typed","segmentRef":null},{"blockId":"${BLOCK}","start":9,"end":20,"kind":"pasted_unknown","segmentRef":null,"unknownInput":true}],"lektaEdits":[]}`,
+    );
+    expect(texts[0]).toContain("app.work_origin_segments(");
+    expect(texts.join()).not.toContain("note");
+  });
+
+  it("with the setting reads the ranges with their notes; one of a block has no note", async () => {
+    const texts: string[] = [];
+    answer = (text) => {
+      texts.push(text);
+      return isLekta(text)
+        ? []
+        : [
+            {
+              ...rowsOf(4, [
+                { blockId: BLOCK, start: 0, end: 9, kind: "typed", segmentRef: null },
+              ])[0],
+              note: null,
+            },
+            ...rowsOf(4, [
+              {
+                blockId: BLOCK,
+                start: 0,
+                end: 5,
+                kind: "x",
+                segmentRef: null,
+                unknownInput: true,
+                note: 2,
+              },
+            ]),
+          ];
+    };
+    const base = await start(true);
+    const got = await fetch(`${base}/works/izmisljeni-rad-0001/origin-segments`, {
+      headers: COOKIE,
+    });
+    expect(((await got.json()) as { segments: unknown }).segments).toEqual([
+      { blockId: BLOCK, start: 0, end: 9, kind: "typed", segmentRef: null },
+      {
+        blockId: BLOCK,
+        start: 0,
+        end: 5,
+        kind: "pasted_unknown",
+        segmentRef: null,
+        note: 2,
+        unknownInput: true,
+      },
+    ]);
+    expect(texts[0]).toContain("app.work_origin_segments_notes(");
   });
 
   it("hands the revision asked to the RPC, and null without one", async () => {

@@ -311157,6 +311157,52 @@
   },
   {
     "route": "work.origin-segments.get",
+    "name": "with-notes",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "revision": 7,
+        "segments": [
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 40,
+            "kind": "typed",
+            "segmentRef": null
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 25,
+            "kind": "imported_file",
+            "segmentRef": null,
+            "note": 0
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 12,
+            "kind": "pasted_unknown",
+            "segmentRef": null,
+            "unknownInput": true,
+            "note": 1
+          }
+        ],
+        "lektaEdits": []
+      }
+    }
+  },
+  {
+    "route": "work.origin-segments.get",
     "name": "unauthorized",
     "request": {
       "params": {
@@ -311423,6 +311469,55 @@
       "contentType": "application/json",
       "body": {
         "revision": 9,
+        "recorded": 3
+      }
+    }
+  },
+  {
+    "route": "work.origin-segments.post",
+    "name": "recorded-with-notes",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "revision": 11,
+        "segments": [
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 9,
+            "kind": "typed"
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 9,
+            "kind": "typed",
+            "note": 0
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 5,
+            "kind": "pasted_unknown",
+            "unknownInput": true,
+            "note": 1
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "revision": 11,
         "recorded": 3
       }
     }
@@ -312559,6 +312654,68 @@
           }
         ],
         "comparedWithSignedRecord": false
+      }
+    }
+  },
+  {
+    "route": "work.origin-shares.get",
+    "name": "counted-with-notes",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "shownRevision": 7,
+        "revision": 7,
+        "state": "complete",
+        "basisCharacters": 1000,
+        "textCharacters": 1000,
+        "parts": [
+          {
+            "kind": "typed",
+            "percent": 70,
+            "characters": 700
+          },
+          {
+            "kind": "assistant_inserted",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "assistant_match",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "imported_file",
+            "percent": 20,
+            "characters": 200
+          },
+          {
+            "kind": "pasted_known",
+            "percent": 0,
+            "characters": 0
+          },
+          {
+            "kind": "pasted_unknown",
+            "percent": 10,
+            "characters": 100
+          },
+          {
+            "kind": "unknown_input",
+            "percent": 0,
+            "characters": 0
+          }
+        ],
+        "comparedWithSignedRecord": false,
+        "countVersion": 2
       }
     }
   },
