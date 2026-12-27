@@ -83,10 +83,13 @@ export function freezeWorkSnapshot(
  * The frozen style is the only one the files print: a snapshot without it has no citations, or was
  * asked for a legacy export.
  */
-export function citationsOf({ citationStyle }: ExportSnapshot): ExportCitations {
-  return citationStyle === undefined
-    ? { kind: "legacy" }
-    : { kind: "styled", style: citationStyle };
+export function citationsOf({ citationStyle, uncitedSources }: ExportSnapshot): ExportCitations {
+  if (citationStyle === undefined) return { kind: "legacy" };
+  return {
+    kind: "styled",
+    style: citationStyle,
+    ...(uncitedSources === undefined ? {} : { uncited: uncitedSources }),
+  };
 }
 
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {

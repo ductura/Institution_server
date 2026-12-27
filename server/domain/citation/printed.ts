@@ -181,10 +181,14 @@ function byAuthor(
   };
 }
 
-/** The sources by first citation, without the ones the document does not have. */
+/**
+ * The sources by first citation, without the ones the document does not have, then those the
+ * student lists though nothing cites them, in the order of the document.
+ */
 function citedSources(
   document: CitingDocument,
   places: readonly Place[],
+  uncited: readonly string[],
 ): Map<string, IncompleteSource> {
   const byId = new Map(document.sources.map((source) => [String(source.id), source]));
   const cited = new Map<string, IncompleteSource>();
@@ -196,6 +200,9 @@ function citedSources(
         cited.set(source.id, sourceWithoutId(source));
     }
   }
+  for (const source of document.sources)
+    if (uncited.includes(source.id) && !cited.has(source.id))
+      cited.set(source.id, sourceWithoutId(source));
   return cited;
 }
 
@@ -235,14 +242,26 @@ export function hasCitations(document: CitingDocument): boolean {
   return placesOf(document).some((place) => place.kind === "citation");
 }
 
+/** The sources of the document no citation names, in its order (ED-POB-106). */
+export function uncitedSourceIds(document: CitingDocument): string[] {
+  const cited = new Set<string>(
+    placesOf(document).flatMap((place) =>
+      place.kind === "citation" ? citedSourcesOf(place.node).map(({ sourceId }) => sourceId) : [],
+    ),
+  );
+  return document.sources.map(({ id }) => String(id)).filter((id) => !cited.has(id));
+}
+
+/** `uncited` names the sources that are listed though nothing cites them. */
 export function printedReferences(
   document: CitingDocument,
   styleId: PrintedStyleId,
   words: CitationWords,
+  uncited: readonly string[] = [],
 ): PrintedReferences {
   const style = PRINTED_STYLES[styleId];
   const places = placesOf(document);
-  const cited = citedSources(document, places);
+  const cited = citedSources(document, places, uncited);
   if (styleId === "fusnote") {
     const { entries } = byAuthor(cited, style, false, words);
     return { citations: inFootnotes(places, cited, style, words), entries };

@@ -269,6 +269,8 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Navod više izvora (2.13).** Popis literature, ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin, tekstni izvoz i brzi put nastavnika čitaju sve izvore navoda. Stari brojčani izvoz bez odabranog stila piše ih u jednoj uglatoj zagradi. `normalizeDocument` i usporedba verzija prenose polja kako su zapisana, a broj riječi ih ne čita, kao ni `locator`. Uvoz ih ne stvara.
 
+**Nenavedeni izvori u popisu literature (ED-POB-106).** Dokument se ne mijenja: izvor ostaje u `sources` i kad ga nijedan navod ne imenuje. Popis literature i dalje ima samo navedene izvore, osim kad student za Word ili PDF izrijekom odabere i nenavedene (`work.export-with-uncited.get`, `work.export-pdf-with-uncited.get`). Vrijedi za v2 do v5; izbor se ne sprema u rad.
+
 ## 9. Format koraka `ductus-edit-steps-v5`
 
 Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:

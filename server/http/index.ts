@@ -374,6 +374,7 @@ export {
   createSubmissionPackageRoutesFor,
   createSheetXlsxRouteFor,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   type SubmissionPackageRouteDeps,
 } from "./export/index.ts";
 export {
@@ -817,6 +818,7 @@ export {
   createWorkExportOdtRouteFor,
   createWorkExportRoute,
   createWorkExportRouteFor,
+  createWorkExportWithUncitedRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,
