@@ -4,7 +4,12 @@
 // texts are invented.
 import { describe, expect, it } from "vitest";
 
-import { blockTextsById, lektaChangesHold, type LektaChange } from "./lekta-check.ts";
+import {
+  blockTextsById,
+  lektaChangesHold,
+  noteTextsById,
+  type LektaChange,
+} from "./lekta-check.ts";
 import { paragraphNode, textNode, type NodeId } from "./schema.ts";
 
 const A = "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51";
@@ -195,5 +200,42 @@ describe("blockTextsById", () => {
       sources: [],
     } as never);
     expect([...map]).toEqual([[B, "U okviru"]]);
+  });
+});
+
+// ED-POB-37: a range of origin may belong to a note, by its place in the block.
+describe("noteTextsById", () => {
+  it("gives the text of each note in the order of the block and counts only notes", () => {
+    const map = noteTextsById({
+      schemaVersion: 4,
+      nodes: [
+        {
+          type: "paragraph",
+          id: A,
+          children: [
+            { type: "footnote", text: "Prva." },
+            { type: "text", text: "Tekst" },
+            { type: "citation", sourceId: B },
+            { type: "crossReference", targetId: B },
+            // Formatted content does not change what is counted: the text of the note.
+            { type: "footnote", text: "Druga 🏠", content: [{ type: "citation", sourceId: B }] },
+          ],
+        },
+        {
+          type: "box",
+          id: "3b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a53",
+          variant: "note",
+          children: [
+            { type: "paragraph", id: B, children: [{ type: "footnote", text: "U okviru" }] },
+          ],
+        },
+        { type: "paragraph", id: "4b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a54", children: [] },
+      ],
+      sources: [],
+    } as never);
+    expect([...map]).toEqual([
+      [A, ["Prva.", "Druga 🏠"]],
+      [B, ["U okviru"]],
+    ]);
   });
 });

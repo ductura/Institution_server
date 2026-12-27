@@ -68,6 +68,8 @@ describe("origin composition contract", () => {
       "segmentRef",
       // ORIG-VRSTA-SRV: only true, never a seventh kind.
       "unknownInput",
+      // ED-POB-37: only for a range of a note of the block.
+      "note",
     ]);
     const text = JSON.stringify(answer);
     expect(text).not.toContain("unknown_input");
@@ -91,6 +93,8 @@ describe("origin composition contract", () => {
       "textCharacters",
       "parts",
       "comparedWithSignedRecord",
+      // ED-POB-37: how the text was counted.
+      "countVersion",
     ]);
     expect(Object.keys(answer.properties.parts.items.properties)).toEqual([
       "kind",

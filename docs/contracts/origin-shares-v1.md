@@ -1,6 +1,6 @@
 # Udjeli podrijetla iz raspona v1
 
-Zadatak: ORIG-UPIS, korak OU-1a (plan napada Ductus#2106). Status: **aditivno, unatrag kompatibilno** (API 1.453.0). Ovisi o [origin-segments-v1.md](origin-segments-v1.md).
+Zadatak: ORIG-UPIS, korak OU-1a (plan napada Ductus#2106). Status: **aditivno, unatrag kompatibilno** (API 1.453.0; `countVersion` od API 1.503.0, ED-POB-37). Ovisi o [origin-segments-v1.md](origin-segments-v1.md).
 
 ## Zašto
 
@@ -18,7 +18,8 @@ Uređivač uz svako spremanje zapisuje raspone podrijetla (`work.origin-segments
   basisCharacters: integer,            // osnovica postotaka
   textCharacters: integer | null,      // duljina teksta revizije shownRevision; null kad nije poznata
   parts: [ { kind, percent, characters } × 7 ],
-  comparedWithSignedRecord: false      // rasponi nisu uspoređeni s potpisanim zapisom
+  comparedWithSignedRecord: false,     // rasponi nisu uspoređeni s potpisanim zapisom
+  countVersion?: 1 | 2                 // što je ušlo u brojanje, niže
 }
 ```
 
@@ -37,8 +38,20 @@ Uređivač uz svako spremanje zapisuje raspone podrijetla (`work.origin-segments
 | `shared_work`    | u toj reviziji ili prije nje pisao je još netko iz tima                      | nema ih (sve 0), `revision` je `null`, `textCharacters` ako je poznat |
 | `none`           | ništa nije zapisano                                                          | nema ih (sve 0), `revision` je `null`                                 |
 
+## Način brojanja (`countVersion`)
+
+ED-POB-37. Način brojanja zapisuje se uz raspone i poslije se ne mijenja:
+
+- **1**: broji se samo tekst blokova. Tako su brojani svi zapisi prije API 1.503.0 i svi zapisani dok je postavka bilješki isključena ([origin-segments-v1.md](origin-segments-v1.md), „Rasponi bilješki”).
+- **2**: broji se i tekst bilješki, u brojniku i u osnovici.
+
+Stari zapisi se ne preračunavaju. Polje se šalje kad je postavka uključena i uvijek uz način 2; nema ga dok je `revision` `null`. Kad ga uz zapisanu reviziju nema, način je 1.
+
 ## Obveze klijenta
 
+- Udjeli načina 1 i 2 imaju različitu osnovicu i **ne uspoređuju se kao isti**, ni između revizija ni između radova.
+- Uz način 1 klijent smije reći samo da bilješke u toj reviziji nisu brojane. Ne prikazuje to kao propust studenta ni nastavnika.
+- Bilješka bez raspona uz način 2 je tekst „bez zapisa” (`partial`), ne propust studenta.
 - Nula u stanjima `none`, `shared_work` i `mismatch` znači **nema podatka**, nikad „0 %”.
 - U stanjima `older_revision` i `unknown_length` udio se ne prikazuje kao udio teksta.
 - Udio s ove rute **ne prikazuje se uz prag, zastavicu ni prosjek razreda** starih ruta. One ne čitaju raspone, pa bi „u skladu” uz udio s ove rute bila netočna tvrdnja. Pragovi iz raspona dolaze zasebno (OU-1b).
@@ -55,10 +68,11 @@ Migracija `20261227850000_origin_shares.sql`:
 - `evidence.origin_segment` dobiva stupce `text_characters` i `fits_text`, isti u svim retcima jedne snimke, `NULL` za sve prijašnje zapise. Nema nove tablice; RLS, prava i pravilo „samo dodavanje” ostaju.
 - Duljine blokova broji poslužitelj iz spremljenog teksta revizije, a ne iz zahtjeva. Bez spremljenog teksta duljina ostaje nepoznata i rasponi se zapisuju kao i prije.
 - `app.work_origin_shares(document, revision)`: `STABLE`, vlasnik i čitatelji rada; ZD403 za sve ostale, ZD401 bez sesije, ZD422 za reviziju koje rad nema.
-- pgTAP: `db/main/tests/508-origin-shares.sql`, retci u `030-institution-access-matrix.sql`.
+- Migracija `20261229140000_origin_segment_note.sql` (ED-POB-37): `app.work_origin_shares_counted(document, revision)` daje isti odgovor i način brojanja, s istim pristupom; `app.work_origin_shares` ostaje.
+- pgTAP: `db/main/tests/534-origin-segment-note.sql`, `db/main/tests/508-origin-shares.sql`, retci u `030-institution-access-matrix.sql`.
 
 ## Poznate granice
 
 - Rasponi su ono što je uređivač zabilježio. Poslužitelj provjerava da stoje u tekstu, ali ih ne uspoređuje s potpisanim zapisom rada; zato `comparedWithSignedRecord: false`.
 - Naslovi iz predloška i umetnuti navodi nemaju raspon pa broje kao tekst bez zapisa. Dok ih poslužitelj ne odvoji, rad s predloškom ostaje `partial`.
-- Tekst u oknima bilješki i drugim atomima ne ulazi u duljinu, kao ni u raspone.
+- Tekst bilješki ulazi u duljinu i u raspone samo uz način brojanja 2. Drugi atomi (navod, unakrsna poveznica, formula) nemaju znakova ni u jednom, ni navod unutar bilješke.
