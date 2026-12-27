@@ -11,7 +11,7 @@ import type { EvidenceEventV5 } from "../../domain/forensics/evidence-segment-v2
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
 
 import { blockwiseDigest } from "./edit-steps-digest.ts";
-import { refuse } from "./edit-steps-v1-rules.ts";
+import { checkClaims, recordedHolds, toEnd } from "./edit-steps-v1-replayer.ts";
 import {
   editStepsCanonical,
   loadEditStepsDocument,
@@ -47,6 +47,7 @@ const digestOf = (version: EditStepsVersion) =>
     documentOf: (state) => state.doc,
     withDocument: (state, doc) => ({ ...state, doc }),
     bare: (doc) => ({ doc, sources: [] }),
+    besideDocument: (state) => [state.sources],
   });
 const digests = { 2: digestOf(2), 3: digestOf(3) } as const;
 
@@ -79,17 +80,10 @@ function createReplayer(
   return {
     transactionFormat: format,
     load: (canonical) => loadEditStepsDocument(version, canonical),
-    apply(state: EditStepsV2Document, event: EvidenceEventV5): EditStepsV2Document {
-      const run = runEditSteps(version, state, event, format);
-      for (let next = run.next(); ; next = run.next()) {
-        if (next.done) {
-          return next.value;
-        }
-        if (sha256Hex(next.value.canonical) !== next.value.recorded) {
-          refuse("removed_range_hash");
-        }
-      }
-    },
+    apply: (state: EditStepsV2Document, event: EvidenceEventV5) =>
+      toEnd(checkClaims(runEditSteps(version, state, event, format), recordedHolds)),
+    applyInParts: (state: EditStepsV2Document, event: EvidenceEventV5) =>
+      checkClaims(runEditSteps(version, state, event, format), recordedHolds),
     toCanonical: (state) => editStepsCanonical(version, state),
     digest: digests[version],
   } satisfies EvidenceStepReplayerV2<EditStepsV2Document>;

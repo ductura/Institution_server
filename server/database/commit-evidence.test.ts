@@ -254,6 +254,23 @@ describe("commit", () => {
       expect(db.ran).toEqual(["studio"]);
     },
   );
+  it("asks for every Studio receipt by itself, before a commit", async () => {
+    const { studioLinks } = studioInput;
+    const ask = async (studio: unknown[]) => {
+      const db = database({ studio, commit: [] });
+      const committer = createEvidenceCommitter(db.withActor, signer().provider);
+      const answer = await committer.studioReceiptsMatch("t", INPUT.documentId, studioLinks);
+      expect(db.ran).toEqual(["studio"]);
+      return answer;
+    };
+    expect(await ask([{ matched: true }])).toBe(true);
+    expect(await ask([{ matched: false }])).toBe(false);
+    expect(await ask([])).toBe(false);
+    const failing = createEvidenceCommitter(async () => {
+      throw new Error("no database");
+    }, signer().provider);
+    expect(await failing.studioReceiptsMatch("t", INPUT.documentId, studioLinks)).toBeNull();
+  });
   it("verifies Studio projections before signing the segment digest", async () => {
     const payload = { ...PAYLOAD, evidenceSchema };
     const db = database({

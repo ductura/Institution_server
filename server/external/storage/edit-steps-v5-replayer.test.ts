@@ -24,8 +24,10 @@ import {
   editStepJsonV4,
   editStepsV4Schema,
   editStepsV5Schema,
+  olderRemovedRangeForms,
   type EditStepsV4Document,
 } from "./edit-steps-v4-rules.ts";
+import { claimWork } from "./edit-steps-work.ts";
 
 /**
  * Replay of `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2;
@@ -729,5 +731,45 @@ describe("a citation of several sources (§2.13)", () => {
   it("the replay of v4 has none of the fields", () => {
     const names = Object.keys(editStepsV4Schema().nodes.citation!.spec.attrs!).sort();
     expect(names).toEqual([...V4_NAMES].sort());
+  });
+});
+
+describe("an event applied in parts", () => {
+  const steps = Array.from({ length: 5 }, () => ({
+    stepType: "replace",
+    from: 1,
+    to: 1,
+    slice: { content: [{ type: "text", text: "a" }] },
+  }));
+
+  it("yields before every step and gives what apply gives", () => {
+    const run = replayer.applyInParts(zero(), event(steps));
+    // A boundary comes before every step, its work after it, the document's work last.
+    const parts: (number | void)[] = [];
+    let next = run.next();
+    for (; !next.done; next = run.next()) parts.push(next.value);
+    expect(parts).toEqual([
+      ...steps.flatMap(() => [undefined, expect.any(Number)]),
+      expect.any(Number),
+    ]);
+    expect(next.value.doc.eq(replayer.apply(zero(), event(steps)).doc)).toBe(true);
+  });
+
+  it("yields before the hash of every form of a removed range, and refuses as apply does", () => {
+    const { state } = play(zero(), (tr) => tr.insert(1, schema.text("abc")));
+    const removal = [{ stepType: "replace", from: 1, to: 3, removedSha256: "0".repeat(64) }];
+    const range = canonicalizeJcs(state.doc.slice(1, 3).toJSON() as JcsJsonValue);
+    // Two readings of the event, each with its step and the forms of its range.
+    const forms = [range, ...olderRemovedRangeForms(5, range)].length;
+    let boundaries = 0;
+    let hashes = 0;
+    expect(() => {
+      for (const part of replayer.applyInParts(state, event(removal))) {
+        if (part === undefined) boundaries += 1;
+        else if (part >= claimWork(range)) hashes += 1;
+      }
+    }).toThrow(/removed_range_hash/);
+    expect(boundaries).toBe(2);
+    expect(hashes).toBeGreaterThanOrEqual(2 * forms);
   });
 });

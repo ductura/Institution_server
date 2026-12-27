@@ -41,6 +41,7 @@ import {
 import type { EvidencePayloadLocator, EvidencePayloadStore } from "../external/storage/index.ts";
 
 import { workKindOfContext } from "./ingest/index.ts";
+import { replayWithinBudget, replayWithinWork, type ReplayBudget } from "./replay-turns/index.ts";
 import { sheetStepReplayer, verifySheetCommit } from "./sheet/index.ts";
 import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
@@ -90,6 +91,8 @@ export type EvidenceCommitDependencies = {
   now?: () => number;
   /** F4S-V4-REPLAY: the bound of the step check (tests pass their own); absent is the default. */
   stepCheckBudget?: CommitStepCheckBudget;
+  /** The work limit of a segment with a Studio import; absent is `studioStepCheckWorkLimit`. */
+  studioWorkLimit?: number;
   /**
    * ED-D-AITRANSFER-SRV: true only for evidence.commit-four.post, which accepts
    * a v4 segment (AI transfer or verified Studio import). Absent or false refuses every v4 segment
@@ -106,7 +109,7 @@ export type EvidenceCommitDependencies = {
 };
 
 /** A bound of the step check: a limit in milliseconds and the clock it is read on. */
-export type CommitStepCheckBudget = { limitMs: number; now: () => number };
+export type CommitStepCheckBudget = ReplayBudget;
 
 /** The service `http` commits through; it never throws. */
 export type EvidenceService = {
@@ -127,50 +130,27 @@ export const MAX_OBSERVED_AHEAD_MS = 120_000;
 
 /**
  * F4S-V4-REPLAY: how long the commit may spend applying one segment's steps
- * to the current document. One event costs about its own size (the step
- * appliers of every kind), and the replay yields between events; past this
+ * to the current document. The replay gives other requests a turn while it
+ * works (`replay-turns`), and for a text work also inside an event; past this
  * bound the check is not made, as when the document cannot be read (D-11),
  * so a long segment never holds the process and is never refused for it.
  */
 export const COMMIT_STEP_CHECK_BUDGET_MS = 2_000;
 
+/**
+ * The most work the step check of a segment with a Studio import may count
+ * (`edit-steps-work.ts`). Such a segment is stored only over checked steps, so
+ * its check is not bound in time. A v5 event may be read twice, so v5 may count
+ * twice as much.
+ */
+export function studioStepCheckWorkLimit(documentSchemaVersion: number): number {
+  return documentSchemaVersion < 5 ? 30_000_000_000 : 60_000_000_000;
+}
+
 const DEFAULT_STEP_CHECK_BUDGET: CommitStepCheckBudget = {
   limitMs: COMMIT_STEP_CHECK_BUDGET_MS,
   now: () => performance.now(),
 };
-
-/** The stop of a step check at its bound; never a verdict on the segment. */
-const STEP_CHECK_BUDGET_EXCEEDED = "step_check_budget_exceeded";
-
-/**
- * The replayer, stopped before an event once the bound is spent. The first
- * event always runs; `exceeded` tells the caller the stop was the bound.
- */
-function withinBudget<TDocument>(
-  replayer: EvidenceStepReplayerV2<TDocument>,
-  budget: CommitStepCheckBudget,
-): { replayer: EvidenceStepReplayerV2<TDocument>; exceeded: () => boolean } {
-  let startedAt: number | null = null;
-  let exceeded = false;
-  return {
-    replayer: {
-      transactionFormat: replayer.transactionFormat,
-      load: (canonical) => replayer.load(canonical),
-      apply(document, event) {
-        const now = budget.now();
-        startedAt ??= now;
-        if (exceeded || now - startedAt > budget.limitMs) {
-          exceeded = true;
-          throw new Error(STEP_CHECK_BUDGET_EXCEEDED);
-        }
-        return replayer.apply(document, event);
-      },
-      toCanonical: (document) => replayer.toCanonical(document),
-      ...(replayer.digest && { digest: replayer.digest }),
-    },
-    exceeded: () => exceeded,
-  };
-}
 
 /**
  * F4S-08: the segment's own steps applied to the document of the current
@@ -180,13 +160,17 @@ function withinBudget<TDocument>(
  * not hash to that state is the store's, never the client's, so the check is
  * not made and the submission's reconstruction stays the guard (D-11); the
  * same when the check runs past its bound (F4S-V4-REPLAY).
+ *
+ * `workLimit` instead of a bound in time: the check is made to its end, and a
+ * segment that counts more work is `refused`. The count is the replayer's and
+ * depends only on the segment and the document, never on the machine.
  */
 async function stepsReplayOnCurrent<TDocument>(
   body: string,
   currentHash: string,
   segment: EvidenceSegment,
   replayer: EvidenceStepReplayerV2<TDocument>,
-  budget: CommitStepCheckBudget,
+  bound: { budget: CommitStepCheckBudget } | { workLimit: number },
 ): Promise<"ok" | "refused" | "not_checked"> {
   let start: JcsJsonValue;
   try {
@@ -196,9 +180,12 @@ async function stepsReplayOnCurrent<TDocument>(
   } catch {
     return "not_checked";
   }
-  const bounded = withinBudget(replayer, budget);
+  const bounded =
+    "budget" in bound
+      ? replayWithinBudget(replayer, bound.budget)
+      : replayWithinWork(replayer, bound.workLimit);
   const replay = await replayEvidenceSegmentsV2(start, [segment], bounded.replayer);
-  if (bounded.exceeded()) return "not_checked";
+  if (bounded.exceeded()) return "budget" in bound ? "not_checked" : "refused";
   return replay.ok && replay.documentSha256 === segment.finalDocumentHash ? "ok" : "refused";
 }
 
@@ -443,9 +430,23 @@ async function prepareAndCommit(
     }
     // F4S-08, F4S-V4-REPLAY: a segment of any kind is signed only when its
     // steps reproduce its document from the current revision.
-    if (studioLinks.length && history === undefined) return { status: "invalid" };
+    if (studioLinks.length) {
+      // Marks of an import exist from v4 on.
+      if (history === undefined || context.documentSchemaVersion < 4) return { status: "invalid" };
+      // The commit checks the receipts again, in its own transaction.
+      const matched = await deps.committer.studioReceiptsMatch(token, documentId, studioLinks);
+      if (matched === null) {
+        return { status: "unavailable", stage: "context", code: "context_failed" };
+      }
+      if (!matched) return { status: "invalid" };
+    }
     if (history !== undefined) {
-      const budget = deps.stepCheckBudget ?? DEFAULT_STEP_CHECK_BUDGET;
+      const bound = studioLinks.length
+        ? {
+            workLimit:
+              deps.studioWorkLimit ?? studioStepCheckWorkLimit(context.documentSchemaVersion),
+          }
+        : { budget: deps.stepCheckBudget ?? DEFAULT_STEP_CHECK_BUDGET };
       const check = async (
         run: (body: string) => Promise<"ok" | "refused" | "not_checked">,
       ): Promise<boolean> => {
@@ -463,15 +464,15 @@ async function prepareAndCommit(
       let refused = false;
       if (kind === "slides") {
         refused = await check((body) =>
-          stepsReplayOnCurrent(body, state.documentHash, s, slidesStepReplayer, budget),
+          stepsReplayOnCurrent(body, state.documentHash, s, slidesStepReplayer, bound),
         );
       } else if (kind === "spreadsheet") {
         refused = await check((body) =>
-          stepsReplayOnCurrent(body, state.documentHash, s, sheetStepReplayer, budget),
+          stepsReplayOnCurrent(body, state.documentHash, s, sheetStepReplayer, bound),
         );
       } else if (textReplayer !== null) {
         refused = await check((body) =>
-          stepsReplayOnCurrent(body, state.documentHash, s, textReplayer, budget),
+          stepsReplayOnCurrent(body, state.documentHash, s, textReplayer, bound),
         );
       }
       if (refused) return { status: "invalid" };
