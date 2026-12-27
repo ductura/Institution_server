@@ -341,18 +341,27 @@ describe("work.interview-question-suggestions.post", () => {
     expect(portCalls(run.port)).toHaveLength(0);
   });
 
-  it.each([
-    ["the text of the work", `x${"\u0301".repeat(1001)}`],
-    // In NFC the first letter is a letter and a mark, so only the port input is over the bound.
-    ["the port input", `\u0958${"\u0301".repeat(1000)}`],
-  ])("releases the reservation when %s is out of bounds", async (_name, text) => {
-    const body = bodyOf(text);
+  it.each([501, 1000])("suggests questions for a text with %i marks", async (count) => {
+    const body = bodyOf(`q${"\u0344".repeat(count)}`);
     const run = await start({ text: { status: "ok", revision: 4, body, hash: hashOf(body) } });
-    expect(await problem(await post(run.base))).toEqual({ status: 503, code: "unavailable" });
-    expect(run.calls.map((c) => c.name)).toEqual(["begin", "submittedText", "finish"]);
-    expect(run.calls[2]!.args).toEqual([TEACHER, REQUEST_ID, false, null]);
-    expect(portCalls(run.port)).toHaveLength(0);
+    expect((await post(run.base)).status).toBe(200);
+    expect(run.calls[2]!.args).toEqual([TEACHER, REQUEST_ID, true, 9n]);
+    expect(portCalls(run.port)[0]!.data).toEqual([
+      { kind: "paragraph", text: `q${"\u0308\u0301".repeat(count)}`, truncated: false },
+    ]);
   });
+
+  it.each(["\u0301", "\u0344"])(
+    "releases the reservation for a text out of bounds",
+    async (mark) => {
+      const body = bodyOf(`x${mark.repeat(1001)}`);
+      const run = await start({ text: { status: "ok", revision: 4, body, hash: hashOf(body) } });
+      expect(await problem(await post(run.base))).toEqual({ status: 503, code: "unavailable" });
+      expect(run.calls.map((c) => c.name)).toEqual(["begin", "submittedText", "finish"]);
+      expect(run.calls[2]!.args).toEqual([TEACHER, REQUEST_ID, false, null]);
+      expect(portCalls(run.port)).toHaveLength(0);
+    },
+  );
 
   it("settles at the reported amount, or the whole reservation, when the provider fails", async () => {
     for (const [branch, spent] of [

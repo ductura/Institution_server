@@ -111,7 +111,7 @@ function textOf(canonical: string): string | null {
   }
 }
 
-/** The port input of the text, or null when its bounds refuse it. */
+/** The port input of the text, or null when it cannot be built. */
 function portInputOf(
   workText: string,
   modelId: string,
