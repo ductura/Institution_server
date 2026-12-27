@@ -4,6 +4,7 @@ import {
   type InstitutionEvidencePayloadReader,
 } from "../application/ports/evidence-reconstruction.ts";
 import type { ProcessSummarySource } from "../application/ports/process-summary-source.ts";
+import type { ReplayStepsNotReceivedReader } from "../database/replay-steps-not-received/index.ts";
 import { isDocumentId } from "../domain/collaboration/index.ts";
 import type { EvidenceChainFailureV2 } from "../domain/forensics/evidence-chain-v2.ts";
 import { canonicalizeJcs } from "../domain/forensics/jcs.ts";
@@ -35,6 +36,11 @@ export type ProcessSummaryReaderDeps = {
    * row names (B-13 step 4), so no request field can choose the domain.
    */
   payloads: InstitutionEvidencePayloadReader;
+  /**
+   * OS-2: the client's statements that earlier steps were not received, bound
+   * to the same actor and logged as the surface that shows the summary.
+   */
+  stepsNotReceived: ReplayStepsNotReceivedReader;
   /** Faculty configuration (P-01, P-02), never a request field. */
   thresholds: ProcessSummaryThresholds;
 };
@@ -43,6 +49,7 @@ export type ProcessSummaryUnavailableReason =
   | "source_unavailable"
   | "payload_missing"
   | "payload_unavailable"
+  | "steps_not_received_unavailable"
   | "projection_failed"
   | EvidenceChainFailureV2;
 
@@ -76,6 +83,19 @@ export async function readProcessSummary(
   if (source.status === "unauthenticated") return { status: "unauthenticated" };
   if (source.status !== "found") return unavailable("source_unavailable");
 
+  // Read after the record, so a listed segment has its statement; one of a
+  // segment committed since is ignored by the projection. A reader that fails
+  // fails the summary: it is never shown as a record without a statement. The
+  // request's own reference, as the source: each transaction resolves it again.
+  let stated;
+  try {
+    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
+  } catch {
+    return unavailable("steps_not_received_unavailable");
+  }
+  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
+  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
+
   const storage = bindPayloadReader(deps.payloads, source.institutionId);
   const payloads: Uint8Array[] = [];
   const { evidencePackageId, segmentHashes } = source;
@@ -106,6 +126,7 @@ export async function readProcessSummary(
       payloads,
       head: source.head,
       thresholds: deps.thresholds,
+      stepsNotReceived: stated.marks.map((mark) => mark.segmentHash),
     });
     if (!result.ok) return unavailable(result.reason);
     // The verified segments must be of the document the source found: one that

@@ -1,6 +1,6 @@
 # Oznaka da raniji koraci nisu primljeni v1
 
-**Status: ugovor zadatka OPORAVAK-SLANJA** (`Risk: critical`, evidencija). Kad student nastavi rad svojim tekstom nakon koraka koje njegov uređaj nije uspio predati, prekid ostaje vidljiv u zapisu. Ugovor je aditivan: jedno neobavezno polje u zahtjevu postojećih ruta (API 1.502.0) i jedno u odgovoru reprodukcije (API 1.505.0). Nijedan bajt segmenta, potvrda, potpis ni format evidencije se ne mijenja.
+**Status: ugovor zadatka OPORAVAK-SLANJA** (`Risk: critical`, evidencija). Kad student nastavi rad svojim tekstom nakon koraka koje njegov uređaj nije uspio predati, prekid ostaje vidljiv u zapisu. Ugovor je aditivan: jedno neobavezno polje u zahtjevu postojećih ruta (API 1.502.0) jedno u odgovoru reprodukcije (API 1.505.0) i jedno u sažetku procesa (API 1.509.0). Nijedan bajt segmenta, potvrda, potpis ni format evidencije se ne mijenja.
 
 Kod:
 
@@ -46,7 +46,7 @@ Kod:
 - `statedBy` je uvijek `client`: to je izjava klijenta, bez uzroka, broja koraka i bilo čega o studentu.
 - Vlasnik rada i nastavnik koji već ima pravo na reprodukciju dobivaju iste bajtove, uz isti presjek predaje kao `app.read_replay_source`. Svi ostali dobivaju odgovor kao za nepostojeći rad. Nastavnikovo čitanje upisuje se u `audit.access_log` kao `replay`, vlasnikovo ne.
 - Oznake se čitaju prije sesija pisanja, koje se čitaju zadnje i potvrđuju presjek cijele stranice; zapis promijenjen tijekom čitanja završava kao promijenjen zapis. Ako se ne mogu pročitati ili je redak neispravan, cijela stranica je 503 `context`, nikad stranica bez oznaka.
-- Ruta nema novih parametara, a sažetak procesa (`summary`) se ne mijenja.
+- Ruta nema novih parametara, a istu oznaku u sažetku procesa opisuje odjeljak „Oznaka u sažetku procesa”.
 
 ## Čitanje za sažetak procesa
 
@@ -55,6 +55,25 @@ Kod:
 - Površina je `process_summary` ili `fast_path`; svaka druga je ZD422. Nastavnikovo čitanje upisuje se u `audit.access_log` kao ta površina, nikad kao `replay`, a unutar istog otvaranja ostaje jedan redak. Vlasnikovo i odbijeno čitanje ne upisuju se.
 - Tuđi rad, rad bez uvida i nepostojeći rad daju isti odgovor: bez redaka.
 - Priključak baze je `createSummaryStepsNotReceivedReader` u `server/database/replay-steps-not-received/`.
+
+## Oznaka u sažetku procesa
+
+Od API-ja 1.509.0 sažetak `ductus-process-summary-v1` ima neobavezno polje:
+
+```json
+"stepsNotReceived": {
+  "evidenceKind": "declared",
+  "items": [{ "previousEndedAt": "<UTC>", "nextStartedAt": "<UTC>" }]
+}
+```
+
+- Isto je u sva tri odgovora 200: `projection.process-summary.post` (vrh tijela), `projection.process-summary-details.post` (`summary`) i `teacher.fast-path.post` (`students[].record.summary`).
+- Jedna stavka za svaki segment s oznakom, redom zapisa. `previousEndedAt` je kraj prethodnog primljenog segmenta, a kad je označen prvi segment, tog ključa nema. `nextStartedAt` je početak označenog segmenta.
+- Kad oznake nema, nema ni polja, i sažetak ima iste bajtove kao dosad. Prazan `items` se ne šalje.
+- `evidenceKind` je uvijek `declared`: izjava klijenta, bez uzroka, broja koraka i bilo čega o studentu. `gaps` (opaženi razmaci) se ne mijenja.
+- Uz oznaku je `recordState` uvijek `has_gaps`.
+- Vlasnik i nastavnik s uvidom dobivaju iste bajtove. Oznake se čitaju tek kad je zapis pronađen; ako se ne mogu pročitati, odgovor je 503, nikad sažetak bez njih, a nedostupan sažetak ne nosi oznake.
+- `activeEditingMinutes` se ne mijenja: vrijeme koje nije primljeno ne procjenjuje se.
 
 ## Kompatibilnost
 
