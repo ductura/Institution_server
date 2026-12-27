@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12079);
+SELECT plan(12080);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -248,7 +248,7 @@ SELECT bag_eq(
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal', 'course_ductura_rollout',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
-        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
+        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
         'course_required_source', 'source_proof_request', 'work_literature_seen',
         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
@@ -486,6 +486,7 @@ SELECT bag_eq(
     'work_milestone_event: work_milestone_event_owner ALL to ductus_identity',
     'milestone_template_version: milestone_template_version_owner ALL to ductus_identity',
     'assignment_rubric_version: assignment_rubric_version_owner ALL to ductus_identity',
+    'assignment_similarity_setting: assignment_similarity_setting_owner ALL to ductus_identity',
     'assignment_rubric_change: assignment_rubric_change_owner ALL to ductus_identity',
     'work_template_version: work_template_version_owner ALL to ductus_identity',
     'assignment_template_pin: assignment_template_pin_owner ALL to ductus_identity',
@@ -3425,6 +3426,20 @@ FROM (VALUES
   ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
   ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
 ) AS c (actor, outcome);
+
+-- OPORAVAK-SLANJA: the mark that earlier steps were not received before a
+-- revision (evidence.steps_not_received) is written only through the
+-- 12-argument app.commit_evidence_segment and read by nobody yet; the table has
+-- forced RLS and no right for a runtime role (533-evidence-steps-not-received.sql).
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND ARRAY(SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
+                                         'ductus_identity', 'public']) r
+               WHERE has_table_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')) = '{}'
+    AND ARRAY(SELECT p.policyname || ' ' || p.cmd || ' ' || p.roles::text FROM pg_policies p
+      WHERE p.schemaname = 'evidence' AND p.tablename = c.relname)
+      = ARRAY['evidence_steps_not_received_owner ALL {ductus_evidence}'],
+  'OPORAVAK-SLANJA: evidence.steps_not_received has forced RLS and only the evidence owner has access')
+  FROM pg_class c WHERE c.oid = to_regclass('evidence.steps_not_received');
 
 -- 1f-quater. REPRO-SESIJE-SRV: the writing sessions of a record (session and
 -- acceptance minute of evidence.segment) are read only through
@@ -6392,6 +6407,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- PODUDARNOST-IZUZIMANJE-SRV: every actor and case is in 521-similarity-exclusion.sql.
   ('app.exclude_similarity_source(text,text,text,text,text,text)'),
   ('app.restore_similarity_source(text,uuid,text)'), ('app.similarity_exclusions(text)'),
+  -- PODUDARNOST-POSTAVKE-SRV: every actor and case is in 534-assignment-similarity-settings.sql.
+  ('app.assignment_similarity_settings(uuid)'), ('app.work_similarity_settings(text)'),
+  ('app.set_assignment_similarity_settings(uuid,text[],integer,numeric,text)'),
   ('app.assistant_match_explain(text,text,uuid,text)'),
   ('app.assistant_match_explanations(text)'), ('app.assistant_match_read(text)'),
   ('app.assistant_match_record(text,text,uuid,integer)'), ('app.assistant_match_responses(text)'),
@@ -6401,6 +6419,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text)'),
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'),
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
+  -- OPORAVAK-SLANJA: every actor and case is in 533-evidence-steps-not-received.sql.
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
   ('app.consume_student_data_export(bytea)'), ('app.course_literature_delete(uuid,uuid)'),
   ('app.course_literature_put(uuid,jsonb,text,text,boolean)'), ('app.course_literature_read(uuid)'),
   ('app.create_qual_code(text,text)'), ('app.create_qual_material(text,text,text)'),
@@ -6599,6 +6619,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
   -- STUDIO-UGR-S7: 423-student-studio.sql covers each role, the mentor, a team member, scope and bounds.
   ('collaboration.get_student_studio(text)'), ('collaboration.save_student_studio(text,bigint,text)'),
+  -- ED-POB-54-SRV: 532-version-note.sql covers each role, the mentor, a team member, input and submission.
+  ('collaboration.list_version_notes(text,bigint,integer)'), ('collaboration.set_version_note(text,bigint,text)'),
   -- STUDIO-15-SRV: every role, relation, turn, input and bound cell is in 384-work-defence.sql.
   ('collaboration.read_work_defence(text)'), ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
   -- STUDIO-13-SRV: every role, relation, turn, input and bound cell is in 403-studio-mentoring.sql.

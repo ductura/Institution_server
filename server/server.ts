@@ -86,6 +86,7 @@ import {
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
+  createVersionNotesRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
@@ -722,6 +723,7 @@ async function main(): Promise<void> {
       createReviewFlagsRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
+      ...createVersionNotesRoutesFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       ...createTeacherSecondFactorRoutesFor(databases.main),

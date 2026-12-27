@@ -175,6 +175,7 @@ import {
   teacherSecondFactorRoutes,
   aiLevelRoutes,
   TOO_MANY_REQUESTS,
+  versionNotesRoutes,
   versionsRoutes,
   workExportDocxRoutes,
   workExportOdtRoutes,
@@ -825,6 +826,7 @@ export {
 } from "./routes/index.ts";
 export {
   POINT_NAME_MAX,
+  VERSION_NOTE_MAX,
   RESTORE_MAX_FROM_REVISION,
   RHYTHM_MAX_GAP_MS,
   RHYTHM_MAX_GAPS,
@@ -1430,6 +1432,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
+  ...versionNotesRoutes,
   ...workExportDocxRoutes,
   ...workExportOdtRoutes,
   ...workExportTextRoutes,

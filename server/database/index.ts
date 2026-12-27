@@ -1415,6 +1415,14 @@ export {
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
 export {
+  createVersionNotes,
+  isVersionNote,
+  VERSION_NOTE_LIMIT,
+  VERSION_NOTES_PAGE_SIZE,
+  type VersionNote,
+  type VersionNotes,
+} from "./version-notes/index.ts";
+export {
   COURSE_ROLLOUT_STATES,
   COURSE_ROLLOUTS_MAX,
   createCourseRollouts,

@@ -187,6 +187,41 @@ describe("countSessionWords", () => {
     });
   });
 
+  it("checks the time bound and gives turns inside one event of many steps", async () => {
+    // One segment whose one event types its text letter by letter.
+    const text = "rijec ".repeat(10);
+    const built = await buildV2Work({ texts: [text] });
+    const segment = JSON.parse(built.segments[0]!) as EvidenceSegment;
+    const steps = [...text].map((letter, index) => ({
+      stepType: "replace",
+      from: 1 + index,
+      to: 1 + index,
+      slice: { content: [{ type: "text", text: letter }] },
+    }));
+    const typed = { ...segment, events: [{ ...segment.events[0]!, steps }] } as EvidenceSegment;
+    const session = { from: segment.observedStartedAt, to: segment.observedEndedAt };
+    let pauses = 0;
+    const pause = () => {
+      pauses += 1;
+      return Promise.resolve();
+    };
+    expect(
+      await tallySessionWords([typed], [session], { limitMs: 5, now: () => 0, pause }),
+    ).toStrictEqual({
+      items: [{ ...session, wordsAdded: 10, wordsDeleted: 0 }],
+      cutByTime: false,
+    });
+    expect(pauses).toBe(2);
+    // The start, the segment, the event and its first steps in time; then past the bound.
+    const readings = [0, 0, 0, 0, 0];
+    expect(
+      await tallySessionWords([typed], [session], {
+        limitMs: 5,
+        now: () => readings.shift() ?? 10,
+      }),
+    ).toStrictEqual({ items: [session], cutByTime: true });
+  });
+
   it("gives the event loop a turn every SESSION_WORDS_PAUSE_EVERY events", async () => {
     const texts = Array.from({ length: 2 * SESSION_WORDS_PAUSE_EVERY }, (_, i) => `rijec${i} `);
     const built = await buildV2Work({ texts });

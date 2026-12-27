@@ -110,6 +110,7 @@ import {
   createWorkVersionsSecondRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
+  createVersionNotesRoutesFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
@@ -1428,6 +1429,19 @@ const SESSION_ROUTES = {
     method: "POST",
     path: `/api/v1/works/${randomUUID()}/checkpoints`,
     body: () => ({ name: "Izmišljena točka" }),
+    live: 404,
+  },
+  // ED-POB-54-SRV: the notes on the versions of a work it does not own are 404, as a missing work.
+  "work.version-notes.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/version-notes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.version-note.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/checkpoints/1/note`,
+    body: () => ({ note: "Izmišljena bilješka" }),
     live: 404,
   },
   // SRV-1310: the export of a work it may not read is 404, as a missing work.
@@ -6590,6 +6604,7 @@ const FACTORIES = [
   "createReviewFlagsRouteFor",
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
+  "createVersionNotesRoutesFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
   "createAiLevelRoutesFor",
@@ -7063,6 +7078,7 @@ const MOUNTED = [
   createWorkVersionsSecondRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
+  ...createVersionNotesRoutesFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),

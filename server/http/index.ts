@@ -111,6 +111,7 @@ export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
+export { createVersionNotesRoutes, createVersionNotesRoutesFor } from "./version-notes/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
