@@ -6,6 +6,8 @@
 
 `POST /api/v1/student/submissions/{submissionId}/package-link` i `GET .../package/{kind}` (`submission-package.ts`, SRV-1807): vlasnik predaje traži poveznicu od 24 sata na izvozni paket (`package`) ili na potvrdu za referadu (`referada`, PDF bez teksta rada) i preuzima kroz nju. Poveznica je vezana uz sesiju koja ju je tražila; tuđa predaja, nepoznata, kriva vrsta ili kriva poveznica daju isti 404, istekla 410. PDF potvrde nosi vezani kod potvrde, pročitan pod istom sesijom kao u `student.receipt-pdf.get` i samo dok je ta predaja živa predaja zadatka. Povučena predaja i predaja studenta koji više nije u kolegiju dobivaju PDF bez koda, kao prije Dizajna 1.1. Neuspjelo čitanje daje 503 (`server/http/submission-confirmation-code.ts`).
 
+`GET .../export/pdf/with-uncited?uncited=all|<id>,<id>` (ED-POB-106) daje isti PDF, a u popis literature dodaje i odabrane izvore koje rad ne navodi. Prava i čitanje su isti. Neispravan izbor daje 422 prije čitanja rada, a izvor kojeg u radu nema 422 tek nakon provjere prava.
+
 ## Tko ga zove
 
 Vlasnik rada, aktivni mentor rada ili nastavnik zadatka. Za vlasnika i mentora u istoj naredbi postojeći RPC-i utvrđuju pripadnost dokumenta zadatku i ovlast, zatim čitaju predanu ili zadnju objavljenu reviziju. Mentorovo čitanje koristi postojeći zapis pristupa.
@@ -20,7 +22,7 @@ Nakon provjere prava i čitanja teksta, pregled koristi isti profil rada kao izv
 
 ## Što izvozi
 
-`createWorkPdfRouteFor`, `createSubmissionPackageRoutes`, `createSubmissionPackageRoutesFor`. `DUCTURA_PDF_RENDERER_ORIGIN` određuje lokalni, izolirani pretvornik. U njegovoj odsutnosti ovlašten zahtjev dobiva 503. D-253 ograničava veraPDF na CI, pa izravan HTTP izvoz vraća obični PDF.
+`createWorkPdfRouteFor`, `createWorkPdfWithUncitedRouteFor`, `createSubmissionPackageRoutes`, `createSubmissionPackageRoutesFor`. `DUCTURA_PDF_RENDERER_ORIGIN` određuje lokalni, izolirani pretvornik. U njegovoj odsutnosti ovlašten zahtjev dobiva 503. D-253 ograničava veraPDF na CI, pa izravan HTTP izvoz vraća obični PDF.
 
 ## Što ne smije uvoziti
 
