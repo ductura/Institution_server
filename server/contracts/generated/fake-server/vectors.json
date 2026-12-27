@@ -117373,7 +117373,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.511.0",
+        "apiVersion": "1.514.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -117389,7 +117389,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.511.0",
+        "apiVersion": "1.514.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -314245,7 +314245,11 @@
             "measuredPercent": 10,
             "thresholdPercent": 15
           }
-        ]
+        ],
+        "rules": {
+          "basis": "submission",
+          "changedSince": true
+        }
       }
     }
   },
@@ -314271,7 +314275,10 @@
             "measuredPercent": 10,
             "thresholdPercent": 5
           }
-        ]
+        ],
+        "rules": {
+          "basis": "current"
+        }
       }
     }
   },
@@ -314290,7 +314297,33 @@
       "status": 200,
       "contentType": "application/json",
       "body": {
-        "comparison": []
+        "comparison": [],
+        "rules": {
+          "basis": "submission",
+          "changedSince": false
+        }
+      }
+    }
+  },
+  {
+    "route": "work.origin-thresholds-second.get",
+    "name": "rules-unknown",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "comparison": [],
+        "rules": {
+          "basis": "unknown"
+        }
       }
     }
   },
@@ -314413,7 +314446,11 @@
             "measuredPercent": 10,
             "thresholdPercent": 15
           }
-        ]
+        ],
+        "rules": {
+          "basis": "submission",
+          "changedSince": true
+        }
       }
     }
   },
@@ -314439,7 +314476,10 @@
             "measuredPercent": 10,
             "thresholdPercent": 5
           }
-        ]
+        ],
+        "rules": {
+          "basis": "current"
+        }
       }
     }
   },
@@ -314458,7 +314498,33 @@
       "status": 200,
       "contentType": "application/json",
       "body": {
-        "comparison": []
+        "comparison": [],
+        "rules": {
+          "basis": "submission",
+          "changedSince": false
+        }
+      }
+    }
+  },
+  {
+    "route": "work.origin-thresholds.get",
+    "name": "rules-unknown",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "comparison": [],
+        "rules": {
+          "basis": "unknown"
+        }
       }
     }
   },

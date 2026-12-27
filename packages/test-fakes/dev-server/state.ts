@@ -643,6 +643,8 @@ export type State = {
     comment: string;
     revisionDueAt: string | null;
     returnedAt: string;
+    /** When the returned submission was asked for (R-155). */
+    submittedAt: string;
     /** True once the student submitted again: the return is no longer open (F4-NAS-R16-SRV). */
     closed?: boolean;
   }[];

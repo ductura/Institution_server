@@ -420,6 +420,8 @@ ALTER TABLE evidence.team_submission_request DISABLE TRIGGER team_submission_req
 ALTER TABLE evidence.submission_request_message DISABLE TRIGGER submission_request_message_no_truncate;
 -- The retention rule bound at the click (RITAM-ROK-SRV) references the request; it is append only.
 ALTER TABLE evidence.submission_request_retention DISABLE TRIGGER submission_request_retention_no_truncate;
+-- The rules of origin bound at the click (R-155) reference the request; they are append only.
+ALTER TABLE evidence.submission_request_origin_rules DISABLE TRIGGER submission_request_origin_rules_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
@@ -499,6 +501,7 @@ ALTER TABLE evidence.team_submission_withdrawal ENABLE TRIGGER team_submission_w
 ALTER TABLE evidence.team_submission_request ENABLE TRIGGER team_submission_request_no_truncate;
 ALTER TABLE evidence.submission_request_message ENABLE TRIGGER submission_request_message_no_truncate;
 ALTER TABLE evidence.submission_request_retention ENABLE TRIGGER submission_request_retention_no_truncate;
+ALTER TABLE evidence.submission_request_origin_rules ENABLE TRIGGER submission_request_origin_rules_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;

@@ -1957,7 +1957,8 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.origin_thresholds_read()', 'app.origin_threshold_put(text,numeric,text)',
        'app.origin_threshold_clear(text)', 'app.work_origin_threshold_status(text)',
-       'app.origin_thresholds_read_v2()', 'app.work_origin_threshold_status_v2(text)']) f
+       'app.origin_thresholds_read_v2()', 'app.work_origin_threshold_status_v2(text)',
+       'app.work_origin_comparison(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-1111: only the web role (and the owner) execute the threshold RPCs');
 
@@ -6400,6 +6401,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-ORIG-SEDMA-VRSTA: every actor and case is in 354-origin-unknown-input.sql.
   ('app.work_origin_composition_v2(text)'), ('app.origin_thresholds_read_v2()'),
   ('app.work_origin_threshold_status_v2(text)'),
+  -- R-155: every actor and case is in 550-submission-origin-rules.sql.
+  ('app.work_origin_comparison(text)'),
   -- PROC-DODATAK-SRV: every actor and case is in 326-addin-link.sql.
   ('app.addin_link_create(uuid,text)'), ('app.addin_link_current(uuid)'), ('app.addin_link_revoke(uuid)'),
   ('app.addin_records(uuid,integer)'), ('app.addin_record_read(uuid,uuid)'), ('app.addin_pair(text,text,text)'),
