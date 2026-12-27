@@ -18,11 +18,13 @@ import {
 import {
   childW,
   isW,
+  styleOf,
   valOf,
   W_NS,
   type BlockKind,
   type Context,
   type ListKind,
+  type StyleInfo,
 } from "./convert.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
@@ -160,16 +162,21 @@ function referenceOf(paragraph: XmlElement, styles: Context["styles"]) {
   let numId = numPr === undefined ? undefined : valOf(childW(numPr, "numId"));
   const level = levelIndex(numPr === undefined ? undefined : valOf(childW(numPr, "ilvl")));
   let styleLevel: number | undefined;
-  const chain = new Set<string>();
-  let id = valOf(pPr === undefined ? undefined : childW(pPr, "pStyle"));
-  while (id !== undefined && chain.size < 20 && !chain.has(id)) {
-    chain.add(id);
-    const style = styles.get(id);
-    numId ??= style?.numId;
-    styleLevel ??= levelIndex(style?.ilvl);
-    id = style?.basedOn;
+  /** The style that gave the list, when the paragraph names none itself. */
+  let from: StyleInfo | undefined;
+  const chain = new Set<StyleInfo>();
+  const id = valOf(pPr === undefined ? undefined : childW(pPr, "pStyle"));
+  let style = id === undefined ? undefined : styleOf(styles, id);
+  while (style !== undefined && chain.size < 20 && !chain.has(style)) {
+    chain.add(style);
+    if (numId === undefined && style.numId !== undefined) {
+      numId = style.numId;
+      from = style;
+    }
+    styleLevel ??= levelIndex(style.ilvl);
+    style = style.basedOn;
   }
-  return { numId, level, styleLevel, chain };
+  return { numId, from, level, styleLevel, chain };
 }
 
 const levelOf = (instance: Instance, index: number) =>
@@ -200,19 +207,33 @@ function count(instance: Instance, index: number): number {
 export function createLists(numbering: XmlElement | null) {
   const instances = readInstances(numbering);
   const known = new WeakMap<XmlElement, BlockKind | ListKind>();
+  // The list a style names and the style a level names are looked up once.
+  const ofStyle = new Map<StyleInfo, Instance | undefined>();
+  const ofLevel = new Map<Level, StyleInfo>();
+  const instanceOf = (numId: string, from: StyleInfo | undefined) => {
+    if (from === undefined) return instances.get(numId);
+    if (!ofStyle.has(from)) ofStyle.set(from, instances.get(numId));
+    return ofStyle.get(from);
+  };
+  const namedBy = (level: Level | undefined, styles: Context["styles"]) => {
+    if (level?.style === undefined) return undefined;
+    const style = ofLevel.get(level) ?? styleOf(styles, level.style);
+    ofLevel.set(level, style);
+    return style;
+  };
   const read = (
     paragraph: XmlElement,
     kind: BlockKind,
     styles: Context["styles"],
   ): BlockKind | ListKind => {
-    const { numId, level, styleLevel, chain } = referenceOf(paragraph, styles);
+    const { numId, from, level, styleLevel, chain } = referenceOf(paragraph, styles);
     const item = kind.kind === "bulletItem";
     // numId 0 takes a paragraph out of the list of its style.
     if (numId === undefined || numId === "0") return item ? { kind: "paragraph" } : kind;
-    const instance = instances.get(numId);
+    const instance = instanceOf(numId, from);
     let index = level;
     for (let i = 0; instance !== undefined && index === undefined && i < LIST_LEVELS; i += 1) {
-      const style = levelOf(instance, i)?.style;
+      const style = namedBy(levelOf(instance, i), styles);
       if (style !== undefined && chain.has(style)) index = i;
     }
     index ??= styleLevel ?? 0;

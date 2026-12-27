@@ -279,6 +279,32 @@ describe("the lists of a DOCX", () => {
     expect(readsWith(200)).toBe(readsWith(1));
   });
 
+  it("looks up the names of a style, a level and a list once per style", () => {
+    const list = abstract(0, lvl(0, "decimal", "%1.", '<w:pStyle w:val="Level"/>')) + num(77, 0);
+    const style = (id: string, rest: string) =>
+      `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${id}"/>${rest}</w:style>`;
+    const styles =
+      style("Item", '<w:basedOn w:val="Level"/>') +
+      style("Level", '<w:pPr><w:numPr><w:numId w:val="77"/></w:numPr></w:pPr>');
+    const lookups = (paragraphs: number) => {
+      const get = Reflect.get(Map.prototype, "get") as Map<unknown, unknown>["get"];
+      let count = 0;
+      Map.prototype.get = function (this: Map<unknown, unknown>, key: unknown) {
+        if (key === "Level" || key === "77") count += 1;
+        return get.call(this, key);
+      };
+      try {
+        const shown = listed(p('<w:pStyle w:val="Item"/>').repeat(paragraphs), list, styles);
+        expect(shown).toEqual(Array.from({ length: paragraphs }, () => "# 0"));
+      } finally {
+        Map.prototype.get = get;
+      }
+      return count;
+    };
+    expect(lookups(1)).toBeGreaterThan(0);
+    expect(lookups(200)).toBe(lookups(1));
+  });
+
   it("follows a list style to the list that defines it, and a level written again", () => {
     const linked =
       abstract(0, '<w:numStyleLink w:val="Moj"/>') +

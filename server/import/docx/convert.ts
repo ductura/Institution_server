@@ -46,8 +46,11 @@ export type FootnoteRun = { footnote: string };
 export type FormulaRun = { formula: string; display: boolean };
 export type Run = TextRun | FootnoteRun | FormulaRun;
 export type StyleInfo = {
-  name: string;
-  basedOn: string | undefined;
+  /** The kind its name gives, read once per style. */
+  heading: number | undefined;
+  quote: boolean;
+  /** The style it is based on, linked once; one the file does not define counts by its id. */
+  basedOn: StyleInfo | undefined;
   outline: number | undefined;
   list: boolean;
   numId: string | undefined;
@@ -82,50 +85,71 @@ function listOf(pPr: XmlElement | undefined): Pick<StyleInfo, "list" | "numId" |
   return { list: numId !== "0", numId, ilvl: valOf(childW(numPr, "ilvl")) };
 }
 
+const HEADING_NAME = /^(?:heading|naslov) ?([1-9])$/u;
+const QUOTE_NAME = /^(?:quote|intense quote|citat|istaknuti citat)$/u;
+
+/** What a style name alone says about its paragraphs. */
+function kindOfName(rawName: string): Pick<StyleInfo, "heading" | "quote"> {
+  const name = rawName.toLowerCase();
+  const heading = HEADING_NAME.exec(name);
+  return {
+    heading: heading === null ? undefined : Number(heading[1]) - 1,
+    quote: QUOTE_NAME.test(name),
+  };
+}
+
+/** The one StyleInfo of an id. A style the file names but does not define has only its id. */
+export function styleOf(styles: Map<string, StyleInfo>, id: string): StyleInfo {
+  let style = styles.get(id);
+  if (style === undefined) {
+    style = { ...kindOfName(id), ...listOf(undefined), basedOn: undefined, outline: undefined };
+    styles.set(id, style);
+  }
+  return style;
+}
+
 function readStyles(styles: XmlElement | null): Map<string, StyleInfo> {
   const map = new Map<string, StyleInfo>();
   if (styles === null || !isW(styles, "styles")) return map;
+  const parents = new Map<StyleInfo, string>();
   for (const style of elementsOf(styles)) {
     if (!isW(style, "style") || attributeOf(style, W_NS, "type") !== "paragraph") continue;
     const id = attributeOf(style, W_NS, "styleId");
     if (id === undefined) continue;
     const pPr = childW(style, "pPr");
-    map.set(id, {
-      name: (valOf(childW(style, "name")) ?? "").toLowerCase(),
-      basedOn: valOf(childW(style, "basedOn")),
+    const info: StyleInfo = {
+      ...kindOfName(valOf(childW(style, "name")) ?? ""),
+      basedOn: undefined,
       outline: outlineLevel(pPr),
       ...listOf(pPr),
-    });
+    };
+    map.set(id, info);
+    const parent = valOf(childW(style, "basedOn"));
+    if (parent !== undefined) parents.set(info, parent);
   }
+  // Linked after all are read: a style may be based on a later one.
+  for (const [info, parent] of parents) info.basedOn = styleOf(map, parent);
   return map;
 }
-
-const HEADING_NAME = /^(?:heading|naslov) ?([1-9])$/u;
-const QUOTE_NAME = /^(?:quote|intense quote|citat|istaknuti citat)$/u;
 
 /** The kind of a paragraph style, along its basedOn chain (at most 20 steps, no cycle). */
 function styleKind(
   styles: Map<string, StyleInfo>,
   styleId: string | undefined,
-): {
-  outline?: number;
-  quote: boolean;
-  list: boolean;
-} {
-  const result: { outline?: number; quote: boolean; list: boolean } = { quote: false, list: false };
-  const seen = new Set<string>();
-  let id = styleId;
-  for (let step = 0; id !== undefined && step < 20 && !seen.has(id); step += 1) {
-    seen.add(id);
-    const style = styles.get(id);
-    const name = style?.name ?? id.toLowerCase();
-    const heading = HEADING_NAME.exec(name);
-    if (result.outline === undefined && heading !== null) result.outline = Number(heading[1]) - 1;
-    if (result.outline === undefined && style?.outline !== undefined)
-      result.outline = style.outline;
-    if (QUOTE_NAME.test(name)) result.quote = true;
-    if (style?.list === true) result.list = true;
-    id = style?.basedOn;
+): Pick<StyleInfo, "outline" | "quote" | "list"> {
+  const result: Pick<StyleInfo, "outline" | "quote" | "list"> = {
+    outline: undefined,
+    quote: false,
+    list: false,
+  };
+  const seen = new Set<StyleInfo>();
+  let style = styleId === undefined ? undefined : styleOf(styles, styleId);
+  for (let step = 0; style !== undefined && step < 20 && !seen.has(style); step += 1) {
+    seen.add(style);
+    result.outline ??= style.heading ?? style.outline;
+    if (style.quote) result.quote = true;
+    if (style.list) result.list = true;
+    style = style.basedOn;
   }
   return result;
 }
@@ -162,10 +186,16 @@ export type V4Sink = {
   table(table: XmlElement, context: Context): void;
 };
 
+/**
+ * An open field, on top of those it stands in. `instruction` is true while it, or a field around
+ * it, is in its instruction part (begin to separate).
+ */
+export type OpenField = { readonly instruction: boolean; readonly outer: OpenField | undefined };
+
 export type Context = {
   readonly styles: Map<string, StyleInfo>;
-  /** Open fields: true while in the instruction part (begin to separate). */
-  readonly fields: boolean[];
+  /** The innermost open field; a field itself never changes, so a walk can go back to one. */
+  readonly fields: { open: OpenField | undefined };
   readonly traces: { insertion: number; deletion: number };
   readonly blocks: DocumentNodeV2[];
   readonly uuid: (() => string) | undefined;
@@ -227,7 +257,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
     if (childW(rPr, "ins") !== undefined) context.traces.insertion += 1;
     if (childW(rPr, "del") !== undefined) context.traces.deletion += 1;
   }
-  const inInstruction = () => context.fields.includes(true);
+  const inInstruction = () => context.fields.open?.instruction === true;
   let text = "";
   const flush = () => {
     if (text === "") return;
@@ -242,12 +272,14 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
     switch (child.local) {
       case "fldChar": {
         const type = attributeOf(child, W_NS, "fldCharType");
+        const { open } = context.fields;
         if (type === "begin") {
-          context.fields.push(true);
+          context.fields.open = { instruction: true, outer: open };
           context.v4?.omit("field");
-        } else if (type === "separate" && context.fields.length > 0)
-          context.fields[context.fields.length - 1] = false;
-        else if (type === "end") context.fields.pop();
+        } else if (type === "separate" && open !== undefined) {
+          const { outer } = open;
+          context.fields.open = { instruction: outer?.instruction === true, outer };
+        } else if (type === "end") context.fields.open = open?.outer;
         break;
       }
       case "t":
@@ -285,19 +317,25 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   flush();
 }
 
-function inlineOf(runs: readonly Run[]): InlineNode[] {
+/** The runs as text nodes: neighbours with the same marks are one node, joined once at its end. */
+export function inlineOf(runs: readonly Run[]): InlineNode[] {
   const nodes: InlineNode[] = [];
+  let group: { marks: Mark[]; parts: string[] } | undefined;
+  const flush = () => {
+    if (group === undefined) return;
+    nodes.push({ type: "text", text: group.parts.join("").normalize("NFC"), marks: group.marks });
+  };
   for (const run of runs) {
     if (!("text" in run)) continue;
     const text = cleanText(run.text);
     if (text === "") continue;
-    const last = nodes.at(-1);
-    if (last !== undefined && last.marks.join() === run.marks.join()) {
-      nodes[nodes.length - 1] = { ...last, text: (last.text + text).normalize("NFC") };
-    } else {
-      nodes.push({ type: "text", text, marks: [...run.marks] });
+    if (group === undefined || group.marks.join() !== run.marks.join()) {
+      flush();
+      group = { marks: [...run.marks], parts: [] };
     }
+    group.parts.push(text);
   }
+  flush();
   return nodes;
 }
 
@@ -387,7 +425,7 @@ export function walkDocument(
   if (body === undefined) return null;
   const context: Context = {
     styles: readStyles(parts.styles),
-    fields: [],
+    fields: { open: undefined },
     traces: { insertion: 0, deletion: 0 },
     blocks: [],
     uuid,
