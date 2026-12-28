@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as area from "./index.ts";
 
 describe("server/profile public interface", () => {
-  it("exports the service factory, its errors and the pinned places (SRV-ME-PINS) and the presence (SRV-STANJE)", () => {
+  it("exports the service factory, its errors and the pinned places (SRV-ME-PINS), presence and appearance backup", () => {
     expect(Object.keys(area).sort()).toEqual([
       "INTERFACE_LOCALE_INVALID_BODY",
       "INTERFACE_LOCALE_INVALID_JSON",
@@ -14,7 +14,9 @@ describe("server/profile public interface", () => {
       "PIN_LABEL_MAX",
       "PRESENCE_STATUSES",
       "PROFILE_ERRORS",
+      "accountAppearance",
       "createProfileService",
+      "isAppearanceBody",
       "isPinHref",
       "isPinLabel",
       "isPresenceBody",
