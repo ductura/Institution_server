@@ -244,6 +244,7 @@ function checkBody(
     | "audio/mp4"
     | typeof DOCX_TYPE
     | "text/csv"
+    | "text/html"
     | "text/calendar"
     | typeof XLSX_TYPE
     | typeof PPTX_TYPE
@@ -334,7 +335,7 @@ function checkBody(
       ? []
       : ["the contract answers without a body"];
   }
-  if (expected === "html") {
+  if (expected === "html" || expected === "text/html") {
     return response.contentType === "text/html" && typeof response.body === "string"
       ? []
       : ["the contract answers with an html page"];

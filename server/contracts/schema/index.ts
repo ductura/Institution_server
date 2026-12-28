@@ -66,6 +66,8 @@ export type BinaryContentType =
   | "audio/mp4"
   | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   | "text/csv"
+  /** PODUDARNOST-SRV: a sandboxed copy of a source page (SOURCE_COPY_POLICY). */
+  | "text/html"
   /** STU-KALENDAR-VEZA: an iCalendar feed (RFC 5545). */
   | "text/calendar"
   | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

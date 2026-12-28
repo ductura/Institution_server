@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12147);
+SELECT plan(12150);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -248,7 +248,7 @@ SELECT bag_eq(
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal', 'course_ductura_rollout',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
-        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
+        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_similarity_setting', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
         'course_required_source', 'source_proof_request', 'work_literature_seen',
         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
@@ -486,6 +486,7 @@ SELECT bag_eq(
     'work_milestone_event: work_milestone_event_owner ALL to ductus_identity',
     'milestone_template_version: milestone_template_version_owner ALL to ductus_identity',
     'assignment_rubric_version: assignment_rubric_version_owner ALL to ductus_identity',
+    'assignment_similarity_setting: assignment_similarity_setting_owner ALL to ductus_identity',
     'assignment_rubric_change: assignment_rubric_change_owner ALL to ductus_identity',
     'work_template_version: work_template_version_owner ALL to ductus_identity',
     'assignment_template_pin: assignment_template_pin_owner ALL to ductus_identity',
@@ -1938,6 +1939,26 @@ SELECT is_empty(
        'app.restore_to_report(text,uuid,text)', 'app.report_exclusions(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'IZVJ-UKLONI-IZVOR-SRV: only the web role (and the owner) execute the exclusion RPCs');
+-- 1c4c. PODUDARNOST-IZUZIMANJE-SRV: a teacher's exclusion of a source of the check and
+-- its restoration (evidence.similarity_exclusion, similarity_exclusion_restore) only
+-- through the RPCs; the cells per actor are in 521-similarity-exclusion.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_evidence'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'PODUDARNOST-IZUZIMANJE-SRV: ' || t.name || ' has forced RLS, the evidence owner and no privilege for another role')
+  FROM (VALUES ('similarity_exclusion'), ('similarity_exclusion_restore')) AS t (name)
+  JOIN pg_class c ON c.oid = ('evidence.' || t.name)::regclass;
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.exclude_similarity_source(text,text,text,text,text,text)',
+       'app.restore_similarity_source(text,uuid,text)', 'app.similarity_exclusions(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'PODUDARNOST-IZUZIMANJE-SRV: only the web role (and the owner) execute the exclusion RPCs');
 -- 1c5. SRV-1111: the thresholds of a faculty per kind of origin
 -- (institution.origin_threshold, audit.origin_threshold_event) only through the
 -- RPCs; the web role executes only them, and the cells per actor are in
@@ -6488,6 +6509,12 @@ INSERT INTO rpc_elsewhere VALUES
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),
+  -- PODUDARNOST-IZUZIMANJE-SRV: every actor and case is in 521-similarity-exclusion.sql.
+  ('app.exclude_similarity_source(text,text,text,text,text,text)'),
+  ('app.restore_similarity_source(text,uuid,text)'), ('app.similarity_exclusions(text)'),
+  -- PODUDARNOST-POSTAVKE-SRV: every actor and case is in 534-assignment-similarity-settings.sql.
+  ('app.assignment_similarity_settings(uuid)'), ('app.work_similarity_settings(text)'),
+  ('app.set_assignment_similarity_settings(uuid,text[],integer,numeric,text)'),
   ('app.assistant_match_explain(text,text,uuid,text)'),
   ('app.assistant_match_explanations(text)'), ('app.assistant_match_read(text)'),
   ('app.assistant_match_record(text,text,uuid,integer)'), ('app.assistant_match_responses(text)'),

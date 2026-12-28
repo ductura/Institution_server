@@ -38,7 +38,7 @@ export const REPORT_EXCLUSION_TEXT_MAX = 2000;
 /** The largest body of an exclusion or a restoration. */
 export const REPORT_EXCLUSION_MAX_BODY_BYTES = 16 * 1024;
 
-const Uuid = Type.String({
+export const ExclusionUuid = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 });
 const Instant = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" });
@@ -47,8 +47,10 @@ const BlockId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
 });
 /** The text of a reason: 1 to 2000 characters, NFC, not blank, no control character but newline and tab. */
-const ReasonText = Type.String({ minLength: 1, maxLength: REPORT_EXCLUSION_TEXT_MAX });
-const Reason = Type.Union(REPORT_EXCLUSION_REASONS.map((reason) => Type.Literal(reason)));
+export const ExclusionText = Type.String({ minLength: 1, maxLength: REPORT_EXCLUSION_TEXT_MAX });
+export const ExclusionReason = Type.Union(
+  REPORT_EXCLUSION_REASONS.map((reason) => Type.Literal(reason)),
+);
 
 /** A range of origin of one revision, exactly as work.origin-segments.get gives it. */
 const OriginSegmentTarget = closed({
@@ -62,7 +64,7 @@ const OriginSegmentTarget = closed({
 const AssistantMatchTarget = closed({
   kind: Type.Literal("assistant_match"),
   segmentRef: SegmentRef,
-  messageId: Uuid,
+  messageId: ExclusionUuid,
 });
 const Target = Type.Union([OriginSegmentTarget, AssistantMatchTarget]);
 
@@ -75,20 +77,25 @@ const Actor = closed({
     Type.Literal("seminar_teacher"),
   ]),
 });
-const Restoration = closed({ text: ReasonText, restoredBy: Actor, restoredAt: Instant });
+const Restoration = closed({ text: ExclusionText, restoredBy: Actor, restoredAt: Instant });
 
-export const ReportExclusion = closed({
-  exclusionId: Uuid,
-  target: Target,
-  reason: Reason,
-  text: ReasonText,
+/** What every exclusion records, whatever its item is. */
+export const EXCLUSION_RECORD = {
+  reason: ExclusionReason,
+  text: ExclusionText,
   excludedBy: Actor,
   excludedAt: Instant,
   /** The restoration of the item, null while the exclusion stands. */
   restoration: Type.Union([Restoration, Type.Null()]),
+};
+
+export const ReportExclusion = closed({
+  exclusionId: ExclusionUuid,
+  target: Target,
+  ...EXCLUSION_RECORD,
 });
 
-const REFUSALS = [
+export const EXCLUSION_REFUSALS = [
   ...MUTATION_GUARD,
   error(401, "unauthorized"),
   error(415, "unsupported_media_type"),
@@ -132,10 +139,10 @@ export const reportExclusionsPost = defineRoute({
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: REPORT_EXCLUSION_MAX_BODY_BYTES,
-    body: closed({ target: Target, reason: Reason, text: ReasonText }),
+    body: closed({ target: Target, reason: ExclusionReason, text: ExclusionText }),
   },
   responses: [{ status: 201, description: "the item is excluded", body: ReportExclusion }],
-  errors: REFUSALS,
+  errors: EXCLUSION_REFUSALS,
 });
 
 export const reportExclusionRestorePost = defineRoute({
@@ -153,10 +160,10 @@ export const reportExclusionRestorePost = defineRoute({
     }),
     contentType: "application/json",
     maxBodyBytes: REPORT_EXCLUSION_MAX_BODY_BYTES,
-    body: closed({ text: ReasonText }),
+    body: closed({ text: ExclusionText }),
   },
   responses: [{ status: 200, description: "the item is restored", body: ReportExclusion }],
-  errors: REFUSALS,
+  errors: EXCLUSION_REFUSALS,
 });
 
 export const reportExclusionRoutes = [

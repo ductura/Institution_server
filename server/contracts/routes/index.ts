@@ -1354,6 +1354,24 @@ export {
   reportExclusionsPost,
 } from "./report-exclusions.ts";
 export {
+  SIMILARITY_MATCH_CATEGORIES,
+  SIMILARITY_UNREADABLE_REASONS,
+  AssignmentSimilarity,
+  SimilarityExclusion,
+  SimilarityReport,
+  SimilaritySettings,
+  SimilaritySettingsInput,
+  SimilarityState,
+  teacherAssignmentSimilarityGet,
+  teacherAssignmentSimilarityPut,
+  workSimilarityExclusionRestorePost,
+  workSimilarityExclusionsPost,
+  workSimilarityGet,
+  workSimilarityPost,
+  workSimilarityRoutes,
+  workSimilaritySourceGet,
+} from "./work-similarity.ts";
+export {
   LTI_COMMENT_MAX,
   LTI_FORM_MAX_BYTES,
   LTI_LAUNCH_PAGE,

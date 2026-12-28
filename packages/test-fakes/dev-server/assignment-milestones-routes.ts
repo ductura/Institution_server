@@ -56,7 +56,7 @@ export function moveCourseMilestoneDue(
 }
 
 /** The course assignment the account teaches the course of, or null (C-23: one answer for all else). */
-function taught(state: State, account: Account, id: string) {
+export function taughtAssignment(state: State, account: Account, id: string) {
   const assignment = state.assignments.find((a) => a.id === id.toLowerCase());
   const course = state.courses.find((c) => c.id === assignment?.courseId);
   if (assignment === undefined || course === undefined || !teachesCourse(course, account)) {
@@ -73,13 +73,13 @@ const answer = (list: readonly Stored[]) => ({
 export const ASSIGNMENT_MILESTONES_HANDLERS: Handlers = {
   "teacher.assignment-milestones.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
-    const assignment = taught(state, account, params.assignmentId);
+    const assignment = taughtAssignment(state, account, params.assignmentId);
     if (assignment === null) return { error: "not_found" };
     return { status: 200, body: answer(listsOf(state).get(assignment.id) ?? []) };
   },
   "teacher.assignment-milestones.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const assignment = taught(state, account, params.assignmentId);
+    const assignment = taughtAssignment(state, account, params.assignmentId);
     if (assignment === null) return { error: "not_found" };
     const before = listsOf(state).get(assignment.id) ?? [];
     const opens = Date.parse(assignment.content.opensAt);

@@ -8,6 +8,7 @@ import { prepareDocxImport } from "../../../server/import/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
 import { ROUTE_TABLE, VECTORS } from "../fake-server/index.ts";
+import { similarityExclusionIdOf } from "./similarity-routes.ts";
 import { errorCodes, type RouteId } from "./contract.ts";
 import {
   CODES,
@@ -297,6 +298,30 @@ const ASSISTANT_MATCH_POST: Step = {
   body: {
     segmentRef: "blok-1",
     text: "Kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
+  },
+};
+const SIMILARITY = `/api/v1/works/${IDS.document}/similarity`;
+const START_SIMILARITY: Step = {
+  method: "POST",
+  path: SIMILARITY,
+  as: "student",
+  headers: ORIGIN,
+};
+/** The check runs for one reading and is then done. */
+const READ_SIMILARITY: Step = { path: SIMILARITY, as: "student" };
+const TEACHER_SIMILARITY: Step[] = [
+  { ...START_SIMILARITY, as: "nastavnik" },
+  { ...READ_SIMILARITY, as: "nastavnik" },
+];
+const EXCLUDE_SOURCE: Step = {
+  method: "POST",
+  path: `${SIMILARITY}/exclusions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    sourceId: "1f43cecceb48b245",
+    reason: "assignment_template",
+    text: "Odlomak je iz predloška zadatka.",
   },
 };
 const LTI_LINK: Step = {
@@ -3826,6 +3851,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "teacher.assignment-similarity.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/similarity-settings`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assignment-similarity.put": {
+    request: {
+      method: "PUT",
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/similarity-settings`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { own: true, categories: ["uncited"], minWords: 15, minSource: 1, without: null },
+    },
+  },
   "teacher.assignment-milestones.get": {
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/milestones`, as: "nastavnik" },
   },
@@ -4307,6 +4347,34 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
   },
   "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
+  // PODUDARNOST-SRV: a saved work, its check asked for, run and read.
+  "work.similarity.get": {
+    before: [commit("izmisljena-transakcija-1", 0), START_SIMILARITY, READ_SIMILARITY],
+    request: READ_SIMILARITY,
+  },
+  "work.similarity.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: START_SIMILARITY,
+  },
+  // PODUDARNOST-IZUZIMANJE-SRV: a submitted work, checked, and one of its sources left out by the teacher.
+  "work.similarity-exclusions.post": {
+    before: [...SUBMIT_STEPS, ...TEACHER_SIMILARITY],
+    request: EXCLUDE_SOURCE,
+  },
+  "work.similarity-exclusion-restore.post": {
+    before: [...SUBMIT_STEPS, ...TEACHER_SIMILARITY, EXCLUDE_SOURCE],
+    request: {
+      method: "POST",
+      path: `${SIMILARITY}/exclusions/${similarityExclusionIdOf(1)}/restore`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { text: "Ipak nije predložak zadatka." },
+    },
+  },
+  "work.similarity-source.get": {
+    before: [commit("izmisljena-transakcija-1", 0), START_SIMILARITY, READ_SIMILARITY],
+    request: { path: `${SIMILARITY}/sources/1f43cecceb48b245`, as: "student" },
+  },
   "lti.initiation.get": { request: { path: "/api/v1/lti/initiation" } },
   "lti.initiation.post": {
     request: {

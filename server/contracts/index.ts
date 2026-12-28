@@ -252,6 +252,7 @@ import {
   webauthnRoutes,
   totpRoutes,
   reportExclusionRoutes,
+  workSimilarityRoutes,
   lti13Routes,
 } from "./routes/index.ts";
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
@@ -427,6 +428,23 @@ export {
   reportExclusionRestorePost,
   reportExclusionsGet,
   reportExclusionsPost,
+} from "./routes/index.ts";
+export {
+  SIMILARITY_MATCH_CATEGORIES,
+  SIMILARITY_UNREADABLE_REASONS,
+  AssignmentSimilarity,
+  SimilarityExclusion,
+  SimilarityReport,
+  SimilaritySettings,
+  SimilaritySettingsInput,
+  SimilarityState,
+  teacherAssignmentSimilarityGet,
+  teacherAssignmentSimilarityPut,
+  workSimilarityExclusionRestorePost,
+  workSimilarityExclusionsPost,
+  workSimilarityGet,
+  workSimilarityPost,
+  workSimilaritySourceGet,
 } from "./routes/index.ts";
 // LTI13-SRV: the LTI 1.3 tool, for server/http/lti13.
 export {
@@ -1518,6 +1536,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionVersionRoutes,
   ...teacherConsultationMinutesRoutes,
   ...reportExclusionRoutes,
+  ...workSimilarityRoutes,
   ...lti13Routes,
 ];
 
