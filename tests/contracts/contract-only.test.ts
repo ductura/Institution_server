@@ -78,6 +78,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAppearanceRoutesFor,
   createProfileAwayRoutesFor,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
@@ -857,6 +858,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createProfilePresenceRoutesFor(databases.main)",
     ids: ["profile.presence.get", "profile.presence.put"],
     routes: () => createProfilePresenceRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createProfileAppearanceRoutesFor(databases.main)",
+    ids: ["profile.appearance.get", "profile.appearance.put"],
+    routes: () => createProfileAppearanceRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     // POST-SRV-ODSUTNOST: the away period of the signed-in person.
@@ -2133,6 +2139,8 @@ describe("routes the entry point mounts itself", () => {
       "me.profile-photo.delete",
       "profile.presence.get",
       "profile.presence.put",
+      "profile.appearance.get",
+      "profile.appearance.put",
       "profile.away.get",
       "profile.away.put",
       "student.addin-link.post",

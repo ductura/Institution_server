@@ -244,6 +244,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAppearanceRoutesFor,
   createProfileAwayRoutesFor,
   createAddinLinkRoutesFor,
   ADDIN_ROUTES,
@@ -4734,6 +4735,18 @@ const SESSION_ROUTES = {
     body: () => ({ status: "busy" }),
     live: 200,
   },
+  "profile.appearance.get": {
+    method: "GET",
+    path: "/api/v1/profile/appearance",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.appearance.put": {
+    method: "PUT",
+    path: "/api/v1/profile/appearance",
+    body: () => ({ revision: 0, data: '{"version":1}' }),
+    live: 200,
+  },
   // POST-SRV-ODSUTNOST: the away period of the signed-in person, the account's own.
   "profile.away.get": {
     method: "GET",
@@ -6823,6 +6836,7 @@ const FACTORIES = [
   "createMePinsRoutesFor",
   "createProfilePhotoRoutesFor",
   "createProfilePresenceRoutesFor",
+  "createProfileAppearanceRoutesFor",
   "createProfileAwayRoutesFor",
   "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
@@ -7217,6 +7231,7 @@ const MOUNTED = [
   ...createMePinsRoutesFor(databases.main),
   ...createProfilePhotoRoutesFor(databases.main),
   ...createProfilePresenceRoutesFor(databases.main),
+  ...createProfileAppearanceRoutesFor(databases.main),
   ...createProfileAwayRoutesFor(databases.main),
   // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
   ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
@@ -7465,6 +7480,7 @@ afterAll(async () => {
     "user_preference",
     "user_pins",
     "user_presence",
+    "user_appearance",
     "user_away",
     "problem_report",
     "person_name",
@@ -7600,6 +7616,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
           id.startsWith("me.pins.") ||
           id.startsWith("me.profile-photo") ||
           id.startsWith("profile.presence.") ||
+          id.startsWith("profile.appearance.") ||
           id.startsWith("profile.away.") ||
           // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
           id.startsWith("course.") ||

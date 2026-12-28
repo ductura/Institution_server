@@ -98,6 +98,7 @@ INSERT INTO exit_excluded VALUES
     ('identity.totp_recovery_code', 'sign-in credentials of accounts, like webauthn_credential'),
     ('identity.user_pins', 'the owner reads only the session row (policy user_pins_session_owner)'),
     ('identity.user_presence', 'the owner reads only the session row (policy user_presence_session_owner)'),
+    ('identity.user_appearance', 'the owner reads only the session row (policy user_appearance_session_owner)'),
     ('identity.webauthn_credential', 'sign-in credentials of accounts'),
     ('institution.lekta_faculty_request_quota', 'daily counter of requests to Ductura about Lekta: operation, not data of the institution'),
     ('institution.lti_launch', 'the single-use state of an LTI launch, removed after one day; its result is in lti_account_link and lti_resource_link'),

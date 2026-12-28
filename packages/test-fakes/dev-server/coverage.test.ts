@@ -2483,6 +2483,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { status: "busy" },
     },
   },
+  "profile.appearance.get": { request: { path: "/api/v1/profile/appearance", as: "student" } },
+  "profile.appearance.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/profile/appearance",
+      as: "student",
+      headers: ORIGIN,
+      body: { revision: 0, data: '{"version":1}' },
+    },
+  },
   // POST-SRV-ODSUTNOST: the away period of the signed-in person.
   "profile.away.get": { request: { path: "/api/v1/profile/away", as: "student" } },
   "profile.away.put": {

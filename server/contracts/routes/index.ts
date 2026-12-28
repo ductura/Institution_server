@@ -60,6 +60,12 @@ export {
   profilePresencePut,
   profilePresenceRoutes,
 } from "./profile-presence.ts";
+export {
+  ProfileAppearance,
+  profileAppearanceGet,
+  profileAppearancePut,
+  profileAppearanceRoutes,
+} from "./profile-appearance.ts";
 // POST-SRV-ODSUTNOST: the away period of the signed-in person.
 export {
   AWAY_MAX_DAYS,

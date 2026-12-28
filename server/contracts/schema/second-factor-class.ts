@@ -150,6 +150,8 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["profile.my-data-exports.post", "none"],
   ["profile.presence.get", "none"],
   ["profile.presence.put", "none"],
+  ["profile.appearance.get", "none"],
+  ["profile.appearance.put", "none"],
   ["profile.self-note-key-checked.delete", "none"],
   ["profile.self-note-key.delete", "none"],
   ["profile.self-note-key.get", "none"],

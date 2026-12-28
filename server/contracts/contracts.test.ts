@@ -112,6 +112,8 @@ describe("route inventory", () => {
       "me.profile-photo.delete: app/api/me/profile-photo/route.ts is not in the inventory",
       "profile.presence.get: app/api/profile/presence/route.ts is not in the inventory",
       "profile.presence.put: app/api/profile/presence/route.ts is not in the inventory",
+      "profile.appearance.get: app/api/profile/appearance/route.ts is not in the inventory",
+      "profile.appearance.put: app/api/profile/appearance/route.ts is not in the inventory",
       "profile.away.get: app/api/profile/away/route.ts is not in the inventory",
       "profile.away.put: app/api/profile/away/route.ts is not in the inventory",
       "profile.sessions.get: app/api/profile/sessions/route.ts is not in the inventory",
