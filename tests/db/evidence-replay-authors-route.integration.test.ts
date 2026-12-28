@@ -498,13 +498,23 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     expect(page.head).toEqual(whole.head);
   });
 
-  it("apart from the persons, the record is the one the replay without authors gives", async () => {
+  it("the two routes return the same record, with authors or with arrivals", async () => {
     const plain = (await replay(documentId, member.token)).body;
     const page = without(
       ["authors", "persons", "notice"],
       (await withAuthors(documentId, member.token)).body,
     );
-    const { sessions: plainSessions, replayFormat: plainFormat, ...rest } = plain;
+    const { sessions: plainSessions, replayFormat: plainFormat, arrivals, ...rest } = plain;
+    const minute = expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/);
+    expect(arrivals).toEqual(
+      Object.fromEntries(
+        written.map((segment) => [
+          sha256(segment),
+          { receivedAt: minute, late: expect.any(Boolean) },
+        ]),
+      ),
+    );
+    expect(page).not.toHaveProperty("arrivals");
     const { sessions, replayFormat, ...same } = page;
     expect(same).toEqual(rest);
     expect(replayFormat).not.toBe(plainFormat);
