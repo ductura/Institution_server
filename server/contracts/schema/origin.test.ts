@@ -1,5 +1,5 @@
 import { Value } from "@sinclair/typebox/value";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { Origin, ORIGIN_MAX_LENGTH } from "./origin.ts";
@@ -345,7 +345,7 @@ describe("Origin", () => {
       ).toThrow(/^over/);
   });
 
-  it("accepts exactly the subset of generated values, in linear steps", () => {
+  it("accepts exactly the subset of generated values, in linear steps", async () => {
     const letters = [..."-!\"$&'()*+,;=_`{}~0123456789abcdefxnAXN%^|<>"];
     const word = fc.string({ unit: fc.constantFrom(...letters), maxLength: 6 });
     const hex = fc.string({ unit: fc.constantFrom(..."0123456789abcdefABCDEF"), maxLength: 5 });
@@ -399,7 +399,7 @@ describe("Origin", () => {
         };
       });
     const tally = new Map<string, [number, number]>();
-    for (const { kind, value } of fc.sample(sample, { numRuns: 20_000, seed: 930 })) {
+    for (const { kind, value } of await fc.sample(sample, { numRuns: 20_000, seed: 930 })) {
       const { accepted } = check(value);
       expect([value, accepted]).toEqual([value, inSubset(value)]);
       const [yes, no] = tally.get(kind) ?? [0, 0];
@@ -440,8 +440,8 @@ describe("Origin", () => {
       });
     let [over, under, edge] = [0, 0, 0];
     for (const value of [
-      ...fc.sample(pumped, { numRuns: 1_000, seed: 931 }),
-      ...fc.sample(near, { numRuns: 200, seed: 932 }),
+      ...(await fc.sample(pumped, { numRuns: 1_000, seed: 931 })),
+      ...(await fc.sample(near, { numRuns: 200, seed: 932 })),
     ]) {
       const { accepted } = check(value);
       expect([value.slice(0, 40), accepted]).toEqual([value.slice(0, 40), inSubset(value)]);

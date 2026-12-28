@@ -2290,6 +2290,20 @@ export type Operations = {
     success: { status: 201; body: { "signoffId": string; "entryCount": number; "entriesSha256": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "nothing_to_sign" | "forbidden";
   };
+  "profile.appearance.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number; "data": string }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "profile.appearance.put": {
+    params: undefined;
+    query: undefined;
+    body: { "revision": number; "data": string };
+    success: { status: 200; body: { "revision": number; "data": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "unavailable";
+  };
   "profile.away.get": {
     params: undefined;
     query: undefined;

@@ -2,7 +2,7 @@
 // S3-O2, S3-O4, S3-O5, S3-I1, S3-I3, S3-K). All texts are invented.
 import { createHash } from "node:crypto";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -142,13 +142,13 @@ describe("encodeDataParts and decodeDataParts", () => {
     expect(decoded).toHaveLength(parts.length);
   });
 
-  it("round-trips any parts (property, S3-K2 property 4)", () => {
+  it("round-trips any parts (property, S3-K2 property 4)", async () => {
     const part = fc.record({
       kind: fc.constantFrom(...DATA_PART_KINDS),
       text: fc.oneof(fc.string({ unit: "grapheme" }), fc.constantFrom(...INJECTIONS)),
       truncated: fc.boolean(),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(part, { maxLength: 12 }), (parts) => {
         const decoded = decodeDataParts(encodeDataParts(parts));
         expect(decoded).toEqual(parts);
@@ -206,8 +206,8 @@ describe("toolResultPart (S3-I1, S3-O4)", () => {
     expect(padded.truncated).toBe(false);
   });
 
-  it("removes every character the paragraph parser refuses as control or invisible", () => {
-    fc.assert(
+  it("removes every character the paragraph parser refuses as control or invisible", async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: "binary" }), (text) => {
         const cleaned = removeZ10(text);
         const rule = parseParagraph(`x${cleaned}`);

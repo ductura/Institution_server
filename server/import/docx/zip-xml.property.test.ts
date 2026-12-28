@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS, IMPORT_READ_REJECT_CODES } from "../../contracts/index.ts";
@@ -84,8 +84,8 @@ function pathIsSafe(name: string): boolean {
 }
 
 describe("OSN-B2 reader properties", () => {
-  it("a mutated corpus file is read in full or refused with a known code", () => {
-    fc.assert(
+  it("a mutated corpus file is read in full or refused with a known code", async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: corpus.length - 1 }),
         fc.array(mutation, { minLength: 1, maxLength: 4 }),
@@ -98,7 +98,7 @@ describe("OSN-B2 reader properties", () => {
     );
   });
 
-  it("an entry name is accepted exactly when the independent path rule accepts it", () => {
+  it("an entry name is accepted exactly when the independent path rule accepts it", async () => {
     const piece = fc.constantFrom(
       "a",
       "word",
@@ -115,7 +115,7 @@ describe("OSN-B2 reader properties", () => {
       "C:",
       "%2e",
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(piece, { minLength: 1, maxLength: 5 }), fc.boolean(), (pieces, lead) => {
         const name = (lead ? "/" : "") + pieces.join("/");
         const opened = openZip(
@@ -128,7 +128,7 @@ describe("OSN-B2 reader properties", () => {
     );
   });
 
-  it("any text is either read or refused with an XML code", () => {
+  it("any text is either read or refused with an XML code", async () => {
     const token = fc.constantFrom(
       "<a",
       ">",
@@ -150,7 +150,7 @@ describe("OSN-B2 reader properties", () => {
       "č",
       " ",
     );
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(token, { maxLength: 24 }),
         fc.string({ maxLength: 8 }),

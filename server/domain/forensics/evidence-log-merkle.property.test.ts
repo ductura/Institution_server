@@ -168,13 +168,18 @@ describe("leaf order", () => {
     return x.length < y.length;
   }
 
-  test.prop([entries, fc.nat()])("does not depend on the order of the input", (list, seed) => {
-    const shuffled = fc.sample(fc.shuffledSubarray(list, { minLength: list.length }), {
-      numRuns: 1,
-      seed,
-    })[0]!;
-    expect(orderEvidenceLogEntries(shuffled)).toEqual(orderEvidenceLogEntries(list));
-  });
+  test.prop([entries, fc.nat()])(
+    "does not depend on the order of the input",
+    async (list, seed) => {
+      const shuffled = (
+        await fc.sample(fc.shuffledSubarray(list, { minLength: list.length }), {
+          numRuns: 1,
+          seed,
+        })
+      )[0]!;
+      expect(orderEvidenceLogEntries(shuffled)).toEqual(orderEvidenceLogEntries(list));
+    },
+  );
 
   test.prop([entries])("is ascending by time, then by UTF-8 bytes of the receipt id", (list) => {
     const ordered = orderEvidenceLogEntries(list);

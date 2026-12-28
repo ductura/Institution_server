@@ -6,7 +6,7 @@
 // `app.worker_attach_receipt_signature` in memory. Every value is invented.
 import { createHash } from "node:crypto";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import type {

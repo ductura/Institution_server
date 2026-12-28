@@ -1,6 +1,6 @@
 import { createFakeClock } from "@ductura/test-fakes/clock";
 import { createFakeTsa, createTestPki } from "@ductura/test-fakes/tsa";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {

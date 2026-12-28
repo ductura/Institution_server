@@ -1,7 +1,7 @@
 // DAN-852-2a (contract Ductus#1836 c.6943486866): whatever the database
 // throws never becomes a code and never escapes the port, and a returned
 // string becomes a code exactly when it has the code's form.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { createInstitutionCourses } from "./institution-courses.ts";

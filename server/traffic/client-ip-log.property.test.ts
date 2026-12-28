@@ -1,7 +1,7 @@
 // DAN-831-1: whatever clientIpOf writes passes the `ip` field of the log
 // catalogue unchanged, so a traffic record is never refused for its address.
 // Documentation ranges only: 192.0.2.0/24, 203.0.113.0/24 and 2001:db8::/32.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { checkEvent } from "../log/index.ts";
@@ -37,8 +37,8 @@ const recordWith = (ip: string) => ({
 });
 
 describe("client IP in the traffic record", () => {
-  it("passes the catalogue for every address clientIpOf can write", () => {
-    fc.assert(
+  it("passes the catalogue for every address clientIpOf can write", async () => {
+    await fc.assert(
       fc.property(remote, (address) => {
         const ip = resolveClientIp(address, undefined, NO_TRUSTED_PROXIES);
         expect(ip).not.toBeNull();

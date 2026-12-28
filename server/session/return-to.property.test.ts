@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect, it } from "vitest";
 
 import { safeReturnTo } from "./return-to.ts";
@@ -28,8 +28,8 @@ const candidate = fc.array(piece, { maxLength: 12 }).map((parts) => parts.join("
 
 // Ported from @fast-check/vitest test.prop to fc.assert(fc.property(...)):
 // same arbitrary and assertions, the default 100 runs either way.
-it("never leaves the origin and never starts with // or /\\", () => {
-  fc.assert(
+it("never leaves the origin and never starts with // or /\\", async () => {
+  await fc.assert(
     fc.property(
       fc.oneof(
         candidate,

@@ -1,5 +1,5 @@
 import { Value } from "@sinclair/typebox/value";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -91,9 +91,9 @@ describe("import manifest v2: schema and reader agree", () => {
     );
   }
 
-  it("whatever the reader accepts, the schema accepts; the schema accepts more only where it cannot speak", () => {
+  it("whatever the reader accepts, the schema accepts; the schema accepts more only where it cannot speak", async () => {
     const seen = { accepted: 0, rejected: 0 };
-    fc.assert(
+    await fc.assert(
       fc.property(manifest, (value) => {
         const read = parseImportManifestV2(value).ok;
         const schema = Value.Check(ImportManifestV2, value);

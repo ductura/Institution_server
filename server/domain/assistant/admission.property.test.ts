@@ -2,7 +2,7 @@
 // any key outside the closed set, at any level, or with a Z4 field never
 // reaches begin_request. The harness calls a counting stand-in for
 // begin_request exactly when admission passes, as the route will.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { type AdmissionContext, admitAssistantRequest } from "./admission.ts";
@@ -51,8 +51,8 @@ describe("closed key set, property", () => {
     expect(run(VALID)).toEqual({ calls: 1, outcome: null });
   });
 
-  it("an extra top-level key never reaches begin_request", () => {
-    fc.assert(
+  it("an extra top-level key never reaches begin_request", async () => {
+    await fc.assert(
       fc.property(extraKey, anyValue, (key, value) => {
         const body: Record<string, unknown> = { ...VALID };
         Object.defineProperty(body, key, {
@@ -66,16 +66,16 @@ describe("closed key set, property", () => {
     );
   });
 
-  it("a Z4 field, with any value, never reaches begin_request", () => {
-    fc.assert(
+  it("a Z4 field, with any value, never reaches begin_request", async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...CLIENT_CONTROLLED_KEYS), anyValue, (key, value) => {
         expect(run({ ...VALID, [key]: value })).toEqual({ calls: 0, outcome: "invalid_request" });
       }),
     );
   });
 
-  it("an object or array in place of any value never reaches begin_request", () => {
-    fc.assert(
+  it("an object or array in place of any value never reaches begin_request", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...ASSISTANT_REQUEST_KEYS),
         fc.oneof(
@@ -92,8 +92,8 @@ describe("closed key set, property", () => {
     );
   });
 
-  it("dropping any key never reaches begin_request", () => {
-    fc.assert(
+  it("dropping any key never reaches begin_request", async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...ASSISTANT_REQUEST_KEYS), (key) => {
         const body: Record<string, unknown> = { ...VALID };
         delete body[key];
