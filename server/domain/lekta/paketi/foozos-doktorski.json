@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "foozos",
   "profil": "foozos-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foozos/drafts/foozos-doktorski.json",
-      "sha256": "514e8a498cafb00b4ec9a3fbe6a1d7e3046c3f8d65e2fa3eda316d2af4f4d56b"
+      "sha256": "9a2c0121eb4f03ec5a6f6bad2d5f772aaf0a2a6954826e3b0186d4c9479e302b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
@@ -220,7 +220,9 @@
       "opis": "Najveća duljina sažetka (znakovi s razmacima)",
       "vrijednost": {
         "hrMaxChars": 1800,
-        "bilingual": true
+        "bilingual": true,
+        "enMaxChars": 1800,
+        "spaces": "included"
       },
       "status": "potvrdeno",
       "izvor": {

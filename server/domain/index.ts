@@ -86,6 +86,7 @@ export { parseFormula, type FormulaNode } from "./sheet/formula/index.ts";
 // SRV-V14-SHEET-EVIDENCE: the steps of a spreadsheet work and its snapshot bytes, for the evidence branch.
 export {
   MAX_SHEET_SNAPSHOT_BYTES,
+  SHEET_REVISION_ZERO_SHA256,
   SHEET_STEP_FORMAT_V1,
   applySheetSteps,
   parseSheetSteps,
@@ -111,6 +112,7 @@ export * from "./faculty-profiles/index.ts";
 // DAN-1678: what the exports print for the citations of a work, in every style of a faculty.
 export {
   hasCitations,
+  uncitedSourceIds,
   isKnownPrintVersion,
   KNOWN_PRINT_VERSIONS,
   PRINTED_STYLE_IDS,

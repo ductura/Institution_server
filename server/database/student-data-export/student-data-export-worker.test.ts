@@ -5,6 +5,8 @@
 // database answers are faked; every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { RECORDED_PRINT_VERSION } from "../../domain/index.ts";
+
 import { createOwnStudentDataExportWorker, createStudentDataExportWorker } from "./index.ts";
 
 const EXPORT_ID = "11111111-1111-4111-8111-111111111111";
@@ -102,7 +104,20 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
   const foreign = (over: Record<string, unknown> = {}) =>
     segment({ segmentHash: "b".repeat(64), payload: null, signature: null, own: false, ...over });
 
-  const reads = (teams: Record<string, unknown>[], evidence: Record<string, unknown>[]) =>
+  const style = (over: Record<string, unknown> = {}) => ({
+    documentId: "rad-tima",
+    submissionId: null,
+    citationStyle: "ieee",
+    printVersion: null,
+    ...over,
+  });
+  const STYLES = [style({ documentId: "rad-sam", citationStyle: "apa", printVersion: 1 }), style()];
+  const reads = (
+    teams: Record<string, unknown>[],
+    evidence: Record<string, unknown>[],
+    styles: Record<string, unknown>[] = STYLES,
+    submissions: Record<string, unknown>[] = [],
+  ) =>
     createOwnStudentDataExportWorker({
       query: async (text: string) => ({
         rows: text.includes("worker_own_student_data_export_works(")
@@ -111,7 +126,11 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
             ? teams
             : text.includes("worker_own_student_data_export_evidence(")
               ? evidence
-              : [],
+              : text.includes("worker_own_student_data_export_citation_styles(")
+                ? styles
+                : text.includes("worker_own_student_data_export_submission_documents(")
+                  ? submissions
+                  : [],
       }),
     } as never).ownReads(EXPORT_ID);
 
@@ -142,5 +161,53 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
     ["another member's segment in an individual work", [], [foreign({ documentId: "rad-sam" })]],
   ])("refuses %s", async (_what, teams, evidence) => {
     expect(await reads(teams, evidence)).toEqual({ status: "unavailable" });
+  });
+
+  // NOVO-7 (DAN-1679): the package prints a text only under the style the database gives for it.
+  const SUBMISSION = "00000000-0000-4000-8000-0000000005e1";
+  const submission = {
+    submissionId: SUBMISSION,
+    documentId: "rad-sam",
+    artifactSha256: "a".repeat(64),
+  };
+  const ofSubmission = (over: Record<string, unknown> = {}) =>
+    style({ documentId: "rad-sam", submissionId: SUBMISSION, printVersion: 1, ...over });
+
+  it("gives every work and submission its style and print version", async () => {
+    const read = await reads(
+      [],
+      [],
+      [...STYLES, ofSubmission({ citationStyle: "stil-koji-dolazi", printVersion: 0 })],
+      [submission],
+    );
+    if (read.status !== "ok") throw new Error("unavailable");
+    expect(read.reads.works.map((w) => w.print)).toEqual([
+      { citationStyle: "apa", printVersion: 1 },
+      // Nothing holds: as of now.
+      { citationStyle: "ieee", printVersion: RECORDED_PRINT_VERSION },
+    ]);
+    // A style this code does not know yet is printed as in the work's own export.
+    expect(read.reads.submissionDocuments.map((d) => d.print)).toEqual([
+      { citationStyle: "fpzg", printVersion: null },
+    ]);
+  });
+
+  it.each([
+    ["a work without a style", [STYLES[0]!, ofSubmission()]],
+    ["a submission without a style", STYLES],
+    [
+      "the style of a submission of another work",
+      [...STYLES, ofSubmission({ documentId: "rad-tima" })],
+    ],
+    [
+      "the style of a work that is not listed",
+      [...STYLES, ofSubmission(), style({ documentId: "x" })],
+    ],
+    ["a style twice", [...STYLES, ofSubmission(), style()]],
+    ["a submission with no style in its row", [...STYLES, ofSubmission({ citationStyle: null })]],
+    ["a submission with no print version", [...STYLES, ofSubmission({ printVersion: null })]],
+    ["a print version that is no number", [...STYLES, ofSubmission({ printVersion: "1" })]],
+  ])("refuses %s", async (_what, styles) => {
+    expect(await reads([], [], styles, [submission])).toEqual({ status: "unavailable" });
   });
 });

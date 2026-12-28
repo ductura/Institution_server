@@ -72,6 +72,9 @@ const EXPLAIN_BODY = EXPLAIN.responses.find((response) => response.status === 20
 // one revision from its ranges, with the access, the 404 and the query of the
 // ranges. The server does not yet compare the ranges with the signed record of the
 // work, and says so in every answer.
+// ED-POB-37: a range may belong to a note of a block (`note`) only with `notes`
+// (server/settings/origin-segment-notes.ts, off unless the operator turns it on).
+// Without it `note` is 422 and the answers are byte for byte those of before.
 const SHARES = ROUTES.find((route) => route.id === "work.origin-shares.get")!;
 const SHARES_BODY = SHARES.responses.find((response) => response.status === 200)!.body!;
 const BODY_TIMEOUT_MS = 5_000;
@@ -179,8 +182,9 @@ function unavailable(
 export function createOriginCompositionRoutesFor(
   { withActor }: { withActor: WithActor },
   typedBound: TypedBound = null,
+  notes = false,
 ): Route[] {
-  const origin = createOriginKind(withActor, typedBound);
+  const origin = createOriginKind(withActor, typedBound, notes);
   return [
     {
       contract: GET,
@@ -250,7 +254,13 @@ export function createOriginCompositionRoutesFor(
           if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
           return unavailable(response, new Error("origin shares unavailable"), SHARES.id);
         }
-        const body = { ...result.shares, comparedWithSignedRecord: false };
+        const { countVersion, ...shares } = result.shares;
+        const body = {
+          ...shares,
+          comparedWithSignedRecord: false,
+          // A revision counted with its notes always says so; the field is otherwise sent only with `notes`.
+          ...(countVersion !== null && (notes || countVersion === 2) ? { countVersion } : {}),
+        };
         if (!Value.Check(SHARES_BODY, body)) {
           return unavailable(response, new Error("invalid origin shares"), SHARES.id);
         }
@@ -278,6 +288,9 @@ export function createOriginCompositionRoutesFor(
         }
         const input = json.value as RecordInput;
         if (input.segments.some((segment) => segment.end <= segment.start)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        if (!notes && input.segments.some((segment) => segment.note !== undefined)) {
           return sendProblem(response, 422, "invalid_input");
         }
         const lektaEdits = input.lektaEdits ?? [];

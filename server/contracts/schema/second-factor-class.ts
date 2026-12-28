@@ -54,6 +54,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["settings.values.put", "admin_and_teacher"],
   ["support.problem-report-status.post", "admin_and_teacher"],
   ["support.problem-reports.get", "admin_and_teacher"],
+  ["work.retention.get", "admin_and_teacher"],
 
   ["course.weekly-plan-material.get", "teacher"],
   ["notifications.assessment-objections.list.get", "teacher"],
@@ -65,6 +66,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["practice.signoffs.get", "teacher"],
   ["teacher.course-action-log.get", "teacher"],
   ["work.export-pdf.get", "teacher"],
+  ["work.export-pdf-with-uncited.get", "teacher"],
 
   ["analysis.catalogue.get", "none"],
   ["analysis.runs.post", "none"],
@@ -148,6 +150,8 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["profile.my-data-exports.post", "none"],
   ["profile.presence.get", "none"],
   ["profile.presence.put", "none"],
+  ["profile.appearance.get", "none"],
+  ["profile.appearance.put", "none"],
   ["profile.self-note-key-checked.delete", "none"],
   ["profile.self-note-key.delete", "none"],
   ["profile.self-note-key.get", "none"],

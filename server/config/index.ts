@@ -11,5 +11,6 @@ export {
   shutdownGraceMs,
   shutdownProblems,
 } from "./environment.ts";
+export { COMPONENTS_SHA256 } from "./components.ts";
 export { SERVER_VERSION } from "./version.ts";
 export { releaseOf } from "./release.ts";

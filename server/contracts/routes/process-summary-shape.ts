@@ -33,5 +33,26 @@ export const ProcessSummaryV1 = closed({
     evidenceKind: Type.Literal("observed"),
     items: Type.Array(closed({ previousEndedAt: Minute, nextStartedAt: Minute })),
   }),
+  // OS-2: the client's own statement, shown as declared. Since 1.509.0.
+  stepsNotReceived: Type.Optional(
+    Type.Object(
+      {
+        evidenceKind: Type.Literal("declared"),
+        items: Type.Array(
+          closed({ previousEndedAt: Type.Optional(Minute), nextStartedAt: Minute }),
+          { minItems: 1 },
+        ),
+      },
+      {
+        additionalProperties: false,
+        description:
+          "Where the client stated that earlier steps were not received, in the order of the " +
+          "record: the last recorded minute before (absent before the first segment) and the " +
+          "first after. It names no cause, no number of steps and nothing of the writer. " +
+          "Present only when the record has such a statement; `recordState` is then " +
+          "`has_gaps`. The same for owner and teacher. Since 1.509.0.",
+      },
+    ),
+  ),
   recordState: Type.Union([Type.Literal("complete"), Type.Literal("has_gaps")]),
 });

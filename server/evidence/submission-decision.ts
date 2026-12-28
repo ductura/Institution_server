@@ -35,7 +35,6 @@ export type SubmissionDecision =
       decision: "submit";
       artifactSha256: string;
       evidenceHeadSegmentHash: string;
-      evidenceRecord: "continuous";
     }
   | { decision: "blocked"; reason: SubmissionBlockReason }
   | { decision: "retry"; stage: "chain" | "storage" | "verification" };
@@ -48,7 +47,6 @@ export function decideSubmission(outcome: EvidenceReconstructionOutcome): Submis
         decision: "submit",
         artifactSha256: outcome.documentSha256,
         evidenceHeadSegmentHash: outcome.head.segmentHash,
-        evidenceRecord: "continuous",
       };
     case "mismatch":
       return {

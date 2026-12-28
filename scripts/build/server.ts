@@ -1,6 +1,7 @@
 // Bundles the server, its static PDF import worker and the worker process into adjacent files.
 // pg-native stays out because pg loads it only on request.
-import { realpathSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +39,14 @@ export async function buildServer(
       js: 'import { createRequire as __bannerCreateRequire } from "node:module"; const require = __bannerCreateRequire(import.meta.url);',
     },
     logLevel: "warning",
+    // R-189: server/config/components.ts, recorded with every submission.
+    define: {
+      ducturaComponentsSha256: JSON.stringify(
+        createHash("sha256")
+          .update(readFileSync(resolve(root, "pnpm-lock.yaml")))
+          .digest("hex"),
+      ),
+    },
   };
   const workerOutfile = resolve(root, dirname(outfile), PDF_WORKER_OUTFILE);
   const processOutfile = resolve(root, dirname(outfile), WORKER_OUTFILE);

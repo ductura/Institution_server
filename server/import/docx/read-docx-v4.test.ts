@@ -581,6 +581,53 @@ describe("readDocxV4: equations (FORM-OMML-UVOZ-SRV)", () => {
     expect(json).not.toContain("inlineFormula");
   });
 
+  it("keeps a letter after LaTeX left as text apart from its last command", () => {
+    const line =
+      m(t("α")) + run("raste, ") + m(t("α")) + m(t("x")) + run(" i ") + m(t("α")) + run(", 2");
+    const text = "\\alpha raste, \\alpha x i \\alpha, 2";
+    const read = readOk(
+      pack(
+        para(line, '<w:pStyle w:val="Heading1"/>') +
+          table(row(cell(para(line)))) +
+          para(run("Tekst") + note("1")),
+        {
+          ns: M_NS,
+          documentRels: rel("rId5", "footnotes", "footnotes.xml"),
+          extra: {
+            "word/footnotes.xml": strToU8(
+              footnotesXml(footnote("1", para(line))).replace(
+                `<w:footnotes ${W}>`,
+                `<w:footnotes ${W} ${M_NS}>`,
+              ),
+            ),
+          },
+        },
+      ),
+    );
+    const [heading, cells, body] = read.content.nodes as unknown as {
+      children: { text?: string }[];
+      rows: string[][];
+    }[];
+    expect(heading?.children.map((child) => child.text).join("")).toBe(text);
+    expect(cells?.rows).toEqual([[text]]);
+    expect(body?.children[1]?.text).toBe(text);
+  });
+
+  it("adds no space beside a formula node, a word that only looks like a command or a bracket", () => {
+    const read = readOk(
+      pack(
+        para(m(t("α")) + run("raste")) +
+          para(run("\\alpha") + run("raste"), '<w:pStyle w:val="Heading1"/>') +
+          para(m(fraction) + run("raste"), '<w:pStyle w:val="Heading1"/>'),
+        options,
+      ),
+    );
+    const texts = (read.content.nodes as unknown as { children: { text?: string }[] }[]).map((n) =>
+      n.children.map((child) => child.text ?? "").join(""),
+    );
+    expect(texts).toEqual(["raste", "\\alpharaste", "\\frac{a}{b}raste"]);
+  });
+
   it("counts an empty equation and one above the length limit, never cutting it", () => {
     const longTex = "x".repeat(20_001);
     const read = readOk(pack(para(m("") + m(t(longTex)) + run("Kraj")), options));

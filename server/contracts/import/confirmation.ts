@@ -65,6 +65,8 @@ export type ImportConfirmContextV1 = Readonly<{
   currentRevision: number;
   /** False when the work no longer takes imports (assignment switch D-282, submitted, locked, archived). */
   importAllowed: boolean;
+  /** Another import of the work was confirmed over the same base revision after this one was prepared (R-139). */
+  otherConfirmedSince?: boolean;
 }>;
 
 /** Codes only: a rejection never carries input content (D-198 t. 5). */
@@ -156,7 +158,12 @@ export function decideImportConfirmation(
     return reject("EXPIRED");
   if (context.importAllowed !== true) return reject("IMPORT_NOT_ALLOWED");
   // Revisions are integers; anything else on either side is treated as a changed revision.
-  if (!Number.isSafeInteger(record.baseRevision) || context.currentRevision !== record.baseRevision)
+  // Another import can be confirmed before its text reaches the same document.
+  if (
+    !Number.isSafeInteger(record.baseRevision) ||
+    context.currentRevision !== record.baseRevision ||
+    context.otherConfirmedSince === true
+  )
     return reject("REVISION_CHANGED");
   return { kind: "confirm" };
 }

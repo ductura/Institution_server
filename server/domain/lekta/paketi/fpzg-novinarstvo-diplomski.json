@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-novinarstvo-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
-      "sha256": "d77787a97db9ea6168f122a597b2f6d273868d9bead2987b4535041f38417b7d"
+      "sha256": "50d1ab0bffb80081ee423ad1b6b375ad1adfac1b145c89421d240aa7a98a7c01"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
@@ -404,6 +404,12 @@
       "podrucje": "structure",
       "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
       "vrijednost": {
+        "place": {
+          "summary-hr": "end",
+          "keywords-hr": "end",
+          "abstract": "end",
+          "keywords-en": "end"
+        },
         "order": [
           "originality-statement",
           "summary-hr",

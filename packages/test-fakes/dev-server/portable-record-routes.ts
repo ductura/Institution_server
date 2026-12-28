@@ -7,34 +7,41 @@
 // by server/downloads/portable-record.
 import { createHash } from "node:crypto";
 
-import type { Handlers } from "./server.ts";
+import type { Context, Handlers } from "./server.ts";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
+function record(
+  { state, account }: Pick<Context<"student.portable-record.get">, "state" | "account">,
+  asked: string,
+) {
+  if (account === null) return { error: "unauthorized" } as const;
+  const submissionId = asked.toLowerCase();
+  const work = LOWER_UUID.test(submissionId)
+    ? state.works.find(
+        (item) =>
+          item.studentId === account.id &&
+          item.submissionReceipt?.payload.submissionId === submissionId,
+      )
+    : undefined;
+  if (work === undefined) return { error: "not_found" } as const;
+  return {
+    status: 200 as const,
+    headers: {
+      "content-type": "application/zip",
+      "content-disposition": 'attachment; filename="prenosivi-zapis.zip"',
+      "cache-control": "private, no-store",
+      "x-content-sha256": createHash("sha256")
+        .update(`prenosivi-zapis-${submissionId}`)
+        .digest("hex"),
+    },
+  };
+}
+
 export const PORTABLE_RECORD_HANDLERS: Handlers = {
-  "student.portable-record.get": ({ state, account, params }) => {
-    if (account === null) return { error: "unauthorized" };
-    const submissionId = params.submissionId.toLowerCase();
-    const work = LOWER_UUID.test(submissionId)
-      ? state.works.find(
-          (item) =>
-            item.studentId === account.id &&
-            item.submissionReceipt?.payload.submissionId === submissionId,
-        )
-      : undefined;
-    if (work === undefined) return { error: "not_found" };
-    return {
-      status: 200,
-      headers: {
-        "content-type": "application/zip",
-        "content-disposition": 'attachment; filename="prenosivi-zapis.zip"',
-        "cache-control": "private, no-store",
-        "x-content-sha256": createHash("sha256")
-          .update(`prenosivi-zapis-${submissionId}`)
-          .digest("hex"),
-      },
-    };
-  },
+  "student.portable-record.get": (ctx) => record(ctx, ctx.params.submissionId),
+  // R-25: the same answer; the fake signs nothing and sends no bytes.
+  "student.portable-record-second.get": (ctx) => record(ctx, ctx.params.submissionId),
   // NF-S-EVID-IZVOZ-SRV: the evidence export of a work, only for the student
   // who owns it; anyone else (a teacher of the work too) and an unknown work
   // the same 404. The fake keeps no segments, so it answers the headers of the

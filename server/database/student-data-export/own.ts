@@ -1,5 +1,5 @@
 // NF-S-IZVOZ-SVE-SRV: the worker's reads of a person's own export of all
-// their works (migrations 20261223400000 and 20261227720000). Every read takes only the export id
+// their works (migrations 20261223400000, 20261227720000 and 20261228200000). Every read takes only the export id
 // and answers only while that self export is approved; the person comes from
 // the export row. The rows are checked here before they leave this folder; a
 // row of another form makes the whole read unavailable, never a partial
@@ -7,12 +7,22 @@
 // the clerk's export already uses (index.ts), which serve any approved export.
 import type { Pool } from "pg";
 
+import { RECORDED_PRINT_VERSION, type PrintedStyleId } from "../../domain/index.ts";
+import { printVersionOf, type PrintVersion } from "../settings/index.ts";
+import { printedStyleOf } from "../work-export/index.ts";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 const ACADEMIC_YEAR = /^\d{4}\/\d{4}$/;
 const DOCUMENT_ID_MAX = 256;
 
+/** Under what a text is printed: as in the work's own export (D-332, DAN-1684). */
+export type OwnExportPrint = {
+  citationStyle: PrintedStyleId;
+  /** null when a submission recorded none that can be read. */
+  printVersion: PrintVersion;
+};
 export type OwnExportKey = {
   keyId: string;
   keyVersion: string;
@@ -33,6 +43,8 @@ export type OwnExportWork = {
   latest: { revision: number; body: string; savedAt: string } | null;
   /** Set for a team's shared document; `submissionLeftOut`: a standing submission made without the person. */
   team: { holder: boolean; submissionLeftOut: boolean } | null;
+  /** Of the submission that holds, or of now when none does. */
+  print: OwnExportPrint;
   evidence: {
     evidencePackageId: string;
     evidenceDomainId: string;
@@ -48,6 +60,8 @@ export type OwnExportSubmissionDocument = {
   submissionId: string;
   documentId: string;
   artifactSha256: string;
+  /** Of the moment of the submission. */
+  print: OwnExportPrint;
 };
 export type OwnExportDeclaration = {
   documentId: string;
@@ -95,6 +109,9 @@ const EVIDENCE_SQL = `SELECT document_id AS "documentId", evidence_package_id AS
   FROM app.worker_own_student_data_export_evidence($1::uuid)`;
 const TEAM_WORKS_SQL = `SELECT document_id AS "documentId", holder, submission_left_out AS "submissionLeftOut"
   FROM app.worker_own_student_data_export_team_works($1::uuid)`;
+const STYLES_SQL = `SELECT document_id AS "documentId", submission_id::text AS "submissionId",
+       citation_style AS "citationStyle", print_version AS "printVersion"
+  FROM app.worker_own_student_data_export_citation_styles($1::uuid)`;
 const KEYS_SQL = `SELECT key_id AS "keyId", key_version AS "keyVersion", evidence_domain_id::text AS "domainId",
        key_base64url AS "keyBase64Url", ${iso("valid_from", "validFrom")}, ${iso("valid_to", "validTo")},
        ${iso("revoked_at", "revokedAt")}
@@ -136,7 +153,7 @@ function all<T>(rows: Row[], of: (row: Row) => T | undefined): T[] | undefined {
   return out;
 }
 
-function workOf(row: Row): OwnExportWork | undefined {
+function workOf(row: Row): Omit<OwnExportWork, "print"> | undefined {
   if (
     !documentId(row.workId) ||
     !text(row.workKind) ||
@@ -201,6 +218,32 @@ function keyOf(row: Row): OwnExportKey | undefined {
     validTo: row.validTo,
     revokedAt: row.revokedAt,
   };
+}
+
+type Prints = { works: Map<string, OwnExportPrint>; submissions: Map<string, OwnExportPrint> };
+
+/** The styles by work and by submission; a row twice or of another form fails the read. */
+function printsOf(rows: Row[]): Prints | undefined {
+  const prints: Prints = { works: new Map(), submissions: new Map() };
+  for (const { documentId: id, submissionId, citationStyle, printVersion } of rows) {
+    if (!documentId(id) || !text(citationStyle)) return undefined;
+    const ofWork = submissionId === null;
+    if (!ofWork && (typeof submissionId !== "string" || !UUID.test(submissionId))) return undefined;
+    const [into, key] = ofWork
+      ? [prints.works, id]
+      : [prints.submissions, `${submissionId as string} ${id}`];
+    if (into.has(key)) return undefined;
+    let version: PrintVersion;
+    try {
+      // A work without a submission that holds is printed as of now; a submission always has a number.
+      version =
+        ofWork && printVersion === null ? RECORDED_PRINT_VERSION : printVersionOf(printVersion);
+    } catch {
+      return undefined;
+    }
+    into.set(key, { citationStyle: printedStyleOf(citationStyle), printVersion: version });
+  }
+  return prints;
 }
 
 /** Marks the shared documents; a row of a work not listed or listed twice, or of another form, fails the read. */
@@ -288,39 +331,59 @@ export function createOwnStudentDataExportWorker(
     },
     async ownReads(exportId) {
       if (!UUID.test(exportId)) return FAIL;
-      const [workRows, submissionRows, declarationRows, evidenceRows, teamRows, keyRows] =
-        await Promise.all([
-          rowsOf(db, WORKS_SQL, exportId),
-          rowsOf(db, SUBMISSIONS_SQL, exportId),
-          rowsOf(db, DECLARATIONS_SQL, exportId),
-          rowsOf(db, EVIDENCE_SQL, exportId),
-          rowsOf(db, TEAM_WORKS_SQL, exportId),
-          rowsOf(db, KEYS_SQL, exportId),
-        ]);
+      const [
+        workRows,
+        submissionRows,
+        declarationRows,
+        evidenceRows,
+        teamRows,
+        styleRows,
+        keyRows,
+      ] = await Promise.all([
+        rowsOf(db, WORKS_SQL, exportId),
+        rowsOf(db, SUBMISSIONS_SQL, exportId),
+        rowsOf(db, DECLARATIONS_SQL, exportId),
+        rowsOf(db, EVIDENCE_SQL, exportId),
+        rowsOf(db, TEAM_WORKS_SQL, exportId),
+        rowsOf(db, STYLES_SQL, exportId),
+        rowsOf(db, KEYS_SQL, exportId),
+      ]);
       if (
         workRows === undefined ||
         submissionRows === undefined ||
         declarationRows === undefined ||
         evidenceRows === undefined ||
         teamRows === undefined ||
+        styleRows === undefined ||
         keyRows === undefined
       ) {
         return FAIL;
       }
-      const works = all(workRows, workOf);
-      const submissionDocuments = all(submissionRows, (row) =>
-        typeof row.submissionId === "string" &&
-        UUID.test(row.submissionId) &&
-        documentId(row.documentId) &&
-        typeof row.artifactSha256 === "string" &&
-        SHA256.test(row.artifactSha256)
+      const prints = printsOf(styleRows);
+      if (prints === undefined) return FAIL;
+      const works = all(workRows, (row) => {
+        const work = workOf(row);
+        const print = work && prints.works.get(work.workId);
+        return work && print && { ...work, print };
+      });
+      const submissionDocuments = all(submissionRows, (row) => {
+        const print = prints.submissions.get(
+          `${String(row.submissionId)} ${String(row.documentId)}`,
+        );
+        return print !== undefined &&
+          typeof row.submissionId === "string" &&
+          UUID.test(row.submissionId) &&
+          documentId(row.documentId) &&
+          typeof row.artifactSha256 === "string" &&
+          SHA256.test(row.artifactSha256)
           ? {
               submissionId: row.submissionId,
               documentId: row.documentId,
               artifactSha256: row.artifactSha256,
+              print,
             }
-          : undefined,
-      );
+          : undefined;
+      });
       const declarations = all(declarationRows, (row) => {
         const revision = revisionOf(row.revision);
         return documentId(row.documentId) &&
@@ -342,6 +405,8 @@ export function createOwnStudentDataExportWorker(
         submissionDocuments === undefined ||
         declarations === undefined ||
         keys === undefined ||
+        prints.works.size !== works.length ||
+        prints.submissions.size !== submissionDocuments.length ||
         !withTeams(works, teamRows) ||
         !withEvidence(works, evidenceRows)
       ) {

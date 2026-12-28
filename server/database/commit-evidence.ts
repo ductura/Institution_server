@@ -70,23 +70,32 @@ export type EvidenceCommitInput = {
    */
   aiTransferLinks: readonly EvidenceAiTransferLink[] | null;
   /** Extracted only from verified v4 bytes covered by the signed segmentHash. */
-  studioLinks?: readonly {
-    importId: string;
-    packageHash: string;
-    blockIds: readonly string[];
-    exportedAt: string;
-    projectionHashes: readonly string[];
-  }[];
+  studioLinks?: readonly EvidenceStudioLink[];
   /**
    * F4-EDI-R05-SRV: how the revision resolved a conflict with an earlier base,
    * or null. The RPC stores it with an accepted revision only, and a retry
    * must send the same value.
    */
   resolution: EvidenceRevisionResolution | null;
+  /**
+   * OPORAVAK-SLANJA: true when the client states that earlier steps from its
+   * device were not received before this revision; absent is false. Stored with
+   * an accepted revision only, and a retry must send the same value.
+   */
+  stepsNotReceived?: boolean;
 };
 
 /** The resolution of a conflict, as the RPC takes it: the local text was kept over that base. */
 export type EvidenceRevisionResolution = { kind: "keep_local"; conflictBaseRevision: number };
+
+/** One explicit Studio import of a segment, matched against its immutable receipt. */
+export type EvidenceStudioLink = {
+  importId: string;
+  packageHash: string;
+  blockIds: readonly string[];
+  exportedAt: string;
+  projectionHashes: readonly string[];
+};
 
 /** One link of a v4 event to its AI transfer record, as the RPC takes it. */
 export type EvidenceAiTransferLink = { aiTransferId: string; aiTransferSha256: string };
@@ -118,6 +127,16 @@ export type EvidenceCommitSigning = "inline" | "deferred";
 
 /** The port the evidence area commits through; each call is one transaction. */
 export type EvidenceCommitter = CommitContextReader & {
+  /**
+   * Whether every link has its receipt in this document, asked before the
+   * segment's steps are checked; null when it could not be read. `commit`
+   * asks again in its own transaction, and only that answer accepts.
+   */
+  studioReceiptsMatch(
+    token: string,
+    documentId: string,
+    links: readonly EvidenceStudioLink[],
+  ): Promise<boolean | null>;
   commit(
     token: string,
     input: EvidenceCommitInput,
@@ -127,7 +146,7 @@ export type EvidenceCommitter = CommitContextReader & {
 
 const COMMIT_SQL = `SELECT outcome, committed_revision, receipt_payload, receipt_id, signature,
        current_revision, document_hash, head_segment_hash, last_sequence_to, resolution
-  FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::jsonb, $11::jsonb)`;
+  FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::jsonb, $11::jsonb, $12::boolean)`;
 const ATTACH_SQL = "SELECT outcome FROM app.attach_receipt_signature($1::uuid, $2, $3::jsonb)";
 const BIND_SQL = "SELECT collaboration.bind_suggestion_application($1, $2) AS bound";
 type Row = Record<string, unknown>;
@@ -210,6 +229,7 @@ async function returnedReceipt(row: Row, input: EvidenceCommitInput) {
   if (
     payload.documentId !== input.documentId ||
     payload.clientTransactionId !== input.clientTransactionId ||
+    payload.evidenceSchema !== input.descriptor.evidenceSchema ||
     payload.segmentHash !== input.descriptor.segmentHash ||
     payload.segmentId !== input.descriptor.segmentId ||
     payload.evidencePackageId !== input.context.evidencePackageId ||
@@ -315,6 +335,28 @@ async function bindSuggestionApplication(
   await tx.query(BIND_SQL, [input.documentId, input.baseRevision + 1]);
 }
 
+async function studioReceiptsMatch(
+  tx: ActorTransaction,
+  documentId: string,
+  links: readonly EvidenceStudioLink[],
+): Promise<boolean> {
+  for (const link of links) {
+    const checked = await tx.query<{ matched: boolean }>(
+      "SELECT collaboration.studio_receipt_matches($1::text,$2::uuid,$3::text,$4::text[],$5::timestamptz,$6::text[]) AS matched",
+      [
+        documentId,
+        link.importId,
+        link.packageHash,
+        link.blockIds,
+        link.exportedAt,
+        link.projectionHashes,
+      ],
+    );
+    if (checked.rows.length !== 1 || checked.rows[0]?.matched !== true) return false;
+  }
+  return true;
+}
+
 async function runCommit(
   tx: ActorTransaction,
   signer: ReceiptSigner,
@@ -323,20 +365,8 @@ async function runCommit(
 ): Promise<EvidenceCommitOutcome> {
   // Same actor transaction, before reserving either an inline or deferred
   // signature. A retry must match the immutable receipt too.
-  for (const link of input.studioLinks ?? []) {
-    const checked = await tx.query<{ matched: boolean }>(
-      "SELECT collaboration.studio_receipt_matches($1::text,$2::uuid,$3::text,$4::text[],$5::timestamptz,$6::text[]) AS matched",
-      [
-        input.documentId,
-        link.importId,
-        link.packageHash,
-        link.blockIds,
-        link.exportedAt,
-        link.projectionHashes,
-      ],
-    );
-    if (checked.rows.length !== 1 || checked.rows[0]?.matched !== true)
-      return { status: "invalid" };
+  if (!(await studioReceiptsMatch(tx, input.documentId, input.studioLinks ?? []))) {
+    return { status: "invalid" };
   }
   const { rows } = await tx.query<Row>(COMMIT_SQL, [
     input.context.evidencePackageId,
@@ -362,6 +392,7 @@ async function runCommit(
           kind: input.resolution.kind,
           conflictBaseRevision: input.resolution.conflictBaseRevision,
         }),
+    input.stepsNotReceived === true,
   ]);
   const row = rows.length === 1 ? rows[0] : undefined;
   if (row === undefined) return fault("repository", "commit_rows");
@@ -413,6 +444,13 @@ export function createEvidenceCommitter(
 ): EvidenceCommitter {
   return {
     ...createCommitContextReader(withActor),
+    async studioReceiptsMatch(token, documentId, links) {
+      try {
+        return await withActor(token, (tx) => studioReceiptsMatch(tx, documentId, links));
+      } catch {
+        return null;
+      }
+    },
     async commit(token, input, signing = "inline") {
       try {
         return await withActor(token, (tx) => runCommit(tx, signer, input, signing));

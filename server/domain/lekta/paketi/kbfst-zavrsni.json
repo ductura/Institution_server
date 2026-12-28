@@ -1,0 +1,276 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "kbfst",
+  "profil": "kbfst-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kbfst/drafts/kbfst-zavrsni.json",
+      "sha256": "2e96196b7f30d190f7b964f931e6e8f8edbf9d12da5e3690b3020a7c4c391757"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+      "sha256": "fd73c5e3abcb1ab5cbff426e3f997742eefe42d90709be88b23259efc542eb5b",
+      "sourceId": "kbfst-pravila-citiranja-2026"
+    },
+    {
+      "datoteka": "data/sources/kbfst/kbfst-trz-prijediplomski-elaborat-2026.pdf",
+      "sha256": "e679c71103dff785ec02ec812b7c6f14f4c0a229d696fd0d81fcd289c48ef8cf",
+      "sourceId": "kbfst-trz-prijediplomski-elaborat-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kbfst-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman; za grčke i hebrejske tekstove rabe se fontovi koji",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "12 (osnovni tekst); 11 (sažetci, ključne riječi i izdvojeni citati); 10 (bilješke)",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "1,5 (osnovni tekst); 1 (bilješke i izdvojeni citati)",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--footnote-font",
+      "podrucje": "format",
+      "opis": "Vrsta slova bilježaka",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-zavrsni--footnote-font",
+      "checkId": "footnote-font",
+      "label": "Vrsta slova bilježaka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Times New Roman; za grčke i hebrejske tekstove rabe se fontovi koji",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova bilježaka",
+      "vrijednost": [
+        10
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova bilježaka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "12 (osnovni tekst); 11 (sažetci, ključne riječi i izdvojeni citati); 10 (bilješke)",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje obostrano",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored bilježaka",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3, tablica"
+      },
+      "ruleId": "kbfst-zavrsni--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored bilježaka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "1,5 (osnovni tekst); 1 (bilješke i izdvojeni citati)",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3, tablica",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblik naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "bold": true
+          },
+          "2": {
+            "uppercase": true,
+            "italic": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 3.1"
+      },
+      "ruleId": "kbfst-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblik naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "dvije brojke; verzal, kurziv, nije",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 3.1",
+      "scored": true
+    },
+    {
+      "id": "kbfst-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 2"
+      },
+      "ruleId": "kbfst-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Rad u pravilu sadrži ove dijelove, ovim redom:",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 2",
+      "scored": false
+    },
+    {
+      "id": "kbfst-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja",
+      "vrijednost": [
+        "uvod",
+        "zakljucak",
+        "bibliografija"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "lokator": "pogl. 2"
+      },
+      "ruleId": "kbfst-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "uvod, razradu u poglavljima i zaključak;",
+      "sourceId": "kbfst-pravila-citiranja-2026",
+      "sourcePage": "pogl. 2",
+      "scored": false
+    },
+    {
+      "id": "kbfst-zavrsni--char-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg",
+      "vrijednost": {
+        "min": 54000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-trz-prijediplomski-elaborat-2026.pdf",
+        "lokator": "odjeljak 2.11."
+      },
+      "ruleId": "kbfst-zavrsni--char-count",
+      "checkId": "char-count",
+      "label": "Najmanji opseg",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad, pisan znanstvenom metodom, treba sadržavati najmanje 30 autorskih kartica.",
+      "sourceId": "kbfst-trz-prijediplomski-elaborat-2026",
+      "sourcePage": "odjeljak 2.11.",
+      "scored": false
+    }
+  ]
+}

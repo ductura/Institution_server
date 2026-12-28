@@ -1,0 +1,49 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "tvz",
+  "profil": "tvz-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "tvz",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/tvz/drafts/tvz-zavrsni.json",
+      "sha256": "65f82959ce929ec51b6b91afa4ecdcaa0a11e7e5a92042c3582f31d1f4936fef"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/tvz/tvz-pravilnik-studiranje-2026.pdf",
+      "sha256": "28e4f99a60181c01e4ac025a3100af213bbef03534eaa631d1714e06196a0be3",
+      "sourceId": "tvz-pravilnik-studiranje-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "tvz-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg od uvoda do zaključka",
+      "vrijednost": {
+        "min": 25
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/tvz/tvz-pravilnik-studiranje-2026.pdf",
+        "lokator": "Članak 47. stavak 7., PDF str. 26"
+      },
+      "ruleId": "tvz-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Najmanji opseg od uvoda do zaključka",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Završni rad mora imati minimalno 25 stranica, a diplomski rad 45 stranica od uvoda do zaključka rada.",
+      "sourceId": "tvz-pravilnik-studiranje-2026",
+      "sourcePage": "Članak 47. stavak 7., PDF str. 26",
+      "scored": false
+    }
+  ]
+}

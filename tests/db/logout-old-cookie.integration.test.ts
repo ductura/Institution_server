@@ -8,6 +8,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPOSE_DATABASE_URL } from "../../scripts/lokalno/index.ts";
+import { SERVER_VERSION } from "../../server/config/index.ts";
 import { createOpenSession, createTotpAuth } from "../../server/database/index.ts";
 import {
   AREA_NAMES,
@@ -19,6 +20,8 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
@@ -107,20 +110,25 @@ import {
   createWorkVersionsSecondRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
+  createReplayMomentsRoutesFor,
+  createVersionNotesRoutesFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
   createWorkExportRouteFor,
+  createWorkExportWithUncitedRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createWorkExportSlidesRouteFor,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createWorkVersionRouteFor,
   createWorkCompareRouteFor,
@@ -236,6 +244,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAppearanceRoutesFor,
   createProfileAwayRoutesFor,
   createAddinLinkRoutesFor,
   ADDIN_ROUTES,
@@ -296,6 +305,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
@@ -313,6 +323,7 @@ import {
   createTeacherConsultationMinutesRoutesFor,
   createWorkConclusionRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkRetentionRoutesFor,
   evidenceIngestDependencies,
   INTERNAL_PATH_PREFIX,
   type Running,
@@ -1217,6 +1228,18 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  // ED-POB-120-SRV: the review with lists asks the same gate.
+  "work.imports.preview-lists.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview-lists`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
+  // UVOZ-PREGLED-BEZ-SLIKA-SRV: the review that stores nothing asks the same gate.
+  "work.imports.review.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/review`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.studio.post": {
     path: `/api/v1/works/${randomUUID()}/imports/studio`,
     body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),
@@ -1422,6 +1445,26 @@ const SESSION_ROUTES = {
     body: () => ({ name: "Izmišljena točka" }),
     live: 404,
   },
+  // R-13-SRV: the replay moments of a work it may not read are 404, as a missing work.
+  "work.replay-moments.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/replay-moments`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-POB-54-SRV: the notes on the versions of a work it does not own are 404, as a missing work.
+  "work.version-notes.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/version-notes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.version-note.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/checkpoints/1/note`,
+    body: () => ({ note: "Izmišljena bilješka" }),
+    live: 404,
+  },
   // SRV-1310: the export of a work it may not read is 404, as a missing work.
   "work.export.get": {
     method: "GET",
@@ -1447,6 +1490,13 @@ const SESSION_ROUTES = {
   "work.export-text.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/text`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-POB-106: the DOCX with uncited sources of a work it may not read is 404, as a missing work.
+  "work.export-with-uncited.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/with-uncited?uncited=all`,
     body: () => undefined,
     live: 404,
   },
@@ -1482,6 +1532,13 @@ const SESSION_ROUTES = {
   "student.portable-record.get": {
     method: "GET",
     path: `/api/v1/student/submissions/${randomUUID()}/portable-record`,
+    body: () => undefined,
+    live: 404,
+  },
+  // R-25: the same record with a signed list, the same 404.
+  "student.portable-record-second.get": {
+    method: "GET",
+    path: `/api/v1/student/submissions/${randomUUID()}/portable-record/v2`,
     body: () => undefined,
     live: 404,
   },
@@ -1530,6 +1587,12 @@ const SESSION_ROUTES = {
   "teacher.submissions-bulk.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/submissions-bulk/pdf?token=1763800000000.${"A".repeat(43)}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.export-pdf-with-uncited.get": {
+    method: "GET",
+    path: `/api/v1/assignments/${randomUUID()}/works/${randomUUID()}/export/pdf/with-uncited?uncited=all`,
     body: () => undefined,
     live: 404,
   },
@@ -1640,6 +1703,17 @@ const SESSION_ROUTES = {
     method: "DELETE",
     path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}`,
     body: () => undefined,
+    live: 403,
+  },
+  "work.interview-question-close.post": {
+    path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}/close`,
+    body: () => ({ systemError: false, reason: "Izmišljeni razlog." }),
+    live: 403,
+  },
+  "work.interview-question-criterion.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/interview/questions/${randomUUID()}/criterion`,
+    body: () => ({ criterion: null }),
     live: 403,
   },
   "work.interview-invite.post": {
@@ -2287,6 +2361,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "student.calendar-feed-courses.post": {
+    method: "POST",
+    path: "/api/v1/student/calendar-feed/courses",
+    body: () => ({ courseIds: [COURSE] }),
+    live: 404,
+  },
   "student.calendar-feed.delete": {
     method: "DELETE",
     path: "/api/v1/student/calendar-feed",
@@ -2397,6 +2477,13 @@ const SESSION_ROUTES = {
   "work.attachments-svg.get": {
     method: "GET",
     path: `/api/v1/work-attachments/${randomUUID()}/svg`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SL-1: the used space of a work's images; a live session that is no student of the work gets 404.
+  "work.attachments-usage.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/usage`,
     body: () => undefined,
     live: 404,
   },
@@ -2913,6 +3000,12 @@ const SESSION_ROUTES = {
   "teacher.source-guidance.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/source-guidance",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.source-guidance-records.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/source-guidance-records",
     body: () => undefined,
     live: 404,
   },
@@ -3515,6 +3608,37 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // STE-UPI-1-SRV: a live session with no such questionnaire gets 404, and an empty list.
+  "teacher.questionnaire-results.post": {
+    method: "POST",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.questionnaire-results.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/teacher/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.questionnaire-results.list.get": {
+    method: "GET",
+    path: "/api/v1/student/questionnaire-results",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.questionnaire-results.get": {
+    method: "GET",
+    path: `/api/v1/student/questionnaires/${randomUUID()}/results`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V18-KODIRANJE-GRADIVO: the student's own material; an id that is not theirs is 404.
   "student.qual-materials.get": {
     method: "GET",
@@ -4108,6 +4232,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.retention.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/retention",
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.work-rubric.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric",
@@ -4152,6 +4282,16 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages/submission",
     body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      passages: ["blok-1"],
+    }),
+    live: 404,
+  },
+  "teacher.work-rubric-passages-for-version.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages/submission/version",
+    body: () => ({
+      expectedRubricVersion: 0,
       expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
       passages: ["blok-1"],
     }),
@@ -4252,6 +4392,18 @@ const SESSION_ROUTES = {
     body: () => ({ record: WORK_SOURCE }),
     live: 404,
   },
+  "student.work-source-records.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/source-records`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.work-source-records.put": {
+    method: "PUT",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/source-records/${WORK_SOURCE.id}`,
+    body: () => ({ record: WORK_SOURCE }),
+    live: 404,
+  },
   "student.work-sources.delete": {
     method: "DELETE",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/sources/${WORK_SOURCE.id}`,
@@ -4273,6 +4425,12 @@ const SESSION_ROUTES = {
   "student.work-sources.import.post": {
     method: "POST",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/bibliography`,
+    body: () => ({ format: "ris", text: "TY  - BOOK\nER  - " }),
+    live: 404,
+  },
+  "student.work-source-records.import.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/bibliography-records`,
     body: () => ({ format: "ris", text: "TY  - BOOK\nER  - " }),
     live: 404,
   },
@@ -4577,6 +4735,18 @@ const SESSION_ROUTES = {
     body: () => ({ status: "busy" }),
     live: 200,
   },
+  "profile.appearance.get": {
+    method: "GET",
+    path: "/api/v1/profile/appearance",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.appearance.put": {
+    method: "PUT",
+    path: "/api/v1/profile/appearance",
+    body: () => ({ revision: 0, data: '{"version":1}' }),
+    live: 200,
+  },
   // POST-SRV-ODSUTNOST: the away period of the signed-in person, the account's own.
   "profile.away.get": {
     method: "GET",
@@ -4692,6 +4862,37 @@ const SESSION_ROUTES = {
   "institution.role-expiry.post": {
     path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
     body: () => ({ expiresAt: null, reason: null }),
+    live: 403,
+  },
+  // NAS-ROK-1-SRV: nor does it read the end of a role or either list.
+  "institution.role-expiry.get": {
+    method: "GET",
+    path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.role-expiries.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/role-expiries",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.work-without-role.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/work-without-role",
+    body: () => undefined,
+    live: 403,
+  },
+  // IDN-1-SRV: the account is no administrator, so both are 403.
+  "institution.study-status.get": {
+    method: "GET",
+    body: () => undefined,
+    path: `/api/v1/institution/admin/people/${STUDENT}/study-status`,
+    live: 403,
+  },
+  "institution.study-status.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/study-status`,
+    body: () => ({ studyLevel: "undergraduate", yearOfStudy: 3, programYears: 3 }),
     live: 403,
   },
   "mentorship.mentor-changes.list.get": {
@@ -6400,6 +6601,8 @@ const FACTORIES = [
   "createReviewFlagsRouteFor",
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
+  "createVersionNotesRoutesFor",
+  "createReplayMomentsRoutesFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
   "createAiLevelRoutesFor",
@@ -6414,6 +6617,7 @@ const FACTORIES = [
   "createTeacherSubmissionVersionRoutesFor",
   "createTeacherConsultationMinutesRoutesFor",
   "createWorkRevisionDueRoutesFor",
+  "createWorkRetentionRoutesFor",
   "createWorkConclusionRoutesFor",
   "createSourceLookupRoutesFor",
   "createSourceSearchRouteFor",
@@ -6432,6 +6636,8 @@ const FACTORIES = [
   "createMentorshipTransferRoutesFor",
   "createPersonOffboardingRoutesFor",
   "createRoleExpiryRoutesFor",
+  "createRoleEndsRoutesFor",
+  "createStudyConfirmationRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
@@ -6499,6 +6705,7 @@ const FACTORIES = [
   "createWorkVersionsRouteFor",
   "createWorkVersionsSecondRouteFor",
   "createWorkExportRouteFor",
+  "createWorkExportWithUncitedRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
@@ -6507,10 +6714,12 @@ const FACTORIES = [
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
   "createPortableRecordRouteFor",
+  "createSignedPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
   "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
+  "createWorkPdfWithUncitedRouteFor",
   "createRepositoryPackageRouteFor",
   "createWorkVersionRouteFor",
   "createWorkCompareRouteFor",
@@ -6550,6 +6759,7 @@ const FACTORIES = [
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
   "createQuestionnaireExportRoutesFor",
+  "createQuestionnaireResultsRoutesFor",
   "createQualitativeMaterialsRoutesFor",
   "createQualitativeSegmentsRoutesFor",
   "createProcessSummaryRouteFor",
@@ -6626,6 +6836,7 @@ const FACTORIES = [
   "createMePinsRoutesFor",
   "createProfilePhotoRoutesFor",
   "createProfilePresenceRoutesFor",
+  "createProfileAppearanceRoutesFor",
   "createProfileAwayRoutesFor",
   "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
@@ -6751,6 +6962,7 @@ const MOUNTED = [
   ...createTeacherSubmissionVersionRoutesFor(databases.main),
   ...createTeacherConsultationMinutesRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
+  ...createWorkRetentionRoutesFor(databases.main),
   ...createWorkConclusionRoutesFor(databases.main),
   ...createSourceLookupRoutesFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
@@ -6769,6 +6981,8 @@ const MOUNTED = [
   ...createMentorshipTransferRoutesFor(databases.main),
   ...createPersonOffboardingRoutesFor(databases.main),
   ...createRoleExpiryRoutesFor(databases.main),
+  ...createRoleEndsRoutesFor(databases.main),
+  ...createStudyConfirmationRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
@@ -6863,7 +7077,10 @@ const MOUNTED = [
   createWorkVersionsSecondRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
+  ...createVersionNotesRoutesFor(databases.main),
+  ...createReplayMomentsRoutesFor(databases.main),
   createWorkExportRouteFor(databases.main),
+  createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),
@@ -6872,10 +7089,12 @@ const MOUNTED = [
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
-  createEvidenceExportRouteFor(databases.main, evidenceDeps),
+  createSignedPortableRecordRouteFor(databases.main, ORIGIN, evidenceDeps.signer),
+  createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
+  createWorkPdfWithUncitedRouteFor(databases.main, undefined),
   createRepositoryPackageRouteFor(databases.main, undefined),
   createWorkVersionRouteFor(databases.main, evidenceDeps),
   createWorkCompareRouteFor(databases.main, evidenceDeps),
@@ -6915,6 +7134,7 @@ const MOUNTED = [
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),
   ...createQuestionnaireExportRoutesFor(databases.main),
+  ...createQuestionnaireResultsRoutesFor(databases.main),
   ...createQualitativeMaterialsRoutesFor(databases.main),
   ...createQualitativeSegmentsRoutesFor(databases.main),
   createProcessSummaryRouteFor(databases.main, evidenceDeps, ENV),
@@ -7011,6 +7231,7 @@ const MOUNTED = [
   ...createMePinsRoutesFor(databases.main),
   ...createProfilePhotoRoutesFor(databases.main),
   ...createProfilePresenceRoutesFor(databases.main),
+  ...createProfileAppearanceRoutesFor(databases.main),
   ...createProfileAwayRoutesFor(databases.main),
   // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
   ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
@@ -7156,8 +7377,24 @@ const sessionEnd = async (token: string) =>
     )
   ).rows[0];
 
-async function expectLive(token: string): Promise<void> {
-  for (const id of SESSION_IDS)
+/** The routes in order, in four parts, so no test comes near its time limit as routes are added. */
+const PART_SIZE = Math.ceil(SESSION_IDS.length / 4);
+const SESSION_PARTS = [0, 1, 2, 3].map((n) => ({
+  part: n + 1,
+  ids: SESSION_IDS.slice(n * PART_SIZE, (n + 1) * PART_SIZE),
+}));
+
+/** The routes that store a problem report of the session's account. */
+const REPORTING: ReadonlySet<SessionRouteId> = new Set([
+  "support.problem-report.post",
+  "support.problem-reports.post",
+]);
+
+async function expectLive(
+  token: string,
+  ids: readonly SessionRouteId[] = SESSION_IDS,
+): Promise<void> {
+  for (const id of ids)
     expect([id, (await call(id, token)).status]).toEqual([id, SESSION_ROUTES[id].live]);
 }
 
@@ -7243,6 +7480,7 @@ afterAll(async () => {
     "user_preference",
     "user_pins",
     "user_presence",
+    "user_appearance",
     "user_away",
     "problem_report",
     "person_name",
@@ -7288,113 +7526,122 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
       (r) => !internal(r) && !addin(r) && r.contract.errors.some((e) => e.status === 401),
     );
     expect(with401.map((r) => r.contract.id).sort()).toEqual([...SESSION_IDS].sort());
+    // T0, T1 run the routes in parts: together they are every route, each once.
+    expect(SESSION_PARTS.flatMap(({ ids }) => ids)).toEqual(SESSION_IDS);
   });
 
-  it("T0, T1: live before logout, then 401 of each route's contract with the old cookie", async () => {
-    const [token = ""] = await signIn(1);
-    await expectLive(token);
-    // A registration ceremony of this session, signed before logout and sent after it.
-    const issued = await post("/api/v1/auth/webauthn/challenge", token, {
-      purpose: "registration",
-    });
-    const { challenge } = (await issued.json()) as { challenge: string };
-    const made = createSoftwareAuthenticator({
-      rpId: new URL(ORIGIN).hostname,
-      origin: ORIGIN,
-    }).register(Buffer.from(challenge, "base64url"));
-    const registration = {
-      clientDataJSON: made.clientDataJSON.toString("base64url"),
-      authenticatorData: made.authenticatorData.toString("base64url"),
-      credentialId: made.credentialId.toString("base64url"),
-    };
-    await expectSignedOut(await post("/api/v1/auth/logout", token));
-    expect(await sessionEnd(token)).toMatchObject({ reason: "logout" });
-    expect(await savedLocale(token)).toEqual(["en"]);
-    expect(await storedReports(token)).toBe(2);
-    for (const id of SESSION_IDS) {
-      const answer = await call(
-        id,
-        token,
-        id === "profile.interface-locale.post"
-          ? { locale: "hr" }
-          : id === "auth.webauthn-registration.post"
-            ? registration
-            : undefined,
-      );
-      const body: unknown = await answer.json();
-      const old =
-        id.startsWith("settings.") ||
-        id.startsWith("profile.") ||
-        id === "support.problem-report.post" ||
-        id === "support.problem-reports.post" ||
-        id === "support.problem-reports.get" ||
-        id === "support.problem-report-status.post" ||
-        id === "support.problem-report-escalations.post" ||
-        id === "support.my-problem-reports.get" ||
-        id === "support.network-tools.get" ||
-        id === "support.network-tool-runs.post" ||
-        id === "infrastructure.permission.get" ||
-        // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
-        id === "app-admin.me.get" ||
-        // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
-        id === "app-admin.lekta-faculty-requests.get" ||
-        // LM-POPRAVI-SRV: the list and the change answer the problem body too.
-        id.startsWith("app-admin.lekta-editor-repair.") ||
-        id.startsWith("lekta.") ||
-        id === "platform.service-notices.get" ||
-        id === "infrastructure.metrics.get" ||
-        id === "sources.lookup.post" ||
-        id === "sources.lookup-url.post" ||
-        id === "sources.search.post" ||
-        id.startsWith("citations.") ||
-        id === "course.aggregate.get" ||
-        id.startsWith("analysis.") ||
-        id.startsWith("institution.") ||
-        id.startsWith("teacher.") ||
-        id.startsWith("notifications.") ||
-        id.startsWith("live.") ||
-        id.startsWith("collaboration.") ||
-        id.startsWith("projection.") ||
-        id.startsWith("student.") ||
-        id.startsWith("student-work.") ||
-        id.startsWith("work.") ||
-        id.startsWith("cloud-imports.") ||
-        id.startsWith("gdocs.") ||
-        id.startsWith("push.") ||
-        id.startsWith("mentorship.") ||
-        id.startsWith("practice.") ||
-        id.startsWith("peer-review.") ||
-        id.startsWith("auth.webauthn-") ||
-        // IDE-2FA-SRV-RUTE: the second factor routes answer the problem body, as WebAuthn does.
-        id.startsWith("auth.second-factor.") ||
-        id.startsWith("auth.totp-") ||
-        id.startsWith("me.pins.") ||
-        id.startsWith("me.profile-photo") ||
-        id.startsWith("profile.presence.") ||
-        id.startsWith("profile.away.") ||
-        // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
-        id.startsWith("course.") ||
-        // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
-        // {status} body the two older evidence routes keep.
-        id.startsWith("evidence.log-") ||
-        // PORUKE-SRV: the conversation routes answer the problem body.
-        id.startsWith("messages.") ||
-        // LTI13-SRV: the signed-in LTI routes answer the problem body.
-        id.startsWith("lti.")
-          ? expect.objectContaining({ code: "unauthorized" })
-          : id.startsWith("ops.")
-            ? expect.objectContaining({ code: "unauthenticated" })
-            : EVIDENCE_401;
-      expect([id, answer.status, body]).toEqual([id, 401, old]);
-      const spec = MOUNTED.find((r) => r.contract.id === id)?.contract.errors.find(
-        (e) => e.status === 401,
-      );
-      expect(Value.Check(spec?.body as never, body)).toBe(true);
-    }
-    expect(await savedLocale(token)).toEqual(["en"]);
-    // Only the two reports submitted with the live session were written.
-    expect(await storedReports(token)).toBe(2);
-  });
+  it.each(SESSION_PARTS)(
+    "T0, T1: live before logout, then 401 of each route's contract with the old cookie, part $part",
+    async ({ ids }) => {
+      const [token = ""] = await signIn(1);
+      await expectLive(token, ids);
+      // What the live session wrote: the language and one report by each route that submits one.
+      const locale = ids.includes("profile.interface-locale.post") ? ["en"] : [];
+      const reports = ids.filter((id) => REPORTING.has(id)).length;
+      // A registration ceremony of this session, signed before logout and sent after it.
+      const issued = await post("/api/v1/auth/webauthn/challenge", token, {
+        purpose: "registration",
+      });
+      const { challenge } = (await issued.json()) as { challenge: string };
+      const made = createSoftwareAuthenticator({
+        rpId: new URL(ORIGIN).hostname,
+        origin: ORIGIN,
+      }).register(Buffer.from(challenge, "base64url"));
+      const registration = {
+        clientDataJSON: made.clientDataJSON.toString("base64url"),
+        authenticatorData: made.authenticatorData.toString("base64url"),
+        credentialId: made.credentialId.toString("base64url"),
+      };
+      await expectSignedOut(await post("/api/v1/auth/logout", token));
+      expect(await sessionEnd(token)).toMatchObject({ reason: "logout" });
+      expect(await savedLocale(token)).toEqual(locale);
+      expect(await storedReports(token)).toBe(reports);
+      for (const id of ids) {
+        const answer = await call(
+          id,
+          token,
+          id === "profile.interface-locale.post"
+            ? { locale: "hr" }
+            : id === "auth.webauthn-registration.post"
+              ? registration
+              : undefined,
+        );
+        const body: unknown = await answer.json();
+        const old =
+          id.startsWith("settings.") ||
+          id.startsWith("profile.") ||
+          id === "support.problem-report.post" ||
+          id === "support.problem-reports.post" ||
+          id === "support.problem-reports.get" ||
+          id === "support.problem-report-status.post" ||
+          id === "support.problem-report-escalations.post" ||
+          id === "support.my-problem-reports.get" ||
+          id === "support.network-tools.get" ||
+          id === "support.network-tool-runs.post" ||
+          id === "infrastructure.permission.get" ||
+          // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
+          id === "app-admin.me.get" ||
+          // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
+          id === "app-admin.lekta-faculty-requests.get" ||
+          // LM-POPRAVI-SRV: the list and the change answer the problem body too.
+          id.startsWith("app-admin.lekta-editor-repair.") ||
+          id.startsWith("lekta.") ||
+          id === "platform.service-notices.get" ||
+          id === "infrastructure.metrics.get" ||
+          id === "sources.lookup.post" ||
+          id === "sources.lookup-url.post" ||
+          id === "sources.search.post" ||
+          id.startsWith("citations.") ||
+          id === "course.aggregate.get" ||
+          id.startsWith("analysis.") ||
+          id.startsWith("institution.") ||
+          id.startsWith("teacher.") ||
+          id.startsWith("notifications.") ||
+          id.startsWith("live.") ||
+          id.startsWith("collaboration.") ||
+          id.startsWith("projection.") ||
+          id.startsWith("student.") ||
+          id.startsWith("student-work.") ||
+          id.startsWith("work.") ||
+          id.startsWith("cloud-imports.") ||
+          id.startsWith("gdocs.") ||
+          id.startsWith("push.") ||
+          id.startsWith("mentorship.") ||
+          id.startsWith("practice.") ||
+          id.startsWith("peer-review.") ||
+          id.startsWith("auth.webauthn-") ||
+          // IDE-2FA-SRV-RUTE: the second factor routes answer the problem body, as WebAuthn does.
+          id.startsWith("auth.second-factor.") ||
+          id.startsWith("auth.totp-") ||
+          id.startsWith("me.pins.") ||
+          id.startsWith("me.profile-photo") ||
+          id.startsWith("profile.presence.") ||
+          id.startsWith("profile.appearance.") ||
+          id.startsWith("profile.away.") ||
+          // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
+          id.startsWith("course.") ||
+          // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
+          // {status} body the two older evidence routes keep.
+          id.startsWith("evidence.log-") ||
+          // PORUKE-SRV: the conversation routes answer the problem body.
+          id.startsWith("messages.") ||
+          // LTI13-SRV: the signed-in LTI routes answer the problem body.
+          id.startsWith("lti.")
+            ? expect.objectContaining({ code: "unauthorized" })
+            : id.startsWith("ops.")
+              ? expect.objectContaining({ code: "unauthenticated" })
+              : EVIDENCE_401;
+        expect([id, answer.status, body]).toEqual([id, 401, old]);
+        const spec = MOUNTED.find((r) => r.contract.id === id)?.contract.errors.find(
+          (e) => e.status === 401,
+        );
+        expect(Value.Check(spec?.body as never, body)).toBe(true);
+      }
+      expect(await savedLocale(token)).toEqual(locale);
+      // Only the reports submitted with the live session were written.
+      expect(await storedReports(token)).toBe(reports);
+    },
+  );
 
   it("the owner submitted-round route rejects a logged-out session", async () => {
     const [token = ""] = await signIn(1);

@@ -17,6 +17,7 @@ import {
   REVISION_ZERO_V3_SHA256,
   REVISION_ZERO_V4_SHA256,
   REVISION_ZERO_V5_SHA256,
+  SHEET_REVISION_ZERO_SHA256,
 } from "../domain/index.ts";
 
 import type { ActorTransaction } from "./with-actor.ts";
@@ -42,14 +43,8 @@ export const SLIDES_REVISION_ZERO_HASH =
 /** The version of the slides model of that revision 0 (`slidesSchemaVersion` of evidence.open.post). */
 const SLIDES_REVISION_ZERO_VERSION = 1;
 
-/**
- * SHA-256 of the JCS bytes of the spreadsheet revision 0, lowercase hex
- * (computed with `sha256sum`; a test checks it against the sheet domain).
- * Written out, like the text hashes, so the hash that names a work is never
- * recomputed from code that could change.
- */
-export const SHEET_REVISION_ZERO_SHA256 =
-  "70f7ffa27faf9f771316120c2b2f94e351aed32af3b94177d4c85ff56b0066e4";
+/** The spreadsheet revision 0 of the sheet domain, under the name this folder always gave it. */
+export { SHEET_REVISION_ZERO_SHA256 };
 
 /**
  * The version of the spreadsheet model of that revision 0 (the sheet

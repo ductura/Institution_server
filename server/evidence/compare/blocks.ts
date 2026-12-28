@@ -3,7 +3,11 @@
 // list item or quote of the canonical document, shown by its kind and plain
 // text. The difference is computed on what is shown (kind, heading level,
 // text), so a change that adds no character (a mark, a citation of v2 and v3,
-// a footnote) is not a difference here. Pure: no I/O and no identity.
+// a footnote) is not a difference here. The blocks of v4 and v5 that are not
+// one of those four are shown as text too, one block for one node, so a table
+// or a numbered list never makes a whole comparison unreadable and a client
+// that knows only the four kinds can show it. Another picture is a difference
+// even when its texts are the same (IMAGES). Pure: no I/O and no identity.
 
 import {
   canonicalizeJcs,
@@ -80,11 +84,89 @@ export function blocksOf(canonical: string): CompareBlock[] | null {
   if (!isRecord(document) || !Array.isArray(document.nodes)) return null;
   const blocks: CompareBlock[] = [];
   for (const node of document.nodes) {
-    const block = textBlockOf(node);
+    const block = textBlockOf(node) ?? plainBlockOf(node);
     if (block === null) return null;
     blocks.push(block);
   }
   return blocks;
+}
+
+/**
+ * The picture (`attachmentSha256`) of each block that shows an image. The text
+ * of an image cannot tell two pictures apart, and an image without texts looks
+ * like an empty paragraph, so the difference reads the picture from here. It
+ * is kept beside the block and not in it: the answer never carries it.
+ */
+const IMAGES = new WeakMap<StructuredCompareBlock, string>();
+
+/**
+ * The marker and the start of each list item that has them (v5 §2.16, §2.17),
+ * kept like the pictures. They are the look of a list, not its text: the
+ * difference by blocks never reads them, only `moveSummary` does.
+ */
+const LIST_LOOKS = new WeakMap<StructuredCompareBlock, string>();
+
+function noteListLook(block: CompareBlock, { listStyle, start }: Record<string, unknown>): void {
+  if (listStyle !== undefined || start !== undefined) {
+    LIST_LOOKS.set(block, JSON.stringify([listStyle ?? null, start ?? null]));
+  }
+}
+
+/** The lines of a plain block that are present, one under another. */
+const linesOf = (...lines: unknown[]): CompareBlock => ({
+  kind: "paragraph",
+  text: lines.filter((line) => typeof line === "string" && line !== "").join("\n"),
+});
+
+/**
+ * A block of v4 or v5 with no kind of its own in the answer, as its text: a
+ * numbered item is a list item (its number is counted at display, not
+ * stored), a table is its title, its rows with a tab between the cells and
+ * its source, and an image is its title, its description and its source. A
+ * page break has no text. Null for any other shape.
+ */
+function plainBlockOf(value: unknown): CompareBlock | null {
+  if (!isRecord(value)) return null;
+  switch (value.type) {
+    case "orderedItem": {
+      const text = textOf(value.children);
+      if (text === null) return null;
+      const block: CompareBlock = { kind: "bulletItem", text };
+      noteListLook(block, value);
+      return block;
+    }
+    case "codeBlock": {
+      const text = textOf(value.children);
+      return text === null ? null : linesOf(value.caption, text);
+    }
+    case "box": {
+      if (!Array.isArray(value.children)) return null;
+      const texts = value.children.map((child) =>
+        isRecord(child) ? textOf(child.children) : null,
+      );
+      return texts.includes(null) ? null : linesOf(...texts);
+    }
+    case "table": {
+      const { rows } = value;
+      if (!Array.isArray(rows)) return null;
+      const isRow = (row: unknown): row is string[] =>
+        Array.isArray(row) && row.every((cell) => typeof cell === "string");
+      return rows.every(isRow)
+        ? linesOf(value.title, ...rows.map((row) => row.join("\t")), value.source)
+        : null;
+    }
+    case "formula":
+      return typeof value.tex === "string" ? linesOf(value.tex) : null;
+    case "image": {
+      const block = linesOf(value.title, value.alt, value.source);
+      if (typeof value.attachmentSha256 === "string") IMAGES.set(block, value.attachmentSha256);
+      return block;
+    }
+    case "pageBreak":
+      return linesOf();
+    default:
+      return null;
+  }
 }
 
 function textBlockOf(value: unknown): CompareBlock | null {
@@ -94,12 +176,16 @@ function textBlockOf(value: unknown): CompareBlock | null {
   if (value.type === "heading" && Number.isSafeInteger(value.level)) {
     return { kind: "heading", level: value.level as number, text };
   }
-  return PLAIN.has(value.type)
-    ? { kind: value.type as "paragraph" | "bulletItem" | "quote", text }
-    : null;
+  if (!PLAIN.has(value.type)) return null;
+  const block: CompareBlock = { kind: value.type as "paragraph" | "bulletItem" | "quote", text };
+  if (value.type === "bulletItem") noteListLook(block, value);
+  return block;
 }
 
-/** One block and one slot per top-level node. An unsupported node ends the whole projection. */
+/**
+ * One block and one slot per top-level node: a table and a code block with
+ * their shape, every other node as `blocksOf` shows it.
+ */
 export function structuredBlocksOf(canonical: string): {
   blocks: StructuredCompareBlock[];
   ids: (string | null)[];
@@ -129,7 +215,7 @@ export function structuredBlocksOf(canonical: string): {
         ...(caption === undefined ? {} : { caption }),
       });
     } else {
-      const block = textBlockOf(node);
+      const block = textBlockOf(node) ?? plainBlockOf(node);
       if (block === null) return null;
       blocks.push(block);
     }
@@ -140,7 +226,12 @@ export function structuredBlocksOf(canonical: string): {
 const keyOf = (block: StructuredCompareBlock) =>
   block.kind === "table" || block.kind === "codeBlock"
     ? canonicalizeJcs(block)
-    : JSON.stringify([block.kind, block.kind === "heading" ? block.level : 0, block.text]);
+    : JSON.stringify([
+        block.kind,
+        block.kind === "heading" ? block.level : 0,
+        block.text,
+        IMAGES.get(block) ?? null,
+      ]);
 
 const entry = <T extends StructuredCompareBlock>(
   block: T,
@@ -251,12 +342,14 @@ export type BlockPlace = { readonly position: number; readonly heading: string |
  * decision of 30. 11. 2026, editor analysis group A). `moved`: the same id and
  * the same shown content at another place (the diff by blocks shows it as a
  * removed block and an added one). `changed`: the same id with another shown
- * content, at whatever place. `from` is the place in the reviewed version and
- * `to` the place in the current one.
+ * content, at whatever place; with `formatting` the text is the same and only
+ * the marker or the start of a list item is another. `from` is the place in the
+ * reviewed version and `to` the place in the current one.
  */
 export type CompareMove = {
   readonly nodeId: string;
   readonly state: "moved" | "changed";
+  readonly formatting?: true;
   readonly from: BlockPlace;
   readonly to: BlockPlace;
 };
@@ -331,8 +424,12 @@ export function moveSummary(
   for (const [nodeId, j2] of now) {
     const i2 = was.get(nodeId);
     if (i2 === undefined) continue;
-    if (keyOf(before[i2]!) === keyOf(after[j2]!)) same.push({ i: i2, j: j2, nodeId });
-    else moves.push({ nodeId, state: "changed", from: from[i2]!, to: to[j2]! });
+    const [old, current] = [before[i2]!, after[j2]!];
+    const place = { from: from[i2]!, to: to[j2]! };
+    if (keyOf(old) !== keyOf(current)) moves.push({ nodeId, state: "changed", ...place });
+    else if (LIST_LOOKS.get(old) !== LIST_LOOKS.get(current)) {
+      moves.push({ nodeId, state: "changed", formatting: true, ...place });
+    } else same.push({ i: i2, j: j2, nodeId });
   }
   same.sort((x, y) => x.i - y.i);
   const keptIds = new Set<string>();

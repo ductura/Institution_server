@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "biolos",
   "profil": "biolos-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/biolos/drafts/biolos-zavrsni.json",
-      "sha256": "145b26109f479eb770810e54681e2137ad5b0165e2d83e0c92ebecaa74eab11a"
+      "sha256": "229f4d6c80df67e3dd36471c1cad1f9b249e5ec40ef9dad2e1afaf705dae4a17"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
@@ -215,6 +215,26 @@
       "quote": "odabrati do 5 ključnih riječi vezanih za problematiku koja se obrađuje u završnom radu.",
       "sourceId": "biolos-pravilnik-zavrsni-2023",
       "sourcePage": "Upute: Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "PDF str. 6"
+      },
+      "ruleId": "biolos-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Treba sadržavati iste podatke kao i temeljna dokumentacijska kartica, ali na engleskom jeziku.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "PDF str. 6",
       "scored": true
     },
     {

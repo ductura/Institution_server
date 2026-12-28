@@ -95,8 +95,7 @@ function files(document: RichDocument, style: PrintedStyleId): Record<string, Pr
   const docx = renderWorkDocx(input(document, style));
   if (docx.status !== "rendered") throw new Error(docx.reason);
   const open = renderWorkOdt(input(document, style));
-  // A v5 work has no ODT yet.
-  if (open.status !== "rendered") return { word: word(docx.bytes) };
+  if (open.status !== "rendered") throw new Error(open.reason);
   return { word: word(docx.bytes), odt: odt(open.bytes) };
 }
 
@@ -258,7 +257,5 @@ it("only the named exports still print the citations as before", () => {
     "server/downloads/export/work-docx.ts",
     // The exact text is not an export in the style of the work: it only lists what is stored.
     "server/downloads/export/work-text.ts",
-    // Until it takes the style (DAN-1679).
-    "server/downloads/student-data-export/own-package.ts",
   ]);
 });

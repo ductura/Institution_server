@@ -207,6 +207,8 @@ const LABELS: ExportLabels = {
     ibid: "Ibid.",
     workCited: "nav. dj.",
     pages: "str.",
+    locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
+    incomplete: "[nepotpuno]",
   },
   literature: {
     heading: "Literatura",

@@ -102,6 +102,17 @@ describe("import manifest v2: golden vectors", () => {
 describe("import manifest v2: closed shape", () => {
   it.each([
     ["accepted docx", docx(), "ok"],
+    // ED-POB-120-SRV: the preview with lists hashes document v5; only a DOCX is read into it.
+    ["docx read as document v5", docx({ contentSchemaVersion: 5 }), "ok"],
+    ["docx read as document v3", docx({ contentSchemaVersion: 3 }), "MANIFEST_INVALID"],
+    ...(["pdf", "odt"] as const).flatMap((fileFormat) =>
+      ([2, 5] as const).map((contentSchemaVersion): [string, unknown, string] => {
+        const value = docx({ fileFormat, contentSchemaVersion });
+        delete value.omitted;
+        const expected = contentSchemaVersion === 2 ? "ok" : "MANIFEST_INVALID";
+        return [`${fileFormat} as document v${contentSchemaVersion}`, value, expected];
+      }),
+    ),
     ["unknown key", docx({ author: "Lorem Autor" }), "MANIFEST_INVALID"],
     ["file name inside", docx({ fileName: "seminar.docx" }), "MANIFEST_INVALID"],
     ["savedAt on an upload", docx({ savedAt: "2026-11-30T08:15:00.000Z" }), "MANIFEST_INVALID"],

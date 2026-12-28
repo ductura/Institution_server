@@ -9,7 +9,8 @@ import { MUTATION_GUARD } from "./shared.ts";
 // backwards from the deadline and a word goal. The plan is a reading and planning aid of the
 // student alone: it never moves the deadline, blocks nothing, is no evidence and no grade
 // (PRODUCT §5). Identity and institution are never in a request: the session decides. Who may: an
-// open student of the assignment's course. A teacher, a student of another course, another
+// open student of the assignment's course, or the student of its active mentorship. A teacher, a
+// mentor, a student of another course, another
 // institution, an unknown and a malformed assignment id all read the same 404.
 
 const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
@@ -63,6 +64,8 @@ export const TaskPlanSuggestion = Type.Union([
 ]);
 export type TaskPlanSuggestion = Static<typeof TaskPlanSuggestion>;
 
+// The text of a published route stays as it is (contracts:breaking); the student of an active
+// mentorship may too, docs/contracts/student-task-plan-v1.md.
 const OWN =
   "Only the caller's own plan of an assignment of an open student membership: a teacher, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.";
 const PARAMS = closed({ assignmentId: Type.String({ pattern: UUID }) });

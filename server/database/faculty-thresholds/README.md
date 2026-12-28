@@ -5,3 +5,5 @@ operaciji kroz `withActor`; odbijanja su ishodi, ne iznimke. Vraća samo pragove
 usporedbe, nikad udio.
 
 Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
+Od R-155 (20261229270000, API 1.514.0) predani rad trajno zadržava pragove koji su vrijedili u trenutku predaje. `app.work_origin_comparison` u svakom retku kaže po kojim se pravilima uspoređuje: `current`, `submission` ili `unknown`. Kad pravila u trenutku predaje nisu poznata, ne uspoređuje se ništa. Redak bez vrste znači da nema usporedbe.

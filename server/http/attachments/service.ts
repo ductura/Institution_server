@@ -8,6 +8,8 @@ import {
   type WorkAttachmentRecord,
   WORK_ATTACHMENT_MAX_BYTES,
   WORK_ATTACHMENT_SVG_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_COUNT,
 } from "../../database/index.ts";
 import { sanitizeSvg } from "../../import/index.ts";
 
@@ -169,6 +171,23 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
           mediaType: SVG,
           created: stored.created,
           removedParts: svg.removedParts,
+        },
+      } as const;
+    },
+    /**
+     * SL-1: what the caller's own images of a work take of its bound. Every stored
+     * attachment counts, also one the text no longer shows, as it does when one is added.
+     */
+    async usage(token: string, assignmentId: string) {
+      const result = await attachments.list(token, assignmentId, null);
+      if (result.status !== "read") return result;
+      return {
+        status: "ok",
+        body: {
+          usedBytes: result.attachments.reduce((sum, { byteSize }) => sum + byteSize, 0),
+          count: result.attachments.length,
+          maxBytes: WORK_ATTACHMENTS_MAX_BYTES,
+          maxCount: WORK_ATTACHMENTS_MAX_COUNT,
         },
       } as const;
     },

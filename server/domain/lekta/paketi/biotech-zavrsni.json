@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "biotech",
   "profil": "biotech-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/biotech/drafts/biotech-zavrsni.json",
-      "sha256": "2446de662ceaa5a0177a2406668c8cd2004fdd91ef2ffbc7f3b96a1bd71cebdb"
+      "sha256": "1ad43ed4dbda6c72201cf69b13927acaabe6447298df227c76756377862d085f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/biotech/biotech.pdf",
@@ -128,6 +128,26 @@
       "quote": "ispod kojeg se navodi 3-5 ključnih riječi",
       "sourceId": "biotech-upute-radovi",
       "sourcePage": "PDF str. 8, 3.2. Sadržaj rada i redoslijed poglavlja",
+      "scored": true
+    },
+    {
+      "id": "biotech-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "PDF str. 8"
+      },
+      "ruleId": "biotech-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetak na engleskom jeziku s ključnim riječima",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "PDF str. 8",
       "scored": true
     },
     {

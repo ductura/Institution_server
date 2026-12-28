@@ -13,11 +13,12 @@ import { createHash } from "node:crypto";
 import type { ServerResponse } from "node:http";
 
 import { messagesHr } from "../../../locales/index.ts";
-import { ROUTES } from "../../contracts/index.ts";
+import { API_VERSION, ROUTES } from "../../contracts/index.ts";
 import {
   createEvidenceCommitHistory,
   createEventExplanations,
   createEvidenceExportReader,
+  createSubmittedUnderReader,
 } from "../../database/index.ts";
 import { writeZip } from "../../downloads/index.ts";
 import {
@@ -109,6 +110,7 @@ export function createEvidenceExportRoute(deps: EvidenceExportDeps): Route {
 export function createEvidenceExportRouteFor(
   main: Pick<Databases["main"], "withActor">,
   storage: { readonly payloads: InstitutionEvidencePayloadReader },
+  serverVersion: string,
 ): Route {
   const history = createEvidenceCommitHistory(main.withActor);
   const explanations = createEventExplanations(main.withActor);
@@ -116,8 +118,9 @@ export function createEvidenceExportRouteFor(
     read: createEvidenceExportReader(main.withActor),
     documentAt: (token, documentId, hash) => history.documentAt(token, documentId, hash),
     notes: (token, documentId) => explanations.listForWork(token, documentId),
+    submittedUnder: createSubmittedUnderReader(main.withActor),
     payloads: storage.payloads,
-    notice: messagesHr.evidenceExport,
+    notice: { ...messagesHr.evidenceExport, serverVersion, apiVersion: API_VERSION },
   });
 }
 

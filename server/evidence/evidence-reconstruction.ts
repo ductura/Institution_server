@@ -30,7 +30,7 @@ import {
   findEvidenceStartBreakV2,
   replayEvidenceSegmentsV2,
   type EvidenceReplayFailureV2,
-  type EvidenceStepReplayerV2,
+  type AsyncEvidenceStepReplayerV2,
 } from "../domain/forensics/evidence-replay-v2.ts";
 import type { EvidenceSegment } from "../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../domain/forensics/jcs.ts";
@@ -90,7 +90,7 @@ export function signerReceiptCheck(
 type ReconstructionDependencies<TDocument> = {
   chain: EvidenceChainReader<unknown>;
   payloads: EvidencePayloadReader;
-  replayer: EvidenceStepReplayerV2<TDocument>;
+  replayer: AsyncEvidenceStepReplayerV2<TDocument>;
   /** Without it no break is ever crossed: the first one is the outcome. */
   checkpoints?: EvidenceCheckpointReader | undefined;
 } & (

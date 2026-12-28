@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-germanistika-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-germanistika-diplomski.json",
-      "sha256": "ddd07fd8e14b30dc1bbbe3f3e4d666d22d47c10f33e871acc30431679953b727"
+      "sha256": "1b9cafc22b595d40d69e9588024e9f39143764cb8247060f400786153832d35b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
@@ -90,27 +90,26 @@
     {
       "id": "ffri-germanistika-diplomski--margins",
       "podrucje": "format",
-      "opis": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+      "opis": "Margine (Leitfaden 3/2 cm, Pravilnik 2,5 cm)",
       "vrijednost": {
         "top": 2,
         "right": 3,
         "bottom": 2,
         "left": 3
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
         "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
       },
       "ruleId": "ffri-germanistika-diplomski--margins",
       "checkId": "margins",
-      "label": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+      "label": "Margine (Leitfaden 3/2 cm, Pravilnik 2,5 cm)",
       "category": "format",
-      "modality": "directive",
       "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
       "sourceId": "ffri-germanistika-leitfaden-2018",
       "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ffri-germanistika-diplomski--paper-size",

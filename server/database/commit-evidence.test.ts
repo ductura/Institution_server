@@ -205,8 +205,8 @@ const reserved = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-async function storedSignature() {
-  const digest = await digestEvidenceReceiptPayloadV2(PAYLOAD);
+async function storedSignature(payload = PAYLOAD) {
+  const digest = await digestEvidenceReceiptPayloadV2(payload);
   // jsonb gives the keys in its own order; the answer must not depend on it.
   const { keyId, algorithm, keyVersion, signatureBase64Url, signatureEncoding } = sign(
     digest.signingInput,
@@ -254,6 +254,23 @@ describe("commit", () => {
       expect(db.ran).toEqual(["studio"]);
     },
   );
+  it("asks for every Studio receipt by itself, before a commit", async () => {
+    const { studioLinks } = studioInput;
+    const ask = async (studio: unknown[]) => {
+      const db = database({ studio, commit: [] });
+      const committer = createEvidenceCommitter(db.withActor, signer().provider);
+      const answer = await committer.studioReceiptsMatch("t", INPUT.documentId, studioLinks);
+      expect(db.ran).toEqual(["studio"]);
+      return answer;
+    };
+    expect(await ask([{ matched: true }])).toBe(true);
+    expect(await ask([{ matched: false }])).toBe(false);
+    expect(await ask([])).toBe(false);
+    const failing = createEvidenceCommitter(async () => {
+      throw new Error("no database");
+    }, signer().provider);
+    expect(await failing.studioReceiptsMatch("t", INPUT.documentId, studioLinks)).toBeNull();
+  });
   it("verifies Studio projections before signing the segment digest", async () => {
     const payload = { ...PAYLOAD, evidenceSchema };
     const db = database({
@@ -816,10 +833,10 @@ describe("statement parameters", () => {
       return seen.find((call) => call.text.includes("commit_evidence_segment"));
     }
 
-    it("calls the 11-argument acceptance with null links for a v2 or v3 segment", async () => {
+    it("calls the 12-argument acceptance with null links for a v2 or v3 segment", async () => {
       const call = await commitValues(INPUT);
-      expect(call?.text).toContain("$9, $10::jsonb, $11::jsonb)");
-      expect(call?.values).toHaveLength(11);
+      expect(call?.text).toContain("$9, $10::jsonb, $11::jsonb, $12::boolean)");
+      expect(call?.values).toHaveLength(12);
       expect(call?.values?.[9]).toBeNull();
     });
 
@@ -832,6 +849,12 @@ describe("statement parameters", () => {
       const resolution = { kind: "keep_local", conflictBaseRevision: 3, note: "x" } as const;
       const call = await commitValues({ ...INPUT, baseRevision: 4, resolution });
       expect(call?.values?.[10]).toBe('{"kind":"keep_local","conflictBaseRevision":3}');
+    });
+
+    it("sends the mark of steps not received as true, and false for a client that sends none", async () => {
+      expect((await commitValues(INPUT))?.values?.[11]).toBe(false);
+      expect((await commitValues({ ...INPUT, stepsNotReceived: false }))?.values?.[11]).toBe(false);
+      expect((await commitValues({ ...INPUT, stepsNotReceived: true }))?.values?.[11]).toBe(true);
     });
 
     it("sends the links of a v4 segment as a JSON array, in their order", async () => {
@@ -866,13 +889,36 @@ describe("binding an accepted suggestion", () => {
     aiTransferLinks: [],
   };
 
+  const payload = { ...PAYLOAD, evidenceSchema: V4.descriptor.evidenceSchema };
+  const receiptText = canonicalizeJcs(payload);
+
+  it.each([
+    ["reserved", "inline"],
+    ["reserved", "deferred"],
+    ["duplicate_signed", "inline"],
+    ["duplicate_signed", "deferred"],
+    ["duplicate_pending", "deferred"],
+  ] as const)("rejects a v2 segment on a v4 request at %s (%s)", async (outcome, mode) => {
+    const signature = outcome === "duplicate_signed" ? await storedSignature() : null;
+    const db = database({ commit: [reserved({ outcome, signature })], keys: [KEY_ROW] });
+    const s = signer();
+    expect(await createEvidenceCommitter(db.withActor, s.provider).commit("t", V4, mode)).toEqual({
+      status: "unavailable",
+      stage: "repository",
+      code: "receipt_mismatch",
+    });
+    expect(s.calls).toHaveLength(0);
+    expect(db.ran).toEqual(["commit"]);
+    expect(db.ended).toEqual(["rollback"]);
+  });
+
   it.each([
     "ductus-evidence-segment-v2",
     "ductus-evidence-segment-v3",
     "ductus-evidence-segment-v4",
   ] as const)("asks for the exact binding after a %s receipt is signed", async (evidenceSchema) => {
     const db = database({
-      commit: [reserved()],
+      commit: [reserved({ receipt_payload: canonicalizeJcs({ ...PAYLOAD, evidenceSchema }) })],
       keys: [KEY_ROW],
       attach: [{ outcome: "signed" }],
       bind: [{ bound: 1 }],
@@ -899,7 +945,7 @@ describe("binding an accepted suggestion", () => {
 
   it("a revision that binds nothing is committed all the same", async () => {
     const db = database({
-      commit: [reserved()],
+      commit: [reserved({ receipt_payload: receiptText })],
       keys: [KEY_ROW],
       attach: [{ outcome: "signed" }],
       bind: [{ bound: 0 }],
@@ -910,7 +956,10 @@ describe("binding an accepted suggestion", () => {
   });
 
   it("deferred signing asks for the binding too", async () => {
-    const db = database({ commit: [reserved({ signature: null })], bind: [{ bound: 1 }] });
+    const db = database({
+      commit: [reserved({ receipt_payload: receiptText })],
+      bind: [{ bound: 1 }],
+    });
     const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit(
       "t",
       V4,
@@ -922,7 +971,13 @@ describe("binding an accepted suggestion", () => {
 
   it("a retry of a stored receipt binds nothing again", async () => {
     const db = database({
-      commit: [reserved({ outcome: "duplicate_signed", signature: await storedSignature() })],
+      commit: [
+        reserved({
+          outcome: "duplicate_signed",
+          receipt_payload: receiptText,
+          signature: await storedSignature(payload),
+        }),
+      ],
       keys: [KEY_ROW],
     });
     const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", V4);

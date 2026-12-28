@@ -122,6 +122,49 @@ it("reads assigned sources, adds and edits a student source, then removes it", a
   expect(await (await readList()).json()).toEqual({ sources: assigned.map(wire) });
 });
 
+// ED-POB-26-SRV: the list as document v5 holds it.
+it("adds an incomplete source and reads it with its mark, and refuses what is no v5 record", async () => {
+  const incomplete = { id: SOURCE, type: "web", title: "Izmišljena stranica" };
+  let held: object[] = [];
+  const { list, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("institution.work_source_records(")) return held;
+    if (sql.includes("institution.save_work_source_record(")) {
+      held = [row({ record: JSON.parse(String(values?.[1])), doi: values?.[2], undated: true })];
+      return held;
+    }
+    return [{ touched: true }];
+  });
+  const records = list.replace(/sources$/u, "source-records");
+  const one = `${records}/${SOURCE}`;
+  for (const record of [
+    { ...incomplete, title: undefined },
+    { ...incomplete, id: ASSIGNMENT },
+    { ...incomplete, missing: [] },
+    { ...incomplete, doi: "10.1234/X" },
+    { ...incomplete, isbn: "9780000000003" },
+  ]) {
+    expect((await put(one, { record })).status, JSON.stringify(record)).toBe(422);
+  }
+  expect((await put(one, { record: incomplete, doi: "10.1234/x" })).status).toBe(422);
+  expect((await fetch(records)).status).toBe(401);
+  expect(spy).not.toHaveBeenCalled();
+
+  const saved = await put(one, { record: { ...incomplete, doi: "10.1234/x" } });
+  expect(saved.status).toBe(200);
+  const source = {
+    id: SOURCE,
+    record: { ...incomplete, doi: "10.1234/x" },
+    missing: ["authors", "year", "url", "accessed"],
+    requirement: null,
+    createdAt: INSTANT.toISOString(),
+    updatedAt: INSTANT.toISOString(),
+  };
+  expect(await saved.json()).toEqual(source);
+  const read = await fetch(records, { headers: { cookie: COOKIE } });
+  expect(read.headers.get("cache-control")).toBe("no-store");
+  expect(await read.json()).toEqual({ sources: [source] });
+});
+
 it("refuses a bad session, origin, body or record before any SQL", async () => {
   const { list, one, spy } = await fixture(async () => []);
   expect((await fetch(list)).status).toBe(401);
@@ -184,6 +227,8 @@ it("answers one 404 for every refusal of access, and 422 and 503 as the database
     fetch(list, { headers: { cookie: COOKIE } }),
     put(one, { record: RECORD }),
     fetch(one, { method: "DELETE", headers: HEADERS }),
+    fetch(list.replace(/sources$/u, "source-records"), { headers: { cookie: COOKIE } }),
+    put(one.replace("/sources/", "/source-records/"), { record: RECORD }),
   ];
   for (const response of await Promise.all(calls())) expect(response.status).toBe(404);
   failure = refusal("ZD401");

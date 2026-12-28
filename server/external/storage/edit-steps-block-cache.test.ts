@@ -147,6 +147,60 @@ describe("what compares blocks with each other is read again for every document"
   });
 });
 
+describe("the hash of a document read in more than one part", () => {
+  const PART = 64 * 1024;
+  const paragraph = (n: number, text: string) => ({
+    type: "paragraph",
+    id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(n).padStart(12, "0")}`,
+    children: [{ type: "text", text, marks: [] }],
+  });
+  const many = Array.from({ length: 900 }, (_, n) =>
+    paragraph(n, `Izmišljena rečenica o moru i kamenu, ${n}. `.repeat(4)),
+  );
+  const long = (length: number) => paragraph(1_000, "a".repeat(length));
+
+  it.each([
+    ["many short blocks", many],
+    ["one block longer than a part", [long(PART + 1)]],
+    [
+      "a long block between short ones",
+      [...many.slice(0, 450), long(3 * PART), ...many.slice(450)],
+    ],
+    ["a short block before a long one", [many[0]!, long(2 * PART)]],
+  ])("is the hash of the whole text: %s", (_name, nodes) => {
+    for (const [version, schemaVersion] of [
+      ["v1", 1],
+      ["v3", 3],
+      ["v4", 4],
+      ["v5", 5],
+    ] as const) {
+      const { replayer } = VERSIONS[version];
+      const start = { schemaVersion, nodes, ...(schemaVersion > 1 ? { sources: [] } : {}) };
+      const state = replayer.load(start as unknown as JcsJsonValue);
+      const whole = canonicalizeJcs(replayer.toCanonical(state));
+      expect(Buffer.byteLength(whole)).toBeGreaterThan(PART);
+      expect(replayer.digest!(state).sha256).toBe(sha256(whole));
+    }
+  });
+
+  it("is the hash of the whole text at every length around the end of a part", () => {
+    const { replayer } = VERSIONS.v5;
+    const of = (length: number) =>
+      replayer.load({
+        schemaVersion: 5,
+        nodes: [long(length), many[0]!],
+        sources: [],
+      } as unknown as JcsJsonValue);
+    // The block ends up to 40 bytes before and after the end of a part.
+    const frame = Buffer.byteLength(canonicalizeJcs(long(0) as unknown as JcsJsonValue));
+    for (let length = PART - frame - 40; length <= PART - frame + 40; length++) {
+      const state = of(length);
+      const whole = canonicalizeJcs(replayer.toCanonical(state));
+      expect(replayer.digest!(state).sha256).toBe(sha256(whole));
+    }
+  });
+});
+
 describe("settleBlocks", () => {
   const { replayer } = VERSIONS.v4;
   const load = (): PmNode => documentOf(replayer.load(STARTS.v4[0]!));
@@ -174,6 +228,18 @@ describe("settleBlocks", () => {
     for (let round = 0; round < 2; round++) {
       expect(refusalOf(() => settleBlocks(broken))).toBe(refusalOf(() => broken.check()));
     }
+  });
+
+  it("reads every block after a document that was not settled itself", () => {
+    const doc = load();
+    const { heading, formula } = doc.type.schema.nodes;
+    const bad = heading!.create(doc.child(0).attrs, formula!.create());
+    const before = doc.copy(doc.content.replaceChild(0, bad));
+    // The bad block is the same object in both: only its own check sees it.
+    const after = before.copy(before.content.addToEnd(load().child(1)));
+    expect(refusalOf(() => settleBlocks(after, undefined, before))).toBe(
+      refusalOf(() => after.check()),
+    );
   });
 
   it("refuses a document with no block like the whole check", () => {

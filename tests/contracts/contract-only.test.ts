@@ -22,6 +22,7 @@ import {
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
@@ -34,6 +35,8 @@ import {
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
@@ -75,6 +78,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAppearanceRoutesFor,
   createProfileAwayRoutesFor,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
@@ -375,6 +379,12 @@ const NF_A_MENTOR_PRIJENOS = [
   "mentorship.transfer.post",
   "mentorship.mentor-changes.list.get",
 ];
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+const ROLE_ENDS = [
+  "institution.role-expiry.get",
+  "institution.role-expiries.get",
+  "institution.work-without-role.get",
+];
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 const NF_A_MENTOR_ZAMJENA = [
   "mentorship.substitution.post",
@@ -550,6 +560,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createWorkPdfRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
+    // ED-POB-106: the same PDF with the uncited sources the student lists.
+    call: [
+      "createWorkPdfWithUncitedRouteFor(",
+      "          databases.main,",
+      "          process.env.DUCTURA_PDF_RENDERER_ORIGIN,",
+      "          imageStore,",
+      "        )",
+    ].join("\n"),
+    ids: ["work.export-pdf-with-uncited.get"],
+    routes: () => [createWorkPdfWithUncitedRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
     // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
     call: "createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
     ids: ["work.repository-package.get"],
@@ -678,6 +700,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createRoleExpiryRoutesFor(databases.main)",
     ids: ["institution.role-expiry.post"],
     routes: () => createRoleExpiryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NAS-ROK-1-SRV: the end of a role and the work of people without one.
+    call: "...createRoleEndsRoutesFor(databases.main, consoleLog)",
+    ids: ROLE_ENDS,
+    routes: () => createRoleEndsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // IDN-1-SRV: the institution confirms a student's study status.
+    call: "...createStudyConfirmationRoutesFor(databases.main, consoleLog)",
+    ids: ["institution.study-status.get", "institution.study-status.post"],
+    routes: () => createStudyConfirmationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createMentorSubstitutionRoutesFor(databases.main)",
@@ -828,6 +862,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createProfilePresenceRoutesFor(databases.main)",
     ids: ["profile.presence.get", "profile.presence.put"],
     routes: () => createProfilePresenceRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createProfileAppearanceRoutesFor(databases.main)",
+    ids: ["profile.appearance.get", "profile.appearance.put"],
+    routes: () => createProfileAppearanceRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     // POST-SRV-ODSUTNOST: the away period of the signed-in person.
@@ -1271,6 +1310,8 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.interview.get",
       "work.interview-questions.post",
       "work.interview-questions.delete",
+      "work.interview-question-close.post",
+      "work.interview-question-criterion.put",
       "work.interview-invite.post",
       "work.interview-appointment.put",
       "work.interview-held.post",
@@ -1464,6 +1505,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.attachments.get",
       "work.attachments-svg.post",
       "work.attachments-svg.get",
+      "work.attachments-usage.get",
     ],
     routes: () =>
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
@@ -1612,6 +1654,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
       "teacher.work-rubric-passages-for-submission.put",
+      "teacher.work-rubric-passages-for-version.put",
       "teacher.work-rubric-examples.put",
       "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
@@ -1842,6 +1885,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: [
       "student.calendar-feed.get",
       "student.calendar-feed.post",
+      "student.calendar-feed-courses.post",
       "student.calendar-feed.delete",
       "public.calendar-feed.get",
     ],
@@ -2019,6 +2063,7 @@ describe("routes the entry point mounts itself", () => {
   it("server.ts mounts the settings PUT, the interface language and WebAuthn over the main database", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
+      "work.export-pdf-with-uncited.get",
       "work.repository-package.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
@@ -2050,6 +2095,9 @@ describe("routes the entry point mounts itself", () => {
       ...NF_A_MENTOR_PRIJENOS,
       "institution.person-offboarding.post",
       "institution.role-expiry.post",
+      ...ROLE_ENDS,
+      "institution.study-status.get",
+      "institution.study-status.post",
       ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
@@ -2095,6 +2143,8 @@ describe("routes the entry point mounts itself", () => {
       "me.profile-photo.delete",
       "profile.presence.get",
       "profile.presence.put",
+      "profile.appearance.get",
+      "profile.appearance.put",
       "profile.away.get",
       "profile.away.put",
       "student.addin-link.post",
@@ -2251,6 +2301,8 @@ describe("routes the entry point mounts itself", () => {
       "work.interview.get",
       "work.interview-questions.post",
       "work.interview-questions.delete",
+      "work.interview-question-close.post",
+      "work.interview-question-criterion.put",
       "work.interview-invite.post",
       "work.interview-appointment.put",
       "work.interview-held.post",
@@ -2313,6 +2365,7 @@ describe("routes the entry point mounts itself", () => {
       "work.attachments.get",
       "work.attachments-svg.post",
       "work.attachments-svg.get",
+      "work.attachments-usage.get",
       "student.research-attachments.post",
       "student.research-attachments.get",
       "student.research-attachment.put",
@@ -2379,6 +2432,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
       "teacher.work-rubric-passages-for-submission.put",
+      "teacher.work-rubric-passages-for-version.put",
       "teacher.work-rubric-examples.put",
       "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
@@ -2456,6 +2510,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.pending-summary-second.get",
       "student.calendar-feed.get",
       "student.calendar-feed.post",
+      "student.calendar-feed-courses.post",
       "student.calendar-feed.delete",
       "public.calendar-feed.get",
       "evidence.log-inclusion.get",

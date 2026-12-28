@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "efri",
   "profil": "efri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efri/drafts/efri-zavrsni.json",
-      "sha256": "e4ee4f9630feae1e14a94773bd8da4ab64036cb59ea82b22a5eb55e9138e6f14"
+      "sha256": "3f24aab51907c1815047a065e1cd4f329ec1e0c8f70d369ae65a1bbad14f9fb7"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
@@ -247,11 +247,32 @@
       "scored": true
     },
     {
+      "id": "efri-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "work",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 3., st. 1."
+      },
+      "ruleId": "efri-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Obavezni dijelovi završnog rada su: naslovnica, sažetak s ključnim riječima, sadržaj, uvod, glavna poglavlja, zaključak, literatura, popis tablica, shema, grafikona (i ostalih ilustracija), popis priloga (ako postoji) i izjava, a navedeni dijelovi rada moraju se navesti tim redoslijedom.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 3., st. 1.",
+      "scored": true
+    },
+    {
       "id": "efri-zavrsni--abstract-length",
       "podrucje": "scope",
       "opis": "Duljina sažetka (najviše 1800 znakova)",
       "vrijednost": {
-        "hrMaxChars": 1800
+        "hrMaxChars": 1800,
+        "hrMinChars": 500
       },
       "status": "potvrdeno",
       "izvor": {

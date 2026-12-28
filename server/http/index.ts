@@ -110,6 +110,8 @@ export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
+export { createReplayMomentsRoutes, createReplayMomentsRoutesFor } from "./replay-moments/index.ts";
+export { createVersionNotesRoutes, createVersionNotesRoutesFor } from "./version-notes/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
@@ -123,6 +125,7 @@ export {
   createTeacherConsultationMinutesRoutesFor,
 } from "./teacher-consultation-minutes/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
+export { createWorkRetentionRoutesFor } from "./work-retention/index.ts";
 export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
 export {
@@ -141,6 +144,13 @@ export {
 } from "./institution-appointments/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+export { createRoleEndsRoutes, createRoleEndsRoutesFor } from "./role-ends/index.ts";
+// IDN-1-SRV: the institution confirms a student's study status.
+export {
+  createStudyConfirmationRoutes,
+  createStudyConfirmationRoutesFor,
+} from "./study-confirmation/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,
@@ -237,6 +247,7 @@ export { createCourseRolloutRoutesFor } from "./course-rollouts/index.ts";
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
 export { createProfilePhotoRoutesFor } from "./profile-photo/index.ts";
 export { createProfilePresenceRoutesFor } from "./profile-presence/index.ts";
+export { createProfileAppearanceRoutesFor } from "./profile-appearance/index.ts";
 export { createProfileAwayRoutesFor } from "./profile-away/index.ts";
 export { addinReceptionMounted, createAddinLinkRoutesFor } from "./addin-link/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
@@ -366,6 +377,7 @@ export {
   createSubmissionPackageRoutesFor,
   createSheetXlsxRouteFor,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   type SubmissionPackageRouteDeps,
 } from "./export/index.ts";
 export {
@@ -503,6 +515,11 @@ export {
   createQuestionnaireExportRoutesFor,
   type QuestionnaireExportPort,
 } from "./questionnaire-export.ts";
+export {
+  createQuestionnaireResultsRoutes,
+  createQuestionnaireResultsRoutesFor,
+  type QuestionnaireResultsPort,
+} from "./questionnaire-results.ts";
 export {
   createDeclarationQuestionRoutes,
   createDeclarationQuestionRoutesFor,
@@ -804,6 +821,7 @@ export {
   createWorkExportOdtRouteFor,
   createWorkExportRoute,
   createWorkExportRouteFor,
+  createWorkExportWithUncitedRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,
@@ -824,6 +842,7 @@ export {
 export {
   createPortableRecordRoute,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
 } from "./portable-record/index.ts";
 export {
   createEvidenceExportRoute,

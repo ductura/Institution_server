@@ -1,9 +1,11 @@
 // STU-KALENDAR-VEZA (Ductus#2071): the port of the student's calendar link
-// (migration 20261223000000_student_calendar_feed.sql). Four functions, one
-// statement each in one withActor transaction:
+// (migrations 20261223000000_student_calendar_feed.sql and
+// 20261227990000_calendar_feed_courses.sql). Five functions, one statement each in one withActor transaction:
 //
 //   state   institution.calendar_feed_state()        the caller's link, if any
 //   rotate  institution.calendar_feed_rotate(hash)   a new link; the old one stops
+//   rotateCourses  institution.calendar_feed_rotate_courses(hash, courses)
+//                                                    the same for chosen courses only
 //   revoke  institution.calendar_feed_revoke()       no link from now on
 //   events  institution.calendar_feed_events(hash)   the deadlines behind a link,
 //                                                    read with no session at all
@@ -26,6 +28,9 @@ type Refused = { readonly status: "unauthenticated" | "unavailable" };
 export type CalendarFeedStateRead =
   { readonly status: "ok"; readonly createdAt: string | null } | Refused;
 export type CalendarFeedRotated = { readonly status: "ok"; readonly createdAt: string } | Refused;
+/** not_found: a course the caller is not a student of now; invalid: not a list of different courses. */
+export type CalendarFeedCoursesRotated =
+  CalendarFeedRotated | { readonly status: "not_found" | "invalid" };
 export type CalendarFeedRevoked = { readonly status: "ok"; readonly revoked: boolean } | Refused;
 export type CalendarFeedEventsRead =
   | { readonly status: "ok"; readonly events: readonly CalendarFeedEvent[] }
@@ -34,12 +39,18 @@ export type CalendarFeedEventsRead =
 export type CalendarFeedStore = {
   readonly state: (token: string) => Promise<CalendarFeedStateRead>;
   readonly rotate: (token: string, hash: Uint8Array) => Promise<CalendarFeedRotated>;
+  readonly rotateCourses: (
+    token: string,
+    hash: Uint8Array,
+    courseIds: readonly string[],
+  ) => Promise<CalendarFeedCoursesRotated>;
   readonly revoke: (token: string) => Promise<CalendarFeedRevoked>;
   readonly events: (hash: Uint8Array) => Promise<CalendarFeedEventsRead>;
 };
 
 export const CALENDAR_FEED_STATE_SQL = `SELECT created_at AS "createdAt" FROM institution.calendar_feed_state()`;
 export const CALENDAR_FEED_ROTATE_SQL = `SELECT institution.calendar_feed_rotate($1::bytea) AS "createdAt"`;
+export const CALENDAR_FEED_ROTATE_COURSES_SQL = `SELECT institution.calendar_feed_rotate_courses($1::bytea, $2::uuid[]) AS "createdAt"`;
 export const CALENDAR_FEED_REVOKE_SQL = `SELECT institution.calendar_feed_revoke() AS "revoked"`;
 export const CALENDAR_FEED_EVENTS_SQL = `SELECT institution.calendar_feed_events($1::bytea) AS "feed"`;
 
@@ -116,6 +127,22 @@ export function createCalendarFeedStore(withActor: WithActor): CalendarFeedStore
         found = await rows(token, CALENDAR_FEED_ROTATE_SQL, [Buffer.from(hash)]);
       } catch (thrown) {
         return refusalOf(thrown);
+      }
+      const createdAt = found.length === 1 ? instantOf(found[0]?.createdAt) : null;
+      return createdAt === null ? { status: "unavailable" } : { status: "ok", createdAt };
+    },
+
+    async rotateCourses(token, hash, courseIds) {
+      let found: Record<string, unknown>[];
+      try {
+        found = await rows(token, CALENDAR_FEED_ROTATE_COURSES_SQL, [
+          Buffer.from(hash),
+          [...courseIds],
+        ]);
+      } catch (thrown) {
+        const code = codeOf(thrown);
+        if (code === "ZD404") return { status: "not_found" };
+        return code === "ZD422" ? { status: "invalid" } : refusalOf(thrown);
       }
       const createdAt = found.length === 1 ? instantOf(found[0]?.createdAt) : null;
       return createdAt === null ? { status: "unavailable" } : { status: "ok", createdAt };

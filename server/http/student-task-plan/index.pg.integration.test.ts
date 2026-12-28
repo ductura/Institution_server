@@ -10,8 +10,11 @@ import { createStudentTaskPlanRoutesFor } from "./index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const institution = readFileSync(new URL("institution.inc", FIXTURES), "utf8");
+const mentorship = readFileSync(new URL("mentorship.inc", FIXTURES), "utf8");
 const z1 = "00000000-0000-4000-8000-0000000000a1";
 const z2 = "00000000-0000-4000-8000-0000000000a2";
+const zm1 = "00000000-0000-4000-8000-0000000000b1";
+const zm2 = "00000000-0000-4000-8000-0000000000b2";
 const origin = "https://ductura.example.invalid";
 const STEPS = [
   { id: "s1", text: "Izmišljeni korak", done: false, day: "2027-01-05" },
@@ -23,6 +26,7 @@ it("keeps each student's own plan of steps, at its version, and works a plan bac
   let server: Running | undefined;
   try {
     await db.exec(institution);
+    await db.exec(mentorship);
     const { rows: actors } = await db.query<{ name: string; token: string }>(
       "SELECT name, token FROM tok",
     );
@@ -133,6 +137,35 @@ it("keeps each student's own plan of steps, at its version, and works a plan bac
         (await call(actor, assignment, "GET", "/suggestion?wordGoal=100")).status,
         `${actor} ${assignment} suggestion`,
       ).toBe(404);
+    }
+    // Ana's mentored thesis, which has no course: a plan of its own, and none for anyone else.
+    expect(await call("ana", zm1, "PUT", "", { expectedStateVersion: "0", steps: STEPS })).toEqual({
+      status: 200,
+      json: { steps: STEPS, stateVersion: "1" },
+    });
+    expect(await call("ana", zm1, "GET")).toEqual({
+      status: 200,
+      json: { steps: STEPS, stateVersion: "1" },
+    });
+    expect((await call("ana", zm1, "GET", "/suggestion?wordGoal=100")).json).toMatchObject({
+      status: "planned",
+      wordGoal: 100,
+    });
+    // Her mentor, another student and, for zm2, the student of a mentorship that ended.
+    for (const [actor, assignment] of [
+      ["marko", zm1],
+      ["dora", zm1],
+      ["dora", zm2],
+    ] as const) {
+      for (const [method, tail, body] of [
+        ["GET", "", undefined],
+        ["PUT", "", { expectedStateVersion: "0", steps: [] }],
+        ["GET", "/suggestion?wordGoal=100", undefined],
+      ] as const)
+        expect(
+          (await call(actor, assignment, method, tail, body)).status,
+          `${actor} ${assignment} ${method} ${tail}`,
+        ).toBe(404);
     }
     // No session: 401.
     expect((await call("nobody", z1, "GET")).status).toBe(401);

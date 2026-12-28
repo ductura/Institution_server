@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "vus",
   "profil": "vus-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vus/drafts/vus-zavrsni.json",
-      "sha256": "5686e2ff487951139ce58cfabb7b7fa3db7221d442fed10915e1f38d58e63244"
+      "sha256": "3f354940b30e2c1e71b7b40d9ec012e5482de963c7462aaa1e84d4f0d7289335"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
@@ -172,6 +172,26 @@
       "quote": "Ključne riječi: (tri do pet riječi)",
       "sourceId": "vus-pravilnik-zavrsni-diplomski-2023",
       "sourcePage": "Prilog III. Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "vus-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "PDF str. 14 i 28"
+      },
+      "ruleId": "vus-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Keywords: (three to five words)",
+      "sourceId": "vus-pravilnik-zavrsni-diplomski-2023",
+      "sourcePage": "PDF str. 14 i 28",
       "scored": true
     },
     {

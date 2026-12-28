@@ -4,6 +4,7 @@
 import "../guard/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
+import { hasListedSources, uncitedOf } from "../../../server/downloads/index.ts";
 import { ACCOUNT_HANDLERS } from "./account-routes.ts";
 import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
@@ -168,6 +169,7 @@ import { PERSON_OFFBOARDING_HANDLERS } from "./person-offboarding-routes.ts";
 import { INSTITUTION_USERS_HANDLERS } from "./institution-users-routes.ts";
 import { INSTITUTION_APPOINTMENT_HANDLERS } from "./institution-appointments-routes.ts";
 import { ROLE_EXPIRY_HANDLERS } from "./role-expiry-routes.ts";
+import { STUDY_CONFIRMATION_HANDLERS } from "./study-confirmation-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
@@ -259,6 +261,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INSTITUTION_USERS_HANDLERS,
   ...INSTITUTION_APPOINTMENT_HANDLERS,
   ...ROLE_EXPIRY_HANDLERS,
+  ...STUDY_CONFIRMATION_HANDLERS,
   ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
   ...PEER_REVIEW_HANDLERS,
@@ -427,6 +430,33 @@ export const DEV_HANDLERS: Handlers = {
       body: successBody(
         "work.export-pdf.get",
       ) as Operations["work.export-pdf.get"]["success"]["body"],
+    };
+  },
+  // ED-POB-106: the same invented PDF, once the sources asked for are ones of the work.
+  "work.export-pdf-with-uncited.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.assignmentId === params.assignmentId && item.documentId === params.documentId,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const mentorsWork =
+      account.roles.includes("teacher") &&
+      state.mentorships.some(
+        (item) =>
+          item.assignmentId === work.assignmentId &&
+          item.documentId === work.documentId &&
+          item.mentorId === account.id,
+      );
+    if (work.studentId !== account.id && !mentorsWork) return { error: "not_found" };
+    const uncited = uncitedOf(new URLSearchParams(query));
+    const text = Buffer.from(work.document, "base64").toString("utf8");
+    if (uncited === "invalid" || !hasListedSources(text, uncited))
+      return { error: "invalid_input" };
+    return {
+      status: 200,
+      body: successBody(
+        "work.export-pdf-with-uncited.get",
+      ) as Operations["work.export-pdf-with-uncited.get"]["success"]["body"],
     };
   },
   "sources.lookup.post": ({ account, body }) => {

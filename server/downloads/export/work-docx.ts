@@ -5,7 +5,6 @@
 // has already checked access and read the text.
 import {
   freezeExportSnapshot,
-  hasCitations,
   validateVersionedDocument,
   type ExportCitations,
   type ExportSnapshot,
@@ -36,8 +35,6 @@ export type WorkDocx =
       readonly status: "rendered";
       readonly bytes: Uint8Array;
       readonly snapshotSha256: string;
-      /** The work cites, and the file shows neither the citations nor their sources (legacy, up to v4). */
-      readonly citationsLeftOut: boolean;
     }
   /** The stored text is not a document the export reads; the reason is a closed code. */
   | { readonly status: "unreadable"; readonly reason: "body_not_json" | "body_invalid" };
@@ -86,10 +83,13 @@ export function freezeWorkSnapshot(
  * The frozen style is the only one the files print: a snapshot without it has no citations, or was
  * asked for a legacy export.
  */
-export function citationsOf({ citationStyle }: ExportSnapshot): ExportCitations {
-  return citationStyle === undefined
-    ? { kind: "legacy" }
-    : { kind: "styled", style: citationStyle };
+export function citationsOf({ citationStyle, uncitedSources }: ExportSnapshot): ExportCitations {
+  if (citationStyle === undefined) return { kind: "legacy" };
+  return {
+    kind: "styled",
+    style: citationStyle,
+    ...(uncitedSources === undefined ? {} : { uncited: uncitedSources }),
+  };
 }
 
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
@@ -142,9 +142,5 @@ function renderFrozen(
     status: "rendered",
     bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
     snapshotSha256: snapshot.sha256,
-    citationsLeftOut:
-      snapshot.citationStyle === undefined &&
-      document.schemaVersion !== 5 &&
-      hasCitations(document),
   };
 }

@@ -30,6 +30,7 @@ import {
   elementsOf,
   openZip,
   readXml,
+  walk,
   type XmlElement,
   type ZipArchive,
 } from "../docx/index.ts";
@@ -58,15 +59,6 @@ export const NO_FILE_FACTS: ImportFileFactsV1 = Object.freeze({
   trackedChangeCount: null,
   rsidCount: null,
 });
-
-/** Every element under `root`, root included; depth is bounded by the XML reader. */
-function* walk(root: XmlElement): Generator<XmlElement> {
-  const stack: XmlElement[] = [root];
-  for (let element = stack.pop(); element !== undefined; element = stack.pop()) {
-    yield element;
-    stack.push(...elementsOf(element));
-  }
-}
 
 /** The text of an element's own text children, trimmed; null when empty or too long. */
 function textOf(element: XmlElement | undefined): string | null {

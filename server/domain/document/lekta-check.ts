@@ -34,6 +34,12 @@ export type LektaChange = {
 type Inline = { readonly type: string; readonly text?: string };
 type Block = { readonly id: string; readonly children: readonly Inline[] };
 
+/** The text blocks of a document, the paragraphs of a v4 box in place. */
+const blocksOf = (document: VersionedDocument): readonly Block[] =>
+  isRichSchemaVersion(document.schemaVersion)
+    ? (textBlockNodesV4(document as RichDocument) as readonly Block[])
+    : (document.nodes as readonly Block[]);
+
 /**
  * The text of each text block of a document by its node id: its text nodes
  * joined, an inline atom (citation, footnote, cross reference, formula) with
@@ -41,15 +47,32 @@ type Block = { readonly id: string; readonly children: readonly Inline[] };
  * of origin (work.origin-segments).
  */
 export function blockTextsById(document: VersionedDocument): Map<string, string> {
-  const nodes = isRichSchemaVersion(document.schemaVersion)
-    ? (textBlockNodesV4(document as RichDocument) as readonly Block[])
-    : (document.nodes as readonly Block[]);
   const texts = new Map<string, string>();
-  for (const node of nodes) {
+  for (const node of blocksOf(document)) {
     texts.set(
       node.id,
       node.children.map((child) => (child.type === "text" ? child.text! : "")).join(""),
     );
+  }
+  return texts;
+}
+
+/**
+ * The texts of the notes (footnotes) of each text block that has any, by its
+ * node id, in the order they stand in the block; only notes are counted, no
+ * other atom. A note with formatted content counts by its `text`, so a citation
+ * inside it has no characters of its own (ED-POB-37).
+ */
+export function noteTextsById(document: VersionedDocument): Map<string, string[]> {
+  const texts = new Map<string, string[]>();
+  for (const node of blocksOf(document)) {
+    const notes = node.children.filter((child) => child.type === "footnote");
+    if (notes.length > 0) {
+      texts.set(
+        node.id,
+        notes.map((note) => note.text!),
+      );
+    }
   }
   return texts;
 }

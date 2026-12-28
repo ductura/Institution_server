@@ -3,7 +3,12 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
-import { CITATION_STYLES, PrintVersion } from "./text-check-config.ts";
+import {
+  CITATION_STYLES,
+  PrintVersion,
+  SubmissionApiVersion,
+  SubmissionComponentsSha256,
+} from "./text-check-config.ts";
 
 // SRV-2003 (Ductus#2052; Ductus#2028 c.7024185874, wweb34 item 3): the teacher's
 // read of one work by its document id, for the header of the page of the work
@@ -136,6 +141,8 @@ export const teacherWorkSubmissionCitationStylesGet = defineRoute({
               },
             ),
             printVersion: PrintVersion,
+            apiVersion: SubmissionApiVersion,
+            componentsSha256: SubmissionComponentsSha256,
           }),
           { description: "Every submission, withdrawn and returned too, the oldest first." },
         ),
