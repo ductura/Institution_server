@@ -1,5 +1,5 @@
 -- PODUDARNOST-POSTAVKE-SRV (D-260): the teacher of a course sets how the share of the similarity check is
--- counted for one course assignment (20261229150000). The access matrix: the teacher of the course (Vesna)
+-- counted for one course assignment (20261229320000). The access matrix: the teacher of the course (Vesna)
 -- reads and writes by the assignment; the student owner of a work in it (Ana) and its reader read by the
 -- work; the student never reads or writes by the assignment; another student, a teacher of another course,
 -- another institution, an unknown assignment or document and no session get ZD404, ZD403 or ZD401. All

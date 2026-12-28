@@ -554,6 +554,17 @@ export {
 export { sessionTeamDocumentChanges, teamDocumentChangesResult } from "./team-document-changes.ts";
 export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
 export type {
+  ReplayStepsNotReceivedMark,
+  ReplayStepsNotReceivedReader,
+  ReplayStepsNotReceivedResult,
+  SummarySurface,
+} from "./replay-steps-not-received/index.ts";
+export {
+  createReplayStepsNotReceivedReader,
+  createSummaryStepsNotReceivedReader,
+  stepsNotReceivedResult,
+} from "./replay-steps-not-received/index.ts";
+export type {
   ReplayRestoreMark,
   ReplayRestoreReader,
   ReplayRestoresResult,
@@ -1414,6 +1425,12 @@ export {
   type RevisionPoint,
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
+export {
+  createReplayMoments,
+  type ReplayComment,
+  type ReplayDeclaration,
+  type ReplayMoments,
+} from "./replay-moments/index.ts";
 export {
   createVersionNotes,
   isVersionNote,

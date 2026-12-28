@@ -75,7 +75,8 @@ export const workVersionNotePut = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the note as it is kept now",
+      description:
+        "the note as it is kept now; also the answer to who wrote the note, has left the team or the course and deletes it (that note only, and only when it is deleted now: everything else, a repeated request included, is the 404)",
       body: closed({ revision: Revision, note: Type.Union([Note, Type.Null()]) }),
     },
   ],

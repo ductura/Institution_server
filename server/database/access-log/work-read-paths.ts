@@ -129,6 +129,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-restores/index.ts"],
   },
   {
+    // OS-2: the client's statements for the process summary and the fast path.
+    fn: "app.read_process_summary_steps_not_received",
+    returns: "summary",
+    surfaces: ["process_summary", "fast_path"],
+    proof: "db/main/tests/541-process-summary-steps-not-received.sql",
+    callers: ["server/database/replay-steps-not-received/index.ts", "server/teacher/fast-path.ts"],
+  },
+  {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
     // Still executable by the web role, now called from SQL by the arrivals reader.
     fn: "app.read_replay_sessions",
@@ -152,6 +160,22 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     surfaces: ["replay"],
     proof: "db/main/tests/365-replay-suggestions.sql",
     callers: ["server/database/replay-source.ts"],
+  },
+  {
+    // OPORAVAK-SLANJA: each segment of the record with the client's statement.
+    fn: "app.read_replay_steps_not_received",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/535-replay-steps-not-received.sql",
+    callers: ["server/database/replay-steps-not-received/index.ts"],
+  },
+  {
+    // R-13-SRV: where the comments and the declarations stand in the replay, never their text.
+    fn: "app.read_replay_moments",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/540-replay-moments.sql",
+    callers: ["server/database/replay-moments/index.ts"],
   },
   {
     fn: "app.read_work_versions",

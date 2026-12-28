@@ -60,7 +60,11 @@ const importedDocument = {
 };
 const sha256Hex = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 
-function pinned(base: unknown = baseDocument, imported: unknown = importedDocument) {
+function pinned(
+  base: unknown = baseDocument,
+  imported: unknown = importedDocument,
+  contentSchemaVersion: 4 | 5 = 4,
+) {
   const contentCanonical = canonicalizeJcs(imported);
   const manifestText = canonicalImportManifestV2({
     manifestSchema: IMPORT_MANIFEST_SCHEMA_V2,
@@ -68,7 +72,7 @@ function pinned(base: unknown = baseDocument, imported: unknown = importedDocume
     documentId,
     importKind: "file-upload",
     fileFormat: "docx",
-    contentSchemaVersion: 4,
+    contentSchemaVersion,
     rawByteLength: 1,
     rawSha256: sha256Hex("x"),
     contentSha256: sha256Hex(contentCanonical),
@@ -117,6 +121,13 @@ describe("appendDocxV4", () => {
       nodes: [...base.nodes, importedParagraph, importedTable],
     });
     expect(result.ok && JSON.parse(result.finalDocumentCanonical).schemaVersion).toBe(5);
+  });
+
+  it("refuses a manifest that names document v5, whatever its content", async () => {
+    const refused = { ok: false, reason: "invalid_artifact" };
+    const v5 = { ...importedDocument, schemaVersion: 5 };
+    expect(await appendDocxV4(pinned(baseDocument, importedDocument, 5))).toEqual(refused);
+    expect(await appendDocxV4(pinned(baseDocument, v5, 5))).toEqual(refused);
   });
 
   it("refuses a v3 base and a v5 fragment", async () => {

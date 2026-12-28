@@ -4103,6 +4103,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "profile.appearance.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['revision'] === 'number' && Number.isInteger(value['revision'])) &&
+      value['revision'] <= 2147483646 &&
+      value['revision'] >= 0 &&
+      (typeof value['data'] === 'string') &&
+      value['data'].length <= 524288 &&
+      value['data'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
   "profile.away.put:body": (() => {
   const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
   const local1 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -11360,6 +11372,31 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.imports.preview-lists.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.imports.preview-lists.post:body": (() => {
+  const local0 = /^[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['fileBase64'] === 'string') &&
+      value['fileBase64'].length <= 2796204 &&
+      value['fileBase64'].length >= 4 &&
+      local0.test(value['fileBase64']) &&
+      (((typeof value['fileName'] === 'string') && value['fileName'].length <= 1024) || ((value['fileName'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "work.imports.preview.post:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -11372,6 +11409,31 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }
   })(),
   "work.imports.preview.post:body": (() => {
+  const local0 = /^[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['fileBase64'] === 'string') &&
+      value['fileBase64'].length <= 2796204 &&
+      value['fileBase64'].length >= 4 &&
+      local0.test(value['fileBase64']) &&
+      (((typeof value['fileName'] === 'string') && value['fileName'].length <= 1024) || ((value['fileName'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.imports.review.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.imports.review.post:body": (() => {
   const local0 = /^[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
@@ -12267,7 +12329,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Array.isArray(value['segments']) &&
       value['segments'].length <= 10000 &&
       value['segments'].length >= 1 &&
-      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local0.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 9999999 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 1 && (((value['kind'] === 'typed')) || ((value['kind'] === 'assistant_inserted')) || ((value['kind'] === 'assistant_match')) || ((value['kind'] === 'imported_file')) || ((value['kind'] === 'pasted_known')) || ((value['kind'] === 'pasted_unknown'))) && (value['segmentRef'] !== undefined ? ((typeof value['segmentRef'] === 'string') && local1.test(value['segmentRef'])) : true) && (value['unknownInput'] !== undefined ? ((value['unknownInput'] === true)) : true) && (value['changeId'] !== undefined ? ((typeof value['changeId'] === 'string') && local2.test(value['changeId'])) : true) && Object.getOwnPropertyNames(value).every(key => ['blockId', 'start', 'end', 'kind', 'segmentRef', 'unknownInput', 'changeId'].includes(key))))) { return false }; return true; })(value['segments']) &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local0.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 9999999 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 1 && (((value['kind'] === 'typed')) || ((value['kind'] === 'assistant_inserted')) || ((value['kind'] === 'assistant_match')) || ((value['kind'] === 'imported_file')) || ((value['kind'] === 'pasted_known')) || ((value['kind'] === 'pasted_unknown'))) && (value['segmentRef'] !== undefined ? ((typeof value['segmentRef'] === 'string') && local1.test(value['segmentRef'])) : true) && (value['unknownInput'] !== undefined ? ((value['unknownInput'] === true)) : true) && (value['note'] !== undefined ? ((typeof value['note'] === 'number' && Number.isInteger(value['note'])) && value['note'] <= 999999 && value['note'] >= 0) : true) && (value['changeId'] !== undefined ? ((typeof value['changeId'] === 'string') && local2.test(value['changeId'])) : true) && Object.getOwnPropertyNames(value).every(key => ['blockId', 'start', 'end', 'kind', 'segmentRef', 'unknownInput', 'note', 'changeId'].includes(key))))) { return false }; return true; })(value['segments']) &&
       (value['lektaEdits'] !== undefined ? (Array.isArray(value['lektaEdits']) && value['lektaEdits'].length <= 10000 && ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local3.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 10000000 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 0 && (typeof value['before'] === 'string') && value['before'].length <= 2000 && Object.getOwnPropertyNames(value).length === 4))) { return false }; return true; })(value['lektaEdits'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['revision', 'segments', 'lektaEdits'].includes(key))
     )
@@ -12486,6 +12548,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       nestedPlace['offset'] <= 1000000 &&
       nestedPlace['offset'] >= 0 &&
       Object.getOwnPropertyNames(value['place']).length === 2 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.replay-moments.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
       Object.getOwnPropertyNames(value).length === 1
     )
   }

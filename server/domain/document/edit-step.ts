@@ -1297,13 +1297,16 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 /**
  * Every block of v5 (§2): those of v4, a paragraph also with `align` and
  * `indent`, which ProseMirror writes as `null` when absent, like
- * `variantGroup`, a table also with `columnWidths` and its look, and an image also with
+ * `variantGroup`, a list item also with `listStyle` and a numbered one with
+ * `start`, written the same way, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
   ["paragraph", { required: [], optional: ["align", "indent", "variantGroup"], content: "inline" }],
+  ["bulletItem", withOptional("bulletItem", ["listStyle"])],
+  ["orderedItem", withOptional("orderedItem", ["listStyle", "start"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
   ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
 ]);
@@ -1636,6 +1639,9 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   if (node.type === "paragraph" && block.variantGroup === null) delete block.variantGroup;
   // Likewise the optional list level (§2.3): `null` is the absent level 0.
   if (LIST_ITEM_TYPES.has(node.type) && block.level === null) delete block.level;
+  // And its marker and start of v5 (§2.16, §2.17).
+  if (LIST_ITEM_TYPES.has(node.type) && block.listStyle === null) delete block.listStyle;
+  if (node.type === "orderedItem" && block.start === null) delete block.start;
   // And a paragraph's `align` and `indent` of v5 (§2.1, §2.2): `null` is absent.
   if (node.type === "paragraph" && block.align === null) delete block.align;
   if (node.type === "paragraph" && block.indent === null) delete block.indent;

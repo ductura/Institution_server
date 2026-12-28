@@ -378,7 +378,10 @@ describe("fake server over HTTP", () => {
     // PODUDARNOST-SRV: work.similarity.post five; PODUDARNOST-IZUZIMANJE-SRV: the exclusion and its restoration five each;
     // PODUDARNOST-POSTAVKE-SRV: teacher.assignment-similarity.put five.
     // ED-POB-54: work.version-note.put five.
-    expect(VECTORS.length - overHttp.length).toBe(2191);
+    // ED-POB-120-SRV: work.imports.preview-lists.post five.
+    // UVOZ-PREGLED-BEZ-SLIKA-SRV: work.imports.review.post five.
+    // profile.appearance.put: five framing vectors.
+    expect(VECTORS.length - overHttp.length).toBe(2206);
     expect(
       VECTORS.filter(
         (v) =>

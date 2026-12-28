@@ -8,7 +8,7 @@ import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../../server/eviden
 import { requestKeyOf } from "./request-key.ts";
 import type { Context, Handlers } from "./server.ts";
 import type { Account, State, Work } from "./state.ts";
-import { readerOf } from "./state.ts";
+import { readerOf, recordOpening } from "./state.ts";
 
 /** An instant on its whole minute (D-24). */
 const minuteOf = (iso: string): string => {
@@ -278,6 +278,29 @@ export const VERSIONS_HANDLERS: Handlers = {
     if (outcome === "saved") points.set(work.revision, body.name);
     key.remember(`${outcome} ${work.revision}`);
     return { status: 200, body: { outcome, revision: work.revision } };
+  },
+  // R-13-SRV, as app.read_replay_moments. The fake keeps no declaration, so that list is always empty.
+  "work.replay-moments.get": ({ state, account, params, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    const reader = readerOf(state, work, account);
+    if (work === undefined || reader === null) return { error: "not_found" };
+    if (reader === "teacher") {
+      const { documentId } = work;
+      const entry = { documentId, readerId: account.id, role: reader, surface: "replay" } as const;
+      recordOpening(state, entry, now);
+    }
+    const saved = [...savedAtOf(state, work.documentId)];
+    const comments = state.comments
+      .filter((c) => c.documentId === work.documentId && c.deletedAt === null)
+      .map(({ threadId, id, revision, at }) => {
+        const window = Date.parse(at) - (Date.parse(at) % 300_000);
+        const before = saved.filter(([, time]) => Date.parse(time) <= window).map(([r]) => r);
+        const place = Math.max(0, revision ?? 0, ...before);
+        const shown = work.submittedAt === null ? place : Math.min(place, work.revision);
+        return { threadId, commentId: id, revision: shown };
+      });
+    return { status: 200, body: { comments, declarations: [] } };
   },
   // ED-POB-54: only the owner reads and writes, as collaboration.list_version_notes and set_version_note.
   "work.version-notes.get": ({ state, account, params, query }) => {

@@ -129,6 +129,28 @@ describe("ductus-edit-steps-v5 reader (§9)", () => {
     expect(refused(v5(split("quote", { level: 1 }), assignId))).toBe("unknown_field");
   });
 
+  it("reads the marker and the start of a list item, null as absent (§9 t. 2)", () => {
+    const good = [
+      ["orderedItem", { level: null, listStyle: "upperLetterDot", start: 3 }],
+      ["orderedItem", { level: null, listStyle: null, start: null }],
+      ["bulletItem", { level: 1, listStyle: "dash" }],
+      ["bulletItem", { level: 1, listStyle: null }],
+    ] as const;
+    for (const [type, attrs] of good) {
+      const step = split(type, attrs);
+      expect(v5(step, assignId)).toEqual({ ok: true, steps: [step, assignId] });
+      expect(v5(markup(type, attrs)).ok).toBe(true);
+    }
+    for (const attrs of [{ listStyle: "disc" }, { start: 0 }, { start: "1" }]) {
+      expect(refused(v5(markup("orderedItem", attrs)))).toBe("invalid_value");
+    }
+    expect(refused(v5(markup("bulletItem", { start: 1 })))).toBe("unknown_field");
+    expect(refused(v5(markup("paragraph", { listStyle: "disc" })))).toBe("unknown_field");
+    for (const attrs of [{ listStyle: null }, { listStyle: "decimalDot" }, { start: 1 }]) {
+      expect(refused(v4(markup("orderedItem", attrs)))).toBe("unknown_field");
+    }
+  });
+
   it("reads strike in a slice and in addMark and removeMark, in its canonical place", () => {
     const marks = [{ type: "bold" }, { type: "underline" }, { type: "strike" }, { type: "sup" }];
     expect(v5(insert([text(marks)])).ok).toBe(true);

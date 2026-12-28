@@ -86,6 +86,7 @@ import {
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
+  createReplayMomentsRoutesFor,
   createVersionNotesRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
@@ -218,6 +219,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAppearanceRoutesFor,
   createProfileAwayRoutesFor,
   addinReceptionMounted,
   createAddinLinkRoutesFor,
@@ -391,6 +393,8 @@ import {
   metricsIntervalMs,
   metricsIntervalProblems,
   nonProductionAddressProblems,
+  originSegmentNotes,
+  originSegmentNotesProblems,
   originTypedBound,
   originTypedBoundProblems,
   originTypedBoundUnsetLine,
@@ -462,6 +466,7 @@ const problems = [
   ...dictationProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
+  ...originSegmentNotesProblems(process.env),
   ...errorReportProblems(process.env),
   ...institutionsProblems(),
   ...facultyRulesProblems(),
@@ -706,7 +711,11 @@ async function main(): Promise<void> {
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
       // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
-      ...createOriginCompositionRoutesFor(databases.main, originTypedBound(process.env)),
+      ...createOriginCompositionRoutesFor(
+        databases.main,
+        originTypedBound(process.env),
+        originSegmentNotes(process.env),
+      ),
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
       ...createReportExclusionRoutesFor(databases.main),
@@ -724,6 +733,7 @@ async function main(): Promise<void> {
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
       ...createVersionNotesRoutesFor(databases.main),
+      ...createReplayMomentsRoutesFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       ...createTeacherSecondFactorRoutesFor(databases.main),
@@ -1216,6 +1226,7 @@ async function main(): Promise<void> {
       ...createMePinsRoutesFor(databases.main),
       ...createProfilePhotoRoutesFor(databases.main),
       ...createProfilePresenceRoutesFor(databases.main),
+      ...createProfileAppearanceRoutesFor(databases.main),
       // POST-SRV-ODSUTNOST: the signed-in person's away period and note.
       ...createProfileAwayRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only

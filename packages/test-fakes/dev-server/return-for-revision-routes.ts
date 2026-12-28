@@ -68,6 +68,7 @@ export const RETURN_FOR_REVISION_HANDLERS: Handlers = {
       revisionDueAt:
         body.revisionDueAt === undefined ? null : new Date(body.revisionDueAt).toISOString(),
       returnedAt,
+      submittedAt: work.submittedAt ?? returnedAt,
     };
     state.workReturns.push(record);
     work.state = "in_progress";

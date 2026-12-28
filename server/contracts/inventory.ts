@@ -513,6 +513,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064",
   },
+  "app/api/profile/appearance/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "Ductura: versioned personal appearance backup",
+  },
   // POST-SRV-ODSUTNOST: the away period of the signed-in person; Ductus has no such route.
   "app/api/profile/away/route.ts": {
     methods: ["GET", "PUT"],
@@ -1299,6 +1303,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/studio/route.ts": {
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/student-studio.ts",
+  },
+  // R-13-SRV (docs/contracts/replay-moments-v1.md): places of comments and declarations in the replay.
+  "app/api/works/[documentId]/replay-moments/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/replay-moments.ts",
   },
   // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's notes on named versions.
   "app/api/works/[documentId]/version-notes/route.ts": {
@@ -2272,6 +2281,16 @@ export const SERVER_SOURCES: Readonly<
   },
   // UVOZ-SLIKA-SRV (Daniel 18. 12. 2026., Ductus#2074): the preview with the pictures of the DOCX stored as attachments; Ductus has no such route.
   "app/api/works/[documentId]/imports/preview-images/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  // ED-POB-120-SRV: the preview as document v5 with the lists of the DOCX; Ductus has no such route.
+  "app/api/works/[documentId]/imports/preview-lists/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  // UVOZ-PREGLED-BEZ-SLIKA-SRV: the preview with lists that stores no picture; Ductus has no such route.
+  "app/api/works/[documentId]/imports/review/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },

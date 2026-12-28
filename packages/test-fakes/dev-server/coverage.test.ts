@@ -2508,6 +2508,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { status: "busy" },
     },
   },
+  "profile.appearance.get": { request: { path: "/api/v1/profile/appearance", as: "student" } },
+  "profile.appearance.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/profile/appearance",
+      as: "student",
+      headers: ORIGIN,
+      body: { revision: 0, data: '{"version":1}' },
+    },
+  },
   // POST-SRV-ODSUTNOST: the away period of the signed-in person.
   "profile.away.get": { request: { path: "/api/v1/profile/away", as: "student" } },
   "profile.away.put": {
@@ -4776,6 +4786,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { name: "Prije preslagivanja Analize" },
     },
   },
+  "work.replay-moments.get": {
+    request: { path: `/api/v1/works/${IDS.document}/replay-moments`, as: "nastavnik" },
+  },
   "work.version-notes.get": {
     request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },
   },
@@ -5212,6 +5225,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.imports.preview-images.post": {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-images` },
   },
+  "work.imports.preview-lists.post": {
+    request: { ...POST_IMPORT, path: `${IMPORTS}/preview-lists` },
+  },
+  "work.imports.review.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review` } },
   "work.imports.studio.post": { request: STUDIO_POST },
   "work.imports.studio.get": {
     before: [STUDIO_POST],

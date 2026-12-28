@@ -508,6 +508,8 @@ const MovePlace = closed({
 const BlockMove = closed({
   nodeId: Type.String({ minLength: 1, maxLength: 64 }),
   state: literals(["moved", "changed"]),
+  /** Only with changed: the text is the same, the marker or the start of the list item is another (v5 §2.16, §2.17). */
+  formatting: Type.Optional(Type.Literal(true)),
   from: MovePlace,
   to: MovePlace,
 });

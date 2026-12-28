@@ -795,6 +795,43 @@ export function isListLevelOf(version: RichSchemaVersion, value: unknown): value
     : isListLevel(value);
 }
 
+/** The marker of a numbered item (v5 §2.16): 1. 1) a) A. i. I.; absent is the marker of its level. */
+export const ORDERED_LIST_STYLES = [
+  "decimalDot",
+  "decimalParen",
+  "lowerLetterParen",
+  "upperLetterDot",
+  "lowerRomanDot",
+  "upperRomanDot",
+] as const;
+export type OrderedListStyle = (typeof ORDERED_LIST_STYLES)[number];
+/** The marker of a bullet item (v5 §2.16): • ◦ ▪ –; absent is the marker of its level. */
+export const BULLET_LIST_STYLES = ["disc", "circle", "square", "dash"] as const;
+export type BulletListStyle = (typeof BULLET_LIST_STYLES)[number];
+
+/** The styles of each list item type; an item takes only those of its own type. */
+export const LIST_STYLES = {
+  bulletItem: BULLET_LIST_STYLES,
+  orderedItem: ORDERED_LIST_STYLES,
+} as const;
+
+/** The marker an item without `listStyle` shows at a level (v4 §2.3), repeating every three levels. */
+export const LEVEL_LIST_STYLES = {
+  bulletItem: ["disc", "circle", "square"],
+  orderedItem: ["decimalDot", "lowerLetterParen", "lowerRomanDot"],
+} as const satisfies {
+  bulletItem: readonly BulletListStyle[];
+  orderedItem: readonly OrderedListStyle[];
+};
+
+/** The largest `start` of a numbered item (v5 §2.17), as Word's. */
+export const MAX_LIST_START = 32_767;
+
+/** A JSON integer 1 to `MAX_LIST_START`. */
+export function isListStart(value: unknown): value is number {
+  return value !== 0 && isSmallInteger(value, MAX_LIST_START);
+}
+
 function isSmallInteger(value: unknown, max: number): boolean {
   return (
     typeof value === "number" &&
@@ -905,12 +942,16 @@ export type BulletItemNodeV5 = {
   type: "bulletItem";
   id: NodeId;
   level?: ListLevelV5;
+  listStyle?: BulletListStyle;
   children: InlineNodeV5[];
 };
 export type OrderedItemNodeV5 = {
   type: "orderedItem";
   id: NodeId;
   level?: ListLevelV5;
+  listStyle?: OrderedListStyle;
+  /** A new list begins at this item, with this number (§2.17). */
+  start?: number;
   children: InlineNodeV5[];
 };
 export type QuoteNodeV5 = { type: "quote"; id: NodeId; children: InlineNodeV5[] };

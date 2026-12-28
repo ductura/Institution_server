@@ -264,6 +264,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_receipt_issuance', '063-submission-receipt-issuance.sql'),
     ('evidence', 'submission_request', '060-submission-request.sql'),
     ('evidence', 'submission_request_message', '411-submission-message.sql'),
+    ('evidence', 'submission_request_origin_rules', '550-submission-origin-rules.sql'),
     ('evidence', 'submission_request_retention', '500-submission-retention.sql'),
     ('evidence', 'submission_reconstruction', '262-submission-reconstruction.sql'),
     ('evidence', 'submission_return', '206-work-return-for-revision.sql'),
@@ -312,6 +313,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'user_pins', '315-me-pins.sql'),
     ('identity', 'user_preference', '128-interface-locale.sql'),
     ('identity', 'user_presence', '334-user-presence.sql'),
+    ('identity', 'user_appearance', '551-user-appearance.sql'),
     ('identity', 'user_away', '410-user-away.sql'),
     ('identity', 'webauthn_credential', '136-webauthn-credential.sql'),
     ('institution', 'assignment', '030-institution-access-matrix.sql'),
@@ -512,7 +514,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 416, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 418, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

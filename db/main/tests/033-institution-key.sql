@@ -240,6 +240,14 @@ SELECT is_empty(
          AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                          WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
+       )
+       -- 20261229270000 (R-155): the thresholds of an institution, bound at the click on submission.
+       AND NOT (
+         p.oid = 'app.origin_rules_in_force(uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12080);
+SELECT plan(12126);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1978,7 +1978,8 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.origin_thresholds_read()', 'app.origin_threshold_put(text,numeric,text)',
        'app.origin_threshold_clear(text)', 'app.work_origin_threshold_status(text)',
-       'app.origin_thresholds_read_v2()', 'app.work_origin_threshold_status_v2(text)']) f
+       'app.origin_thresholds_read_v2()', 'app.work_origin_threshold_status_v2(text)',
+       'app.work_origin_comparison(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-1111: only the web role (and the owner) execute the threshold RPCs');
 
@@ -3544,6 +3545,37 @@ FROM (VALUES
   ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
 ) AS c (actor, outcome);
 
+-- 1f-sexies-2. OPORAVAK-SLANJA: the client's statement of a segment
+-- (evidence.steps_not_received) is read only through
+-- app.read_replay_steps_not_received; no table and no right on one changes.
+-- This fixture has no work, so every signed-in actor reads no row; the owner,
+-- the teacher, a stranger and the cut are in 535-replay-steps-not-received.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.read_replay_steps_not_received(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.replay_steps_not_received_marks(text,text[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'OPORAVAK-SLANJA: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_steps_not_received('doc-nema') $$), 1, 9),
+  c.outcome, format('OPORAVAK-SLANJA: %s reads the statements of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
 -- 1f-septies. VR-2b: the same marks for the process summary, only through
 -- app.read_process_summary_restores; the owner, the teacher, a stranger, the
 -- cut and the access log are in 509-process-summary-restores.sql.
@@ -3558,6 +3590,28 @@ SELECT is_empty(
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_process_summary_restores('doc-nema') $$), 1, 9),
   c.outcome, format('VR-2b: %s reads the restores of a missing work for its summary: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
+-- 1f-octies. OS-2: the client's statement of a segment for the process summary,
+-- only through app.read_process_summary_steps_not_received; the owner, the
+-- teacher, a stranger, the cut and the access log are in
+-- 541-process-summary-steps-not-received.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute the read'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.read_process_summary_steps_not_received(text,text)', 'EXECUTE') $$,
+  'OS-2: only ductus_app and the owner execute the read'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_process_summary_steps_not_received('doc-nema', 'process_summary') $$), 1, 9),
+  c.outcome, format('OS-2: %s reads the statements of a missing work for its summary: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
@@ -5973,6 +6027,20 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 551-user-appearance.sql: a backup is owned by the account in every role.
+SELECT is(pg_temp.ask(a.actor, 'SELECT revision FROM identity.my_appearance()'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '0' END,
+  format('F4S-PRISTUP: identity.my_appearance, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, $$ SELECT revision FROM identity.set_my_appearance(0, '{"version":1}') $$),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '1' END,
+  format('F4S-PRISTUP: identity.set_my_appearance, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8b2a. 410-user-away.sql (POST-SRV-ODSUTNOST): the away period is each person's own. Every
 -- signed-in person reads none first and then keeps a period that starts tomorrow (so no note is
 -- shown by the cells after this); without a session ZD401.
@@ -6368,6 +6436,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-ORIG-SEDMA-VRSTA: every actor and case is in 354-origin-unknown-input.sql.
   ('app.work_origin_composition_v2(text)'), ('app.origin_thresholds_read_v2()'),
   ('app.work_origin_threshold_status_v2(text)'),
+  -- R-155: every actor and case is in 550-submission-origin-rules.sql.
+  ('app.work_origin_comparison(text)'),
   -- PROC-DODATAK-SRV: every actor and case is in 326-addin-link.sql.
   ('app.addin_link_create(uuid,text)'), ('app.addin_link_current(uuid)'), ('app.addin_link_revoke(uuid)'),
   ('app.addin_records(uuid,integer)'), ('app.addin_record_read(uuid,uuid)'), ('app.addin_pair(text,text,text)'),
@@ -6542,6 +6612,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: called in 409-lekta-revision-texts.sql.
   ('app.work_lekta_revision_texts(text,bigint)'),
   -- ORIG-UPIS: called in 508-origin-shares.sql.
+  -- ED-POB-37 (20261229140000): the owner's write and the readers' reads of ranges of notes; the rows are in 534.
+  ('app.work_origin_segments_record_notes(text,bigint,jsonb,integer,integer,jsonb,jsonb,jsonb)'),
+  ('app.work_origin_segments_notes(text,bigint)'), ('app.work_origin_shares_counted(text,bigint)'),
   ('app.work_origin_segments_record_text(text,bigint,jsonb,integer,integer,jsonb,jsonb)'), ('app.work_origin_shares(text,bigint)'),
   ('app.work_origin_threshold_status(text)'),
   ('app.work_submitted(uuid)'), ('assistant.begin_request(uuid,uuid,uuid,integer,text,text,text,text,text,text[])'),
@@ -6621,6 +6694,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.get_student_studio(text)'), ('collaboration.save_student_studio(text,bigint,text)'),
   -- ED-POB-54-SRV: 532-version-note.sql covers each role, the mentor, a team member, input and submission.
   ('collaboration.list_version_notes(text,bigint,integer)'), ('collaboration.set_version_note(text,bigint,text)'),
+  -- R-13-SRV: 540-replay-moments.sql covers each role, the mentor and the relation; a team member is in 502.
+  ('app.read_replay_moments(text)'),
   -- STUDIO-15-SRV: every role, relation, turn, input and bound cell is in 384-work-defence.sql.
   ('collaboration.read_work_defence(text)'), ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
   -- STUDIO-13-SRV: every role, relation, turn, input and bound cell is in 403-studio-mentoring.sql.

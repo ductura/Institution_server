@@ -155,6 +155,47 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(plain));
   });
 
+  it("the marker and the start of a list replay, and an older schema's range does (§2.16, §2.17)", () => {
+    const two = play(withSecond("Stavka."), (tr) => {
+      const at1 = at(tr.doc, P1);
+      tr.setNodeMarkup(at1, schema.nodes.orderedItem!, { nodeId: P1 });
+    }).state;
+    const plain = canonicalizeJcs(replayer.toCanonical(two));
+    expect(plain).not.toMatch(/listStyle|start/);
+    const look = { listStyle: "lowerRomanDot", start: 4 };
+    const changed = play(two, (tr) => markup(tr, P1, look));
+    expect(changed.steps).toHaveLength(1);
+    expect(changed.steps[0]).toMatchObject({ stepType: "replaceAround" });
+    expect(canonicalOf(changed.state).nodes[1]).toMatchObject({ type: "orderedItem", ...look });
+    expect(validateDocumentV5(replayer.toCanonical(changed.state)).ok).toBe(true);
+    // The saved bytes hold the fields, so their hash is another; without them, the same again.
+    expect(canonicalizeJcs(replayer.toCanonical(changed.state))).not.toBe(plain);
+    const back = play(changed.state, (tr) =>
+      markup(tr, P1, { listStyle: null, start: null }),
+    ).state;
+    expect(canonicalizeJcs(replayer.toCanonical(back))).toBe(plain);
+
+    // A schema without the fields signs no key for them; a value is never left out.
+    const removal = (state: EditStepsV4Document) => {
+      const from = at(state.doc, P1);
+      const to = from + state.doc.nodeAt(from)!.nodeSize;
+      // A copy: toJSON hands out the attributes of the document itself.
+      const range = structuredClone(state.doc.slice(from, to).toJSON()) as {
+        content: { attrs: object }[];
+      };
+      for (const { attrs } of range.content) {
+        Reflect.deleteProperty(attrs, "listStyle");
+        Reflect.deleteProperty(attrs, "start");
+      }
+      const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
+      return event([{ stepType: "replace", from, to, removedSha256 }]);
+    };
+    expect(canonicalOf(replayer.apply(two, removal(two))).nodes).toHaveLength(1);
+    expect(() => replayer.apply(changed.state, removal(changed.state))).toThrow(
+      /removed_range_hash/,
+    );
+  });
+
   it("class 72: strike comes and goes by addMark and removeMark, after underline", () => {
     const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost i lišće"))).state;
     const marked = play(start, (tr) => {

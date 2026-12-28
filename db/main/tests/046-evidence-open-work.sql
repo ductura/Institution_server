@@ -118,7 +118,7 @@ SELECT bag_eq(
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'),
             -- F4-EDI-R05-SRV: the overload that takes the resolution of a conflict (289).
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
-            -- OPORAVAK-SLANJA: the overload that takes the mark of steps not received (532).
+            -- OPORAVAK-SLANJA: the overload that takes the mark of steps not received (533).
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
             ('app.attach_receipt_signature(uuid,text,jsonb)'),
             ('app.request_submission(text,bigint)'), ('app.record_submission(uuid,text)'),

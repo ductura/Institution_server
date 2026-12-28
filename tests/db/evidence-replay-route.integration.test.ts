@@ -738,4 +738,79 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       { number: 2, firstIndex: 2, lastIndex: 2, startedAt: MINUTE_FORM, endedAt: MINUTE_FORM },
     ]);
   });
+  it("OPORAVAK-SLANJA: the client's statement is on the page of its own segment, the same bytes for owner and teacher, and no one else gets it", async () => {
+    // Before: a record none of whose commits carried it has no key, on any page.
+    const old = await replay({ documentId, from: 0 }, tokens.ana);
+    expect(old.status).toBe(200);
+    expect("stepsNotReceived" in old.body).toBe(false);
+    const { segmentHash, segmentCount } = old.body.head as {
+      segmentHash: string;
+      segmentCount: number;
+    };
+
+    const last = JSON.parse((old.body.segments as string[]).at(-1)!) as GoldenSegment & {
+      finalDocumentHash: string;
+    };
+    const before = states.find((text) => sha256(text) === last.finalDocumentHash)!;
+    const event = {
+      ...events[2]!,
+      sequence: segmentCount + 1,
+      source: "unattributed",
+      beforeDocumentHash: sha256(before),
+    };
+    const after = canonicalizeJcs(
+      replayer.toCanonical(
+        replayer.apply(replayer.load(JSON.parse(before) as JcsJsonValue), event as never),
+      ),
+    );
+    const marked = canonicalizeJcs({
+      ...last,
+      segmentId: `segment-${suffix}-oznaka`,
+      sequenceFrom: segmentCount + 1,
+      sequenceTo: segmentCount + 1,
+      initialDocumentHash: sha256(before),
+      finalDocumentHash: sha256(after),
+      predecessorSegmentHash: segmentHash,
+      events: [{ ...event, afterDocumentHash: sha256(after) }],
+    } as JcsJsonValue);
+    const committed = await post(
+      "/api/v1/evidence/commit",
+      {
+        documentId,
+        clientTransactionId: `tx-${suffix}-oznaka`,
+        baseRevision: segmentCount,
+        segments: [Buffer.from(marked, "utf8").toString("base64")],
+        document: Buffer.from(after, "utf8").toString("base64"),
+        stepsNotReceived: true,
+      },
+      tokens.ana,
+    );
+    expect(committed).toMatchObject({ status: 200, body: { status: "committed" } });
+
+    const statement = { [sha256(marked)]: { statedBy: "client" } };
+    const owner = await replay({ documentId, from: 0 }, tokens.ana);
+    const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
+    expect(owner.body.stepsNotReceived).toEqual(statement);
+    expect(owner.body.segments).toEqual([...(old.body.segments as string[]), marked]);
+    expect(teacher.text).toBe(owner.text);
+    expect(owner.text).toBe(canonicalizeJcs(owner.body));
+    // The page that starts at the segment has it for both; a page pinned before it has no key.
+    const tail = { documentId, from: segmentCount, head: owner.body.head };
+    const later = await replay(tail, tokens.vesna);
+    expect(later.body).toMatchObject({ segments: [marked], stepsNotReceived: statement });
+    expect((await replay(tail, tokens.ana)).text).toBe(later.text);
+    if (segmentCount > 1) {
+      const pinned = { documentId, from: 1, head: old.body.head };
+      const earlier = await replay(pinned, tokens.vesna);
+      expect(earlier.status).toBe(200);
+      expect("stepsNotReceived" in earlier.body).toBe(false);
+    }
+    // Whoever may not see the work gets the answer of a missing one, without the statement.
+    const missing = await replay({ documentId: `missing-${suffix}`, from: 0 }, tokens.ana);
+    for (const who of [tokens.ivo, tokens.petra, tokens.marko]) {
+      const refused = await replay({ documentId, from: 0 }, who);
+      expect(refused.status).toBe(404);
+      expect(refused.text).toBe(missing.text);
+    }
+  });
 });

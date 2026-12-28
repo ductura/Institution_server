@@ -98,6 +98,7 @@ INSERT INTO exit_excluded VALUES
     ('identity.totp_recovery_code', 'sign-in credentials of accounts, like webauthn_credential'),
     ('identity.user_pins', 'the owner reads only the session row (policy user_pins_session_owner)'),
     ('identity.user_presence', 'the owner reads only the session row (policy user_presence_session_owner)'),
+    ('identity.user_appearance', 'the owner reads only the session row (policy user_appearance_session_owner)'),
     ('identity.webauthn_credential', 'sign-in credentials of accounts'),
     ('institution.lekta_faculty_request_quota', 'daily counter of requests to Ductura about Lekta: operation, not data of the institution'),
     ('institution.lti_launch', 'the single-use state of an LTI launch, removed after one day; its result is in lti_account_link and lti_resource_link'),
@@ -120,7 +121,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 29, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 30, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,

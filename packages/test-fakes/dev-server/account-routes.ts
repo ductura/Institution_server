@@ -17,6 +17,7 @@ const RECOVERY_CODES = [..."ABCDEFGHIJ"].map((letter) => `ABCD-EFGH-IJKL-MNO${le
 const PINS = new WeakMap<object, { href: string; label: string }[]>();
 
 /** SRV-STANJE: each account's presence, kept as long as the fake runs; none until set. */
+const APPEARANCE = new WeakMap<object, { revision: number; data: string }>();
 const PRESENCE = new WeakMap<object, "online" | "busy" | "away">();
 
 /** POST-SRV-ODSUTNOST: each account's away period, kept as long as the fake runs. */
@@ -208,6 +209,31 @@ export const ACCOUNT_HANDLERS: Handlers = {
     const pins = body.pins.map(({ href, label }) => ({ href, label }));
     PINS.set(account, pins);
     return { status: 200, body: { pins: pins.map((p) => ({ ...p })) } };
+  },
+  "profile.appearance.get": ({ account }) =>
+    account === null
+      ? { error: "unauthorized" }
+      : { status: 200, body: APPEARANCE.get(account) ?? { revision: 0, data: "" } },
+  "profile.appearance.put": ({ account, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    try {
+      const doc: unknown = JSON.parse(body.data);
+      if (
+        Buffer.byteLength(body.data) > 524288 ||
+        !doc ||
+        typeof doc !== "object" ||
+        !("version" in doc) ||
+        doc.version !== 1
+      ) {
+        return { error: "invalid_input" };
+      }
+    } catch {
+      return { error: "invalid_input" };
+    }
+    if ((APPEARANCE.get(account)?.revision ?? 0) !== body.revision) return { error: "conflict" };
+    const next = { revision: body.revision + 1, data: body.data };
+    APPEARANCE.set(account, next);
+    return { status: 200, body: next };
   },
   "profile.presence.get": ({ account }) =>
     account === null

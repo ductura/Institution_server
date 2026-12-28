@@ -15,7 +15,7 @@ import {
 } from "./validate.ts";
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 import { documentWordCount } from "./word-count.ts";
-import type { CanonicalDocumentV5 } from "./schema.ts";
+import { LIST_STYLES, type CanonicalDocumentV5 } from "./schema.ts";
 
 // Document v5 (docs/contracts/document-schema-v5.md, ED-OGL-POPISI-SRV): v4
 // with the strike mark, paragraph align and indent and the list level 0 to 8.
@@ -62,8 +62,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
     if (outcome.ok) expect(canonicalizeJcs(outcome.doc)).toBe(canonicalizeJcs(as5(vector.value)));
   });
 
-  // Level 3 is the one value v5 widens: the v4 "too deep" vector is valid in v5.
-  const widened = new Set(["v4-list-level-too-deep"]);
+  // What v5 widens: level 3, and `start` of an ordered item (§2.17).
+  const widened = new Set(["v4-list-level-too-deep", "v4-ordered-item-extra-field"]);
   it.each(V4.rejectedDocumentsV4.filter((vector) => !widened.has(vector.name)))(
     "refuses $name relabelled 5 with exactly the errors of v4",
     (vector) => {
@@ -86,7 +86,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-21)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-23)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -108,6 +108,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "CITATION_ALSO_INVALID",
       "TABLE_VERTICAL_ALIGN_INVALID",
       "TABLE_CELL_ALIGNS_INVALID",
+      "LIST_STYLE_INVALID",
+      "LIST_START_INVALID",
     ]);
   });
 });
@@ -200,6 +202,52 @@ describe("list level 0 to 8 (§2.3)", () => {
       }
     }
     expect(errorsOf(doc(item("paragraph", 3)))).toEqual([["$.nodes[0].level", "UNKNOWN_FIELD"]]);
+  });
+});
+
+describe("the marker and the start of a list (§2.16, §2.17)", () => {
+  const item = (type: string, fields: object) => ({ type, id: P, ...fields, children: [] });
+  const STYLES: Record<string, readonly string[]> = LIST_STYLES;
+
+  it("accepts every style of the item's own type and a start 1 to 32767, kept as written", () => {
+    for (const [type, styles] of Object.entries(STYLES)) {
+      for (const listStyle of styles) accepts(doc(item(type, { listStyle })));
+    }
+    for (const start of [1, 7, 32767]) accepts(doc(item("orderedItem", { start, level: 8 })));
+    accepts(doc(item("orderedItem", { listStyle: "upperRomanDot", start: 4 })));
+  });
+
+  it("refuses a style of the other type and any other value", () => {
+    for (const [type, foreign] of [
+      ["bulletItem", LIST_STYLES.orderedItem],
+      ["orderedItem", LIST_STYLES.bulletItem],
+    ] as const) {
+      for (const listStyle of [...foreign, "", "DISC", "decimal", null, 1, ["disc"], {}]) {
+        expect(errorsOf(doc(item(type, { listStyle })))).toEqual([
+          ["$.nodes[0].listStyle", "LIST_STYLE_INVALID"],
+        ]);
+      }
+    }
+    for (const start of [0, -0, -1, 32768, 1.5, "1", null, true, Number.NaN, 2 ** 53]) {
+      expect(errorsOf(doc(item("orderedItem", { start })))).toEqual([
+        ["$.nodes[0].start", "LIST_START_INVALID"],
+      ]);
+    }
+  });
+
+  it("is unknown on any other block, on a bullet (start) and in v4", () => {
+    const unknown = (field: string) => [[`$.nodes[0].${field}`, "UNKNOWN_FIELD"]];
+    expect(errorsOf(doc(item("bulletItem", { start: 1 })))).toEqual(unknown("start"));
+    for (const type of ["paragraph", "quote", "codeBlock"]) {
+      expect(errorsOf(doc(item(type, { listStyle: "disc" })))).toEqual(unknown("listStyle"));
+      expect(errorsOf(doc(item(type, { start: 1 })))).toEqual(unknown("start"));
+    }
+    for (const fields of [{ listStyle: "decimalDot" }, { start: 1 }]) {
+      const old = validateDocumentV4({ ...doc(item("orderedItem", fields)), schemaVersion: 4 });
+      expect(old.ok ? [] : old.errors.map(({ path, code }) => [path, code])).toEqual(
+        unknown(Object.keys(fields)[0]!),
+      );
+    }
   });
 });
 

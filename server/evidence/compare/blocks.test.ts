@@ -187,6 +187,33 @@ describe("moveSummary", () => {
     expect(moves.map((m) => [m.nodeId, m.state])).toStrictEqual([["a", "changed"]]);
   });
 
+  it("names another marker or start of a list item as formatting, never as text (v5 §2.16)", () => {
+    const list = (type: string, look: object) =>
+      JSON.stringify({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [{ type, id: ID, ...look, children: [text("Stavka")] }],
+      });
+    const compared = (type: string, from: object, to: object) => {
+      const [a, b] = [list(type, from), list(type, to)];
+      const [old, now] = [structuredBlocksOf(a)!, structuredBlocksOf(b)!];
+      const moves = moveSummary(old.blocks, now.blocks, old.ids, now.ids);
+      expect(moveSummary(blocksOf(a)!, blocksOf(b)!, blockIdsOf(a)!, blockIdsOf(b)!)).toEqual(
+        moves,
+      );
+      const shown = [{ kind: "bulletItem", text: "Stavka", change: "unchanged" }];
+      expect(diffBlocks(blocksOf(a)!, blocksOf(b)!)).toEqual(shown);
+      expect(diffStructuredBlocks(old.blocks, now.blocks)).toEqual(shown);
+      return moves.map(({ nodeId, state, formatting }) => ({ nodeId, state, formatting }));
+    };
+    const formatting = [{ nodeId: ID, state: "changed", formatting: true }];
+    expect(compared("orderedItem", {}, { listStyle: "decimalParen" })).toEqual(formatting);
+    expect(compared("orderedItem", { start: 2 }, { start: 3 })).toEqual(formatting);
+    expect(compared("bulletItem", { listStyle: "dash" }, {})).toEqual(formatting);
+    expect(compared("orderedItem", { start: 2 }, { start: 2 })).toEqual([]);
+    expect(compared("orderedItem", {}, { level: 1 })).toEqual([]);
+  });
+
   it("locates a moved subheading under its preceding headings", () => {
     const intro = h("Uvod");
     const method = h("Metoda");

@@ -340,6 +340,7 @@ const ANSWER_THE_LABEL = [
   "work.page-shape.get",
   "work.prep.get",
   "work.reading-notes.get",
+  "work.replay-moments.get",
   "work.report-exclusions.get",
   "work.retention.get",
   "work.review-flags.get",

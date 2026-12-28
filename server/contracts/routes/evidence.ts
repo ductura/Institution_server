@@ -843,6 +843,23 @@ export const replay = defineRoute({
             },
           ),
         ),
+        // OPORAVAK-SLANJA: per segment on this page whose commit carried the client's statement.
+        // Absent when no segment of the page has one.
+        stepsNotReceived: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ statedBy: Type.Literal("client") }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose commit carried `stepsNotReceived`: the " +
+                "client stated that earlier steps from the device were not received. It is the " +
+                "client's own statement and names no cause, no number of steps and nothing of " +
+                "the writer. Present only when a segment of the page has it; the same for owner " +
+                "and teacher. Since 1.505.0.",
+            },
+          ),
+        ),
       }),
     },
   ],

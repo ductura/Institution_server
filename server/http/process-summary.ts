@@ -10,11 +10,13 @@
 // teacher's row of the access log with the surface process_summary in the
 // same transaction (PRODUCT §5 rule 17). The 200 body is the reader's JCS
 // text, the same bytes for the owner and the teacher (rule 5, D-80 point 6);
-// ProcessSummaryV1 is unchanged. Thresholds come from configuration
-// (rule 12); a value that is set and invalid is 503 for every reader.
+// the client's statements that earlier steps were not received come from
+// app.read_process_summary_steps_not_received on the same surface (OS-2).
+// Thresholds come from configuration (rule 12); a value that is set and invalid is 503 for every reader.
 import { ROUTES } from "../contracts/index.ts";
 import type { WithActor } from "../database/index.ts";
 import { createSummaryRestoreReader } from "../database/replay-restores/index.ts";
+import { createSummaryStepsNotReceivedReader } from "../database/replay-steps-not-received/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../external/storage/index.ts";
 import {
   loadProcessSummaryThresholds,
@@ -153,6 +155,11 @@ export function createProcessSummaryRouteFor(
             readProcessSummary(
               {
                 source: sessionProcessSummarySource(main.withActor, token),
+                stepsNotReceived: createSummaryStepsNotReceivedReader(
+                  main.withActor,
+                  token,
+                  "process_summary",
+                ),
                 payloads: deps.payloads,
                 thresholds,
               },
@@ -180,6 +187,11 @@ export function createProcessSummaryDetailsRouteFor(
                 readProcessSummary(
                   {
                     source: sessionProcessSummarySource(main.withActor, token),
+                    stepsNotReceived: createSummaryStepsNotReceivedReader(
+                      main.withActor,
+                      token,
+                      "process_summary",
+                    ),
                     payloads,
                     thresholds,
                   },

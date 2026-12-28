@@ -156,6 +156,9 @@ export const VALIDATION_ERROR_CODES = [
   // Where the text of a cell stands (§2.14, §2.15), appended likewise.
   "TABLE_VERTICAL_ALIGN_INVALID",
   "TABLE_CELL_ALIGNS_INVALID",
+  // The marker and the start of a list (§2.16, §2.17), appended likewise.
+  "LIST_STYLE_INVALID",
+  "LIST_START_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

@@ -1,5 +1,5 @@
 // PODUDARNOST-POSTAVKE-SRV (D-260): how the share of the similarity check is counted for one course
-// assignment (20261229150000). The teacher of the course reads and sets it by the assignment; the owner
+// assignment (20261229320000). The teacher of the course reads and sets it by the assignment; the owner
 // and the readers of a work read it by the work. The database decides who may; the answer is a closed
 // status, never a database message.
 import { Type, type Static } from "@sinclair/typebox";

@@ -17,6 +17,7 @@ import {
 import { createWithActor, type WithActor } from "../../../server/database/with-actor.ts";
 import { evidenceIngestDependencies } from "../../../server/http/evidence-deps.ts";
 import { readProcessSummary } from "../../../server/projection/process-summary-reader.ts";
+import { createSummaryStepsNotReceivedReader } from "../../../server/database/replay-steps-not-received/index.ts";
 import { processSummarySource } from "./process-summary-source.ts";
 
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
@@ -396,6 +397,11 @@ function askWith(sessionToken: string) {
   return readProcessSummary(
     {
       source: processSummarySource(withActor, sessionToken),
+      stepsNotReceived: createSummaryStepsNotReceivedReader(
+        withActor,
+        sessionToken,
+        "process_summary",
+      ),
       payloads: store,
       thresholds: { sessionBreakAboveMinutes: 30, pasteListedAboveCharacters: 200 },
     },
