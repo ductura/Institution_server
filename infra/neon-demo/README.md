@@ -31,38 +31,42 @@ Privatni ključ nalazi se izvan repozitorija u zaštićenoj datoteci
 state/neon-demo-key.dpapi na razvojnom računalu. U Neonu je samo javni ključ.
 Ne objavljuj privatni ključ, pristupne podatke, datoteke iz state ni .env.
 
-## Osvježenje na noviji main
+## Prijelaz probnog sustava na API 1.511.0
 
-Grana `staging/neon-demo-2212` je main `589635c2` i ova mapa. Migracije i kod
-moraju biti iz istog commita, a migracije idu prije objave. Tijek vodi
-`osvjezi.mjs`: skriveno pita za vlasničke URL-ove baza `ductura` i
-`ductus_legal` (izravna adresa, bez poolera), ne sprema ih i ne ispisuje,
-prikaže stanje obiju baza, traži povratnu točku na Neonu, migrira kroz
-`release:migrate` (uz javni age ključ, sa šifriranom kopijom) ili
-`migrate-locked.ts` i na kraju ponovno provjeri obje baze. Baza zapisa nema
-novih migracija.
+Grana staging/neon-demo-2212 zadržava šest probnih commitova s 17ab6913.
+Odobreni kod i migracije dolaze iz fcb1f146. Migracije i poslužitelj
+moraju biti iz iste verzije. Najprije potvrdi da je probni web kompatibilan
+s oba poslužitelja. Pri neuspjeloj provjeri stani. Sačuvaj postojeće
+ključeve i postavke servisa. Ne pokreći ponovno store.sql.
 
-```powershell
+Skripta skriveno traži vlasničke URL-ove za ductura i ductus_legal
+na izravnoj adresi Neona bez poolera. Zatim provjerava obje baze.
+Baza zapisa nema novih migracija.
+
+```sh
 pnpm install --frozen-lockfile --ignore-scripts
 node infra/neon-demo/osvjezi.mjs --stanje
-node infra/neon-demo/osvjezi.mjs
 ```
 
-1. `--stanje` ništa ne mijenja. Očekivano: `ductura` 445 primijenjenih i 172 koje
-   čekaju, `ductus_legal` 2 i 3. Kod drugačijeg stanja stani.
-2. Kad skripta zatraži, u Neonu stvori granu `prije-2212` iz glavne grane.
-3. Nakon „GOTOVO” u Renderu na servisu `ductura-neon-demo` dodaj
-   `DUCTURA_TOTP_KEY`, promijeni granu u `staging/neon-demo-2212` i ručno pokreni
-   objavu. `DUCTURA_TOTP_KEY` je 32 slučajna bajta u base64; kasnija promjena
-   poništava upisane aplikacije za kodove.
-4. Provjeri `/api/v1/ready`, prijavu studenta i nastavnika te spremanje.
-   Administrator pri prvom ulasku mora postaviti drugi faktor.
+1. Na grani demo prije prijelaza mora biti 617 primijenjenih i točno
+   40 novih migracija baze ductura. Za ductus_legal očekuje se svih
+   pet primijenjenih. Provjeri popis verzija prema fcb1f146.
+2. Pokreni `node infra/neon-demo/osvjezi.mjs`. Kada zatraži povratnu
+   točku, stvori novu granu `prije-1511-fcb1f146` iz trenutačnog stanja
+   grane demo. Pričekaj da bude spremna i provjeri izvornu granu i vrijeme.
+   Ako je ime već zauzeto, stani. Staru granu prije-2212 sačuvaj.
+3. Potvrdi točno ime nove grane. Skripta vodi zaključanu migraciju i
+   provjeru obiju baza. Uz javni ključ age koristi release:migrate
+   sa šifriranom kopijom. Bez njega koristi migrate-locked.ts.
+   Ako završna provjera spremnosti ne vrati 200, stani čak i ako
+   skripta nakon primijenjenih migracija završi s izlaznim kodom 0.
+4. Tek nakon uspjeha provjeri svih 657 verzija i objavi isti commit
+   na postojećem probnom servisu. Provjeri /api/v1/ready, verziju API-ja,
+   obje prijave, spremanje, predaju, potvrdu i ponovno otvaranje.
 
-Ako migracija stane, ne objavljuj. Ponovno pokretanje nastavlja od prve
-neprimijenjene migracije. Povratak je vraćanje glavne grane na `prije-2212` i
-objava stare grane `codex/neon-free-demo`; upisi nastali u međuvremenu se gube.
-Ako pravnu bazu vlasnik ne može migrirati, `--bez-pravne` osvježava samo
-glavnu; rute pravnog dodatka tada ne rade.
+Ako migracija stane, zaustavi objavu i pregledaj stanje. Za povratak
+sačuvaj verziju 17ab6913 i novu točku prije-1511-fcb1f146. Prije vraćanja
+procijeni upise nastale nakon kopije jer se mogu izgubiti.
 
 ## Uvjeti za odvojeni probni deploy
 

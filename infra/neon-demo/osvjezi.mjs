@@ -241,8 +241,8 @@ export async function main(argv, env, io = {}, options = {}) {
   write(
     "Povratna točka: Neon > projekt > Branches > Create branch, iz glavne grane, „Current point in time”,",
   );
-  write("ime prije-2212, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.");
-  if ((await visible("Kad je grana stvorena upiši prije-2212: ")) !== "prije-2212")
+  write("ime prije-1511-fcb1f146, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.");
+  if ((await visible("Kad je grana stvorena upiši prije-1511-fcb1f146: ")) !== "prije-1511-fcb1f146")
     return refuse("povratna točka nije potvrđena");
 
   // The encrypted copy of release:migrate needs an owner that row security
@@ -303,7 +303,7 @@ export async function main(argv, env, io = {}, options = {}) {
         `STOP: ${database} nije dovršena. Ne objavljuj na Renderu i pošalji ispis orkestratoru.`,
       );
       write(
-        "Ponovno pokretanje nastavlja od prve neprimijenjene migracije; povratak je grana prije-2212.",
+        "Ponovno pokretanje nastavlja od prve neprimijenjene migracije; povratak je grana prije-1511-fcb1f146.",
       );
       return 1;
     }
