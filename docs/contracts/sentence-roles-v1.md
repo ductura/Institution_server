@@ -1,6 +1,6 @@
 # Uloge rečenica predanog rada v1
 
-**Status: ugovor zadatka RAZ-4-ULOGE-UGOVOR-SRV** (`Risk: critical`). Izvor je prijedlog na Ductus#2077 (c.7926643672) i nalog c.7944280671. Ugovor je aditivan: jedna nova ruta i jedan novi kod greške, bez migracije. API 1.429.0.
+**Status: ugovor zadatka RAZ-4-ULOGE-UGOVOR-SRV** (`Risk: critical`). Izvor je prijedlog na Ductus#2077 (c.7926643672) i nalog c.7944280671. Ugovor je aditivan: jedna nova ruta i jedan novi kod greške, bez migracije. API 1.516.0.
 
 Ruta je ugovorena, ali još nije montirana: na popisu je `CONTRACT_ONLY` dok je ne montira RAZ-4-ULOGE-SRV. Dotad je na stvarnom poslužitelju 404.
 
