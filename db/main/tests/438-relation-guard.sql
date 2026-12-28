@@ -212,6 +212,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.public_receipt_verification app.public_receipt_verification_by_code $$),
   ('settings, form or rubric of an assignment or course, no student named', $$
     app.assignment_institution_config app.assignment_rubric_stats app.assignment_team_document_mode app.assignment_team_setting
+    app.assignment_similarity_settings app.set_assignment_similarity_settings
     app.set_assignment_team_setting*2 app.get_assignment_code_tests app.set_assignment_code_tests app.list_assignment_rubric_changes
     app.read_assignment_rubric_teacher app.publish_assignment_rubric app.read_assignment_milestones app.replace_assignment_milestones
     app.input_rhythm_switch app.input_rhythm_switch_clear app.input_rhythm_switch_read app.lti_deep_link_target app.lti_link_resource
@@ -290,6 +291,14 @@ SELECT is((SELECT string_agg(e.name || ' ' || e.overloads || ' listed, ' || n.fo
             WHERE n.found <> e.overloads),
           NULL, 'every exception is still needed, with as many overloads as were looked at');
 SELECT is((SELECT count(*) FROM exception), (SELECT count(DISTINCT name) FROM exception), 'and is listed once');
+
+-- Only assignment settings, never a work or a student. Both calls must check
+-- the course teacher directly, including before a reset that returns no rows.
+-- 534-assignment-similarity-settings.sql exercises the callers and the work reader.
+SELECT is((SELECT count(DISTINCT f.name)::int FROM own_fn f
+            WHERE f.app AND f.name IN ('app.assignment_similarity_settings', 'app.set_assignment_similarity_settings')
+              AND f.body ~ '\minstitution\.require_course_assignment_teacher\s*\(\s*p_assignment_id\s*\)'),
+          2, 'both similarity settings functions check the teaching relation to the assignment');
 
 -- 4. The matrix: every person calls every function for every work, and for Tena.
 CREATE TEMP TABLE target (name text PRIMARY KEY, student text, assignment text, doc text, team text);

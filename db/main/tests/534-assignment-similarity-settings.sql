@@ -86,6 +86,9 @@ SELECT is((SELECT count(*) FROM institution.assignment_similarity_setting), 0::b
 
 -- 4. Vesna sets them; Ana reads the same with her work, nobody else does.
 SELECT is(pg_temp.set_it('vesna', '{uncited,own-earlier}'), 'uncited+own-earlier|15|0.5|web', 'Vesna sets the settings');
+SELECT matches(pg_temp.set_it(a.name, NULL, NULL, NULL, NULL), '^ZD404', a.name || ' cannot reset the settings')
+FROM (VALUES ('ana'), ('dora'), ('marko'), ('boris'), ('tomo'), ('petra')) AS a (name);
+SELECT matches(pg_temp.set_it('anon', NULL, NULL, NULL, NULL), '^ZD401', 'a reset without a session is refused');
 SELECT is(pg_temp.read_it('vesna'), 'uncited+own-earlier|15|0.5|web', 'she reads them back');
 SELECT is(pg_temp.of_work('ana'), 'uncited+own-earlier|15|0.5|web', 'the student reads them with her work');
 SELECT is(pg_temp.of_work('vesna'), 'uncited+own-earlier|15|0.5|web', 'so does the reader of the work');
