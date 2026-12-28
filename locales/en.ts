@@ -2122,6 +2122,8 @@ const en = {
     workNotSubmitted: "The work has not been submitted yet.",
     aiBudgetExceeded:
       "Today's limit of assistant requests has been reached. Try again tomorrow or contact your institution.",
+    // RAZ-4-ULOGE-UGOVOR-SRV: the roles of the sentences of a submitted work.
+    modelNotReleased: "The view of sentence roles is not switched on at the moment.",
     // NF-N-ISVU-OCJ-SRV: grade export to the trial ISVU source.
     alreadyConfirmed: "This export has already been confirmed.",
     disabled: "The source is not switched on for this institution.",

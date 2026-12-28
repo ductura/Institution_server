@@ -1,0 +1,251 @@
+{
+  "route": "work.sentence-roles.get",
+  "vectors": [
+    {
+      "name": "roles",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uloge-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "revision": 3,
+          "modelVersion": "raz-uloge-v1",
+          "sentences": [
+            {
+              "block": 0,
+              "start": 0,
+              "end": 18,
+              "role": "other"
+            },
+            {
+              "block": 1,
+              "start": 0,
+              "end": 74,
+              "role": "thesis"
+            },
+            {
+              "block": 1,
+              "start": 75,
+              "end": 139,
+              "role": "definition"
+            },
+            {
+              "block": 2,
+              "start": 0,
+              "end": 88,
+              "role": "method"
+            },
+            {
+              "block": 3,
+              "start": 0,
+              "end": 61,
+              "role": "result"
+            },
+            {
+              "block": 3,
+              "start": 62,
+              "end": 150,
+              "role": "claim_with_source"
+            },
+            {
+              "block": 3,
+              "start": 151,
+              "end": 204,
+              "role": "claim_without_source"
+            },
+            {
+              "block": 4,
+              "start": 0,
+              "end": 57,
+              "role": "limitation"
+            },
+            {
+              "block": 4,
+              "start": 58,
+              "end": 133,
+              "role": "conclusion"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-sentence",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uloge-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "revision": 1,
+          "modelVersion": "raz-uloge-v1",
+          "sentences": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uloge-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000000001",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uloge-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "work-not-submitted",
+      "kind": "error",
+      "code": "work_not_submitted",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uloge-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "work_not_submitted",
+          "code": "work_not_submitted",
+          "messageKey": "errors.workNotSubmitted",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "model-not-released",
+      "kind": "error",
+      "code": "model_not_released",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uloge-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "model_not_released",
+          "code": "model_not_released",
+          "messageKey": "errors.modelNotReleased",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uloge-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    }
+  ]
+}

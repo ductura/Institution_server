@@ -2102,6 +2102,8 @@ export const hr = {
     workNotSubmitted: "Rad još nije predan.",
     aiBudgetExceeded:
       "Današnja granica zahtjeva Asistentu je dosegnuta. Pokušajte sutra ili se obratite svojoj ustanovi.",
+    // RAZ-4-ULOGE-UGOVOR-SRV: uloge rečenica u predanom radu.
+    modelNotReleased: "Prikaz uloga rečenica trenutačno nije uključen.",
     // NF-N-ISVU-OCJ-SRV: izvoz ocjena u probni ISVU.
     alreadyConfirmed: "Ovaj izvoz već je potvrđen.",
     disabled: "Izvor nije uključen za ovu ustanovu.",
