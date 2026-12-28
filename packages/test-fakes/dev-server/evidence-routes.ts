@@ -207,6 +207,59 @@ function replaySessions(work: Work, from: number) {
   return { sessions };
 }
 
+/** The sessions of the whole record; a seeded record without receipts is one session. */
+function recordSessions(work: Work, now: Date) {
+  const { sessions } = replaySessions(work, 0);
+  if (sessions !== undefined) return sessions;
+  const at = minute(now);
+  return [
+    { number: 1, firstIndex: 0, lastIndex: work.segments.length - 1, startedAt: at, endedAt: at },
+  ];
+}
+
+/** What both replay routes do: the reader, the unchanged head, the log entry, the page. */
+function openReplay(
+  state: State,
+  account: Account | null,
+  body: Context<"evidence.replay.post">["body"],
+  now: Date,
+) {
+  const work = state.works.find((w) => w.documentId === body.documentId);
+  const reader = readerOf(state, work, account);
+  if (work === undefined || reader === null || account === null)
+    return { error: "not_found" } as const;
+  const head =
+    work.segments.length === 0
+      ? null
+      : { segmentHash: sha256(work.segments.at(-1) ?? ""), segmentCount: work.segments.length };
+  if ("head" in body && body.head.segmentHash !== head?.segmentHash)
+    return { error: "record_changed" } as const;
+  if (reader === "teacher")
+    recordOpening(
+      state,
+      { documentId: work.documentId, readerId: account.id, role: "teacher", surface: "replay" },
+      now,
+    );
+  return {
+    work,
+    page: {
+      segmentCount: work.segments.length,
+      head,
+      from: body.from,
+      next: body.from + REPLAY_PAGE < work.segments.length ? body.from + REPLAY_PAGE : null,
+      startDocument:
+        head === null ? null : Buffer.from(work.revisionZero, "base64").toString("utf8"),
+      segments: work.segments.slice(body.from, body.from + REPLAY_PAGE),
+      resumeDocuments: {},
+      // SRV-VRACANJE-VERZIJE-DNEVNIK: the fake's record names no revision per
+      // segment, so no segment of it is a recorded restore.
+      restores: {},
+      // SRV-PRIJEDLOG-DNEVNIK: this fake binds no accepted suggestion to a revision.
+      suggestions: {},
+    },
+  };
+}
+
 export const EVIDENCE_HANDLERS: Handlers = {
   "evidence.open.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthenticated" };
@@ -266,39 +319,43 @@ export const EVIDENCE_HANDLERS: Handlers = {
   "evidence.commit-paste.post": (ctx) =>
     commitEvidence(ctx as unknown as Context<"evidence.commit.post">),
   "evidence.replay.post": ({ state, account, body, now }) => {
-    const work = state.works.find((w) => w.documentId === body.documentId);
-    const reader = readerOf(state, work, account);
-    if (work === undefined || reader === null || account === null) return { error: "not_found" };
-    const head =
-      work.segments.length === 0
-        ? null
-        : { segmentHash: sha256(work.segments.at(-1) ?? ""), segmentCount: work.segments.length };
-    if ("head" in body && body.head.segmentHash !== head?.segmentHash)
-      return { error: "record_changed" };
-    if (reader === "teacher")
-      recordOpening(
-        state,
-        { documentId: work.documentId, readerId: account.id, role: "teacher", surface: "replay" },
-        now,
-      );
+    const opened = openReplay(state, account, body, now);
+    if ("error" in opened) return opened;
     return {
       status: 200,
       body: {
+        ...opened.page,
         replayFormat: "ductus-evidence-replay-v1",
-        segmentCount: work.segments.length,
-        head,
-        from: body.from,
-        next: body.from + REPLAY_PAGE < work.segments.length ? body.from + REPLAY_PAGE : null,
-        startDocument:
-          head === null ? null : Buffer.from(work.revisionZero, "base64").toString("utf8"),
-        segments: work.segments.slice(body.from, body.from + REPLAY_PAGE),
-        resumeDocuments: {},
-        // SRV-VRACANJE-VERZIJE-DNEVNIK: the fake's record names no revision per
-        // segment, so no segment of it is a recorded restore.
-        restores: {},
-        ...replaySessions(work, body.from),
-        // SRV-PRIJEDLOG-DNEVNIK: this fake binds no accepted suggestion to a revision.
-        suggestions: {},
+        ...replaySessions(opened.work, body.from),
+      },
+    };
+  },
+  // IP-13: a work of this fake is written by its owner alone, so the one person
+  // is the owner and every segment and session on the page is theirs.
+  "evidence.replay-authors.post": ({ state, account, body, now }) => {
+    const opened = openReplay(state, account, body, now);
+    if ("error" in opened) return opened;
+    const { work, page } = opened;
+    const owner = state.accounts.find((a) => a.id === work.studentId);
+    if (owner === undefined) return { error: "not_found" };
+    const person = sha256(`${work.documentId}:${owner.id}`).slice(0, 16);
+    const sessions = recordSessions(work, now);
+    return {
+      status: 200,
+      body: {
+        ...page,
+        replayFormat: "ductura.replay-authors.v1",
+        resolutions: {},
+        notice: "not_authorship_evidence",
+        persons:
+          page.segmentCount === 0
+            ? []
+            : [{ person, givenName: owner.givenName, familyName: owner.familyName }],
+        authors: page.segments.map((_, at) => ({
+          person,
+          session: sessions.find((one) => body.from + at <= one.lastIndex)?.number ?? 1,
+        })),
+        sessions: body.from === 0 ? sessions.map((one) => ({ ...one, person })) : [],
       },
     };
   },

@@ -219,6 +219,7 @@ export type ReplayPage = {
 
 export type ReplayUnavailableReason =
   | "source_unavailable"
+  | "authors_unavailable"
   | "payload_missing"
   | "payload_unavailable"
   | "invalid_segment"
@@ -238,7 +239,9 @@ export type ReplayReadResult =
   | { status: "record_changed" }
   | { status: "unavailable"; reason: ReplayUnavailableReason };
 
-const unavailable = (reason: ReplayUnavailableReason): ReplayReadResult => ({
+export type ReplayRefusal = Exclude<ReplayReadResult, { status: "ok" }>;
+
+export const unavailable = (reason: ReplayUnavailableReason): ReplayRefusal => ({
   status: "unavailable",
   reason,
 });
@@ -255,7 +258,7 @@ export function isReplayDocumentId(value: unknown): value is string {
 }
 
 /** Whether `listing` still holds `head` at its place: the whole record up to it, by the chain of hashes. */
-function holds(listing: readonly string[], head: ReplayHead): boolean {
+export function holds(listing: readonly string[], head: ReplayHead): boolean {
   const count = head.segmentCount;
   return (
     Number.isSafeInteger(count) &&
@@ -266,7 +269,7 @@ function holds(listing: readonly string[], head: ReplayHead): boolean {
 }
 
 /** The source read once more; access is decided again on every read. */
-async function listing(source: ReplaySource, documentId: string) {
+export async function listing(source: ReplaySource, documentId: string) {
   let result;
   try {
     result = await source.readSource(documentId);
@@ -335,6 +338,24 @@ export async function readReplayPage(
   from: number,
   pin: ReplayHead | null,
 ): Promise<ReplayReadResult> {
+  const read = await readPage(deps, documentId, from, pin);
+  return read.status === "page" ? { status: "ok", body: canonicalizeJcs(read.page) } : read;
+}
+
+/** A page before it is written out, with the segments of the whole pinned record it is cut from. */
+export type ReplayPageRead =
+  | { status: "page"; page: ReplayPage; recordedId: string; hashes: readonly string[] }
+  | ReplayRefusal;
+
+/** The page both replays share. Without a session reader `sessions` stays empty. */
+export async function readPage(
+  deps:
+    | ReplayReaderDeps
+    | (Omit<ReplayReaderDeps, "sessions" | "stepsNotReceived"> & { readonly sessions: null }),
+  documentId: string,
+  from: number,
+  pin: ReplayHead | null,
+): Promise<ReplayPageRead> {
   // An id or index that cannot exist is answered like a document that does not.
   if (
     !isReplayDocumentId(documentId) ||
@@ -372,7 +393,7 @@ export async function readReplayPage(
     arrivals: {},
   };
   if (hashes.length === 0) {
-    return from === 0 ? { status: "ok", body: canonicalizeJcs(page) } : { status: "not_found" };
+    return from === 0 ? { status: "page", page, recordedId, hashes } : { status: "not_found" };
   }
   if (from >= hashes.length) return { status: "not_found" };
 
@@ -558,19 +579,21 @@ export async function readReplayPage(
   // show that a submission since cut the record, so a statement cut away with
   // its segment ends as a changed record, never as a page without it. A reader
   // that fails fails the whole page.
-  let stated;
-  try {
-    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
-  } catch {
-    return unavailable("steps_not_received_unavailable");
-  }
-  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
-  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
-  const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
-  if (notReceived.length > 0) {
-    page.stepsNotReceived = Object.fromEntries(
-      notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
-    );
+  if (deps.sessions !== null) {
+    let stated;
+    try {
+      stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
+    } catch {
+      return unavailable("steps_not_received_unavailable");
+    }
+    if (stated.status === "unauthenticated") return { status: "unauthenticated" };
+    if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
+    const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
+    if (notReceived.length > 0) {
+      page.stepsNotReceived = Object.fromEntries(
+        notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
+      );
+    }
   }
 
   // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
@@ -599,6 +622,7 @@ export async function readReplayPage(
       };
     }
   }
+  if (deps.sessions === null) return { status: "page", page, recordedId, hashes };
 
   // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
   // and R-132: the arrival of this page's segments, from the same rows. A
@@ -627,5 +651,5 @@ export async function readReplayPage(
       page.arrivals[row.segmentHash] = { receivedAt: row.acceptedAt, late: row.late };
     }
   }
-  return { status: "ok", body: canonicalizeJcs(page) };
+  return { status: "page", page, recordedId, hashes };
 }

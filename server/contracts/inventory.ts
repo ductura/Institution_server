@@ -174,6 +174,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2083:issuecomment-8047052966",
   },
+  // IP-13: the replay of a work with the person who sent each segment.
+  "app/api/evidence/replay-authors/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2109",
+  },
   "app/api/teacher/assignments/[assignmentId]/teams/[teamId]/document/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7660234914",

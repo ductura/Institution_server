@@ -80,6 +80,7 @@ describe("server/evidence public interface", () => {
       "parseClosedJsonObject",
       "parseWitnessVerifierKey",
       "readEvidenceExport",
+      "readReplayAuthorsPage",
       "readReplayPage",
       "readTeamChangesPage",
       "receiptBindingMismatch",
