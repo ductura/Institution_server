@@ -6,8 +6,8 @@
 // (EVID-DNEVNI-ZIG), the student data export worker (PRAVO-IZVOZ-STUDENT,
 // SRV-1308), the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
 // reports' purge, over the retention login RETENTION_DATABASE_URL), the
-// nightly check of the writing record (SRV-DNEVNIK-WORKER-PRAVA: every work
-// changed during the day, checked as the offline CLI checks it) and the Web
+// nightly check of the writing record (SRV-DNEVNIK-WORKER-PRAVA, IP-17: every
+// work, part by part, checked as the offline CLI checks it) and the Web
 // Push sender (SRV-PUSH, off until its switch and VAPID keys). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
@@ -26,7 +26,7 @@ import {
   closePools,
   logsChainCheck,
   createUnknownPrintVersionsCount,
-  createWorkerNightlyChainSource,
+  createWorkerChainPartStore,
   readReceiptKeys,
   retentionDatabase,
   workerDatabase,
@@ -45,9 +45,9 @@ import {
   createWorkerEvidenceLogSource,
   createWorkerReconstructionCheckpointStore,
   isCheckpointOrigin,
-  nightlyChainCheckLogSinks,
+  nightlyPartCheckLogSinks,
   parseWitnessVerifierKey,
-  registerNightlyChainCheck,
+  registerNightlyPartCheck,
   type DailyAnchorDeps,
   type DailyRootSigner,
   type DailyTimeStamper,
@@ -78,7 +78,7 @@ import {
   createChainCheckWorker,
   createDailyRootWorker,
   createNightlyChainCheckWorker,
-  createNightlyChainReader,
+  createNightlyPartReader,
   createPrintVersionCheckWorker,
   createPushWorker,
   createReceiptSigningWorker,
@@ -209,9 +209,9 @@ export type WorkerProcess = {
   /** The retention jobs: the problem reports' purge after 180 days (PIL-PRIJAVA-PROBLEMA-SRV). */
   readonly retention: RetentionWorker;
   /**
-   * The nightly check of the writing record of every work changed during the
-   * day (SRV-DNEVNIK-WORKER-PRAVA): the CLI's chain check over the worker's
-   * two read-only functions and the institution's storage.
+   * The nightly check of the writing record of every work, part by part
+   * (SRV-DNEVNIK-WORKER-PRAVA, IP-17): the CLI's chain check over the worker's
+   * functions for parts and the institution's storage.
    */
   readonly nightlyChainCheck: NightlyChainCheckWorker;
   /** The nightly count of submissions without a known print version (DAN-1684). */
@@ -303,6 +303,9 @@ const NIGHTLY_CHAIN_REPLAYERS = chainStepReplayers({
   v4: createEditStepsV4Replayer,
   v5: createEditStepsV5Replayer,
 });
+
+/** Raised when the check itself changes: every part recorded under another version is checked again. */
+const NIGHTLY_CHECK_VERSION = 1;
 
 /** The signer, when it can also name its public key (the checkpoint is checked before it is stored). */
 function dailyRootSignerOf(signer: object): DailyRootSigner | null {
@@ -494,11 +497,15 @@ export function createWorkerProcess(
     log,
   });
 
-  // SRV-DNEVNIK-WORKER-PRAVA: the nightly check of the writing record, registered by its own area
+  // SRV-DNEVNIK-WORKER-PRAVA, IP-17: the nightly check of the writing record by parts, registered by its own area
   // (server/evidence/nightly-check) over the worker's reads; its alarm is a log line at level error.
-  const nightlyReads = createNightlyChainReader({
+  const nightlyReads = createNightlyPartReader({
     evidenceDomainId,
-    source: createWorkerNightlyChainSource({ db, evidenceDomainId }),
+    store: createWorkerChainPartStore({
+      db,
+      evidenceDomainId,
+      checkVersion: NIGHTLY_CHECK_VERSION,
+    }),
     readKeys: async () => {
       const read = await readReceiptKeys(db, evidenceDomainId);
       return read.status === "ok"
@@ -508,11 +515,11 @@ export function createWorkerProcess(
     payloads,
   });
   const nightlyJobs: RetentionJob[] = [];
-  registerNightlyChainCheck((job) => nightlyJobs.push(job), {
+  registerNightlyPartCheck((job) => nightlyJobs.push(job), {
     evidenceDomainId,
     ...nightlyReads,
     replayers: NIGHTLY_CHAIN_REPLAYERS,
-    ...nightlyChainCheckLogSinks(log),
+    ...nightlyPartCheckLogSinks(log),
   });
   const nightlyChainCheck = createNightlyChainCheckWorker({ job: nightlyJobs[0]!, log });
   const printVersionCheck = createPrintVersionCheckWorker({
