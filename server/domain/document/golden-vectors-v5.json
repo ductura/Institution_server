@@ -823,6 +823,482 @@
       },
       "utf8Hex": "7b226e6f646573223a5b7b22686561646572223a747275652c226964223a2233333333333333332d333333332d343333332d383333332d333333333333333333333333222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2252622e222c2247726164222c225564696f225d2c5b22312e222c224f676c65646e692047726164222c2231322025225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65227d2c7b22616c69676e223a2263656e746572222c226174746163686d656e744964223a2266666666666666662d666666662d346666662d386666662d666666666666666666666666222c226174746163686d656e74536861323536223a2230303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030222c226368617274536f75726365223a7b226b696e64223a22626172222c227461626c654964223a2233333333333333332d333333332d343333332d383333332d333333333333333333333333222c227461626c65536861323536223a2266636435356565346432626166376134396263656462313563323666323662613037303963383630333933646262386433613930636666393466613538353137227d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c616e647363617065223a66616c73652c2274797065223a22696d616765222c22776964746850657263656e74223a36307d2c7b22616c69676e223a226c656674222c22616c74223a224c696e696a736b692067726166696b6f6e222c226368617274536f75726365223a7b226b696e64223a226c696e65222c227461626c654964223a2231313131313131312d313131312d343131312d383131312d303030303030303030393939222c227461626c65536861323536223a2266636435356565346432626166376134396263656462313563323666323662613037303963383630333933646262386433613930636666393466613538353137227d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303033222c226c616e647363617065223a66616c73652c2274797065223a22696d616765222c22776964746850657263656e74223a36302c2277726170223a747275657d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
       "sha256": "6dd4388e1fcb3f0b1a082916d0b645a0ca12cf50edfc0eeb84615c65f4075b1f"
+    },
+    {
+      "name": "v5-table-look",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "widthPercent": 60,
+            "align": "center",
+            "rowHeights": [0, 24],
+            "columnAligns": ["left", "right"]
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22616c69676e223a2263656e746572222c22636f6c756d6e416c69676e73223a5b226c656674222c227269676874225d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c22726f7748656967687473223a5b302c32345d2c22726f7773223a5b5b2247726164222c225564696f225d2c5b224f73696a656b222c223132225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65222c22776964746850657263656e74223a36307d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "439e16f35f8ed0188809afb8c6148ef544a4219ab560490b25d2bc097ee0a884"
+    },
+    {
+      "name": "v5-table-look-narrowest-column",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [20, 180],
+            "widthPercent": 50,
+            "align": "right"
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22616c69676e223a227269676874222c22636f6c756d6e576964746873223a5b32302c3138305d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2247726164222c225564696f225d2c5b224f73696a656b222c223132225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65222c22776964746850657263656e74223a35307d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "fdda4f7341d38a6f949b1ccdd925f7c7164a2f49caabfd08fa90f278d5536f80"
+    },
+    {
+      "name": "v5-sources-title-only",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Izmi\u0161ljeni naslov"
+          },
+          {
+            "id": "22222222-2222-4222-8222-000000000002",
+            "type": "article",
+            "title": "Izmi\u0161ljeni naslov"
+          },
+          {
+            "id": "22222222-2222-4222-8222-000000000003",
+            "type": "chapter",
+            "title": "Izmi\u0161ljeni naslov"
+          },
+          {
+            "id": "22222222-2222-4222-8222-000000000004",
+            "type": "web",
+            "title": "Izmi\u0161ljeni naslov"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c2274797065223a2270616765427265616b227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b7b226964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303031222c227469746c65223a22497a6d69c5a16c6a656e69206e61736c6f76222c2274797065223a22626f6f6b227d2c7b226964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303032222c227469746c65223a22497a6d69c5a16c6a656e69206e61736c6f76222c2274797065223a2261727469636c65227d2c7b226964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303033222c227469746c65223a22497a6d69c5a16c6a656e69206e61736c6f76222c2274797065223a2263686170746572227d2c7b226964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303034222c227469746c65223a22497a6d69c5a16c6a656e69206e61736c6f76222c2274797065223a22776562227d5d7d",
+      "sha256": "2c338022badfaee0a47d1cdee53a8eb21b8fb4ab13422c8ddc94542a41c02da9"
+    },
+    {
+      "name": "v5-source-every-field",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "chapter",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "\u010cavli\u0107",
+                "given": "Ana"
+              },
+              {
+                "kind": "organization",
+                "name": "Izmi\u0161ljeni zavod"
+              }
+            ],
+            "year": 2020,
+            "title": "Poglavlje",
+            "editors": [
+              {
+                "kind": "person",
+                "family": "Urednik",
+                "given": "Iva"
+              }
+            ],
+            "bookTitle": "Zbornik",
+            "place": "Zagreb",
+            "publisher": "Primjer",
+            "pages": "10-12",
+            "accessed": "2026-01-02",
+            "doi": "10.1234/primjer.5",
+            "isbn": "080442957X",
+            "edition": "2. izd.",
+            "series": "Niz",
+            "translator": [
+              {
+                "kind": "person",
+                "family": "Prevoditelj",
+                "given": "\u0110uro"
+              }
+            ]
+          },
+          {
+            "id": "22222222-2222-4222-8222-000000000002",
+            "type": "book",
+            "title": "Knjiga",
+            "isbn": "9780000000002",
+            "year": 1999
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c2274797065223a2270616765427265616b227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b7b226163636573736564223a22323032362d30312d3032222c22617574686f7273223a5b7b2266616d696c79223a22c48c61766c69c487222c22676976656e223a22416e61222c226b696e64223a22706572736f6e227d2c7b226b696e64223a226f7267616e697a6174696f6e222c226e616d65223a22497a6d69c5a16c6a656e69207a61766f64227d5d2c22626f6f6b5469746c65223a225a626f726e696b222c22646f69223a2231302e313233342f7072696d6a65722e35222c2265646974696f6e223a22322e20697a642e222c22656469746f7273223a5b7b2266616d696c79223a22557265646e696b222c22676976656e223a22497661222c226b696e64223a22706572736f6e227d5d2c226964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303031222c226973626e223a2230383034343239353758222c227061676573223a2231302d3132222c22706c616365223a225a6167726562222c227075626c6973686572223a225072696d6a6572222c22736572696573223a224e697a222c227469746c65223a22506f676c61766c6a65222c227472616e736c61746f72223a5b7b2266616d696c79223a22507265766f646974656c6a222c22676976656e223a22c49075726f222c226b696e64223a22706572736f6e227d5d2c2274797065223a2263686170746572222c2279656172223a323032307d2c7b226964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303032222c226973626e223a2239373830303030303030303032222c227469746c65223a224b6e6a696761222c2274797065223a22626f6f6b222c2279656172223a313939397d5d7d",
+      "sha256": "62675685c5bf473236074c8936f44afe056cc88d0d39082cca852aff2c5690b5"
+    },
+    {
+      "name": "v5-citation-several-sources",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "locator": "2",
+                "locatorKind": "chapter",
+                "prefix": "usp. \u010cavli\u0107,",
+                "suffix": "bilj. 3",
+                "suppressAuthor": true,
+                "also": [
+                  {
+                    "sourceId": "22222222-2222-4222-8222-000000000002",
+                    "locator": "4",
+                    "locatorKind": "point",
+                    "via": "\u0110uri\u0107"
+                  },
+                  {
+                    "sourceId": "22222222-2222-4222-8222-000000000001",
+                    "locator": "12-14",
+                    "locatorKind": "page"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b22616c736f223a5b7b226c6f6361746f72223a2234222c226c6f6361746f724b696e64223a22706f696e74222c22736f757263654964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303032222c22766961223a22c490757269c487227d2c7b226c6f6361746f72223a2231322d3134222c226c6f6361746f724b696e64223a2270616765222c22736f757263654964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303031227d5d2c226c6f6361746f72223a2232222c226c6f6361746f724b696e64223a2263686170746572222c22707265666978223a227573702e20c48c61766c69c4872c222c22736f757263654964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303031222c22737566666978223a2262696c6a2e2033222c227375707072657373417574686f72223a747275652c2274797065223a226369746174696f6e227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c2274797065223a22706172616772617068227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "5bbb88043b3e39647816092af72795b1d3943b05ca9c201ea28879ef8c32e2be"
+    },
+    {
+      "name": "v5-citation-kinds",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "locator": "5",
+                "locatorKind": "article",
+                "also": [
+                  {
+                    "sourceId": "22222222-2222-4222-8222-000000000002",
+                    "locator": "1",
+                    "locatorKind": "paragraph"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b22616c736f223a5b7b226c6f6361746f72223a2231222c226c6f6361746f724b696e64223a22706172616772617068222c22736f757263654964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303032227d5d2c226c6f6361746f72223a2235222c226c6f6361746f724b696e64223a2261727469636c65222c22736f757263654964223a2232323232323232322d323232322d343232322d383232322d303030303030303030303031222c2274797065223a226369746174696f6e227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c2274797065223a22706172616772617068227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "c79378d47022cae69c862ce81120de72a52c68504850719bce3c2a1cf0895d33"
+    },
+    {
+      "name": "v5-table-vertical-align",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "verticalAlign": "center"
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2247726164222c225564696f225d2c5b224f73696a656b222c223132225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65222c22766572746963616c416c69676e223a2263656e746572227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "c97333c9bf325468c9c251a3ca9eff7a5f034d4805679a92632cbc5c100ff060"
+    },
+    {
+      "name": "v5-table-cell-aligns",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "right"],
+            "verticalAlign": "bottom",
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 0,
+                "horizontal": "center"
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "horizontal": "center",
+                "vertical": "center"
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "horizontal": "right",
+                "vertical": "top"
+              }
+            ]
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b2263656c6c416c69676e73223a5b7b22636f6c756d6e223a302c22686f72697a6f6e74616c223a2263656e746572222c22726f77223a307d2c7b22636f6c756d6e223a312c22686f72697a6f6e74616c223a2263656e746572222c22726f77223a302c22766572746963616c223a2263656e746572227d2c7b22636f6c756d6e223a312c22686f72697a6f6e74616c223a227269676874222c22726f77223a312c22766572746963616c223a22746f70227d5d2c22636f6c756d6e416c69676e73223a5b226c656674222c227269676874225d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2247726164222c225564696f225d2c5b224f73696a656b222c223132225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65222c22766572746963616c416c69676e223a22626f74746f6d227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "a872a47bc81e78a270c0bb21a366f34279b5ee00194e7ebaa456a0c0f976ccf4"
+    },
+    {
+      "name": "v5-list-styles",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "listStyle": "decimalDot",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 1",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000002",
+            "listStyle": "decimalParen",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 2",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000003",
+            "listStyle": "lowerLetterParen",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 3",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000004",
+            "listStyle": "upperLetterDot",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 4",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000005",
+            "listStyle": "lowerRomanDot",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 5",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000006",
+            "listStyle": "upperRomanDot",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 6",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "bulletItem",
+            "id": "11111111-1111-4111-8111-000000000007",
+            "listStyle": "disc",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 7",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "bulletItem",
+            "id": "11111111-1111-4111-8111-000000000008",
+            "listStyle": "circle",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 8",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "bulletItem",
+            "id": "11111111-1111-4111-8111-000000000009",
+            "listStyle": "square",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 9",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "bulletItem",
+            "id": "11111111-1111-4111-8111-000000000010",
+            "listStyle": "dash",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 10",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612031222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c6973745374796c65223a22646563696d616c446f74222c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612032222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c6973745374796c65223a22646563696d616c506172656e222c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612033222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303033222c226c6973745374796c65223a226c6f7765724c6574746572506172656e222c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612034222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303034222c226c6973745374796c65223a2275707065724c6574746572446f74222c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612035222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303035222c226c6973745374796c65223a226c6f776572526f6d616e446f74222c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612036222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303036222c226c6973745374796c65223a227570706572526f6d616e446f74222c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612037222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303037222c226c6973745374796c65223a2264697363222c2274797065223a2262756c6c65744974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612038222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303038222c226c6973745374796c65223a22636972636c65222c2274797065223a2262756c6c65744974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612039222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303039222c226c6973745374796c65223a22737175617265222c2274797065223a2262756c6c65744974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b61203130222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303130222c226c6973745374796c65223a2264617368222c2274797065223a2262756c6c65744974656d227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "4aa3d48c740738560e9448ac5896982621505a55d0c990e6213e771d02f2d6af"
+    },
+    {
+      "name": "v5-list-starts-and-two-lists",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "start": 32767,
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 1",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000002",
+            "level": 1,
+            "listStyle": "upperRomanDot",
+            "start": 4,
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 2",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000003",
+            "start": 1,
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 3",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000004",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 4",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612031222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c227374617274223a33323736372c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612032222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c6576656c223a312c226c6973745374796c65223a227570706572526f6d616e446f74222c227374617274223a342c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612033222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303033222c227374617274223a312c2274797065223a226f7264657265644974656d227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22537461766b612034222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303034222c2274797065223a226f7264657265644974656d227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "c3fd198b3f08c37ab1557d0e548ea147e1f619cb3165321ab341859929b4c31f"
     }
   ],
   "rejectedDocumentsV5": [
@@ -1412,6 +1888,929 @@
         ]
       },
       "errors": [["$.nodes[0].chartSource.title", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v5-table-width-whole-text",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "widthPercent": 100
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].widthPercent", "TABLE_WIDTH_INVALID"]]
+    },
+    {
+      "name": "v5-table-width-too-narrow",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "widthPercent": 19
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].widthPercent", "TABLE_WIDTH_INVALID"]]
+    },
+    {
+      "name": "v5-table-width-column-unreadable",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [19, 181],
+            "widthPercent": 50
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].widthPercent", "TABLE_WIDTH_INVALID"]]
+    },
+    {
+      "name": "v5-table-align-left",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "widthPercent": 60,
+            "align": "left"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].align", "TABLE_ALIGN_INVALID"]]
+    },
+    {
+      "name": "v5-table-align-without-width",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "align": "center"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].align", "TABLE_ALIGN_INVALID"]]
+    },
+    {
+      "name": "v5-row-heights-all-zero",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "rowHeights": [0, 0]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].rowHeights", "TABLE_ROW_HEIGHTS_INVALID"]]
+    },
+    {
+      "name": "v5-row-heights-one-short",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "rowHeights": [24]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].rowHeights", "TABLE_ROW_HEIGHTS_INVALID"]]
+    },
+    {
+      "name": "v5-row-heights-too-high",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "rowHeights": [401, 0]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].rowHeights", "TABLE_ROW_HEIGHTS_INVALID"]]
+    },
+    {
+      "name": "v5-column-aligns-all-left",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "left"]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnAligns", "TABLE_COLUMN_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-column-aligns-one-over",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "right", "right"]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnAligns", "TABLE_COLUMN_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-column-aligns-justify",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "justify"]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnAligns", "TABLE_COLUMN_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-source-no-title",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].title", "SOURCE_FIELD_MISSING"]]
+    },
+    {
+      "name": "v5-source-null-year",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "year": null
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].year", "SOURCE_YEAR_INVALID"]]
+    },
+    {
+      "name": "v5-source-doi-uppercase",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "doi": "10.1234/ABC"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].doi", "SOURCE_DOI_INVALID"]]
+    },
+    {
+      "name": "v5-source-doi-as-link",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "doi": "https://doi.org/10.1234/abc"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].doi", "SOURCE_DOI_INVALID"]]
+    },
+    {
+      "name": "v5-source-isbn-check-digit",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "isbn": "9780000000001"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].isbn", "SOURCE_ISBN_INVALID"]]
+    },
+    {
+      "name": "v5-source-isbn-hyphens",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "isbn": "978-0-00-000000-2"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].isbn", "SOURCE_ISBN_INVALID"]]
+    },
+    {
+      "name": "v5-source-no-translators",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "translator": []
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].translator", "SOURCE_TRANSLATOR_INVALID"]]
+    },
+    {
+      "name": "v5-source-translator-organization",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "translator": [
+              {
+                "kind": "organization",
+                "name": "Zavod"
+              }
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].translator[0]", "SOURCE_TRANSLATOR_INVALID"]]
+    },
+    {
+      "name": "v5-source-url-of-a-book",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "url": "https://primjer.invalid/a"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].url", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v5-source-stored-mark",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "incomplete": true
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].incomplete", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v5-citation-kind-without-locator",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "locatorKind": "page"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].locatorKind", "CITATION_LOCATOR_KIND_INVALID"]]
+    },
+    {
+      "name": "v5-citation-author-not-suppressed",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "suppressAuthor": false
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].suppressAuthor", "CITATION_SUPPRESS_AUTHOR_INVALID"]]
+    },
+    {
+      "name": "v5-citation-empty-prefix",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "prefix": ""
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].prefix", "CITATION_PREFIX_INVALID"]]
+    },
+    {
+      "name": "v5-citation-suffix-space",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "suffix": "a "
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].suffix", "CITATION_SUFFIX_INVALID"]]
+    },
+    {
+      "name": "v5-citation-also-empty",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "also": []
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].also", "CITATION_ALSO_INVALID"]]
+    },
+    {
+      "name": "v5-citation-also-nested",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "also": [
+                  {
+                    "sourceId": "22222222-2222-4222-8222-000000000002",
+                    "also": [
+                      {
+                        "sourceId": "22222222-2222-4222-8222-000000000001"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].also[0].also", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v5-vertical-align-top",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "verticalAlign": "top"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].verticalAlign", "TABLE_VERTICAL_ALIGN_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-empty",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": []
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-outside",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 2,
+                "column": 0,
+                "horizontal": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[0]", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-without-alignment",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 0
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[0]", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-justify",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 0,
+                "horizontal": "justify"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[0]", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-null",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 0,
+                "horizontal": "right",
+                "vertical": null
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[0]", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-twice",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 0,
+                "vertical": "center"
+              },
+              {
+                "row": 0,
+                "column": 0,
+                "vertical": "bottom"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[1]", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-out-of-order",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 1,
+                "column": 0,
+                "vertical": "center"
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "vertical": "center"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[1]", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-covered",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", ""],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "merges": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 2
+              }
+            ],
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 1,
+                "vertical": "center"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[0]", "TABLE_CELL_ALIGNS_INVALID"]]
+    },
+    {
+      "name": "v5-cell-aligns-unknown-key",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 0,
+                "vertical": "center",
+                "color": "#FFFFFF"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns[0].color", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v5-list-style-of-the-other-type",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "bulletItem",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "listStyle": "decimalDot",
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 1",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].listStyle", "LIST_STYLE_INVALID"]]
+    },
+    {
+      "name": "v5-list-start-zero",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "start": 0,
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 1",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].start", "LIST_START_INVALID"]]
     }
   ],
   "rejectedAsV4": [
@@ -1563,6 +2962,247 @@
         ]
       },
       "errors": [["$.nodes[0].chartSource", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-with-table-look",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "right"]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnAligns", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-source-without-year",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Autor",
+                "given": "Ana"
+              }
+            ],
+            "place": "Zagreb",
+            "publisher": "Primjer"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].year", "SOURCE_FIELD_MISSING"]]
+    },
+    {
+      "name": "v4-source-with-doi",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Autor",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "place": "Zagreb",
+            "publisher": "Primjer",
+            "doi": "10.1234/abc"
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].doi", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-source-with-translator",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [
+          {
+            "id": "22222222-2222-4222-8222-000000000001",
+            "type": "book",
+            "title": "Knjiga",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Autor",
+                "given": "Ana"
+              }
+            ],
+            "year": 2020,
+            "place": "Zagreb",
+            "publisher": "Primjer",
+            "translator": [
+              {
+                "kind": "person",
+                "family": "Prevoditelj",
+                "given": "Iva"
+              }
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "type": "pageBreak",
+            "id": "11111111-1111-4111-8111-000000000001"
+          }
+        ]
+      },
+      "errors": [["$.sources[0].translator", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-citation-several-sources",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "also": [
+                  {
+                    "sourceId": "22222222-2222-4222-8222-000000000002"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].also", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-citation-prefix",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "children": [
+              {
+                "type": "citation",
+                "sourceId": "22222222-2222-4222-8222-000000000001",
+                "prefix": "usp."
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].children[0].prefix", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-with-table-vertical-align",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "verticalAlign": "center"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].verticalAlign", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-with-table-cell-aligns",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "cellAligns": [
+              {
+                "row": 0,
+                "column": 0,
+                "vertical": "center"
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].cellAligns", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-list-style-and-start",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "orderedItem",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "listStyle": "decimalParen",
+            "start": 2,
+            "children": [
+              {
+                "type": "text",
+                "text": "Stavka 1",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "errors": [
+        ["$.nodes[0].listStyle", "UNKNOWN_FIELD"],
+        ["$.nodes[0].start", "UNKNOWN_FIELD"]
+      ]
     }
   ]
 }

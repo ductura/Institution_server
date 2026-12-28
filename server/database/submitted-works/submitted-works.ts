@@ -10,7 +10,11 @@
 // Rows become camelCase only here (docs/CODE_STYLE.md §9).
 import type { PrintedStyleId } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
-import { readSubmittedRevisionStyles, type SubmittedRevisionStyle } from "../settings/index.ts";
+import {
+  readSubmittedRevisionStyles,
+  type PrintVersion,
+  type SubmittedRevisionStyle,
+} from "../settings/index.ts";
 import { printedStyleOf } from "../work-export/index.ts";
 import { namesWithheld, shownStudentIds } from "../work-ref/index.ts";
 
@@ -35,6 +39,8 @@ export type SubmittedWorkSource = {
     readonly submission: {
       readonly requestedMinute: string;
       readonly citationStyle: PrintedStyleId;
+      /** The version of our printing it was made under (DAN-1684); null when none is known. */
+      readonly printVersion: PrintVersion;
     } | null;
   } | null;
 };

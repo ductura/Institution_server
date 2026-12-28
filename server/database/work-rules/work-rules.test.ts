@@ -11,11 +11,23 @@ const TOKEN = "T".repeat(43);
 const ID = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b";
 const failure = (code: string) => Object.assign(new Error(code), { code });
 
+/** A row of app.my_work_rules: the rules of the faculty that runs the course. */
+const IN_FORCE = {
+  profileId: "efzg-zavrsni",
+  source: "faculty",
+  reason: null,
+  confirmed: true,
+  offered: ["efzg-zavrsni"],
+};
+
 function fake(answer: object[] | Error) {
   const query = vi.fn(async (sql: string, values?: readonly unknown[]) => {
     void sql;
     void values;
     if (answer instanceof Error) throw answer;
+    if (sql.includes("app.my_work_rules"))
+      return { rows: [{ ...IN_FORCE, mayChoose: true }], rowCount: 1 };
+    if (sql.includes("app.my_submitted_rules_origin")) return { rows: [], rowCount: 0 };
     return { rows: answer, rowCount: answer.length };
   });
   const withActor = vi.fn((token: string, run: Parameters<WithActor>[1]) => {
@@ -76,6 +88,9 @@ describe("createWorkRules", () => {
     expect(await rules.read(TOKEN, ID)).toEqual({
       status: "read",
       choice: { mode: "unit", profileId: null },
+      inForce: IN_FORCE,
+      mayChoose: true,
+      submitted: null,
     });
     expect(query).toHaveBeenCalledWith(expect.stringContaining("work_rules_choice_of"), [ID]);
   });

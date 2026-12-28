@@ -154,6 +154,7 @@ async function fakePorts(
       const submission = {
         requestedMinute: "2026-11-20T10:58:00.000Z",
         citationStyle: "fpzg",
+        printVersion: 1,
       } as const;
       const students = [
         {

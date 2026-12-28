@@ -175,12 +175,13 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.work_document_in_assignment app.read_my_access_log app.open_student_work app.student_workspace app.student_effective_due_at
     app.student_late_exception_until app.student_withdrawal_terms app.request_work_deletion app.read_assignment_rubric_student
     app.read_assignment_title_page app.trash_draft app.trashed_drafts app.restore_draft
-    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*3 app.read_own_reconstruction_checkpoint
+    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*4 app.read_own_reconstruction_checkpoint
     app.request_submission*2 app.record_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
     app.attach_submission_receipt app.attach_withdrawal_receipt app.read_submission_receipt app.read_submission_record
     app.read_submission_word_source app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
     app.qual_codes app.qual_export_segments app.qual_material app.qual_materials app.qual_segments app.move_qual_code app.update_qual_code
     app.create_qual_code app.create_qual_material app.create_qual_segment app.delete_qual_code app.delete_qual_material app.delete_qual_segment
+    app.set_qual_code_parent
     app.lti_launch_claim app.lti_score_outcome
     assistant.begin_request assistant.begin_tool_step assistant.mark_sent assistant.mark_outcome_unknown assistant.complete_request
     assistant.fail_request assistant.finish_tool_step assistant.finish_interview_suggestion assistant.read_conversation
@@ -194,7 +195,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.list_notifications*2 institution.list_mentor_change_notifications institution.list_mentor_substitute_notifications
     institution.list_mentorship_notifications institution.list_retention_warning_notifications institution.list_rubric_change_notifications
     institution.request_deadline_change institution.request_deadline_extension*2 institution.withdraw_deadline_request
-    institution.withdraw_deadline_extension_request institution.set_student_task_plan institution.student_task_plan
+    institution.withdraw_deadline_extension_request institution.set_student_task_plan institution.student_task_plan institution.student_task_plan_basis
     institution.student_archive institution.student_assignment_differs_from_faculty_rule institution.student_assignment_progress
     institution.student_assignments institution.student_deadline_extension_requests institution.student_deadline_extension_requests_v2
     institution.student_deadline_history institution.student_deadline_requests institution.student_faculty_exam_terms_v2
@@ -247,6 +248,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
   ('the administrator''s duty for the institution, no text of a work', $$
     app.approve_work_deletion app.reject_work_deletion app.pending_work_deletions app.place_legal_hold app.place_legal_hold_with_key app.retention_candidates
     app.decide_mentor_substitution app.mentorship_transfer_preview app.transfer_mentorships app.institution_work_access
+    app.work_without_role
     app.institution_live_session_counts app.institution_live_sessions app.institution_mentor_workload app.institution_report_activity
     app.institution_report_mentor_workload app.institution_report_totals app.read_thesis_overview app.read_thesis_report
     app.read_thesis_report_filtered app.read_work_template app.publish_work_template
@@ -259,6 +261,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     form and when, never the work, the student or the new value', $$ app.admin_action_log $$),
   ('asks institution.actor_assignment_role for the caller as the student of the assignment; returns only the name of a citation style, never a work or a person',
    $$ app.my_citation_style $$),
+  ('asks institution.work_relation for the caller as the student of the assignment, and for the present membership of the team whose
+    document it is (506 refuses everyone else)', $$ app.team_document_changes_since $$),
   ('the operator''s counts and settings, no person named', $$
     app.institution_exit_sources app.institution_usage app.institution_usage_active app.institution_usage_flows
     app.operator_create_institution app.operator_institution_exit_rows app.operator_institutions app.operator_live_session_counts
@@ -381,10 +385,25 @@ SELECT w.who, w.target, f.name, w.reason FROM (VALUES
   ('goran', 'dora', 'the ids and sizes of the teams a student may join', 'app.student_team'),
   ('marko', 'ana', 'the mentor''s own substitutions name the mentorship', 'app.mentor_substitutions'),
   ('zlata', 'ana', 'the substitute''s own substitutions name the mentorship', 'app.mentor_substitutions'),
+  -- Ductus#2084 §4.5-6, §7.7 and §9: the administrator of this institution
+  -- reads the retention rule only. Here none of the works has a submission.
+  ('iva', 'ana', 'retention of a work in the institution', 'app.read_work_retention'),
+  ('iva', 'dora', 'retention of a work in the institution', 'app.read_work_retention'),
+  ('iva', 'goran', 'retention of a work in the institution', 'app.read_work_retention'),
+  ('iva', 'hana', 'retention of the same team work', 'app.read_work_retention'),
+  ('iva', 'thesis', 'retention of a thesis in the institution', 'app.read_work_retention'),
   ('iva', 'thesis', 'the administrator keeps the topic, stage, committee and consent of a thesis',
    'app.read_work_mentor_consent app.read_work_thesis_committee app.read_work_thesis_stage app.read_work_thesis_topic
     app.set_work_thesis_committee app.set_work_thesis_form_state app.set_work_thesis_stage')
 ) AS w (who, target, reason, names) CROSS JOIN LATERAL regexp_split_to_table(w.names, '\s+') f (name);
+
+-- Compare every column of every returned row, including nulls. A second row
+-- or an extra field (identity, title, time or anything else) must fail.
+SELECT is(pg_temp.try(o.who, format('SELECT jsonb_agg(r)::text FROM app.read_work_retention(%L) r', pg_temp.val(t.doc))),
+          '[{"outcome":"not_submitted","kind":null,"years":null,"starts":null,"list_name":null,"list_mark":null}]'::jsonb::text,
+          format('%s receives only the unsubmitted retention state for %s', o.who, o.target))
+  FROM told o JOIN target t ON t.name = o.target
+ WHERE o.name = 'app.read_work_retention' ORDER BY o.who, o.target;
 
 -- An answer about a work with the ids of its student, document and team, and
 -- those of Tena, written the same way.

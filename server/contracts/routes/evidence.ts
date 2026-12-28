@@ -201,6 +201,10 @@ export const open = defineRoute({
         pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
       }),
       start: Type.Optional(Type.Boolean()),
+      // ED-POB-63-SRV (docs/contracts/document-schema-v5.md §11): the newest document version
+      // this client can write. Read only when this request makes a text work: 5 begins it as v5,
+      // 4 or no field as v4. A work that exists keeps its version, whatever is sent here.
+      maxWorkSchemaVersion: Type.Optional(Type.Union([Type.Literal(4), Type.Literal(5)])),
     }),
   },
   responses: [
@@ -302,6 +306,16 @@ const COMMIT_REQUEST = {
             "A retry sends the same resolution, or none if the first had none.",
         },
       ),
+    ),
+    // OPORAVAK-SLANJA: the client continues after steps it could not deliver.
+    stepsNotReceived: Type.Optional(
+      Type.Literal(true, {
+        description:
+          "Only when earlier steps from this device were not received before this commit: the " +
+          "client states it and the record keeps it beside the new revision as the client's " +
+          "statement. Every event of such a segment is unattributed (422 invalid otherwise). A " +
+          "retry sends the same mark, or none if the first had none (409 txid_reused otherwise).",
+      }),
     ),
   }),
 };
@@ -811,6 +825,118 @@ export const replay = defineRoute({
             },
           ),
         ),
+        // R-132, R-169: per segment on this page, when the server accepted it. Optional for
+        // clients of older versions; this server always sends it.
+        arrivals: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ receivedAt: ReplayMinute, late: Type.Boolean() }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page, every one of them: `receivedAt`, the whole UTC " +
+                "minute in which the server accepted the segment, and `late`, true when it came " +
+                "more than five minutes after the recording minute on the device. " +
+                "The device minute is in the segment. A fact " +
+                "of transport, never of the writer: no delay is named, and the order of the " +
+                "record is that of the chain. The same for owner and teacher. Since 1.472.0.",
+            },
+          ),
+        ),
+        // OPORAVAK-SLANJA: per segment on this page whose commit carried the client's statement.
+        // Absent when no segment of the page has one.
+        stepsNotReceived: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ statedBy: Type.Literal("client") }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose commit carried `stepsNotReceived`: the " +
+                "client stated that earlier steps from the device were not received. It is the " +
+                "client's own statement and names no cause, no number of steps and nothing of " +
+                "the writer. Present only when a segment of the page has it; the same for owner " +
+                "and teacher. Since 1.505.0.",
+            },
+          ),
+        ),
+      }),
+    },
+  ],
+  errors: [
+    refusal(403, "forbidden"),
+    refusal(426, "upgrade_required"),
+    refusal(415, "unsupported_media_type"),
+    refusal(401, "unauthenticated"),
+    refusal(413, "too_large"),
+    refusal(408, "timeout"),
+    refusal(400, "bad_request"),
+    refusal(422, "invalid"),
+    refusal(404, "not_found"),
+    refusal(409, "record_changed"),
+    unavailable(["context", "storage"]),
+  ],
+});
+
+// IP-6 (docs/contracts/work-team-v1.md, "Dohvat promjena"): the changes of a team's
+// shared document after a revision, for a present member of the team.
+/** Changes per page; the client asks for no size of its own. */
+export const MAX_TEAM_CHANGES_PER_PAGE = 256;
+
+const AuthorName = Type.String({ minLength: 1, maxLength: 200 });
+
+export const teamChanges = defineRoute({
+  id: "evidence.team-changes.post",
+  method: "POST",
+  path: "/api/v1/evidence/team-changes",
+  inventory: "app/api/evidence/team-changes/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The changes of a team's shared document after revision `fromRevision`, for a present member " +
+    "of the team: the exact stored segment texts in chain order, each with the member whose " +
+    "session sent it. The body is exactly {documentId, fromRevision}, the revision as decimal " +
+    'digits ("0" for the whole record); any other shape is 422. Same Origin, `ductus-protocol: ' +
+    "1`. When nothing is new the list is empty. While `hasMore` is true, ask again from the last " +
+    "revision of the page. Everyone but a present member gets 404, and so does every member while " +
+    "the institution has teams switched off. While a submission stands the record ends at the " +
+    "submitted revision. A revision past the end of the record is 409 record_changed, never an " +
+    "empty list; a segment that does not verify is 503, never a shorter page. Since 1.459.0.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({
+      documentId: Type.String(),
+      fromRevision: Type.String({
+        pattern: "^(?:0|[1-9][0-9]{0,15})$",
+        description: "The last revision the client has, as decimal digits; at most 2^53-1.",
+      }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the changes after `fromRevision`, as many as one page holds",
+      body: closed({
+        format: Type.Literal("ductura.team-changes.v1"),
+        /** The author of a change is the source of the change, not a claim of authorship. */
+        notice: Type.Literal("not_authorship_evidence"),
+        /** Where the record ends for this reader; null hash only for an empty record. */
+        headRevision: Count,
+        headSegmentHash: Type.Union([Sha256, Type.Null()]),
+        /** The segment of `fromRevision`, the predecessor of the first change; null at 0. */
+        baseSegmentHash: Type.Union([Sha256, Type.Null()]),
+        changes: Type.Array(
+          closed({
+            revision: Positive,
+            segmentHash: Sha256,
+            /** The exact canonical segment text. */
+            segment: Type.String(),
+            /** The member whose session sent the change, from the server's own record. */
+            author: closed({ givenName: AuthorName, familyName: AuthorName }),
+          }),
+          { maxItems: MAX_TEAM_CHANGES_PER_PAGE },
+        ),
+        hasMore: Type.Boolean(),
       }),
     },
   ],
@@ -839,4 +965,5 @@ export const evidenceRoutes = [
   submitV3,
   submitV4,
   replay,
+  teamChanges,
 ] as const;

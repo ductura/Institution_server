@@ -12,7 +12,7 @@ Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `cr
   - Server to odredište šalje od DAN-1081-Sb.
   - Izvor je [server/contracts/routes/sign-in-failure.json](../../server/contracts/routes/sign-in-failure.json). Oznaka se ne preimenuje i ne briše bez lomljive promjene.
 - Oblik dokumenta v5 (ED-OGL-POPISI-SRV): `@ductura/contracts/document/format-v5.json`, podatak bez koda. `format` je `ductura-document-format-v5`.
-  - `schemaVersion` (5), `stepFormat` (`ductus-edit-steps-v5`), `paragraphAlignments`, `maxParagraphIndent`, `listLevels` i `markOrder` su konstante dokumenta v5 ([ugovor](../../docs/contracts/document-schema-v5.md)).
+  - `schemaVersion` (5), `stepFormat` (`ductus-edit-steps-v5`), `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `orderedListStyles`, `bulletListStyles`, `maxListStart` i `markOrder` su konstante dokumenta v5 ([ugovor](../../docs/contracts/document-schema-v5.md)).
   - `maxImageAltCodePoints` (500), `columnWidthUnit` (100), `minColumnWidth` (10) i `chartKinds` (`bar`, `line`) su granice neobaveznih polja tablice i slike (ED-POB-64-SRV). Klijent ta polja ne šalje dok ih ne zna i replay (ugovor, odjeljak 11.1).
   - Izvor je [server/contracts/routes/document-format-v5.json](../../server/contracts/routes/document-format-v5.json); test ga veže za konstante domene. Vrijednost se ne mijenja bez nove verzije sheme.
 - Vektori ruta i lažni server nisu ovdje: to su testne zamjene u `@ductura/test-fakes`.

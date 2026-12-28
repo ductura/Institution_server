@@ -9,8 +9,18 @@
 // rule 10), the receipt keys and the student's own explanations, to the
 // minute. Never the per-change timing class, the live view or the student's
 // own history of the work (rule 7). The same input gives the same bytes.
+import type { SubmittedUnder } from "../../database/index.ts";
 import {
   canonicalizeJcs,
+  findEvidenceBreakV2,
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
+  SHEET_REVISION_ZERO_SHA256,
+  SLIDES_REVISION_ZERO_SHA256,
+  verifyCanonicalEvidencePayloadV2,
   type EvidenceDomainKey,
   type JcsJsonValue,
   type SignedEvidenceReceiptV2,
@@ -21,6 +31,7 @@ import {
   EVIDENCE_EXPORT_FILES as FILES,
   EVIDENCE_EXPORT_FORMAT,
   MAX_EVIDENCE_EXPORT_BYTES,
+  MAX_EVIDENCE_EXPORT_FILE_BYTES as MAX,
   MAX_EVIDENCE_EXPORT_SEGMENTS,
   receiptFileName,
   segmentFileName,
@@ -31,6 +42,7 @@ import {
   type EvidenceExportNote,
   type EvidenceExportNotice,
 } from "./format.ts";
+import { createReceiptRunVerifier } from "../receipt-run/index.ts";
 import { verifyEvidenceExport, type EvidenceExportProblem } from "./verify.ts";
 
 /** One explanation as the database gives it; `createdAt` is any canonical instant. */
@@ -49,6 +61,8 @@ export type EvidenceExportInput = {
   readonly notes: readonly EvidenceExportNoteInput[];
   /** The canonical starting document when the record does not start at a revision 0. */
   readonly initialDocument: string | null;
+  /** What every submission was taken under, the oldest first; null: the list is not available. */
+  readonly submissions: readonly SubmittedUnder[] | null;
   readonly notice: EvidenceExportNotice;
 };
 
@@ -78,6 +92,146 @@ export function wholeMinute(instant: string): string {
 /** The notice file: plain text in the catalogue's words, one paragraph per text. */
 export function noticeText(notice: EvidenceExportNotice): string {
   return `${[notice.notSubmission, notice.integrity, notice.times, notice.contents, notice.check].join("\n\n")}\n`;
+}
+
+/** The most bytes the submissions take in the notice, so the rules of the segments keep their place. */
+const MAX_SUBMISSIONS_BYTES = 6 * 1024;
+const PLAIN = /^[a-zA-Z0-9._-]+$/u;
+
+/**
+ * R-73: one line for each submission, the latest first, so a shortened list
+ * loses the oldest. A value that is not a plain identifier is never printed.
+ */
+function submissionLines(
+  submissions: readonly SubmittedUnder[] | null,
+  labels: EvidenceExportNotice["versions"]["submissions"],
+): string {
+  if (submissions === null) return `${labels.notListed}\n`;
+  if (submissions.length === 0) return `${labels.none}\n`;
+  const shown = (value: string | null) =>
+    value !== null && PLAIN.test(value) ? value : labels.notRecorded;
+  let text = `${labels.title}\n`;
+  for (const submission of submissions.toReversed()) {
+    const { rules } = submission;
+    const facts = [
+      `${labels.submission} ${shown(submission.submissionId)}`,
+      `${labels.api} ${shown(submission.apiVersion)}`,
+      `${labels.components} ${shown(submission.componentsSha256)}`,
+      `${labels.citationStyle} ${shown(submission.citationStyle)}`,
+      `${labels.printVersion} ${shown(submission.printVersion?.toString() ?? null)}`,
+      ...(rules === null
+        ? []
+        : [
+            `${labels.release} ${shown(rules.release)}`,
+            `${labels.profile} ${shown(rules.profileId)}`,
+          ]),
+    ];
+    const line = `${facts.join("; ")}\n`;
+    if (utf8.encode(text + line).byteLength > MAX_SUBMISSIONS_BYTES)
+      return `${text}${labels.shortened}\n`;
+    text += line;
+  }
+  return text;
+}
+
+/**
+ * The empty revision 0 of every kind of work. The starting document of a work
+ * opened at one of them says nothing of an earlier text, even when it is in
+ * the export (the server keeps the empty document of a v4 or v5 work).
+ */
+const EMPTY_STARTS: ReadonlySet<string> = new Set([
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
+  SHEET_REVISION_ZERO_SHA256,
+  SLIDES_REVISION_ZERO_SHA256,
+]);
+
+/** What the record starts from: an empty work, a text in the export, or one that was not kept. */
+type RecordStart = "empty" | "stored" | "not_kept";
+
+/**
+ * R-35: one line for each of the nine questions. The texts say only what the
+ * builder checks before the export leaves (verifyEvidenceExport) and what
+ * nobody can read from it; the gaps are counted here, never judged.
+ */
+function qualityLines(
+  labels: EvidenceExportNotice["quality"],
+  record: { readonly gaps: number; readonly start: RecordStart },
+): string {
+  const complete = [
+    labels.complete,
+    `${labels.gaps} ${record.gaps}.`,
+    ...(record.start === "stored" ? [labels.start] : []),
+    ...(record.start === "not_kept" ? [labels.startNotKept] : []),
+  ].join(" ");
+  return [
+    labels.title,
+    labels.attributable,
+    labels.legible,
+    labels.contemporaneous,
+    labels.original,
+    labels.accurate,
+    complete,
+    labels.consistent,
+    labels.enduring,
+    labels.available,
+  ].join("\n");
+}
+
+// Keep each observed combination together, in first occurrence order. The
+// profile id can contain arbitrary text. Only print plain identifiers here.
+// The builder still checks the entire chain and its receipts before release.
+async function versionedNotice(input: EvidenceExportInput): Promise<Uint8Array | null> {
+  const { notice, segments } = input;
+  const labels = notice.versions;
+  const combinations = new Set<string>();
+  let shortened = false;
+  let gaps = 0;
+  let start: RecordStart = "empty";
+  let previous: { sequenceTo: number; finalDocumentHash: string } | null = null;
+  for (const [index, bytes] of segments.entries()) {
+    const verified = await verifyCanonicalEvidencePayloadV2(bytes);
+    if (!verified.ok) return null;
+    const { segment } = verified;
+    // The first event of a record has the number 1; the start has no document to compare with.
+    const from = previous ?? { sequenceTo: 0, finalDocumentHash: segment.initialDocumentHash };
+    if (findEvidenceBreakV2(index, from, segment) !== null) gaps += 1;
+    if (previous === null && !EMPTY_STARTS.has(segment.initialDocumentHash)) {
+      start = input.initialDocument === null ? "not_kept" : "stored";
+    }
+    previous = segment;
+    const { evidenceSchema, captureContext, evidenceProfileId } = segment;
+    if (PLAIN.test(evidenceProfileId)) {
+      combinations.add(
+        `${evidenceSchema} / ${captureContext.transactionFormat} / ${evidenceProfileId}\n`,
+      );
+    } else shortened = true;
+  }
+  const header =
+    [
+      noticeText(notice),
+      `${segments.length ? qualityLines(notice.quality, { gaps, start }) : notice.quality.empty}\n`,
+      `${labels.server} ${notice.serverVersion}`,
+      `${labels.api} ${notice.apiVersion}`,
+      `${labels.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`,
+      labels.unknownClient,
+      submissionLines(input.submissions, labels.submissions).trimEnd(),
+      segments.length ? labels.rules : labels.empty,
+    ].join("\n") + "\n";
+  let lines = "";
+  let remaining = MAX.notice - utf8.encode(header + labels.shortened + "\n").byteLength;
+  for (const line of combinations) {
+    remaining -= utf8.encode(line).byteLength;
+    if (remaining < 0) {
+      shortened = true;
+      break;
+    }
+    lines += line;
+  }
+  return utf8.encode(header + lines + (shortened ? labels.shortened + "\n" : ""));
 }
 
 async function hexSha256(bytes: Uint8Array): Promise<string> {
@@ -124,11 +278,19 @@ export async function buildEvidenceExport(
     createdAt: wholeMinute(note.createdAt),
   }));
   body.set(FILES.notes, jcs(notes));
-  body.set(FILES.notice, utf8.encode(noticeText(input.notice)));
 
   let total = 0;
   for (const bytes of body.values()) total += bytes.byteLength;
   if (total > MAX_EVIDENCE_EXPORT_BYTES) return { status: "refused", reason: "too_large" };
+
+  if (input.segments.some((segment) => segment.byteLength > MAX.segment))
+    return { status: "refused", reason: "file_too_large" };
+  const notice = await versionedNotice(input);
+  if (!notice) return { status: "refused", reason: "chain_invalid" };
+  if (notice.byteLength > MAX.notice) return { status: "refused", reason: "file_too_large" };
+  if (total + notice.byteLength > MAX_EVIDENCE_EXPORT_BYTES)
+    return { status: "refused", reason: "too_large" };
+  body.set(FILES.notice, notice);
 
   // Code point order, as the manifest lists them.
   const names = [...body.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -150,7 +312,10 @@ export async function buildEvidenceExport(
     ...names.map((name) => ({ name, data: body.get(name)! })),
   ];
 
-  const check = await verifyEvidenceExport(new Map(files.map((file) => [file.name, file.data])));
+  const check = await verifyEvidenceExport(
+    new Map(files.map((file) => [file.name, file.data])),
+    createReceiptRunVerifier(),
+  );
   if (!check.ok) return { status: "refused", reason: check.problem };
   return { status: "built", files, head };
 }

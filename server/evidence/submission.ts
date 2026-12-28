@@ -3,7 +3,7 @@ import type { InstitutionEvidencePayloadReader } from "../application/ports/evid
 import type { SigningKeyProvider } from "../external/keys/signing-key-provider.ts";
 import { isSubmissionInstant } from "../domain/forensics/submission-receipt.ts";
 import type { SignedSubmissionReceiptV2 } from "../domain/forensics/submission-receipt-v2.ts";
-import { LEKTA_RELEASE } from "../domain/index.ts";
+import { LEKTA_RELEASE, RECORDED_PRINT_VERSION } from "../domain/index.ts";
 import type { WithActor } from "../database/with-actor.ts";
 
 import { issueSubmissionReceiptV2 } from "./submission-receipt.ts";
@@ -66,6 +66,14 @@ export type SubmissionDependencies = {
   signer: SigningKeyProvider;
   /** EVID-ZIG-PREDAJE: the RFC 3161 stamping of the receipt; absent stamps nothing. */
   timeStamping?: Pick<SubmissionTimeStamping, "schedule"> | undefined;
+  /** R-189: the build that takes the submission, recorded with the click; absent records none. */
+  build?: SubmissionBuild | undefined;
+};
+
+export type SubmissionBuild = {
+  readonly apiVersion: string;
+  readonly commit: string | null;
+  readonly componentsSha256: string | null;
 };
 
 // Times as the database writes them, with microseconds, in UTC (#460 limit 6).
@@ -77,6 +85,10 @@ const REQUEST_SQL = `SELECT outcome, submission_request_id, revision
 const REQUEST_MESSAGE_SQL = `SELECT outcome, submission_request_id, revision, message
   FROM app.request_submission($1, $2, $3)`;
 const LEKTA_RELEASE_SQL = "SELECT pg_catalog.set_config('app.lekta_release', $1, true)";
+const PRINT_VERSION_SQL = "SELECT pg_catalog.set_config('app.print_version', $1, true)";
+const BUILD_SQL = `SELECT pg_catalog.set_config('app.build_api_version', $1, true),
+  pg_catalog.set_config('app.build_commit', $2, true),
+  pg_catalog.set_config('app.build_components', $3, true)`;
 const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
 const RECORD_SQL = "SELECT outcome, submission_id FROM app.record_submission($1::uuid, $2)";
 const STORED_SQL = `SELECT id::text, assignment_id::text, assignment_version, revision::text, artifact_hash,
@@ -122,6 +134,13 @@ async function request(deps: SubmissionDependencies, token: string, input: Submi
       const actor = await tx.query<{ user_id: unknown }>(ACTOR_SQL);
       if (typeof actor.rows[0]?.user_id !== "string") return { status: "unauthenticated" };
       await tx.query(LEKTA_RELEASE_SQL, [LEKTA_RELEASE]);
+      await tx.query(PRINT_VERSION_SQL, [String(RECORDED_PRINT_VERSION)]);
+      const { build } = deps;
+      if (build !== undefined) {
+        // An empty name is recorded as none.
+        const named = [build.apiVersion, build.commit ?? "", build.componentsSha256 ?? ""];
+        await tx.query(BUILD_SQL, named);
+      }
       const { rows } = withMessage
         ? await tx.query<RequestRow>(REQUEST_MESSAGE_SQL, [documentId, revision, input.message])
         : await tx.query<RequestRow>(REQUEST_SQL, [documentId, revision]);
@@ -257,7 +276,6 @@ export async function submitWork(
     revision: record.revision,
     artifactSha256: decision.artifactSha256,
     evidenceHeadSegmentHash: decision.evidenceHeadSegmentHash,
-    evidenceRecord: decision.evidenceRecord,
     requestedAt: stored.requested_at,
     dueAt: stored.due_at,
     afterDeadline: stored.after_deadline,

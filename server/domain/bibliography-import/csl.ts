@@ -1,13 +1,13 @@
 // CSL JSON (Zotero "CSL JSON", Mendeley and Pandoc): reading and writing. Pure: no I/O.
-import { NO_PLACE, NO_PUBLISHER, finish } from "./build.ts";
+import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
 import { authorResult, cleanText, isoDateOf, pagesOf, personResult } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
+  type Built,
   type EntryRejection,
   type ExportableSource,
-  type ImportedEntry,
   type Neutral,
-  type ParsedFile,
+  type ReadFile,
 } from "./types.ts";
 import type { SourcePerson } from "../document/index.ts";
 
@@ -105,15 +105,17 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
   const page = clean(item.page);
   const authors = peopleOf(item.author);
   const editorList = peopleOf(item.editor);
+  const translatorList = peopleOf(item.translator);
+  const isPerson = (p: Neutral["authors"][number]): p is SourcePerson => p.kind === "person";
   return {
     kind,
     title: clean(item.title),
-    lost: authors.lost || editorList.lost || editorList.out.some((p) => p.kind !== "person"),
+    lost: authors.lost || editorList.lost || !editorList.out.every(isPerson),
     authors: authors.out,
-    editors: editorList.out.filter((p): p is SourcePerson => p.kind === "person"),
+    editors: editorList.out.filter(isPerson),
     year:
       issued?.[0] !== undefined && issued[0] >= 1000 && issued[0] <= 9999 ? issued[0] : undefined,
-    container: clean(item["container-title"]) ?? clean(item["collection-title"]),
+    container: clean(item["container-title"]),
     volume: clean(item.volume),
     issue: clean(item.issue),
     pages: page === undefined ? undefined : pagesOf(page),
@@ -123,10 +125,18 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
     accessed: isoDateOf(dateOf(accessed)),
     doi: str(item.DOI)?.replace(/\s+/gu, ""),
     isbn: clean(item.ISBN),
+    series: clean(item["collection-title"]),
+    seriesIsContainer: true,
+    edition: clean(item.edition),
+    translators: translatorList.out.filter(isPerson),
+    translatorLost: translatorList.lost || !translatorList.out.every(isPerson),
   };
 }
 
-export function parseCslJson(source: string, today: string): ParsedFile {
+export function parseCslJson<Kept>(
+  source: string,
+  build: (neutral: Neutral) => Built<Kept>,
+): ReadFile<Kept> {
   let json: Json;
   try {
     json = JSON.parse(source.replace(/^\uFEFF/u, ""));
@@ -143,15 +153,15 @@ export function parseCslJson(source: string, today: string): ParsedFile {
   if (list === null) return { ok: false, reason: "unreadable" };
   if (list.length === 0) return { ok: false, reason: "empty" };
   if (list.length > MAX_IMPORT_ENTRIES) return { ok: false, reason: "too_many_entries" };
-  const entries: { index: number; entry: ImportedEntry }[] = [];
+  const entries: { index: number; kept: Kept }[] = [];
   const rejected: EntryRejection[] = [];
   (list as Json[]).forEach((item, index) => {
     if (!isObject(item)) {
       rejected.push({ index, reason: "invalid_record" });
       return;
     }
-    const built = finish(neutralOf(item), today);
-    if (built.ok) entries.push({ index, entry: built.entry });
+    const built = build(neutralOf(item));
+    if (built.ok) entries.push({ index, kept: built.kept });
     else rejected.push({ index, ...built.rejection });
   });
   return { ok: true, entries, rejected };
@@ -172,27 +182,29 @@ export function toCslJson(sources: readonly ExportableSource[]): string {
               ? "book"
               : "chapter",
       title: r.title,
-      author: r.authors.map((a) => (a.kind === "person" ? person(a) : { literal: a.name })),
     };
-    if (!source.undated) item.issued = { "date-parts": [[r.year]] };
+    if (r.authors !== undefined)
+      item.author = r.authors.map((a) => (a.kind === "person" ? person(a) : { literal: a.name }));
+    if (!source.undated && r.year !== undefined) item.issued = { "date-parts": [[r.year]] };
     if (r.type === "article") {
-      item["container-title"] = r.journal;
+      if (r.journal !== undefined) item["container-title"] = r.journal;
       if (r.volume !== undefined) item.volume = r.volume;
       if (r.issue !== undefined) item.issue = r.issue;
-      if (r.pages !== undefined) item.page = r.pages;
     } else if (r.type === "chapter") {
-      item.editor = r.editors.map(person);
-      item["container-title"] = r.bookTitle;
-      if (r.pages !== undefined) item.page = r.pages;
+      if (r.editors !== undefined) item.editor = r.editors.map(person);
+      if (r.bookTitle !== undefined) item["container-title"] = r.bookTitle;
     }
+    if (r.pages !== undefined) item.page = r.pages;
     if (r.type === "book" || r.type === "chapter") {
-      if (r.place !== NO_PLACE) item["publisher-place"] = r.place;
-      if (r.publisher !== NO_PUBLISHER) item.publisher = r.publisher;
+      if (r.place !== undefined && r.place !== NO_PLACE) item["publisher-place"] = r.place;
+      if (r.publisher !== undefined && r.publisher !== NO_PUBLISHER) item.publisher = r.publisher;
     }
-    if (r.type === "web") {
-      item.URL = r.url;
+    if (r.type === "web" && r.url !== undefined) item.URL = r.url;
+    if (r.edition !== undefined) item.edition = r.edition;
+    if (r.series !== undefined) item["collection-title"] = r.series;
+    if (r.translator !== undefined) item.translator = r.translator.map(person);
+    if (r.accessed !== undefined)
       item.accessed = { "date-parts": [r.accessed.split("-").map(Number)] };
-    }
     if (source.doi !== null) item.DOI = source.doi;
     if (source.isbn !== null) item.ISBN = source.isbn;
     return item;

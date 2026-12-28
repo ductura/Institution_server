@@ -4,8 +4,9 @@
 // receipt is signed, the last confirmed revision. The segment bytes come from
 // the institution's store under the institution the source names, never one
 // from the request. Every failure is whole: no partial export ever leaves.
-import type { EvidenceExportReader } from "../../database/index.ts";
+import type { EvidenceExportReader, SubmittedUnderReader } from "../../database/index.ts";
 import {
+  orderedReads,
   digestEvidenceReceiptPayloadV2,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V2_SHA256,
@@ -42,6 +43,8 @@ export type EvidenceExportDeps = {
   /** The canonical body of the work's document with this hash, or null (commit-history.ts). */
   readonly documentAt: (token: string, documentId: string, hash: string) => Promise<string | null>;
   readonly notes: EvidenceExportNotesReader;
+  /** R-73: the version and the rules every submission of the work was taken under. */
+  readonly submittedUnder: SubmittedUnderReader;
   /** Storage of every institution; bound here to the institution the source names. */
   readonly payloads: InstitutionEvidencePayloadReader;
   readonly notice: EvidenceExportNotice;
@@ -101,12 +104,19 @@ export async function readEvidenceExport(
 
   const segments: Uint8Array[] = [];
   let total = 0;
-  for (const { segmentHash } of confirmed) {
-    const stored = await deps.payloads.readImmutable({
-      institutionId: source.institutionId,
-      evidencePackageId: source.evidencePackageId,
-      segmentHash,
-    });
+  const hashes = confirmed.map((segment) => segment.segmentHash);
+  const { institutionId, evidencePackageId } = source;
+  const take = orderedReads({
+    to: hashes.length,
+    read: (index) =>
+      deps.payloads.readImmutable({
+        institutionId,
+        evidencePackageId,
+        segmentHash: hashes[index] as string,
+      }),
+  });
+  for (const index of hashes.keys()) {
+    const stored = await take(index);
     if (stored.status !== "found") return unavailable(`storage_${stored.status}`);
     total += stored.bytes.byteLength;
     if (total > MAX_EVIDENCE_EXPORT_BYTES) return unavailable("too_large");
@@ -132,6 +142,9 @@ export async function readEvidenceExport(
       : { status: "not_found" };
   }
 
+  const submitted = await deps.submittedUnder(token, documentId);
+  if (submitted.status === "unauthorized") return { status: "unauthenticated" };
+
   const built: EvidenceExportBuild = await buildEvidenceExport({
     documentId,
     evidencePackageId: source.evidencePackageId,
@@ -140,6 +153,7 @@ export async function readEvidenceExport(
     keys: source.keys,
     notes: notes.records,
     initialDocument,
+    submissions: submitted.status === "read" ? submitted.submissions : null,
     notice: deps.notice,
   });
   if (built.status === "refused") return unavailable(built.reason);

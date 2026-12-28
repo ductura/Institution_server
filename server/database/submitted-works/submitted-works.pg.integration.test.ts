@@ -48,6 +48,13 @@ const change = (from: string | null, to: string, ago: string) =>
 const submit = (attempt: number, ago: string, revision = 1) =>
   db.exec(`SELECT pg_temp.submit('ana', ${attempt}, '${ago}', ${revision})`);
 
+/** As if the only submission was made under this version of the printing. */
+async function printedUnder(version: number | null) {
+  await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+    UPDATE evidence.submission_request SET print_version = ${version};
+    ALTER TABLE evidence.submission_request ENABLE TRIGGER USER;`);
+}
+
 /** The styles `name` reads for the text of Ana's `revision`. */
 async function stylesFor(name: string, revision = 1) {
   const [studentId, documentId, assignmentId] = await Promise.all([
@@ -68,7 +75,9 @@ it("gives the style of the submission of the printed revision, and none once ano
   await submit(1, "2 hours");
   await change("apa", "ieee", "1 hour");
   const first = await stylesFor("vesna");
-  expect(first).toEqual([{ requestedMinute: expect.any(String), citationStyle: "apa" }]);
+  expect(first).toEqual([
+    { requestedMinute: expect.any(String), citationStyle: "apa", printVersion: 1 },
+  ]);
   expect(first[0]!.requestedMinute).toMatch(/:00\.000Z$/u);
   // Neither another teacher nor the student reads the list of the class.
   expect(await stylesFor("marko")).toEqual([]);
@@ -107,4 +116,24 @@ it("prints the package of a defended thesis in the style it was submitted in", a
     revision: 1,
     citationStyle: "vancouver",
   });
+  // DAN-1684: a version this code cannot print is refused, never printed as another one.
+  for (const version of [0, 2]) {
+    await printedUnder(version);
+    await expect(read(await tokenOf("ana"), work)).rejects.toThrow("print version: not known");
+  }
+});
+
+it("reads the print version of the submission for the package of a class (DAN-1684)", async () => {
+  await db.exec("SELECT pg_temp.add_work('ana', 'fak_a', 'z1'); SELECT pg_temp.tick();");
+  await change(null, "apa", "3 hours");
+  await submit(1, "2 hours");
+  // Recorded before the version was: null in the table, read as version 1.
+  for (const [recorded, read] of [
+    [null, 1],
+    [2, 2],
+    [0, null],
+  ] as const) {
+    await printedUnder(recorded);
+    expect(await stylesFor("vesna")).toMatchObject([{ citationStyle: "apa", printVersion: read }]);
+  }
 });

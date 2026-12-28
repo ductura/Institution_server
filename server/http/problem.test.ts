@@ -100,6 +100,7 @@ const CODE_IN_STATUS = new Set([
   // ED-OGL-6-SRV: the fourth major answers as the third.
   "submission.submit-fourth.post",
   "evidence.replay.post",
+  "evidence.team-changes.post",
 ]);
 
 // Problem bodies that also name what the client must reload or attach

@@ -1,5 +1,6 @@
 // The guidance of a teacher on sources on the dev fake server (SRV-1605):
-// teacher.source-guidance.get, teacher.source-recommendation.put and .delete,
+// teacher.source-guidance.get, teacher.source-guidance-records.get,
+// teacher.source-recommendation.put and .delete,
 // teacher.source-proof-request.put and .delete, teacher.literature-seen.put,
 // teacher.source-proofs.get, teacher.source-proof-image.get,
 // teacher.course-literature.get, .put and .delete, student.course-literature.get
@@ -13,6 +14,7 @@ import { Value } from "@sinclair/typebox/value";
 import { WorkSourceRecord } from "../../../server/contracts/index.ts";
 
 import type { Handlers } from "./server.ts";
+import { sourceRecords } from "./student-routes.ts";
 import {
   courseOfWork,
   readerOf,
@@ -88,6 +90,29 @@ const requestAnswer = ({ workKey: _key, ...request }: Request) => request;
 const sourcesOf = (state: State, course: Course) =>
   [...(keptOf(state).literature.get(course.id) ?? [])].sort(byCreated);
 
+/** The given sources of a work with the number of their proofs, their proof requests and the mark. */
+function guidanceOf<Source extends { id: string }>(
+  state: State,
+  work: NonNullable<ReturnType<typeof workOf>>["work"],
+  given: Source[],
+) {
+  const sources = given.map((source) => ({
+    ...source,
+    proofCount: state.sourceProofs.filter(
+      (p) =>
+        p.assignmentId === work.assignmentId &&
+        p.studentId === work.studentId &&
+        p.sourceId === source.id,
+    ).length,
+  }));
+  const proofRequests = keptOf(state)
+    .requests.filter((r) => r.workKey === workKey(work) && sources.some((s) => s.id === r.sourceId))
+    .sort(byCreated)
+    .map(requestAnswer);
+  const literatureSeenAt = keptOf(state).seen.get(workKey(work)) ?? null;
+  return { sources, proofRequests, literatureSeenAt };
+}
+
 export const TEACHER_SOURCE_HANDLERS: Handlers = {
   "teacher.source-guidance.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -97,23 +122,17 @@ export const TEACHER_SOURCE_HANDLERS: Handlers = {
     const sources = state.workSources
       .filter((s) => s.assignmentId === work.assignmentId && s.studentId === work.studentId)
       .sort(byCreated)
-      .map(({ assignmentId: _a, studentId: _s, ...source }) => ({
-        ...source,
-        proofCount: state.sourceProofs.filter(
-          (p) =>
-            p.assignmentId === work.assignmentId &&
-            p.studentId === work.studentId &&
-            p.sourceId === source.id,
-        ).length,
-      }));
-    const proofRequests = keptOf(state)
-      .requests.filter(
-        (r) => r.workKey === workKey(work) && sources.some((s) => s.id === r.sourceId),
-      )
-      .sort(byCreated)
-      .map(requestAnswer);
-    const seenAt = keptOf(state).seen.get(workKey(work)) ?? null;
-    return { status: 200, body: { canWrite, sources, proofRequests, literatureSeenAt: seenAt } };
+      .map(({ assignmentId: _a, studentId: _s, ...source }) => source);
+    return { status: 200, body: { canWrite, ...guidanceOf(state, work, sources) } };
+  },
+  // ED-POB-26-SRV: the same with every source as document v5 holds it.
+  "teacher.source-guidance-records.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const found = workOf(state, account, params.documentId);
+    if (found === undefined) return { error: "not_found" };
+    const { work, canWrite } = found;
+    const sources = sourceRecords(state, work.assignmentId, work.studentId);
+    return { status: 200, body: { canWrite, ...guidanceOf(state, work, sources) } };
   },
   "teacher.source-recommendation.put": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };

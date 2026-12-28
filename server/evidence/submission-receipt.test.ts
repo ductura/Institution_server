@@ -5,13 +5,15 @@ import { describe, expect, it, vi } from "vitest";
 import { DevelopmentEd25519SigningKeyProvider } from "../external/keys/development-ed25519-signer.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../domain/forensics/jcs.ts";
 import { digestSubmissionReceiptPayloadV2 } from "../domain/forensics/submission-receipt-v2.ts";
-import type { SubmissionReceiptExpectationV2 } from "../domain/forensics/submission-receipt-verifier-v2.ts";
 import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
 
-import { issueSubmissionReceiptV2 } from "./submission-receipt.ts";
+import {
+  issueSubmissionReceiptV2,
+  type SubmissionReceiptExpectation,
+} from "./submission-receipt.ts";
 
 // DAN-291 (#746, 291b): invented ids; the database is a script of rows.
-const EXPECTED: SubmissionReceiptExpectationV2 = {
+const EXPECTED: SubmissionReceiptExpectation = {
   submissionId: "c4a1e9d2-7b3f-4a65-8e0c-1f2d3b4c5a69",
   evidenceDomainId: "d21fe0a3-103c-42e5-a29e-c102f9030af5",
   principalId: "72cd1705-85fc-4754-a382-c2500d038368",
@@ -22,7 +24,6 @@ const EXPECTED: SubmissionReceiptExpectationV2 = {
   revision: 3,
   artifactSha256: "b".repeat(64),
   evidenceHeadSegmentHash: "a".repeat(64),
-  evidenceRecord: "continuous",
   requestedAt: "2026-11-02T10:59:30.123456Z",
   dueAt: "2026-11-02T11:00:00.000000Z",
   afterDeadline: false,
@@ -32,6 +33,7 @@ const sha = (text: string) => createHash("sha256").update(text, "utf8").digest("
 const text = (over: Record<string, unknown> = {}) =>
   canonicalizeJcs({
     ...EXPECTED,
+    evidenceRecord: "continuous",
     receiptSchema: "ductus-submission-receipt-v2",
     signedAt: "2026-11-02T10:59:31.000001Z",
     ...over,
@@ -60,8 +62,7 @@ type Rows = {
   attach?: (params: readonly unknown[]) => unknown[];
 };
 
-function setup(rows: Rows = {}) {
-  const payload = text();
+function setup(rows: Rows = {}, payload = text()) {
   const queries: string[] = [];
   const withActor = vi.fn(
     async (_token: string | null, fn: (tx: ActorTransaction) => Promise<unknown>) =>
@@ -168,6 +169,54 @@ describe("submission receipt v2: signed and bound once (DAN-291)", () => {
     expect(issued).toMatchObject({ status: "signed", receipt: { signature: OTHER_SIGNATURE } });
   });
 
+  // OS-2: the database states `evidenceRecord`; the server signs and repeats what it says.
+  describe.each(["continuous", "with_gaps"])("a receipt that says %s", (evidenceRecord) => {
+    const stored = text({ evidenceRecord });
+    const row = {
+      receipt_payload: stored,
+      payload_digest_sha256: sha(stored),
+      signature: OTHER_SIGNATURE,
+    };
+
+    it("is signed and handed out with that value", async () => {
+      const s = setup({}, stored);
+      const issued = await s.issue();
+      if (issued.status !== "signed") throw new Error(issued.code);
+      expect(canonicalizeJcs(issued.receipt.payload as unknown as JcsJsonValue)).toBe(stored);
+      expect(issued.receipt.payload.evidenceRecord).toBe(evidenceRecord);
+      const { signingInput } = await digestSubmissionReceiptPayloadV2(issued.receipt.payload);
+      expect(await s.signer.verify(signingInput, issued.receipt.signature)).toEqual({
+        ok: true,
+        value: true,
+      });
+    });
+
+    it("is returned unchanged by a repeated submission, without a new signature", async () => {
+      const s = setup({ read: [{ outcome: "found", ...row }] });
+      expect(await s.issue()).toEqual({
+        status: "signed",
+        receipt: {
+          payload: JSON.parse(stored),
+          payloadDigestSha256: sha(stored),
+          signature: OTHER_SIGNATURE,
+        },
+      });
+      expect(s.queries).toEqual(["read"]);
+      expect(s.sign).not.toHaveBeenCalled();
+    });
+
+    it("wins a race over an attempt frozen with the other value", async () => {
+      const other = text({
+        evidenceRecord: evidenceRecord === "continuous" ? "with_gaps" : "continuous",
+      });
+      const s = setup({ attach: () => [{ outcome: "existing", ...row }] }, other);
+      expect(await s.issue()).toMatchObject({
+        status: "signed",
+        receipt: { payload: { evidenceRecord }, payloadDigestSha256: sha(stored) },
+      });
+    });
+  });
+
   const prepared = (receipt: string, digest = sha(receipt)) => ({
     prepared: [
       {
@@ -212,6 +261,7 @@ describe("submission receipt v2: signed and bound once (DAN-291)", () => {
     ],
     ["a wrong digest", prepared(text(), "0".repeat(64))],
     ["another revision than the reconstruction", prepared(text({ revision: 4 }))],
+    ["an unknown evidenceRecord", prepared(text({ evidenceRecord: "complete" }))],
     ["another document", prepared(text({ documentId: "doc-other" }))],
     ["another head segment", prepared(text({ evidenceHeadSegmentHash: "c".repeat(64) }))],
     [

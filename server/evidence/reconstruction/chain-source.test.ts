@@ -21,7 +21,12 @@ const due = (id: string, count = "60") => ({
   institutionId: INSTITUTION,
   segmentCount: count,
 });
-const link = (position: number, hash: string, head = H("b"), doc: string | null = "{}") => ({
+const link = (
+  position: number,
+  hash: string,
+  head = H("b"),
+  doc: string | null = position === 1 ? "{}" : null,
+) => ({
   position: String(position),
   segmentHash: hash,
   headSegmentHash: head,
@@ -115,7 +120,7 @@ describe("createWorkerEvidenceChainSource.readChain", () => {
     for (const rows of [
       [link(2, H("a")), link(1, H("b"))],
       [link(1, H("a"), H("b")), link(2, H("b"), H("c"))],
-      [link(1, H("a"), H("b"), "{}"), link(2, H("b"), H("b"), null)],
+      [link(1, H("a")), link(2, H("b"), H("b"), "{}")],
       [link(1, H("a"), H("b"))], // the head is not the last segment
       [link(1, "kratki")],
       [{ ...link(1, H("b")), osoba: "x" }],

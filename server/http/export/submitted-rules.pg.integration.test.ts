@@ -15,6 +15,7 @@ import {
   createAssignmentTitlePage,
   createLiveStates,
   createWorkExportFormatReader,
+  createWorkExportRulesStateReader,
   createWorkExportReader,
   type WithActor,
   LEKTA_CATALOG,
@@ -33,6 +34,8 @@ import {
   createWorkExportOdtRoute,
   createWorkExportRoute,
   createWorkExportRulesRouteFor,
+  createWorkPageShapeRoute,
+  createWorkPageShapeRouteFor,
   createWorkExportTextRouteFor,
   startServer,
 } from "../index.ts";
@@ -131,6 +134,7 @@ async function seen(rulesOf: LektaRulesOf) {
     routes: [
       createWorkExportRoute(read, format),
       createWorkExportOdtRoute(read, format),
+      createWorkPageShapeRoute(createWorkExportRulesStateReader(withActor), format),
       ...createFormatRulesRoutesFor({ withActor }, rulesOf),
     ],
   });
@@ -152,6 +156,9 @@ async function seen(rulesOf: LektaRulesOf) {
       kept[path] = await file(path, ana);
       expect(await file(path, vesna), `the teacher's ${path}`).toBe(kept[path]);
     }
+    // REPRO-OBLIK-LISTA: the sheet of the replay has the page of the DOCX, for both of them.
+    kept.page = await (await get(`/works/${DOC}/page-shape`, ana)).json();
+    expect(await (await get(`/works/${DOC}/page-shape`, vesna)).json()).toEqual(kept.page);
     const pdf = await readPdfSource(withActor, format)(ana, ASSIGNMENT, DOC);
     kept.pdf = pdf.status === "found" ? pdf.faculty : pdf.status;
     kept.rules = await (
@@ -225,6 +232,7 @@ it("keeps every export, the rules and the title page of a submitted work", async
   const then = await seen(OLD);
   expect(then).toMatchObject({
     pdf: { profileId: HELD, spacing: 1 },
+    page: { page: { spacing: 1, font: "Demo Font" } },
     rules: { spacing: 1, font: "Demo Font" },
     titlePage: false,
   });
@@ -246,6 +254,7 @@ it("keeps every export, the rules and the title page of a submitted work", async
   const now = await seen(NEW);
   expect(now).toMatchObject({
     pdf: { profileId: OTHER, spacing: 1.5 },
+    page: { page: { spacing: 1.5, font: "Drugi Font" } },
     rules: { spacing: 1.5, font: "Drugi Font" },
     titlePage: true,
   });
@@ -338,6 +347,7 @@ it.each([
     routes: [
       createWorkExportTextRouteFor({ withActor }),
       createWorkExportRulesRouteFor({ withActor }),
+      createWorkPageShapeRouteFor({ withActor }),
     ],
   });
   const reads = async () =>
@@ -367,6 +377,8 @@ it.each([
     for (const name of ["ana", "vesna"]) {
       const rules = await get(name, `${DOC}/export/rules?versionId=1`);
       expect([rules.status, await rules.json()]).toEqual([200, { rules: "not_recorded" }]);
+      const page = await get(name, `${DOC}/page-shape?versionId=1`);
+      expect([page.status, await page.json()]).toEqual([200, { page: null }]);
     }
     expect(await reads()).toBe(before + 1);
 
@@ -385,6 +397,12 @@ it.each([
       ["iva", `${DOC}/export/rules`],
       ["ana", "doc-nema/export/rules"],
       ["ana", `${DOC}/export/rules?versionId=2`],
+      ["dora", `${DOC}/page-shape`],
+      ["petra", `${DOC}/page-shape?versionId=1`],
+      ["tomo", `${DOC}/page-shape`],
+      ["iva", `${DOC}/page-shape`],
+      ["ana", `${DOC}/page-shape?versionId=2`],
+      ["ana", "doc-nema/page-shape"],
     ] as const) {
       const response = await get(name, path);
       const body = (await response.json()) as Record<string, unknown>;

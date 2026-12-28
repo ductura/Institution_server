@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "grafos",
   "profil": "grafos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/grafos/drafts/grafos-diplomski.json",
-      "sha256": "695886c60f3d3b4f62c5f009af01a6c80f3aaacb076ce956227c57e525fa8097"
+      "sha256": "397fbd86added179c1cfa8375d4a022b61bf82aa9be4670f7508ae3d48a517b6"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
@@ -201,6 +201,26 @@
       "category": "scope",
       "modality": "directive",
       "quote": "Na kraju sažetka potrebno je navesti 3 do 5 ključnih riječi rada.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "2. Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "2. Struktura rada"
+      },
+      "ruleId": "grafos-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak (Summary), naslov rada i ključne riječi (Key words) moraju biti napisani na hrvatskom i engleskom jeziku.",
       "sourceId": "grafos-smjernice-2022",
       "sourcePage": "2. Struktura rada",
       "scored": true

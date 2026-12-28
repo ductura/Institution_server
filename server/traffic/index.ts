@@ -34,6 +34,8 @@ export {
   classOf,
   createRateLimiter,
   DEFAULT_RATE_LIMITS,
+  FIXED_RATE_LIMITS,
+  limitsOf,
   MAX_LIMIT,
   MIN_LIMIT,
   minSettingOf,

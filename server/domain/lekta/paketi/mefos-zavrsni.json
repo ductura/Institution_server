@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "mefos",
   "profil": "mefos-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mefos/drafts/mefos-zavrsni.json",
-      "sha256": "cc8d3158f23a5c9ce93582ac8bdab2ba87ce74b1f02d0836605b8d26e9db476e"
+      "sha256": "a1af02c5b185d8f546a18b04ee9b6aadf5ce947d3a4b895bff33bdf2d9eb82f2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
@@ -195,6 +195,26 @@
       "quote": "Iza sažetka navodi se niz od tri do sedam ključnih riječi napisanih na hrvatskom jeziku.",
       "sourceId": "mefos-upute-radovi-2025",
       "sourcePage": "odjeljak 4.8. Sažetak (Summary)",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "mefos-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Nakon sažetka na engleskom jeziku navode se ključne riječi na engleskom jeziku.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "PDF str. 9",
       "scored": true
     },
     {

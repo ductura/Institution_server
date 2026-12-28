@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ptfos-graduate",
@@ -10,35 +10,43 @@
   "naziv": "Prehrambeno-tehnološki fakultet Osijek: diplomski rad",
   "status": "potvrdeno",
   "porijeklo": "official",
-  "sourceUrl": "https://www.ptfos.unios.hr/images/dokumenti/studenti/Odluke-pravilnici-upute/Upute/ptf_upute_za_diplomske_radove_07-2020.pdf",
+  "sourceUrl": "https://www.ptfos.unios.hr/images/dokumenti/studenti/Odluke-pravilnici-upute/Upute/upute-za-pisanje-zavrsnog-i-diplomskog-rada_2025.pdf",
   "sourcePage": 3,
+  "zadaniFont": "Times New Roman",
   "polja": [
     {
       "role": "university",
       "required": true,
       "elementProvenance": "official-rules",
       "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
       "sizePt": 16,
       "bold": true,
       "uppercase": true,
-      "label": "Naziv sveučilišta"
+      "fixedText": "Sveučilište Josipa Jurja Strossmayera u Osijeku"
     },
     {
       "role": "faculty",
       "required": true,
       "elementProvenance": "official-rules",
       "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
       "sizePt": 16,
       "bold": true,
       "uppercase": true,
-      "label": "Naziv fakulteta"
+      "fixedText": "Prehrambeno-tehnološki fakultet Osijek"
     },
     {
       "role": "author",
       "required": true,
       "elementProvenance": "official-rules",
       "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
       "sizePt": 16,
+      "bold": true,
       "label": "Ime i prezime autora"
     },
     {
@@ -46,6 +54,8 @@
       "required": true,
       "elementProvenance": "official-rules",
       "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
       "sizePt": 16,
       "bold": true,
       "uppercase": true,
@@ -56,16 +66,32 @@
       "required": true,
       "elementProvenance": "official-rules",
       "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
       "sizePt": 16,
+      "bold": true,
       "uppercase": true,
       "label": "Naznaka vrste rada",
-      "fixedText": "diplomski rad"
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Mentor:"
     },
     {
       "role": "placeyear",
       "required": true,
       "elementProvenance": "official-rules",
-      "group": 4,
+      "group": 5,
+      "align": "center",
+      "font": "Times New Roman",
       "sizePt": 16,
       "label": "Mjesto, mjesec i godina obrane rada"
     }
@@ -73,12 +99,12 @@
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
+      "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
-      "sha256": "7f31be75164ca9ded88b432fabbc6e2fb639a4766875ac7698159cccbceca94d",
-      "sourceId": "ptfos-upute-diplomski-2020"
+      "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+      "sha256": "85f80e892c136ff52e2fe39a07a00989abd88e07520a736d4b3f5a07aa3beb78",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024"
     }
   ],
   "lokator": "ptfos-graduate"

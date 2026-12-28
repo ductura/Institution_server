@@ -117,6 +117,7 @@ function work(n: number, hashes: string[], over: Row = {}): Row {
     segment_hashes: hashes,
     body: BODY,
     institution_id: FAK_A,
+    steps_not_received: [],
     ...over,
   };
 }
@@ -135,6 +136,7 @@ function pending(n: number, over: Row = {}): Row {
     segment_hashes: null,
     body: null,
     institution_id: FAK_A,
+    steps_not_received: [],
     ...over,
   };
 }
@@ -198,6 +200,48 @@ afterEach(() => {
 });
 
 describe("readFastPath (B-11c, #757 D1 and D5)", () => {
+  // OS-2: the statement comes with the row, so one query still answers the class.
+  it("shows the client's statement that earlier steps were not received, only on its own work", async () => {
+    const { store, hashes } = await record("doc-1");
+    const statement = { segment_hash: hashes[1], stated_by: "client" };
+    const past = { segment_hash: "e".repeat(64), stated_by: "client" };
+    const ask = async (steps: unknown) => {
+      const db = database([work(1, hashes, { steps_not_received: steps })]);
+      const { lines, log } = logger();
+      const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+        payloads: store,
+        thresholds: THRESHOLDS,
+        log,
+      });
+      expect(db.queries).toStrictEqual([[ASSIGNMENT]]);
+      return { lines, summary: read.kind === "ok" ? read.students[0]!.record!.summary : read.kind };
+    };
+    const plain = await ask([]);
+    expect(plain.summary).not.toHaveProperty("stepsNotReceived");
+    expect((await ask([statement, past])).summary).toStrictEqual({
+      ...(plain.summary as object),
+      stepsNotReceived: {
+        evidenceKind: "declared",
+        items: [
+          {
+            previousEndedAt: "2026-10-20T10:00:00.000Z",
+            nextStartedAt: "2026-10-20T10:20:00.000Z",
+          },
+        ],
+      },
+      recordState: "has_gaps",
+    });
+    // A row that cannot be read fails the read, never a work without its statement.
+    expect(await ask([{ ...statement, stated_by: "server" }])).toStrictEqual({
+      lines: [["fast path read failed", "steps_not_received_unavailable"]],
+      summary: "unavailable",
+    });
+    expect(await ask(null)).toStrictEqual({
+      lines: [["fast path read failed", "row_malformed"]],
+      summary: "unavailable",
+    });
+  });
+
   it("opens a canonical submitted V4 work and projects its citations and text blocks", async () => {
     const body = Buffer.from(documentV4Vectors.documentsV4[0]!.utf8Hex, "hex").toString("utf8");
     const { store, hashes } = await record("doc-1", undefined, EDIT_STEP_FORMAT_V4);
@@ -267,6 +311,61 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     });
   });
 
+  it("shows a citation of an incomplete V5 source with the mark, beside the work of another student (ED-POB-26)", async () => {
+    const source = "cccccccc-cccc-4ccc-8ccc-000000000001";
+    const citing = (record: object) =>
+      canonicalizeJcs({
+        schemaVersion: 5,
+        sources: [{ id: source, ...record }],
+        nodes: [
+          {
+            type: "paragraph",
+            id: NODE(1),
+            children: [
+              { type: "text", text: "Tvrdnja ", marks: [] },
+              { type: "citation", sourceId: source, locator: "7" },
+            ],
+          },
+        ],
+      });
+    const complete = {
+      type: "book",
+      authors: [{ kind: "person", family: "Izmišljeni", given: "Autor" }],
+      title: "Knjiga",
+      year: 2020,
+      place: "Zagreb",
+      publisher: "Primjer",
+    };
+    const noPlace: Partial<typeof complete> = { ...complete };
+    delete noPlace.place;
+    for (const [record1, shown] of [
+      [complete, "Tvrdnja (Izmišljeni, 2020: 7)"],
+      [noPlace, "Tvrdnja (Izmišljeni, 2020: 7)"],
+      [{ type: "book", title: "Samo naslov" }, "Tvrdnja (Samo naslov, [nepotpuno]: 7)"],
+    ] as const) {
+      const first = await record("doc-1", undefined, EDIT_STEP_FORMAT_V5);
+      const second = await record("doc-2", first.store);
+      const db = database([
+        work(1, first.hashes, { body: citing(record1) }),
+        work(2, second.hashes, { given_name: "Branka" }),
+      ]);
+      const { lines, log } = logger();
+      const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+        payloads: first.store,
+        thresholds: THRESHOLDS,
+        log,
+      });
+      expect(lines).toStrictEqual([]);
+      expect(read).toMatchObject({
+        kind: "ok",
+        students: [
+          { documentId: "doc-1", record: { blocks: [{ kind: "paragraph", text: shown }] } },
+          { documentId: "doc-2", record: { blocks: [{ text: "Uvod" }, {}] } },
+        ],
+      });
+    }
+  });
+
   it("gives each student, the text as blocks and the four-line record, in Croatian surname order", async () => {
     const { store, hashes } = await record("doc-1");
     const db = database([
@@ -324,10 +423,13 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
 
   it("gives the summary the student is shown, at function and route level (D-80 point 6)", async () => {
     const { store, hashes } = await record("doc-1");
+    // The statement of steps not received reads the same in all three (OS-2).
+    const marks = [{ segmentHash: hashes[1]!, statedBy: "client" as const }];
+    const rows = [{ segment_hash: hashes[1], stated_by: "client" }];
     const fast = await readFastPath(
       VESNA,
       ASSIGNMENT,
-      database([work(1, hashes, { document_id: "doc-1" })]).withActor,
+      database([work(1, hashes, { document_id: "doc-1", steps_not_received: rows })]).withActor,
       {
         payloads: store,
         thresholds: THRESHOLDS,
@@ -342,19 +444,27 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
       segmentHashes: hashes,
     };
     const student = await readProcessSummary(
-      { source: { readSource: async () => source }, payloads: store, thresholds: THRESHOLDS },
+      {
+        source: { readSource: async () => source },
+        payloads: store,
+        thresholds: THRESHOLDS,
+        stepsNotReceived: { readStepsNotReceived: async () => ({ status: "found", marks }) },
+      },
       "doc-1",
     );
     const route = await handleProcessSummaryRequest(post({ documentId: "doc-1" }), {
       withActor: withRefs(
-        database([
-          {
-            outcome: "found",
-            institution_id: FAK_A,
-            evidence_package_id: PACKAGE,
-            segment_hashes: hashes,
-          },
-        ]).withActor,
+        database(
+          [
+            {
+              outcome: "found",
+              institution_id: FAK_A,
+              evidence_package_id: PACKAGE,
+              segment_hashes: hashes,
+            },
+          ],
+          rows,
+        ).withActor,
       ),
       payloads: store,
       thresholds: THRESHOLDS,

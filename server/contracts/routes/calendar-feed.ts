@@ -87,6 +87,49 @@ export const studentCalendarFeedPost = defineRoute({
   errors: [...MUTATION_GUARD, error(401, "unauthorized"), error(503, "unavailable")],
 });
 
+/** The most courses one link may be limited to. */
+export const CALENDAR_FEED_COURSES_MAX = 100;
+const Uuid = Type.String({
+  pattern: "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$",
+});
+export const CalendarFeedCourses = closed({
+  /** The courses the link is limited to, each once and each one the caller is a student of now. */
+  courseIds: Type.Array(Uuid, { minItems: 1, maxItems: CALENDAR_FEED_COURSES_MAX }),
+});
+
+// STE-KAL-1-SRV: a route of its own, since a body on the old POST would break its clients.
+// Database: 20261227990000_calendar_feed_courses.sql.
+export const studentCalendarFeedCoursesPost = defineRoute({
+  id: "student.calendar-feed-courses.post",
+  method: "POST",
+  path: `${PATH}/courses`,
+  inventory: "app/api/student/calendar-feed/courses/route.ts",
+  access: "student",
+  summary: `Makes the caller a new calendar link that holds the deadlines of the given courses only: the same answer and the same rotation as ${PATH}, which stays the way to a link for everything. courseIds is 1 to ${CALENDAR_FEED_COURSES_MAX} courses, each once (else 422), and each one the caller is a student of now: a course they left or only teach, another student's, another institution's and an unknown one are the same 404, and the link the caller has stays as it was. A course the student leaves later drops out of the link; a mentored work belongs to no course, so such a link leaves it out. ${OWN}`,
+  request: {
+    contentType: "application/json",
+    body: CalendarFeedCourses,
+    maxBodyBytes: 8192,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the new link, shown once",
+      body: CalendarFeedCreated,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const studentCalendarFeedDelete = defineRoute({
   id: "student.calendar-feed.delete",
   method: "DELETE",
@@ -128,6 +171,7 @@ export const publicCalendarFeedGet = defineRoute({
 export const calendarFeedRoutes = [
   studentCalendarFeedGet,
   studentCalendarFeedPost,
+  studentCalendarFeedCoursesPost,
   studentCalendarFeedDelete,
   publicCalendarFeedGet,
 ] as const;

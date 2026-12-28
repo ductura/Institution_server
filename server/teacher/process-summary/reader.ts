@@ -16,13 +16,17 @@ export async function readProcessSummaryDetails(
   readRestores: () => Promise<ReplayRestoresResult>,
   sessionWordsCounter: SessionWordsCounter = SESSION_WORDS_COUNTER,
 ): Promise<ReadResult> {
+  // Kept in the order the summary asks for them, which is the chain's: reads
+  // that run at once may end in another order.
   const accepted: Uint8Array[] = [];
+  let asked = 0;
   const result = await readSummary({
     async readImmutable(locator) {
+      const position = asked++;
       const stored = await payloads.readImmutable(locator);
       if (stored.status !== "found") return stored;
       const bytes = new Uint8Array(stored.bytes);
-      accepted.push(bytes);
+      accepted[position] = bytes;
       return { status: "found", bytes };
     },
   });
@@ -30,7 +34,7 @@ export async function readProcessSummaryDetails(
 
   const segments = accepted.map((bytes) => JSON.parse(decodeStrictUtf8(bytes)!) as EvidenceSegment);
   const summary = JSON.parse(result.body) as ProcessSummaryV1;
-  // D-317: outside the signed summary, one item per session in its order; left
+  // D-317: outside the summary, one item per session in its order; left
   // out when the process is already counting as much as it may.
   const sessionWords = await sessionWordsCounter.count(
     await chainHead(accepted),

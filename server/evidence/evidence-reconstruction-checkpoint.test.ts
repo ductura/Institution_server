@@ -28,6 +28,7 @@ import {
   type EvidenceResumedReconstructionOutcome,
 } from "./evidence-reconstruction.ts";
 import { decideSubmission } from "./submission-decision.ts";
+import { reversedReads } from "../../test-support/reversed-reads/index.ts";
 
 // DAN-293 (B-12, D-191 t. 4): reconstruction across a gap from a checkpoint the
 // chain vouches for. Readers are in-memory fakes and every receipt checks out,
@@ -708,5 +709,48 @@ describe("reconstruction resumed at a checkpoint (DAN-293, M3.3-P02)", () => {
     ]);
     const target = await documentHash(record.target);
     for (const outcome of outcomes) expect(outcome).toMatchObject({ documentSha256: target });
+  });
+});
+
+describe("reads that end in reverse order", () => {
+  const specs = Array.from({ length: 6 }, (_, index) => ({ sequence: index + 1 }));
+  const outcomeOf = (record: Record, readImmutable: EvidencePayloadReader["readImmutable"]) =>
+    reconstructAndCompareEvidence(
+      { ...readers(record), payloads: { readImmutable }, receipts: verifiedReceipts, replayer },
+      {
+        evidencePackageId: PACKAGE,
+        initialDocument: canonical(EMPTY),
+        expectedDocument: canonical(record.target) as JcsJsonValue,
+      },
+    );
+
+  it("give the same outcome", async () => {
+    const record = await buildRecord(specs);
+    const reads = reversedReads(
+      readers(record).payloads.readImmutable,
+      ({ segmentHash }) => segmentHash,
+    );
+    const outcome = await outcomeOf(record, reads.read);
+    expect(outcome).toEqual(await reconstruct(record));
+    expect(outcome.status).toBe("match");
+    expect(reads.seen.peak).toBeGreaterThan(1);
+  });
+
+  it("stop at the earliest segment that cannot be read", async () => {
+    const record = await buildRecord(specs);
+    const read: EvidencePayloadReader["readImmutable"] = async (locator) => {
+      const index = record.hashes.indexOf(locator.segmentHash);
+      if (index === 2) return { status: "not_found" };
+      if (index === 4) return { status: "unavailable", reason: "timeout" };
+      return readers(record).payloads.readImmutable(locator);
+    };
+    const reads = reversedReads(read, ({ segmentHash }) => segmentHash);
+    const direct = await outcomeOf(record, async (locator) =>
+      record.hashes.indexOf(locator.segmentHash) === 4
+        ? readers(record).payloads.readImmutable(locator)
+        : read(locator),
+    );
+    expect(direct.status).not.toBe("match");
+    expect(await outcomeOf(record, reads.read)).toEqual(direct);
   });
 });

@@ -1,5 +1,6 @@
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
 import {
+  orderedReads,
   verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainV2,
   type AsyncEvidenceStepReplayerV2,
@@ -109,10 +110,19 @@ export function createPackageCheckpointRecorder<TDocument>(
 
       const bytes: Uint8Array[] = [];
       let held = 0;
-      for (const segmentHash of chain.segmentHashes) {
+      const take = orderedReads({
+        to: chain.segmentHashes.length,
+        read: (index) =>
+          payloads.readImmutable({
+            institutionId,
+            evidencePackageId,
+            segmentHash: chain.segmentHashes[index] as string,
+          }),
+      });
+      for (const index of chain.segmentHashes.keys()) {
         let object: Awaited<ReturnType<InstitutionEvidencePayloadReader["readImmutable"]>>;
         try {
-          object = await payloads.readImmutable({ institutionId, evidencePackageId, segmentHash });
+          object = await take(index);
         } catch {
           return { status: "unavailable", reason: "storage_failed" };
         }

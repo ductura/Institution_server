@@ -27,6 +27,7 @@ Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pr
 | `teacher.work-team-contribution.get`      | `GET /api/v1/teacher/assignments/{assignmentId}/teams/{teamId}/contribution` | `course_teacher`   |
 | `student.work-team-document.get`          | `GET /api/v1/student/assignments/{assignmentId}/team/document`               | `student_enrolled` |
 | `teacher.work-team-document.get`          | `GET /api/v1/teacher/assignments/{assignmentId}/teams/{teamId}/document`     | `course_teacher`   |
+| `evidence.team-changes.post`              | `POST /api/v1/evidence/team-changes`                                         | sadašnji član tima |
 
 ### Postavka
 
@@ -89,6 +90,24 @@ Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je v
 Tko je poslao promjenu znači mjesto i izvor promjene, a ne tvrdnju o autorstvu (pravilo 1), pa je napomena obvezna. Zapis ne broji, ne uspoređuje i ne rangira članove. Studentu ga daje samo dok je sadašnji član.
 
 Kartica doprinosa za `shared_document` broji iz istih odsječaka: svaki član dobiva točke koda koje su umetnuli njegovi događaji i koje su još u dokumentu, po kategoriji (`teamDocumentParts`, `server/evidence/team-document`). I dalje nema postotka, ranga ni oznake „najmanje doprinio” (pravilo 2). Izvor zapisa po predaji (SRV-1222) u ovoj bazi ne postoji, pa ruta doprinosa i dalje daje `disabled`. Rad dokumenta v4 udio ne računa (F4-V18-22-R05).
+
+## Dohvat promjena (IP-6)
+
+`evidence.team-changes.post`, `POST /api/v1/evidence/team-changes`, daje sadašnjem članu tima promjene zajedničkog rada nakon revizije koju već ima. Tijelo je zatvoreno: `{documentId, fromRevision}`, a `fromRevision` je broj zapisan kao niz znamenaka; `"0"` traži sve od početka. Ruta traži `ductus-protocol: 1` i `Origin`, kao replay.
+
+- **Tko.** Samo sadašnji član tima čiji je to rad, po istom uvjetu kao ostala čitanja članova. Svi drugi dobivaju isti 404 `not_found`: bivši član, i kad je rad otvorio, drugi tim, nastavnik i druga ustanova. Kad su timovi na zadatku isključeni, 404 dobivaju svi.
+- **Odgovor.** `{format: "ductura.team-changes.v1", notice: "not_authorship_evidence", headRevision, headSegmentHash, baseSegmentHash, changes: [{revision, segmentHash, segment, author: {givenName, familyName}}], hasMore}`. Uvijek `no-store`.
+- **Bajtovi.** `segment` nosi točne spremljene bajtove odsječka. Prije slanja server provjerava njihov sažetak; odsječak koji nedostaje ili se ne slaže daje 503 sa `stage: "storage"`, nikad djelomičnu stranicu.
+- **Autor.** Dolazi iz `evidence.segment_author`, nikad iz odsječka. Znači tko je promjenu poslao, a ne tvrdnju o autorstvu (pravilo 1), pa je napomena obvezna. Odgovor izvan bajtova odsječka ne dodaje vrijeme, oznaku rada bez veze, zbroj ni poredak, i nema identifikatora osobe.
+- **Stranica.** Najviše 256 promjena i najviše 8 MiB. `hasMore` kaže da do glave ima još; sljedeći zahtjev kreće od zadnje primljene revizije. Oznake stranice nema.
+- **Jedna snimka.** Članstvo, rez, glava, popis i autori čitaju se jednim upitom. Članstvo se provjerava na početku svake stranice, pa onaj tko u međuvremenu izađe iz tima sljedeću ne dobiva.
+- **Predaja.** Dok predaja stoji, promjene i autori režu se na predanoj reviziji, a glava je ta revizija.
+- **409 `record_changed`.** Član je tražio reviziju koju zapis nema. Pristup se provjerava prije toga, pa tko nije član dobiva 404.
+- **Vlastita ograničenja.** Dohvat ima svoju granicu po mreži i po osobi i ne troši onu iz koje ide spremanje. Veličine su u `server/traffic/`.
+- **Red pred bazom.** Dohvati istodobno drže najviše dvije petine bazena veza (4 od 10). Višak čeka najviše 2 sekunde, a zatim, ili kad je red pun, dobiva 503 sa `stage: "context"` i `retry-after`. Spremanje i ostale rute ne ulaze u taj red. Mjerenje je u [docs/nalazi/ip-6-dohvat-promjena.md](../nalazi/ip-6-dohvat-promjena.md).
+- **Bez zapisa pristupa.** Član čita rad svojeg tima, pa zapis pristupa ne nastaje, kao ni kad student čita svoj rad.
+
+Prekidač je samo u webu (IP-8); server ga nema.
 
 ## Predaja tima (NF-S-TIM-DOK-SRV-3)
 

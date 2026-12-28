@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fmtu",
   "profil": "fmtu-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fmtu/drafts/fmtu-zavrsni.json",
-      "sha256": "e882314ed6ba3087d09e85abe5f768a40d8fb231e3f180846e1be4cd56ec6edf"
+      "sha256": "97bb2b03e8e285016f11ebda1a53e44ad1940caad8cc1effd30b002406282e3a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
@@ -193,6 +193,26 @@
       "quote": "navode se 3–5 ključnih riječi odvojenih s interpunkcijskim znakom – točka-zarez (;)",
       "sourceId": "fmtu-upute-zavrsni-2025",
       "sourcePage": "8.3. Sažetak (i ključne riječi)",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "work",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "fmtu-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Rad mora sadržavati: Naslovnicu (unutarnju i vanjsku), Izjavu o autorstvu i o javnoj objavi rada, Sažetak (i ključne riječi), Sadržaj, Uvod, Osnovni tekst (s pripadajućim poglavljima i potpoglavljima), Zaključak, Bibliografiju ili Reference, Ilustracije (popis tablica i slika, ukoliko postoje u tekstu)",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "PDF str. 10",
       "scored": true
     },
     {

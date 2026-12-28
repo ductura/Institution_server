@@ -16,11 +16,30 @@ import {
   makeSigner,
   NOTICE,
   signedRecord,
+  type SignedRecord,
 } from "../../../test-support/evidence-export/index.ts";
-import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
+import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
+import { messagesEn, messagesHr } from "../../../locales/index.ts";
+import {
+  canonicalizeJcs,
+  REVISION_ZERO_SHA256,
+  REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
+  SHEET_REVISION_ZERO_SHA256,
+  SLIDES_REVISION_ZERO_SHA256,
+  verifyCanonicalEvidencePayloadV2,
+} from "../../domain/index.ts";
 
-import { buildEvidenceExport, type EvidenceExportInput } from "./build.ts";
-import { EVIDENCE_EXPORT_FILES as FILES, segmentFileName } from "./format.ts";
+import { buildEvidenceExport, noticeText, type EvidenceExportInput } from "./build.ts";
+import {
+  EVIDENCE_EXPORT_FILES as FILES,
+  EVIDENCE_EXPORT_CHAIN_FORMAT,
+  MAX_EVIDENCE_EXPORT_FILE_BYTES as MAX,
+  segmentFileName,
+} from "./format.ts";
 import { readEvidenceExport, type EvidenceExportDeps } from "./service.ts";
 import { verifyEvidenceExport } from "./verify.ts";
 
@@ -45,6 +64,7 @@ async function input(over: Partial<EvidenceExportInput> = {}): Promise<EvidenceE
     keys: record.keys,
     notes: [NOTE],
     initialDocument: null,
+    submissions: [],
     notice: NOTICE,
     ...over,
   };
@@ -90,6 +110,179 @@ describe("buildEvidenceExport", () => {
     expect(notice).toContain(NOTICE.integrity);
   });
 
+  it("lists each observed combination once and never copies a line break from a profile", async () => {
+    const record = await signedRecord(undefined, 2, ["profile-a", "profile-a", "profile-b"]);
+    const files = await built(record);
+    const notice = new TextDecoder().decode(files.get(FILES.notice));
+    expect(notice).toContain(`${NOTICE.versions.chain} ${EVIDENCE_EXPORT_CHAIN_FORMAT}`);
+    expect(notice.split("\n").filter((line) => line.includes(" / "))).toEqual([
+      "ductus-evidence-segment-v2 / ductus-edit-steps-v1 / profile-a",
+      "ductus-evidence-segment-v2 / ductus-edit-steps-v1 / profile-b",
+    ]);
+    const unsafe = await built(await signedRecord(undefined, 2, ["profile\nforged"]));
+    const safeText = new TextDecoder().decode(unsafe.get(FILES.notice));
+    expect(safeText).not.toContain("forged");
+    expect(safeText).toContain(NOTICE.versions.shortened);
+    expect(safeText).toContain("standard-v1");
+  });
+
+  const SUBMITTED = {
+    submissionId: "5b1c7a90-3f42-4e6d-9a18-0c2d4e6f8a10",
+    apiVersion: "1.480.0",
+    componentsSha256: "c".repeat(64),
+    citationStyle: "apa",
+    printVersion: 3,
+    rules: { release: "0123456789ab", profileId: "fpzg" },
+  };
+  const noticeOf = async (over: Partial<EvidenceExportInput>) =>
+    new TextDecoder().decode((await built(over)).get(FILES.notice));
+
+  it("says under which version and rules every submission was taken, the latest first", async () => {
+    const earlier = {
+      ...SUBMITTED,
+      submissionId: "11111111-3f42-4e6d-9a18-0c2d4e6f8a10",
+      apiVersion: null,
+      componentsSha256: null,
+      printVersion: null,
+      rules: null,
+    };
+    const text = await noticeOf({ submissions: [earlier, SUBMITTED] });
+    expect(text).toContain(
+      [
+        "submissions",
+        `submission ${SUBMITTED.submissionId}; api 1.480.0; components ${"c".repeat(64)}; style apa; print 3; release 0123456789ab; profile fpzg`,
+        `submission ${earlier.submissionId}; api not-recorded; components not-recorded; style apa; print not-recorded`,
+        "rules",
+      ].join("\n"),
+    );
+    const other = { ...SUBMITTED, rules: { release: null, profileId: "fpzg\nforged" } };
+    const guarded = await noticeOf({ submissions: [other] });
+    expect(guarded).toContain("release not-recorded; profile not-recorded");
+    expect(guarded).not.toContain("forged");
+  });
+
+  it("tells no submission from a list it may not give, and shortens a long one", async () => {
+    expect(await noticeOf({ submissions: [] })).toContain("never-submitted");
+    const hidden = await noticeOf({ submissions: null });
+    expect(hidden).toContain("submissions-not-listed");
+    expect(hidden).not.toContain("never-submitted");
+    const many = Array.from({ length: 100 }, (_, at) => ({
+      ...SUBMITTED,
+      apiVersion: `1.${at}.0`,
+    }));
+    const long = await noticeOf({ submissions: many });
+    expect(long).toContain("api 1.99.0;");
+    expect(long).not.toContain("api 1.0.0;");
+    expect(long).toContain("submissions-shortened\nrules");
+    expect(long).toContain("standard-v1");
+  });
+
+  // The hash of an invented document that is no revision 0.
+  const TEXT_START = "7".repeat(64);
+  const QUESTIONS = [
+    "attributable",
+    "legible",
+    "contemporaneous",
+    "original",
+    "accurate",
+    "complete",
+    "consistent",
+    "enduring",
+    "available",
+  ] as const;
+
+  it("answers the nine questions of the quality of the record in order, each on one line", async () => {
+    const lines = (await noticeOf({})).split("\n");
+    const from = lines.indexOf(NOTICE.quality.title);
+    expect(from).toBeGreaterThan(0);
+    expect(lines.slice(from + 1, from + 11)).toEqual([
+      ...QUESTIONS.map((q) => (q === "complete" ? "q-complete q-gaps 0." : `q-${q}`)),
+      "",
+    ]);
+  });
+
+  it("counts every gap of the record and says when it starts from a text", async () => {
+    const middle = await noticeOf(await signedRecord(undefined, 2, [], { gapBefore: 1 }));
+    expect(middle).toContain("q-complete q-gaps 1.\n");
+    // Events that never came in before the first segment are a gap too.
+    const start = await noticeOf({
+      ...(await signedRecord(undefined, 2, [], { gapBefore: 0, start: TEXT_START })),
+      initialDocument: "{}",
+    });
+    expect(start).toContain("q-complete q-gaps 1. q-start\n");
+    const lost = await noticeOf(await signedRecord(undefined, 2, [], { start: TEXT_START }));
+    expect(lost).toContain("q-complete q-gaps 0. q-start-not-kept\n");
+  });
+
+  it.each([
+    ["text v1", REVISION_ZERO_SHA256],
+    ["text v2", REVISION_ZERO_V2_SHA256],
+    ["text v3", REVISION_ZERO_V3_SHA256],
+    ["text v4", REVISION_ZERO_V4_SHA256],
+    ["text v5", REVISION_ZERO_V5_SHA256],
+    ["spreadsheet", SHEET_REVISION_ZERO_SHA256],
+    ["slides", SLIDES_REVISION_ZERO_SHA256],
+  ])("never says that an empty work starts from a text, kept or not: %s", async (_kind, start) => {
+    const record = await signedRecord(undefined, 2, [], { start });
+    for (const initialDocument of ["{}", null]) {
+      const text = await noticeOf({ ...record, initialDocument });
+      expect(text).toContain("q-complete q-gaps 0.\n");
+    }
+  });
+
+  // The receipts of a team's shared document name its holder whoever sent the
+  // segment (db/main/tests/348-team-document-evidence.sql), so the answer may
+  // not call the account the sender's.
+  it("says whose account the receipts of a team's document carry", () => {
+    const hr = messagesHr.evidenceExport.quality.attributable;
+    expect(hr).toContain(
+      "U zajedničkom dokumentu tima to je račun nositelja dokumenta, a ne člana",
+    );
+    expect(hr).not.toContain("prijavljen");
+    const en = messagesEn.evidenceExport.quality.attributable;
+    expect(en).toContain("the holder of the document, not of the member who sent the change");
+    expect(en).not.toContain("signed in");
+  });
+
+  it("answers none of them for a record with no segment", async () => {
+    const text = await noticeOf({ segments: [], receipts: [], notes: [] });
+    expect(text).toContain("q-empty\n");
+    for (const question of QUESTIONS) expect(text).not.toContain(`q-${question}`);
+  });
+
+  it.each([messagesHr, messagesEn])(
+    "keeps a long record with the words of the catalogue whole ($evidenceExport.versions.server)",
+    async ({ evidenceExport }) => {
+      const notice = { ...NOTICE, ...evidenceExport };
+      const submissions = Array.from({ length: 60 }, () => SUBMITTED);
+      const text = await noticeOf({ submissions, notice });
+      for (const question of QUESTIONS) expect(text).toContain(evidenceExport.quality[question]);
+      expect(text).toContain(evidenceExport.versions.submissions.shortened);
+      expect(text).toContain("/ ductus-edit-steps-v1 / standard-v1");
+      // The rules of the segments keep at least 2 KiB of the file.
+      expect(utf8.encode(text).byteLength).toBeLessThan(MAX.notice - 2048);
+    },
+  );
+
+  it("shortens the list at a whole row within the UTF-8 notice limit", async () => {
+    const profiles = ["a".repeat(120), "b".repeat(120), "c".repeat(120)];
+    const record = await signedRecord(undefined, 2, profiles);
+    const notice = { ...NOTICE, check: "č".repeat((MAX.notice - 500) / 2) };
+    const files = await built({ ...record, notice });
+    const data = files.get(FILES.notice)!;
+    expect(data.byteLength).toBeLessThanOrEqual(MAX.notice);
+    const content = new TextDecoder().decode(data);
+    expect(content).toContain(profiles[0]);
+    expect(content).not.toContain("cccc");
+    expect(content.endsWith(NOTICE.versions.shortened + "\n")).toBe(true);
+    expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true });
+    const oversized = { ...NOTICE, check: "č".repeat(MAX.notice / 2) };
+    expect(await buildEvidenceExport(await input({ notice: oversized }))).toEqual({
+      status: "refused",
+      reason: "file_too_large",
+    });
+  });
+
   it("is replayed and its receipts verified by scripts/evidence-verify --chain", async () => {
     const files = await built();
     const record = await signedRecord();
@@ -117,6 +310,9 @@ describe("buildEvidenceExport", () => {
     });
     if (result.status !== "built") throw new Error(`refused: ${result.reason}`);
     const files = new Map(result.files.map((file) => [file.name, file.data]));
+    const notice = new TextDecoder().decode(files.get(FILES.notice));
+    expect(notice).toContain("ductus-evidence-segment-v2 / ductus-edit-steps-v4 / standard-v1");
+    expect(notice).not.toContain("ductus-edit-steps-v1");
     const outcome = await chainCheck(files);
     expect(outcome).toMatchObject({
       exitCode: 0,
@@ -199,6 +395,9 @@ describe("buildEvidenceExport", () => {
     const files = await built({ segments: [], receipts: [], initialDocument: null, notes: [] });
     expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true, head: null, segments: 0 });
     expect(json(files.get(FILES.chain))).toMatchObject({ segments: [], receipts: [], head: null });
+    const notice = new TextDecoder().decode(files.get(FILES.notice));
+    expect(notice).toContain(NOTICE.versions.empty);
+    expect(notice).not.toContain("ductus-evidence-segment-");
     expect(files.has(FILES.initialDocument)).toBe(false);
   });
 
@@ -212,6 +411,25 @@ describe("buildEvidenceExport", () => {
 });
 
 describe("verifyEvidenceExport", () => {
+  it("detects notice edits and accepts an original v1 notice with its own manifest", async () => {
+    const files = await built();
+    const legacy = utf8.encode(noticeText(NOTICE));
+    files.set(FILES.notice, legacy);
+    expect(await verifyEvidenceExport(files)).toMatchObject({
+      ok: false,
+      problem: "file_mismatch",
+    });
+    const manifest = json(files.get(FILES.manifest)) as {
+      files: { name: string; sha256: string; bytes: number }[];
+    };
+    const line = manifest.files.find((file) => file.name === FILES.notice)!;
+    line.sha256 = createHash("sha256").update(legacy).digest("hex");
+    line.bytes = legacy.byteLength;
+    files.set(FILES.manifest, utf8.encode(canonicalizeJcs(manifest as never)));
+    expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true });
+    expect(await chainCheck(files)).toMatchObject({ exitCode: 0 });
+  });
+
   it("fails on one changed byte of a segment, also when the manifest line is rewritten", async () => {
     const files = new Map(await built());
     const name = segmentFileName(0);
@@ -259,8 +477,12 @@ describe("verifyEvidenceExport", () => {
 });
 
 describe("readEvidenceExport", () => {
-  async function deps(over: Partial<EvidenceExportDeps> = {}, signedUpTo?: number) {
-    const record = await signedRecord();
+  async function deps(
+    over: Partial<EvidenceExportDeps> = {},
+    signedUpTo?: number,
+    given?: SignedRecord,
+  ) {
+    const record = given ?? (await signedRecord());
     const hashes = await Promise.all(
       record.segments.map(async (bytes) => {
         const v = await verifyCanonicalEvidencePayloadV2(bytes);
@@ -294,6 +516,7 @@ describe("readEvidenceExport", () => {
         return null;
       },
       notes: async () => ({ status: "read", records: [] }),
+      submittedUnder: async () => ({ status: "read", submissions: [] }),
       payloads: {
         readImmutable: async ({ segmentHash }) => {
           const bytes = store.get(segmentHash);
@@ -305,6 +528,41 @@ describe("readEvidenceExport", () => {
     };
     return { value, asked, record };
   }
+
+  it("builds the same export when reads end in reverse order", async () => {
+    const { value, record } = await deps();
+    const reads = reversedReads(value.payloads.readImmutable, ({ segmentHash }) => segmentHash);
+    const direct = await readEvidenceExport(value, "t".repeat(43), record.documentId);
+    const reversed = await readEvidenceExport(
+      { ...value, payloads: { readImmutable: reads.read } },
+      "t".repeat(43),
+      record.documentId,
+    );
+    expect(reversed.status).toBe("built");
+    expect(reversed).toEqual(direct);
+    expect(reads.seen.peak).toBeGreaterThan(1);
+  });
+
+  it("stops at the earliest segment that cannot be read, with its reason", async () => {
+    const { value, record } = await deps();
+    let asked = 0;
+    const reads = reversedReads(
+      async (answer: number) =>
+        answer === 0
+          ? ({ status: "found", bytes: record.segments[0]! } as const)
+          : answer === 1
+            ? ({ status: "not_found" } as const)
+            : ({ status: "unavailable", reason: "timeout" } as const),
+      String,
+    );
+    const result = await readEvidenceExport(
+      { ...value, payloads: { readImmutable: () => reads.read(asked++) } },
+      "t".repeat(43),
+      record.documentId,
+    );
+    expect(record.segments.length).toBeGreaterThan(2);
+    expect(result).toEqual({ status: "unavailable", reason: "storage_not_found" });
+  });
 
   it("ends at the last segment whose receipt is signed (the last confirmed revision)", async () => {
     const length = (await signedRecord()).segments.length;
@@ -324,6 +582,29 @@ describe("readEvidenceExport", () => {
     if (result.status !== "built") throw new Error(result.status);
     expect(asked).toEqual([]);
     expect(result.files.some((f) => f.name === FILES.initialDocument)).toBe(false);
+  });
+
+  it("says nothing of an earlier text for a new v4 work, whose empty document is stored", async () => {
+    const record = await signedRecord(undefined, 4);
+    const asked: string[] = [];
+    const { value } = await deps(
+      {
+        documentAt: async (_token, _id, hash) => {
+          asked.push(hash);
+          return hash === REVISION_ZERO_V4_SHA256 ? REVISION_ZERO_V4_JCS : null;
+        },
+      },
+      undefined,
+      record,
+    );
+    const result = await readEvidenceExport(value, "t".repeat(43), record.documentId);
+    if (result.status !== "built") throw new Error(result.status);
+    expect(asked).toEqual([REVISION_ZERO_V4_SHA256]);
+    const files = new Map(result.files.map((file) => [file.name, file.data]));
+    expect(new TextDecoder().decode(files.get(FILES.initialDocument))).toBe(REVISION_ZERO_V4_JCS);
+    const text = new TextDecoder().decode(files.get(FILES.notice));
+    expect(text).toContain("q-complete q-gaps 0.\n");
+    expect(text).not.toContain("q-start");
   });
 
   it("passes not_found and unauthenticated through, and a missing object is unavailable", async () => {

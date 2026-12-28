@@ -62,17 +62,18 @@ export function createWorkSourceCheckRouteFor(
         return sendProblem(response, 404, "not_found");
       }
       try {
-        const list = await workSources.list(token, assignmentId, null);
+        const list = await workSources.listRecords(token, assignmentId);
         if (list.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
         if (list.status !== "read") return sendProblem(response, 404, "not_found");
         const source = list.sources.find((candidate) => candidate.id === sourceId);
         if (source === undefined) return sendProblem(response, 404, "not_found");
 
+        const { doi, isbn } = source.record;
         const identifier =
-          source.doi !== null
-            ? parseSourceIdentifier("doi", source.doi)
-            : source.isbn !== null
-              ? parseSourceIdentifier("isbn", source.isbn)
+          doi !== undefined
+            ? parseSourceIdentifier("doi", doi)
+            : isbn !== undefined
+              ? parseSourceIdentifier("isbn", isbn)
               : null;
         if (identifier === null) {
           return sendJson(response, 200, {

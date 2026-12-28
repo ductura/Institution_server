@@ -231,7 +231,7 @@ const CASES: readonly Case[] = [
       block("orderedItem", t("druga")),
     ],
     back: {
-      4: { lost: ["listAsText"], out: [line("1. prva"), line("a. unutar"), line("2. druga")] },
+      4: { lost: ["listAsText"], out: [line("1. prva"), line("a) unutar"), line("2. druga")] },
       5: {
         lost: ["orderedAsBullet", "listLevel"],
         out: ["prva", "unutar", "druga"].map((text) => block("bulletItem", t(text))),
@@ -388,7 +388,7 @@ const CASES: readonly Case[] = [
     ],
     back: captioned({
       lost: ["captionAsText", "imageLayout"],
-      out: [line("Slika 1. Graf"), image({ widthPercent: 52 }), line("Izvor: Autor")],
+      out: [image({ widthPercent: 52 }), line("Slika 1. Graf"), line("Izvor: Autor")],
     }),
   },
   {
@@ -397,7 +397,7 @@ const CASES: readonly Case[] = [
     back: {
       5: {
         lost: ["captionAsText", "imageLayout"],
-        out: [line("Slika 1."), image({ widthPercent: 52 })],
+        out: [image({ widthPercent: 52 }), line("Slika 1.")],
         fields: 1,
       },
     },

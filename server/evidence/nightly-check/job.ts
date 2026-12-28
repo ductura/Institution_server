@@ -44,6 +44,7 @@ import {
   type ChainVerifyProblem,
 } from "../chain-verify/index.ts";
 import { DAY_MS, dayOf } from "../daily-root/index.ts";
+import { createReceiptRunVerifier } from "../receipt-run/index.ts";
 
 export const NIGHTLY_CHAIN_CHECK_JOB = "evidence_nightly_chain_check";
 /** One slot a day, from midnight UTC; the slot checks the day before. */
@@ -348,6 +349,7 @@ export async function runNightlyChainCheck(
   if (day === null) throw fail("day_invalid");
   const from = new Date(slot.getTime() - DAY_MS);
   const page = deps.pageSize ?? NIGHTLY_CHAIN_CHECK_PAGE;
+  const verifyReceipt = createReceiptRunVerifier();
 
   const list = async (after: string | null, limit: number): Promise<readonly string[]> => {
     try {
@@ -406,6 +408,7 @@ export async function runNightlyChainCheck(
                 expected,
               },
               deps.replayers,
+              verifyReceipt,
             );
       alarm = result.ok ? null : { problem: result.problem, at: result.at };
     } catch {

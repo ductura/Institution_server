@@ -44,8 +44,8 @@ const held = (over: Row = {}): Row => ({
  */
 const TEACHER: Record<string, Row[]> = {
   "app.work_submission_citation_styles": [
-    { assignmentId: "a1", submissionId: "s1", style: "apa" },
-    { assignmentId: "a1", submissionId: "s2", style: "ieee" },
+    { assignmentId: "a1", submissionId: "s1", style: "apa", printVersion: 1 },
+    { assignmentId: "a1", submissionId: "s2", style: "ieee", printVersion: 1 },
   ],
   "app.work_citation_style": [{ style: "vancouver" }],
 };
@@ -64,6 +64,7 @@ function reader(
   known: string | null = "demo-profil",
   followed: readonly [Row[], Row[]?] = [[NONE]],
   styles: Record<string, Row[]> = TEACHER,
+  versions: Row[] = [{ printVersion: 1 }],
 ) {
   let asked = 0;
   const query = vi.fn(async (sql: string, _values?: readonly unknown[]) => {
@@ -71,7 +72,9 @@ function reader(
       ? ((asked++ === 0 ? undefined : followed[1]) ?? followed[0])
       : sql.includes("app.work_export_format(")
         ? rows
-        : styleOf(styles, sql);
+        : sql.includes("app.work_export_print_version(")
+          ? versions
+          : styleOf(styles, sql);
     if (answer === undefined) throw new Error(`not expected: ${sql}`);
     return { rows: answer, rowCount: answer.length };
   });
@@ -277,5 +280,35 @@ describe("the citation style of an export", () => {
     expect(refused).toBe(true);
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toHaveProperty("code");
+  });
+});
+
+// LEKTA-INACICA-ISPISA (DAN-1684, attack plan Ductus#2102, tests 3, 7a and 12).
+describe("the print version of an export", () => {
+  const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
+  const read = (followed: Row, versions?: Row[]) =>
+    reader(now, "demo-profil", [[followed]], TEACHER, versions);
+
+  it("is asked for the submission the rules come from, after the text", async () => {
+    const r = read(held({ submissionId: "s2" }));
+    expect((await r.read()).citationStyle).toBe("ieee");
+    const asked = r.query.mock.calls.filter(([sql]) => sql.includes("print_version("));
+    expect(asked.map(([, values]) => values)).toEqual([["doc-a", "s2"]]);
+    expect(r.query.mock.calls.findIndex(([sql]) => sql.includes("print_version("))).toBe(2);
+  });
+
+  it("is not asked for a work without a submission, which prints under the one of now", async () => {
+    const r = read(NONE, []);
+    expect((await r.read()).citationStyle).toBe("vancouver");
+  });
+
+  it.each([
+    ["recorded as no version", [{ printVersion: 0 }]],
+    ["this code does not know", [{ printVersion: 2 }]],
+    ["the database does not name", [{ printVersion: null }]],
+    ["that is not a number", [{ printVersion: "1" }]],
+    ["without a row", []],
+  ])("makes no file for a version %s", async (_, versions) => {
+    await expect(read(held(), versions).read()).rejects.toThrow("print version");
   });
 });

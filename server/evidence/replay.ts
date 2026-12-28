@@ -50,6 +50,15 @@
 // listing through the same viewers and the same cut, as the resolutions;
 // the segment bytes and the chain are as stored, and nothing is inferred of
 // who wrote the rest of the text.
+//
+// R-132, R-169 (Ductus#2111): the page also says, for each of its segments,
+// the whole UTC minute in which the server accepted it and the transport
+// flag computed by evidence.segment_arrival. No finer timestamp is read.
+//
+// OPORAVAK-SLANJA: the page also names, for each of its segments whose commit
+// carried it, the client's statement that earlier steps were not received
+// (`stepsNotReceived`), read as the resolutions. A page without one has no
+// such key.
 import type {
   ReplayHead,
   ReplayResolutionReader,
@@ -57,9 +66,11 @@ import type {
   ReplaySegmentSession,
   ReplaySessionReader,
   ReplaySource,
+  ReplayStepsNotReceivedReader,
   ReplaySuggestionReader,
 } from "../database/index.ts";
 import {
+  orderedReads,
   canonicalizeJcs,
   REVISION_ZERO_JCS,
   REVISION_ZERO_SHA256,
@@ -128,6 +139,8 @@ export type ReplayReaderDeps = {
   readonly restores: ReplayRestoreReader;
   /** Bound to the same session as `source`; the accepted suggestions the record holds. */
   readonly suggestions: ReplaySuggestionReader;
+  /** Bound to the same session as `source`; the segments with the client's statement. */
+  readonly stepsNotReceived: ReplayStepsNotReceivedReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
@@ -152,6 +165,9 @@ export type ReplaySession = {
   startedAt: string;
   endedAt: string;
 };
+
+/** R-132: when the server accepted a segment, a whole UTC minute, and whether it came late. */
+export type ReplayArrival = { receivedAt: string; late: boolean };
 
 /**
  * SRV-PRIJEDLOG-DNEVNIK: the event "accepted teacher's suggestion" of one
@@ -192,6 +208,13 @@ export type ReplayPage = {
   sessions: ReplaySession[];
   /** Per segment on this page whose revision holds an accepted teacher's suggestion. */
   suggestions: Record<string, ReplaySuggestion>;
+  /** Per segment on this page: when the server accepted it. */
+  arrivals: Record<string, ReplayArrival>;
+  /**
+   * Per segment on this page whose commit carried the client's statement that
+   * earlier steps were not received; absent when no segment of the page has it.
+   */
+  stepsNotReceived?: Record<string, { statedBy: "client" }>;
 };
 
 export type ReplayUnavailableReason =
@@ -205,6 +228,7 @@ export type ReplayUnavailableReason =
   | "restores_unavailable"
   | "sessions_unavailable"
   | "suggestions_unavailable"
+  | "steps_not_received_unavailable"
   | "start_missing";
 
 export type ReplayReadResult =
@@ -345,6 +369,7 @@ export async function readReplayPage(
     restores: {},
     sessions: [],
     suggestions: {},
+    arrivals: {},
   };
   if (hashes.length === 0) {
     return from === 0 ? { status: "ok", body: canonicalizeJcs(page) } : { status: "not_found" };
@@ -398,20 +423,13 @@ export async function readReplayPage(
   // when read one by one: a read past the end of the page is never awaited.
   const first = from > 0 ? from - 1 : from;
   const last = Math.min(hashes.length, from + MAX_REPLAY_PAGE_SEGMENTS);
-  const reads = new Map<number, Promise<ReplayRecord | ReplayUnavailableReason>>();
-  let started = first;
-  function take(index: number): Promise<ReplayRecord | ReplayUnavailableReason> {
-    while (started < last && started < index + REPLAY_PAYLOAD_READ_LIMIT) {
-      const pending = read(started);
-      // A read left behind by a failure or the end of the page rejects unseen.
-      pending.catch(() => undefined);
-      reads.set(started, pending);
-      started++;
-    }
-    const pending = reads.get(index) as Promise<ReplayRecord | ReplayUnavailableReason>;
-    reads.delete(index);
-    return pending;
-  }
+  const take = orderedReads({
+    from: first,
+    to: last,
+    limit: REPLAY_PAYLOAD_READ_LIMIT,
+    firstAlone: false,
+    read,
+  });
 
   let previous: ReplayRecord | null = null;
   if (from > 0) {
@@ -535,27 +553,24 @@ export async function readReplayPage(
     }
   }
 
-  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only.
-  // Read after the listing, as the marks: a segment listed is still there
-  // unless a submission since cut it, and a record that no longer holds the
-  // head is a changed record, never a page with a session missing.
-  if (from === 0) {
-    let read;
-    try {
-      read = await deps.sessions.readSessions(documentId);
-    } catch {
-      return unavailable("sessions_unavailable");
-    }
-    if (read.status === "unauthenticated") return { status: "unauthenticated" };
-    if (read.status !== "found") return unavailable("sessions_unavailable");
-    const sessions = sessionsOf(hashes, read.segments);
-    if (sessions === null) {
-      const again = await listing(deps.source, documentId);
-      if (again.status !== "found") return again;
-      if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
-      return unavailable("sessions_unavailable");
-    }
-    page.sessions = sessions;
+  // OPORAVAK-SLANJA: stored in the transaction of the commit, so a listed
+  // segment has it from its first listing. Read before the sessions: only they
+  // show that a submission since cut the record, so a statement cut away with
+  // its segment ends as a changed record, never as a page without it. A reader
+  // that fails fails the whole page.
+  let stated;
+  try {
+    stated = await deps.stepsNotReceived.readStepsNotReceived(documentId);
+  } catch {
+    return unavailable("steps_not_received_unavailable");
+  }
+  if (stated.status === "unauthenticated") return { status: "unauthenticated" };
+  if (stated.status !== "found") return unavailable("steps_not_received_unavailable");
+  const notReceived = stated.marks.filter((mark) => onPage.has(mark.segmentHash));
+  if (notReceived.length > 0) {
+    page.stepsNotReceived = Object.fromEntries(
+      notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
+    );
   }
 
   // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
@@ -564,7 +579,7 @@ export async function readReplayPage(
   // has since advanced. A pending candidate adds no event and does not change
   // the listed record or this page's success status.
   // Events of segments not on this page are dropped; a reader that fails
-  // fails the whole page.
+  // fails the whole page. Read before the sessions, as the statements above.
   let accepted;
   try {
     accepted = await deps.suggestions.readSuggestions(documentId);
@@ -582,6 +597,34 @@ export async function readReplayPage(
         anchor: event.anchor,
         beforeRevision: event.beforeRevision,
       };
+    }
+  }
+
+  // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only,
+  // and R-132: the arrival of this page's segments, from the same rows. A
+  // listed segment is still there unless a submission since cut it, and a
+  // record that no longer holds the head is a changed record, never a page
+  // with a session or an arrival missing. Always the last read of a page: it
+  // confirms the cut every read above was made in.
+  let accepts;
+  try {
+    accepts = await deps.sessions.readSessions(documentId);
+  } catch {
+    return unavailable("sessions_unavailable");
+  }
+  if (accepts.status === "unauthenticated") return { status: "unauthenticated" };
+  if (accepts.status !== "found") return unavailable("sessions_unavailable");
+  const sessions = sessionsOf(hashes, accepts.segments);
+  if (sessions === null) {
+    const again = await listing(deps.source, documentId);
+    if (again.status !== "found") return again;
+    if (head !== null && !holds(again.segmentHashes, head)) return { status: "record_changed" };
+    return unavailable("sessions_unavailable");
+  }
+  if (from === 0) page.sessions = sessions;
+  for (const row of accepts.segments) {
+    if (onPage.has(row.segmentHash)) {
+      page.arrivals[row.segmentHash] = { receivedAt: row.acceptedAt, late: row.late };
     }
   }
   return { status: "ok", body: canonicalizeJcs(page) };

@@ -4,9 +4,11 @@ Provjera lanca evidencije jednog rada, zajednička provjeri bez mreže (`scripts
 
 ## Što radi
 
-`verifyEvidenceChainSource(source, replayers)` redom, i staje na prvom prekidu: `verifyEvidenceChainV2` (JCS, hash, prethodnik, glava) i nijedan prekid u brojevima događaja ni hashu dokumenta; za svaki odsječak jedna potpisana potvrda v2 (`verifySignedEvidenceReceiptV2` pouzdanim ključevima) i usporedba njezinih polja s odsječkom; `findEvidenceStartBreakV2` i `replayEvidenceSegmentsV2` od početnog dokumenta s poslužiteljskim replayerom koraka (B-12). Rezultat je sažetak (broj odsječaka i potvrda, glava, oznake ključeva, format, hash završnog dokumenta) i otisci potvrda za Merkle korak CLI-ja, ili zatvoreni kod (`ChainVerifyProblem`, `ChainReadProblem`) s mjestom (`ChainBreak`: odsječak, događaj, razlog ili ime polja potvrde). Ulazne vrijednosti nikad ne izlaze. Pozivatelj koji zna koji je paket tražio i domenu koju služi (noćni posao) stavlja ih u izvor kao `expected` (`ChainSource.expected`): tada svaka potvrda, i prva, mora navesti taj paket i tu domenu, inače `receipt_segment_mismatch` s poljem `evidencePackageId` ili `evidenceDomainId` (SRV-DNEVNIK-WORKER-PRAVA). Bez njega (CLI) prva potvrda određuje paket i domenu za ostale, kao dosad.
+`verifyEvidenceChainSource(source, replayers)` redom, i staje na prvom prekidu: `verifyEvidenceChainLinkV2` (JCS, hash, prethodnik, isti dokument), glava i nijedan prekid u brojevima događaja ni hashu dokumenta; za svaki odsječak jedna potpisana potvrda v2 (`verifySignedEvidenceReceiptV2` pouzdanim ključevima) i usporedba njezinih polja s odsječkom; `findEvidenceStartBreakV2` i `replayEvidenceSegmentsV2` od početnog dokumenta s poslužiteljskim replayerom koraka (B-12). Rezultat je sažetak (broj odsječaka i potvrda, glava, oznake ključeva, format, hash završnog dokumenta) i otisci potvrda za Merkle korak CLI-ja, ili zatvoreni kod (`ChainVerifyProblem`, `ChainReadProblem`) s mjestom (`ChainBreak`: odsječak, događaj, razlog ili ime polja potvrde). Ulazne vrijednosti nikad ne izlaze. Pozivatelj koji zna koji je paket tražio i domenu koju služi (noćni posao) stavlja ih u izvor kao `expected` (`ChainSource.expected`): tada svaka potvrda, i prva, mora navesti taj paket i tu domenu, inače `receipt_segment_mismatch` s poljem `evidencePackageId` ili `evidenceDomainId` (SRV-DNEVNIK-WORKER-PRAVA). Bez njega (CLI) prva potvrda određuje paket i domenu za ostale, kao dosad.
 
 Izvor (`ChainSource`) daje odsječke, glavu i ključeve odmah, a potvrde i početni dokument tek kad ih provjera traži, pa CLI ne čita datoteku nakon prvog prekida.
+
+`verifyEvidenceChainInParts(source, replayers)` ista je provjera kad odsječci stižu u dijelovima (`ChainPartsSource`): u memoriji je najviše jedan dio, sljedeći se traži tek kad je prethodni provjeren, a `verifyEvidenceChainSource` je isto s jednim dijelom. Ishod ne ovisi o tome gdje su dijelovi odrezani. Zato prekid u jednom dijelu ne završava provjeru: kasniji dijelovi provjeravaju se još samo za korake koji su prije koraka tog prekida, jer bi njih prolaz u jednom komadu našao prvi. Provjeru odmah završava samo prekid u vezi odsječaka.
 
 ## Tko ga zove
 
@@ -18,7 +20,7 @@ Nikakve: radi nad bajtovima koje mu preda pozivatelj.
 
 ## Što izvozi
 
-`verifyEvidenceChainSource`, `chainStepReplayers` i tipove `ChainSource`, `ChainRead`, `ChainReadProblem`, `ChainVerifyProblem`, `ChainVerifyResult`, `ChainVerifySummary`, `ChainBreak`, `ChainStepReplayers`.
+`verifyEvidenceChainSource`, `verifyEvidenceChainInParts`, `chainStepReplayers` i tipove `ChainSource`, `ChainPartsSource`, `ChainRead`, `ChainReadProblem`, `ChainVerifyProblem`, `ChainVerifyResult`, `ChainVerifySummary`, `ChainBreak`, `ChainStepReplayers`.
 
 ## Što ne smije uvoziti
 

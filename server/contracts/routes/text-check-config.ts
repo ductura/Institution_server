@@ -18,6 +18,28 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // server/domain/settings/catalogue.ts by the test in server/database/settings/text-check-config.test.ts.
 export const CITATION_STYLES = ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"] as const;
 
+/** The version of our own printing a work is shown under (DAN-1684). */
+export const PrintVersion = Type.Optional(
+  Type.Union([Type.Integer({ minimum: 1 }), Type.Null()], {
+    description:
+      "The version of the printing of citations, notes, bibliography and page setup: for a submitted work the one the submission was made under, also after the printing is corrected; for a work in progress, withdrawn or returned the one a submission would record now. null: the submission has no known version. A client that does not know the version, or gets null, must not show the work under another one. Absent from an older server, which knows only version 1.",
+  }),
+);
+
+/** R-189: the build of the application that took a submission. */
+export const SubmissionApiVersion = Type.Optional(
+  Type.Union([Type.String({ pattern: "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$" }), Type.Null()], {
+    description:
+      "The version of the application (its published API) that took this submission, also after a later one. null: the submission is from before the record, its version is not known, or the names of the assignment are hidden from its teacher. Absent from an older server.",
+  }),
+);
+export const SubmissionComponentsSha256 = Type.Optional(
+  Type.Union([Type.String({ pattern: "^[0-9a-f]{64}$" }), Type.Null()], {
+    description:
+      "The SHA-256 of the list of components that version was built from (pnpm-lock.yaml of the server). null: as for apiVersion. Absent from an older server.",
+  }),
+);
+
 export const studentTextCheckConfigGet = defineRoute({
   id: "student.text-check-config.get",
   method: "GET",

@@ -180,6 +180,88 @@ async function admin(url: string, sql: string): Promise<void> {
   }
 }
 
+// OC-247: an otherwise empty grade table would pass the table checksums.
+// Commit the shared synthetic work in the disposable main clone only.
+async function seedGrade(url: string): Promise<void> {
+  const fixtures = new URL("../../db/main/tests/fixtures/", import.meta.url);
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    // No pgTAP assertions or cluster-wide roles are needed for this fixture.
+    await client.query(
+      readFileSync(new URL("institution.inc", fixtures), "utf8")
+        .replace("CREATE EXTENSION IF NOT EXISTS pgtap;", "")
+        .replace("CREATE ROLE ductus_test_stranger NOLOGIN;", ""),
+    );
+    await client.query(
+      readFileSync(new URL("evidence-acceptance.inc", fixtures), "utf8").replace(
+        /^\\ir institution\.inc\r?\n/mu,
+        "",
+      ),
+    );
+    await client.query(`
+      SET CONSTRAINTS ALL DEFERRED;
+      SET LOCAL ROLE ductus_evidence;
+      INSERT INTO evidence.document_revision
+        (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+      VALUES ('doc-a', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), pg_temp.h('g'));
+      WITH request AS (
+        INSERT INTO evidence.submission_request
+          (institution_id, assignment_id, assignment_version, project_id, document_id,
+           principal_id, revision, content_hash, requested_at)
+        VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-a', 'doc-a',
+                pg_temp.id('ana'), 1, pg_temp.h('g'), now())
+        RETURNING *
+      )
+      INSERT INTO evidence.submission
+        (submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
+         revision, artifact_hash, requested_at, due_at, recorded_at)
+      SELECT id, institution_id, principal_id, assignment_id, assignment_version,
+             revision, content_hash, requested_at, now() + interval '30 days', now()
+        FROM request;
+      SET CONSTRAINTS ALL IMMEDIATE;
+      SET LOCAL ROLE ductus_app;
+      SELECT set_config('app.session_token', repeat('A', 43), true);
+      SELECT * FROM collaboration.publish_assessment('doc-a', 0, '[]', 'Ogledno obrazloženje.');
+      SELECT collaboration.put_work_grade('doc-a', '3', NULL, true);
+      SELECT collaboration.put_work_grade('doc-a', '5', 'Ponovni pregled.', false);
+      COMMIT;
+    `);
+  } finally {
+    await client.end();
+  }
+}
+
+/** The same application reads before the dump and after the restore. */
+async function checkGrade(url: string): Promise<void> {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    await client.query("BEGIN; SET LOCAL ROLE ductus_app");
+    await client.query("SELECT set_config('app.session_token', repeat('A', 43), true)");
+    const teacher = await client.query(`
+      SELECT grade, previous_grade AS previous, reason, published
+        FROM collaboration.read_work_grade_history('doc-a')
+    `);
+    expect(teacher.rows).toEqual([
+      { grade: "3", previous: null, reason: null, published: true },
+      { grade: "5", previous: "3", reason: "Ponovni pregled.", published: false },
+    ]);
+    await client.query("SELECT set_config('app.session_token', repeat('D', 43), true)");
+    const student = await client.query(`
+      SELECT g.grade, g.reason, p.feedback
+        FROM collaboration.read_work_grade('doc-a') g
+        LEFT JOIN collaboration.read_assessment_publication('doc-a') p
+          ON p.id = g.assessment_publication_id
+    `);
+    expect(student.rows).toEqual([{ grade: "3", reason: null, feedback: "Ogledno obrazloženje." }]);
+    await client.query("ROLLBACK");
+  } finally {
+    await client.end();
+  }
+}
+
 const directory = mkdtempSync(join(tmpdir(), "backup-restore-"));
 let backup: CreateBackupResult;
 let backupMs = 0;
@@ -193,6 +275,10 @@ beforeAll(async () => {
       `CREATE DATABASE "${source.source}" TEMPLATE "${source.stackDatabase}"`,
     );
     removedRows[source.name] = await cleanClone(source.url);
+    if (source.name === "main") {
+      await seedGrade(source.url);
+      await checkGrade(source.url);
+    }
   }
   const started = performance.now();
   backup = await createDatabaseBackup({
@@ -265,6 +351,7 @@ describe("database backup and restore (POG-BACKUP)", () => {
         tableSums(target.restored),
       ]);
       expect(after).toEqual(before);
+      if (name === "main") await checkGrade(target.restored);
       expect(before.length).toBeGreaterThan(0);
       expect(before.reduce((total, table) => total + table.rows, 0)).toBeGreaterThan(0);
       const entry = backup.manifest.databases.find((e) => e.name === name);

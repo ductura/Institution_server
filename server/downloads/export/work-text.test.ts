@@ -80,7 +80,7 @@ it.each([4, 5])("writes every part of a v%i work", (schemaVersion) => {
     words.references,
     "1 Uvod",
     "Tvrdnja [1, 5]. [bilješka 1]",
-    "  a. stavka",
+    "  a) stavka",
     "a^2 (1)",
     "Tablica 1. Popis\nA\tB\n1\t2\nIzvor: autor",
     "Slika 1. Karta [slika nije priložena]",

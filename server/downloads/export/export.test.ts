@@ -5,7 +5,14 @@ import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
-import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
+import {
+  MAX_LIST_START,
+  newNodeId,
+  ORDERED_LIST_STYLES,
+  type CanonicalDocumentV4,
+  type CanonicalDocumentV5,
+  type NodeId,
+} from "../../domain/index.ts";
 import { A4_PAGE, xmlEscape } from "./docx.ts";
 import { pageSetupOf } from "./faculty-page.ts";
 import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
@@ -125,27 +132,27 @@ describe("list levels (contract v4 §2.3)", () => {
     ],
   };
 
-  it("numbers each level as Word's multilevel list and restarts the deeper levels", () => {
+  it("numbers each level as the editor does and restarts the deeper levels", () => {
     const markers = buildExportModel(levels, LABELS, { kind: "legacy" }).blocks.map((block) =>
       block.kind === "ordered" || block.kind === "bullet" ? `${block.level}:${block.marker}` : "",
     );
     expect(markers).toEqual([
       "0:1.",
-      "1:a.",
-      "1:b.",
+      "1:a)",
+      "1:b)",
       "2:i.",
       "0:2.",
-      "1:a.",
+      "1:a)",
       "0:•",
       "1:◦",
       "2:▪",
       // A bullet broke the numbered run: the next item starts again.
-      "1:a.",
+      "1:a)",
     ]);
   });
 
   it("counts letters and roman numerals past the first few", () => {
-    expect([1, 26, 27, 28].map((n) => orderedMarker(1, n))).toEqual(["a.", "z.", "aa.", "bb."]);
+    expect([1, 26, 27, 28].map((n) => orderedMarker(1, n))).toEqual(["a)", "z)", "aa)", "bb)"]);
     expect([1, 4, 9, 14, 40].map((n) => orderedMarker(2, n))).toEqual([
       "i.",
       "iv.",
@@ -312,7 +319,13 @@ describe("stored DOCX v5", () => {
     expect(xml).toContain('<w:ind w:left="720"/><w:jc w:val="right"/>');
     expect(xml.match(/<w:b\/><w:strike\/>/g)).toHaveLength(2);
     expect(files.has("word/numbering.xml")).toBe(false);
-    expect(renderWorkOdt(work)).toEqual({ status: "unreadable", reason: "body_invalid" });
+    const odt = renderWorkOdt(work);
+    if (odt.status !== "rendered") throw new Error(odt.reason);
+    expect(odt.snapshotSha256).toBe(frozen.snapshot.sha256);
+    const content = entries(odt.bytes).get("content.xml")!;
+    expect(content).toContain('fo:margin-left="1.2500in" fo:text-align="justify"');
+    expect(content).toContain('fo:margin-left="0.5000in" fo:text-align="end"');
+    expect(content).toContain('style:text-line-through-style="solid"');
   });
   const item = (n: number, level: number, type = "orderedItem") => ({
     type,
@@ -341,15 +354,112 @@ describe("stored DOCX v5", () => {
       '/numbering" Target="numbering.xml"',
     );
     expect([...xml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map((m) => Number(m[1]))).toEqual([
-      1, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+      1, 2, 1, 3, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ]);
     expect(numbering.match(/<w:lvl w:ilvl=/g)).toHaveLength(18);
     expect(numbering).toContain(
       '<w:lvl w:ilvl="8"><w:start w:val="1"/><w:numFmt w:val="lowerRoman"/><w:lvlText w:val="%9."/>',
     );
     expect(numbering).toContain('<w:lvlText w:val="▪"/>');
+    // The editor writes "1.", "a)" and "i.", and starts over at the fourth level.
+    expect(
+      Array.from(numbering.matchAll(/<w:lvlText w:val="(%[^"]+)"/gu), ([, text]) => text),
+    ).toEqual(["%1.", "%2)", "%3.", "%4.", "%5)", "%6.", "%7.", "%8)", "%9."]);
     expect(numbering).toContain('<w:ind w:left="3447" w:hanging="283"/>');
     expect(xml).not.toContain("1. </w:t>");
+  });
+  it("writes the marker and the start of each list (v5 §2.16, §2.17)", () => {
+    const work = input([
+      { ...item(2, 0), listStyle: "decimalParen", start: 5 },
+      { ...item(3, 0), listStyle: "decimalParen" },
+      { ...item(4, 1), listStyle: "upperLetterDot" },
+      { ...item(5, 1), listStyle: "upperRomanDot" },
+      { ...item(6, 0), listStyle: "decimalParen", start: 1 },
+      item(7, 0),
+      { ...item(8, 0, "bulletItem"), listStyle: "dash" },
+      item(10, 0, "bulletItem"),
+      { ...item(11, 1), listStyle: "lowerLetterParen", start: 3 },
+    ]);
+    const files = entries(render(work).bytes);
+    const numbering = files.get("word/numbering.xml")!;
+    const ids = files.get("word/document.xml")!.matchAll(/<w:numId w:val="(\d+)"\/>/g);
+    expect(Array.from(ids, (m) => Number(m[1]))).toEqual([1, 1, 2, 3, 4, 5, 6, 7, 8]);
+    const instances = Array.from(numbering.matchAll(/<w:num .*?<\/w:num>/g), ([xml]) =>
+      [
+        ...xml.matchAll(/w:ilvl="(\d)"|w:(?:startOverride|start|numFmt|lvlText) w:val="([^"]+)"/g),
+      ].map((m) => m[1] ?? m[2]),
+    );
+    expect(instances).toEqual([
+      ["0", "5", "0", "5", "decimal", "%1)"],
+      ["1", "1", "1", "1", "upperLetter", "%2."],
+      ["1", "2", "1", "2", "upperRoman", "%2."],
+      ["0", "1", "0", "1", "decimal", "%1)"],
+      ["0", "2"],
+      ["0", "0", "1", "bullet", "–"],
+      [],
+      ["1", "3"],
+    ]);
+    const odt = renderWorkOdt(work);
+    if (odt.status !== "rendered") throw new Error(odt.reason);
+    const text = entries(odt.bytes)
+      .get("content.xml")!
+      .replace(/<[^>]+>/g, " ");
+    const markers = ["5)", "6)", "A.", "II.", "1)", "2.", "–", "•", "c)"];
+    let at = -1;
+    for (const marker of markers) {
+      at = text.indexOf(marker, at + 1);
+      expect(at, marker).toBeGreaterThan(-1);
+    }
+  });
+  /** Per `w:num` the start it overrides, and which one each paragraph is in. */
+  const numbered = (nodes: unknown[]) => {
+    const files = entries(render(input(nodes)).bytes);
+    const read = (name: string, pattern: RegExp) =>
+      Array.from(files.get(name)!.matchAll(pattern), (m) => Number(m[1]));
+    return {
+      starts: read("word/numbering.xml", /<w:startOverride w:val="(\d+)"\/>/g),
+      ids: read("word/document.xml", /<w:numId w:val="(\d+)"\/>/g),
+    };
+  };
+  it("begins a new list at a start of the same style (v5 §2.17)", () => {
+    expect(numbered([item(2, 0), item(3, 0), { ...item(4, 0), start: 5 }, item(5, 0)])).toEqual({
+      starts: [1, 5],
+      ids: [1, 1, 2, 2],
+    });
+  });
+  it("counts from 1 after the last number, and letters from a after 30 times z (v5 §2.17)", () => {
+    expect(numbered([{ ...item(2, 0), start: MAX_LIST_START }, item(3, 0), item(4, 0)])).toEqual({
+      starts: [MAX_LIST_START, 1],
+      ids: [1, 2, 2],
+    });
+    const letter = (n: number) => ({ ...item(n, 0), listStyle: "upperLetterDot" });
+    const letters = [{ ...letter(2), start: 780 }, letter(3), letter(4), item(5, 0)];
+    expect(numbered(letters)).toEqual({ starts: [780, 1, 783], ids: [1, 2, 2, 3] });
+    const model = buildExportModel(
+      { schemaVersion: 5, sources: [], nodes: letters } as unknown as CanonicalDocumentV5,
+      LABELS,
+      { kind: "legacy" },
+    );
+    expect(model.blocks.map((block) => "marker" in block && block.marker)).toEqual([
+      `${"Z".repeat(30)}.`,
+      "A.",
+      "B.",
+      "783.",
+    ]);
+  });
+  it("keeps every marker short", () => {
+    const longest = (style: (typeof ORDERED_LIST_STYLES)[number]) =>
+      Math.max(
+        ...Array.from({ length: MAX_LIST_START }, (_, i) => orderedMarker(0, i + 1, style).length),
+      );
+    expect(Object.fromEntries(ORDERED_LIST_STYLES.map((s) => [s, longest(s)]))).toEqual({
+      decimalDot: 6,
+      decimalParen: 6,
+      lowerLetterParen: 31,
+      upperLetterDot: 31,
+      lowerRomanDot: 44,
+      upperRomanDot: 44,
+    });
   });
   it("keeps forward references, missing targets and citations in text and footnotes", () => {
     const citation = { type: "citation", sourceId: id(40), locator: "12", via: "A & B" };
@@ -527,6 +637,35 @@ describe("stored DOCX v5", () => {
       expect(lines.find((line) => line.startsWith("Poglavlje: "))).toBe(`Poglavlje: ${reference}`);
     },
   );
+  it("gives an ODT reference the number the ODT prints on the heading, also under a layout", () => {
+    const heading = (n: number, title: string) => ({
+      type: "heading",
+      id: id(n),
+      level: 1,
+      children: [t(title)],
+    });
+    const result = renderWorkOdt({
+      ...input([
+        heading(2, "Sažetak"),
+        heading(3, "Uvod"),
+        { ...paragraph, children: [t("Vidi "), { type: "crossReference", targetId: id(3) }] },
+      ]),
+      pageSetup: {
+        ...A4_PAGE,
+        layout: { numberStart: "intro", numberPosition: "right", romanFront: false },
+      },
+    });
+    if (result.status !== "rendered") throw new Error(result.reason);
+    const lines = entries(result.bytes)
+      .get("content.xml")!
+      .split(/<\/text:[hp]>/u)
+      .map((line) =>
+        Array.from(line.matchAll(/(?:^|>)([^<>]+)(?=<|$)/gu), (match) => match[1]).join(""),
+      );
+    const number = lines.find((line) => line.endsWith("Uvod"))?.replace(/\s*Uvod$/u, "");
+    expect(number).toMatch(/^\d/u);
+    expect(lines).toContain(`Vidi ${number}`);
+  });
   it("rejects invalid v5 values and v5-only fields in v4", () => {
     for (const work of [
       input([{ ...paragraph, indent: 6 }]),
@@ -585,6 +724,8 @@ describe("student print layout", () => {
     citationStyle: null,
     titlePageTemplateId: null,
     declarationId: null,
+    tableLines: "grid" as const,
+    tableWhole: null,
     rules,
   });
   const start = rule("page-number-start-at-intro", true);

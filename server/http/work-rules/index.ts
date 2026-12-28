@@ -63,7 +63,8 @@ export function createWorkRulesRoutesFor({ withActor }: { withActor: WithActor }
         try {
           const result = await workRules.read(token, assignmentId);
           if (result.status !== "read") return sendRefusal(response, result.status);
-          sendJson(response, 200, result.choice);
+          const { choice, inForce, mayChoose, submitted } = result;
+          sendJson(response, 200, { ...choice, inForce, mayChoose, submitted });
         } catch (error) {
           unavailable(response, studentWorkRulesGet.id, error);
         }

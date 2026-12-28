@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ptfos",
   "profil": "ptfos-diplomski",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ptfos/drafts/ptfos-diplomski.json",
-      "sha256": "e22bc1b843336b351be378bc3c5f589d4d52b9077269440b4deb94d37f329b14"
+      "sha256": "19f2de808c907e44ebeb7d400c582a28853e81707de7ffe7f3d5a50c6b458bc7"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
       "sha256": "7f31be75164ca9ded88b432fabbc6e2fb639a4766875ac7698159cccbceca94d",
       "sourceId": "ptfos-upute-diplomski-2020"
+    },
+    {
+      "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+      "sha256": "85f80e892c136ff52e2fe39a07a00989abd88e07520a736d4b3f5a07aa3beb78",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024"
     }
   ],
   "pravila": [
@@ -28,7 +33,7 @@
       "podrucje": "format",
       "opis": "Format papira",
       "vrijednost": "A4",
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "pogl. Izgled rada"
@@ -41,7 +46,7 @@
       "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "pogl. Izgled rada",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--margins",
@@ -53,7 +58,7 @@
         "bottom": 2.5,
         "left": 3
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "pogl. Izgled rada"
@@ -66,7 +71,7 @@
       "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "pogl. Izgled rada",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--font",
@@ -76,7 +81,7 @@
         "Arial",
         "Calibri"
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "pogl. Oblikovanje teksta"
@@ -89,7 +94,7 @@
       "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "pogl. Oblikovanje teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--font-size",
@@ -99,7 +104,7 @@
         11,
         12
       ],
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "pogl. Oblikovanje teksta"
@@ -112,14 +117,14 @@
       "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "pogl. Oblikovanje teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--justify",
       "podrucje": "format",
       "opis": "Obostrano poravnanje",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "pogl. Oblikovanje teksta"
@@ -132,14 +137,14 @@
       "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "pogl. Oblikovanje teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--line-spacing",
       "podrucje": "format",
       "opis": "Prored",
       "vrijednost": 1.5,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "pogl. Oblikovanje teksta"
@@ -152,7 +157,7 @@
       "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "pogl. Oblikovanje teksta",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--abstract-length",
@@ -162,7 +167,7 @@
         "hrMax": 200,
         "bilingual": true
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "Uvodni dio, II. Temeljna dokumentacijska kartica"
@@ -175,7 +180,7 @@
       "quote": "Sažetak uključuje osnovne zadatke, metode rada i zaključke u maksimalno 200 riječi",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "Uvodni dio, II. Temeljna dokumentacijska kartica",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--keywords",
@@ -184,7 +189,7 @@
       "vrijednost": {
         "max": 5
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "Uvodni dio, II. Temeljna dokumentacijska kartica"
@@ -197,7 +202,7 @@
       "quote": "Poslije sažetka valja navesti do pet ključnih riječi",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "Uvodni dio, II. Temeljna dokumentacijska kartica",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--page-count",
@@ -207,7 +212,7 @@
         "min": 30,
         "max": 50
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "Oblikovanje teksta, opseg rada"
@@ -232,7 +237,7 @@
           "figure": "below"
         }
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "Slike, tablice, formule, mjerne jedinice"
@@ -245,14 +250,14 @@
       "quote": "Naslov tablice piše se iznad same tablice, a naslov slike ispod slike.",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "Slike, tablice, formule, mjerne jedinice",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--element-sources",
       "podrucje": "format",
       "opis": "Citat uz naslov preuzete slike ili tablice",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "Slike, tablice, formule, mjerne jedinice"
@@ -265,14 +270,14 @@
       "quote": "Naslovi slika i tablica preuzetih iz stručne literature moraju biti popraćeni odgovarajućim literaturnim citatom",
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "Slike, tablice, formule, mjerne jedinice",
-      "scored": true
+      "scored": false
     },
     {
       "id": "ptfos-diplomski--access-date",
       "podrucje": "citation",
       "opis": "Datum pristupa mrežnom izvoru",
       "vrijednost": true,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
         "lokator": "Literatura, Mrežni izvori"
@@ -313,6 +318,405 @@
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "Osnovni dio",
       "scored": false
+    },
+    {
+      "id": "ptfos-diplomski--paper-size-2024",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled rada"
+      },
+      "ruleId": "ptfos-diplomski--paper-size-2024",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled rada",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--margins-2024",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled rada"
+      },
+      "ruleId": "ptfos-diplomski--margins-2024",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled rada",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--font-2024",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled teksta"
+      },
+      "ruleId": "ptfos-diplomski--font-2024",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Times New Roman, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--font-size-2024",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled teksta"
+      },
+      "ruleId": "ptfos-diplomski--font-size-2024",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Times New Roman, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--line-spacing-2024",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled teksta"
+      },
+      "ruleId": "ptfos-diplomski--line-spacing-2024",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Times New Roman, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--justify-2024",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled teksta"
+      },
+      "ruleId": "ptfos-diplomski--justify-2024",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za unos teksta koristi se font Times New Roman, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--footnote-size-2024",
+      "podrucje": "format",
+      "opis": "Veličina slova bilježaka",
+      "vrijednost": [
+        10
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled teksta"
+      },
+      "ruleId": "ptfos-diplomski--footnote-size-2024",
+      "checkId": "footnote-size",
+      "label": "Veličina slova bilježaka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst bilježaka, tekst zaglavlja i podnožja: 10 pt, jednostruki prored",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--footnote-spacing-2024",
+      "podrucje": "format",
+      "opis": "Prored bilježaka",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled teksta"
+      },
+      "ruleId": "ptfos-diplomski--footnote-spacing-2024",
+      "checkId": "footnote-spacing",
+      "label": "Prored bilježaka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst bilježaka, tekst zaglavlja i podnožja: 10 pt, jednostruki prored",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--page-numbers-2024",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Zaglavlje i podnožje"
+      },
+      "ruleId": "ptfos-diplomski--page-numbers-2024",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U podnožju stranice, s centralnim poravnanjem, upisuje se tekući broj stranice.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Zaglavlje i podnožje",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--page-number-start-at-intro-2024",
+      "podrucje": "format",
+      "opis": "Numeracija od osnovnog dijela",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. A, Osnovni dio"
+      },
+      "ruleId": "ptfos-diplomski--page-number-start-at-intro-2024",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeracija od osnovnog dijela",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeracija stranica počinje od osnovnog dijela.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. A, Osnovni dio",
+      "scored": false
+    },
+    {
+      "id": "ptfos-diplomski--toc-2024",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. A, VI. Sadržaj"
+      },
+      "ruleId": "ptfos-diplomski--toc-2024",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Ova stranica sadrži naslove poglavlja i potpoglavlja s brojevima stranica na kojima se nalaze.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. A, VI. Sadržaj",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--heading-rules-2024",
+      "podrucje": "structure",
+      "opis": "Veličina naslova potpoglavlja",
+      "vrijednost": {
+        "levels": {
+          "2": {
+            "size": 14
+          },
+          "3": {
+            "size": 14
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Izgled teksta"
+      },
+      "ruleId": "ptfos-diplomski--heading-rules-2024",
+      "checkId": "heading-rules",
+      "label": "Veličina naslova potpoglavlja",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "naslove podpoglavlja (2.1. , 2.3.1.): 14 pt; podebljano",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Izgled teksta",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--required-sections-2024",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja",
+      "vrijednost": [
+        "uvod",
+        "teorijski dio",
+        "eksperimentalni dio",
+        "rezultati",
+        "rasprava",
+        "zakljucak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. A, Osnovni dio"
+      },
+      "ruleId": "ptfos-diplomski--required-sections-2024",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad koji je koncipiran kao sustavni pregled literature sadrži poglavlja 1, 2, 6, i 7, dok završni odnosno diplomski rad koji ima i praktični dio sadrži sva navedena poglavlja.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. A, Osnovni dio",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--element-caption-rules-2024",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Slike, tablice, formule"
+      },
+      "ruleId": "ptfos-diplomski--element-caption-rules-2024",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad same tablice, a naslov slike ispod slike.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Slike, tablice, formule",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--element-sources-2024",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu sliku i tablicu",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Slike, tablice, formule"
+      },
+      "ruleId": "ptfos-diplomski--element-sources-2024",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu sliku i tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako su preuzete iz literature, naslovi slika i tablica moraju biti popraćeni odgovarajućim literaturnim citatom.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Slike, tablice, formule",
+      "scored": false
+    },
+    {
+      "id": "ptfos-diplomski--citation-style-2024",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvard)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. B, Literaturni citati"
+      },
+      "ruleId": "ptfos-diplomski--citation-style-2024",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvard)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se citira prema Harvard stilu",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. B, Literaturni citati",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--abstract-length-2024",
+      "podrucje": "scope",
+      "opis": "Sažetak do 200 riječi (hrvatski i engleski)",
+      "vrijednost": {
+        "hrMax": 200,
+        "enMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. A, II. Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "ptfos-diplomski--abstract-length-2024",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 200 riječi (hrvatski i engleski)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak uključuje osnovne namjere, metode rada i zaključke u maksimalno 200 riječi, a piše se u jednom odlomku.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. A, II. Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--keywords-2024",
+      "podrucje": "scope",
+      "opis": "Najviše pet ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "pogl. A, II. Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "ptfos-diplomski--keywords-2024",
+      "checkId": "keywords",
+      "label": "Najviše pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Poslije sažetka navesti do pet ključnih riječi, odvojenih zarezom.",
+      "sourceId": "ptfos-upute-zavrsni-diplomski-2024",
+      "sourcePage": "pogl. A, II. Temeljna dokumentacijska kartica",
+      "scored": true
     }
   ]
 }

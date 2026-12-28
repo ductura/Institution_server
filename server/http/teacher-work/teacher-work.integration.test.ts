@@ -150,16 +150,16 @@ it("maps ZD401, other errors and malformed rows", async () => {
 // ARH-E5: the style for one work, for a teacher or mentor of it: the current one of the
 // institution, and in v2 (D-332) the one of the work, frozen by its submission.
 describe.each([
-  ["citation-style", "app.work_citation_style("],
-  ["citation-style/v2", "app.work_submitted_citation_style("],
-])("GET …/%s", (path, call) => {
+  ["citation-style", "app.work_citation_style(", {}],
+  ["citation-style/v2", "app.work_submitted_citation_style(", { printVersion: 4 }],
+])("GET …/%s", (path, call, printed) => {
   const styleUrl = (url: (id: string) => string, id = DOCUMENT) => `${url(id)}/${path}`;
 
   it("gives the name of the style and nothing else, whatever else the row holds", async () => {
-    const { url, spy } = await fixture(async () => [row({ style: "apa" })]);
+    const { url, spy } = await fixture(async () => [row({ style: "apa", printVersion: 4 })]);
     const response = await get(styleUrl(url));
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ citationStyle: "apa" });
+    expect(await response.json()).toEqual({ citationStyle: "apa", ...printed });
     expect(spy.mock.calls).toEqual([[expect.stringContaining(call), [DOCUMENT]]]);
   });
 
@@ -187,7 +187,7 @@ describe.each([
       throw refusal("XX000");
     };
     expect(await status()).toBe(503);
-    for (const rows of [[], [{ style: 7 }], [{ style: "bogus" }]]) {
+    for (const rows of [[], [{ style: 7 }], [{ style: "bogus", printVersion: 1 }]]) {
       answer = () => rows;
       expect(await status()).toBe(503);
     }
@@ -204,7 +204,11 @@ describe("GET …/submissions/citation-styles", () => {
     assignmentId: ASSIGNMENT,
     submissionId,
     style,
+    printVersion: 2,
   });
+  // R-189: the build that took a submission; none for one from before the record.
+  const BUILD = { apiVersion: "1.480.0", componentsSha256: "a".repeat(64) };
+  const UNRECORDED = { apiVersion: null, componentsSha256: null };
   // The lookup of the ids to show is its own statement; here every id is shown as it is.
   const answering = (rows: object[]) => async (sql: string, values?: readonly unknown[]) => {
     if (sql.includes("app.work_submission_citation_styles(")) return rows;
@@ -212,10 +216,15 @@ describe("GET …/submissions/citation-styles", () => {
     return (values?.[1] as string[]).flatMap((id) => resolved(id));
   };
 
-  it("gives the id and the style of every submission and nothing else", async () => {
+  it("gives the id, the style and the version of every submission and nothing else", async () => {
     const { url } = await fixture(
       answering([
-        { ...submitted(FIRST, "apa"), requestedAt: "2026-10-01T10:00:00.000Z" },
+        {
+          ...submitted(FIRST, "apa"),
+          ...BUILD,
+          buildCommit: "0123456",
+          requestedAt: "2026-10-01T10:00:00.000Z",
+        },
         submitted(SECOND, "ieee"),
       ]),
     );
@@ -223,8 +232,8 @@ describe("GET …/submissions/citation-styles", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       submissions: [
-        { submissionId: FIRST, citationStyle: "apa" },
-        { submissionId: SECOND, citationStyle: "ieee" },
+        { submissionId: FIRST, citationStyle: "apa", printVersion: 2, ...BUILD },
+        { submissionId: SECOND, citationStyle: "ieee", printVersion: 2, ...UNRECORDED },
       ],
     });
   });

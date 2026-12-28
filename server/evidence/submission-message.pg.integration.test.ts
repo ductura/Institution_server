@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../test-support/database/index.ts";
 import type { WithActor } from "../database/index.ts";
+import { RECORDED_PRINT_VERSION } from "../domain/index.ts";
 
 import { type SubmissionDependencies, submitWork } from "./submission.ts";
 
@@ -118,4 +119,39 @@ describe("the message to the mentor with the click", () => {
     expect(await submit("e\u0301")).toEqual({ status: "invalid" });
     expect(await rows()).toEqual({ requests: 0, messages: [] });
   });
+});
+
+// LEKTA-INACICA-ISPISA (DAN-1684, attack plan Ductus#2102, tests 1 and 4).
+it("records with the click the version our printing has now, and a repeated click changes nothing", async () => {
+  const recorded = async () =>
+    (
+      await db.query<{ v: number | null }>(
+        "SELECT print_version AS v FROM evidence.submission_request WHERE document_id = 'doc-a'",
+      )
+    ).rows.map(({ v }) => v);
+  await submit(null);
+  expect(await recorded()).toEqual([RECORDED_PRINT_VERSION]);
+  await submit();
+  expect(await recorded()).toEqual([RECORDED_PRINT_VERSION]);
+});
+
+// R-189: the build named by the server is recorded with the click; without one nothing is.
+it("records with the click the build of the server, and a later one changes nothing", async () => {
+  const recorded = async () =>
+    (
+      await db.query<Record<string, string | null>>(
+        `SELECT api_version AS "apiVersion", build_commit AS commit, components_sha256 AS "componentsSha256"
+           FROM evidence.submission_request WHERE document_id = 'doc-a'`,
+      )
+    ).rows;
+  const click = (apiVersion: string, commit: string | null) =>
+    submitWork({ ...deps, build: { apiVersion, commit, componentsSha256: "a".repeat(64) } }, ANA, {
+      documentId: "doc-a",
+      revision: 1,
+    }).catch(() => undefined);
+  const first = { apiVersion: "1.480.0", commit: null, componentsSha256: "a".repeat(64) };
+  await click("1.480.0", null);
+  expect(await recorded()).toEqual([first]);
+  await click("1.480.0", "0123456");
+  expect(await recorded()).toEqual([first]);
 });

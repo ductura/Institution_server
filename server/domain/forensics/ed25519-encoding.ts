@@ -95,11 +95,12 @@ export function isSoundEd25519Point(point: Uint8Array): boolean {
 
 /** `R || S` with a sound `R` and `S` below the group order. */
 export function isCanonicalEd25519Signature(signature: Uint8Array): boolean {
-  return (
-    signature.byteLength === 64 &&
-    littleEndian(signature.subarray(32)) < GROUP_ORDER &&
-    isSoundEd25519Point(signature.subarray(0, 32))
-  );
+  return hasCanonicalEd25519Scalar(signature) && isSoundEd25519Point(signature.subarray(0, 32));
+}
+
+/** 64 bytes whose `S` is below the group order; says nothing about `R`. */
+export function hasCanonicalEd25519Scalar(signature: Uint8Array): boolean {
+  return signature.byteLength === 64 && littleEndian(signature.subarray(32)) < GROUP_ORDER;
 }
 
 /** The 32 bytes of the key of an Ed25519 SPKI, or null for anything else. */

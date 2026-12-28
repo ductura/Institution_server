@@ -430,6 +430,7 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "support.network-tools.get",
       "support.problem-report-status.post",
       "support.problem-reports.get",
+      "work.retention.get",
     ]);
     expect([...SIGNED_IN_TEACHER_ROUTE_IDS].sort()).toEqual([
       "course.weekly-plan-material.get",
@@ -449,7 +450,9 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "support.problem-report-status.post",
       "support.problem-reports.get",
       "teacher.course-action-log.get",
+      "work.export-pdf-with-uncited.get",
       "work.export-pdf.get",
+      "work.retention.get",
     ]);
   });
 });
@@ -603,6 +606,7 @@ describe("the gated routes", () => {
   it("teacher's routes: the supervised work, the replay and practice are covered", () => {
     for (const id of [
       "work.export-pdf.get",
+      "work.export-pdf-with-uncited.get",
       "teacher.course-action-log.get",
       "practice.placements.get",
       "practice.entries.get",

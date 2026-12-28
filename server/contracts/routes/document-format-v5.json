@@ -5,10 +5,48 @@
   "paragraphAlignments": ["left", "center", "right", "justify"],
   "maxParagraphIndent": 5,
   "listLevels": 9,
+  "orderedListStyles": [
+    "decimalDot",
+    "decimalParen",
+    "lowerLetterParen",
+    "upperLetterDot",
+    "lowerRomanDot",
+    "upperRomanDot"
+  ],
+  "bulletListStyles": ["disc", "circle", "square", "dash"],
+  "maxListStart": 32767,
   "maxImageAltCodePoints": 500,
   "columnWidthUnit": 100,
   "minColumnWidth": 10,
+  "minTableWidthPercent": 20,
+  "minTableColumnPercent": 5,
+  "tableAlignments": ["center", "right"],
+  "maxRowHeightPt": 400,
+  "columnAlignments": ["left", "center", "right"],
+  "cellVerticalAlignments": ["top", "center", "bottom"],
   "chartKinds": ["bar", "line"],
+  "sourceRequired": ["id", "type", "title"],
+  "sourceOptional": ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
+  "sourceTypeFields": {
+    "book": { "complete": ["authors", "year", "title", "place", "publisher"], "other": [] },
+    "article": {
+      "complete": ["authors", "year", "title", "journal"],
+      "other": ["volume", "issue"]
+    },
+    "chapter": {
+      "complete": ["authors", "year", "title", "editors", "bookTitle", "place", "publisher"],
+      "other": []
+    },
+    "web": { "complete": ["authors", "year", "title", "url", "accessed"], "other": [] }
+  },
+  "maxSourceEditionCodePoints": 100,
+  "maxSourceSeriesCodePoints": 300,
+  "maxSourceDoiLength": 300,
+  "maxSourceTranslators": 20,
+  "citationAddedFields": ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
+  "citationLocatorKinds": ["page", "chapter", "article", "paragraph", "point"],
+  "maxCitationAffixCodePoints": 200,
+  "maxCitationAlso": 19,
   "markOrder": [
     "bold",
     "italic",

@@ -508,6 +508,8 @@ const MovePlace = closed({
 const BlockMove = closed({
   nodeId: Type.String({ minLength: 1, maxLength: 64 }),
   state: literals(["moved", "changed"]),
+  /** Only with changed: the text is the same, the marker or the start of the list item is another (v5 §2.16, §2.17). */
+  formatting: Type.Optional(Type.Literal(true)),
   from: MovePlace,
   to: MovePlace,
 });
@@ -592,6 +594,31 @@ const StructuredChangeBlock = Type.Union([
     headerFill: Type.Optional(Type.String()),
     /** v5 §2.5; absent means columns of equal width. */
     columnWidths: Type.Optional(Type.Array(Type.Integer({ minimum: 10 }), { minItems: 1 })),
+    /** v5 §2.8 to §2.11: the look of the table; absent means as wide as the text, rows by their text, left. */
+    widthPercent: Type.Optional(Type.Integer({ minimum: 20, maximum: 99 })),
+    align: Type.Optional(Type.Union([Type.Literal("center"), Type.Literal("right")])),
+    rowHeights: Type.Optional(
+      Type.Array(Type.Integer({ minimum: 0, maximum: 400 }), { minItems: 1 }),
+    ),
+    columnAligns: Type.Optional(
+      Type.Array(
+        Type.Union([Type.Literal("left"), Type.Literal("center"), Type.Literal("right")]),
+        { minItems: 1 },
+      ),
+    ),
+    /** v5 §2.14 and §2.15: absent means at the top, and every cell as its column and its table. */
+    verticalAlign: Type.Optional(Type.Union([Type.Literal("center"), Type.Literal("bottom")])),
+    cellAligns: Type.Optional(
+      Type.Array(
+        closed({
+          column: TableCellIndex,
+          row: TableCellIndex,
+          horizontal: Type.Optional(literals(["left", "center", "right"])),
+          vertical: Type.Optional(literals(["top", "center", "bottom"])),
+        }),
+        { minItems: 1 },
+      ),
+    ),
     cellFills: Type.Optional(
       Type.Array(
         closed({

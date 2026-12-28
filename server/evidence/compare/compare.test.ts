@@ -29,6 +29,7 @@ import {
   InMemoryEvidencePayloadStore,
 } from "../../external/storage/index.ts";
 import { buildV2Work } from "../../../test-support/v2-work/index.ts";
+import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 
 import {
   compareStructuredWorkVersions,
@@ -176,6 +177,38 @@ async function depsOf(record: Built, answer?: ReplaySourceResult) {
 }
 
 describe("compareWorkVersions", () => {
+  it("answers the same when reads end in reverse order", async () => {
+    const deps = await depsOf(threeRevisions());
+    const reads = reversedReads(deps.payloads.readImmutable, ({ segmentHash }) => segmentHash);
+    const reversed = { ...deps, payloads: { readImmutable: reads.read } };
+    const result = await compareWorkVersions(reversed, DOCUMENT, 1, 3);
+    expect(result.status).toBe("ok");
+    expect(result).toStrictEqual(await compareWorkVersions(deps, DOCUMENT, 1, 3));
+    expect(reads.seen.peak).toBeGreaterThan(1);
+  });
+
+  it("stops at the earliest segment that cannot be read, with its reason", async () => {
+    const record = threeRevisions();
+    const deps = await depsOf(record);
+    const answers = new Map<string, Awaited<ReturnType<typeof deps.payloads.readImmutable>>>([
+      [record.hashes[1]!, { status: "not_found" }],
+      [record.hashes[2]!, { status: "unavailable", reason: "timeout" }],
+    ]);
+    const reads = reversedReads(
+      async (locator: Parameters<typeof deps.payloads.readImmutable>[0]) =>
+        answers.get(locator.segmentHash) ?? deps.payloads.readImmutable(locator),
+      ({ segmentHash }) => segmentHash,
+    );
+    expect(
+      await compareWorkVersions(
+        { ...deps, payloads: { readImmutable: reads.read } },
+        DOCUMENT,
+        1,
+        3,
+      ),
+    ).toStrictEqual({ status: "unavailable", reason: "payload_missing" });
+  });
+
   it("answers the difference by blocks between any two revisions of the record", async () => {
     const deps = await depsOf(threeRevisions());
     expect(await compareWorkVersions(deps, DOCUMENT, 1, 3)).toStrictEqual({
@@ -625,10 +658,27 @@ describe("compareStructuredWorkVersions", () => {
           }),
         ]),
       );
-      expect(await compareWorkVersions(deps, DOCUMENT, 2, 5)).toEqual({
-        status: "unavailable",
-        reason: "document_unreadable",
-      });
+
+      // The older answer has four kinds of block only: there the same block is a paragraph of text.
+      const plain = await compareWorkVersions(deps, DOCUMENT, 2, 5);
+      if (plain.status !== "ok") throw new Error("expected text blocks");
+      const textOf = (block: { rows?: string[][]; text?: string }) =>
+        block.rows?.map((row) => row.join("\t")).join("\n") ?? block.text;
+      expect(plain.blocks).toEqual(
+        expect.arrayContaining([
+          { kind: "paragraph", text: textOf(shape), change: "removed" },
+          { kind: "paragraph", text: textOf(after), change: "added" },
+        ]),
+      );
+      expect(plain.moves).toEqual(result.moves);
+
+      // Between revisions 4 and 5 nothing else changes, and that is still a difference.
+      const alone = await compareWorkVersions(deps, DOCUMENT, 4, 5);
+      if (alone.status !== "ok") throw new Error("expected text blocks");
+      expect(alone.blocks.filter(({ change }) => change !== "unchanged")).toEqual([
+        { kind: "paragraph", text: textOf(shape), change: "removed" },
+        { kind: "paragraph", text: textOf(after), change: "added" },
+      ]);
     },
   );
 });

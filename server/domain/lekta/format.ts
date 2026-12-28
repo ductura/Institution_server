@@ -9,6 +9,8 @@
 // sections with their terms, heading rules by level, null where the source
 // states no value); a value that nests deeper or is larger than the bounds
 // below is left out of the list rather than sent in part.
+import { tableLinesOf, type TableLines } from "./table-lines.ts";
+import { tableWholeOf, type TableWhole } from "./table-whole.ts";
 import type { LektaRules } from "./history.ts";
 import type { LektaRule } from "./package.ts";
 
@@ -49,6 +51,9 @@ export type FacultyFormat = {
   /** Ids of the faculty's title-page template and declaration (SRV-LEKTA-OSVJEZI); null: none. */
   titlePageTemplateId: string | null;
   declarationId: string | null;
+  tableLines: TableLines;
+  /** Whether a table that fits a page stays whole on it; null: the instructions do not say. */
+  tableWhole: TableWhole | null;
   rules: FacultyRule[];
 };
 
@@ -131,6 +136,8 @@ export function facultyFormatOf(profileId: string, pkg: LektaRules): FacultyForm
         : null,
     titlePageTemplateId: pkg.naslovnicaId ?? null,
     declarationId: pkg.izjavaId ?? null,
+    tableLines: tableLinesOf(profileId),
+    tableWhole: tableWholeOf(profileId),
     rules: pkg.pravila
       .map(ruleOf)
       .filter((rule): rule is FacultyRule => rule !== null)

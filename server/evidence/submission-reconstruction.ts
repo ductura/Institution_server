@@ -26,7 +26,6 @@ import {
 } from "../domain/forensics/evidence-receipt.ts";
 import {
   EVIDENCE_VERIFICATION_UNAVAILABLE,
-  verifySignedEvidenceReceiptV2,
   type EvidenceDomainKey,
 } from "../domain/forensics/evidence-receipt-verifier.ts";
 import type { EvidenceStepReplayerV2 } from "../domain/forensics/evidence-replay-v2.ts";
@@ -39,6 +38,8 @@ import {
 } from "../domain/index.ts";
 
 import { capturingSheetReplayer } from "./sheet/index.ts";
+import { createReceiptRunVerifier } from "./receipt-run/index.ts";
+import { replayInTurns, replayWithinBudget, type ReplayBudget } from "./replay-turns/index.ts";
 import { slidesStepReplayer } from "./slides/index.ts";
 import {
   reconstructAndCompareEvidence,
@@ -115,6 +116,7 @@ export function submissionReceiptCheck(
   keys: readonly EvidenceDomainKey[],
 ): EvidenceReceiptCheck {
   let previousRevision = 0;
+  const verify = createReceiptRunVerifier();
   return async ({ receipt, index, evidencePackageId, segmentSha256, previousReceiptId }) => {
     if (!isStoredReceipt(receipt)) return { status: "mismatch" };
     const payload = storedPayload(receipt.receiptPayload);
@@ -136,7 +138,7 @@ export function submissionReceiptCheck(
     ) {
       return { status: "mismatch" };
     }
-    const verified = await verifySignedEvidenceReceiptV2(
+    const verified = await verify(
       signed,
       {
         documentId: record.documentId,
@@ -280,8 +282,8 @@ export async function reconstructTextSubmission<TV1, TV2, TV3, TV4 = unknown, TV
 /**
  * F4S-REPLAY: how long the replay of one submission of a slides or
  * spreadsheet work may run, from its first event. Each event is bounded by its
- * own size (`applySlideSteps`, `applySheetSteps`) and the replay yields to
- * other requests between events (the hash of each event is awaited), so a
+ * own size (`applySlideSteps`, `applySheetSteps`) and the replay gives
+ * other requests a turn while it works (`replay-turns`), so a
  * long record no longer holds the server; this bound keeps it from taking an
  * unbounded share of it. Past it the outcome is `unavailable`: the check
  * could not be made in time, which is never a verdict on the record.
@@ -292,42 +294,12 @@ export const SUBMISSION_REPLAY_BUDGET_MS = 30_000;
 export const REPLAY_BUDGET_EXCEEDED = "replay_budget_exceeded";
 
 /** A replay budget: a limit in milliseconds and the clock it is read on (tests pass their own). */
-export type SubmissionReplayBudget = { limitMs: number; now: () => number };
+export type SubmissionReplayBudget = ReplayBudget;
 
 const DEFAULT_REPLAY_BUDGET: SubmissionReplayBudget = {
   limitMs: SUBMISSION_REPLAY_BUDGET_MS,
   now: () => performance.now(),
 };
-
-/**
- * The replayer, stopped before an event once the budget is spent. The stop is
- * a throw, which the replay reports as a refused event; `exceeded` tells the
- * caller it was the budget, so the outcome becomes `unavailable` instead.
- */
-function withReplayBudget<TDocument>(
-  replayer: EvidenceStepReplayerV2<TDocument>,
-  budget: SubmissionReplayBudget,
-): { replayer: EvidenceStepReplayerV2<TDocument>; exceeded: () => boolean } {
-  let startedAt: number | null = null;
-  let exceeded = false;
-  return {
-    replayer: {
-      transactionFormat: replayer.transactionFormat,
-      load: (canonical) => replayer.load(canonical),
-      apply(document, event) {
-        const now = budget.now();
-        startedAt ??= now;
-        if (exceeded || now - startedAt > budget.limitMs) {
-          exceeded = true;
-          throw new Error(REPLAY_BUDGET_EXCEEDED);
-        }
-        return replayer.apply(document, event);
-      },
-      toCanonical: (document) => replayer.toCanonical(document),
-    },
-    exceeded: () => exceeded,
-  };
-}
 
 async function reconstructWith<TDocument>(
   replayer: EvidenceStepReplayerV2<TDocument>,
@@ -340,14 +312,14 @@ async function reconstructWith<TDocument>(
   record: SubmissionRecord,
 ): Promise<EvidenceReconstructionOutcome> {
   const bounded =
-    dependencies.budget === undefined ? null : withReplayBudget(replayer, dependencies.budget);
+    dependencies.budget === undefined ? null : replayWithinBudget(replayer, dependencies.budget);
   const outcome = await reconstructAndCompareEvidence(
     {
       chain: {
         readChain: async () => ({ status: "found", head: record.head, segments: record.segments }),
       },
       payloads: dependencies.payloads,
-      replayer: bounded?.replayer ?? replayer,
+      replayer: bounded?.replayer ?? replayInTurns(replayer),
       receipts: submissionReceiptCheck(record, dependencies.keys),
     },
     {

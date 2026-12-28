@@ -10,6 +10,7 @@ export {
   workAttachmentPost,
   workAttachmentSvgGet,
   workAttachmentSvgPost,
+  workAttachmentsUsageGet,
 } from "./attachments.ts";
 export { downloadsRoutes } from "./downloads.ts";
 export { receiptPdfRoutes } from "./receipt-pdf.ts";
@@ -90,6 +91,8 @@ export {
   BIBLIOGRAPHY_TEXT_MAX,
   studentSourcesRoutes,
   WorkSourceRecord,
+  WorkSourceRecordV5,
+  WorkSourceV5,
 } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {
@@ -101,10 +104,13 @@ export { SourceProof, sourceProofsRoutes } from "./source-proofs.ts";
 export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
+export { replayMomentsRoutes } from "./replay-moments.ts";
+export { VERSION_NOTE_MAX, versionNotesRoutes } from "./version-notes.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
 export { workExportOdtRoutes } from "./work-export-odt.ts";
 export { workExportTextRoutes } from "./work-export-text.ts";
 export { workExportRulesRoutes } from "./work-export-rules.ts";
+export { workPageShapeRoutes } from "./work-page-shape.ts";
 export { workExportSheetCsvRoutes } from "./work-export-sheet-csv.ts";
 export { workExportSheetXlsxRoutes } from "./work-export-sheet-xlsx.ts";
 export { workExportSlidesRoutes } from "./work-export-slides.ts";
@@ -340,6 +346,9 @@ export {
   studentWorkRulesGet,
   studentWorkRulesPut,
   WORK_RULES_MODES,
+  WORK_RULES_REASONS,
+  WORK_RULES_SOURCES,
+  WorkRulesAnswer,
   WorkRulesChoice,
   WorkRulesChoiceInput,
   WorkRulesMode,
@@ -533,10 +542,12 @@ export {
   CALENDAR_FEED_PAST_DAYS,
   CALENDAR_FEED_PUBLIC_PATH,
   CALENDAR_FEED_TOKEN_PATTERN,
+  CalendarFeedCourses,
   CalendarFeedCreated,
   CalendarFeedState,
   calendarFeedRoutes,
   publicCalendarFeedGet,
+  studentCalendarFeedCoursesPost,
   studentCalendarFeedDelete,
   studentCalendarFeedGet,
   studentCalendarFeedPost,
@@ -568,6 +579,7 @@ export {
 } from "./evidence-log.ts";
 export { questionnaireResponsesRoutes } from "./questionnaire-responses.ts";
 export { questionnaireExportRoutes } from "./questionnaire-export.ts";
+export { questionnaireResultsRoutes } from "./questionnaire-results.ts";
 export { collaborationSuggestionsRoutes } from "./collaboration-suggestions.ts";
 export { qualitativeMaterialsRoutes } from "./qualitative-materials.ts";
 export {
@@ -686,6 +698,7 @@ export {
   teacherConsultationMinutesRoutes,
 } from "./teacher-consultation-minutes.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
+export { workRetentionRoutes } from "./work-retention.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export { workRubricAidRoutes } from "./work-rubric-aid.ts";
 export {
@@ -947,6 +960,17 @@ export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding
 export { institutionAppointmentRoutes } from "./institution-appointments.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+export {
+  ROLE_ENDS_PAGE,
+  ROLE_EXPIRIES_DAYS,
+  roleEndsRoutes,
+  roleExpiriesGet,
+  roleExpiryGet,
+  workWithoutRoleGet,
+} from "./role-ends.ts";
+// IDN-1-SRV: the institution confirms a student's study status.
+export { studyConfirmationRoutes, studyStatusGet, studyStatusPost } from "./study-confirmation.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,

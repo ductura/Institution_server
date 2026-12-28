@@ -100,6 +100,14 @@ const CONTENTS: MyDataContents = {
       body: "Predala sam nacrt.",
     },
   ],
+  versionNotes: [
+    {
+      documentId: "doc-a",
+      assignmentId: "00000000-0000-4000-8000-0000000004a1",
+      revision: 3,
+      note: "Prije mentorovih primjedbi",
+    },
+  ],
 };
 
 let running: Running | undefined;

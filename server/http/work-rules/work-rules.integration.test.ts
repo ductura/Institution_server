@@ -2,9 +2,11 @@
 // server with the real pipeline, over a fake transaction. The database decides who may read and
 // write (346-work-rules-choice.sql); here: what reaches it, and how its answers map. Invented
 // values only.
+import { Value } from "@sinclair/typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 
-import type { WithActor } from "../../database/index.ts";
+import { WORK_RULES_REASONS, WORK_RULES_SOURCES, WorkRulesAnswer } from "../../contracts/index.ts";
+import { RULES_REASONS, RULES_SOURCES, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createWorkRulesRoutesFor } from "./index.ts";
@@ -24,11 +26,26 @@ afterEach(async () => {
 
 const failure = (code: string) => Object.assign(new Error(code), { code });
 
-async function serve(answer: object[] | Error) {
+/** Rows of app.my_work_rules and app.my_submitted_rules_origin. */
+const IN_FORCE = {
+  profileId: null,
+  source: "none",
+  reason: "offered",
+  confirmed: null,
+  offered: ["efzg-zavrsni"],
+};
+
+async function serve(
+  answer: object[] | Error,
+  inForce: object = IN_FORCE,
+  submitted: object[] = [],
+) {
   const query = vi.fn(async (sql: string, values?: readonly unknown[]) => {
     void sql;
     void values;
     if (answer instanceof Error) throw answer;
+    if (sql.includes("app.my_work_rules")) return [{ mayChoose: true, ...inForce }];
+    if (sql.includes("app.my_submitted_rules_origin")) return submitted;
     return answer;
   });
   const withActor: WithActor = (token, run) => {
@@ -60,7 +77,13 @@ it("reads unit while nothing is stored, and the stored choice after a save", asy
   const read = await unit.get();
   expect(read.status).toBe(200);
   expect(read.headers.get("cache-control")).toBe("no-store");
-  expect(await read.json()).toEqual({ mode: "unit", profileId: null });
+  expect(await read.json()).toEqual({
+    mode: "unit",
+    profileId: null,
+    inForce: IN_FORCE,
+    mayChoose: true,
+    submitted: null,
+  });
   expect(unit.query).toHaveBeenCalledWith(expect.stringContaining("work_rules_choice_of"), [ID]);
   await running?.close();
 
@@ -140,4 +163,55 @@ it("answers 503 for a failure or a row of another shape, without the detail", as
   const odd = await serve([{ mode: "locked", profileId: null }]);
   expect((await odd.get()).status).toBe(503);
   expect((await odd.put('{"mode":"free"}')).status).toBe(503);
+});
+
+// FAK-3-SRV, part 3 (attack plan Ductus#2098): where the rules come from, for the student alone.
+it("names the same sources and reasons as the contract", () => {
+  expect(RULES_SOURCES).toEqual(WORK_RULES_SOURCES);
+  expect(RULES_REASONS).toEqual(WORK_RULES_REASONS);
+});
+
+it("says what the submission recorded, and when that is not known", async () => {
+  const held = {
+    profileId: "efzg-zavrsni",
+    source: "faculty",
+    reason: null,
+    confirmed: false,
+    offered: ["efzg-zavrsni"],
+  };
+  for (const submitted of [
+    { source: "faculty", reason: null },
+    { source: null, reason: "not_computed" },
+    { source: null, reason: null },
+  ]) {
+    const { get } = await serve([{ mode: "unit", profileId: null }], held, [submitted]);
+    const body: unknown = await (await get()).json();
+    expect(body).toMatchObject({ inForce: held, submitted });
+    expect(Value.Check(WorkRulesAnswer, body)).toBe(true);
+    await running?.close();
+    running = undefined;
+  }
+});
+
+it("tells a member of a team that another member holds the choice", async () => {
+  const { get } = await serve([{ mode: "unit", profileId: null }], {
+    ...IN_FORCE,
+    mayChoose: false,
+  });
+  const body: unknown = await (await get()).json();
+  expect(body).toMatchObject({ mayChoose: false });
+  expect(Value.Check(WorkRulesAnswer, body)).toBe(true);
+});
+
+it.each([
+  ["a profile without a source", { ...IN_FORCE, profileId: "efzg-zavrsni", confirmed: true }],
+  ["no profile and no reason", { ...IN_FORCE, reason: null }],
+  ["an unknown reason", { ...IN_FORCE, reason: "secret detail" }],
+  ["no word on who holds the choice", { ...IN_FORCE, mayChoose: null }],
+  ["no list of offers", { ...IN_FORCE, offered: null }],
+])("answers 503 for %s, without its detail", async (_name, inForce) => {
+  const { get } = await serve([{ mode: "unit", profileId: null }], inForce);
+  const response = await get();
+  expect(response.status).toBe(503);
+  expect(await response.text()).not.toContain("secret detail");
 });

@@ -1,14 +1,17 @@
 import { createHash } from "node:crypto";
 
+import { Fragment } from "@tiptap/pm/model";
+
 import {
-  canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
   EDIT_STEP_FORMAT_V5,
-  type EvidenceEventV3,
+  type EvidenceEventV5,
   type EvidenceStepReplayerV2,
 } from "../../domain/index.ts";
 
-import { refuse, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
+import { blockwiseDigest } from "./edit-steps-digest.ts";
+import { checkClaims, toEnd } from "./edit-steps-v1-replayer.ts";
+import type { RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
 import {
   editStepsV4Canonical,
   editStepsV5Canonical,
@@ -18,8 +21,8 @@ import {
   runEditStepsV4,
   runEditStepsV5,
   type EditStepsV4Document,
-  type EditStepsV4Run,
 } from "./edit-steps-v4-rules.ts";
+import { claimWork, eventWork, respellWork } from "./edit-steps-work.ts";
 
 /**
  * Server replayer of `ductus-edit-steps-v4` (KR-V4-SRV, contract
@@ -31,16 +34,27 @@ import {
 
 const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
+const digestOf = (toCanonical: typeof editStepsV4Canonical) =>
+  blockwiseDigest<EditStepsV4Document>({
+    toCanonical,
+    documentOf: (state) => state.doc,
+    withDocument: (state, doc) => ({ ...state, doc }),
+    bare: (doc) => ({ doc, sources: [], cover: null }),
+    besideDocument: (state) => [state.sources, state.cover],
+  });
+const digestV4 = digestOf(editStepsV4Canonical);
+const digestV5 = digestOf(editStepsV5Canonical);
+
 /** Replayer of `ductus-edit-steps-v4` for `replayEvidenceSegmentsV2`. */
-export function createEditStepsV4Replayer(): EvidenceStepReplayerV2<EditStepsV4Document> {
+export function createEditStepsV4Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V4,
     load: loadEditStepsV4Document,
-    apply(state, event: EvidenceEventV3) {
-      return applyRun(runEditStepsV4(state, event));
-    },
+    apply: (state, event: EvidenceEventV5) => toEnd(applyV4(state, event)),
+    applyInParts: applyV4,
     toCanonical: editStepsV4Canonical,
-  };
+    digest: digestV4,
+  } satisfies EvidenceStepReplayerV2<EditStepsV4Document>;
 }
 
 /**
@@ -48,55 +62,66 @@ export function createEditStepsV4Replayer(): EvidenceStepReplayerV2<EditStepsV4D
  * §9): the v4 rules over the schema of v5. It loads only a document v5 and
  * reads only steps of v5, as the v4 replayer only v4.
  */
-export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4Document> {
+export function createEditStepsV5Replayer() {
   return {
     transactionFormat: EDIT_STEP_FORMAT_V5,
     load: loadEditStepsV5Document,
-    apply(state, event: EvidenceEventV3) {
-      if (!browserParagraphDefaults(event)) return applyRun(runEditStepsV5(state, event));
-      // Browser v5 writes indent:0 even on an unindented paragraph. Apply
-      // its exact PM defaults for boundary checks and removed-range hashes.
-      // Keep the older explicit-zero spelling when that is the signed result.
-      try {
-        const entered = mapIndent(state, null, 0);
-        const result = mapIndent(applyRun(runEditStepsV5(entered, event)), 0, null);
-        if (sha256Hex(canonicalizeJcs(editStepsV5Canonical(result))) === event.afterDocumentHash)
-          return result;
-      } catch {
-        // The original reader below still checks every step and removal.
-      }
-      return applyRun(runEditStepsV5(state, event));
-    },
+    apply: (state, event: EvidenceEventV5) => toEnd(applyV5(state, event)),
+    applyInParts: applyV5,
     toCanonical: editStepsV5Canonical,
-  };
+    digest: digestV5,
+  } satisfies EvidenceStepReplayerV2<EditStepsV4Document>;
 }
 
-/** Runs one event, checking each claim's hash at the point the rules ask for it. */
-function applyRun(run: EditStepsV4Run): EditStepsV4Document {
-  for (let next = run.next(); ; next = run.next()) {
-    if (next.done) {
-      return next.value;
-    }
-    if (!claimHolds(next.value)) {
-      refuse("removed_range_hash");
-    }
+type Parts<TResult> = Generator<number | void, TResult, void>;
+
+function* applyV4(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
+  const result = yield* checkClaims(runEditStepsV4(state, event), (claim) => claimHolds(4, claim));
+  yield eventWork(state, result);
+  return result;
+}
+
+/** A caller that stops between two parts stops the event, not only its first reading. */
+function* applyV5(state: EditStepsV4Document, event: EvidenceEventV5): Parts<EditStepsV4Document> {
+  const read = (from: EditStepsV4Document) =>
+    checkClaims(runEditStepsV5(from, event), (claim) => claimHolds(5, claim));
+  const readAsWritten = function* () {
+    const result = yield* read(state);
+    yield eventWork(state, result);
+    return result;
+  };
+  if (!browserParagraphDefaults(event)) return yield* readAsWritten();
+  // Browser v5 writes indent:0 even on an unindented paragraph. Apply
+  // its exact PM defaults for boundary checks and removed-range hashes.
+  // Keep the older explicit-zero spelling when that is the signed result.
+  try {
+    const respelled = mapIndent(state, null, 0);
+    yield respellWork(state.doc, respelled.doc);
+    const result = mapIndent(yield* read(respelled), 0, null);
+    yield eventWork(state, result);
+    if (digestV5(result).sha256 === event.afterDocumentHash) return result;
+  } catch {
+    // The original reader below still checks every step and removal.
   }
+  return yield* readAsWritten();
 }
 
 /**
  * The recorded hash is that of the claim, or of the same range as a client
- * whose schema had fewer optional atom fields wrote it. A missing or another
+ * whose schema has fewer optional fields wrote it. A missing or another
  * hash never holds.
  */
-function claimHolds({ canonical, recorded }: RemovedRangeClaim): boolean {
+function* claimHolds(version: 4 | 5, { canonical, recorded }: RemovedRangeClaim): Parts<boolean> {
+  yield claimWork(canonical);
   if (sha256Hex(canonical) === recorded) return true;
-  for (const form of olderRemovedRangeForms(canonical)) {
+  for (const form of olderRemovedRangeForms(version, canonical)) {
+    yield claimWork(form);
     if (sha256Hex(form) === recorded) return true;
   }
   return false;
 }
 
-function browserParagraphDefaults(event: EvidenceEventV3): boolean {
+function browserParagraphDefaults(event: EvidenceEventV5): boolean {
   return event.steps.some(
     ({ slice, stepType, removedSha256 }) =>
       (stepType === "replace" && typeof removedSha256 === "string") ||
@@ -120,15 +145,47 @@ function browserParagraphDefaults(event: EvidenceEventV3): boolean {
   );
 }
 
-function mapIndent(state: EditStepsV4Document, from: 0 | null, to: 0 | null): EditStepsV4Document {
-  type Node = EditStepsV4Document["doc"];
-  const convert = (node: Node): Node => {
-    if (node.type.name === "paragraph" && node.attrs.indent === from)
-      return node.type.create({ ...node.attrs, indent: to }, node.content, node.marks);
-    if (node.type.name !== "doc" && node.type.name !== "box") return node;
-    const children: Node[] = [];
-    node.forEach((child) => children.push(convert(child)));
-    return node.type.create(node.attrs, children, node.marks);
-  };
-  return { ...state, doc: convert(state.doc) };
+type PmNode = EditStepsV4Document["doc"];
+type Indent = 0 | null;
+
+/**
+ * Blocks with their other spelling: `null` to 0 and back. Both directions
+ * return the same objects for a block no step touched, so what is kept about
+ * a block (`edit-steps-block-cache.ts`) survives the round trip.
+ */
+const withZero = new WeakMap<PmNode, PmNode>();
+const withNull = new WeakMap<PmNode, PmNode>();
+
+function convertIndent(node: PmNode, from: Indent, to: Indent): PmNode {
+  if (node.type.name === "paragraph" && node.attrs.indent === from)
+    return node.type.create({ ...node.attrs, indent: to }, node.content, node.marks);
+  if (node.type.name !== "box") return node;
+  let changed = false;
+  const children: PmNode[] = [];
+  node.forEach((child) => {
+    const next = convertIndent(child, from, to);
+    changed ||= next !== child;
+    children.push(next);
+  });
+  return changed ? node.type.create(node.attrs, children, node.marks) : node;
+}
+
+function mapIndent(state: EditStepsV4Document, from: Indent, to: Indent): EditStepsV4Document {
+  const [there, back] = to === 0 ? [withZero, withNull] : [withNull, withZero];
+  let changed = false;
+  const blocks: PmNode[] = [];
+  state.doc.forEach((block) => {
+    let next = there.get(block);
+    if (!next) {
+      next = convertIndent(block, from, to);
+      there.set(block, next);
+      // Only a block that spells every paragraph one way comes back as it was.
+      if (next !== block && !back.has(next) && convertIndent(next, to, from).eq(block)) {
+        back.set(next, block);
+      }
+    }
+    changed ||= next !== block;
+    blocks.push(next);
+  });
+  return changed ? { ...state, doc: state.doc.copy(Fragment.from(blocks)) } : state;
 }

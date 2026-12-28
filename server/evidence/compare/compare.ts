@@ -12,6 +12,7 @@
 // owner and teacher get the same answer (PRODUCT §5 rule 5).
 import type { ReplaySource } from "../../database/index.ts";
 import {
+  orderedReads,
   EDIT_STEP_FORMAT_V1,
   EDIT_STEP_FORMAT_V3,
   EDIT_STEP_FORMAT_V4,
@@ -47,6 +48,7 @@ import {
   type StructuredCompareEntry,
   structuredBlocksOf,
 } from "./blocks.ts";
+import { replayInTurns } from "../replay-turns/index.ts";
 
 /** The most segments one comparison replays: the later revision may be at most this. */
 export const MAX_COMPARE_SEGMENTS = 10_000;
@@ -135,6 +137,7 @@ async function replayTo<TDocument>(
   const start = await findEvidenceStartBreakV2(JSON.parse(zero) as JcsJsonValue, first, replayer);
   if (!start.ok) return "replay_failed";
   if (start.discontinuity !== null) return "record_break";
+  const inTurns = replayInTurns(replayer);
   let document = zero;
   let atFrom = "";
   let previous: EvidenceSegment | null = null;
@@ -147,7 +150,7 @@ async function replayTo<TDocument>(
     const replayed = await replayEvidenceSegmentsV2(
       JSON.parse(document) as JcsJsonValue,
       [segment],
-      replayer,
+      inTurns,
     );
     if (!replayed.ok) {
       return replayed.reason === "unsupported_format" ? "unsupported_format" : "replay_failed";
@@ -237,14 +240,19 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
   // The segments name the work by its real id, never by the label the request may hold.
   const { institutionId, evidencePackageId, documentId: recordedId } = source;
   let readBytes = 0;
-  const next: NextSegment = async (index) => {
-    let stored;
-    try {
-      stored = await deps.payloads.readImmutable({
+  const take = orderedReads({
+    to,
+    read: (index) =>
+      deps.payloads.readImmutable({
         institutionId,
         evidencePackageId,
         segmentHash: hashes[index] as string,
-      });
+      }),
+  });
+  const next: NextSegment = async (index) => {
+    let stored;
+    try {
+      stored = await take(index);
     } catch {
       return "payload_unavailable";
     }

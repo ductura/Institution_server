@@ -434,6 +434,10 @@ describe("evidenceIngestDependencies: one per process", () => {
     expect(source).toMatch(/const evidenceDeps = evidenceIngestDependencies\(/);
     expect(source).toMatch(/createEvidenceCommitRouteFor\([^)]*evidenceDeps\)/);
     expect(source).toMatch(/createEvidenceReplayRouteFor\([^)]*evidenceDeps\)/);
+    // Once: the storage reads of every page share one bound.
+    expect(
+      source.match(/createTeamChangesRouteFor\(databases\.main, evidenceDeps\)/g),
+    ).toHaveLength(1);
   });
 
   // Ductus payload-reader.test.ts handed the reader an environment whose every

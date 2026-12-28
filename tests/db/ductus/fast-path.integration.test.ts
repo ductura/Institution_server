@@ -24,6 +24,7 @@ import { canonicalizeJcs } from "../../../server/domain/forensics/jcs.ts";
 import { createWithActor, type WithActor } from "../../../server/database/with-actor.ts";
 import { evidenceIngestDependencies } from "../../../server/http/evidence-deps.ts";
 import { readProcessSummary } from "../../../server/projection/process-summary-reader.ts";
+import { createSummaryStepsNotReceivedReader } from "../../../server/database/replay-steps-not-received/index.ts";
 import { processSummarySource } from "./process-summary-source.ts";
 import { handleFastPathRequest, type FastPathRead } from "../../../server/teacher/fast-path.ts";
 
@@ -376,6 +377,9 @@ async function removeFixture() {
         institutionId,
       ]);
     }
+    await admin.query("DELETE FROM evidence.steps_not_received WHERE evidence_package_id = $1", [
+      packageId,
+    ]);
     await admin.query("DELETE FROM evidence.receipt WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.segment WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.package WHERE id = $1", [packageId]);
@@ -456,6 +460,11 @@ function processSummary(sessionToken: string) {
   return readProcessSummary(
     {
       source: processSummarySource(withActor, sessionToken),
+      stepsNotReceived: createSummaryStepsNotReceivedReader(
+        withActor,
+        sessionToken,
+        "process_summary",
+      ),
       payloads: store,
       thresholds: THRESHOLDS,
     },
@@ -594,5 +603,34 @@ describe("teacher fast path over the API and app.fast_path_works (B-11c, #757)",
       [work!.documentId],
     );
     expect(label.rows).toStrictEqual([{ document_id: documentId }]);
+  });
+
+  // Last: the row it writes is append-only, and names stay hidden from the test above.
+  it("shows the client's statement of steps not received, the same as the student's summary (OS-2)", async () => {
+    await admin.query(
+      `INSERT INTO evidence.steps_not_received
+         (receipt_id, evidence_package_id, institution_id, principal_id, document_id, revision, stated_by, created_at)
+       VALUES ($1, $2, $3, $4, $5, 1, 'client', now())`,
+      [receiptId, packageId, institutionId, people.ana, documentId],
+    );
+    const summary = await processSummary(tokens.ana);
+    if (summary.status !== "ok") throw new Error("Expected the process summary");
+    expect(JSON.parse(summary.body)).toMatchObject({
+      stepsNotReceived: {
+        evidenceKind: "declared",
+        items: [
+          {
+            previousEndedAt: "2026-10-20T10:20:00.000Z",
+            nextStartedAt: "2026-10-20T11:30:00.000Z",
+          },
+        ],
+      },
+      recordState: "has_gaps",
+    });
+    const read = (await (await fastPath(tokens.vesna)).json()) as FastPathRead;
+    if (read.kind !== "ok") throw new Error("Expected the list");
+    const work = read.students.find((student) => student.documentId !== null);
+    expect(canonicalizeJcs(work!.record!.summary)).toBe(summary.body);
+    expect(await openings()).toStrictEqual(["vesna teacher fast_path of ana"]);
   });
 });

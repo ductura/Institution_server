@@ -53,6 +53,8 @@ async function start() {
     [
       "student.submission.get",
       "platform.health.get",
+      "evidence.team-changes.post",
+      "evidence.commit.post",
       "submission.submit.post",
       "submission.submit-second.post",
       "submission.submit-third.post",
@@ -196,4 +198,20 @@ it("a refusal by the shared profile bucket costs the account nothing", async () 
   // A second refills 15 reads (900 a minute); the late account still has all 12 of its own.
   advance(1000);
   for (let i = 0; i < 12; i += 1) expect((await get(STATUS, INSIDE, late)).status).toBe(200);
+});
+
+it("caps the fetch of team changes per account over its sessions, apart from saves", async () => {
+  const { get, post } = await start();
+  const fetchPath = "/api/v1/evidence/team-changes";
+  // Three sessions of one account; each alone may take 60 at once.
+  const third = "e".repeat(43);
+  for (const token of [STUDENT, "c".repeat(43)]) {
+    for (let i = 0; i < 60; i += 1) expect((await post(fetchPath, token)).status).toBe(200);
+  }
+  const refused = await post(fetchPath, third);
+  expect(refused.status).toBe(429);
+  expect(Number(refused.headers.get("Retry-After"))).toBeGreaterThanOrEqual(1);
+  expect((await post("/api/v1/evidence/commit", third)).status).toBe(200);
+  expect((await get(STATUS, INSIDE, third)).status).toBe(200);
+  expect((await post(fetchPath, OTHER_STUDENT)).status).toBe(200);
 });

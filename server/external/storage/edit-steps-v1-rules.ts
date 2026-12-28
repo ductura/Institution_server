@@ -11,9 +11,11 @@ import {
 } from "../../domain/document/edit-step.ts";
 import { isMark, isPlainBlockType } from "../../domain/document/schema.ts";
 import { EvidenceContentNotSupportedV2 } from "../../domain/forensics/evidence-replay-v2.ts";
-import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
+import type { EvidenceEventV5 } from "../../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
+import { settleBlocks } from "./edit-steps-block-cache.ts";
 import { canonicalToTiptap, tiptapToCanonical, createEditorExtensions } from "./editor/index.ts";
+import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
  * Rules of the `ductus-edit-steps-v1` replayer (B-12, first step), shared by
@@ -75,7 +77,13 @@ export function refuse(code: string): never {
 export type RemovedRangeClaim = { readonly canonical: string; readonly recorded: unknown };
 
 /** The replay of one event: yields every claim in order, returns the document. */
-export type EditStepsV1Run = Generator<RemovedRangeClaim, PmNode, void>;
+export type EditStepsV1Run = Generator<RemovedRangeClaim | StepBoundary, PmNode, void>;
+
+/**
+ * Yielded before every step of an event. It claims nothing: a driver goes on,
+ * or lets its caller stop or pause there.
+ */
+export type StepBoundary = null;
 
 let f1Schema: Schema | null = null;
 
@@ -241,8 +249,7 @@ function* applyStep(
   if (result.doc.eq(document)) {
     refuse("step_changes_nothing");
   }
-  result.doc.check();
-  return result.doc;
+  return settleBlocks(result.doc);
 }
 
 /** Every node and mark type this replayer knows, in any position. */
@@ -286,7 +293,7 @@ function namesUnknownType(steps: unknown): boolean {
 }
 
 /** The steps of `event` applied to `document` in order, one claim per removed range. */
-export function* runEditStepsV1(document: PmNode, event: EvidenceEventV3): EditStepsV1Run {
+export function* runEditStepsV1(document: PmNode, event: EvidenceEventV5): EditStepsV1Run {
   const parsed = parseEditSteps(EDIT_STEP_FORMAT_V1, event.steps);
   if (!parsed.ok) {
     if (namesUnknownType(event.steps)) {
@@ -294,8 +301,12 @@ export function* runEditStepsV1(document: PmNode, event: EvidenceEventV3): EditS
     }
     refuse(parsed.code);
   }
+  if (event.source === "lekta" && !hasLektaReplacementRange(document, parsed.steps)) {
+    refuse("lekta_range");
+  }
   let current = document;
   for (const step of parsed.steps) {
+    yield null;
     current = yield* applyStep(current, step);
   }
   return current;

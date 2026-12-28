@@ -16,6 +16,7 @@ import type {
 } from "../domain/projection/process-summary.ts";
 import { processSummaryLines } from "../domain/projection/process-summary-lines.ts";
 import { compareHr } from "../domain/text/compare-hr.ts";
+import { stepsNotReceivedResult } from "../database/replay-steps-not-received/index.ts";
 import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
 import { checkMutationRequest, readBodyWithLimit } from "../http/fetch-mutation-request.ts";
 import { workExportHr } from "../../locales/index.ts";
@@ -47,6 +48,9 @@ const CITATION_RENDERING = {
   style: parseCitationStyle(fpzgCitation),
   orphanMark: "[?]",
   viaJoiner: workExportHr.citationViaJoiner,
+  // The mark of the printed work, so the teacher reads the same citation in both.
+  incompleteMark: workExportHr.incompleteSource,
+  locatorWords: workExportHr.locatorWords,
 };
 
 // ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
@@ -62,7 +66,10 @@ SELECT s.shown_id::text AS shown_student_id,
        CASE WHEN m.hidden THEN NULL ELSE w.family_name END AS family_name,
        w.document_id, d.shown_id AS shown_document_id, w.submitted, w.revision::text,
        w.evidence_package_id, w.head_segment_hash, w.segment_hashes, w.body,
-       w.institution_id::text
+       w.institution_id::text,
+       (SELECT coalesce(json_agg(n), '[]'::json)
+          FROM app.read_process_summary_steps_not_received(w.document_id, 'fast_path') n)
+         AS steps_not_received
   FROM listed w
   CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m
   LEFT JOIN collaboration.shown_student_refs(
@@ -189,6 +196,7 @@ async function studentOf(
     head_segment_hash: head,
   } = row;
   const hashes = row.segment_hashes;
+  const stated = row.steps_not_received;
   if (
     !isDocumentId(documentId) ||
     !isDocumentId(shownDocumentId) ||
@@ -201,6 +209,7 @@ async function studentOf(
     !(head === null || (typeof head === "string" && HASH.test(head))) ||
     !Array.isArray(hashes) ||
     !hashes.every((hash) => typeof hash === "string" && HASH.test(hash)) ||
+    !Array.isArray(stated) ||
     typeof row.body !== "string"
   ) {
     return malformed;
@@ -226,6 +235,8 @@ async function studentOf(
         }),
       },
       payloads: deps.payloads,
+      // OS-2: read with the row, in its transaction; the rows are checked here.
+      stepsNotReceived: { readStepsNotReceived: async () => stepsNotReceivedResult(stated) },
       thresholds: deps.thresholds,
     },
     documentId,

@@ -19,6 +19,21 @@ export type ClassLimits = { readonly perIp: number; readonly perAccount: number 
 export type RateLimits = { readonly [C in RateLimitClass]: ClassLimits };
 
 /**
+ * Classes with a limit of their own that no setting and no variable changes.
+ * The fetch of team changes (IP-6) is asked about once a second by every open
+ * team document, so it never takes from the limit a save goes through.
+ */
+export const FIXED_RATE_LIMITS = Object.freeze({
+  teamChanges: Object.freeze({ perIp: 1200, perAccount: 120 }),
+}) satisfies { readonly [name: string]: ClassLimits };
+export type FixedRateLimitClass = keyof typeof FIXED_RATE_LIMITS;
+export type AnyRateLimitClass = RateLimitClass | FixedRateLimitClass;
+
+/** The limits of a class: its own when fixed, otherwise the ones in force. */
+export const limitsOf = (limits: RateLimits, name: AnyRateLimitClass): ClassLimits =>
+  name === "teamChanges" ? FIXED_RATE_LIMITS[name] : limits[name];
+
+/**
  * The defaults of the settings catalogue (contract c.6908215789). Login has no
  * account bucket: there is no session before it.
  */
@@ -54,21 +69,22 @@ export const DEFAULT_MAX_BUCKETS = 50_000;
  * (DAN-853-1a) and student.enrollments.post (SRV-ENROLL-KLASA); server/http
  * tests both against those contracts.
  */
-const CLASS_ROUTES: ReadonlyMap<string, RateLimitClass> = new Map([
+const CLASS_ROUTES: ReadonlyMap<string, AnyRateLimitClass> = new Map([
   ["GET /api/v1/auth/login", "login"],
   ["HEAD /api/v1/auth/login", "login"],
   ["GET /api/v1/auth/callback", "login"],
   ["HEAD /api/v1/auth/callback", "login"],
   ["POST /api/v1/evidence/commit", "save"],
+  ["POST /api/v1/evidence/team-changes", "teamChanges"],
   ["POST /api/v1/institution/enrollments", "enroll"],
   ["POST /api/v1/student/enrollments", "enroll"],
 ]);
 
 export type RateLimitDecision =
-  | { readonly allowed: true; readonly limitClass: RateLimitClass }
+  | { readonly allowed: true; readonly limitClass: AnyRateLimitClass }
   | {
       readonly allowed: false;
-      readonly limitClass: RateLimitClass;
+      readonly limitClass: AnyRateLimitClass;
       readonly bucket: "per_address" | "per_account";
       /** Whole seconds, at least 1, until the refusing bucket has a token. */
       readonly retryAfter: number;
@@ -110,7 +126,7 @@ export function checkRateLimits(limits: RateLimits): RateLimits | null {
 }
 
 /** The class of a request from its method and path, the query left out. */
-export function classOf(method: string | undefined, url: string | undefined): RateLimitClass {
+export function classOf(method: string | undefined, url: string | undefined): AnyRateLimitClass {
   const target = typeof url === "string" ? url : "";
   const query = target.indexOf("?");
   const path = query < 0 ? target : target.slice(0, query);
@@ -221,7 +237,7 @@ export function createRateLimiter(options: RateLimiterOptions): RateLimiter & {
       const at = Number.isFinite(t) ? t : 0;
 
       const limitClass = classOf(request.method, request.url);
-      const own = limitsNow()[limitClass];
+      const own = limitsOf(limitsNow(), limitClass);
       const keys: Key[] = [
         {
           kind: "per_address",

@@ -227,6 +227,11 @@ export function createTeacherSourceRoutes({
       const documentId = workIdFromPath(p.documentId ?? "");
       return documentId === null ? undefined : () => sources.guidance(token, documentId);
     }),
+    // ED-POB-26-SRV: the same with every source as document v5 holds it.
+    reader("teacher.source-guidance-records.get", (token, p) => {
+      const documentId = workIdFromPath(p.documentId ?? "");
+      return documentId === null ? undefined : () => sources.guidanceRecords(token, documentId);
+    }),
     putter("teacher.source-recommendation.put", (token, p, body) => {
       const documentId = workIdFromPath(p.documentId ?? "");
       const sourceId = pathId(p.sourceId, SOURCE_ID);

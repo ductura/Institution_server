@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ktfst",
   "profil": "ktfst-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ktfst/drafts/ktfst-zavrsni.json",
-      "sha256": "80e401aef8e241962231e2f81d799df501f97387980b867e2e5629cdeb6e2e07"
+      "sha256": "0e33145686c545178aa00ed8a55b3063ab2c548af8da2c39d0bf0a892c4cda4f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
@@ -195,6 +195,26 @@
       "quote": "Ključne riječi: (3-6 riječi)",
       "sourceId": "ktf-prilog3-zavrsni",
       "sourcePage": "Sažetak (predložak)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Prilog, obrazac engleskog sažetka"
+      },
+      "ruleId": "ktfst-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Keywords: (3-6 words)",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Prilog, obrazac engleskog sažetka",
       "scored": true
     }
   ]

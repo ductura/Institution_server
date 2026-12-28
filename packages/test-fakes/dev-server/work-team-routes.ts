@@ -5,7 +5,7 @@
 // WeakMap by state, so it adds nothing to State. The contribution has invented
 // counts: it only shows the shape (members in alphabetical order, a count per
 // kind of origin, the notice), never a share or an order by an amount.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import { requestKeyOf } from "./request-key.ts";
@@ -133,6 +133,8 @@ function contribution(state: State, assignmentId: string, team: Team | undefined
   };
 }
 
+const documentIdOf = (team: Team) => `${team.teamId.slice(0, -4)}d000`;
+
 /**
  * NF-S-TIM-DOK-SRV-2: the record of a team's shared document. The fake keeps
  * no evidence chain: a team with members has an invented document whose
@@ -146,7 +148,7 @@ function teamDocument(state: State, assignmentId: string, team: Team | undefined
   if (team === undefined || team.memberIds.length === 0) return { state: "none" as const };
   return {
     state: "ready" as const,
-    documentId: `${team.teamId.slice(0, -4)}d000`,
+    documentId: documentIdOf(team),
     changes: [...team.memberIds].sort(byName(state)).map((id, index) => ({
       revision: index + 1,
       author: nameOf(state, id),
@@ -348,6 +350,37 @@ export const WORK_TEAM_HANDLERS: Handlers = {
       (t) => t.assignmentId === id && t.memberIds.includes(account.id),
     );
     return { status: 200, body: teamDocument(state, id, team) };
+  },
+  // IP-6: the same changes with their text, for a member of the team only. The
+  // segments are invented text, not signed evidence, and carry no body to apply.
+  "evidence.team-changes.post": ({ state, account, body }) => {
+    const team = recordsOf(state).teams.find(
+      (t) =>
+        account !== null && t.memberIds.includes(account.id) && documentIdOf(t) === body.documentId,
+    );
+    if (team === undefined) return { error: "not_found" };
+    const document = teamDocument(state, team.assignmentId, team);
+    if (document.state !== "ready") return { error: "not_found" };
+    const from = Number(body.fromRevision);
+    if (!Number.isSafeInteger(from)) return { error: "invalid" };
+    if (from > document.changes.length) return { error: "record_changed" };
+    const changes = document.changes.map(({ revision, author }) => {
+      const segment = JSON.stringify({ documentId: document.documentId, revision });
+      const segmentHash = createHash("sha256").update(segment, "utf8").digest("hex");
+      return { revision, segmentHash, segment, author };
+    });
+    return {
+      status: 200,
+      body: {
+        format: "ductura.team-changes.v1",
+        notice: "not_authorship_evidence",
+        headRevision: changes.length,
+        headSegmentHash: changes.at(-1)?.segmentHash ?? null,
+        baseSegmentHash: changes[from - 1]?.segmentHash ?? null,
+        changes: changes.slice(from),
+        hasMore: false,
+      },
+    };
   },
   "teacher.work-team-document.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

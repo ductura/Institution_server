@@ -9,6 +9,7 @@ export {
   metricsIntervalMs,
   metricsIntervalProblems,
 } from "./metrics-interval.ts";
+export { originSegmentNotes, originSegmentNotesProblems } from "./origin-segment-notes.ts";
 export {
   originTypedBound,
   originTypedBoundProblems,

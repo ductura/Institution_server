@@ -9,7 +9,8 @@ import { createWithActor } from "../index.ts";
 // peer review exclude or check each other under one lock. pgTAP runs in one
 // transaction and cannot hold two open, so here real connections race: the
 // other setting holds that lock and stands before its own insert, the team
-// setting comes meanwhile, and both end without a deadlock.
+// setting comes meanwhile, and both end without a deadlock. Anonymous
+// grading is refused both while a change of a team is open and after it.
 // Loopback only; random synthetic rows, removed afterwards. Every person,
 // course and faculty here is invented.
 const ADMIN_URL =
@@ -26,13 +27,14 @@ const appUrl = new URL(ADMIN_URL);
 appUrl.username = login;
 appUrl.password = password;
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
-const app = new pg.Pool({ connectionString: appUrl.href, max: 2, application_name: login });
+const app = new pg.Pool({ connectionString: appUrl.href, max: 3, application_name: login });
 const withActor = createWithActor(app);
 
 const faculty = randomUUID();
 const course = randomUUID();
 const teacher = { id: randomUUID(), token: randomBytes(32).toString("base64url") };
-const assignments = { grading: randomUUID(), review: randomUUID() };
+const student = { id: randomUUID(), subject: `student-${suffix}` };
+const assignments = { grading: randomUUID(), review: randomUUID(), team: randomUUID() };
 
 async function waitForBlocked(pattern: string, timeoutMs = 5_000) {
   const deadline = Date.now() + timeoutMs;
@@ -92,6 +94,15 @@ beforeAll(async () => {
   await admin.query(
     "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, 'teacher')",
     [course, faculty, teacher.id],
+  );
+  await admin.query(
+    `INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
+     VALUES ($1, $2, 'https://issuer.example', $3, $4)`,
+    [student.id, faculty, student.subject, `${student.subject}@team-setting.example`],
+  );
+  await admin.query(
+    "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, 'student')",
+    [course, faculty, student.id],
   );
   // One statement each: an assignment and its current version refer to each other.
   for (const id of Object.values(assignments))
@@ -178,4 +189,44 @@ describe("the team setting racing another setting of the assignment, real connec
       expect(await Promise.all(outcomes)).toEqual(["committed", teams]);
     },
   );
+
+  it("anonymous grading is refused while a member joins and teams turn off, and after both", async () => {
+    const teamSetting =
+      "SELECT 1 FROM app.set_assignment_team_setting($1, $2, 2, 4, 'student_choice', 'separate_parts')";
+    const anonymousGrading = "SELECT collaboration.set_anonymous_grading($1, true)";
+    expect(await outcomeOf(teamSetting, [assignments.team, true])).toBe("committed");
+    const team = await withActor(teacher.token, (tx) =>
+      tx.query<{ id: string }>("SELECT app.teacher_create_team($1)::text AS id", [
+        assignments.team,
+      ]),
+    );
+    const holding = await admin.connect();
+    let outcomes: Promise<string>[];
+    try {
+      await holding.query("BEGIN");
+      await holding.query(
+        "LOCK TABLE institution.work_team_member_event IN SHARE ROW EXCLUSIVE MODE",
+      );
+      try {
+        const member = outcomeOf("SELECT 1 FROM app.teacher_team_member($1, $2, $3, 'add')", [
+          assignments.team,
+          team.rows[0]!.id,
+          student.id,
+        ]);
+        await waitForBlocked("%teacher_team_member%");
+        const off = outcomeOf(teamSetting, [assignments.team, false]);
+        await waitForBlocked("%set_assignment_team_setting%");
+        // The committed setting is still on, so this one has nothing to wait for.
+        expect(await outcomeOf(anonymousGrading, [assignments.team])).toBe("ZD409 teams");
+        outcomes = [member, off];
+      } finally {
+        await holding.query("COMMIT");
+      }
+    } finally {
+      holding.release();
+    }
+    expect(await Promise.all(outcomes)).toEqual(["committed", "committed"]);
+    // Teams are off by now, and the team still holds.
+    expect(await outcomeOf(anonymousGrading, [assignments.team])).toBe("ZD409 teams");
+  });
 });

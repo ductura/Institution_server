@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rgnf/drafts/rgnf-zavrsni.json",
-      "sha256": "d7dc5750f6fbe3396c6c46d52636185a2184e0ffeb893d720977f441197ed065"
+      "sha256": "a3fb989277ff62d8be4abf4a190549a435c26f408390f6b08f1bb5fe96b8021d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
@@ -180,7 +180,8 @@
       "podrucje": "scope",
       "opis": "Sažetak do 2500 znakova",
       "vrijednost": {
-        "hrMaxChars": 2500
+        "hrMaxChars": 2500,
+        "spaces": "included"
       },
       "status": "potvrdeno",
       "izvor": {

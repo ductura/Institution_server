@@ -38,9 +38,15 @@ export const merlinHr = {
       ibid: "Ibid.",
       workCited: "nav. dj.",
       pages: "str.",
+      // Before a locator of another kind (document v5 §2.13).
+      locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
+      incomplete: "[nepotpuno]",
     },
     // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
     notes: "Bilješke",
+    // The files of a work submitted under a version of the printing the server does not know (DAN-1684).
+    notPrinted:
+      "Rad je predan i sačuvan, ali ga trenutačno nije moguće ispisati, pa ova datoteka ne sadrži tekst rada. Zatražite datoteke ponovno kasnije.",
     // The list of literature at the end of an export. A work whose last heading is one of
     // `ownHeadings` already has the title, so the list goes under it.
     literature: {
@@ -48,9 +54,10 @@ export const merlinHr = {
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
     },
   },
-  // In the readme of a person's package of all their works, until it knows the style (DAN-1679).
-  citationsNotPrinted:
-    "U Wordu i PDF-u ovog rada nisu ispisani navodi ni popis literature. Točan sadržaj je u JSON datoteci u istoj mapi.",
+  // In the readme of a person's package of all their works, by a work with a text under a version of the
+  // printing the server does not know (DAN-1684).
+  packageNotPrinted:
+    "Predani tekst ovog rada trenutačno nije moguće ispisati u Word i PDF. Točan sadržaj je u datoteci s tekstom u istoj mapi. Zatražite paket ponovno kasnije.",
   // LEKTA-IZVOZ-VERZIJE: the words of rad.txt, the readable copy next to the exact rad.json.
   savedText: {
     exact: "Točan zapis teksta je datoteka rad.json. Ovo je njegov čitljiv prikaz.",

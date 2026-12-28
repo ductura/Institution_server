@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
-import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
+import {
+  A4_PAGE,
+  buildExportModel,
+  renderDocx,
+  type ExportCover,
+  type ExportLabels,
+} from "./index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
@@ -107,6 +113,8 @@ const docOf = (...nodes: object[]): CanonicalDocumentV4 =>
 const xmlOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
   entries(renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, undefined, images));
 
+const sides = (xml: string) => [...xml.matchAll(/<w:(\w+) w:val="single"/gu)].map((m) => m[1]);
+
 describe("table (contract v4 §5.1)", () => {
   it("numbers tables and images separately, in order of appearance", () => {
     const model = buildExportModel(
@@ -121,6 +129,16 @@ describe("table (contract v4 §5.1)", () => {
     ]);
   });
 
+  it("writes the heading row again on every page, except above an area merged over rows", () => {
+    const headings = (merges?: object[]) =>
+      (xmlOf(docOf(table(1, merges && { merges }))).get("word/document.xml") ?? "").match(
+        /<w:tblHeader\/>/gu,
+      )?.length;
+    expect(headings()).toBe(1);
+    expect(headings([{ row: 1, column: 0, rowSpan: 1, columnSpan: 2 }])).toBe(1);
+    expect(headings([{ row: 1, column: 0, rowSpan: 2, columnSpan: 1 }])).toBeUndefined();
+  });
+
   it("prints caption, header, fills, stripes, merges, escaped cells and source", () => {
     const doc =
       xmlOf(
@@ -132,7 +150,12 @@ describe("table (contract v4 §5.1)", () => {
         ),
       ).get("word/document.xml") ?? "";
     expect(doc).toContain("Tablica 1. Kompostiranje");
-    expect(doc).toContain("<w:tblHeader/>");
+    // Every row stays whole on a page. The first row is
+    // not marked for LibreOffice's sake (table-rows.test.ts): its lines are kept together instead.
+    const rows = doc.match(/<w:tr>.*?<\/w:tr>/gu) ?? [];
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.map((row) => row.includes("<w:cantSplit/>"))).toEqual(rows.map((_, r) => r > 0));
+    expect(rows.map((row) => row.includes("<w:keepLines/>"))).toEqual(rows.map((_, r) => r === 0));
     expect(doc).toContain('w:fill="dce6f2"');
     expect(doc).toContain('w:fill="fff2cc"');
     expect(doc).toContain('w:fill="f2f2f2"');
@@ -142,6 +165,37 @@ describe("table (contract v4 §5.1)", () => {
     expect(doc).toContain("Izvor: izrada autora");
     // Row 1 has 2 cells (merged area + one), row 2 the continuation and one: 3 + 2 + 2 cells.
     expect(doc.match(/<w:tc>/g)).toHaveLength(7);
+  });
+
+  // TABLICA-WORD-SRV: above, under the heading row and below; the fills of the cells stay.
+  it.each([true, false])("draws only horizontal lines, with a heading row: %s", (header) => {
+    const model = buildExportModel(docOf(table(1, { header })), LABELS, { kind: "legacy" });
+    const three = { ...A4_PAGE, tableLines: "three" as const };
+    const doc = entries(renderDocx(model, COVER, three)).get("word/document.xml") ?? "";
+    expect(sides(/<w:tblBorders>.*?<\/w:tblBorders>/u.exec(doc)?.[0] ?? "")).toEqual([
+      "top",
+      "bottom",
+    ]);
+    const rows = [...doc.matchAll(/<w:tr>.*?<\/w:tr>/gu)].map(([row]) => sides(row));
+    expect(rows).toEqual([header ? ["bottom", "bottom", "bottom"] : [], [], []]);
+  });
+
+  it("has the lines of every row and column where the faculty says nothing of them", () => {
+    const doc = xmlOf(docOf(table(1))).get("word/document.xml") ?? "";
+    expect(sides(doc)).toEqual(["top", "left", "bottom", "right", "insideH", "insideV"]);
+  });
+
+  it.each([
+    ["DZS (2024)", "Izvor: DZS (2024)"],
+    ["Izvor: DZS (2024)", "Izvor: DZS (2024)"],
+    [" izvor : DZS", "izvor : DZS"],
+    ["Izvori podataka: DZS", "Izvor: Izvori podataka: DZS"],
+    ["Izvor podataka DZS", "Izvor: Izvor podataka DZS"],
+  ])("says the word before a source once: %s", (source, printed) => {
+    const model = buildExportModel(docOf(table(1, { source }), image(2, { source })), LABELS, {
+      kind: "legacy",
+    });
+    expect(model.blocks.map((b) => ("source" in b ? b.source : ""))).toEqual([printed, printed]);
   });
 
   it("puts a landscape table in its own section and returns to portrait", () => {

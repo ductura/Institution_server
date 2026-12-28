@@ -1,6 +1,6 @@
 -- ED-OGL-POPISI-SRV-2 (docs/contracts/document-schema-v5.md §10; migration
 -- 20261225440000): the v5 revision 0 in the database, its bytes and hash, its
--- owner and rights, and that no work starts from it yet. Nothing here is a
+-- owner and rights, and that a work starts from it only when asked. Nothing here is a
 -- person or a text.
 BEGIN;
 \ir fixtures/institution.inc
@@ -52,12 +52,13 @@ SELECT ok(NOT has_function_privilege('ductus_app', 'evidence.revision_zero_docum
 SELECT ok(NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'),
   'the evidence role keeps no CREATE on its schema after the migration');
 
--- 3. §11 t. 3 is a later step: the opener still writes the v4 revision 0 for
--- a new text work, and no work of the fixture is v5.
+-- 3. §11 t. 3 (20261228210000): the opener writes the v5 revision 0 only for a
+-- caller that says it can write v5 (519-open-work-max-version.sql); no work of the fixture is v5.
 SELECT ok(
   (SELECT p.prosrc FROM pg_proc p
-    WHERE p.oid = 'app.open_student_work(uuid, boolean)'::regprocedure) NOT LIKE '%revision_zero_document_v5()%',
-  'app.open_student_work does not open a work from the v5 revision 0 yet');
+    WHERE p.oid = 'app.open_student_work(uuid, boolean, integer)'::regprocedure)
+    LIKE '%WHEN p_max_schema_version >= 5 THEN evidence.revision_zero_document_v5()%',
+  'app.open_student_work begins a work from the v5 revision 0 only when asked for version 5');
 SELECT is_empty($$
   SELECT 1 FROM evidence.document_revision WHERE revision = 0 AND content_hash = 'f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba' $$,
   'no work in the fixture has a v5 revision 0');

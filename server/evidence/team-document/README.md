@@ -9,14 +9,16 @@ Tim sa zajedničkim dokumentom piše jedan lanac evidencije. To je vlastiti rad 
 - `teamDocumentRecord(rows)` od redaka `app.team_document_record` gradi zapis dokumenta: svaka prihvaćena promjena redom lanca, s članom koji ju je poslao i minutom prihvaćanja, uz obveznu napomenu `not_authorship_evidence`. Bez retka je `none`. Praznina u lancu, drugi dokument, autor bez imena ili vrijeme sa sekundama bacaju grešku (ruta odgovara 503), nikad djelomičan zapis.
 - `attributeChain(chain, authors)` svakom segmentu rekonstruiranog lanca pridružuje člana iz zapisa. Kad se lanac i zapis ne slažu, vraća `null`: autor se ne pogađa.
 - `teamDocumentParts(input)` za karticu doprinosa (`assembleContribution`) broji iz istih događaja. Svaka točka koda dokumenta ima kategoriju izvora događaja koji ju je umetnuo (provenance-share-v1 §1.3). Ovdje uz to ima i člana koji je poslao odsječak tog događaja. Za svakog člana računaju se dva prolaza: jednom su događaji svih ostalih `unattributed`, a jednom `editor`. Kategorija ovisi samo o izvoru, pa su brojevi točni. Nema udjela, ranga ni usporedbe članova (§5 pravilo 2). Kad se autori i događaji ne poklapaju ili udio nije izračunljiv, svi dijelovi su `failed`.
+- `readTeamChangesPage(options, request, signal)` (IP-6) čita stranicu promjena nakon zadane revizije: točne bajtove svakog odsječka, njegov hash i člana koji ga je poslao. Stranica ima najviše 256 promjena i 8 MiB, a zatvara se na veličini iz baze prije čitanja spremišta. Odsječak koji nedostaje ili nije onaj iz zapisa znači da stranice nema; djelomične stranice nema nikad.
+- `boundedPayloadReads(payloads)` drži broj istodobnih čitanja spremišta za cijeli poslužitelj u granici. Stvara se jednom po poslužitelju.
 
 ## Tko ga zove
 
-`server/http/work-team` (`student.work-team-document.get`, `teacher.work-team-document.get`). `teamDocumentParts` je čista funkcija za izvor doprinosa. Izvor zapisa po predaji (SRV-1222) u ovoj bazi još ne postoji, pa ga ruta doprinosa još ne zove (vidi „Poznate granice”).
+`server/http/team-changes.ts` (`evidence.team-changes.post`) za stranicu promjena. `server/http/work-team` (`student.work-team-document.get`, `teacher.work-team-document.get`). `teamDocumentParts` je čista funkcija za izvor doprinosa. Izvor zapisa po predaji (SRV-1222) u ovoj bazi još ne postoji, pa ga ruta doprinosa još ne zove (vidi „Poznate granice”).
 
 ## Koje podatke dira
 
-Ništa izravno: retke čita adapter `server/database/work-team`.
+Ništa izravno: retke čita adapter `server/database/work-team`. Stranicu promjena čita adapter `server/database/team-document-changes.ts`, a bajtove odsječaka spremište odsječaka (`InstitutionEvidencePayloadReader`).
 
 ## Poznate granice
 

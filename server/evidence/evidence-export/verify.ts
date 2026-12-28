@@ -244,9 +244,14 @@ const fail = (problem: EvidenceExportProblem, segment: number | null = null): Fa
   segment,
 });
 
-/** Checks the unpacked export `files` (every file of the ZIP by name). */
+/**
+ * Checks the unpacked export `files` (every file of the ZIP by name). Receipts
+ * are checked in full unless the caller brings `verifyReceipt`: only the server
+ * that builds an export does (../receipt-run), the offline check never.
+ */
 export async function verifyEvidenceExport(
   files: ReadonlyMap<string, Uint8Array>,
+  verifyReceipt: typeof verifySignedEvidenceReceiptV2 = verifySignedEvidenceReceiptV2,
 ): Promise<EvidenceExportVerification> {
   try {
     const manifestBytes = files.get(FILES.manifest);
@@ -337,7 +342,7 @@ export async function verifyEvidenceExport(
       if (bytes === "too_large") return fail("file_too_large", segment);
       const receipt = parseJcs(bytes);
       if (!isSignedEvidenceReceiptV2(receipt)) return fail("receipt_malformed", segment);
-      const verification = await verifySignedEvidenceReceiptV2(
+      const verification = await verifyReceipt(
         receipt,
         {
           documentId: manifest.documentId,

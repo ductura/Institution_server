@@ -4,8 +4,10 @@
 // with an ephemeral key and bound to each segment as the server binds them
 // (as scripts/evidence-verify/chain.test.ts does). No person, institution or
 // text in it is real.
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 
+import { SERVER_VERSION } from "../../server/config/index.ts";
+import { API_VERSION } from "../../server/contracts/index.ts";
 import type { EvidenceExportNotice } from "../../server/evidence/index.ts";
 import {
   canonicalizeJcs,
@@ -28,6 +30,47 @@ export const KEY_ID = "nf-s-evid-izvoz-test-key";
 
 /** A stand-in notice, so the tests do not depend on the catalogue's words. */
 export const NOTICE: EvidenceExportNotice = {
+  serverVersion: SERVER_VERSION,
+  apiVersion: API_VERSION,
+  versions: {
+    server: "server",
+    api: "api",
+    chain: "chain",
+    unknownClient: "unknown-client",
+    rules: "rules",
+    empty: "empty",
+    shortened: "shortened",
+    submissions: {
+      title: "submissions",
+      none: "never-submitted",
+      notListed: "submissions-not-listed",
+      shortened: "submissions-shortened",
+      submission: "submission",
+      api: "api",
+      components: "components",
+      citationStyle: "style",
+      printVersion: "print",
+      release: "release",
+      profile: "profile",
+      notRecorded: "not-recorded",
+    },
+  },
+  quality: {
+    title: "quality",
+    empty: "q-empty",
+    attributable: "q-attributable",
+    legible: "q-legible",
+    contemporaneous: "q-contemporaneous",
+    original: "q-original",
+    accurate: "q-accurate",
+    complete: "q-complete",
+    gaps: "q-gaps",
+    start: "q-start",
+    startNotKept: "q-start-not-kept",
+    consistent: "q-consistent",
+    enduring: "q-enduring",
+    available: "q-available",
+  },
   notSubmission: "notice-not-submission",
   integrity: "notice-integrity",
   times: "notice-times",
@@ -68,6 +111,38 @@ export function makeSigner(keyId = KEY_ID) {
 }
 
 /**
+ * The same segments, linked again by hash, with three event numbers skipped
+ * before `gapBefore` and with the first one starting from `start`.
+ */
+function changed(
+  segments: readonly string[],
+  { gapBefore = segments.length, start }: { gapBefore?: number; start?: string },
+): string[] {
+  let predecessor: string | null = null;
+  return segments.map((original, i) => {
+    const segment = JSON.parse(original) as {
+      sequenceFrom: number;
+      sequenceTo: number;
+      predecessorSegmentHash: string | null;
+      initialDocumentHash: string;
+      events: { sequence: number; beforeDocumentHash?: string }[];
+    };
+    if (i === 0 && start !== undefined) {
+      segment.initialDocumentHash = start;
+      segment.events[0]!.beforeDocumentHash = start;
+    }
+    const skipped = i >= gapBefore ? 3 : 0;
+    segment.sequenceFrom += skipped;
+    segment.sequenceTo += skipped;
+    segment.predecessorSegmentHash = predecessor;
+    for (const event of segment.events) event.sequence += skipped;
+    const text = canonicalizeJcs(segment as unknown as JcsJsonValue);
+    predecessor = createHash("sha256").update(text).digest("hex");
+    return text;
+  });
+}
+
+/**
  * The invented work with a signed receipt v2 for each segment: the v2 work by
  * default, or the v4 work (test-support/v4-work, ductus-edit-steps-v4), the
  * kind every text work opened since 20261221230000_open_work_v4.sql is.
@@ -75,10 +150,17 @@ export function makeSigner(keyId = KEY_ID) {
 export async function signedRecord(
   signer = makeSigner(),
   documentVersion: 2 | 4 = 2,
+  profiles: readonly string[] = [],
+  /**
+   * gapBefore: the events of the segments from this index on never came in, so
+   * three numbers are skipped; start: the hash of the document the record starts from.
+   */
+  change: { readonly gapBefore?: number; readonly start?: string } = {},
 ): Promise<SignedRecord> {
-  const work = documentVersion === 4 ? await buildV4Work() : await buildV2Work();
+  const work = documentVersion === 4 ? await buildV4Work() : await buildV2Work({ profiles });
   const encoder = new TextEncoder();
-  const segments = work.segments.map((text) => encoder.encode(text));
+  const texts = changed(work.segments, change);
+  const segments = texts.map((text) => encoder.encode(text));
   const receipts: SignedEvidenceReceiptV2[] = [];
   let previous: { hash: string; receiptId: string } | null = null;
   let documentId = "";
@@ -131,7 +213,7 @@ export async function signedRecord(
     documentId,
     evidencePackageId: PACKAGE,
     segments,
-    segmentHashes: work.hashes,
+    segmentHashes: receipts.map((receipt) => receipt.payload.segmentHash),
     receipts,
     receiptPayloadTexts: receipts.map((r) => canonicalizeJcs(r.payload as unknown as JcsJsonValue)),
     keys: [signer.key],

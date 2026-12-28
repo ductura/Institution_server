@@ -15,7 +15,12 @@ describe("work rules on the dev fake server", () => {
     const state = createState();
     const student = await signIn(state, "student");
     const unit = await send(state, RULES, { headers: student });
-    expect(unit.json).toEqual({ mode: "unit", profileId: null });
+    expect(contractProblems("student.work-rules.get", unit)).toEqual([]);
+    expect(unit.json).toMatchObject({
+      mode: "unit",
+      profileId: null,
+      inForce: { profileId: null, source: "none", reason: "no_unit" },
+    });
     expect((await send(state, FORMAT, { headers: student })).json).not.toHaveProperty(
       "facultyRules",
     );
@@ -26,9 +31,12 @@ describe("work rules on the dev fake server", () => {
       body: { mode: "other", profileId: "efzg-zavrsni" },
     });
     expect(saved.status).toBe(200);
-    expect((await send(state, RULES, { headers: student })).json).toEqual({
+    const other = await send(state, RULES, { headers: student });
+    expect(contractProblems("student.work-rules.get", other)).toEqual([]);
+    expect(other.json).toMatchObject({
       mode: "other",
       profileId: "efzg-zavrsni",
+      inForce: { profileId: "efzg-zavrsni", source: "student", reason: null },
     });
     const format = await send(state, FORMAT, { headers: student });
     expect(contractProblems("student.assignment-format-rules.get", format)).toEqual([]);

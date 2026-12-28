@@ -260,6 +260,80 @@ const ContentV4Images = closed({
   sources: Type.Array(closed({}), { maxItems: 0 }),
 });
 
+/**
+ * ED-POB-120-SRV: document v5 as the DOCX import builds it: the blocks above with the lists of the
+ * file (document-schema-v5.md §2.16 and §2.17), and everything the reader makes of the text: the
+ * underline and the equations as formula atoms and blocks. The styles and the largest start are
+ * those of server/domain (contracts import nothing; the test of this route holds them together).
+ */
+const literalsOf = <T extends string>(values: readonly T[]) =>
+  Type.Union(values.map((value) => Type.Literal(value)));
+const TextV5 = closed({
+  type: Type.Literal("text"),
+  text: Type.String({ minLength: 1 }),
+  /** Canonical order: bold, italic, underline, imported; imported always last and always there. */
+  marks: Type.Array(literalsOf(["bold", "italic", "underline", "imported"]), {
+    minItems: 1,
+    maxItems: 4,
+    uniqueItems: true,
+  }),
+});
+const InlineFormulaV5 = closed({
+  type: Type.Literal("inlineFormula"),
+  tex: Type.String({ minLength: 1 }),
+});
+const inlineV5 = Type.Array(Type.Union([TextV5, FootnoteV4, InlineFormulaV5]));
+const listItem = {
+  id: NodeId,
+  level: Type.Optional(Type.Integer({ minimum: 0, maximum: 8 })),
+  children: inlineV5,
+};
+const TableV4 = BlockV4.anyOf[4];
+const ContentV5Lists = closed({
+  schemaVersion: Type.Literal(5),
+  nodes: Type.Array(
+    Type.Union([
+      closed({ type: Type.Literal("paragraph"), id: NodeId, children: inlineV5 }),
+      closed({
+        type: Type.Literal("heading"),
+        id: NodeId,
+        level: Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
+        children: Type.Array(TextV5),
+      }),
+      closed({
+        ...listItem,
+        type: Type.Literal("bulletItem"),
+        listStyle: Type.Optional(literalsOf(["disc", "circle", "square", "dash"])),
+      }),
+      closed({
+        ...listItem,
+        type: Type.Literal("orderedItem"),
+        listStyle: Type.Optional(
+          literalsOf([
+            "decimalDot",
+            "decimalParen",
+            "lowerLetterParen",
+            "upperLetterDot",
+            "lowerRomanDot",
+            "upperRomanDot",
+          ]),
+        ),
+        start: Type.Optional(Type.Integer({ minimum: 1, maximum: 32_767 })),
+      }),
+      closed({ type: Type.Literal("quote"), id: NodeId, children: inlineV5 }),
+      closed({
+        type: Type.Literal("formula"),
+        id: NodeId,
+        tex: Type.String({ minLength: 1 }),
+      }),
+      TableV4,
+      ImageV4,
+    ]),
+    { minItems: 1 },
+  ),
+  sources: Type.Array(closed({}), { maxItems: 0 }),
+});
+
 // UVOZ-DOCX-FUSNOTE-SRV (Daniel's decision of 30. 11. 2026, Ductus#2063; ADR
 // docs/adr/import-manifest-v2.md §5): an additive route beside
 // work.imports.post, which stays as it is. The student owner sends a DOCX;
@@ -340,6 +414,83 @@ export const workImportsPreviewImagesPost = defineRoute({
         omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
         rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
         fileName: ImportFileNameV1,
+      }),
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
+// ED-POB-120-SRV: the review of work.imports.preview-images.post with the lists of the DOCX, as
+// document v5. A route of its own: widening the content of the routes above is breaking, and the
+// editor must know the list fields before it asks. The same gate, bounds and picture store.
+export const workImportsPreviewListsPost = defineRoute({
+  id: "work.imports.preview-lists.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/preview-lists",
+  inventory: "app/api/works/[documentId]/imports/preview-lists/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.preview-images.post (the same body, gate, limits, refusals and pictures stored as attachments), but content is document v5 and keeps the lists of the DOCX: a numbered paragraph is an orderedItem and a bulleted one a bulletItem, each with its level 0 to 8 (absent is 0), listStyle when its marker is not the usual one of the level, and start on a numbered item where the number Word shows is not the next one of the list. Underline stays a mark and an equation a formula, inline or a block. A number format document v5 does not have takes the nearest marker, a bullet it does not have the usual one of the level, and a list from 0 begins at 1. The manifest names content schema version 5. Nothing of the import itself is stored and it cannot be confirmed yet.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description:
+        "the review of a DOCX read as document v5 with its lists, its pictures stored as attachments of the work",
+      body: closed({
+        importId: ImportId,
+        manifestSha256: Sha256,
+        source: Type.Literal("import"),
+        evidenceKind: Type.Literal("imported"),
+        fileFormat: Type.Literal("docx"),
+        content: ContentV5Lists,
+        traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
+        omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
+        rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
+        fileName: ImportFileNameV1,
+      }),
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
+/** The most kinds one review lists in formattingOmitted. */
+export const MAX_FORMATTING_OMITTED = 32;
+/**
+ * UVOZ-IZOSTAVLJENO-SRV: one kind of formatting the content leaves out. `kind` is a code and not a
+ * closed list, so the server can name a new kind without a change of the contract; a client shows
+ * one it does not know under a general name. The kinds are in docs/contracts/import-preview-v4.md.
+ */
+const FormattingOmitted = closed({
+  kind: Type.String({ pattern: "^[a-z][A-Za-z0-9]{0,63}$" }),
+  count: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+});
+
+// UVOZ-PREGLED-BEZ-SLIKA-SRV: the review of work.imports.preview-lists.post before the student
+// decides, so it writes nothing at all: the pictures are only counted. The same request and answer.
+export const workImportsReviewPost = defineRoute({
+  id: "work.imports.review.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/review",
+  inventory: "app/api/works/[documentId]/imports/review/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.preview-lists.post (the same body, gate, limits, refusals and shape of the answer, content as document v5 with the lists of the DOCX), but nothing is stored, no attachment either: content has no image block and every picture of the DOCX is counted as image in omitted, also one that work.imports.preview-lists.post would store. It is the review to show before the student decides; work.imports.preview-lists.post then answers the content with its pictures. Every call gives a new importId and new block ids. It cannot be confirmed.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description:
+        "the review of a DOCX read as document v5 with its lists, its pictures counted as left out, nothing stored",
+      body: closed({
+        ...workImportsPreviewListsPost.responses[0].body.properties,
+        formattingOmitted: Type.Optional(
+          Type.Array(FormattingOmitted, {
+            maxItems: MAX_FORMATTING_OMITTED,
+            description:
+              "Since API 1.511.0: the formatting of the DOCX the content does not carry, each kind at most once, in code unit order of kind; [] when there is none. Absent from an older server.",
+          }),
+        ),
       }),
     },
   ],
@@ -484,6 +635,8 @@ export const importRoutes = [
   workImportsGet,
   workImportsPreviewPost,
   workImportsPreviewImagesPost,
+  workImportsPreviewListsPost,
+  workImportsReviewPost,
   workImportsStudioPost,
   workImportsStudioGet,
 ] as const;

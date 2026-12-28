@@ -2,7 +2,12 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { CITATION_STYLES } from "./text-check-config.ts";
+import {
+  CITATION_STYLES,
+  PrintVersion,
+  SubmissionApiVersion,
+  SubmissionComponentsSha256,
+} from "./text-check-config.ts";
 
 // SRV-V17-FORMAT-RULES (val 17, provjera oblika): the format rules a student's work is checked
 // against before submission, for one assignment. They are read, never stored: the word range is
@@ -85,6 +90,8 @@ const FacultyRules = closed({
       Type.Null(),
     ]),
   ),
+  /** The lines of a table: of every row and column, or three (above, under the heading row, below). */
+  tableLines: Type.Optional(Type.Union([Type.Literal("grid"), Type.Literal("three")])),
   /** Every rule of the package, verified or not, in the package's order. */
   rules: Type.Array(FacultyRule, { maxItems: FACULTY_RULES_MAX }),
 });
@@ -135,6 +142,7 @@ export const FormatRulesV3 = closed({
         "For a submitted work the style in force at the moment of submission, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current setting of the institution (catalogue key citation.style); fpzg when none is set.",
     },
   ),
+  printVersion: PrintVersion,
 });
 export type FormatRulesV3 = Static<typeof FormatRulesV3>;
 
@@ -250,6 +258,9 @@ export const studentAssignmentSubmissionCitationStylesGet = defineRoute({
                   "The style in force at the moment of this submission; fpzg when none was set then.",
               },
             ),
+            printVersion: PrintVersion,
+            apiVersion: SubmissionApiVersion,
+            componentsSha256: SubmissionComponentsSha256,
           }),
           { description: "Every submission, withdrawn and returned too, the oldest first." },
         ),

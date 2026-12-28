@@ -1,0 +1,355 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "efzg",
+  "profil": "efzg-integrirani-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efzg-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efzg/drafts/efzg.json",
+      "sha256": "fdc992aeaac87d59fbe22e03707b442b24692ba0153010b62b5add49b9324baf"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+      "sha256": "7a29e3b6de0aaa61178e68d5958cbfcc24b490d2b8f1d8f7280b281c78202874",
+      "sourceId": "efzg-pravilnik-integrirani-2020"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efzg-integrirani-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Calibri",
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Radovi se pišu na papiru formata A4 (210 mm x 297 mm), vrsta fonta Calibri ili Times New Roman, veličina fonta 12, margine 2,5 cm sa svih strana, poravnanje na obje strane i prored 1,5.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Radovi se pišu na papiru formata A4 (210 mm x 297 mm), vrsta fonta Calibri ili Times New Roman, veličina fonta 12, margine 2,5 cm sa svih strana, poravnanje na obje strane i prored 1,5.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Radovi se pišu na papiru formata A4 (210 mm x 297 mm), vrsta fonta Calibri ili Times New Roman, veličina fonta 12, margine 2,5 cm sa svih strana, poravnanje na obje strane i prored 1,5.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Radovi se pišu na papiru formata A4 (210 mm x 297 mm), vrsta fonta Calibri ili Times New Roman, veličina fonta 12, margine 2,5 cm sa svih strana, poravnanje na obje strane i prored 1,5.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Radovi se pišu na papiru formata A4 (210 mm x 297 mm), vrsta fonta Calibri ili Times New Roman, veličina fonta 12, margine 2,5 cm sa svih strana, poravnanje na obje strane i prored 1,5.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Radovi se pišu na papiru formata A4 (210 mm x 297 mm), vrsta fonta Calibri ili Times New Roman, veličina fonta 12, margine 2,5 cm sa svih strana, poravnanje na obje strane i prored 1,5.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice radova trebaju biti numerirane.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Uvod počinje arapskim brojem 1",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Uvod počinje arapskim brojem 1",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Prva stranica uvoda se numerira s arapskim brojem jedan i tako u kontinuitetu do posljednje stranice rada.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 3. Osnovne tehničke upute za pisanje radova, PDF str. 12 (tiskana 10)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "Sažetak i ključne riječi",
+        "Izjava o akademskoj čestitosti",
+        "Sadržaj",
+        "Uvod",
+        "Zaključak",
+        "Popis literature",
+        "Životopis studenta"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 1.2., PDF str. 5 do 7 (tiskane 3 do 5)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Diplomski se rad sastoji od sljedećih dijelova:",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 1.2., PDF str. 5 do 7 (tiskane 3 do 5)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 1.2. e), PDF str. 6 (tiskana 4)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Sadržaj je popis poglavlja i potpoglavlja te brojeva stranica na kojima ona započinju.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 1.2. e), PDF str. 6 (tiskana 4)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora",
+      "vrijednost": 25,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 1.2. g), PDF str. 6 (tiskana 4)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "iznose se teorijske spoznaje o temi diplomskog rada i ona se trebaju temeljiti na analizi dovoljnog broja izvora znanstvene i/ili stručne literature (ne manje od 25).",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 1.2. g), PDF str. 6 (tiskana 4)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 1.2. c), PDF str. 6 (tiskana 4)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Poslije sažetka potrebno je navesti 3 do 5 ključnih riječi s kojima se rad može identificirati.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 1.2. c), PDF str. 6 (tiskana 4)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 250 riječi, na hrvatskom i engleskom",
+      "vrijednost": {
+        "hrMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 1.2. c), PDF str. 6 (tiskana 4)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 250 riječi, na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Sažetak je jezgrovit prikaz diplomskog rada u kojemu se sažeto, u maksimalno 250 riječi, navode svrha i ciljevi rada, korištena metodologija i glavni zaključci rada.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 1.2. c), PDF str. 6 (tiskana 4)",
+      "scored": true
+    },
+    {
+      "id": "efzg-integrirani-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg od uvoda do zaključka",
+      "vrijednost": {
+        "min": 40,
+        "max": 60
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 1., PDF str. 4 (tiskana 2)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg od uvoda do zaključka",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg diplomskog rada iznosi 40 do 60 stranica teksta formata A4",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 1., PDF str. 4 (tiskana 2)",
+      "scored": false
+    },
+    {
+      "id": "efzg-integrirani-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz sliku i tablicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-integrirani-2020.pdf",
+        "lokator": "pogl. 1.2., PDF str. 7 (tiskana 5)"
+      },
+      "ruleId": "efzg-integrirani-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz sliku i tablicu",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Ukoliko se u tekstu nalaze slike i/ili tablice, svaka slika i/ili tablica treba imati redni broj, naslov i izvor te se na istu treba pozvati u tekstu.",
+      "sourceId": "efzg-pravilnik-integrirani-2020",
+      "sourcePage": "pogl. 1.2., PDF str. 7 (tiskana 5)",
+      "scored": true
+    }
+  ]
+}

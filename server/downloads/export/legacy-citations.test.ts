@@ -1,6 +1,6 @@
-// LEKTA-IZVOZ-STIL (DAN-1678, attack plan Ductus#2090, scenarios 10, 19, 20 and 23): until it takes
-// the style of the work (DAN-1679), the export of the personal data prints the citations as before,
-// and so does the exact text, which only lists what is stored. The
+// LEKTA-IZVOZ-STIL (DAN-1678, attack plan Ductus#2090, scenarios 10, 19, 20 and 23): the
+// exact text, which only lists what is stored, and a snapshot frozen without a style print the
+// citations as before (the export of the personal data takes the style since DAN-1679). The
 // fingerprints below come from the code before this change, so those files are the same bytes; so
 // is every export of a work that cites nothing, whatever its style. A new caller of the legacy
 // print has to be named here. Every value is invented.
@@ -79,7 +79,7 @@ describe("the exports that do not take the style", () => {
           "točan tekst": "a4a37d0dc39fd257",
         },
         "v5": {
-          "osobni podaci": "038b7cf94b6d6942 9349b979539b934a",
+          "osobni podaci": "038b7cf94b6d6942 351270c2fb8bbf7d",
           "točan tekst": "3507b98fa45f1018",
         },
       }
@@ -116,7 +116,7 @@ describe("a work without a citation", () => {
         },
         {
           "docx": "d5bfb547de930d1d 30d36c6da3eb2ac7",
-          "odt": "body_invalid",
+          "odt": "d5bfb547de930d1d 76dfb7555ac6a5fb",
         },
       ]
     `);

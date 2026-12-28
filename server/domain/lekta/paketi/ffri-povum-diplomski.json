@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-povum-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-povum-diplomski.json",
-      "sha256": "3413205e969cea8c3f4c9a3393ce43c92fd377488f2d95e5c6341dcc6e6004b9"
+      "sha256": "63afff560ec4b26fa7bf64230dd0a8b36164f53b3c695811b3ad20af005c353b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
@@ -182,7 +182,7 @@
         "min": 50,
         "max": 100
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
         "lokator": "str. 14 dokumenta (snimka str. 2), odjeljak Izgled diplomskog rada, parametri OPU"
@@ -191,11 +191,10 @@
       "checkId": "page-count",
       "label": "Opseg rada (stranice)",
       "category": "scope",
-      "modality": "directive",
       "quote": "OPU utvrđuje opseg i duljinu diplomskog rada s minimalno 50, a maksimalno 100 stranica teksta",
       "sourceId": "ffri-povum-upute-diplomski",
       "sourcePage": "str. 14 dokumenta (snimka str. 2), odjeljak Izgled diplomskog rada, parametri OPU",
-      "scored": true
+      "scored": false
     }
   ]
 }

@@ -2,9 +2,17 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
-import { hasCitations, LIST_LEVELS, printedReferences } from "../../domain/index.ts";
+import {
+  hasCitations,
+  LIST_LEVELS,
+  listedUncited,
+  LEVEL_LIST_STYLES,
+  MAX_LIST_START,
+  printedReferences,
+} from "../../domain/index.ts";
 import type {
   BoxKind,
+  BulletListStyle,
   CitationWords,
   ExportCitations,
   RichDocument,
@@ -16,6 +24,7 @@ import type {
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
+  OrderedListStyle,
   PageSetup,
   PrintedCitation,
   TableCellFill,
@@ -88,16 +97,20 @@ type BlockShape =
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
       readonly level: ListLevelV5;
-      /** "•", "◦" or "▪" by level, as Word's default bullet list. */
+      readonly style: BulletListStyle;
+      /** "•", "◦" or "▪" by level, as Word's default bullet list, unless the item has its own. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
     }
   | {
       readonly kind: "ordered";
       readonly level: ListLevelV5;
-      /** Position among the items of its level since the last shallower item of the run (from 1). */
+      readonly style: OrderedListStyle;
+      /** Position among the items of its level since the last shallower item of the run (from 1 or `start`). */
       readonly number: number;
-      /** "1.", "a." or "i." by level, as Word's default multilevel list. */
+      /** The item begins a list of its own (v5 §2.17). */
+      readonly starts?: true;
+      /** "1.", "a)" or "i." by level, as on the sheet of the editor, unless the item has its own. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
     }
@@ -126,6 +139,10 @@ type BlockShape =
       readonly merges: readonly TableMerge[];
       /** v5: the widths of the columns against each other; equal columns when absent. */
       readonly columnWidths?: readonly number[];
+      readonly widthPercent?: number;
+      readonly align?: "center" | "right";
+      readonly rowHeights?: readonly number[];
+      readonly columnAligns?: readonly ("left" | "center" | "right")[];
       readonly source?: string;
     }
   | {
@@ -263,9 +280,28 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   return runs;
 }
 
-const BULLETS = ["•", "◦", "▪"] as const;
+/** What each bullet style shows (v5 §2.16). */
+export const BULLET_MARKERS: Readonly<Record<BulletListStyle, string>> = {
+  disc: "•",
+  circle: "◦",
+  square: "▪",
+  dash: "–",
+};
+
+/** The style an item shows: its own, or the one of its level (v4 §2.3), as the editor shows it. */
+export const bulletStyle = (level: number, own?: BulletListStyle): BulletListStyle =>
+  own ?? LEVEL_LIST_STYLES.bulletItem[level % 3]!;
+export const orderedStyle = (level: number, own?: OrderedListStyle): OrderedListStyle =>
+  own ?? LEVEL_LIST_STYLES.orderedItem[level % 3]!;
 
 const LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
+/** Word holds at most 31 characters of a marker (MS-OI29500, 17.9.11): 30 letters and a mark. */
+const LETTER_NUMBERS = 26 * 30;
+
+/** The number an item of this style shows: letters begin again after 30 times z (§2.17). */
+export const shownNumber = (style: OrderedListStyle, n: number): number =>
+  style === "lowerLetterParen" || style === "upperLetterDot" ? ((n - 1) % LETTER_NUMBERS) + 1 : n;
 
 /** Word's lowerLetter: a to z, then aa, bb and so on. */
 function letters(n: number): string {
@@ -301,14 +337,36 @@ function roman(n: number): string {
   return out;
 }
 
-/** "1.", "a." or "i.": the number of an item at its level (v4 §2.3). */
-export function orderedMarker(level: ListLevelV5, n: number): string {
-  return `${level % 3 === 0 ? String(n) : level % 3 === 1 ? letters(n) : roman(n)}.`;
+/** "1.", "a)" or "i.": the number of an item in its own style or the one of its level. */
+export function orderedMarker(level: ListLevelV5, count: number, own?: OrderedListStyle): string {
+  const style = orderedStyle(level, own);
+  const n = shownNumber(style, count);
+  switch (style) {
+    case "decimalDot":
+      return `${n}.`;
+    case "decimalParen":
+      return `${n})`;
+    case "lowerLetterParen":
+      return `${letters(n)})`;
+    case "upperLetterDot":
+      return `${letters(n).toUpperCase()}.`;
+    case "lowerRomanDot":
+      return `${roman(n)}.`;
+    case "upperRomanDot":
+      return `${roman(n).toUpperCase()}.`;
+  }
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
+
+/** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
+function sourceOf(label: string, source: string): string {
+  const word = label.replace(/\s*:$/u, "").toLocaleLowerCase("hr");
+  const start = /^\s*(\p{L}+)\s*:/u.exec(source)?.[1]?.toLocaleLowerCase("hr");
+  return start === word ? source.trimStart() : `${label} ${source}`;
+}
 
 function layoutOf(node: ParagraphNodeV5): Layout {
   return {
@@ -351,9 +409,10 @@ export function buildExportModel(
   layout?: PageSetup["layout"],
 ): ExportModel {
   const v5 = doc.schemaVersion === 5;
+  const uncited = listedUncited(doc, citations);
   const literature =
-    citations.kind === "styled" && hasCitations(doc)
-      ? printedReferences(doc, citations.style, labels.citations)
+    citations.kind === "styled" && (hasCitations(doc) || uncited.length > 0)
+      ? printedReferences(doc, citations.style, labels.citations, uncited)
       : undefined;
   const counters = [0, 0, 0];
   const boxCounts = new Map<BoxKind, number>();
@@ -382,7 +441,9 @@ export function buildExportModel(
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
   for (const node of doc.nodes) {
-    if (node.type !== "orderedItem") orderedRun.fill(0);
+    // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
+    if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
+    else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
@@ -406,24 +467,31 @@ export function buildExportModel(
         break;
       case "bulletItem": {
         const level = node.level ?? 0;
+        const style = bulletStyle(level, "listStyle" in node ? node.listStyle : undefined);
         blocks.push({
           kind: "bullet",
           level,
-          marker: BULLETS[level % 3]!,
+          style,
+          marker: BULLET_MARKERS[style],
           runs: runsOf(node.children, notes),
         });
         break;
       }
       case "orderedItem": {
         const level = node.level ?? 0;
-        const number = (orderedRun[level] ?? 0) + 1;
+        const own = "listStyle" in node ? node.listStyle : undefined;
+        const start = "start" in node ? node.start : undefined;
+        // After the last number a list may have, 1 comes again (§2.17).
+        const number = start ?? ((orderedRun[level] ?? 0) % MAX_LIST_START) + 1;
         orderedRun[level] = number;
         orderedRun.fill(0, level + 1);
         blocks.push({
           kind: "ordered",
           level,
           number,
-          marker: orderedMarker(level, number),
+          ...(start !== undefined ? { starts: true } : {}),
+          style: orderedStyle(level, own),
+          marker: orderedMarker(level, number, own),
           runs: runsOf(node.children, notes),
         });
         break;
@@ -485,8 +553,18 @@ export function buildExportModel(
           ...("columnWidths" in node && node.columnWidths
             ? { columnWidths: node.columnWidths }
             : {}),
+          ...("widthPercent" in node && node.widthPercent !== undefined
+            ? { widthPercent: node.widthPercent }
+            : {}),
+          ...("align" in node && node.align !== undefined ? { align: node.align } : {}),
+          ...("rowHeights" in node && node.rowHeights !== undefined
+            ? { rowHeights: node.rowHeights }
+            : {}),
+          ...("columnAligns" in node && node.columnAligns !== undefined
+            ? { columnAligns: node.columnAligns }
+            : {}),
           ...anchored(node.id, labels.table, tables),
-          ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
+          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
       }
@@ -504,7 +582,7 @@ export function buildExportModel(
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
           ...anchored(node.id, labels.image, images),
-          ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
+          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
       }

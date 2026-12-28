@@ -51,3 +51,5 @@ export {
   type FacultyRuleStatus,
   type FacultyRuleValue,
 } from "./format.ts";
+export { THREE_LINES, tableLinesOf, type TableLines } from "./table-lines.ts";
+export { WHOLE_TABLES, tableWholeOf, type TableWhole } from "./table-whole.ts";

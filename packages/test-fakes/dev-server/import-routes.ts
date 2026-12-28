@@ -21,13 +21,13 @@ import {
 
 import type { Operations } from "../../contracts/index.ts";
 
-import type { Handlers } from "./server.ts";
+import type { Context, Handlers, Reply } from "./server.ts";
 import { requestKeyOf } from "./request-key.ts";
 import { readerOf, type State, type Work } from "./state.ts";
 
 /** The reader builds only text blocks; the contract names that narrower shape. */
 type PreviewContent = Operations["work.imports.post"]["success"]["body"]["content"];
-type ReviewBody = Operations["work.imports.preview.post"]["success"]["body"];
+type ListsBody = Operations["work.imports.preview-lists.post"]["success"]["body"];
 
 type Prepared = {
   readonly documentId: string;
@@ -121,6 +121,61 @@ const studioWorks = new WeakMap<
   Work,
   { receipts: Map<string, StudioReceipt>; blocks: Map<string, StudioDetail> }
 >();
+
+type ReviewReply = Reply<"work.imports.review.post">;
+
+/** The review of a DOCX: document v4, or v5 with its lists (ED-POB-120-SRV). */
+function previewOf(
+  {
+    state,
+    account,
+    params,
+    body,
+  }: Pick<Context<"work.imports.preview.post">, "state" | "account" | "params" | "body">,
+  withLists: boolean,
+  review = false,
+): ReviewReply {
+  if (account === null) return { error: "unauthorized" };
+  const work = state.works.find((w) => w.documentId === params.documentId);
+  if (work === undefined || readerOf(state, work, account) !== "owner")
+    return { error: "not_found" };
+  if (!takesImport(state, work)) return { error: "import_not_allowed" };
+  const bytes = Buffer.from(body.fileBase64, "base64");
+  if (bytes.toString("base64") !== body.fileBase64) return { error: "invalid_input" };
+  if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
+  const input = new Uint8Array(bytes);
+  if (importFormatOf(input) !== "docx") return { error: "invalid_document" };
+  const ids = fakeImportIds(importsOf(state).size + 1);
+  const prepared = prepareDocxImportV4({
+    bytes: input,
+    documentId: work.documentId,
+    fileName: body.fileName,
+    limits: IMPORT_READ_LIMITS,
+    importId: ids.importId,
+    uuid: ids.uuid,
+    withLists,
+  });
+  if (!prepared.ok) {
+    return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
+  }
+  const { preview } = prepared;
+  return {
+    status: 200,
+    body: {
+      importId: preview.importId,
+      manifestSha256: preview.manifestSha256,
+      source: "import",
+      evidenceKind: "imported",
+      fileFormat: "docx",
+      content: preview.content as ListsBody["content"],
+      traces: [...preview.traces],
+      omitted: [...preview.omitted],
+      ...(review ? { formattingOmitted: [...preview.formattingOmitted] } : {}),
+      rawByteLength: preview.rawByteLength,
+      fileName: preview.fileName,
+    },
+  };
+}
 
 export const IMPORT_HANDLERS: Handlers = {
   "work.imports.studio.post": ({ state, account, params, body, now }) => {
@@ -269,53 +324,16 @@ export const IMPORT_HANDLERS: Handlers = {
     };
   },
   // UVOZ-DOCX-FUSNOTE-SRV: the DOCX as document v4 for review, nothing kept.
-  "work.imports.preview.post": ({ state, account, params, body }) => {
-    if (account === null) return { error: "unauthorized" };
-    const work = state.works.find((w) => w.documentId === params.documentId);
-    if (work === undefined || readerOf(state, work, account) !== "owner")
-      return { error: "not_found" };
-    if (!takesImport(state, work)) return { error: "import_not_allowed" };
-    const bytes = Buffer.from(body.fileBase64, "base64");
-    if (bytes.toString("base64") !== body.fileBase64) return { error: "invalid_input" };
-    if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
-    const input = new Uint8Array(bytes);
-    if (importFormatOf(input) !== "docx") return { error: "invalid_document" };
-    const ids = fakeImportIds(importsOf(state).size + 1);
-    const prepared = prepareDocxImportV4({
-      bytes: input,
-      documentId: work.documentId,
-      fileName: body.fileName,
-      limits: IMPORT_READ_LIMITS,
-      importId: ids.importId,
-      uuid: ids.uuid,
-    });
-    if (!prepared.ok) {
-      return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
-    }
-    const { preview } = prepared;
-    return {
-      status: 200,
-      body: {
-        importId: preview.importId,
-        manifestSha256: preview.manifestSha256,
-        source: "import",
-        evidenceKind: "imported",
-        fileFormat: "docx",
-        content: preview.content as ReviewBody["content"],
-        traces: [...preview.traces],
-        omitted: [...preview.omitted],
-        rawByteLength: preview.rawByteLength,
-        fileName: preview.fileName,
-      },
-    };
-  },
+  "work.imports.preview.post": (context) =>
+    previewOf(context, false) as Reply<"work.imports.preview.post">,
   // UVOZ-SLIKA-SRV: the dev server keeps no attachments, so here the pictures stay counted as left out.
   "work.imports.preview-images.post": (context) =>
-    (
-      IMPORT_HANDLERS["work.imports.preview.post"] as unknown as (
-        context: unknown,
-      ) => ReturnType<NonNullable<Handlers["work.imports.preview-images.post"]>>
-    )(context),
+    previewOf(context, false) as Reply<"work.imports.preview-images.post">,
+  // ED-POB-120-SRV: the same as document v5 with the lists of the DOCX.
+  "work.imports.preview-lists.post": (context) =>
+    previewOf(context, true) as Reply<"work.imports.preview-lists.post">,
+
+  "work.imports.review.post": (context) => previewOf(context, true, true),
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

@@ -4,6 +4,7 @@
 // version as a Google document and the refusals. The provider is the fake of
 // test-support/cloud-drive-fake; Drive's upload is a scripted fetch. All
 // values are invented.
+import { V5_RELEASE_BODY, V5_RELEASE_TOKENS } from "../../../test-support/v5-release/index.ts";
 import { readFileSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -247,6 +248,49 @@ it("prints the citations in the style of the submission the export follows, as W
   quiet.mockRestore();
 });
 
+it("gives the Google document the page of the faculty, as Word has it", async () => {
+  await connect();
+  const page = async () => {
+    expect((await exportWork({ versionId: "3" })).status).toBe(200);
+    return Buffer.from(upload.mock.calls.at(-1)![2]).toString("utf8");
+  };
+  const plain = await page();
+  type Faculty = NonNullable<Awaited<ReturnType<typeof formatOf>>["faculty"]>;
+  const rule = (name: string, value: Faculty["rules"][number]["value"]) =>
+    ({
+      ruleId: `demo-profil--${name}`,
+      label: name,
+      category: "format",
+      value,
+      status: "verified",
+    }) as Faculty["rules"][number];
+  formatOf.mockResolvedValue({
+    faculty: {
+      profileId: "demo-profil",
+      packageVersion: "1",
+      font: "Arial",
+      size: 11,
+      spacing: 1.5,
+      citationStyle: null,
+      titlePageTemplateId: null,
+      declarationId: null,
+      tableLines: "grid" as const,
+      tableWhole: null,
+      rules: [
+        rule("margins", { top: 2.5, right: 2, bottom: 2.5, left: 3.5 }),
+        rule("page-numbers", true),
+      ],
+    },
+    citationStyle: "fpzg",
+  });
+  const faculty = await page();
+  // 3.5 cm, 11 pt and a page number; a work without a faculty keeps the page it had.
+  for (const part of ['w:left="1984"', 'w:ascii="Arial"', '<w:sz w:val="22"/>', "footer1.xml"]) {
+    expect(faculty).toContain(part);
+    expect(plain).not.toContain(part);
+  }
+});
+
 describe("feature off", () => {
   it.each([
     ["the switch is off", { enabled: false }],
@@ -448,4 +492,21 @@ describe("createGdocsUpload", () => {
       reason: "unavailable",
     });
   });
+});
+
+it("exports a saved v5 document through the fake Google upload without text loss", async () => {
+  await connect();
+  read.mockResolvedValue({
+    status: "found",
+    revision: 7,
+    kind: "submitted",
+    body: V5_RELEASE_BODY,
+    savedAt: SAVED,
+  });
+  expect((await exportWork({})).status).toBe(200);
+  expect(upload).toHaveBeenCalledTimes(1);
+  const docx = Buffer.from(upload.mock.calls[0]![2]).toString("utf8");
+  for (const token of V5_RELEASE_TOKENS) expect(docx).toContain(token);
+  expect(docx).toContain("<w:strike/>");
+  expect(docx).toContain('w:jc w:val="both"');
 });

@@ -156,6 +156,56 @@ SELECT is((SELECT string_agg(e.kind, ' ' ORDER BY e.id) FROM collaboration.anony
             WHERE e.assignment_id = pg_temp.id('z2')),
   'enabled disabled', 'the refused change left no row');
 
+-- 5b2. Nor is an assignment whose teams exist while the team setting is off: a team with a member,
+-- or a shared work of a team, holds until it is gone. An empty team names nobody.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('ana'), 'student');
+INSERT INTO ref VALUES ('team_z2', pg_temp.ask('marko', 'SELECT app.teacher_create_team({z2})::text'));
+CREATE FUNCTION pg_temp.member(p_action text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask('marko', format('SELECT app.teacher_team_member({z2}, {team_z2}, {ana}, %L)::text', p_action))
+$$;
+-- The answer with one more row in place; the row itself is undone, both tables only grow.
+CREATE FUNCTION pg_temp.set_with(p_owner text, p_insert text) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v text;
+BEGIN
+  BEGIN
+    EXECUTE format('SET LOCAL ROLE %I', p_owner);
+    EXECUTE p_insert;
+    RESET ROLE;
+    v := pg_temp.set('marko', pg_temp.z('z2'), 'true');
+    RAISE EXCEPTION 'undo' USING ERRCODE = 'ZT001';
+  EXCEPTION WHEN SQLSTATE 'ZT001' THEN
+    NULL;
+  END;
+  RETURN v;
+END
+$$;
+SELECT is(pg_temp.member('add'), '', 'Marko puts Ana on a team of Z2');
+SELECT is(pg_temp.teams('marko', 'false'), 'false', 'Marko turns teams off with the team in place');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'ZD409: teams', 'no anonymous grading while a team has a member');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'false', 'off stays a retry with the team in place');
+SELECT is(pg_temp.state('marko', pg_temp.z('z2')) LIKE 'off|%', true, 'Z2 is not hidden');
+SELECT is((SELECT string_agg(e.kind, ' ' ORDER BY e.id) FROM collaboration.anonymous_grading_event e
+            WHERE e.assignment_id = pg_temp.id('z2')),
+  'enabled disabled', 'the refused change left no row');
+SELECT is(pg_temp.teams('marko', 'true'), 'true', 'Marko turns teams on');
+SELECT is(pg_temp.member('remove'), '', 'and takes Ana off the team');
+SELECT is(pg_temp.teams('marko', 'false'), 'false', 'Marko turns teams off again');
+SELECT is(pg_temp.set_with('ductus_identity', format(
+  'INSERT INTO institution.work_team_document (institution_id, assignment_id, team_id, created_by) VALUES (%s, %s, %L, %s)',
+  pg_temp.z('fak_a'), pg_temp.z('z2'), (SELECT val FROM ref WHERE name = 'team_z2'), pg_temp.z('ana'))),
+  'ZD409: teams', 'no anonymous grading with a shared text of a team, even without members');
+SELECT is(pg_temp.set_with('ductus_evidence', format(
+  'INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id) VALUES (%L, %s, %s, %L, %s)',
+  'doc-a', pg_temp.z('fak_a'), pg_temp.z('z2'), (SELECT val FROM ref WHERE name = 'team_z2'), pg_temp.z('ana'))),
+  'ZD409: teams', 'no anonymous grading with a shared work of a team, even without members');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'true', 'an empty team does not stop it');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'true', 'Marko turns anonymous grading of Z2 off');
+SELECT is(pg_temp.teams('marko', 'true'), 'true', 'and teams are on again');
+
 -- 5c. Nor is an assignment with a round of peer review (its overview names every author): with
 -- teams off again, a round cannot be set on Z2 while hidden, and Z2 with a round cannot be hidden.
 CREATE FUNCTION pg_temp.round(p_actor text) RETURNS text

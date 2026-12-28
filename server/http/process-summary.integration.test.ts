@@ -34,6 +34,7 @@ const VECTORS = (
 const ORIGIN = "https://ductura.example.invalid";
 const PATH = "/api/v1/process-summary";
 const SUMMARY = VECTORS.find((v) => v.name === "summary")!;
+const STEPS_NOT_RECEIVED = VECTORS.find((v) => v.name === "summary-steps-not-received")!;
 const HEADERS = SUMMARY.request.headers;
 const TOKEN = HEADERS.cookie!.slice("__Host-ductus_session=".length);
 
@@ -122,6 +123,7 @@ const jcs = (value: unknown): string =>
 const UNREACHABLE = new Set(["content-length-mismatch", "body-stream-error"]);
 const REACHES_READER: Record<string, ProcessSummaryReadResult> = {
   summary: { status: "ok", body: jcs(SUMMARY.response.body) },
+  "summary-steps-not-received": { status: "ok", body: jcs(STEPS_NOT_RECEIVED.response.body) },
   "not-found": { status: "not_found" },
   unavailable: { status: "unavailable", reason: "head_mismatch" },
 };

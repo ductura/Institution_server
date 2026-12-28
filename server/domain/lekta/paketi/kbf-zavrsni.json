@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "kbf",
   "profil": "kbf-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbf/drafts/kbf.json",
-      "sha256": "1a6e85a87e151598e3a15d1d905aad88e94e31b28ad6a39420c7c252303b1b39"
+      "sha256": "dd7d2ca6a6eefd1793112b1076c937f24fd9f5498e15bddd779b6995357ff941"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
@@ -245,7 +245,8 @@
       "opis": "Najveća duljina sažetka (znakovi)",
       "vrijednost": {
         "hrMaxChars": 1000,
-        "bilingual": true
+        "bilingual": true,
+        "enMaxChars": 1000
       },
       "status": "potvrdeno",
       "izvor": {

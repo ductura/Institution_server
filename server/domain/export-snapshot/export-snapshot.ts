@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { hasCitations, type PrintedStyleId } from "../citation/index.ts";
+import { hasCitations, uncitedSourceIds, type PrintedStyleId } from "../citation/index.ts";
 import type { RichDocument, DocumentNodeV5, InlineNodeV5 } from "../document/index.ts";
 import { canonicalizeJcs } from "../forensics/index.ts";
 
@@ -31,6 +31,15 @@ export type PageSetup = {
     readonly halfPoints: number;
     readonly line: number;
   };
+  /**
+   * NATPIS-SRV: where the faculty wants a caption, only where it differs from the usual place
+   * (above a table, below a picture), so a page without such a rule is unchanged.
+   */
+  readonly captions?: { readonly table?: "below"; readonly figure?: "above" };
+  /** TABLICA-WORD-SRV: only where the faculty wants no lines between columns, so other pages stay equal. */
+  readonly tableLines?: "three";
+  /** TABLICA-CIJELA: only where the faculty wants a table that fits a page whole on it. */
+  readonly tableWhole?: true;
 };
 
 export type ExportCover = {
@@ -50,7 +59,16 @@ export type ExportCover = {
  * v4 and "[1]" in v5. There is no default, so an export that leaves the citations out says so.
  */
 export type ExportCitations =
-  { readonly kind: "styled"; readonly style: PrintedStyleId } | { readonly kind: "legacy" };
+  | {
+      readonly kind: "styled";
+      readonly style: PrintedStyleId;
+      /** ED-POB-106: the sources nothing cites that the student lists all the same; none when absent. */
+      readonly uncited?: UncitedSources;
+    }
+  | { readonly kind: "legacy" };
+
+/** Every uncited source of the document, or the ones with these ids. */
+export type UncitedSources = "all" | readonly string[];
 
 type SnapshotFacts = {
   document: RichDocument;
@@ -69,10 +87,12 @@ type CapabilityMap = Record<Exclude<ExportNode["type"], "orderedItem">, ExportCa
 
 type DeepReadonly<T> = T extends string ? T : { readonly [Key in keyof T]: DeepReadonly<T[Key]> };
 
-/** `citationStyle` stands only in the snapshot of a work with citations, printed in that style. */
+/** `citationStyle` stands only in the snapshot of a work that prints citations or literature in that style. */
 type SnapshotPayload = SnapshotFacts & {
   capabilityMap: CapabilityMap;
   citationStyle?: PrintedStyleId;
+  /** Stands only when the student listed a source nothing cites; the order of the document. */
+  uncitedSources?: string[];
 };
 
 export type ExportSnapshot = DeepReadonly<SnapshotPayload> & {
@@ -165,6 +185,16 @@ function freezeJson(value: unknown): void {
   Object.freeze(value);
 }
 
+/** The uncited sources the export lists; an id that is not one of them changes nothing. */
+export function listedUncited(document: RichDocument, citations: ExportCitations): string[] {
+  if (citations.kind !== "styled" || citations.uncited === undefined) return [];
+  // A v1 text has no list of sources, whatever its type here says.
+  if (!Object.hasOwn(document, "sources")) return [];
+  const { uncited } = citations;
+  const ids = uncitedSourceIds(document);
+  return uncited === "all" ? ids : ids.filter((id) => uncited.includes(id));
+}
+
 /** Capture an already selected revision and the export parameters as plain JSON. */
 export function freezeExportSnapshot({
   document,
@@ -175,9 +205,12 @@ export function freezeExportSnapshot({
   expiresAt,
   citations,
 }: ExportSnapshotInput): ExportSnapshot {
-  // Without citations the style changes nothing, so the fingerprint does not depend on it.
+  const uncitedSources = listedUncited(document, citations);
+  // Without citations and literature the style changes nothing, so the fingerprint does not depend on it.
   const citationStyle =
-    citations.kind === "styled" && hasCitations(document) ? citations.style : undefined;
+    citations.kind === "styled" && (hasCitations(document) || uncitedSources.length > 0)
+      ? citations.style
+      : undefined;
   const canonicalJson = canonicalizeJcs({
     document,
     versionId,
@@ -187,6 +220,8 @@ export function freezeExportSnapshot({
     expiresAt,
     capabilityMap: capabilityMapFor(document, citationStyle !== undefined),
     ...(citationStyle === undefined ? {} : { citationStyle }),
+    // Only when there are any, so an export without the choice stays byte-equal.
+    ...(uncitedSources.length === 0 ? {} : { uncitedSources }),
   } satisfies SnapshotPayload);
   // Decode our own JSON to detach the snapshot from every caller-owned object.
   const payload = JSON.parse(canonicalJson) as SnapshotPayload;

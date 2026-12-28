@@ -80,6 +80,17 @@ export class ProviderUnavailableError extends Error {
 export const MAX_PROVIDER_RESPONSE_BYTES = 256 * 1024;
 /** Seconds for each request to the provider. */
 export const PROVIDER_TIMEOUT_SECONDS = 10;
+/**
+ * Discovery attempts when the provider only times out. The staging demo
+ * provider is a separate service that sleeps when idle (docs/STAGING.md):
+ * the first login after a quiet spell wakes it, and that wake takes longer
+ * than one timeout, so a single attempt answered every first login with
+ * provider_unavailable and only a manual retry reached the demo accounts.
+ * A timeout is the one failure a retry can cure; a 5xx or a refused
+ * connection still fails at once. Four attempts bound the wait at about
+ * forty seconds, inside the browser's patience for a sign-in redirect.
+ */
+export const DISCOVERY_TIMEOUT_ATTEMPTS = 4;
 
 /**
  * The scopes of the authorization request, per provider (DAN-196). AAI@EduHr
@@ -196,6 +207,14 @@ export function isProviderUnavailable(error: unknown): boolean {
   return false;
 }
 
+/** Whether the failure is a timeout alone, the one discovery may retry. */
+function isProviderTimeout(error: unknown): boolean {
+  for (let e = error, depth = 0; e instanceof Error && depth < 5; e = e.cause, depth++) {
+    if (e.name === "TimeoutError" || e.name === "AbortError") return true;
+  }
+  return false;
+}
+
 export function createOidcClient(
   config: AuthConfig,
   fetchImpl: typeof fetch = fetch,
@@ -203,9 +222,9 @@ export function createOidcClient(
   let discovered: Promise<client.Configuration> | undefined;
   const providerFetch = limitedFetch(MAX_PROVIDER_RESPONSE_BYTES, fetchImpl);
 
-  function configuration(): Promise<client.Configuration> {
-    discovered ??= client
-      .discovery(
+  async function discover(attempt: number): Promise<client.Configuration> {
+    try {
+      const discoveredConfiguration = await client.discovery(
         config.issuer,
         config.clientId,
         {
@@ -223,23 +242,32 @@ export function createOidcClient(
             ...(config.allowInsecureRequests ? [client.allowInsecureRequests] : []),
           ],
         },
-      )
-      .then((discoveredConfiguration) => {
-        // F-123: the library skips its own issuer check for some URLs, so the
-        // account key's issuer is held to the discovered one here, fail closed.
-        if (
-          accountIssuer(new URL(discoveredConfiguration.serverMetadata().issuer)) !==
-          accountIssuer(config.issuer)
-        ) {
-          throw new Error("discovered issuer does not match OIDC_ISSUER");
-        }
-        return discoveredConfiguration;
-      })
-      .catch((error: unknown) => {
-        // A failed discovery is retried on the next login, not cached.
-        discovered = undefined;
-        throw error;
-      });
+      );
+      // F-123: the library skips its own issuer check for some URLs, so the
+      // account key's issuer is held to the discovered one here, fail closed.
+      if (
+        accountIssuer(new URL(discoveredConfiguration.serverMetadata().issuer)) !==
+        accountIssuer(config.issuer)
+      ) {
+        throw new Error("discovered issuer does not match OIDC_ISSUER");
+      }
+      return discoveredConfiguration;
+    } catch (error) {
+      // A sleeping provider wakes while the first attempt times out, so the
+      // next attempt reaches it; every other failure is final here.
+      if (isProviderTimeout(error) && attempt < DISCOVERY_TIMEOUT_ATTEMPTS) {
+        return discover(attempt + 1);
+      }
+      throw error;
+    }
+  }
+
+  function configuration(): Promise<client.Configuration> {
+    discovered ??= discover(1).catch((error: unknown) => {
+      // A failed discovery is retried on the next login, not cached.
+      discovered = undefined;
+      throw error;
+    });
     return discovered;
   }
 

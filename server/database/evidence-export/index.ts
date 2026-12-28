@@ -7,3 +7,9 @@ export {
   type EvidenceExportSourceRead,
   type EvidenceExportUnavailableReason,
 } from "./evidence-export.ts";
+export {
+  createSubmittedUnderReader,
+  type SubmittedUnder,
+  type SubmittedUnderRead,
+  type SubmittedUnderReader,
+} from "./submitted-under.ts";

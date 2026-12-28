@@ -202,6 +202,7 @@ describe("evidence payload read against the local object store (B-8i, B2)", () =
             segmentHashes: chain.segments.map((vector) => vector.segmentHash),
           }),
         },
+        stepsNotReceived: { readStepsNotReceived: async () => ({ status: "found", marks: [] }) },
         // The reader binds the institution the source names (B-13 step 4).
         payloads: router(),
         thresholds: { sessionBreakAboveMinutes: 30, pasteListedAboveCharacters: 200 },

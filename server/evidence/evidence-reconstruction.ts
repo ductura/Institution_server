@@ -1,3 +1,4 @@
+import { orderedReads } from "../domain/index.ts";
 import type {
   EvidenceChainReader,
   EvidenceCheckpointReader,
@@ -29,7 +30,7 @@ import {
   findEvidenceStartBreakV2,
   replayEvidenceSegmentsV2,
   type EvidenceReplayFailureV2,
-  type EvidenceStepReplayerV2,
+  type AsyncEvidenceStepReplayerV2,
 } from "../domain/forensics/evidence-replay-v2.ts";
 import type { EvidenceSegment } from "../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../domain/forensics/jcs.ts";
@@ -89,7 +90,7 @@ export function signerReceiptCheck(
 type ReconstructionDependencies<TDocument> = {
   chain: EvidenceChainReader<unknown>;
   payloads: EvidencePayloadReader;
-  replayer: EvidenceStepReplayerV2<TDocument>;
+  replayer: AsyncEvidenceStepReplayerV2<TDocument>;
   /** Without it no break is ever crossed: the first one is the outcome. */
   checkpoints?: EvidenceCheckpointReader | undefined;
 } & (
@@ -421,13 +422,19 @@ async function reconstruct<TDocument, TResumed = never>(
   }
 
   const payloads: Uint8Array[] = [];
-  for (const [index, entry] of chain.segments.entries()) {
+  const hashes = chain.segments.map((entry) => entry.segmentHash);
+  const take = orderedReads({
+    to: hashes.length,
+    read: (index) =>
+      dependencies.payloads.readImmutable({
+        evidencePackageId: input.evidencePackageId,
+        segmentHash: hashes[index] as string,
+      }),
+  });
+  for (const index of hashes.keys()) {
     let read: EvidencePayloadReadResult;
     try {
-      read = await dependencies.payloads.readImmutable({
-        evidencePackageId: input.evidencePackageId,
-        segmentHash: entry.segmentHash,
-      });
+      read = await take(index);
     } catch (error) {
       return unavailable("storage", error);
     }

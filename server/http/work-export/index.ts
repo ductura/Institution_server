@@ -22,7 +22,14 @@ import {
 } from "../../database/index.ts";
 import { createAttachmentBytesReaderFor } from "../attachments/index.ts";
 import { workImageLoader, type ScopedImageLoader } from "./images.ts";
-import { pageSetupOf, renderWorkDocxWithImages } from "../../downloads/index.ts";
+import {
+  hasListedSources,
+  pageSetupOf,
+  renderWorkDocxWithImages,
+  styledCitations,
+  uncitedOf,
+  type UncitedSources,
+} from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -34,11 +41,11 @@ import {
   type Route,
 } from "../index.ts";
 
-const CONTRACT = (() => {
-  const found = ROUTES.find((route) => route.id === "work.export.get");
-  if (found === undefined) throw new Error("no contract work.export.get");
+function contractOf(id: "work.export.get" | "work.export-with-uncited.get"): Route["contract"] {
+  const found = ROUTES.find((route) => route.id === id);
+  if (found === undefined) throw new Error(`no contract ${id}`);
   return found;
-})();
+}
 
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const REVISION = /^[1-9][0-9]{0,15}$/;
@@ -58,15 +65,32 @@ function unavailable(response: ServerResponse, reason: string): void {
   }
 }
 
-type Asked = { readonly revision: number | null } | "invalid";
+type Asked = { readonly revision: number | null; readonly uncited?: UncitedSources } | "invalid";
+
+const queryOf = (url: string | undefined): URLSearchParams =>
+  new URLSearchParams((url ?? "").split("?").slice(1).join("?"));
 
 /** The closed query: format is docx (pdf is refused, not ready) and versionId a revision. */
 function askedOf(url: string | undefined): Asked {
-  const query = new URLSearchParams((url ?? "").split("?").slice(1).join("?"));
+  const query = queryOf(url);
   const keys = [...query.keys()];
   if (keys.some((key) => key !== "format" && key !== "versionId")) return "invalid";
-  if (query.getAll("format").length !== 1 || query.getAll("versionId").length > 1) return "invalid";
+  if (query.getAll("format").length !== 1) return "invalid";
   if (query.get("format") !== "docx") return "invalid";
+  return revisionOf(query);
+}
+
+/** The closed query of ED-POB-106: the uncited sources to list, and versionId a revision. */
+function withUncitedOf(url: string | undefined): Asked {
+  const query = queryOf(url);
+  if ([...query.keys()].some((key) => key !== "uncited" && key !== "versionId")) return "invalid";
+  const uncited = uncitedOf(query);
+  const asked = revisionOf(query);
+  return uncited === "invalid" || asked === "invalid" ? "invalid" : { ...asked, uncited };
+}
+
+function revisionOf(query: URLSearchParams): Asked {
+  if (query.getAll("versionId").length > 1) return "invalid";
   const version = query.get("versionId");
   if (version === null) return { revision: null };
   return REVISION.test(version) && Number.isSafeInteger(Number(version))
@@ -74,13 +98,26 @@ function askedOf(url: string | undefined): Asked {
     : "invalid";
 }
 
-export function createWorkExportRoute(
+type ExportDeps = readonly [
   read: WorkExportReader,
   format: WorkExportFormatReader,
-  images?: ScopedImageLoader,
+  images?: ScopedImageLoader | undefined,
+];
+
+export const createWorkExportRoute = (...deps: ExportDeps): Route =>
+  exportRoute(contractOf("work.export.get"), askedOf, ...deps);
+
+/** ED-POB-106: the same DOCX, whose literature also lists the uncited sources the student picked. */
+export const createWorkExportWithUncitedRoute = (...deps: ExportDeps): Route =>
+  exportRoute(contractOf("work.export-with-uncited.get"), withUncitedOf, ...deps);
+
+function exportRoute(
+  contract: Route["contract"],
+  askedOf: (url: string | undefined) => Asked,
+  ...[read, format, images]: ExportDeps
 ): Route {
   return {
-    contract: CONTRACT,
+    contract,
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
@@ -102,6 +139,8 @@ export function createWorkExportRoute(
           unavailable(response, source.reason);
           return sendProblem(response, 503, "unavailable");
         }
+        if (!hasListedSources(source.body, asked.uncited))
+          return sendProblem(response, 422, "invalid_input");
         // Read after the text: app.read_work_export has decided access and logged the read.
         const { faculty, citationStyle } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "word");
@@ -112,7 +151,7 @@ export function createWorkExportRoute(
             savedAt: source.savedAt,
             labels: merlinHr.exportLabels,
             pageSetup,
-            citations: { kind: "styled", style: citationStyle },
+            citations: styledCitations(citationStyle, asked.uncited),
           },
           images?.(token, documentId),
         );
@@ -131,7 +170,7 @@ export function createWorkExportRoute(
         });
         response.end(Buffer.from(bytes));
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), CONTRACT.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
       }
     },
@@ -151,16 +190,31 @@ export function createWorkImageLoaderFor(
   );
 }
 
+type ImageStorage = { env: NodeJS.ProcessEnv; root: string };
+
+const exportDepsFor = (
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): ExportDeps => [
+  createWorkExportReader(main.withActor),
+  createWorkExportFormatReader(main.withActor),
+  storage && createWorkImageLoaderFor(main, storage),
+];
+
 /** The route over main's application withActor. */
 export function createWorkExportRouteFor(
   main: Pick<Databases["main"], "withActor">,
-  storage?: { env: NodeJS.ProcessEnv; root: string },
+  storage?: ImageStorage,
 ): Route {
-  return createWorkExportRoute(
-    createWorkExportReader(main.withActor),
-    createWorkExportFormatReader(main.withActor),
-    storage && createWorkImageLoaderFor(main, storage),
-  );
+  return createWorkExportRoute(...exportDepsFor(main, storage));
+}
+
+/** ED-POB-106: the DOCX with the uncited sources the student lists, over the same readers. */
+export function createWorkExportWithUncitedRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportWithUncitedRoute(...exportDepsFor(main, storage));
 }
 
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
@@ -171,10 +225,11 @@ export {
 
 /** NF-S-IZVOZ-SVE-SRV: the words of the DOCX, for the worker's package of all of a person's works. */
 export const WORK_DOCX_LABELS = merlinHr.exportLabels;
-/** DAN-1678: said in that package of a work whose files leave its citations out. */
-export const CITATIONS_NOT_PRINTED_NOTICE = merlinHr.citationsNotPrinted;
+/** DAN-1684: said in that package of a work with a text that cannot be printed now. */
+export const PACKAGE_NOT_PRINTED_NOTICE = merlinHr.packageNotPrinted;
 
 // IZVOZ-ODT-SRV: the ODT of a saved version of a work.
 export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";
 export { createWorkExportRulesRoute, createWorkExportRulesRouteFor } from "./rules.ts";
+export { createWorkPageShapeRoute, createWorkPageShapeRouteFor } from "./page-shape.ts";
 export { createWorkExportTextRoute, createWorkExportTextRouteFor } from "./text.ts";

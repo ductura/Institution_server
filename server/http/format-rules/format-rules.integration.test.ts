@@ -196,6 +196,7 @@ it("fills font, size and spacing from the verified rules of the institution's pa
       citationStyle: null,
       titlePageTemplateId: null,
       declarationId: null,
+      tableLines: "grid",
       rules: INVENTED.pravila.map((r) => ({
         ruleId: r.ruleId,
         label: r.label,
@@ -331,9 +332,9 @@ it("reads an upper-case id as its lower-case form", async () => {
 // ARH-E5: the later versions give the same rules, v2 with the current style of the
 // institution and v3 (D-332) with the style of the work; each asks its own reader.
 describe.each([
-  ["v2", "app.my_citation_style", "style"],
-  ["v3", "app.my_submitted_citation_style", "submittedStyle"],
-] as const)("GET …/format-rules/%s", (version, reader, answers) => {
+  ["v2", "app.my_citation_style", "style", {}],
+  ["v3", "app.my_submitted_citation_style", "submittedStyle", { printVersion: 4 }],
+] as const)("GET …/format-rules/%s", (version, reader, answers, printed) => {
   const LATER = `${PATH}/${version}`;
   const readsStyle = (query: { mock: { calls: string[][] } }) =>
     query.mock.calls.some(([sql]) => sql!.includes(reader));
@@ -344,13 +345,13 @@ describe.each([
       const { send } = await serve({
         requirements: RANGE,
         template: [FROZEN_ROW],
-        [answers]: [{ style }],
+        [answers]: [{ style, printVersion: 4 }],
       });
       const [first, later] = [await send(PATH), await send(LATER)];
       expect([first.status, later.status]).toEqual([200, 200]);
       const body = (await first.json()) as { citationStyle: string };
       expect(body.citationStyle).toBe("fpzg");
-      expect(await later.json()).toEqual({ ...body, citationStyle: style });
+      expect(await later.json()).toEqual({ ...body, citationStyle: style, ...printed });
     },
   );
 
@@ -371,7 +372,7 @@ describe.each([
     ["a refused relation", failure("ZD403"), 404],
     ["a failing read", new Error("secret detail"), 503],
     ["no style", [{ style: null }], 503],
-    ["a style outside the list", [{ style: "secret detail" }], 503],
+    ["a style outside the list", [{ style: "secret detail", printVersion: 1 }], 503],
   ])("maps %s", async (_name, style, status) => {
     const { send } = await serve({ requirements: RANGE, template: [], [answers]: style });
     const response = await send(LATER);
@@ -404,7 +405,7 @@ describe("the faculty's rules of a submitted work", () => {
       followed,
       packageOf: rulesOf,
       style: [{ style: "apa" }],
-      submittedStyle: [{ style: "apa" }],
+      submittedStyle: [{ style: "apa", printVersion: null }],
       submittedRules,
     });
     const response = await send(`${PATH}${version}`);
@@ -444,20 +445,30 @@ describe("GET …/submissions/citation-styles", () => {
   const STYLES = `/student/assignments/${ID}/submissions/citation-styles`;
   const FIRST = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a01";
   const SECOND = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a02";
+  // R-189: the build that took a submission; none for one from before the record.
+  const BUILD = { apiVersion: "1.480.0", componentsSha256: "a".repeat(64) };
+  const UNRECORDED = { apiVersion: null, componentsSha256: null };
   const styles = (submissionStyles: object[] | Error) =>
     serve({ requirements: RANGE, template: [], submissionStyles });
 
-  it("gives the id and the style of every submission and nothing else", async () => {
+  it("gives the id, the style and the version of every submission and nothing else", async () => {
     const { send } = await styles([
-      { submissionId: FIRST, style: "apa", requestedAt: "2026-10-01T10:00:00.000Z" },
-      { submissionId: SECOND, style: "ieee" },
+      {
+        submissionId: FIRST,
+        style: "apa",
+        printVersion: 1,
+        ...BUILD,
+        buildCommit: "0123456",
+        requestedAt: "2026-10-01T10:00:00.000Z",
+      },
+      { submissionId: SECOND, style: "ieee", printVersion: 0 },
     ]);
     const response = await send(STYLES);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       submissions: [
-        { submissionId: FIRST, citationStyle: "apa" },
-        { submissionId: SECOND, citationStyle: "ieee" },
+        { submissionId: FIRST, citationStyle: "apa", printVersion: 1, ...BUILD },
+        { submissionId: SECOND, citationStyle: "ieee", printVersion: null, ...UNRECORDED },
       ],
     });
   });
@@ -473,7 +484,12 @@ describe("GET …/submissions/citation-styles", () => {
     ["a refused relation", failure("ZD403"), 404],
     ["a failing read", new Error("secret detail"), 503],
     ["no style", [{ submissionId: FIRST, style: null }], 503],
-    ["a style outside the list", [{ submissionId: FIRST, style: "secret detail" }], 503],
+    [
+      "a style outside the list",
+      [{ submissionId: FIRST, style: "secret detail", printVersion: 1 }],
+      503,
+    ],
+    ["no print version", [{ submissionId: FIRST, style: "apa" }], 503],
   ])("maps %s", async (_name, answer, status) => {
     const response = await (await styles(answer)).send(STYLES);
     expect(response.status).toBe(status);

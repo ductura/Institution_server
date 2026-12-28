@@ -12,6 +12,8 @@ import {
   LEKTA_FIRST_RELEASE,
   LEKTA_HISTORY,
   lektaRulesOf,
+  THREE_LINES,
+  WHOLE_TABLES,
 } from "../../../server/domain/index.ts";
 import { pageSetupOf } from "../../../server/downloads/index.ts";
 
@@ -29,10 +31,28 @@ it("lays out every profile of the first release as it did when works were submit
       ...LEKTA_HISTORY.flatMap((entry) => Object.keys(entry.profiles)),
     ]),
   ].sort();
+  // Named exception, decided 2026-12-25 (TABLICA-WORD-SRV): the works of the profiles in THREE_LINES
+  // get three table lines, because their faculties ask for them and no real work was submitted yet.
+  // Nothing else of a page changes. After version 1 of the printing is locked (DAN-1684) such a
+  // change needs a new version.
+  // Second named exception, of the same day and for the same reason (TABLICA-CIJELA): a table that
+  // fits a page stays whole on it for the profiles in WHOLE_TABLES.
+  // Both hold only while there is no real submitted work. Once the lock of the printing version is in
+  // there are no more exceptions, and the lock has to be in before the first students (D-339).
+  const three = new Set<string>();
+  const whole = new Set<string>();
   const all = ids.flatMap((id) => {
     const page = pages(id);
-    return page === null ? [] : [[id, page]];
+    if (page === null) return [];
+    const [general, word] = [page.general, page.word].map(({ tableLines, tableWhole, ...rest }) => {
+      if (tableLines === "three") three.add(id);
+      if (tableWhole === true) whole.add(id);
+      return rest;
+    });
+    return [[id, { general, word }]];
   });
+  expect([...three]).toEqual(Object.keys(THREE_LINES).sort());
+  expect([...whole]).toEqual(Object.keys(WHOLE_TABLES).sort());
   expect(all).toHaveLength(479);
   expect(pages("fpzg-politologija-diplomski")).toMatchInlineSnapshot(`
     {

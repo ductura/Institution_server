@@ -28,11 +28,18 @@ import {
   type Mark,
 } from "../../domain/document/schema.ts";
 import { EvidenceContentNotSupportedV2 } from "../../domain/forensics/evidence-replay-v2.ts";
-import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
+import type { EvidenceEventV5 } from "../../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
 import { createEditorExtensions } from "./editor/index.ts";
 
-import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
+import { settleBlocks } from "./edit-steps-block-cache.ts";
+import {
+  refuse,
+  removedRangeCanonical,
+  type RemovedRangeClaim,
+  type StepBoundary,
+} from "./edit-steps-v1-rules.ts";
+import { hasLektaReplacementRange } from "./lekta-range.ts";
 
 /**
  * Rules of the `ductus-edit-steps-v2` replayer (DAN-619, contract
@@ -106,7 +113,7 @@ export type EditStepsV2Document = {
 };
 
 /** The replay of one event: yields every claim in order, returns the state. */
-export type EditStepsV2Run = Generator<RemovedRangeClaim, EditStepsV2Document, void>;
+export type EditStepsV2Run = Generator<RemovedRangeClaim | StepBoundary, EditStepsV2Document, void>;
 
 /** An inline atom whose attributes are `required`, plus the optional ones. */
 function atomSpec(required: readonly string[], optional: readonly string[] = []): NodeSpec {
@@ -322,22 +329,18 @@ function editStepJson(version: EditStepsVersion, pmJson: unknown): unknown {
 export const editStepJsonV2 = (pmJson: unknown): unknown => editStepJson(2, pmJson);
 export const editStepJsonV3 = (pmJson: unknown): unknown => editStepJson(3, pmJson);
 
-/** The document with the marks taken off every atom (v2 and v3 §3.1). */
-function unmarkAtoms(document: PmNode): PmNode {
-  const isAtom = (node: PmNode) => node.isInline && node.isLeaf && !node.isText;
+/** The block with the marks taken off every atom (v2 and v3 §3.1). */
+function unmarkAtoms(block: PmNode): PmNode {
+  const isMarkedAtom = (node: PmNode) =>
+    node.isInline && node.isLeaf && !node.isText && node.marks.length > 0;
   let marked = false;
-  document.descendants((node) => {
-    marked ||= isAtom(node) && node.marks.length > 0;
-    return !marked;
+  const children: PmNode[] = [];
+  block.forEach((child) => {
+    const atom = isMarkedAtom(child);
+    marked ||= atom;
+    children.push(atom ? child.mark([]) : child);
   });
-  if (!marked) return document;
-  const blocks: PmNode[] = [];
-  document.forEach((block) => {
-    const children: PmNode[] = [];
-    block.forEach((child) => children.push(isAtom(child) ? child.mark([]) : child));
-    blocks.push(block.copy(Fragment.from(children)));
-  });
-  return document.copy(Fragment.from(blocks));
+  return marked ? block.copy(Fragment.from(children)) : block;
 }
 
 function* applyContentStep(
@@ -363,9 +366,7 @@ function* applyContentStep(
   if (result.doc.eq(document)) {
     refuse("step_changes_nothing");
   }
-  const next = unmarkAtoms(result.doc);
-  next.check();
-  return next;
+  return settleBlocks(result.doc, unmarkAtoms);
 }
 
 const sourceCanonical = (source: DocumentSource) =>
@@ -456,7 +457,7 @@ export type EditStepsReadFormat<V extends EditStepsVersion = EditStepsVersion> =
 export function* runEditSteps(
   version: EditStepsVersion,
   state: EditStepsV2Document,
-  event: EvidenceEventV3,
+  event: EvidenceEventV5,
   format: EditStepsReadFormat = FORMAT[version],
 ): EditStepsV2Run {
   if (format !== FORMAT[version] && !(version === 2 && format === EDIT_STEP_FORMAT_V1)) {
@@ -469,8 +470,12 @@ export function* runEditSteps(
     }
     refuse(parsed.code);
   }
+  if (event.source === "lekta" && !hasLektaReplacementRange(state.doc, parsed.steps)) {
+    refuse("lekta_range");
+  }
   let { doc, sources } = state;
   for (const step of parsed.steps) {
+    yield null;
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
       sources = yield* applySourceStep(sources, step);
     } else {
@@ -480,9 +485,9 @@ export function* runEditSteps(
   return { doc, sources };
 }
 
-export const runEditStepsV2 = (state: EditStepsV2Document, event: EvidenceEventV3) =>
+export const runEditStepsV2 = (state: EditStepsV2Document, event: EvidenceEventV5) =>
   runEditSteps(2, state, event);
-export const runEditStepsV3 = (state: EditStepsV2Document, event: EvidenceEventV3) =>
+export const runEditStepsV3 = (state: EditStepsV2Document, event: EvidenceEventV5) =>
   runEditSteps(3, state, event);
 
 function inlineToPm(version: EditStepsVersion, child: InlineNodeV3): Record<string, unknown> {

@@ -7,9 +7,14 @@ import { randomBytes } from "node:crypto";
 
 import { CALENDAR_FEED_PUBLIC_PATH } from "../../../server/contracts/index.ts";
 import type { Handlers } from "./server.ts";
-import type { State } from "./state.ts";
+import { IDS, type State } from "./state.ts";
 
-type Feed = { token: string; createdAt: string };
+type Feed = {
+  token: string;
+  createdAt: string;
+  /** STE-KAL-1-SRV: the chosen courses; absent is everything. */
+  courseIds?: readonly string[];
+};
 /** Account id -> that student's live link. */
 const FEEDS = new WeakMap<State, Map<string, Feed>>();
 const feedsOf = (state: State): Map<string, Feed> => {
@@ -31,7 +36,25 @@ const stateOf = (feed: Feed | undefined) =>
     ? ({ active: false, createdAt: null } as const)
     : ({ active: true, createdAt: feed.createdAt } as const);
 
-/** One invented deadline, as the real feed writes an event. */
+/** Makes the account's link anew and answers it as the contract does. */
+function madeLink(state: State, accountId: string, now: Date, courseIds?: readonly string[]) {
+  const feed: Feed = {
+    token: randomBytes(32).toString("base64url"),
+    createdAt: now.toISOString(),
+    ...(courseIds === undefined ? {} : { courseIds }),
+  };
+  feedsOf(state).set(accountId, feed);
+  return {
+    status: 200,
+    body: {
+      active: true,
+      createdAt: feed.createdAt,
+      path: `${CALENDAR_FEED_PUBLIC_PATH}/${feed.token}`,
+    },
+  } as const;
+}
+
+/** One invented deadline (of the seeded course), as the real feed writes an event. */
 const ICS = [
   "BEGIN:VCALENDAR",
   "VERSION:2.0",
@@ -51,6 +74,9 @@ const ICS = [
   "",
 ].join("\r\n");
 
+/** The same calendar without the deadline: a link for other courses. */
+const NO_DEADLINES = ICS.replace(/BEGIN:VEVENT[\s\S]*END:VEVENT\r\n/u, "");
+
 export const CALENDAR_FEED_HANDLERS: Handlers = {
   "student.calendar-feed.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
@@ -58,16 +84,16 @@ export const CALENDAR_FEED_HANDLERS: Handlers = {
   },
   "student.calendar-feed.post": ({ state, account, now }) => {
     if (account === null) return { error: "unauthorized" };
-    const feed = { token: randomBytes(32).toString("base64url"), createdAt: now.toISOString() };
-    feedsOf(state).set(account.id, feed);
-    return {
-      status: 200,
-      body: {
-        active: true,
-        createdAt: feed.createdAt,
-        path: `${CALENDAR_FEED_PUBLIC_PATH}/${feed.token}`,
-      },
-    };
+    return madeLink(state, account.id, now);
+  },
+  "student.calendar-feed-courses.post": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const ids = (body as { courseIds: string[] }).courseIds.map((id) => id.toLowerCase());
+    if (new Set(ids).size !== ids.length) return { error: "invalid_input" };
+    const studies = (id: string) =>
+      state.courses.some((course) => course.id === id && course.studentIds.includes(account.id));
+    if (!ids.every(studies)) return { error: "not_found" };
+    return madeLink(state, account.id, now, ids);
   },
   "student.calendar-feed.delete": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
@@ -75,12 +101,13 @@ export const CALENDAR_FEED_HANDLERS: Handlers = {
     return { status: 200, body: stateOf(undefined) };
   },
   "public.calendar-feed.get": ({ state, params }) => {
-    const live = [...feedsOf(state).values()].some((feed) => feed.token === params.token);
-    if (!live) return { error: "not_found" };
+    const live = [...feedsOf(state).values()].find((feed) => feed.token === params.token);
+    if (live === undefined) return { error: "not_found" };
+    const shown = live.courseIds === undefined || live.courseIds.includes(IDS.course);
     return {
       status: 200,
       headers: { "cache-control": "private, no-store" },
-      body: new Blob([ICS], { type: "text/calendar" }),
+      body: new Blob([shown ? ICS : NO_DEADLINES], { type: "text/calendar" }),
     };
   },
 };

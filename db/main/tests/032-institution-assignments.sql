@@ -365,6 +365,7 @@ ALTER TABLE evidence.submission_return DISABLE TRIGGER evidence_submission_retur
 ALTER TABLE evidence.submission_acceptance DISABLE TRIGGER evidence_submission_acceptance_no_truncate;
 -- The record of an import (SRV-1803) references the assignment; it is append only.
 ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
+ALTER TABLE collaboration.import_preview_nodes DISABLE TRIGGER import_preview_nodes_immutable;
 ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
 ALTER TABLE collaboration.studio_import DISABLE TRIGGER studio_import_immutable;
 ALTER TABLE collaboration.studio_import_block DISABLE TRIGGER studio_import_block_immutable;
@@ -405,6 +406,8 @@ ALTER TABLE evidence.origin_segment DISABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.lekta_edit DISABLE TRIGGER lekta_edit_no_truncate;
 -- The resolution of a revision committed over a conflict (F4-EDI-R05-SRV) references the revisions and receipts; append only.
 ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_truncate;
+-- The mark of steps not received before a revision (OPORAVAK-SLANJA) references the revisions and receipts; append only.
+ALTER TABLE evidence.steps_not_received DISABLE TRIGGER steps_not_received_no_truncate;
 -- The evidence of a team's shared document (NF-S-TIM-DOK-SRV-2) references the work; it is append only.
 ALTER TABLE evidence.team_document DISABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author DISABLE TRIGGER segment_author_no_truncate;
@@ -487,6 +490,7 @@ ALTER TABLE audit.deadline_request_event ENABLE TRIGGER deadline_request_event_n
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.lekta_edit ENABLE TRIGGER lekta_edit_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
+ALTER TABLE evidence.steps_not_received ENABLE TRIGGER steps_not_received_no_truncate;
 ALTER TABLE evidence.team_document ENABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author ENABLE TRIGGER segment_author_no_truncate;
 ALTER TABLE evidence.team_submission ENABLE TRIGGER team_submission_no_truncate;
@@ -529,6 +533,7 @@ ALTER TABLE declaration.statement ENABLE TRIGGER statement_no_truncate;
 ALTER TABLE declaration.external_attachment ENABLE TRIGGER attachment_no_truncate;
 ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_attachment_no_truncate;
 ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
+ALTER TABLE collaboration.import_preview_nodes ENABLE TRIGGER import_preview_nodes_immutable;
 ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
 ALTER TABLE collaboration.studio_import ENABLE TRIGGER studio_import_immutable;
 ALTER TABLE collaboration.studio_import_block ENABLE TRIGGER studio_import_block_immutable;
