@@ -4,9 +4,11 @@ export {
   bibliographyRecordWithId,
   isBibliographyFormat,
   parseBibliographyFile,
+  parseBibliographyFileRecords,
   planBibliographyImport,
   serializeBibliography,
   type BibliographyFormat,
+  type BibliographyRejection,
 } from "./bibliography.ts";
 export {
   compareWithCatalogue,
@@ -17,12 +19,17 @@ export {
 } from "./existence.ts";
 export {
   createWorkSources,
+  heldV5Of,
   isWorkSourceDoi,
   isWorkSourceIsbn,
   type WorkSource,
   type WorkSourceImport,
+  type WorkSourceRecordImport,
   type WorkSourceInput,
   type WorkSourceList,
+  type WorkSourceRecordList,
+  type WorkSourceRecordSave,
+  type WorkSourceRecordV5,
   type WorkSourceRemove,
   type WorkSourceRequirement,
   type WorkSourceSave,

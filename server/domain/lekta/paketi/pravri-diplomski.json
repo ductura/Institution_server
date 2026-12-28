@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "pravri",
   "profil": "pravri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravri/drafts/pravri-diplomski.json",
-      "sha256": "5fa949ea6b56c9354569400b391a800a2644b57e737b66b8acbe743bba68fbb0"
+      "sha256": "b1b0030700017ac575148a66c31dd806b127cdab28e10b477d249ad1136e44a2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
@@ -135,7 +135,7 @@
       "podrucje": "scope",
       "opis": "Sažetak do pola kartice teksta",
       "vrijednost": {
-        "hrMaxChars": 900
+        "hrMaxChars": 1000
       },
       "status": "potvrdeno",
       "izvor": {
@@ -173,6 +173,26 @@
       "quote": "Ključne riječi (3 do 5 riječi)",
       "sourceId": "pravri-upute-radovi-2023",
       "sourcePage": "1.2. Dijelovi studentskoga rada",
+      "scored": true
+    },
+    {
+      "id": "pravri-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "PDF str. 5"
+      },
+      "ruleId": "pravri-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Uz njega na stranici obvezatno stoje i ključne riječi na engl. jeziku, koje se smještaju nakon njega, pod podnaslovom Key words (3 do 5 riječi)",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "PDF str. 5",
       "scored": true
     }
   ]

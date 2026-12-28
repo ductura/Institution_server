@@ -10,6 +10,7 @@ import {
   type ReconstructionCheckpoint,
   type VerifiedEvidenceSegment,
 } from "./checkpoint.ts";
+import { replayInTurns } from "../replay-turns/index.ts";
 
 /** Why the checkpoint offered to a read was not used; the read then replays the whole record. */
 export type CheckpointFallbackReason =
@@ -63,7 +64,8 @@ export async function readDocumentAtRevision<TDocument>(input: {
   /** Set when the store gave no answer; the read then replays the whole record. */
   checkpointUnavailable?: boolean;
 }): Promise<RevisionReadResult> {
-  const { initialDocument, segments, revision, replayer, checkpoint } = input;
+  const { initialDocument, segments, revision, checkpoint } = input;
+  const replayer = replayInTurns(input.replayer);
   let fallback: CheckpointFallbackReason | null = input.checkpointUnavailable
     ? "unavailable"
     : null;
@@ -129,7 +131,8 @@ export async function buildReconstructionCheckpoints<TDocument>(input: {
   revisions: readonly number[];
   replayer: AsyncEvidenceStepReplayerV2<TDocument>;
 }): Promise<CheckpointBuildResult> {
-  const { segments, replayer } = input;
+  const { segments } = input;
+  const replayer = replayInTurns(input.replayer);
   const wanted = new Set(input.revisions);
   const last = Math.max(0, ...[...wanted].filter((r) => Number.isSafeInteger(r) && r >= 1));
   const checkpoints: ReconstructionCheckpoint[] = [];

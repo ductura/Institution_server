@@ -31,6 +31,9 @@ const EXAMPLES = ROUTES.find((route) => route.id === "teacher.work-rubric-exampl
 const PASSAGES_FOR_SUBMISSION = ROUTES.find(
   (route) => route.id === "teacher.work-rubric-passages-for-submission.put",
 )!;
+const PASSAGES_FOR_VERSION = ROUTES.find(
+  (route) => route.id === "teacher.work-rubric-passages-for-version.put",
+)!;
 const EXAMPLES_FOR_SUBMISSION = ROUTES.find(
   (route) => route.id === "teacher.work-rubric-examples-for-submission.put",
 )!;
@@ -119,13 +122,17 @@ export function createWorkRubricAidRoutesFor({ withActor }: { withActor: WithAct
         ) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { expectedSubmissionId } = json.value as { expectedSubmissionId?: string | null };
+        const { expectedSubmissionId, expectedRubricVersion } = json.value as {
+          expectedSubmissionId?: string | null;
+          expectedRubricVersion?: number;
+        };
         const result = await aids.save(
           token,
           documentId,
           criterionId,
           change,
           expectedSubmissionId,
+          expectedRubricVersion,
         );
         if (result.status !== "saved") return refusedStatus(response, contract.id, result.status);
         const { criterionId: id, passages, examples } = result.aid;
@@ -165,6 +172,7 @@ export function createWorkRubricAidRoutesFor({ withActor }: { withActor: WithAct
     },
     savingRoute(PASSAGES, PASSAGES_BODY, "passages"),
     savingRoute(PASSAGES_FOR_SUBMISSION, PASSAGES_BODY, "passages"),
+    savingRoute(PASSAGES_FOR_VERSION, PASSAGES_BODY, "passages"),
     savingRoute(EXAMPLES, EXAMPLES_BODY, "examples"),
     savingRoute(EXAMPLES_FOR_SUBMISSION, EXAMPLES_BODY, "examples"),
   ];

@@ -75,6 +75,9 @@ function decodeReferences(raw: string): string {
   });
 }
 
+/** The prefixes one element declares; the rest are those of the elements around it. */
+type Scope = { readonly own: ReadonlyMap<string, string>; readonly outer: Scope | null };
+
 type Pending = {
   readonly prefix: string;
   readonly local: string;
@@ -113,12 +116,17 @@ function parse(text: string, limits: XmlLimits): XmlElement {
   // A character outside the XML Char production is malformed wherever it stands (X1).
   if (NOT_XML_CHAR.test(text)) throw new Refusal("XML_INVALID");
 
-  const stack: { element: XmlElement; scope: ReadonlyMap<string, string> }[] = [];
+  // One string per namespace name, so two declarations of it are the same string.
+  const names = new Map<string, string>();
+  const stack: { element: XmlElement; scope: Scope }[] = [];
   let root: XmlElement | null = null;
-  const rootScope = new Map<string, string>([
-    ["xml", XML_NS],
-    ["xmlns", XMLNS_NS],
-  ]);
+  const rootScope: Scope = {
+    own: new Map([
+      ["xml", XML_NS],
+      ["xmlns", XMLNS_NS],
+    ]),
+    outer: null,
+  };
 
   const skipSpace = () => {
     SPACE.lastIndex = at;
@@ -234,7 +242,7 @@ function parse(text: string, limits: XmlLimits): XmlElement {
     if (root !== null && stack.length === 0) throw new Refusal("XML_INVALID");
     if (stack.length + 1 > limits.maxDepth) throw new Refusal("XML_TOO_DEEP");
     const parentScope = stack.at(-1)?.scope ?? rootScope;
-    const element = build(pending, parentScope);
+    const element = build(pending, parentScope, names);
     const top = stack.at(-1);
     if (top === undefined) root = element.element;
     else top.element.children.push(element.element);
@@ -249,34 +257,38 @@ function splitName(name: string): [string, string] {
   return colon === -1 ? ["", name] : [name.slice(0, colon), name.slice(colon + 1)];
 }
 
-function resolve(scope: ReadonlyMap<string, string>, prefix: string): string {
-  const ns = scope.get(prefix);
-  if (ns === undefined) {
-    if (prefix === "") return "";
-    throw new Refusal("XML_INVALID");
+/** The namespace of a prefix: the nearest declaration, at most the XML depth away. */
+function resolve(scope: Scope, prefix: string): string {
+  for (let at: Scope | null = scope; at !== null; at = at.outer) {
+    const ns = at.own.get(prefix);
+    if (ns !== undefined) return ns;
   }
-  return ns;
+  if (prefix === "") return "";
+  throw new Refusal("XML_INVALID");
 }
 
 function build(
   pending: Pending,
-  parentScope: ReadonlyMap<string, string>,
-): { element: XmlElement; scope: ReadonlyMap<string, string> } {
-  let scope: Map<string, string> | null = null;
+  parentScope: Scope,
+  names: Map<string, string>,
+): { element: XmlElement; scope: Scope } {
+  let declared: Map<string, string> | null = null;
   for (const { name, value } of pending.raw) {
     if (name === "xmlns" || name.startsWith("xmlns:")) {
-      scope ??= new Map(parentScope);
+      declared ??= new Map();
       const prefix = name === "xmlns" ? "" : name.slice(6);
       // xml may be declared, but only with its own name (XML Namespaces §3); xmlns never.
       if (prefix === "xmlns" || (prefix === "xml") !== (value === XML_NS)) {
         throw new Refusal("XML_INVALID");
       }
       if (prefix !== "" && value === "") throw new Refusal("XML_INVALID");
-      scope.set(prefix, value);
+      const known = names.get(value);
+      if (known === undefined) names.set(value, value);
+      declared.set(prefix, known ?? value);
     }
   }
-  // An element without declarations shares its parent's scope: no copy per element.
-  const own = scope ?? parentScope;
+  // An element without declarations shares its parent's scope; one with them adds only its own.
+  const own = declared === null ? parentScope : { own: declared, outer: parentScope };
   const attributes: XmlAttribute[] = [];
   // Keyed by namespace and then by local name, never by their concatenation:
   // a long namespace URI would be copied and hashed once per attribute (X7).
@@ -309,4 +321,13 @@ export function attributeOf(element: XmlElement, ns: string, local: string): str
 /** The element children, without text. */
 export function elementsOf(element: XmlElement): XmlElement[] {
   return element.children.filter((child): child is XmlElement => typeof child !== "string");
+}
+
+/** Every element under `root`, root included; depth is bounded by the XML reader. */
+export function* walk(root: XmlElement): Generator<XmlElement> {
+  const stack: XmlElement[] = [root];
+  for (let element = stack.pop(); element !== undefined; element = stack.pop()) {
+    yield element;
+    for (const child of element.children) if (typeof child !== "string") stack.push(child);
+  }
 }

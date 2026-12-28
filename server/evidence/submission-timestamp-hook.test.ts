@@ -33,7 +33,6 @@ vi.mock("./submission-decision.ts", () => ({
     decision: "submit",
     artifactSha256: "11".repeat(32),
     evidenceHeadSegmentHash: "33".repeat(32),
-    evidenceRecord: "complete",
   }),
 }));
 vi.mock("./submission-receipt.ts", () => ({ issueSubmissionReceiptV2: issue }));

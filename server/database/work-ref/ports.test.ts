@@ -27,6 +27,10 @@ import { createMilestoneTemplate } from "../milestone-template/index.ts";
 import { createMilestoneVersions } from "../milestone-versions/index.ts";
 import { createOriginKind } from "../origin-kind/index.ts";
 import { createReplayRestoreReader } from "../replay-restores/index.ts";
+import {
+  createReplayStepsNotReceivedReader,
+  createSummaryStepsNotReceivedReader,
+} from "../replay-steps-not-received/index.ts";
 import { createReportExclusions } from "../report-exclusions/index.ts";
 import { createReviewFlagsReader } from "../review-flags/index.ts";
 import { readWorkCitationStyle, readWorkSubmissionCitationStyles } from "../settings/index.ts";
@@ -42,6 +46,7 @@ import { createWorkInterviewStore } from "../work-interview/index.ts";
 import { createWorkMessages } from "../work-messages/index.ts";
 import { createWorkMilestones } from "../work-milestones/index.ts";
 import { createWorkRevisionDue } from "../work-revision-due/index.ts";
+import { createWorkRetention } from "../work-retention/index.ts";
 import { createWorkVersionsReader } from "../work-versions/index.ts";
 
 // Every method that a teacher calls for a work of an assignment takes the shown id of that work.
@@ -167,6 +172,14 @@ const ACTS: readonly Act[] = [
   ...port("replay suggestions", (w) => createReplaySuggestionReader(w, "t"), {
     read: (s) => s.readSuggestions(LABEL),
   }),
+  ...port("replay steps not received", (w) => createReplayStepsNotReceivedReader(w, "t"), {
+    read: (s) => s.readStepsNotReceived(LABEL),
+  }),
+  ...port(
+    "summary steps not received",
+    (w) => createSummaryStepsNotReceivedReader(w, "t", "process_summary"),
+    { read: (s) => s.readStepsNotReceived(LABEL) },
+  ),
   ...port("replay source", (w) => createReplaySource(w, "t"), {
     read: (s) => s.readSource(LABEL),
     checkpoints: (s) => s.readCheckpoints(LABEL, [HASH]),
@@ -225,6 +238,8 @@ const ACTS: readonly Act[] = [
     get: (s) => s.get("t", LABEL),
     "add a question": (s) => s.addQuestion("t", LABEL, null, "Izmišljeno pitanje?"),
     "remove a question": (s) => s.removeQuestion("t", LABEL, ID),
+    "close a question": (s) => s.closeQuestion("t", LABEL, ID, false, "Izmišljeni razlog."),
+    "link a question to a criterion": (s) => s.setCriterion("t", LABEL, ID, null),
     invite: (s) => s.invite("t", LABEL),
     "set the appointment": (s) => s.setAppointment("t", LABEL, { place: "Dvorana 1", at: AT }),
     "mark as held": (s) => s.markHeld("t", LABEL, "2026-10-01"),
@@ -251,6 +266,7 @@ const ACTS: readonly Act[] = [
     remove: (s) => s.remove("t", LABEL, ID),
   }),
   ...port("work revision due", createWorkRevisionDue, { read: (s) => s.read("t", LABEL) }),
+  ...port("work retention", createWorkRetention, { read: (s) => s.read("t", LABEL) }),
   ...port("work versions", createWorkVersionsReader, {
     read: (s) => s("t", LABEL, null, undefined),
   }),

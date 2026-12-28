@@ -14,13 +14,15 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 import {
+  type CanonicalDocumentV2,
   canonicalizeJcs,
+  type DocumentNodeV2,
   isForbiddenCodePoint,
   MAX_EVIDENCE_SEGMENT_BYTES,
   newNodeId,
+  nfcOf,
+  TextOutOfBounds,
   validateVersionedDocument,
-  type CanonicalDocumentV2,
-  type DocumentNodeV2,
 } from "../../domain/index.ts";
 
 import { hasPdfHeader } from "./signature.ts";
@@ -138,11 +140,10 @@ async function inspectPdf(
 }
 
 function cleanLine(text: string): string {
-  return Array.from(text.replace(/\p{Cc}/gu, " "))
+  const kept = Array.from(text.replace(/\p{Cc}/gu, " "))
     .filter((character) => !isForbiddenCodePoint(character.codePointAt(0)!))
-    .join("")
-    .normalize("NFC")
-    .trim();
+    .join("");
+  return nfcOf(kept).trim();
 }
 
 async function readPage(page: PdfPage, addLine: (line: string) => boolean): Promise<boolean> {
@@ -223,6 +224,7 @@ export async function readPdf(
       return { ok: true, content, contentCanonical: canonicalizeJcs(content), traces };
     } catch (error) {
       if (error instanceof PasswordException) return { ok: false, code: "PDF_ENCRYPTED" };
+      if (error instanceof TextOutOfBounds) return { ok: false, code: "CONTENT_TOO_LARGE" };
       return { ok: false, code: "PDF_INVALID" };
     } finally {
       await task.destroy();

@@ -57,6 +57,15 @@ export function sheetRevisionZeroDocument(): SheetDocument {
   };
 }
 
+/**
+ * SHA-256 of the JCS bytes of the spreadsheet revision 0, lowercase hex
+ * (computed with `sha256sum`; a test checks it against the document above).
+ * Written out, like the text hashes, so the hash that names a work is never
+ * recomputed from code that could change.
+ */
+export const SHEET_REVISION_ZERO_SHA256 =
+  "70f7ffa27faf9f771316120c2b2f94e351aed32af3b94177d4c85ff56b0066e4";
+
 export type ApplySheetStepErrorCode =
   | "document_invalid"
   | "sheet_not_found"

@@ -9,7 +9,7 @@ Nad poolom prijave radnika (član samo `ductus_worker`) zove dvije funkcije samo
 - `listChanged(from, to, after, limit)` → `app.worker_packages_with_segments_between`: paketi domene radnika koji su u prozoru `[from, to)` (najviše dva dana: radnik traži provjeravani dan i dan prije, jer vrijeme potpisa potvrde nije zabilježeno) primili barem jedan odsječak, po ID-u u poretku bajtova (isti poredak koji posao provjerava), najviše 500 po stranici, iza kursora;
 - `readSignedChain(id)` → `app.worker_package_signed_chain`: prihvaćeni odsječci jednog paketa redom lanca, uz prvu potpisanu potvrdu svakog (null dok nijedna nije potpisana), glavu paketa, ustanovu (pohrana iz koje se čitaju bajtovi) i provjerenu reviziju 0 (tekst je samo u prvom retku; tekst u nekom drugom retku je `invalid_row`).
 
-`createWorkerChainPartStore` (IP-17) zove tri funkcije iz migracije `20261227930000_chain_part_check.sql` i postojeću `app.worker_record_reconstruction_checkpoint`:
+`createWorkerChainPartStore` (IP-17) zove tri funkcije iz migracije `20261229290000_chain_part_check.sql` i postojeću `app.worker_record_reconstruction_checkpoint`:
 
 - `app.worker_packages_next_chain_part`: za svaki paket domene sljedeći dio koji treba provjeriti, uz trajanje čekanja, najviše 500 po stranici;
 - `app.worker_package_chain_part`: odsječci jednog dijela s potvrdama, odsječkom prije njega i spremljenim tekstom na početku, najviše 10.000 odsječaka ili 32 MiB;

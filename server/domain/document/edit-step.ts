@@ -40,6 +40,8 @@
 import { isPlainObject } from "../json/index.ts";
 import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import {
+  CITATION_ADDED_FIELDS_V5,
+  CITATION_LOCATOR_KINDS,
   isHeadingLevel,
   isMark,
   isPlainBlockType,
@@ -49,11 +51,14 @@ import {
   MARK_ORDER,
   MARK_V4_ORDER,
   MARK_V5_ORDER,
+  MAX_CITATION_AFFIX_CODE_POINTS,
+  MAX_CITATION_ALSO,
   MAX_CITATION_LOCATOR_CODE_POINTS,
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   type DocumentCover,
   type DocumentSource,
+  type DocumentSourceV5,
   type HeadingLevel,
   type Mark,
   type MarkV4Type,
@@ -134,6 +139,16 @@ export type EditStepCitation = { locator?: string; sourceId: SourceId; type: "ci
 export type EditStepInlineV2 = EditStepText | EditStepCitation;
 /** The atoms of `EDIT_STEP_FORMAT_V3` in their document form (contract v3 §3, §5). */
 export type EditStepCitationV3 = EditStepCitation & { rq?: RequestId; via?: string };
+/** A cited source beside the first, and the citation of `EDIT_STEP_FORMAT_V5` (contract v5 §2.13). */
+export type EditStepCitedSourceV5 = Omit<EditStepCitationV3, "rq" | "type"> & EditStepShownV5;
+export type EditStepCitationV5 = EditStepCitationV3 &
+  EditStepShownV5 & { also?: EditStepCitedSourceV5[] };
+type EditStepShownV5 = {
+  locatorKind?: string;
+  prefix?: string;
+  suffix?: string;
+  suppressAuthor?: true;
+};
 export type EditStepFootnote = { text: string; type: "footnote" };
 export type EditStepCrossReference = { targetId: NodeId; type: "crossReference" };
 export type EditStepInlineV3 =
@@ -192,9 +207,9 @@ export type EditStepV1 = ContentStep<EditStepText>;
  * form of the record it replaces: absent for a new id, required for an
  * existing one. Which of the two holds only the replayer can tell.
  */
-export type EditStepSourceSet = {
+export type EditStepSourceSet<Source = DocumentSource> = {
   removedSha256?: string;
-  source: DocumentSource;
+  source: Source;
   stepType: "sourceSet";
 };
 /** Removes a source; citations that point at it stay (contract §5.3). */
@@ -453,20 +468,22 @@ function atomText(
 
 /**
  * Contract v2 §3.1: `sourceId`, and a locator of 1 to 100 allowed code points;
- * v3 §3.2 adds `via` (tidy text up to 200) and `rq` under a v3 budget only.
+ * v3 §3.2 adds `via` (tidy text up to 200) and `rq`, from a v3 budget on, and
+ * v5 §2.13 the fields of `shownV5` and `also`, under a v5 budget only.
  */
-function citation(value: unknown, path: string, budget: Budget): EditStepCitationV3 {
+function citation(value: unknown, path: string, budget: Budget): EditStepCitationV5 {
   const v3 = budget.version >= 3;
+  const v5 = budget.version === 5;
   const own = fields(
     value,
     path,
     ["type", "sourceId"],
-    v3 ? ["locator", "rq", "via"] : ["locator"],
+    v3 ? ["locator", "rq", "via", ...(v5 ? CITATION_ADDED_FIELDS_V5 : [])] : ["locator"],
   );
   if (!isSourceId(own.sourceId)) {
     reject("invalid_value", `${path}.sourceId`);
   }
-  const parsed: EditStepCitationV3 = { sourceId: own.sourceId, type: "citation" };
+  const parsed: EditStepCitationV5 = { sourceId: own.sourceId, type: "citation" };
   let bytes = MIN_OBJECT_BYTES;
   if ("locator" in own) {
     parsed.locator = atomText(
@@ -491,8 +508,58 @@ function citation(value: unknown, path: string, budget: Budget): EditStepCitatio
     );
     bytes += parsed.via.length;
   }
+  bytes += shownV5(own, parsed, path);
   spend(budget, bytes, path);
+  if ("also" in own) {
+    const also = items(own.also, `${path}.also`, "invalid_value");
+    if (also.length > MAX_CITATION_ALSO) reject("invalid_value", `${path}.also`);
+    parsed.also = also.map((item, i) => citedSource(item, `${path}.also[${i}]`, budget));
+  }
   return sortKeys(parsed);
+}
+
+/** How a source of a v5 citation is shown (contract v5 §2.13): its fields into `parsed`, their size. */
+function shownV5(own: Record<string, unknown>, parsed: EditStepShownV5, path: string): number {
+  let bytes = 0;
+  if ("locatorKind" in own) {
+    if (
+      !(CITATION_LOCATOR_KINDS as readonly unknown[]).includes(own.locatorKind) ||
+      !isAllowedTrimmedText(own.locator, MAX_CITATION_LOCATOR_CODE_POINTS)
+    ) {
+      reject("invalid_value", `${path}.locatorKind`);
+    }
+    parsed.locatorKind = own.locatorKind as string;
+    bytes += parsed.locatorKind.length;
+  }
+  for (const field of ["prefix", "suffix"] as const) {
+    if (!(field in own)) continue;
+    const affix = atomText(
+      own[field],
+      `${path}.${field}`,
+      MAX_CITATION_AFFIX_CODE_POINTS,
+      isAllowedTrimmedText,
+    );
+    parsed[field] = affix;
+    bytes += affix.length;
+  }
+  if ("suppressAuthor" in own) {
+    if (own.suppressAuthor !== true) reject("invalid_value", `${path}.suppressAuthor`);
+    parsed.suppressAuthor = true;
+  }
+  return bytes;
+}
+
+/** An item of `also`: the fields of a citation without `type`, `rq` and an `also` of its own. */
+function citedSource(value: unknown, path: string, budget: Budget): EditStepCitedSourceV5 {
+  const own = fields(
+    value,
+    path,
+    ["sourceId"],
+    ["locator", "locatorKind", "prefix", "suffix", "suppressAuthor", "via"],
+  );
+  const { type, ...source } = citation({ ...own, type: "citation" }, path, budget);
+  void type;
+  return source;
 }
 
 /** Contract v3 §3.3: tidy plain text of 1 to 2000 code points. */
@@ -911,13 +978,17 @@ function removedHash(value: unknown, path: string): string {
  * Contract §5.3. The record is read by the same validator as `sources` of a
  * document; its first fault is answered with `invalid_value` at that field.
  */
-function sourceSetStep(value: unknown, path: string, budget: Budget): EditStepV3 {
+function sourceSetStep(
+  value: unknown,
+  path: string,
+  budget: Budget,
+): EditStepSourceSet<DocumentSourceV5> {
   const own = fields(value, path, ["stepType", "source"], ["removedSha256"]);
   const hash =
     "removedSha256" in own ? removedHash(own.removedSha256, `${path}.removedSha256`) : null;
   spend(budget, MIN_OBJECT_BYTES, `${path}.source`);
   const errors: ValidationError[] = [];
-  const [source] = validateSources([own.source], errors);
+  const [source] = validateSources([own.source], errors, budget.version);
   if (errors.length > 0) {
     reject("invalid_value", `${path}.source${errors[0]!.path.slice("$.sources[0]".length)}`);
   }
@@ -968,7 +1039,10 @@ function stepShape(value: unknown, path: string, budget: Budget): EditStepV3 {
     case "attr":
       return attrStep(value, path);
     case "sourceSet":
-      return budget.version > 1 ? sourceSetStep(value, path, budget) : unknownStep(value, path);
+      return budget.version > 1
+        ? // Read by the rules of v2 or v3 here, so the record is complete.
+          (sourceSetStep(value, path, budget) as EditStepV3)
+        : unknownStep(value, path);
     case "sourceRemove":
       return budget.version > 1 ? sourceRemoveStep(value, path) : unknownStep(value, path);
     default:
@@ -1111,7 +1185,7 @@ export type EditStepInlineFormula = { tex: string; type: "inlineFormula" };
 export type EditStepFootnoteV4 = EditStepFootnote & { content?: unknown[] };
 export type EditStepInlineV4 =
   | EditStepTextV4
-  | EditStepCitationV3
+  | EditStepCitationV5
   | EditStepFootnoteV4
   | EditStepCrossReference
   | EditStepInlineFormula;
@@ -1133,7 +1207,7 @@ export type EditStepCoverSet = {
   stepType: "coverSet";
 };
 /** The steps of a rich format (v4, v5) over its own slice and mark. */
-type EditStepRichOf<Slice, StepMark> =
+type EditStepRichOf<Slice, StepMark, Source = DocumentSource> =
   | {
       from: number;
       removedSha256?: string;
@@ -1154,7 +1228,7 @@ type EditStepRichOf<Slice, StepMark> =
     }
   | { from: number; mark: StepMark; stepType: "addMark" | "removeMark"; to: number }
   | { attr: "nodeId"; pos: number; stepType: "attr"; value: NodeId }
-  | EditStepSourceSet
+  | EditStepSourceSet<Source>
   | EditStepSourceRemove
   | EditStepCoverSet;
 export type EditStepV4 = EditStepRichOf<EditStepSliceV4, EditStepMarkV4>;
@@ -1177,7 +1251,7 @@ export type EditStepSliceV5 = {
   openEnd?: 1 | 2;
   openStart?: 1 | 2;
 };
-export type EditStepV5 = EditStepRichOf<EditStepSliceV5, EditStepMarkV5>;
+export type EditStepV5 = EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5>;
 export type EditStepsV5Result =
   { ok: true; steps: EditStepV5[] } | { ok: false; code: EditStepRejection; path: string };
 
@@ -1223,13 +1297,16 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 /**
  * Every block of v5 (§2): those of v4, a paragraph also with `align` and
  * `indent`, which ProseMirror writes as `null` when absent, like
- * `variantGroup`, a table also with `columnWidths` and its look, and an image also with
+ * `variantGroup`, a list item also with `listStyle` and a numbered one with
+ * `start`, written the same way, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
   ["paragraph", { required: [], optional: ["align", "indent", "variantGroup"], content: "inline" }],
+  ["bulletItem", withOptional("bulletItem", ["listStyle"])],
+  ["orderedItem", withOptional("orderedItem", ["listStyle", "start"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
   ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
 ]);
@@ -1562,6 +1639,9 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   if (node.type === "paragraph" && block.variantGroup === null) delete block.variantGroup;
   // Likewise the optional list level (§2.3): `null` is the absent level 0.
   if (LIST_ITEM_TYPES.has(node.type) && block.level === null) delete block.level;
+  // And its marker and start of v5 (§2.16, §2.17).
+  if (LIST_ITEM_TYPES.has(node.type) && block.listStyle === null) delete block.listStyle;
+  if (node.type === "orderedItem" && block.start === null) delete block.start;
   // And a paragraph's `align` and `indent` of v5 (§2.1, §2.2): `null` is absent.
   if (node.type === "paragraph" && block.align === null) delete block.align;
   if (node.type === "paragraph" && block.indent === null) delete block.indent;
@@ -1776,7 +1856,7 @@ function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
     case "attr":
       return attrStep(value, path) as EditStepV5;
     case "sourceSet":
-      return sourceSetStep(value, path, budget) as EditStepV5;
+      return sourceSetStep(value, path, budget);
     case "sourceRemove":
       return sourceRemoveStep(value, path) as EditStepV5;
     case "coverSet":

@@ -1,6 +1,6 @@
 // IP-17: the worker's reads and records for the nightly chain check one part
 // at a time, over the pool of the worker's own login and the functions of
-// migration 20261227930000 (and the stored copies of 20261220370000):
+// migration 20261229290000 (and the stored copies of 20261220370000):
 //
 // * app.worker_packages_next_chain_part: for every work of the worker's domain
 //   the part nobody has checked yet and the checked part that waits longest;

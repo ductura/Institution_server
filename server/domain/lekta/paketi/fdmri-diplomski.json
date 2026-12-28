@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fdmri",
   "profil": "fdmri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fdmri/drafts/fdmri-diplomski.json",
-      "sha256": "18885e96b57780d289d6183e8b7aa6492033ccfebd7e8ad08f342d74b00764bd"
+      "sha256": "89491dd71cb4739e5329162100fb9d4d8a320a30546032424bb9168266d070c2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
@@ -218,6 +218,26 @@
       "quote": "Ispod sažetka potrebno je navesti 3 - 5 ključne riječi abecednim redom.",
       "sourceId": "fdmri-naputak-diplomski-2025",
       "sourcePage": "Naputak, 3. Tehničke upute, Tijelo diplomskog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "fdmri-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka potrebno je navesti ključne riječi abecednim redom na engleskom jeziku.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "PDF str. 10",
       "scored": true
     },
     {

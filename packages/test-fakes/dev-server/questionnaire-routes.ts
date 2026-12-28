@@ -35,6 +35,67 @@ type Sent = {
 /** The invented questionnaire of the starting data, in the draft state. */
 export const FAKE_QUESTIONNAIRE_ID = "b1000000-0000-4000-8000-000000000001";
 
+/**
+ * STE-UPI-1-SRV: two closed questionnaires with twelve invented sheets each. The results of the first
+ * are published, those of the second a teacher can publish.
+ */
+export const RESULTS_QUESTIONNAIRE_ID = "b2000000-0000-4000-8000-000000000001";
+export const UNPUBLISHED_QUESTIONNAIRE_ID = "b2000000-0000-4000-8000-000000000002";
+
+function closedWithResults(id: string, title: string, publishedOn: string | null): Questionnaire {
+  const made: Questionnaire = {
+    id,
+    courseId: IDS.course,
+    title,
+    state: "closed",
+    questions: questionsOf([
+      {
+        kind: "single",
+        text: "Radite li to svaki tjedan?",
+        options: [
+          { code: "da", label: "Da" },
+          { code: "ne", label: "Ne" },
+        ],
+      },
+      { kind: "scale", text: "Koliko vam je to važno?", scale: { min: 1, max: 3 } },
+      { kind: "text", text: "Što biste promijenili?" },
+    ]),
+  };
+  if (publishedOn !== null) publishedDays.set(made, publishedOn);
+  return made;
+}
+
+/** The day the results of a questionnaire were published; none when they are not. */
+const publishedDays = new WeakMap<Questionnaire, string>();
+
+/**
+ * The totals of the twelve invented sheets. Every count is one the real server would show; the text
+ * question is one whose number of answers it would not.
+ */
+function totalsOf({ id, order, kind, text, options }: Question) {
+  return {
+    id,
+    order,
+    kind,
+    text,
+    answerCount: kind === "text" ? null : 12,
+    options: options?.map((option, i) => ({ ...option, count: i === 0 ? 7 : 5 })) ?? null,
+    steps: kind === "scale" ? [0, 5, 7].map((count, i) => ({ value: i + 1, count })) : null,
+    mean: kind === "scale" ? 2.58 : null,
+  };
+}
+
+/** The questionnaires with published results in the courses the student is enrolled in. */
+function resultsFor(state: State, account: Account): (Questionnaire & { publishedOn: string })[] {
+  return store(state).flatMap((q) => {
+    const publishedOn = publishedDays.get(q);
+    return publishedOn !== undefined &&
+      state.courses.some((c) => c.id === q.courseId && c.studentIds.includes(account.id))
+      ? [{ ...q, publishedOn }]
+      : [];
+  });
+}
+
 // Keyed by the courses array, which a reset of the state replaces (the State object itself is kept).
 const all = new WeakMap<object, Questionnaire[]>();
 
@@ -70,6 +131,8 @@ function store(state: State): Questionnaire[] {
           { kind: "text", text: "Što vas sprječava?" },
         ]),
       },
+      closedWithResults(RESULTS_QUESTIONNAIRE_ID, "Navike čitanja", "2026-11-20"),
+      closedWithResults(UNPUBLISHED_QUESTIONNAIRE_ID, "Prijevoz do fakulteta", null),
     ];
     all.set(state.courses, list);
   }
@@ -181,7 +244,7 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
           state: q.state,
           createdOn: "2026-11-02",
           questionCount: q.questions.length,
-          responseCount: 0,
+          responseCount: q.state === "closed" && q.id.startsWith("b2") ? 6 : 0,
         })),
       },
     };
@@ -239,6 +302,50 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
     }
     found.state = next;
     return { status: 200, body: { id: found.id, state: next } };
+  },
+  "teacher.questionnaire-results.post": ({ state, account, params }) => {
+    const found = reach(state, account, params.id);
+    if (typeof found === "string") return { error: found };
+    // Only the two seeded questionnaires have enough sheets.
+    if (found.state !== "closed" || !found.id.startsWith("b2")) return { error: "conflict" };
+    const publishedOn = publishedDays.get(found) ?? "2026-12-01";
+    publishedDays.set(found, publishedOn);
+    return { status: 200, body: { id: found.id, publishedOn } };
+  },
+  "teacher.questionnaire-results.delete": ({ state, account, params }) => {
+    const found = reach(state, account, params.id);
+    if (typeof found === "string") return { error: found };
+    publishedDays.delete(found);
+    return { status: 200, body: { id: found.id, publishedOn: null } };
+  },
+  "teacher.questionnaire-results.get": ({ state, account, params }) => {
+    const found = reach(state, account, params.id);
+    if (typeof found === "string") return { error: found };
+    return { status: 200, body: { id: found.id, publishedOn: publishedDays.get(found) ?? null } };
+  },
+  "student.questionnaire-results.list.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    const questionnaires = resultsFor(state, account).map(
+      ({ id, courseId, title, publishedOn }) => ({ id, courseId, title, publishedOn }),
+    );
+    return { status: 200, body: { questionnaires } };
+  },
+  "student.questionnaire-results.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const found = resultsFor(state, account).find((q) => q.id === params.id.toLowerCase());
+    if (found === undefined) return { error: "not_found" };
+    const { id, courseId, title, publishedOn, questions } = found;
+    return {
+      status: 200,
+      body: {
+        id,
+        courseId,
+        title,
+        publishedOn,
+        responseCount: 12,
+        questions: questions.map(totalsOf),
+      },
+    };
   },
   "student.questionnaires.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };

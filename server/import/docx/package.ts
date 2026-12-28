@@ -32,6 +32,8 @@ export type DocxParts = {
   readonly comments: XmlElement | null;
   /** The footnotes part, read only on request; else null. */
   readonly footnotes: XmlElement | null;
+  /** The numbering part, read only on request; else null. */
+  readonly numbering: XmlElement | null;
   /** How many header and footer parts the main document names; none is read. */
   readonly headersFooters: number;
   /**
@@ -97,17 +99,21 @@ function resolveTarget(sourceFolder: string, target: string): string {
 export function readPackage(
   archive: ZipArchive,
   limits: ImportReadLimitsV1,
-  options: { readonly footnotes?: boolean } = {},
+  options: { readonly footnotes?: boolean; readonly numbering?: boolean } = {},
 ): PackageRead {
   try {
-    return { ok: true, parts: read(archive, limits, options.footnotes === true) };
+    return { ok: true, parts: read(archive, limits, options) };
   } catch (thrown) {
     if (thrown instanceof Refusal) return { ok: false, code: thrown.code };
     throw thrown;
   }
 }
 
-function read(archive: ZipArchive, limits: ImportReadLimitsV1, footnotes: boolean): DocxParts {
+function read(
+  archive: ZipArchive,
+  limits: ImportReadLimitsV1,
+  options: { readonly footnotes?: boolean; readonly numbering?: boolean },
+): DocxParts {
   const xmlLimits = { maxDepth: limits.maxXmlDepth, maxAttributes: limits.maxXmlAttributes };
   const xmlOf = (name: string): XmlElement => {
     const part = archive.read(name);
@@ -242,7 +248,8 @@ function read(archive: ZipArchive, limits: ImportReadLimitsV1, footnotes: boolea
     document: xmlOf(mainPart),
     styles: single("styles"),
     comments: single("comments"),
-    footnotes: footnotes ? single("footnotes") : null,
+    footnotes: options.footnotes === true ? single("footnotes") : null,
+    numbering: options.numbering === true ? single("numbering") : null,
     headersFooters: internal(source, "header").length + internal(source, "footer").length,
     image,
   };

@@ -1,7 +1,7 @@
 // The ODT of one stored version of a work (IZVOZ-ODT-SRV): the same frozen export snapshot as
 // the DOCX (work-docx.ts), written as OpenDocument Text, so the same version gives the same
 // bytes and the same fingerprint as its DOCX. The caller has already checked access.
-import type { CanonicalDocumentV4 } from "../../domain/index.ts";
+import type { RichDocument } from "../../domain/index.ts";
 import { renderOdt } from "./odt.ts";
 import { buildExportModel } from "./model.ts";
 import { citationsOf, freezeWorkSnapshot, type WorkDocxInput } from "./work-docx.ts";
@@ -15,13 +15,11 @@ export function renderWorkOdt(input: WorkDocxInput): WorkOdt {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
   const { snapshot } = frozen;
-  // Do not lose v5 formatting in a writer that currently supports at most v4.
-  if (snapshot.document.schemaVersion === 5)
-    return { status: "unreadable", reason: "body_invalid" };
   const model = buildExportModel(
-    snapshot.document as CanonicalDocumentV4,
+    snapshot.document as RichDocument,
     input.labels,
     citationsOf(snapshot),
+    // No layout: the ODT numbers every heading, so a reference to one has to count them all too.
   );
   return {
     status: "rendered",

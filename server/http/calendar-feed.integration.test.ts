@@ -135,6 +135,85 @@ describe("student.calendar-feed.post", () => {
   });
 });
 
+describe("student.calendar-feed-courses.post", () => {
+  const COURSE = "3b7e2f4a-9c1d-4e8b-a5f6-0d2c4b6a8e91";
+  const OTHER = "4c7e2f4a-9c1d-4e8b-a5f6-0d2c4b6a8e92";
+  const choose = (
+    send: (path: string, init?: RequestInit) => Promise<Response>,
+    body: string,
+    headers: Record<string, string> = {},
+  ) =>
+    send("/student/calendar-feed/courses", {
+      method: "POST",
+      headers: { cookie: COOKIE, origin: ORIGIN, "content-type": "application/json", ...headers },
+      body,
+    });
+
+  it("shows a new secret once and sends its SHA-256 and the courses in lower case", async () => {
+    const { calls, send } = await serve(() => [{ createdAt: CREATED }]);
+    const answer = await choose(send, JSON.stringify({ courseIds: [COURSE.toUpperCase(), OTHER] }));
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    const body = (await answer.json()) as { active: boolean; createdAt: string; path: string };
+    const token = /^\/api\/v1\/public\/calendar\/([A-Za-z0-9_-]{43})$/u.exec(body.path)?.[1];
+    expect(token).toBeDefined();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.token).toBe(SESSION);
+    expect(calls[0]?.sql).toContain("institution.calendar_feed_rotate_courses(");
+    expect(calls[0]?.values).toEqual([sha(token ?? ""), [COURSE, OTHER]]);
+  });
+
+  it("refuses a malformed choice before the database", async () => {
+    const { calls, send } = await serve(() => [{ createdAt: CREATED }]);
+    for (const courseIds of [
+      [],
+      [COURSE, COURSE],
+      [COURSE, COURSE.toUpperCase()],
+      ["kolegij"],
+      [null],
+      COURSE,
+      Array.from({ length: 101 }, (_, n) => COURSE.slice(0, -3) + String(n).padStart(3, "0")),
+    ]) {
+      expect((await choose(send, JSON.stringify({ courseIds }))).status).toBe(422);
+    }
+    for (const body of ["{}", "null", JSON.stringify({ courseIds: [COURSE], studentId: OTHER })]) {
+      expect((await choose(send, body)).status).toBe(422);
+    }
+    expect((await choose(send, "{")).status).toBe(400);
+    expect((await choose(send, "{}", { "content-type": "text/plain" })).status).toBe(415);
+    expect((await choose(send, " ".repeat(8193))).status).toBe(413);
+    expect((await choose(send, "{}", { origin: "https://drugo.example.invalid" })).status).toBe(
+      403,
+    );
+    expect((await choose(send, "{}", { cookie: "" })).status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("takes a hundred courses", async () => {
+    const { send } = await serve(() => [{ createdAt: CREATED }]);
+    const courseIds = Array.from(
+      { length: 100 },
+      (_, n) => COURSE.slice(0, -3) + String(n).padStart(3, "0"),
+    );
+    expect((await choose(send, JSON.stringify({ courseIds }))).status).toBe(200);
+  });
+
+  it("maps the refusals of the database", async () => {
+    for (const [code, status] of [
+      ["ZD401", 401],
+      ["ZD404", 404],
+      ["ZD422", 422],
+      ["XX000", 503],
+    ] as const) {
+      const { send } = await serve(() => failure(code));
+      const answer = await choose(send, JSON.stringify({ courseIds: [COURSE] }));
+      expect(answer.status).toBe(status);
+      await running?.close();
+      running = undefined;
+    }
+  });
+});
+
 describe("student.calendar-feed.delete", () => {
   it("answers the state after revoking, also when there was no link", async () => {
     for (const revoked of [true, false]) {

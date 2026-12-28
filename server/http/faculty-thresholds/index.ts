@@ -218,7 +218,7 @@ function routesOf(
       if (result.status !== "ok") {
         return unavailable(response, compare.contract.id, new Error(result.status));
       }
-      const body = { comparison: result.comparison };
+      const body = { comparison: result.comparison, rules: result.rules };
       if (!Value.Check(compare.body, body)) {
         return unavailable(response, compare.contract.id, new Error("answer outside the contract"));
       }

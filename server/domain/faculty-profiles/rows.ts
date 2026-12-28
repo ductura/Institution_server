@@ -1,4 +1,4 @@
-// Written by scripts/lekta-fakulteti.ts from Lekta's list of profiles, copied on 2026-12-24.
+// Written by scripts/lekta-fakulteti.ts from Lekta's list of profiles, copied on 2026-12-26.
 // One row: profile, faculty (unit), kinds of work ("-" for none), status in Lekta and the first 8
 // digits of the SHA-256 of its programmes. Profiles without a rule package here are listed too:
 // without them the only package of a faculty would look like its only guidelines.
@@ -70,6 +70,8 @@ efst-specijalisticki efst specialist partial 641ac7b0
 efst-zavrsni efst final partial 718192df
 efzg-diplomski efzg graduate partial fdb9e125
 efzg-doktorski efzg doctoral partial a1597e03
+efzg-integrirani-diplomski efzg graduate partial 99a698aa
+efzg-integrirani-seminarski efzg seminar partial 99a698aa
 efzg-seminarski efzg seminar partial a4a4b667
 efzg-specijalisticki efzg specialist partial 0283217d
 efzg-strucni-racunovodstvo efzg graduate partial e8610c58
@@ -155,7 +157,8 @@ fhs-povijest-seminarski fhs seminar partial 663cab06
 fhs-zavrsni fhs final partial db1762e6
 fipu-diplomski fipu graduate verified 0647f687
 fipu-zavrsni fipu final verified 8f55d861
-fizos-diplomski fizos graduate partial 21461ef7
+fizos-diplomski fizos graduate partial df3c0963
+fizos-zavrsni fizos final partial 3c219ac1
 fizri-diplomski fizri graduate partial ee3d29e7
 fizri-doktorski fizri doctoral partial f430a93f
 fizri-zavrsni fizri final partial 7506e94d
@@ -167,9 +170,10 @@ fmtu-doktorski fmtu doctoral partial e602fe34
 fmtu-zavrsni fmtu final partial 8ddcb705
 foi-diplomski foi graduate partial 8e3b9d7f
 foi-zavrsni foi final partial aa7a7826
-foozos-diplomski foozos graduate partial b5304fc4
+foozos-diplomski foozos graduate partial 875449ee
 foozos-doktorski foozos doctoral partial b6aab498
 foozos-vuoou-specijalisticki foozos specialist partial 27fd67f5
+foozos-zavrsni foozos final partial c066b17f
 foozpu-diplomski foozpu graduate partial fbc36e24
 foozpu-seminarski foozpu seminar partial 3619ef26
 foozpu-zavrsni foozpu final partial 63b98a35
@@ -233,8 +237,9 @@ kbf-diplomski kbf graduate partial 352a72c1
 kbf-doktorski kbf doctoral partial 559b2740
 kbf-zavrsni kbf final partial e31053bf
 kbfdj-diplomski kbfdj graduate partial f8a1684a
-kbfst-diplomski kbfst graduate partial 9a7c8729
+kbfst-diplomski kbfst graduate partial 634d901c
 kbfst-doktorski kbfst doctoral partial 63b7e732
+kbfst-zavrsni kbfst final partial 14ecade9
 kemos-diplomski kemos graduate partial 173fa53f
 kemos-zavrsni kemos final partial 60202c3a
 kif-diplomski kif graduate partial f50c87b7
@@ -242,8 +247,9 @@ kif-doktorski kif doctoral partial 043a6348
 kif-specijalisticki kif specialist partial 662ef32f
 kifos-diplomski kifos graduate partial 47b5c859
 kifos-zavrsni kifos final partial 8cdae65d
-kifst-diplomski kifst graduate partial 1f60f1fb
+kifst-diplomski kifst graduate partial 8d1277d2
 kifst-doktorski kifst doctoral partial 28746f80
+kifst-zavrsni kifst final partial 59c91420
 ktfst-diplomski ktfst graduate partial 37cbda14
 ktfst-doktorski ktfst doctoral partial a1d3cf5d
 ktfst-zavrsni ktfst final partial b7f8cb4a
@@ -265,6 +271,7 @@ medri-doktorski medri doctoral partial ab0cbadb
 medri-farmacija-diplomski medri graduate partial f5b08dd2
 medri-medicina-diplomski medri graduate partial aa246f12
 medri-menadzment-zdravstvo-specijalisticki medri specialist partial 7578bcfd
+medri-mld-zavrsni medri final partial d9fb050c
 medri-promocija-zdravlja-specijalisticki medri specialist partial 6164d142
 medri-psihijatrija-specijalisticki medri specialist partial 8c29e74e
 medri-sanitarno-diplomski medri graduate partial 19c245ef
@@ -295,6 +302,7 @@ par-diplomski par graduate partial 2a55c8a7
 par-zavrsni par final partial 6efe5986
 pbf-diplomski pbf graduate partial ec1ca44e
 pbf-doktorski pbf doctoral partial 49e6ce22
+pbf-zavrsni pbf final partial d008a67a
 pfri-diplomski pfri graduate partial 706e2929
 pfri-doktorski pfri doctoral partial abad8d2d
 pfri-seminarski pfri seminar partial acb81065
@@ -337,7 +345,8 @@ pravri-specijalisticki pravri specialist partial d7c0f938
 pravri-zavrsni pravri final partial 16d20237
 pravst-diplomski pravst graduate partial 5f732601
 pravst-zavrsni pravst final partial 4d15ea49
-ptfos-diplomski ptfos graduate partial 33168439
+ptfos-diplomski ptfos graduate partial b0b5c8ee
+ptfos-zavrsni ptfos final partial 2ff3639a
 pvzg-specijalisticki pvzg graduate partial 0c766a0e
 pvzg-zavrsni pvzg final partial a743a037
 rgnf-diplomski rgnf graduate partial 2306e3a9
@@ -368,6 +377,8 @@ ttf-dizajn-diplomski ttf graduate partial 153bb1c9
 ttf-dizajn-zavrsni ttf final partial 153bb1c9
 ttf-doktorski ttf doctoral partial 0a6c4bda
 ttf-zavrsni ttf final partial 62bd4bc7
+tvz-diplomski tvz graduate partial 73165d2c
+tvz-zavrsni tvz final partial 73165d2c
 uaos-diplomski uaos graduate partial e2be5ffd
 uaos-kmm-seminarski uaos seminar partial 36102e45
 uaos-odnosi-s-javnoscu-specijalisticki uaos specialist partial 68021255

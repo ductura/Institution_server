@@ -279,11 +279,30 @@ it("keeps criteria out of every other student-facing and export contract", () =>
       ),
     )
     .map((route) => route.id);
+  // OC-54: a question for the discussion names one criterion of the rubric (version, id, title)
+  // the teacher linked it to, never a working criterion or a mark.
+  const interview = [
+    "work.interview.get",
+    "work.interview-questions.post",
+    "work.interview-question-close.post",
+    "work.interview-question-criterion.put",
+    "work.interview-invite.post",
+    "work.interview-appointment.put",
+    "work.interview-held.post",
+  ];
   expect(found).toEqual([
     EXERCISE_PUBLICATION_ROUTE,
     ASSESSMENT_PUBLICATION_ROUTE,
+    ...interview,
     ...OBJECTION_ROUTES,
   ]);
+  for (const id of interview) {
+    const route = ROUTES.find((candidate) => candidate.id === id);
+    expect(route?.access).toBe("owner_or_course_teacher");
+    expect(JSON.stringify(route?.responses)).not.toMatch(
+      /"(?:selectedLevels|level|feedback|marks|note|private[^"]*|working[^"]*|grade|score|points|rank|weight|total)":/iu,
+    );
+  }
   for (const id of OBJECTION_ROUTES) {
     const objection = ROUTES.find((route) => route.id === id);
     expect(["student_owner", "signed_in"]).toContain(objection?.access);

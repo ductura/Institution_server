@@ -26,7 +26,7 @@ SELECT set_eq('SELECT fn FROM taker WHERE shared', ARRAY[
 ], 'only the two steps of a save take the lock shared');
 SELECT set_eq('SELECT fn FROM taker WHERE alone', ARRAY[
   'app.lock_team_document(uuid)',
-  'app.open_student_work(uuid,boolean)',
+  'app.open_student_work(uuid,boolean,integer)',
   'app.record_submission(uuid,text)',
   'app.request_submission(text,bigint)',
   'app.set_assignment_team_setting(uuid,boolean,integer,integer,text,text)',

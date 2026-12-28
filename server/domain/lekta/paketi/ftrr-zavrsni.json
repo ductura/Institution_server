@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ftrr",
   "profil": "ftrr-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ftrr/drafts/ftrr-zavrsni.json",
-      "sha256": "a40e84991dbdce575c4db80e60333fe53740d09483f219a90ffcfbd69a562979"
+      "sha256": "3fcce7d350fa93d354d6a1278edbdd4badad2e8414b295aefecac14c00a21191"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
@@ -200,6 +200,26 @@
       "quote": "sažetka (od 100 do 300 riječi) i ključnih riječi (od 3 do 5 ključnih riječi) na hrvatskom i engleskom ili njemačkom jeziku",
       "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
       "sourcePage": "čl. 12. st. 2.",
+      "scored": true
+    },
+    {
+      "id": "ftrr-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+foreign",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Članak 12. st. 2., PDF str. 7"
+      },
+      "ruleId": "ftrr-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetka (od 100 do 300 riječi) i ključnih riječi (od 3 do 5 ključnih riječi) na hrvatskom i engleskom ili njemačkom jeziku",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Članak 12. st. 2., PDF str. 7",
       "scored": true
     },
     {

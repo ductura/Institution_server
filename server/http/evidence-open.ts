@@ -107,20 +107,26 @@ export function createEvidenceOpenRoute(options: EvidenceOpenOptions): Route {
       if (!read.ok) return refuse(read.answer);
       const body =
         parseClosedObject(read.bytes, ["assignmentId"]) ??
-        parseClosedObject(read.bytes, ["assignmentId", "start"]);
+        parseClosedObject(read.bytes, ["assignmentId", "start"]) ??
+        parseClosedObject(read.bytes, ["assignmentId", "maxWorkSchemaVersion"]) ??
+        parseClosedObject(read.bytes, ["assignmentId", "start", "maxWorkSchemaVersion"]);
       const assignmentId = body?.assignmentId;
       // Only a literal true starts a work; a missing key and false open an existing one.
       const start = body !== null && "start" in body ? body.start : false;
+      // A client that does not send it cannot write v5, so its new work begins as v4.
+      const maxVersion =
+        body !== null && "maxWorkSchemaVersion" in body ? body.maxWorkSchemaVersion : 4;
       if (
         typeof assignmentId !== "string" ||
         !UUID.test(assignmentId) ||
-        typeof start !== "boolean"
+        typeof start !== "boolean" ||
+        (maxVersion !== 4 && maxVersion !== 5)
       ) {
         return refuse(answer(422, "invalid"));
       }
       let opened: OpenWorkResult;
       try {
-        opened = await options.workOpener.openWork(read.token, assignmentId, start);
+        opened = await options.workOpener.openWork(read.token, assignmentId, start, maxVersion);
       } catch (error) {
         // Only the class of the error: never its message, the request or a token.
         reportServerError("route", error, requestIdOf(response), contract.id);

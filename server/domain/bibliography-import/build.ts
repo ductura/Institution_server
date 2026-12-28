@@ -1,12 +1,20 @@
 // From the neutral fields of one entry to a checked source record (or the reason it is refused).
 import {
   SOURCE_TEXT_FIELD_MAX,
+  SOURCE_TEXT_FIELD_MAX_V5,
   validateSources,
   type DocumentSource,
   type ValidationError,
 } from "../document/index.ts";
 import { cleanText, normalizeDoi, normalizeIsbn } from "./text.ts";
-import type { EntryRejection, ImportedEntry, Neutral, SourceDraft } from "./types.ts";
+import type {
+  Built,
+  EntryRejection,
+  ImportedEntry,
+  Neutral,
+  SourceDraft,
+  SourceRecordDraft,
+} from "./types.ts";
 
 /** Kept when a file has no place or publisher: "bez mjesta", "bez nakladnika". */
 export const NO_PLACE = "b. m.";
@@ -14,11 +22,10 @@ export const NO_PUBLISHER = "b. n.";
 /** The id the check uses; the server gives the real one. */
 const CHECK_ID = "00000000-0000-4000-8000-000000000000";
 
-type Built =
-  | { readonly ok: true; readonly entry: ImportedEntry }
-  | { readonly ok: false; readonly rejection: Omit<EntryRejection, "index"> };
-
-const refuse = (reason: EntryRejection["reason"], field?: string): Built => ({
+const refuse = (
+  reason: EntryRejection["reason"],
+  field?: string,
+): Extract<Built<never>, { ok: false }> => ({
   ok: false,
   rejection: field === undefined ? { reason } : { reason, field },
 });
@@ -54,7 +61,11 @@ function overlong(neutral: Neutral, kind: keyof typeof KEPT): boolean {
  * `today` is a calendar date (YYYY-MM-DD), used as the year of a source with none (it is then
  * `undated`) and as the access date of a web page with none.
  */
-export function finish(neutral: Neutral, today: string): Built {
+export function finish(given: Neutral, today: string): Built<ImportedEntry> {
+  const neutral =
+    given.seriesIsContainer === true
+      ? { ...given, container: given.container ?? given.series }
+      : given;
   if (neutral.kind === null) return refuse("unsupported_type");
   // Nothing is dropped: an entry that lost one of its people is refused, not saved shorter.
   if (neutral.lost === true) return refuse("invalid_record");
@@ -128,13 +139,70 @@ export function finish(neutral: Neutral, today: string): Built {
   if (errors.length > 0) return refuse("invalid_record");
   return {
     ok: true,
-    entry: {
+    kept: {
       draft,
       doi: normalizeDoi(neutral.doi),
       isbn: normalizeIsbn(neutral.isbn),
       undated,
     },
   };
+}
+
+/** The text fields each kind of v5 record keeps besides the title, by their name in `Neutral`. */
+const KEPT_IN_RECORD = {
+  book: ["place", "publisher"],
+  article: ["volume", "issue"],
+  chapter: ["place", "publisher"],
+  web: [],
+} as const;
+const KEPT_IN_EVERY_RECORD = ["pages", "edition", "series"] as const;
+
+/**
+ * ED-POB-26-SRV: the entry as a source of document v5 (contract v5 §2.12). Only the title must be
+ * there. A field the file does not have stays out: no place, publisher, year or access date is
+ * made up, and the source is then incomplete. What the file has and the record cannot hold whole
+ * (a name, a text over its limit, an address that is none) still refuses the entry, as in `finish`.
+ */
+export function finishRecord(neutral: Neutral): Built<SourceRecordDraft> {
+  const { kind } = neutral;
+  if (kind === null) return refuse("unsupported_type");
+  if (neutral.lost === true || neutral.translatorLost === true) return refuse("invalid_record");
+  const max = SOURCE_TEXT_FIELD_MAX_V5;
+  const container = kind === "article" ? "journal" : kind === "chapter" ? "bookTitle" : undefined;
+  const texts: [field: keyof typeof max, value: string | undefined][] = [
+    ["title", neutral.title],
+    ...(container === undefined
+      ? []
+      : [[container, neutral.container] as [typeof container, string]]),
+    ...[...KEPT_IN_RECORD[kind], ...KEPT_IN_EVERY_RECORD].map(
+      (field): [typeof field, string | undefined] => [field, neutral[field]],
+    ),
+  ];
+  const kept: Record<string, unknown> = { type: kind };
+  for (const [field, value] of texts) {
+    if (tooLong(value, max[field])) return refuse("invalid_record");
+    const clean = text(value, max[field]);
+    if (clean !== undefined) kept[field] = clean;
+  }
+  if (kept.title === undefined) return refuse("missing_title");
+  if (neutral.authors.length > 0) kept.authors = neutral.authors;
+  if (neutral.year !== undefined) kept.year = neutral.year;
+  if (neutral.translators.length > 0) kept.translator = neutral.translators;
+  if (neutral.accessed !== undefined) kept.accessed = neutral.accessed;
+  if (kind === "chapter" && neutral.editors.length > 0) kept.editors = neutral.editors;
+  const url = neutral.url?.trim();
+  if (kind === "web" && url !== undefined && url !== "") kept.url = url;
+  const doi = normalizeDoi(neutral.doi);
+  if (doi !== null) kept.doi = doi;
+  const isbn = normalizeIsbn(neutral.isbn ?? neutral.serial);
+  if (isbn !== null) kept.isbn = isbn;
+
+  const errors: ValidationError[] = [];
+  validateSources([{ ...kept, id: CHECK_ID }], errors, 5);
+  // Checked just above.
+  return errors.length > 0
+    ? refuse("invalid_record")
+    : { ok: true, kept: kept as SourceRecordDraft };
 }
 
 /** The record with the id the server chose. */

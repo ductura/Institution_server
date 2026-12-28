@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "bak",
   "profil": "bak-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/bak/drafts/bak-zavrsni.json",
-      "sha256": "7e36026305f04b5da9da2733cdb991c5f7528ca810297b1cb5c2f6631deaae37"
+      "sha256": "d9a537ac152d18f3bb93450ed359bd0cefbe3993e670d7bbf248e668d54f78e7"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
@@ -220,10 +220,30 @@
       "scored": true
     },
     {
+      "id": "bak-zavrsni--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "PDF str. 13"
+      },
+      "ruleId": "bak-zavrsni--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Key words: Prijevod 3 – 5 ključnih riječi na engleski.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "PDF str. 13",
+      "scored": true
+    },
+    {
       "id": "bak-zavrsni--citation-style",
       "podrucje": "citation",
       "opis": "Stil citiranja APA",
-      "vrijednost": "apa7",
+      "vrijednost": "apa6",
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/bak/bak-uputa-2025.pdf",

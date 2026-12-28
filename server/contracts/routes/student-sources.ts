@@ -1,4 +1,4 @@
-import { Type } from "@sinclair/typebox";
+import { Type, type TSchema } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
@@ -103,6 +103,50 @@ export const Doi = Type.String({
 });
 export const Isbn = Type.String({ pattern: `^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})${END}` });
 
+const People = (maxItems: number) => Type.Array(Person, { minItems: 1, maxItems });
+const recordV5 = {
+  id: SourceId,
+  title: Text(1000),
+  authors: Type.Optional(Authors),
+  year: Type.Optional(Year),
+  pages: Type.Optional(Text(50)),
+  accessed: Type.Optional(AccessedDate),
+  doi: Type.Optional(Doi),
+  isbn: Type.Optional(Isbn),
+  edition: Type.Optional(Text(100)),
+  translator: Type.Optional(People(20)),
+  series: Type.Optional(Text(300)),
+};
+
+/**
+ * ED-POB-26-SRV: the source record of document v5 (v5 section 2.12), one shape per type. Only
+ * id, type and title must be there; the DOI and the ISBN are in the record.
+ */
+export const WorkSourceRecordV5 = Type.Union([
+  closed({
+    ...recordV5,
+    type: Type.Literal("book"),
+    place: Type.Optional(Text(200)),
+    publisher: Type.Optional(Text(300)),
+  }),
+  closed({
+    ...recordV5,
+    type: Type.Literal("article"),
+    journal: Type.Optional(Text(500)),
+    volume: Type.Optional(Text(50)),
+    issue: Type.Optional(Text(50)),
+  }),
+  closed({
+    ...recordV5,
+    type: Type.Literal("chapter"),
+    editors: Type.Optional(People(20)),
+    bookTitle: Type.Optional(Text(1000)),
+    place: Type.Optional(Text(200)),
+    publisher: Type.Optional(Text(300)),
+  }),
+  closed({ ...recordV5, type: Type.Literal("web"), url: Type.Optional(Url) }),
+]);
+
 /** What the student sends for one source: the record and what the record has no room for. */
 export const SourceInput = closed({
   /**
@@ -124,6 +168,30 @@ export const WorkSource = closed({
   doi: Type.Union([Doi, Type.Null()]),
   isbn: Type.Union([Isbn, Type.Null()]),
   undated: Type.Boolean(),
+  /** Set by a teacher of the work; a source with a requirement is not the student's to change. */
+  requirement: Type.Union([Type.Literal("recommended"), Type.Literal("required"), Type.Null()]),
+  createdAt: Instant,
+  updatedAt: Instant,
+});
+
+export const WorkSourceV5 = closed({
+  id: SourceId,
+  record: WorkSourceRecordV5,
+  /** The fields a complete source of its type has and this one lacks; empty for a complete one. */
+  missing: Type.Array(
+    Type.Union([
+      Type.Literal("authors"),
+      Type.Literal("year"),
+      Type.Literal("editors"),
+      Type.Literal("bookTitle"),
+      Type.Literal("place"),
+      Type.Literal("publisher"),
+      Type.Literal("journal"),
+      Type.Literal("url"),
+      Type.Literal("accessed"),
+    ]),
+    { maxItems: 9 },
+  ),
   /** Set by a teacher of the work; a source with a requirement is not the student's to change. */
   requirement: Type.Union([Type.Literal("recommended"), Type.Literal("required"), Type.Null()]),
   createdAt: Instant,
@@ -194,6 +262,55 @@ export const studentWorkSourceDelete = defineRoute({
   request: { params: sourceParams },
   responses: [{ status: 204, description: "removed" }],
   errors: [...MUTATION_GUARD, ...READ_ERRORS],
+});
+
+// ED-POB-26-SRV: the same list with the records of document v5. The two routes above keep the v2
+// record; a source v2 cannot hold (an incomplete one, or one with a field only v5 has) is not in
+// their answer, and they do not write over it. A record from here belongs in a v5 document only.
+export const studentWorkSourceRecordsGet = defineRoute({
+  id: "student.work-source-records.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/source-records",
+  inventory: "app/api/student/assignments/[assignmentId]/source-records/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Every source of the caller's work on an accessible assignment as document v5 holds it, oldest first, then by id: also the incomplete ones (missing names the fields that are not there) and the ones with fields only v5 has, which student.work-sources.get leaves out. A source without a year has none in its record. An inaccessible, unknown or malformed assignment id returns 404.",
+  request: { params: closed({ assignmentId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "sources, possibly empty",
+      body: closed({ sources: Type.Array(WorkSourceV5, { maxItems: 500 }) }),
+    },
+  ],
+  errors: READ_ERRORS,
+});
+
+export const studentWorkSourceRecordPut = defineRoute({
+  id: "student.work-source-records.put",
+  method: "PUT",
+  path: "/api/v1/student/assignments/{assignmentId}/source-records/{sourceId}",
+  inventory: "app/api/student/assignments/[assignmentId]/source-records/[sourceId]/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Adds the caller's source, complete or not, or changes one the caller added, given as document v5 holds it (only id, type and title must be there); the source id is chosen by the client and must equal record.id. Removed with student.work-sources.delete. A work holds at most 500 sources. A source with a requirement is a teacher's: it is not changed here and answers 404, as does an inaccessible work.",
+  request: {
+    params: sourceParams,
+    contentType: "application/json",
+    maxBodyBytes: 65536,
+    body: closed({
+      /** An object of the shape of WorkSourceRecordV5, checked by the server as in SourceInput. */
+      record: Type.Object({}, { additionalProperties: true }),
+    }),
+  },
+  responses: [{ status: 200, description: "the saved source", body: WorkSourceV5 }],
+  errors: [
+    ...MUTATION_GUARD,
+    ...READ_ERRORS,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+  ],
 });
 
 /**
@@ -295,6 +412,27 @@ export const BIBLIOGRAPHY_REJECTIONS = [
 export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
 const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
 
+const importAnswer = <Source extends TSchema>(source: Source) =>
+  closed({
+    imported: Type.Array(source, { maxItems: 500 }),
+    duplicates: Type.Array(
+      closed({
+        index: Type.Integer({ minimum: 0, maximum: 499 }),
+        of: SourceId,
+        by: Type.Union([Type.Literal("doi"), Type.Literal("title")]),
+      }),
+      { maxItems: 500 },
+    ),
+    rejected: Type.Array(
+      closed({
+        index: Type.Integer({ minimum: 0, maximum: 499 }),
+        reason: literals(BIBLIOGRAPHY_REJECTIONS),
+        field: Type.Optional(Type.String({ minLength: 1, maxLength: 20 })),
+      }),
+      { maxItems: 500 },
+    ),
+  });
+
 export const studentWorkSourcesImportPost = defineRoute({
   id: "student.work-sources.import.post",
   method: "POST",
@@ -316,25 +454,41 @@ export const studentWorkSourcesImportPost = defineRoute({
     {
       status: 200,
       description: "what was added, what was skipped as a duplicate and what was rejected",
-      body: closed({
-        imported: Type.Array(WorkSource, { maxItems: 500 }),
-        duplicates: Type.Array(
-          closed({
-            index: Type.Integer({ minimum: 0, maximum: 499 }),
-            of: SourceId,
-            by: Type.Union([Type.Literal("doi"), Type.Literal("title")]),
-          }),
-          { maxItems: 500 },
-        ),
-        rejected: Type.Array(
-          closed({
-            index: Type.Integer({ minimum: 0, maximum: 499 }),
-            reason: literals(BIBLIOGRAPHY_REJECTIONS),
-            field: Type.Optional(Type.String({ minLength: 1, maxLength: 20 })),
-          }),
-          { maxItems: 500 },
-        ),
-      }),
+      body: importAnswer(WorkSource),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    ...READ_ERRORS,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+  ],
+});
+
+// ED-POB-26-SRV: the same file, also for a caller that knows the records of document v5.
+export const studentWorkSourceRecordsImportPost = defineRoute({
+  id: "student.work-source-records.import.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/bibliography-records",
+  inventory: "app/api/student/assignments/[assignmentId]/bibliography-records/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Adds the entries of a BibTeX, RIS or CSL JSON file as student.work-sources.import.post does, each as document v5 holds a source: an entry with a title and a known type is kept with what the file has (also its edition, translators, series, pages and access date), nothing is made up for what it lacks, and missing names the fields that are not there. An entry with no title, of an unknown type or with a value that cannot be kept whole is rejected. The sources are read with student.work-source-records.get; the incomplete ones and those with fields only v5 has are not in student.work-sources.get, and student.work-sources.export.get writes them all. Duplicates, the bound of 500 sources, a file that cannot be read (422), an inaccessible assignment (404) and a repeat after a 503 are as in that route.",
+  request: {
+    params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 6_000_000,
+    body: closed({
+      format: BibliographyFormat,
+      text: Type.String({ minLength: 1, maxLength: BIBLIOGRAPHY_TEXT_MAX }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "what was added, what was skipped as a duplicate and what was rejected",
+      body: importAnswer(WorkSourceV5),
     },
   ],
   errors: [
@@ -377,8 +531,11 @@ export const studentSourcesRoutes = [
   studentWorkSourcesGet,
   studentWorkSourcePut,
   studentWorkSourceDelete,
+  studentWorkSourceRecordsGet,
+  studentWorkSourceRecordPut,
   studentWorkSourceCheckPost,
   studentWorkSourceExistencePost,
   studentWorkSourcesImportPost,
+  studentWorkSourceRecordsImportPost,
   studentWorkSourcesExportGet,
 ] as const;

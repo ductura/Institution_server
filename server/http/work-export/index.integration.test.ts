@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createWorkExportReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { createWorkExportRoute } from "./index.ts";
+import { createWorkExportRoute, createWorkExportWithUncitedRoute } from "./index.ts";
 
 const TOKEN = "E".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -59,12 +59,12 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [
-      createWorkExportRoute(createWorkExportReader(withRefs(withActor)), async () => async () => ({
+    routes: [createWorkExportRoute, createWorkExportWithUncitedRoute].map((create) =>
+      create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
         faculty: null,
         citationStyle: "fpzg",
       })),
-    ],
+    ),
   });
   const url = (path = DOCUMENT, search = "?format=docx") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/export${search}`;
@@ -158,4 +158,85 @@ it("keeps the fingerprint of a version when it is submitted afterwards", async (
   const submitted = await sha("submitted");
   expect(saved[0]).toBe(submitted[0]);
   expect(Buffer.from(saved[1]).equals(Buffer.from(submitted[1]))).toBe(true);
+});
+
+// ED-POB-106: the route whose literature also lists uncited sources.
+const SOURCE = "0000000a-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const WITH_SOURCE = JSON.stringify({
+  ...(JSON.parse(BODY) as object),
+  sources: [
+    {
+      id: SOURCE,
+      type: "book",
+      authors: [{ kind: "person", family: "Izmišljeni", given: "Ivo" }],
+      year: 2021,
+      title: "Nenavedena knjiga",
+      place: "Zagreb",
+      publisher: "Ogledna naklada",
+    },
+  ],
+});
+
+it("lists the uncited sources only on their own route", async () => {
+  const { url, spy } = await serve([{ ...FOUND, body: WITH_SOURCE }]);
+  const plain = await get(url());
+  const plainBytes = Buffer.from(await plain.arrayBuffer());
+  expect(plainBytes.includes("Nenavedena knjiga")).toBe(false);
+  for (const search of ["?uncited=all", `?uncited=${SOURCE}&versionId=3`]) {
+    const answer = await get(
+      url(`${DOCUMENT}`, "").replace(/export$/u, `export/with-uncited${search}`),
+    );
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("content-type")).toBe(DOCX);
+    expect(answer.headers.get("x-export-snapshot-sha256")).not.toBe(
+      plain.headers.get("x-export-snapshot-sha256"),
+    );
+    expect(Buffer.from(await answer.arrayBuffer()).includes("Nenavedena knjiga")).toBe(true);
+  }
+  expect(spy.mock.calls.map(([, values]) => values)).toEqual([
+    [DOCUMENT, null],
+    [DOCUMENT, null],
+    [DOCUMENT, 3],
+  ]);
+});
+
+it("answers the same bytes as the plain export when nothing is uncited", async () => {
+  const { url } = await serve([FOUND]);
+  const plain = await get(url());
+  const same = await get(url(DOCUMENT, "").replace(/export$/u, "export/with-uncited?uncited=all"));
+  expect(same.headers.get("x-export-snapshot-sha256")).toBe(
+    plain.headers.get("x-export-snapshot-sha256"),
+  );
+  expect(await same.arrayBuffer()).toEqual(await plain.arrayBuffer());
+});
+
+it("refuses a bad choice of sources before the database, and an unknown source after it", async () => {
+  const { url, spy } = await serve([{ ...FOUND, body: WITH_SOURCE }]);
+  const at = (search: string) =>
+    url(DOCUMENT, "").replace(/export$/u, `export/with-uncited${search}`);
+  expect(await problem(await get(at("?uncited=all"), null))).toEqual([401, "unauthorized"]);
+  for (const search of [
+    "",
+    "?uncited=",
+    "?uncited=all&uncited=all",
+    "?uncited=all&format=docx",
+    "?uncited=all&versionId=0",
+    "?uncited=nije-id",
+  ])
+    expect(await problem(await get(at(search))), search).toEqual([422, "invalid_input"]);
+  expect(await problem(await get(url(DOCUMENT, "?format=docx&uncited=all")))).toEqual([
+    422,
+    "invalid_input",
+  ]);
+  expect(spy).not.toHaveBeenCalled();
+  expect(await problem(await get(at("?uncited=0000000c-bbbb-4bbb-8bbb-bbbbbbbbbbbb")))).toEqual([
+    422,
+    "invalid_input",
+  ]);
+});
+
+it("does not tell a stranger whether a source is in the work", async () => {
+  const { url } = await serve([{ outcome: "not_found" }]);
+  const at = url(DOCUMENT, "").replace(/export$/u, `export/with-uncited?uncited=${SOURCE}`);
+  expect(await problem(await get(at))).toEqual([404, "not_found"]);
 });

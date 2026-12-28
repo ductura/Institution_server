@@ -4,9 +4,19 @@
 // and the offline check (scripts/evidence-verify), so the two never disagree.
 import { createHash } from "node:crypto";
 
-import type { SignedSubmissionReceiptV2 } from "../../domain/index.ts";
+import type {
+  PublicVerificationKey,
+  SignatureEnvelope,
+  SignedSubmissionReceiptV2,
+} from "../../domain/index.ts";
 
 export const PORTABLE_RECORD_FORMAT = "ductura.portable-record.v1";
+
+/** R-25: the same files with one more, the server's signature over the list of files. */
+export const SIGNED_PORTABLE_RECORD_FORMAT = "ductura.portable-record.v2";
+
+/** What the signature of the list covers, so it can never stand for another record. */
+export const PORTABLE_RECORD_LIST_SCHEMA = "ductura.portable-record-list.v1";
 
 /** The download name of the ZIP. */
 export const PORTABLE_RECORD_FILENAME = "prenosivi-zapis.zip";
@@ -29,6 +39,8 @@ export const PORTABLE_RECORD_FILES = {
   dailyRootKey: "kljuc-dnevnog-korijena.pem",
   /** JCS of { entry, index, treeSize, proof }: the receipt's entry in that day's tree. */
   proof: "merkle-dokaz.json",
+  /** v2 only: JCS of { schema, key, signature } over the bytes of the manifest; not a line of it. */
+  listSignature: "potpis-popisa.json",
 } as const;
 
 export type PortableRecordFileName =
@@ -52,6 +64,7 @@ export const MAX_PORTABLE_RECORD_FILE_BYTES: Readonly<Record<PortableRecordFileN
   "dnevni-korijen.json": 4096,
   "kljuc-dnevnog-korijena.pem": 4096,
   "merkle-dokaz.json": 16 * 1024,
+  "potpis-popisa.json": 4096,
 };
 
 /** One line of the manifest. */
@@ -62,7 +75,7 @@ export type PortableRecordManifestFile = {
 };
 
 export type PortableRecordManifest = {
-  readonly format: typeof PORTABLE_RECORD_FORMAT;
+  readonly format: typeof PORTABLE_RECORD_FORMAT | typeof SIGNED_PORTABLE_RECORD_FORMAT;
   readonly submissionId: string;
   /** `pending` until the day of the receipt is closed and signed. */
   readonly dailyRoot: "included" | "pending";
@@ -101,6 +114,32 @@ export function logEntryDay(entry: PortableLogEntry): string {
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
+
+/**
+ * The bytes the server signs for the list of files: the schema, LF and the raw
+ * SHA-256 of the manifest exactly as it is in the ZIP. The manifest names every
+ * other file with its SHA-256, so a file changed together with its line no
+ * longer has a signed list.
+ */
+export function listSigningInput(manifest: Uint8Array): Uint8Array {
+  const digest = createHash("sha256").update(manifest).digest();
+  return Uint8Array.from(Buffer.concat([Buffer.from(`${PORTABLE_RECORD_LIST_SCHEMA}\n`), digest]));
+}
+
+/** The content of potpis-popisa.json. */
+export type PortableRecordListSignature = {
+  readonly schema: typeof PORTABLE_RECORD_LIST_SCHEMA;
+  readonly key: PublicVerificationKey;
+  readonly signature: SignatureEnvelope;
+};
+
+/**
+ * The process's signer over `listSigningInput`, with its public key; null when
+ * the key is not reachable. `downloads` does not import `external/keys`.
+ */
+export type PortableListSigner = (
+  signingInput: Uint8Array,
+) => Promise<Omit<PortableRecordListSignature, "schema"> | null>;
 
 export function hexBytes(hex: string): Uint8Array {
   return Uint8Array.from(Buffer.from(hex, "hex"));

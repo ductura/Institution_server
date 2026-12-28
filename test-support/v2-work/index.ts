@@ -41,6 +41,7 @@ export async function buildV2Work(
   options: {
     texts?: readonly string[];
     formats?: readonly string[];
+    profiles?: readonly string[];
     documentId?: string;
     /** The sequence of the first event: above 1, history before the record is not in it. */
     firstSequence?: number;
@@ -108,7 +109,7 @@ export async function buildV2Work(
         transactionFormat: (options.formats?.[index] ??
           EDIT_STEP_FORMAT_V1) as typeof EDIT_STEP_FORMAT_V1,
       },
-      evidenceProfileId: "standard-v1",
+      evidenceProfileId: options.profiles?.[index] ?? "standard-v1",
     });
     segments.push(payload);
     hashes.push(await sha256WebCrypto(payload));

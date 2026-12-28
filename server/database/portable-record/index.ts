@@ -1,5 +1,6 @@
 // Public interface of server/database/portable-record (SRV-1312; NF-PORTFELJ).
 export {
+  codeOf,
   createPortableRecordReader,
   type PortableRecordRead,
   type PortableRecordReader,

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-sociologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-sociologija-diplomski.json",
-      "sha256": "82583b833ba35f18f8d1c9cea83c75565374152222002cf436805af951fc6683"
+      "sha256": "1fee9c9f58a4cdc18abf747e337213faa7391cbc1059d9821bdda103de9c9e5c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
@@ -239,6 +239,9 @@
       "podrucje": "structure",
       "opis": "Prilozi prije sažetaka (poželjna struktura)",
       "vrijednost": {
+        "place": {
+          "summary-hr": "end"
+        },
         "order": [
           "appendices",
           "summary-hr"

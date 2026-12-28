@@ -112,6 +112,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'retention_rule_event', '499-faculty-retention-rule.sql'),
     ('audit', 'institution_admin_event', '134-admin-appoints-admin.sql'),
     ('audit', 'institution_role_expiry_event', '397-role-expiry.sql'),
+    ('audit', 'study_confirmation_event', '518-study-confirmation.sql'),
     ('audit', 'shared_admin_action', '429-shared-admin-actions.sql'),
     ('audit', 'institution_onboarding_event', '345-institution-onboarding.sql'),
     ('audit', 'institution_config_event', '188-institution-config.sql'),
@@ -125,6 +126,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'institution_report_export', '362-institution-reports-csv.sql'),
     ('audit', 'status_export_event', '328-status-export.sql'),
     ('audit', 'notification_state_event', '316-notification-archive.sql'),
+    ('audit', 'questionnaire_results_event', '513-questionnaire-results.sql'),
     ('audit', 'profile_tools_event', '314-profile-tools.sql'),
     ('audit', 'teacher_course_event', '306-teacher-open-course.sql'),
     ('audit', 'course_unit_event', '496-course-unit-set.sql'),
@@ -158,6 +160,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'studio_import', '422-studio-import.sql'),
     ('collaboration', 'studio_import_block', '422-studio-import.sql'),
     ('collaboration', 'import_event', '208-import-event.sql'),
+    ('collaboration', 'import_preview_nodes', '514-import-preview-nodes.sql'),
     ('collaboration', 'import_file_facts_setting', '332-milestone-file-facts.sql'),
     ('collaboration', 'live_state', '051-collaboration-live-state.sql'),
     ('collaboration', 'milestone_file_facts', '332-milestone-file-facts.sql'),
@@ -183,6 +186,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_private_note', '357-teacher-private-note.sql'),
     ('collaboration', 'teacher_studio', '381-teacher-studio.sql'),
     ('collaboration', 'student_studio', '423-student-studio.sql'),
+    ('collaboration', 'version_note', '532-version-note.sql'),
     ('collaboration', 'studio_exchange', '383-studio-exchange.sql'),
     ('collaboration', 'studio_assessment', '384-studio-assessment.sql'),
     ('collaboration', 'work_defence_event', '384-work-defence.sql'),
@@ -251,6 +255,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'segment_ai_transfer', '275-evidence-segment-v4-ingest.sql'),
     ('evidence', 'segment_author', '348-team-document-evidence.sql'),
     ('evidence', 'signing_key', '047-evidence-acceptance-signature.sql'),
+    ('evidence', 'steps_not_received', '533-evidence-steps-not-received.sql'),
     ('evidence', 'submission', '061-submission.sql'),
     ('evidence', 'submission_confirmation_code', '067-submission-receipt.sql'),
     ('evidence', 'submission_note', '147-submission-note.sql'),
@@ -258,6 +263,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_receipt_issuance', '063-submission-receipt-issuance.sql'),
     ('evidence', 'submission_request', '060-submission-request.sql'),
     ('evidence', 'submission_request_message', '411-submission-message.sql'),
+    ('evidence', 'submission_request_origin_rules', '550-submission-origin-rules.sql'),
     ('evidence', 'submission_request_retention', '500-submission-retention.sql'),
     ('evidence', 'submission_reconstruction', '262-submission-reconstruction.sql'),
     ('evidence', 'submission_return', '206-work-return-for-revision.sql'),
@@ -306,6 +312,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'user_pins', '315-me-pins.sql'),
     ('identity', 'user_preference', '128-interface-locale.sql'),
     ('identity', 'user_presence', '334-user-presence.sql'),
+    ('identity', 'user_appearance', '551-user-appearance.sql'),
     ('identity', 'user_away', '410-user-away.sql'),
     ('identity', 'webauthn_credential', '136-webauthn-credential.sql'),
     ('institution', 'assignment', '030-institution-access-matrix.sql'),
@@ -505,7 +512,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 409, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 416, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

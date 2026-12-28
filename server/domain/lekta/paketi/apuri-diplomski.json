@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "apuri",
   "profil": "apuri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/apuri/drafts/apuri-diplomski.json",
-      "sha256": "a663e4c1f9c7ae63a91e448ca1b5503b1b87539ba442571e83a275038d5b8b16"
+      "sha256": "eee22a9a36f583bb8964badac9851c5361685df26428b7905437abebe2283a28"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
@@ -251,7 +251,8 @@
       "podrucje": "scope",
       "opis": "Sažetak do pola kartice",
       "vrijednost": {
-        "hrMaxChars": 900
+        "hrMaxChars": 900,
+        "spaces": "included"
       },
       "status": "potvrdeno",
       "izvor": {

@@ -94,6 +94,98 @@
       }
     },
     {
+      "name": "students-steps-not-received",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "kind": "ok",
+          "students": [
+            {
+              "id": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01",
+              "givenName": "Marija",
+              "surname": "Anić",
+              "documentId": "izmisljeni-rad-0001",
+              "work": "submitted",
+              "lastChangeAt": "2026-11-05T18:05:00.000Z",
+              "record": {
+                "pastesWithoutSource": 4,
+                "blocks": [
+                  {
+                    "kind": "heading",
+                    "text": "Naslov"
+                  },
+                  {
+                    "kind": "paragraph",
+                    "text": "Odlomak teksta."
+                  }
+                ],
+                "summary": {
+                  "summaryFormat": "ductus-process-summary-v1",
+                  "sessions": {
+                    "evidenceKind": "observed",
+                    "breakAboveMinutes": 30,
+                    "count": 2,
+                    "items": [
+                      {
+                        "from": "2026-11-02T09:00:00.000Z",
+                        "to": "2026-11-02T10:15:00.000Z"
+                      },
+                      {
+                        "from": "2026-11-05T17:40:00.000Z",
+                        "to": "2026-11-05T18:05:00.000Z"
+                      }
+                    ]
+                  },
+                  "pastes": {
+                    "evidenceKind": "observed",
+                    "listedAboveCharacters": 200,
+                    "listed": [
+                      {
+                        "at": {
+                          "from": "2026-11-02T09:20:00.000Z",
+                          "to": "2026-11-02T09:20:00.000Z"
+                        },
+                        "characters": 340,
+                        "origin": "not_observed"
+                      }
+                    ],
+                    "smallerCount": 3
+                  },
+                  "gaps": {
+                    "evidenceKind": "observed",
+                    "items": []
+                  },
+                  "recordState": "has_gaps",
+                  "stepsNotReceived": {
+                    "evidenceKind": "declared",
+                    "items": [
+                      {
+                        "previousEndedAt": "2026-11-02T09:30:00.000Z",
+                        "nextStartedAt": "2026-11-02T09:41:00.000Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "none-or-not-the-teacher",
       "kind": "success",
       "request": {

@@ -4015,5 +4015,4399 @@
         ]
       }
     }
+  },
+  {
+    "commit": "cd2de0a33e53",
+    "packageVersion": "2.2.33",
+    "next": "5b99e881d878",
+    "sha256": "791f09931ae4cf2c10c737bc7090b3d86dc5904135f8db12da8b93c1299ea5a4",
+    "profiles": {
+      "apuri-diplomski": {
+        "old": [
+          {
+            "ruleId": "apuri-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak do pola kartice",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "SAŽETAK je jezgrovit prikaz glavnih teza rada u dužini od najviše pola kartice teksta.",
+            "sourceId": "apuri-pravilnik-diplomski-2025",
+            "sourcePage": "Upute za pisanje diplomskog rada, Obavezni dijelovi rada",
+            "scored": false,
+            "id": "apuri-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak do pola kartice",
+            "vrijednost": {
+              "hrMaxChars": 900
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
+              "lokator": "Upute za pisanje diplomskog rada, Obavezni dijelovi rada"
+            }
+          }
+        ]
+      },
+      "bak-diplomski": {
+        "added": ["bak-diplomski--keyword-languages"],
+        "old": [
+          {
+            "ruleId": "bak-diplomski--citation-style",
+            "checkId": "citation-style",
+            "label": "Stil citiranja APA",
+            "category": "citation",
+            "quote": "Koristiti APA stil navođenja literature (6. izdanje)",
+            "sourceId": "bak-uputa-2025",
+            "sourcePage": "Tehničko oblikovanje rada (str. 8)",
+            "scored": false,
+            "id": "bak-diplomski--citation-style",
+            "podrucje": "citation",
+            "opis": "Stil citiranja APA",
+            "vrijednost": "apa7",
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+              "lokator": "Tehničko oblikovanje rada (str. 8)"
+            }
+          }
+        ]
+      },
+      "bak-zavrsni": {
+        "added": ["bak-zavrsni--keyword-languages"],
+        "old": [
+          {
+            "ruleId": "bak-zavrsni--citation-style",
+            "checkId": "citation-style",
+            "label": "Stil citiranja APA",
+            "category": "citation",
+            "quote": "Koristiti APA stil navođenja literature (6. izdanje)",
+            "sourceId": "bak-uputa-2025",
+            "sourcePage": "Tehničko oblikovanje rada (str. 8)",
+            "scored": false,
+            "id": "bak-zavrsni--citation-style",
+            "podrucje": "citation",
+            "opis": "Stil citiranja APA",
+            "vrijednost": "apa7",
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+              "lokator": "Tehničko oblikovanje rada (str. 8)"
+            }
+          }
+        ]
+      },
+      "biolos-diplomski": {
+        "added": ["biolos-diplomski--keyword-languages"]
+      },
+      "biolos-zavrsni": {
+        "added": ["biolos-zavrsni--keyword-languages"]
+      },
+      "biotech-diplomski": {
+        "added": ["biotech-diplomski--keyword-languages"]
+      },
+      "biotech-zavrsni": {
+        "added": ["biotech-zavrsni--keyword-languages"]
+      },
+      "efos-seminarski": {
+        "added": ["efos-seminarski--keyword-languages"]
+      },
+      "efri-diplomski": {
+        "added": ["efri-diplomski--keyword-languages"],
+        "old": [
+          {
+            "ruleId": "efri-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Duljina sažetka (najviše 1800 znakova)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Sažetak mora imati minimalno 1000, a maksimalno 1800 znakova",
+            "sourceId": "efri-pravilnik-diplomski-2014",
+            "sourcePage": "Članak 4., st. 2.",
+            "scored": true,
+            "id": "efri-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Duljina sažetka (najviše 1800 znakova)",
+            "vrijednost": {
+              "hrMaxChars": 1800
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+              "lokator": "Članak 4., st. 2."
+            }
+          }
+        ]
+      },
+      "efri-zavrsni": {
+        "added": ["efri-zavrsni--keyword-languages"],
+        "old": [
+          {
+            "ruleId": "efri-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Duljina sažetka (najviše 1800 znakova)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Sažetak mora imati minimalno 500, a maksimalno 1800 znakova",
+            "sourceId": "efri-pravilnik-zavrsni-2014",
+            "sourcePage": "Članak 4., st. 2.",
+            "scored": true,
+            "id": "efri-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Duljina sažetka (najviše 1800 znakova)",
+            "vrijednost": {
+              "hrMaxChars": 1800
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+              "lokator": "Članak 4., st. 2."
+            }
+          }
+        ]
+      },
+      "efzg-integrirani-diplomski": null,
+      "efzg-integrirani-seminarski": null,
+      "erf-diplomski": {
+        "added": [
+          "erf-diplomski--keywords",
+          "erf-diplomski--abstract-length",
+          "erf-diplomski--abstract-bilingual",
+          "erf-diplomski--keyword-languages"
+        ]
+      },
+      "evtos-zavrsni": {
+        "added": ["evtos-zavrsni--keyword-languages"]
+      },
+      "fazos-diplomski": {
+        "added": ["fazos-diplomski--keyword-languages"]
+      },
+      "fazos-zavrsni": {
+        "added": ["fazos-zavrsni--keyword-languages"]
+      },
+      "fdmri-diplomski": {
+        "added": ["fdmri-diplomski--keyword-languages"]
+      },
+      "fdmri-zavrsni": {
+        "added": ["fdmri-zavrsni--keyword-languages"]
+      },
+      "fdmz-diplomski": {
+        "added": ["fdmz-diplomski--keyword-languages"]
+      },
+      "ferit-diplomski": {
+        "added": [
+          "ferit-diplomski--toc",
+          "ferit-diplomski--page-numbers",
+          "ferit-diplomski--page-number-start-at-intro",
+          "ferit-diplomski--heading-rules",
+          "ferit-diplomski--keywords",
+          "ferit-diplomski--keyword-languages",
+          "ferit-diplomski--citation-style",
+          "ferit-diplomski--access-date",
+          "ferit-diplomski--abstract-bilingual"
+        ],
+        "old": [
+          {
+            "ruleId": "ferit-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format rada je A4 (210 x 297 mm).",
+            "sourceId": "ferit-upute-diplomski",
+            "sourcePage": "t. 2.1",
+            "scored": true,
+            "id": "ferit-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira",
+            "vrijednost": "A4",
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+              "lokator": "t. 2.1"
+            }
+          },
+          {
+            "ruleId": "ferit-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+            "sourceId": "ferit-upute-diplomski",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-diplomski--font",
+            "checkId": "font",
+            "label": "Vrsta slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+            "sourceId": "ferit-upute-diplomski",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-diplomski--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+            "sourceId": "ferit-upute-diplomski",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": 12,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
+            "sourceId": "ferit-upute-diplomski",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-diplomski--required-sections",
+            "checkId": "required-sections",
+            "label": "Obvezni dijelovi rada",
+            "category": "structure",
+            "modality": "recommendation",
+            "quote": "Rad mora sadržavati:",
+            "sourceId": "ferit-upute-diplomski",
+            "sourcePage": "2.4.",
+            "scored": false,
+            "id": "ferit-diplomski--required-sections",
+            "podrucje": "structure",
+            "opis": "Obvezni dijelovi rada",
+            "vrijednost": [
+              "Uvod",
+              "Glavni dio",
+              "Zaključak",
+              "Popis upotrijebljene literature",
+              "Sažetak",
+              "Životopis",
+              "Prilozi"
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+              "lokator": "2.4."
+            }
+          },
+          {
+            "ruleId": "ferit-diplomski--element-caption-rules",
+            "checkId": "element-caption-rules",
+            "label": "Položaj natpisa tablice i slike",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Numerička oznaka i opis slike pišu se neposredno ispod slike, a numerička oznaka i opis tablice iznad tablice",
+            "sourceId": "ferit-upute-diplomski",
+            "sourcePage": "2.6.",
+            "scored": true,
+            "id": "ferit-diplomski--element-caption-rules",
+            "podrucje": "format",
+            "opis": "Položaj natpisa tablice i slike",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above",
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+              "lokator": "2.6."
+            }
+          }
+        ]
+      },
+      "ferit-zavrsni": {
+        "added": [
+          "ferit-zavrsni--toc",
+          "ferit-zavrsni--page-numbers",
+          "ferit-zavrsni--page-number-start-at-intro",
+          "ferit-zavrsni--heading-rules",
+          "ferit-zavrsni--keywords",
+          "ferit-zavrsni--keyword-languages",
+          "ferit-zavrsni--citation-style",
+          "ferit-zavrsni--access-date",
+          "ferit-zavrsni--abstract-bilingual"
+        ],
+        "old": [
+          {
+            "ruleId": "ferit-zavrsni--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format rada je A4 (210 x 297 mm).",
+            "sourceId": "ferit-upute-zavrsni-2010",
+            "sourcePage": "t. 2.1",
+            "scored": true,
+            "id": "ferit-zavrsni--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira",
+            "vrijednost": "A4",
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+              "lokator": "t. 2.1"
+            }
+          },
+          {
+            "ruleId": "ferit-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+            "sourceId": "ferit-upute-zavrsni-2010",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-zavrsni--font",
+            "checkId": "font",
+            "label": "Vrsta slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+            "sourceId": "ferit-upute-zavrsni-2010",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+            "sourceId": "ferit-upute-zavrsni-2010",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": 12,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-zavrsni--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
+            "sourceId": "ferit-upute-zavrsni-2010",
+            "sourcePage": "t. 2.4",
+            "scored": true,
+            "id": "ferit-zavrsni--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+              "lokator": "t. 2.4"
+            }
+          },
+          {
+            "ruleId": "ferit-zavrsni--required-sections",
+            "checkId": "required-sections",
+            "label": "Obvezni dijelovi rada",
+            "category": "structure",
+            "modality": "recommendation",
+            "quote": "Rad mora sadržavati:",
+            "sourceId": "ferit-upute-zavrsni-2010",
+            "sourcePage": "2.4.",
+            "scored": false,
+            "id": "ferit-zavrsni--required-sections",
+            "podrucje": "structure",
+            "opis": "Obvezni dijelovi rada",
+            "vrijednost": [
+              "Uvod",
+              "Glavni dio",
+              "Zaključak",
+              "Popis upotrijebljene literature",
+              "Sažetak",
+              "Životopis",
+              "Prilozi"
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+              "lokator": "2.4."
+            }
+          },
+          {
+            "ruleId": "ferit-zavrsni--element-caption-rules",
+            "checkId": "element-caption-rules",
+            "label": "Položaj natpisa tablice i slike",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Numerička oznaka i opis slike pišu se neposredno ispod slike, a numerička oznaka i opis tablice iznad tablice",
+            "sourceId": "ferit-upute-zavrsni-2010",
+            "sourcePage": "2.6.",
+            "scored": true,
+            "id": "ferit-zavrsni--element-caption-rules",
+            "podrucje": "format",
+            "opis": "Položaj natpisa tablice i slike",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above",
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+              "lokator": "2.6."
+            }
+          }
+        ]
+      },
+      "ffos-pedagogija-doktorski": {
+        "old": [
+          {
+            "ruleId": "ffos-pedagogija-doktorski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Opseg sažetka (obično 1 kartica)",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Sažetak ne treba biti predugačak (obično obuhvaća 1 karticu teksta).",
+            "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+            "sourcePage": "odjeljak 3, Sažetak i ključne riječi",
+            "scored": false,
+            "id": "ffos-pedagogija-doktorski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Opseg sažetka (obično 1 kartica)",
+            "vrijednost": {
+              "hrMaxChars": 1800,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+              "lokator": "odjeljak 3, Sažetak i ključne riječi"
+            }
+          }
+        ]
+      },
+      "ffri-germanistika-diplomski": {
+        "old": [
+          {
+            "ruleId": "ffri-germanistika-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+            "sourceId": "ffri-germanistika-leitfaden-2018",
+            "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+            "scored": true,
+            "id": "ffri-germanistika-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+            "vrijednost": {
+              "top": 2,
+              "right": 3,
+              "bottom": 2,
+              "left": 3
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+              "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+            }
+          }
+        ]
+      },
+      "ffri-germanistika-zavrsni": {
+        "old": [
+          {
+            "ruleId": "ffri-germanistika-zavrsni--margins",
+            "checkId": "margins",
+            "label": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+            "sourceId": "ffri-germanistika-leitfaden-2018",
+            "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+            "scored": true,
+            "id": "ffri-germanistika-zavrsni--margins",
+            "podrucje": "format",
+            "opis": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+            "vrijednost": {
+              "top": 2,
+              "right": 3,
+              "bottom": 2,
+              "left": 3
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+              "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+            }
+          }
+        ]
+      },
+      "ffri-kroatistika-zavrsni": {
+        "old": [
+          {
+            "ruleId": "ffri-kroatistika-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (tijelo, 14pt - odstupa od opce FFRI vrijednosti)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+            "sourceId": "ffri-hjk-upute-zavrsni",
+            "sourcePage": "Postava stranice",
+            "scored": true,
+            "id": "ffri-kroatistika-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (tijelo, 14pt - odstupa od opce FFRI vrijednosti)",
+            "vrijednost": [14],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+              "lokator": "Postava stranice"
+            }
+          }
+        ]
+      },
+      "ffri-kulturalni-diplomski": {
+        "old": [
+          {
+            "ruleId": "ffri-kulturalni-diplomski--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--justify",
+            "checkId": "justify",
+            "label": "Poravnanje",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--footnote-size",
+            "checkId": "footnote-size",
+            "label": "Velicina fusnota",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--footnote-size",
+            "podrucje": "format",
+            "opis": "Velicina fusnota",
+            "vrijednost": [10],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Obvezni dijelovi diplomskog rada",
+            "category": "structure",
+            "quote": "Diplomski rad treba sadržavati sljedeće formalne elemente i sadržajne cjeline: 1. Prozirne folije i meke stražnje korice (meki spiralni uvez) 2. Naslovna stranica sadrži... 3. Unutarnja naslovna stranica sadrži... 4. lzjava o autorstvu vlastoručno potpisana (privitak) 5. Sadržaj 6. Sažetak i ključne riječi i (na hrvatskom jeziku odnosno na jeziku na kojem se diplomski rad piše te na engleskom jeziku) 7. Uvod 8. Glavni dio 9. Zaključak 10. Popis literature 11. Prilozi (npr. slikovni grafički, zvučni zapisi i sl.)",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "str. 4 do 5",
+            "scored": false,
+            "id": "ffri-kulturalni-diplomski--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Obvezni dijelovi diplomskog rada",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "appendices"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu, vlastoručno potpisana",
+                "summary-hr": "Sažetak i ključne riječi",
+                "appendices": "Prilozi (npr. slikovni grafički, zvučni zapisi i sl.)"
+              }
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "str. 4 do 5"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--section-surgery-rules",
+            "checkId": "section-surgery-rules",
+            "label": "Numeracija stranica (bez broja do Uvoda, arapski od Uvoda)",
+            "category": "format",
+            "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom o diplomskom radu i diplomskom ispitu na diplomskim sveučilišnim studijima Filozofskoga fakulteta Sveučilišta u Rijeci kako slijedi: ... Obrojčavanje stranica: u podnožju, desno, počevši od Uvoda",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "str. 4",
+            "scored": false,
+            "id": "ffri-kulturalni-diplomski--section-surgery-rules",
+            "podrucje": "format",
+            "opis": "Numeracija stranica (bez broja do Uvoda, arapski od Uvoda)",
+            "vrijednost": {
+              "frontMatter": {
+                "numbering": "none",
+                "removePageNumberFromTitlePage": true
+              },
+              "mainMatter": {
+                "numbering": "decimal",
+                "startAt": 1
+              }
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "str. 4"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--citation-sync-rules",
+            "checkId": "citation-sync-rules",
+            "label": "Unutartekstno citiranje autor-godina, stranica obvezna kod doslovnog navoda",
+            "category": "citation",
+            "quote": "U diplomskome se radu koriste isključivo unutartekstne citatnice. Kada se u tekstu referencira na rad nekog autora uz autorovo ime navedeno u tekstu tada se navodi prezime autora i u zagradi godina objave rada. ... Kod doslovnog preuzimanja dijela teksta drugih autora (citiranje) vrijede sva do sada navedena pravila s tim da se dio koji se doslovno preuzima navodi unutar navodnih znakova... Za ovaj slučaj posebno je važan prošireni način označavanja referenci dodavanjem broja stranica kako bi se omogućilo što lakše praćenje upotrijebljenih izvora.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "str. 7 do 8 (Treci dio, odjeljak 3. Citiranje)",
+            "scored": false,
+            "id": "ffri-kulturalni-diplomski--citation-sync-rules",
+            "podrucje": "citation",
+            "opis": "Unutartekstno citiranje autor-godina, stranica obvezna kod doslovnog navoda",
+            "vrijednost": {
+              "mode": "author-year",
+              "requirePageForDirectQuotes": true
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "str. 7 do 8 (Treci dio, odjeljak 3. Citiranje)"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--bibliography-rules",
+            "checkId": "bibliography-rules",
+            "label": "Popis literature (abecedno, sufiksi za isti autor/godinu)",
+            "category": "citation",
+            "quote": "4. Sastavljanje popisa literature Osnovno pravilo je da se abecednim redom navedu svi izvori navedeni u radu prema prezimenu prvog autora ili prema naslovu, ukoliko autor nije poznat. ... Ako se navodi više radova istog autora koji imaju istu godinu izdanja, treba ih razlikovati slovima (a, b, c, itd.)",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "str. 9 do 10 (Treci dio, odjeljak 4. Sastavljanje popisa literature)",
+            "scored": false,
+            "id": "ffri-kulturalni-diplomski--bibliography-rules",
+            "podrucje": "citation",
+            "opis": "Popis literature (abecedno, sufiksi za isti autor/godinu)",
+            "vrijednost": {
+              "sort": "alphabetical",
+              "authorYearSuffixes": true
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "str. 9 do 10 (Treci dio, odjeljak 4. Sastavljanje popisa literature)"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--reference-count",
+            "checkId": "reference-count",
+            "label": "Najmanji broj referenci",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Diplomski rad mora imati najmanje 60 kartica teksta i 40 referenci.",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "str. 3, odjeljak 2. Diplomski rad",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--reference-count",
+            "podrucje": "scope",
+            "opis": "Najmanji broj referenci",
+            "vrijednost": 40,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "str. 3, odjeljak 2. Diplomski rad"
+            }
+          },
+          {
+            "ruleId": "ffri-kulturalni-diplomski--required-sections",
+            "checkId": "required-sections",
+            "label": "Obvezni dijelovi rada",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "Diplomski rad treba sadržavati sljedeće formalne elemente i sadržajne cjeline:",
+            "sourceId": "ffri-kulturalni-upute-2021",
+            "sourcePage": "str. 4, odjeljak 2. Diplomski rad (formalni elementi i sadržajne cjeline)",
+            "scored": true,
+            "id": "ffri-kulturalni-diplomski--required-sections",
+            "podrucje": "structure",
+            "opis": "Obvezni dijelovi rada",
+            "vrijednost": [
+              "Naslovna stranica",
+              "Unutarnja naslovna stranica",
+              "Izjava o autorstvu",
+              "Sadržaj",
+              "Sažetak i ključne riječi",
+              "Uvod",
+              "Glavni dio",
+              "Zaključak",
+              "Popis literature"
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+              "lokator": "str. 4, odjeljak 2. Diplomski rad (formalni elementi i sadržajne cjeline)"
+            }
+          }
+        ]
+      },
+      "ffri-povum-diplomski": {
+        "old": [
+          {
+            "ruleId": "ffri-povum-diplomski--page-count",
+            "checkId": "page-count",
+            "label": "Opseg rada (stranice)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "OPU utvrđuje opseg i duljinu diplomskog rada s minimalno 50, a maksimalno 100 stranica teksta",
+            "sourceId": "ffri-povum-upute-diplomski",
+            "sourcePage": "str. 14 dokumenta (snimka str. 2), odjeljak Izgled diplomskog rada, parametri OPU",
+            "scored": true,
+            "id": "ffri-povum-diplomski--page-count",
+            "podrucje": "scope",
+            "opis": "Opseg rada (stranice)",
+            "vrijednost": {
+              "min": 50,
+              "max": 100
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+              "lokator": "str. 14 dokumenta (snimka str. 2), odjeljak Izgled diplomskog rada, parametri OPU"
+            }
+          }
+        ]
+      },
+      "ffst-diplomski": {
+        "old": [
+          {
+            "ruleId": "ffst-diplomski--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-diplomski--justify",
+            "checkId": "justify",
+            "label": "Poravnanje",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-diplomski--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-diplomski--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeracija stranica (desno dno)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-diplomski--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeracija stranica (desno dno)",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          }
+        ]
+      },
+      "ffst-zavrsni": {
+        "old": [
+          {
+            "ruleId": "ffst-zavrsni--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-zavrsni--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-zavrsni--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-zavrsni--justify",
+            "checkId": "justify",
+            "label": "Poravnanje",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-zavrsni--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          },
+          {
+            "ruleId": "ffst-zavrsni--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeracija stranica (desno dno)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Normal stil: font Times New Roman, velicina 12pt (w:sz=24), prored 1,5 (w:line=360 auto), obostrano poravnanje (w:jc=both). Stranica A4 (21x29,7cm), margine 2,54cm sve strane. Footer: PAGE polje, desno poravnano, dno stranice.",
+            "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+            "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
+            "scored": true,
+            "id": "ffst-zavrsni--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeracija stranica (desno dno)",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+              "lokator": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)"
+            }
+          }
+        ]
+      },
+      "ffzg-arheologija-graduate": {
+        "old": [
+          {
+            "ruleId": "ffzg-arheologija-graduate--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Redoslijed obaveznih dijelova pisanog rada",
+            "category": "structure",
+            "quote": "Naslovna stranica Sadržaj Uvod Naslovi i podnaslovi odnosno poglavlja vezana uz temu rada Zaključak Popis slika Popis kratica (ako ste koristili kratice u tekstu rada) Popis izvora (ako ste koristili antičke izvore) Popis literature Sažetak i ključne riječi Abstract, key words (sažetak i ključne riječi prevedene na engleski jezik)",
+            "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+            "sourcePage": "str. 4, odjeljak 1. Obavezni dijelovi svakog pisanog rada",
+            "scored": false,
+            "id": "ffzg-arheologija-graduate--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Redoslijed obaveznih dijelova pisanog rada",
+            "vrijednost": {
+              "order": [
+                "figure-list",
+                "abbreviation-list",
+                "summary-hr",
+                "keywords-hr",
+                "abstract",
+                "keywords-en"
+              ],
+              "labels": {
+                "figure-list": "Popis slika",
+                "abbreviation-list": "Popis kratica",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "ključne riječi",
+                "abstract": "Abstract",
+                "keywords-en": "key words"
+              }
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+              "lokator": "str. 4, odjeljak 1. Obavezni dijelovi svakog pisanog rada"
+            }
+          }
+        ]
+      },
+      "ffzg-povijest-umjetnosti-diplomski": {
+        "old": [
+          {
+            "ruleId": "ffzg-povijest-umjetnosti-diplomski--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Redoslijed dijelova strukture diplomskog rada",
+            "category": "structure",
+            "quote": "IZJAVA O AUTENTIČNOSTI RADA sadrži tekst kojim student vlastoručnim potpisom potvrđuje da niti jedan dio diplomskog rada nije izravno preuzet iz literature bez navođenja korištenih izvora... PRILOZI podrazumijevaju sav materijal koji je potrebno priložiti u svrhu cjelovitosti diplomskoga rada... POPIS SLIKOVNIH PRILOGA je numerirani popis svih reprodukcija, ilustracija i shema korištenih u diplomskome radu... Na kraju rada donosi se SUMMARY (sažetak na engleskom jeziku) ispod kojega se navode KEY WORDS (ključne riječi na engleskom jeziku).",
+            "sourceId": "ffzg-povum-diplomski-2016",
+            "sourcePage": "str. 5-6, odjeljak 7.1. Struktura rada",
+            "scored": false,
+            "id": "ffzg-povijest-umjetnosti-diplomski--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Redoslijed dijelova strukture diplomskog rada",
+            "vrijednost": {
+              "order": [
+                "originality-statement",
+                "appendices",
+                "figure-list",
+                "abstract",
+                "keywords-en"
+              ],
+              "labels": {
+                "originality-statement": "Izjava o autentičnosti rada",
+                "appendices": "Prilozi",
+                "figure-list": "Popis slikovnih priloga",
+                "abstract": "Summary",
+                "keywords-en": "Key words"
+              }
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+              "lokator": "str. 5-6, odjeljak 7.1. Struktura rada"
+            }
+          }
+        ]
+      },
+      "ffzg-sociologija-diplomski": {
+        "old": [
+          {
+            "ruleId": "ffzg-sociologija-diplomski--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Prilozi prije sažetaka (poželjna struktura)",
+            "category": "structure",
+            "quote": "Teorijsko–empirijski radovi: (naslovna stranica), uvod, ciljevi i svrha, teorijski koncept rada, hipoteze, metodologija, rezultati, rasprava, zaključak, prilozi, literatura, sažeci.",
+            "sourceId": "ffzg-socio-diplomski-2014",
+            "sourcePage": "str. 4, odjeljak STRUKTURA RADA",
+            "scored": false,
+            "id": "ffzg-sociologija-diplomski--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Prilozi prije sažetaka (poželjna struktura)",
+            "vrijednost": {
+              "order": ["appendices", "summary-hr"],
+              "labels": {
+                "appendices": "Prilozi",
+                "summary-hr": "Sažetak"
+              }
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+              "lokator": "str. 4, odjeljak STRUKTURA RADA"
+            }
+          }
+        ]
+      },
+      "fizos-diplomski": {
+        "added": [
+          "fizos-diplomski--paper-size-2024",
+          "fizos-diplomski--margins-2024",
+          "fizos-diplomski--font-2024",
+          "fizos-diplomski--font-size-2024",
+          "fizos-diplomski--line-spacing-2024",
+          "fizos-diplomski--heading-rules-2024",
+          "fizos-diplomski--page-numbers-2024",
+          "fizos-diplomski--page-number-start-at-intro-2024",
+          "fizos-diplomski--toc-2024",
+          "fizos-diplomski--abstract-length-2024",
+          "fizos-diplomski--required-sections-2024",
+          "fizos-diplomski--element-caption-rules-figure-2024",
+          "fizos-diplomski--element-caption-rules-table-2024",
+          "fizos-diplomski--element-sources-2024",
+          "fizos-diplomski--access-date-2024"
+        ],
+        "old": [
+          {
+            "ruleId": "fizos-diplomski--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+            "sourceId": "fizos-opce-upute-diplomski",
+            "sourcePage": "str. 1",
+            "scored": true,
+            "id": "fizos-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+              "lokator": "str. 1"
+            }
+          },
+          {
+            "ruleId": "fizos-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+            "sourceId": "fizos-opce-upute-diplomski",
+            "sourcePage": "str. 1",
+            "scored": true,
+            "id": "fizos-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+              "lokator": "str. 1"
+            }
+          },
+          {
+            "ruleId": "fizos-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+            "sourceId": "fizos-opce-upute-diplomski",
+            "sourcePage": "str. 1",
+            "scored": true,
+            "id": "fizos-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+              "lokator": "str. 1"
+            }
+          },
+          {
+            "ruleId": "fizos-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+            "sourceId": "fizos-opce-upute-diplomski",
+            "sourcePage": "str. 1",
+            "scored": true,
+            "id": "fizos-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+              "lokator": "str. 1"
+            }
+          },
+          {
+            "ruleId": "fizos-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+            "sourceId": "fizos-opce-upute-diplomski",
+            "sourcePage": "str. 1",
+            "scored": true,
+            "id": "fizos-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+              "lokator": "str. 1"
+            }
+          },
+          {
+            "ruleId": "fizos-diplomski--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeracija stranica (donji desni kut)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, velicina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm. Tekst se ispisuje jednostrano, a stranice trebaju biti numerirane u donjem desnom kutu.",
+            "sourceId": "fizos-opce-upute-diplomski",
+            "sourcePage": "str. 1",
+            "scored": true,
+            "id": "fizos-diplomski--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeracija stranica (donji desni kut)",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+              "lokator": "str. 1"
+            }
+          },
+          {
+            "ruleId": "fizos-diplomski--access-date",
+            "checkId": "access-date",
+            "label": "Datum pristupa mrežnoj stranici",
+            "category": "citation",
+            "modality": "recommendation",
+            "quote": "Prezime i inicijali imena autora stranice/institucije, naslov teksta, naslov cijele stranice, adresa stranice i datum pristupa.",
+            "sourceId": "fizos-opce-upute-diplomski",
+            "sourcePage": "Primjeri citiranja u popisu literature, Mrežna stranica",
+            "scored": false,
+            "id": "fizos-diplomski--access-date",
+            "podrucje": "citation",
+            "opis": "Datum pristupa mrežnoj stranici",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+              "lokator": "Primjeri citiranja u popisu literature, Mrežna stranica"
+            }
+          }
+        ]
+      },
+      "fizos-zavrsni": null,
+      "fmtu-diplomski": {
+        "added": ["fmtu-diplomski--keyword-languages"]
+      },
+      "fmtu-zavrsni": {
+        "added": ["fmtu-zavrsni--keyword-languages"]
+      },
+      "foi-diplomski": {
+        "added": [
+          "foi-diplomski--line-spacing",
+          "foi-diplomski--justify",
+          "foi-diplomski--page-number-start-at-intro",
+          "foi-diplomski--page-number-title-suppression",
+          "foi-diplomski--heading-rules"
+        ],
+        "old": [
+          {
+            "ruleId": "foi-diplomski--font",
+            "checkId": "font",
+            "label": "Vrsta slova",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/styles.xml, stil Normal",
+            "scored": true,
+            "id": "foi-diplomski--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/styles.xml, stil Normal"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/styles.xml, stil Normal",
+            "scored": true,
+            "id": "foi-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/styles.xml, stil Normal"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "A4 format",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgSz w:w=11906 w:h=16838 (210x297 mm = A4 format).",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/document.xml, sectPr",
+            "scored": true,
+            "id": "foi-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "A4 format",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/document.xml, sectPr"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeriranje stranica",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgNumType (predtekst rimski, tijelo arapski od 1) - stranice se numeriraju.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/document.xml, sectPr",
+            "scored": true,
+            "id": "foi-diplomski--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeriranje stranica",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/document.xml, sectPr"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--required-sections",
+            "checkId": "required-sections",
+            "label": "Obvezni dijelovi rada",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "Zavrsni/diplomski rad sastoji se od naslovne stranice, izjave o izvornosti rada, sazetka, kljucnih rijeci, sadrzaja, uvoda, obrade teme, zakljucka, popisa literature i drugih izvora podataka koji su koristeni u izradi zavrsnog/diplomskog rada te priloga (ako postoje).",
+            "sourceId": "foi-pravilnik-zavrsni-diplomski-2021",
+            "sourcePage": "Clanak 10. stavak 1.",
+            "scored": true,
+            "id": "foi-diplomski--required-sections",
+            "podrucje": "structure",
+            "opis": "Obvezni dijelovi rada",
+            "vrijednost": [
+              {
+                "key": "declaration",
+                "label": "izjava o izvornosti",
+                "terms": ["izjava o izvornosti"]
+              },
+              {
+                "key": "abstract",
+                "label": "sazetak",
+                "terms": ["sažetak", "sazetak"]
+              },
+              {
+                "key": "keywords",
+                "label": "kljucne rijeci",
+                "terms": ["ključne riječi", "kljucne rijeci"]
+              },
+              {
+                "key": "toc",
+                "label": "sadrzaj",
+                "terms": ["sadržaj", "sadrzaj"]
+              },
+              {
+                "key": "intro",
+                "label": "uvod",
+                "terms": ["uvod"]
+              },
+              {
+                "key": "conclusion",
+                "label": "zakljucak",
+                "terms": ["zaključak", "zakljucak"]
+              },
+              {
+                "key": "refs",
+                "label": "popis literature",
+                "terms": ["literatura", "popis literature"]
+              }
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-pravilnik-zavrsni-diplomski-2021.pdf",
+              "lokator": "Clanak 10. stavak 1."
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "quote": "Obavezni predlozak, word/document.xml sectPr (tijelo): w:pgMar left/top/right/bottom=1417 twips (2,5 cm); predtekst ima lijevu marginu 1701 (3,0 cm) pa margine ostaju advisory.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/document.xml, sectPr (tijelo)",
+            "scored": false,
+            "id": "foi-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/document.xml, sectPr (tijelo)"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Duljina sažetka",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Opsega od 100 do 300 riječi.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, stranica Sažetak",
+            "scored": true,
+            "id": "foi-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Duljina sažetka",
+            "vrijednost": {
+              "hrMax": 300
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, stranica Sažetak"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--keywords",
+            "checkId": "keywords",
+            "label": "Broj ključnih riječi",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Obuhvaća 7+/-2 ključna pojma koji su glavni predmet rasprave u radu.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, stranica Sažetak",
+            "scored": false,
+            "id": "foi-diplomski--keywords",
+            "podrucje": "scope",
+            "opis": "Broj ključnih riječi",
+            "vrijednost": {
+              "min": 5,
+              "max": 9
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, stranica Sažetak"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--element-caption-rules-figure",
+            "checkId": "element-caption-rules",
+            "label": "Položaj natpisa slike",
+            "category": "format",
+            "modality": "directive",
+            "quote": "naziv slike navedite ispod slike uz numeraciju",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+            "scored": true,
+            "id": "foi-diplomski--element-caption-rules-figure",
+            "podrucje": "format",
+            "opis": "Položaj natpisa slike",
+            "vrijednost": {
+              "captionPosition": {
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--element-caption-rules-table",
+            "checkId": "element-caption-rules",
+            "label": "Položaj natpisa tablice",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "naziv tablice navedite iznad slike",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+            "scored": false,
+            "id": "foi-diplomski--element-caption-rules-table",
+            "podrucje": "format",
+            "opis": "Položaj natpisa tablice",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+            }
+          },
+          {
+            "ruleId": "foi-diplomski--element-sources",
+            "checkId": "element-sources",
+            "label": "Izvor uz sliku ili tablicu preuzetu iz drugog izvora",
+            "category": "format",
+            "modality": "directive",
+            "quote": "ako je slika preuzeta iz drugog izvora, nakon navođenja naziva slike u zagradi navedite izvor",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+            "scored": true,
+            "id": "foi-diplomski--element-sources",
+            "podrucje": "format",
+            "opis": "Izvor uz sliku ili tablicu preuzetu iz drugog izvora",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+            }
+          }
+        ]
+      },
+      "foi-zavrsni": {
+        "added": [
+          "foi-zavrsni--line-spacing",
+          "foi-zavrsni--justify",
+          "foi-zavrsni--page-number-start-at-intro",
+          "foi-zavrsni--page-number-title-suppression",
+          "foi-zavrsni--heading-rules"
+        ],
+        "old": [
+          {
+            "ruleId": "foi-zavrsni--font",
+            "checkId": "font",
+            "label": "Vrsta slova",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/styles.xml, stil Normal",
+            "scored": true,
+            "id": "foi-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/styles.xml, stil Normal"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak (Pravilnik cl.10 st.2), word/styles.xml stil Normal: w:rFonts w:ascii=Times New Roman, w:sz w:val=24 (24 polutocke = 12 pt).",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/styles.xml, stil Normal",
+            "scored": true,
+            "id": "foi-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/styles.xml, stil Normal"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--paper-size",
+            "checkId": "paper-size",
+            "label": "A4 format",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgSz w:w=11906 w:h=16838 (210x297 mm = A4 format).",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/document.xml, sectPr",
+            "scored": true,
+            "id": "foi-zavrsni--paper-size",
+            "podrucje": "format",
+            "opis": "A4 format",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/document.xml, sectPr"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeriranje stranica",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Obavezni predlozak, word/document.xml sectPr: w:pgNumType (predtekst rimski, tijelo arapski od 1) - stranice se numeriraju.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/document.xml, sectPr",
+            "scored": true,
+            "id": "foi-zavrsni--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeriranje stranica",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/document.xml, sectPr"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--required-sections",
+            "checkId": "required-sections",
+            "label": "Obvezni dijelovi rada",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "Zavrsni/diplomski rad sastoji se od naslovne stranice, izjave o izvornosti rada, sazetka, kljucnih rijeci, sadrzaja, uvoda, obrade teme, zakljucka, popisa literature i drugih izvora podataka koji su koristeni u izradi zavrsnog/diplomskog rada te priloga (ako postoje).",
+            "sourceId": "foi-pravilnik-zavrsni-diplomski-2021",
+            "sourcePage": "Clanak 10. stavak 1.",
+            "scored": true,
+            "id": "foi-zavrsni--required-sections",
+            "podrucje": "structure",
+            "opis": "Obvezni dijelovi rada",
+            "vrijednost": [
+              {
+                "key": "declaration",
+                "label": "izjava o izvornosti",
+                "terms": ["izjava o izvornosti"]
+              },
+              {
+                "key": "abstract",
+                "label": "sazetak",
+                "terms": ["sažetak", "sazetak"]
+              },
+              {
+                "key": "keywords",
+                "label": "kljucne rijeci",
+                "terms": ["ključne riječi", "kljucne rijeci"]
+              },
+              {
+                "key": "toc",
+                "label": "sadrzaj",
+                "terms": ["sadržaj", "sadrzaj"]
+              },
+              {
+                "key": "intro",
+                "label": "uvod",
+                "terms": ["uvod"]
+              },
+              {
+                "key": "conclusion",
+                "label": "zakljucak",
+                "terms": ["zaključak", "zakljucak"]
+              },
+              {
+                "key": "refs",
+                "label": "popis literature",
+                "terms": ["literatura", "popis literature"]
+              }
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-pravilnik-zavrsni-diplomski-2021.pdf",
+              "lokator": "Clanak 10. stavak 1."
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "quote": "Obavezni predlozak, word/document.xml sectPr (tijelo): w:pgMar left/top/right/bottom=1417 twips (2,5 cm); predtekst ima lijevu marginu 1701 (3,0 cm) pa margine ostaju advisory.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "word/document.xml, sectPr (tijelo)",
+            "scored": false,
+            "id": "foi-zavrsni--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "word/document.xml, sectPr (tijelo)"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Duljina sažetka",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Opsega od 100 do 300 riječi.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, stranica Sažetak",
+            "scored": true,
+            "id": "foi-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Duljina sažetka",
+            "vrijednost": {
+              "hrMax": 300
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, stranica Sažetak"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--keywords",
+            "checkId": "keywords",
+            "label": "Broj ključnih riječi",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Obuhvaća 7+/-2 ključna pojma koji su glavni predmet rasprave u radu.",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, stranica Sažetak",
+            "scored": false,
+            "id": "foi-zavrsni--keywords",
+            "podrucje": "scope",
+            "opis": "Broj ključnih riječi",
+            "vrijednost": {
+              "min": 5,
+              "max": 9
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, stranica Sažetak"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--element-caption-rules-figure",
+            "checkId": "element-caption-rules",
+            "label": "Položaj natpisa slike",
+            "category": "format",
+            "modality": "directive",
+            "quote": "naziv slike navedite ispod slike uz numeraciju",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+            "scored": true,
+            "id": "foi-zavrsni--element-caption-rules-figure",
+            "podrucje": "format",
+            "opis": "Položaj natpisa slike",
+            "vrijednost": {
+              "captionPosition": {
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--element-caption-rules-table",
+            "checkId": "element-caption-rules",
+            "label": "Položaj natpisa tablice",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "naziv tablice navedite iznad slike",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+            "scored": false,
+            "id": "foi-zavrsni--element-caption-rules-table",
+            "podrucje": "format",
+            "opis": "Položaj natpisa tablice",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+            }
+          },
+          {
+            "ruleId": "foi-zavrsni--element-sources",
+            "checkId": "element-sources",
+            "label": "Izvor uz sliku ili tablicu preuzetu iz drugog izvora",
+            "category": "format",
+            "modality": "directive",
+            "quote": "ako je slika preuzeta iz drugog izvora, nakon navođenja naziva slike u zagradi navedite izvor",
+            "sourceId": "foi-predlozak-zavrsni-diplomski",
+            "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+            "scored": true,
+            "id": "foi-zavrsni--element-sources",
+            "podrucje": "format",
+            "opis": "Izvor uz sliku ili tablicu preuzetu iz drugog izvora",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+              "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+            }
+          }
+        ]
+      },
+      "foozos-doktorski": {
+        "old": [
+          {
+            "ruleId": "foozos-doktorski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Najveća duljina sažetka (znakovi s razmacima)",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Sažetak i ključne riječi na hrvatskom i engleskom jeziku - 1800 znakova uključujući razmake",
+            "sourceId": "foozos-upute-doktorski-2026",
+            "sourcePage": "Doktorski rad mora sadržavati, stavka 7",
+            "scored": false,
+            "id": "foozos-doktorski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Najveća duljina sažetka (znakovi s razmacima)",
+            "vrijednost": {
+              "hrMaxChars": 1800,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+              "lokator": "Doktorski rad mora sadržavati, stavka 7"
+            }
+          }
+        ]
+      },
+      "foozos-zavrsni": null,
+      "fpzg-mes-master-thesis": {
+        "old": [
+          {
+            "ruleId": "fpzg-mes-master-thesis--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-mes-master-thesis--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-nacionalna-sigurnost-diplomski": {
+        "old": [
+          {
+            "ruleId": "fpzg-nacionalna-sigurnost-diplomski--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-nacionalna-sigurnost-diplomski--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-novinarstvo-diplomski": {
+        "old": [
+          {
+            "ruleId": "fpzg-novinarstvo-diplomski--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-novinarstvo-diplomski--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-novinarstvo-zavrsni-av": {
+        "added": ["fpzg-novinarstvo-zavrsni-av--bibliography-rules"]
+      },
+      "fpzg-novinarstvo-zavrsni-tekst": {
+        "old": [
+          {
+            "ruleId": "fpzg-novinarstvo-zavrsni-tekst--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "Upute donose temeljne naputke za izradu svih vrsta akademske proze; studente svih razina studija upucuju se da ih prouce. U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-novinarstvo-zavrsni-tekst--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-politologija-diplomski": {
+        "old": [
+          {
+            "ruleId": "fpzg-politologija-diplomski--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-politologija-diplomski--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-politologija-zavrsni": {
+        "old": [
+          {
+            "ruleId": "fpzg-politologija-zavrsni--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "Upute donose temeljne naputke za izradu svih vrsta akademske proze; studente svih razina studija upucuju se da ih prouce. U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-politologija-zavrsni--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-specijalisticki-odnosi-s-javnoscu": {
+        "old": [
+          {
+            "ruleId": "fpzg-specijalisticki-odnosi-s-javnoscu--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-specijalisticki-odnosi-s-javnoscu--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-specijalisticki-prilagodba-eu": {
+        "old": [
+          {
+            "ruleId": "fpzg-specijalisticki-prilagodba-eu--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-specijalisticki-prilagodba-eu--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-specijalisticki-sigurnosna-politika-rh": {
+        "old": [
+          {
+            "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-specijalisticki-sigurnosna-politika-rh--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fpzg-specijalisticki-vanjska-politika-diplomacija": {
+        "old": [
+          {
+            "ruleId": "fpzg-specijalisticki-vanjska-politika-diplomacija--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "category": "structure",
+            "modality": "directive",
+            "quote": "U prethodnom dijelu obavezni su dijelovi rada naslov (naslovnica) i sadrzaj... Na prvoj sljedecoj stranici treba stajati izjava o autorstvu. Na samom kraju rada potrebno je napisati njegov sazetak... Uz sazetak treba navesti i nekoliko kljucnih rijeci.",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)",
+            "id": "fpzg-specijalisticki-vanjska-politika-diplomacija--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
+            "vrijednost": {
+              "order": ["originality-statement", "summary-hr", "keywords-hr"],
+              "labels": {
+                "originality-statement": "Izjava o autorstvu",
+                "summary-hr": "Sažetak",
+                "keywords-hr": "Ključne riječi"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
+            }
+          }
+        ]
+      },
+      "fsb-diplomski": {
+        "added": [
+          "fsb-diplomski--font-predlozak-2026",
+          "fsb-diplomski--font-size-predlozak-2026",
+          "fsb-diplomski--line-spacing-predlozak-2026",
+          "fsb-diplomski--justify-predlozak-2026",
+          "fsb-diplomski--margins-predlozak-2026",
+          "fsb-diplomski--page-numbers-predlozak-2026"
+        ],
+        "old": [
+          {
+            "ruleId": "fsb-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova · Katedra za preradu polimera",
+            "category": "format",
+            "quote": "Veličina fonta: 12 pt",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova · Katedra za preradu polimera",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-diplomski--font",
+            "checkId": "font",
+            "label": "Vrsta slova · Katedra za preradu polimera",
+            "category": "format",
+            "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-diplomski--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova · Katedra za preradu polimera",
+            "vrijednost": ["Times New Roman", "Arial"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored · Katedra za preradu polimera",
+            "category": "format",
+            "quote": "Prored (Line spacing): 1,5 lines",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored · Katedra za preradu polimera",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "quote": "Margine: lijeva 2,5 cm, ostale 2 cm.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Obrojcavanje stranica, margine",
+            "id": "fsb-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2,
+              "bottom": 2,
+              "left": 2.5,
+              "right": 2
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Obrojcavanje stranica, margine"
+            }
+          },
+          {
+            "ruleId": "fsb-diplomski--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeracija stranica",
+            "category": "format",
+            "quote": "Stranice se mogu obrojčavati prema želji, a uobičajeno je na  dnu  stranice,",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Obrojcavanje stranica, margine",
+            "id": "fsb-diplomski--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeracija stranica",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Obrojcavanje stranica, margine"
+            }
+          }
+        ]
+      },
+      "fsb-zavrsni": {
+        "added": [
+          "fsb-zavrsni--font-predlozak-2026",
+          "fsb-zavrsni--font-size-predlozak-2026",
+          "fsb-zavrsni--line-spacing-predlozak-2026",
+          "fsb-zavrsni--justify-predlozak-2026",
+          "fsb-zavrsni--margins-predlozak-2026",
+          "fsb-zavrsni--page-numbers-predlozak-2026"
+        ],
+        "old": [
+          {
+            "ruleId": "fsb-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova · Katedra za preradu polimera",
+            "category": "format",
+            "quote": "Veličina fonta: 12 pt",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova · Katedra za preradu polimera",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-zavrsni--font",
+            "checkId": "font",
+            "label": "Vrsta slova · Katedra za preradu polimera",
+            "category": "format",
+            "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova · Katedra za preradu polimera",
+            "vrijednost": ["Times New Roman", "Arial"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored · Katedra za preradu polimera",
+            "category": "format",
+            "quote": "Prored (Line spacing): 1,5 lines",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored · Katedra za preradu polimera",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-zavrsni--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "quote": "Margine: lijeva 2,5 cm, ostale 2 cm.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Obrojcavanje stranica, margine",
+            "id": "fsb-zavrsni--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2,
+              "bottom": 2,
+              "left": 2.5,
+              "right": 2
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Obrojcavanje stranica, margine"
+            }
+          },
+          {
+            "ruleId": "fsb-zavrsni--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeracija stranica",
+            "category": "format",
+            "quote": "Stranice se mogu obrojčavati prema želji, a uobičajeno je na  dnu  stranice,",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Obrojcavanje stranica, margine",
+            "id": "fsb-zavrsni--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeracija stranica",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Obrojcavanje stranica, margine"
+            }
+          }
+        ]
+      },
+      "ftrr-diplomski": {
+        "added": ["ftrr-diplomski--keyword-languages"]
+      },
+      "ftrr-zavrsni": {
+        "added": ["ftrr-zavrsni--keyword-languages"]
+      },
+      "grafos-diplomski": {
+        "added": ["grafos-diplomski--keyword-languages"]
+      },
+      "grafos-zavrsni": {
+        "added": ["grafos-zavrsni--keyword-languages"]
+      },
+      "kbf-diplomski": {
+        "old": [
+          {
+            "ruleId": "kbf-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Najveća duljina sažetka (znakovi)",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Opseg Sažetka iznosi do 1000 znakova.",
+            "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+            "sourcePage": "Struktura završnog/diplomskog rada, 1. Sažetak",
+            "scored": false,
+            "id": "kbf-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Najveća duljina sažetka (znakovi)",
+            "vrijednost": {
+              "hrMaxChars": 1000,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+              "lokator": "Struktura završnog/diplomskog rada, 1. Sažetak"
+            }
+          }
+        ]
+      },
+      "kbf-zavrsni": {
+        "old": [
+          {
+            "ruleId": "kbf-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Najveća duljina sažetka (znakovi)",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Opseg Sažetka iznosi do 1000 znakova.",
+            "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+            "sourcePage": "Struktura završnog/diplomskog rada, 1. Sažetak",
+            "scored": false,
+            "id": "kbf-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Najveća duljina sažetka (znakovi)",
+            "vrijednost": {
+              "hrMaxChars": 1000,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+              "lokator": "Struktura završnog/diplomskog rada, 1. Sažetak"
+            }
+          }
+        ]
+      },
+      "kbfdj-diplomski": {
+        "added": ["kbfdj-diplomski--keyword-languages"]
+      },
+      "kbfst-diplomski": {
+        "added": [
+          "kbfst-diplomski--justify-2026",
+          "kbfst-diplomski--footnote-spacing-2026",
+          "kbfst-diplomski--heading-rules-2026"
+        ]
+      },
+      "kbfst-zavrsni": null,
+      "kifst-diplomski": {
+        "added": [
+          "kifst-diplomski--font-2026",
+          "kifst-diplomski--font-size-2026",
+          "kifst-diplomski--line-spacing-2026",
+          "kifst-diplomski--justify-2026",
+          "kifst-diplomski--margins-2026",
+          "kifst-diplomski--heading-rules-2026",
+          "kifst-diplomski--page-numbers-2026",
+          "kifst-diplomski--page-number-title-suppression-2026",
+          "kifst-diplomski--toc-2026",
+          "kifst-diplomski--required-sections-2026",
+          "kifst-diplomski--abstract-length-2026",
+          "kifst-diplomski--element-caption-rules-2026",
+          "kifst-diplomski--citation-style-2026",
+          "kifst-diplomski--quote-locator-2026"
+        ],
+        "old": [
+          {
+            "ruleId": "kifst-diplomski--font",
+            "checkId": "font",
+            "label": "Vrsta slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Upute, oblikovanje teksta",
+            "scored": true,
+            "id": "kifst-diplomski--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Upute, oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Upute, oblikovanje teksta",
+            "scored": true,
+            "id": "kifst-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": 12,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Upute, oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Upute, oblikovanje teksta",
+            "scored": true,
+            "id": "kifst-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Upute, oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Upute, oblikovanje teksta",
+            "scored": true,
+            "id": "kifst-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 3.5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Upute, oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--justify",
+            "checkId": "justify",
+            "label": "Obostrano poravnanje",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad treba biti poravnan od ruba do ruba. Oblikovanje teksta - koristiti prored 1,5. Font- tekst : Times New Roman 12 pt. Font – naslovi: Times New Roman 14pt BOLD. Font – podnaslovi: Times New Roman 14pt. Margine stranice postaviti na 2,5 cm, osim lijeve strane na 3,5 cm.",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Upute, oblikovanje teksta",
+            "scored": true,
+            "id": "kifst-diplomski--justify",
+            "podrucje": "format",
+            "opis": "Obostrano poravnanje",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Upute, oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--citation-style",
+            "checkId": "citation-style",
+            "label": "Stil citiranja (APA)",
+            "category": "citation",
+            "modality": "directive",
+            "quote": "CITIRANJE I NAVOĐENJE IZVORA PO APA STANDARDU. U tekstu je moguće citirati autora na način da se i autor i godina stave u zagradu (Prezime, godina).",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Upute, citiranje",
+            "scored": true,
+            "id": "kifst-diplomski--citation-style",
+            "podrucje": "citation",
+            "opis": "Stil citiranja (APA)",
+            "vrijednost": "apa7",
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Upute, citiranje"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak do 300 riječi (hrvatski i engleski)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Sažetak mora sadržavati do maksimalno 300 riječi.",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Predložak: SAŽETAK i ABSTRACT",
+            "scored": true,
+            "id": "kifst-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak do 300 riječi (hrvatski i engleski)",
+            "vrijednost": {
+              "hrMax": 300,
+              "enMax": 300,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Predložak: SAŽETAK i ABSTRACT"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--element-caption-rules",
+            "checkId": "element-caption-rules",
+            "label": "Opis tablice iznad, opis slike i grafikona ispod",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Kratak opis slike ili grafikona stavlja se ispod slike odnosno grafikona, a opis tablice stavlja se neposredno iznad tablice.",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Izgled diplomskog rada",
+            "scored": true,
+            "id": "kifst-diplomski--element-caption-rules",
+            "podrucje": "format",
+            "opis": "Opis tablice iznad, opis slike i grafikona ispod",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above",
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Izgled diplomskog rada"
+            }
+          },
+          {
+            "ruleId": "kifst-diplomski--quote-locator",
+            "checkId": "quote-locator",
+            "label": "Stranica izvornika uz doslovni citat",
+            "category": "citation",
+            "modality": "directive",
+            "quote": "citat treba staviti u navodnike i napisati na kojoj stranici izvornika se nalazi",
+            "sourceId": "kifst-upute-diplomski-2022",
+            "sourcePage": "Navođenje literature, literatura u tekstu",
+            "scored": true,
+            "id": "kifst-diplomski--quote-locator",
+            "podrucje": "citation",
+            "opis": "Stranica izvornika uz doslovni citat",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/kifst/kifst.pdf",
+              "lokator": "Navođenje literature, literatura u tekstu"
+            }
+          }
+        ]
+      },
+      "kifst-zavrsni": null,
+      "ktfst-diplomski": {
+        "added": ["ktfst-diplomski--keyword-languages"]
+      },
+      "ktfst-zavrsni": {
+        "added": ["ktfst-zavrsni--keyword-languages"]
+      },
+      "medri-mld-zavrsni": null,
+      "mefos-diplomski": {
+        "added": ["mefos-diplomski--keyword-languages"]
+      },
+      "mefos-zavrsni": {
+        "added": ["mefos-zavrsni--keyword-languages"]
+      },
+      "mev-diplomski": {
+        "added": ["mev-diplomski--keyword-languages"]
+      },
+      "mev-zavrsni-drustveni": {
+        "added": ["mev-zavrsni-drustveni--keyword-languages"]
+      },
+      "pbf-diplomski": {
+        "added": [
+          "pbf-diplomski--font-2026",
+          "pbf-diplomski--font-size-2026",
+          "pbf-diplomski--line-spacing-2026",
+          "pbf-diplomski--paper-size-2026",
+          "pbf-diplomski--justify-2026",
+          "pbf-diplomski--margins-2026",
+          "pbf-diplomski--page-numbers-2026",
+          "pbf-diplomski--page-number-start-at-intro-2026",
+          "pbf-diplomski--toc-2026",
+          "pbf-diplomski--page-number-title-suppression-2026",
+          "pbf-diplomski--heading-rules-2026",
+          "pbf-diplomski--required-sections-2026",
+          "pbf-diplomski--page-count-2026",
+          "pbf-diplomski--citation-style-2026",
+          "pbf-diplomski--abstract-length-2026",
+          "pbf-diplomski--keywords-2026",
+          "pbf-diplomski--keyword-languages",
+          "pbf-diplomski--element-caption-rules-2026",
+          "pbf-diplomski--element-sources-2026"
+        ],
+        "old": [
+          {
+            "ruleId": "pbf-diplomski--font",
+            "checkId": "font",
+            "label": "Font (pismo)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+            "scored": true,
+            "id": "pbf-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font (pismo)",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+            "scored": true,
+            "id": "pbf-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": 12,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+            "scored": true,
+            "id": "pbf-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira",
+            "category": "format",
+            "modality": "directive",
+            "quote": "razmakom od 1,5 (1,5 Lines), u formatu Times New Roman 12, na papiru formata A4, tiskan obostrano",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+            "scored": true,
+            "id": "pbf-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira",
+            "vrijednost": "A4",
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--page-numbers",
+            "checkId": "page-numbers",
+            "label": "Numeracija stranica",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Numeracija diplomskog rada zapocinje tekstom u poglavlju Uvod, a zavrsava zadnjom stranicom",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.3. Numeracija stranica i oznacavanje poglavlja",
+            "scored": true,
+            "id": "pbf-diplomski--page-numbers",
+            "podrucje": "format",
+            "opis": "Numeracija stranica",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.3. Numeracija stranica i oznacavanje poglavlja"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--toc",
+            "checkId": "toc",
+            "label": "Sadrzaj",
+            "category": "structure",
+            "modality": "obligation",
+            "quote": "Diplomski rad mora sadrzavati uvodne stranice napisane i navedene redom",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.2. Uvodne stranice",
+            "scored": true,
+            "id": "pbf-diplomski--toc",
+            "podrucje": "structure",
+            "opis": "Sadrzaj",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.2. Uvodne stranice"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--required-sections",
+            "checkId": "required-sections",
+            "label": "Obvezne cjeline diplomskog rada",
+            "category": "structure",
+            "modality": "obligation",
+            "quote": "Diplomski rad mora sadržavati sljedeća poglavlja ili dijelove",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.4. Glavni dijelovi diplomskog rada",
+            "scored": true,
+            "id": "pbf-diplomski--required-sections",
+            "podrucje": "structure",
+            "opis": "Obvezne cjeline diplomskog rada",
+            "vrijednost": [
+              "naslovnica",
+              "temeljna dokumentacijska kartica (sazetak)",
+              "sadrzaj",
+              "uvod",
+              "teorijski dio",
+              "eksperimentalni dio",
+              "rezultati i rasprava",
+              "zakljucci",
+              "literatura"
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.4. Glavni dijelovi diplomskog rada"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--page-count",
+            "checkId": "page-count",
+            "label": "Opseg teksta (stranice, bez Priloga)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Diplomski rad ima najmanje 40 stranica, a ne vise od 80 stranica teksta bez Priloga",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.1. Jezik i obrada teksta",
+            "scored": true,
+            "id": "pbf-diplomski--page-count",
+            "podrucje": "scope",
+            "opis": "Opseg teksta (stranice, bez Priloga)",
+            "vrijednost": {
+              "min": 40,
+              "max": 80
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.1. Jezik i obrada teksta"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--citation-style",
+            "checkId": "citation-style",
+            "label": "Stil citiranja (harvardski ili numericki)",
+            "category": "citation",
+            "quote": "Literaturni navodi svrstavaju se prema harvardskom sustavu ili numerickom sustavu u poglavlju",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.7. Citiranje literaturnih navoda",
+            "id": "pbf-diplomski--citation-style",
+            "podrucje": "citation",
+            "opis": "Stil citiranja (harvardski ili numericki)",
+            "vrijednost": "harvard",
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.7. Citiranje literaturnih navoda"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak 100 do 150 riječi (hrvatski i engleski)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Sažetak se piše jasno i koncizno, a ima 100 do 150 riječi",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.2. Uvodne stranice",
+            "scored": true,
+            "id": "pbf-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak 100 do 150 riječi (hrvatski i engleski)",
+            "vrijednost": {
+              "hrMax": 150,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.2. Uvodne stranice"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--keywords",
+            "checkId": "keywords",
+            "label": "Tri do pet ključnih riječi",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Potrebno je navesti 3 do 5 ključnih riječi",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.2. Uvodne stranice",
+            "scored": true,
+            "id": "pbf-diplomski--keywords",
+            "podrucje": "scope",
+            "opis": "Tri do pet ključnih riječi",
+            "vrijednost": {
+              "min": 3,
+              "max": 5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.2. Uvodne stranice"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--element-caption-rules",
+            "checkId": "element-caption-rules",
+            "label": "Naziv tablice iznad, naziv slikovnog prikaza ispod",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Nazivi svih tablica unutar rada pišu se iznad tablica. Nazivi svih slikovnih prikaza unutar rada pišu se ispod slika.",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.5. Tablice i slike",
+            "scored": true,
+            "id": "pbf-diplomski--element-caption-rules",
+            "podrucje": "format",
+            "opis": "Naziv tablice iznad, naziv slikovnog prikaza ispod",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above",
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.5. Tablice i slike"
+            }
+          },
+          {
+            "ruleId": "pbf-diplomski--element-sources",
+            "checkId": "element-sources",
+            "label": "Literaturni navod uz preuzetu tablicu ili sliku",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Svaka tablica i slika mora imati naveden literaturni navod",
+            "sourceId": "pbf-upute-diplomski-2018",
+            "sourcePage": "odjeljak 5.5. Tablice i slike",
+            "scored": true,
+            "id": "pbf-diplomski--element-sources",
+            "podrucje": "format",
+            "opis": "Literaturni navod uz preuzetu tablicu ili sliku",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+              "lokator": "odjeljak 5.5. Tablice i slike"
+            }
+          }
+        ]
+      },
+      "pbf-doktorski": {
+        "izjavaId": "pbf-official"
+      },
+      "pbf-zavrsni": null,
+      "pmf-biologija-graduate": {
+        "added": ["pmf-biologija-graduate--keyword-languages"]
+      },
+      "pmf-geologija-graduate": {
+        "added": ["pmf-geologija-graduate--keyword-languages"]
+      },
+      "pmf-geologija-seminarski": {
+        "added": ["pmf-geologija-seminarski--keyword-languages"]
+      },
+      "pravri-diplomski": {
+        "added": ["pravri-diplomski--keyword-languages"],
+        "old": [
+          {
+            "ruleId": "pravri-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak do pola kartice teksta",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Sažetak - ne bi trebao prelaziti pola kartice teksta",
+            "sourceId": "pravri-upute-radovi-2023",
+            "sourcePage": "1.2. Dijelovi studentskoga rada",
+            "scored": false,
+            "id": "pravri-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak do pola kartice teksta",
+            "vrijednost": {
+              "hrMaxChars": 900
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+              "lokator": "1.2. Dijelovi studentskoga rada"
+            }
+          }
+        ]
+      },
+      "pravri-zavrsni": {
+        "added": ["pravri-zavrsni--keyword-languages"],
+        "old": [
+          {
+            "ruleId": "pravri-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak do pola kartice teksta",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Sažetak - ne bi trebao prelaziti pola kartice teksta",
+            "sourceId": "pravri-upute-radovi-2023",
+            "sourcePage": "1.2. Dijelovi studentskoga rada",
+            "scored": false,
+            "id": "pravri-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak do pola kartice teksta",
+            "vrijednost": {
+              "hrMaxChars": 900
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+              "lokator": "1.2. Dijelovi studentskoga rada"
+            }
+          }
+        ]
+      },
+      "ptfos-diplomski": {
+        "added": [
+          "ptfos-diplomski--paper-size-2024",
+          "ptfos-diplomski--margins-2024",
+          "ptfos-diplomski--font-2024",
+          "ptfos-diplomski--font-size-2024",
+          "ptfos-diplomski--line-spacing-2024",
+          "ptfos-diplomski--justify-2024",
+          "ptfos-diplomski--footnote-size-2024",
+          "ptfos-diplomski--footnote-spacing-2024",
+          "ptfos-diplomski--page-numbers-2024",
+          "ptfos-diplomski--page-number-start-at-intro-2024",
+          "ptfos-diplomski--toc-2024",
+          "ptfos-diplomski--heading-rules-2024",
+          "ptfos-diplomski--required-sections-2024",
+          "ptfos-diplomski--element-caption-rules-2024",
+          "ptfos-diplomski--element-sources-2024",
+          "ptfos-diplomski--citation-style-2024",
+          "ptfos-diplomski--abstract-length-2024",
+          "ptfos-diplomski--keywords-2024"
+        ],
+        "old": [
+          {
+            "ruleId": "ptfos-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "pogl. Izgled rada",
+            "scored": true,
+            "id": "ptfos-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira",
+            "vrijednost": "A4",
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "pogl. Izgled rada"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Rad treba pisati na papiru formata A4, s marginama 3 cm lijevo, 2 cm desno, 2,5 cm gore i dolje) i zaglavljem i podnožjem 1,5 cm od ruba stranice.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "pogl. Izgled rada",
+            "scored": true,
+            "id": "ptfos-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2,
+              "bottom": 2.5,
+              "left": 3
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "pogl. Izgled rada"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--font",
+            "checkId": "font",
+            "label": "Vrsta slova (Arial ili Calibri)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "pogl. Oblikovanje teksta",
+            "scored": true,
+            "id": "ptfos-diplomski--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova (Arial ili Calibri)",
+            "vrijednost": ["Arial", "Calibri"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "pogl. Oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (Arial 11 / Calibri 12)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "pogl. Oblikovanje teksta",
+            "scored": true,
+            "id": "ptfos-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (Arial 11 / Calibri 12)",
+            "vrijednost": [11, 12],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "pogl. Oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--justify",
+            "checkId": "justify",
+            "label": "Obostrano poravnanje",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "pogl. Oblikovanje teksta",
+            "scored": true,
+            "id": "ptfos-diplomski--justify",
+            "podrucje": "format",
+            "opis": "Obostrano poravnanje",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "pogl. Oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Za unos teksta koristi se font Arial, veličine 11 pt ili Calibri, veličine 12 pt, s obostranim poravnanjem, proreda 1,5 i razmakom između odlomaka 6 pt.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "pogl. Oblikovanje teksta",
+            "scored": true,
+            "id": "ptfos-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "pogl. Oblikovanje teksta"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Najveća duljina sažetka (riječi)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Sažetak uključuje osnovne zadatke, metode rada i zaključke u maksimalno 200 riječi",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "Uvodni dio, II. Temeljna dokumentacijska kartica",
+            "scored": true,
+            "id": "ptfos-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Najveća duljina sažetka (riječi)",
+            "vrijednost": {
+              "hrMax": 200,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "Uvodni dio, II. Temeljna dokumentacijska kartica"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--keywords",
+            "checkId": "keywords",
+            "label": "Broj ključnih riječi",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Poslije sažetka valja navesti do pet ključnih riječi",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "Uvodni dio, II. Temeljna dokumentacijska kartica",
+            "scored": true,
+            "id": "ptfos-diplomski--keywords",
+            "podrucje": "scope",
+            "opis": "Broj ključnih riječi",
+            "vrijednost": {
+              "max": 5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "Uvodni dio, II. Temeljna dokumentacijska kartica"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--page-count",
+            "checkId": "page-count",
+            "label": "Opseg rada (stranice)",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Preporučljiv opseg diplomskog rada je 30 – 50 stranica ispisanih jednostrano.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "Oblikovanje teksta, opseg rada",
+            "scored": false,
+            "id": "ptfos-diplomski--page-count",
+            "podrucje": "scope",
+            "opis": "Opseg rada (stranice)",
+            "vrijednost": {
+              "min": 30,
+              "max": 50
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "Oblikovanje teksta, opseg rada"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--element-caption-rules",
+            "checkId": "element-caption-rules",
+            "label": "Položaj naslova tablice i slike",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Naslov tablice piše se iznad same tablice, a naslov slike ispod slike.",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "Slike, tablice, formule, mjerne jedinice",
+            "scored": true,
+            "id": "ptfos-diplomski--element-caption-rules",
+            "podrucje": "format",
+            "opis": "Položaj naslova tablice i slike",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above",
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "Slike, tablice, formule, mjerne jedinice"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--element-sources",
+            "checkId": "element-sources",
+            "label": "Citat uz naslov preuzete slike ili tablice",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Naslovi slika i tablica preuzetih iz stručne literature moraju biti popraćeni odgovarajućim literaturnim citatom",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "Slike, tablice, formule, mjerne jedinice",
+            "scored": true,
+            "id": "ptfos-diplomski--element-sources",
+            "podrucje": "format",
+            "opis": "Citat uz naslov preuzete slike ili tablice",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "Slike, tablice, formule, mjerne jedinice"
+            }
+          },
+          {
+            "ruleId": "ptfos-diplomski--access-date",
+            "checkId": "access-date",
+            "label": "Datum pristupa mrežnom izvoru",
+            "category": "citation",
+            "modality": "recommendation",
+            "quote": "potpuna www adresa [datum pristupa: dan.mjesec.godina].",
+            "sourceId": "ptfos-upute-diplomski-2020",
+            "sourcePage": "Literatura, Mrežni izvori",
+            "scored": false,
+            "id": "ptfos-diplomski--access-date",
+            "podrucje": "citation",
+            "opis": "Datum pristupa mrežnom izvoru",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+              "lokator": "Literatura, Mrežni izvori"
+            }
+          }
+        ]
+      },
+      "ptfos-zavrsni": null,
+      "rgnf-diplomski": {
+        "added": ["rgnf-diplomski--abstract-length-en"],
+        "old": [
+          {
+            "ruleId": "rgnf-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak do 2500 znakova",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Najviše 2500 znakova ubrajajući i razmake.",
+            "sourceId": "rgnf-predlozak-2022",
+            "sourcePage": "Predložak, Kartica sažetka",
+            "scored": true,
+            "id": "rgnf-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak do 2500 znakova",
+            "vrijednost": {
+              "hrMaxChars": 2500
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+              "lokator": "Predložak, Kartica sažetka"
+            }
+          }
+        ]
+      },
+      "rgnf-doktorski": {
+        "old": [
+          {
+            "ruleId": "rgnf-doktorski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak na jednoj kartici, hrvatski i engleski",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Sažetak mora biti napisan na jednoj kartici teksta i sadržavati ključne riječi.",
+            "sourceId": "rgnf-upute-doktorski-2025",
+            "sourcePage": "odjeljak 2.3., Sažetak i ključne riječi",
+            "scored": false,
+            "id": "rgnf-doktorski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak na jednoj kartici, hrvatski i engleski",
+            "vrijednost": {
+              "hrMaxChars": 1500,
+              "bilingual": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+              "lokator": "odjeljak 2.3., Sažetak i ključne riječi"
+            }
+          }
+        ]
+      },
+      "rgnf-zavrsni": {
+        "old": [
+          {
+            "ruleId": "rgnf-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Sažetak do 2500 znakova",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Najviše 2500 znakova ubrajajući i razmake.",
+            "sourceId": "rgnf-predlozak-2022",
+            "sourcePage": "Predložak, Kartica sažetka",
+            "scored": true,
+            "id": "rgnf-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Sažetak do 2500 znakova",
+            "vrijednost": {
+              "hrMaxChars": 2500
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+              "lokator": "Predložak, Kartica sažetka"
+            }
+          }
+        ]
+      },
+      "sumfak-diplomski": {
+        "added": ["sumfak-diplomski--abstract-length-en"],
+        "old": [
+          {
+            "ruleId": "sumfak-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Opseg sažetka",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Opseg je sažetka do 1000 znakova s razmacima.",
+            "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+            "sourcePage": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)",
+            "scored": true,
+            "id": "sumfak-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Opseg sažetka",
+            "vrijednost": {
+              "hrMaxChars": 1000
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+              "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
+            }
+          }
+        ]
+      },
+      "sumfak-zavrsni": {
+        "added": ["sumfak-zavrsni--abstract-length-en"],
+        "old": [
+          {
+            "ruleId": "sumfak-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Opseg sažetka",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Opseg je sažetka do 1000 znakova s razmacima.",
+            "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+            "sourcePage": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)",
+            "scored": true,
+            "id": "sumfak-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Opseg sažetka",
+            "vrijednost": {
+              "hrMaxChars": 1000
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+              "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
+            }
+          }
+        ]
+      },
+      "tvz-diplomski": null,
+      "tvz-zavrsni": null,
+      "unizd-sociologija-diplomski": {
+        "added": ["unizd-sociologija-diplomski--keyword-languages"]
+      },
+      "unizd-tko-diplomski": {
+        "old": [
+          {
+            "ruleId": "unizd-tko-diplomski--required-section-rules",
+            "checkId": "required-section-rules",
+            "label": "Obvezne cjeline diplomskog rada",
+            "category": "structure",
+            "quote": "Završni rad treba sadržavati sljedeće cjeline: § Sadržaj § Uvod § Razradu teme § Zaključak § Sažetak § Sažetak na stranom jeziku (engleski, njemački, talijanski ili francuski) § Literaturu § Životopis § Popis tablica (ako ih ima) § Popis ilustracija (ako ih ima",
+            "sourceId": "unizd-tko-upute-diplomski",
+            "sourcePage": "str. 4 (odjeljak 1.3. Osnovne cjeline diplomskog rada)",
+            "scored": false,
+            "id": "unizd-tko-diplomski--required-section-rules",
+            "podrucje": "structure",
+            "opis": "Obvezne cjeline diplomskog rada",
+            "vrijednost": {
+              "order": ["summary-hr", "abstract", "table-list", "figure-list"],
+              "labels": {
+                "summary-hr": "Sažetak",
+                "abstract": "Sažetak na stranom jeziku",
+                "table-list": "Popis tablica (ako ih ima)",
+                "figure-list": "Popis ilustracija (ako ih ima)"
+              }
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+              "lokator": "str. 4 (odjeljak 1.3. Osnovne cjeline diplomskog rada)"
+            }
+          }
+        ]
+      },
+      "veleknin-zavrsni": {
+        "added": ["veleknin-zavrsni--keyword-languages"]
+      },
+      "veleri-diplomski": {
+        "added": ["veleri-diplomski--keyword-languages"]
+      },
+      "veleri-zavrsni": {
+        "added": ["veleri-zavrsni--keyword-languages"]
+      },
+      "vevu-diplomski": {
+        "added": ["vevu-diplomski--keyword-languages"]
+      },
+      "vguk-zavrsni": {
+        "added": ["vguk-zavrsni--keyword-languages"]
+      },
+      "vkjs-diplomski": {
+        "added": ["vkjs-diplomski--keyword-languages"]
+      },
+      "vkjs-seminarski": {
+        "added": ["vkjs-seminarski--keyword-languages"]
+      },
+      "vkjs-zavrsni": {
+        "added": ["vkjs-zavrsni--keyword-languages"]
+      },
+      "vnt-diplomski": {
+        "old": [
+          {
+            "ruleId": "vnt-diplomski--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Najveća duljina sažetka",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Sažetak se piše u jednom odlomku i ne smije prelaziti 1200 znakova s razmacima.",
+            "sourceId": "vnt-pravilnik-zavrsni-2025",
+            "sourcePage": "Članak 19.",
+            "scored": true,
+            "id": "vnt-diplomski--abstract-length",
+            "podrucje": "scope",
+            "opis": "Najveća duljina sažetka",
+            "vrijednost": {
+              "hrMaxChars": 1200
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+              "lokator": "Članak 19."
+            }
+          }
+        ]
+      },
+      "vnt-zavrsni": {
+        "old": [
+          {
+            "ruleId": "vnt-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Najveća duljina sažetka",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Sažetak se piše u jednom odlomku i ne smije prelaziti 1200 znakova s razmacima.",
+            "sourceId": "vnt-pravilnik-zavrsni-2025",
+            "sourcePage": "Članak 19.",
+            "scored": true,
+            "id": "vnt-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Najveća duljina sažetka",
+            "vrijednost": {
+              "hrMaxChars": 1200
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+              "lokator": "Članak 19."
+            }
+          }
+        ]
+      },
+      "vub-diplomski": {
+        "added": ["vub-diplomski--keyword-languages"]
+      },
+      "vub-sestrinstvo-diplomski-seminarski": {
+        "added": ["vub-sestrinstvo-diplomski-seminarski--keyword-languages"]
+      },
+      "vub-sestrinstvo-seminarski": {
+        "added": ["vub-sestrinstvo-seminarski--keyword-languages"]
+      },
+      "vub-zavrsni-sestrinstvo": {
+        "added": ["vub-zavrsni-sestrinstvo--keyword-languages"]
+      },
+      "vub-zavrsni-tehnicki": {
+        "added": ["vub-zavrsni-tehnicki--keyword-languages"]
+      },
+      "vus-diplomski": {
+        "added": ["vus-diplomski--keyword-languages"]
+      },
+      "vus-zavrsni": {
+        "added": ["vus-zavrsni--keyword-languages"]
+      },
+      "zvu-specijalisticki": {
+        "added": [
+          "zvu-specijalisticki--font",
+          "zvu-specijalisticki--keyword-languages",
+          "zvu-specijalisticki--justify",
+          "zvu-specijalisticki--page-numbers"
+        ],
+        "old": [
+          {
+            "ruleId": "zvu-specijalisticki--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-specijalisticki--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira",
+            "vrijednost": "A4",
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-specijalisticki--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": 12,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-specijalisticki--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-specijalisticki--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--page-count",
+            "checkId": "page-count",
+            "label": "Opseg (25-50 str.)",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-specijalisticki--page-count",
+            "podrucje": "scope",
+            "opis": "Opseg (25-50 str.)",
+            "vrijednost": {
+              "min": 25,
+              "max": 50
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--reference-count",
+            "checkId": "reference-count",
+            "label": "Najmanje 15 izvora literature",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "minimalno 15 izvora literature",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 12.",
+            "scored": true,
+            "id": "zvu-specijalisticki--reference-count",
+            "podrucje": "scope",
+            "opis": "Najmanje 15 izvora literature",
+            "vrijednost": 15,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 12."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--required-sections",
+            "checkId": "required-sections",
+            "label": "Dijelovi završnog rada",
+            "category": "structure",
+            "modality": "recommendation",
+            "quote": "Završni rad sastoji se od:",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Struktura i sadržaj završnog rada",
+            "scored": false,
+            "id": "zvu-specijalisticki--required-sections",
+            "podrucje": "structure",
+            "opis": "Dijelovi završnog rada",
+            "vrijednost": [
+              "Vanjska naslovna stranica",
+              "Unutarnja naslovna stranica",
+              "Sadržaj",
+              "Sažetak",
+              "Ključne riječi",
+              "Uvod",
+              "Središnji dio rada",
+              "Zaključak",
+              "Popis literature",
+              "Prilozi"
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Struktura i sadržaj završnog rada"
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Opseg sažetka",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Opseg sažetka je 300-500",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 12.",
+            "scored": false,
+            "id": "zvu-specijalisticki--abstract-length",
+            "podrucje": "scope",
+            "opis": "Opseg sažetka",
+            "vrijednost": {
+              "hrMax": 500
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 12."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--keywords",
+            "checkId": "keywords",
+            "label": "Najviše 5 ključnih riječi",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Navodi se najviše 5",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Struktura i sadržaj završnog rada",
+            "scored": true,
+            "id": "zvu-specijalisticki--keywords",
+            "podrucje": "scope",
+            "opis": "Najviše 5 ključnih riječi",
+            "vrijednost": {
+              "max": 5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Struktura i sadržaj završnog rada"
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--heading-rules",
+            "checkId": "heading-rules",
+            "label": "Sadržaj do dvije razine",
+            "category": "structure",
+            "modality": "recommendation",
+            "quote": "na najviše dvije razine",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 12.",
+            "scored": false,
+            "id": "zvu-specijalisticki--heading-rules",
+            "podrucje": "structure",
+            "opis": "Sadržaj do dvije razine",
+            "vrijednost": {
+              "maxLevel": 2
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 12."
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--element-caption-rules",
+            "checkId": "element-caption-rules",
+            "label": "Naslov tablice i grafa iznad, naslov slike ispod",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Naslov tablice, ili grafa piše se iznad tablice ili grafa. Naslov slike piše se ispod slike.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Tehničko oblikovanje rada",
+            "scored": true,
+            "id": "zvu-specijalisticki--element-caption-rules",
+            "podrucje": "format",
+            "opis": "Naslov tablice i grafa iznad, naslov slike ispod",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above",
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Tehničko oblikovanje rada"
+            }
+          },
+          {
+            "ruleId": "zvu-specijalisticki--element-sources",
+            "checkId": "element-sources",
+            "label": "Izvor ispod preuzetog prikaza",
+            "category": "format",
+            "modality": "directive",
+            "quote": "slika ili graf preuzet iz drugog izvora potrebno je navesti izvor (knjiga, mrežna stranica) ispod njih",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Tehničko oblikovanje rada",
+            "scored": true,
+            "id": "zvu-specijalisticki--element-sources",
+            "podrucje": "format",
+            "opis": "Izvor ispod preuzetog prikaza",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Tehničko oblikovanje rada"
+            }
+          }
+        ]
+      },
+      "zvu-zavrsni": {
+        "added": [
+          "zvu-zavrsni--font",
+          "zvu-zavrsni--keyword-languages",
+          "zvu-zavrsni--justify",
+          "zvu-zavrsni--page-numbers"
+        ],
+        "old": [
+          {
+            "ruleId": "zvu-zavrsni--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-zavrsni--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira",
+            "vrijednost": "A4",
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": 12,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--margins",
+            "checkId": "margins",
+            "label": "Margine",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-zavrsni--margins",
+            "podrucje": "format",
+            "opis": "Margine",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--page-count",
+            "checkId": "page-count",
+            "label": "Opseg (25-50 str.)",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 4.",
+            "scored": true,
+            "id": "zvu-zavrsni--page-count",
+            "podrucje": "scope",
+            "opis": "Opseg (25-50 str.)",
+            "vrijednost": {
+              "min": 25,
+              "max": 50
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 4."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--reference-count",
+            "checkId": "reference-count",
+            "label": "Najmanje 15 izvora literature",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "minimalno 15 izvora literature",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 12.",
+            "scored": true,
+            "id": "zvu-zavrsni--reference-count",
+            "podrucje": "scope",
+            "opis": "Najmanje 15 izvora literature",
+            "vrijednost": 15,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 12."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--required-sections",
+            "checkId": "required-sections",
+            "label": "Dijelovi završnog rada",
+            "category": "structure",
+            "modality": "recommendation",
+            "quote": "Završni rad sastoji se od:",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Struktura i sadržaj završnog rada",
+            "scored": false,
+            "id": "zvu-zavrsni--required-sections",
+            "podrucje": "structure",
+            "opis": "Dijelovi završnog rada",
+            "vrijednost": [
+              "Vanjska naslovna stranica",
+              "Unutarnja naslovna stranica",
+              "Sadržaj",
+              "Sažetak",
+              "Ključne riječi",
+              "Uvod",
+              "Središnji dio rada",
+              "Zaključak",
+              "Popis literature",
+              "Prilozi"
+            ],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Struktura i sadržaj završnog rada"
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--abstract-length",
+            "checkId": "abstract-length",
+            "label": "Opseg sažetka",
+            "category": "scope",
+            "modality": "recommendation",
+            "quote": "Opseg sažetka je 300-500",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 12.",
+            "scored": false,
+            "id": "zvu-zavrsni--abstract-length",
+            "podrucje": "scope",
+            "opis": "Opseg sažetka",
+            "vrijednost": {
+              "hrMax": 500
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 12."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--keywords",
+            "checkId": "keywords",
+            "label": "Najviše 5 ključnih riječi",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Navodi se najviše 5",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Struktura i sadržaj završnog rada",
+            "scored": true,
+            "id": "zvu-zavrsni--keywords",
+            "podrucje": "scope",
+            "opis": "Najviše 5 ključnih riječi",
+            "vrijednost": {
+              "max": 5
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Struktura i sadržaj završnog rada"
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--heading-rules",
+            "checkId": "heading-rules",
+            "label": "Sadržaj do dvije razine",
+            "category": "structure",
+            "modality": "recommendation",
+            "quote": "na najviše dvije razine",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Članak 12.",
+            "scored": false,
+            "id": "zvu-zavrsni--heading-rules",
+            "podrucje": "structure",
+            "opis": "Sadržaj do dvije razine",
+            "vrijednost": {
+              "maxLevel": 2
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Članak 12."
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--element-caption-rules",
+            "checkId": "element-caption-rules",
+            "label": "Naslov tablice i grafa iznad, naslov slike ispod",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Naslov tablice, ili grafa piše se iznad tablice ili grafa. Naslov slike piše se ispod slike.",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Tehničko oblikovanje rada",
+            "scored": true,
+            "id": "zvu-zavrsni--element-caption-rules",
+            "podrucje": "format",
+            "opis": "Naslov tablice i grafa iznad, naslov slike ispod",
+            "vrijednost": {
+              "captionPosition": {
+                "table": "above",
+                "figure": "below"
+              }
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Tehničko oblikovanje rada"
+            }
+          },
+          {
+            "ruleId": "zvu-zavrsni--element-sources",
+            "checkId": "element-sources",
+            "label": "Izvor ispod preuzetog prikaza",
+            "category": "format",
+            "modality": "directive",
+            "quote": "slika ili graf preuzet iz drugog izvora potrebno je navesti izvor (knjiga, mrežna stranica) ispod njih",
+            "sourceId": "zvu-pravilnik-zavrsni-2015",
+            "sourcePage": "Prilog 2, Tehničko oblikovanje rada",
+            "scored": true,
+            "id": "zvu-zavrsni--element-sources",
+            "podrucje": "format",
+            "opis": "Izvor ispod preuzetog prikaza",
+            "vrijednost": true,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+              "lokator": "Prilog 2, Tehničko oblikovanje rada"
+            }
+          }
+        ]
+      }
+    }
   }
 ]

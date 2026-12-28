@@ -35,8 +35,10 @@ import {
   unzipStored,
 } from "../../../test-support/portable-record/index.ts";
 import {
+  createEvidenceExportReader,
   createOwnStudentDataExportWorker,
   createStudentDataExportWorker,
+  type WithActor,
 } from "../../database/index.ts";
 import { runOwnStudentDataExportPass, runStudentDataExportPass } from "../../downloads/index.ts";
 import { studentDataExportStorage } from "../index.ts";
@@ -196,7 +198,7 @@ const OWN_OPTIONS = {
   docxLabels: WORK_DOCX_LABELS,
   convertPdf: null,
   readme: "Izmišljena obavijest paketa.",
-  citationsNotPrinted: "Izmišljena oznaka o navodima.",
+  notPrinted: "Izmišljena oznaka o ispisu.",
 };
 
 async function submissionIdOf(db: TestDatabase): Promise<(request: string) => string> {
@@ -315,6 +317,8 @@ SELECT pg_temp.id('z1'), 2, pg_temp.id(s.who), pg_temp.id('fak_a')
 /** Who wrote each segment of the shared document; segment n led to version n + 1. */
 const AUTHORS = ["ana", "nina", "dora"] as const;
 const authorOf = (index: number) => AUTHORS[Math.min(index, AUTHORS.length - 1)]!;
+/** The session of Ana, who holds the document (institution.inc). */
+const HOLDER_SESSION = "D".repeat(43);
 /** The last version the former member submitted with the team. */
 const SHARED_REVISION = 2;
 
@@ -583,5 +587,62 @@ it("gives a former member without a submission their own evidence alone", async 
   } finally {
     await db.close();
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+// R-35: what the attributability answer of the evidence export says. The web
+// role reads the holder's work through the export's own reader.
+it("exports a team's document with the holder's account on every receipt, whoever sent it", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    const record = await signedRecord();
+    await db.exec(institution);
+    await db.exec(NINA_STUDIES);
+    await db.exec(
+      seed(
+        record.documentId,
+        [
+          ["ana", "join"],
+          ["dora", "join"],
+          ["nina", "join"],
+        ],
+        [
+          teamSent(TEAM_REQUEST, record.documentId, SHARED_REVISION, MEMBER_TEXT, [
+            "ana",
+            "dora",
+            "nina",
+          ]),
+        ],
+      ),
+    );
+    await storeEvidence(db, record);
+    const senders = await db.query<{ who: string }>(
+      `SELECT DISTINCT n.who FROM evidence.segment_author a
+         JOIN (VALUES ('ana'), ('dora'), ('nina')) AS n (who) ON pg_temp.id(n.who) = a.author_id
+        WHERE a.document_id = $1 ORDER BY 1`,
+      [record.documentId],
+    );
+    expect(senders.rows.map((row) => row.who)).toEqual(["ana", "dora", "nina"]);
+    const withActor: WithActor = async (token, run) => {
+      await db.query("SELECT set_config('app.session_token', $1, true)", [token ?? ""]);
+      await db.exec("SET LOCAL ROLE ductus_app");
+      try {
+        return await run({
+          async query<Row>(sql: string, args?: readonly unknown[]) {
+            const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
+            return { rows, rowCount: rows.length };
+          },
+        });
+      } finally {
+        await db.exec("RESET ROLE");
+      }
+    };
+    const read = await createEvidenceExportReader(withActor)(HOLDER_SESSION, record.documentId);
+    if (read.status !== "found") throw new Error(JSON.stringify(read));
+    expect(read.source.segments).toHaveLength(record.receipts.length);
+    const accounts = read.source.segments.map((segment) => segment.receipt?.payload.principalId);
+    expect(new Set(accounts)).toEqual(new Set([record.receipts[0]!.payload.principalId]));
+  } finally {
+    await db.close();
   }
 });

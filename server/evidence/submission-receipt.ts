@@ -18,7 +18,14 @@ import type { WithActor } from "../database/with-actor.ts";
  * transaction, and binds it in a new one. Every success hands out the row the
  * database stored, never the signature made here, so the first answer equals
  * every later one, also when two tabs race (R2). Anything else fails closed.
+ *
+ * `evidenceRecord` is the database's statement, `continuous` or `with_gaps`
+ * (OS-2): the payload check admits only those two, and the receipt keeps the
+ * one it was frozen with. It is not part of what the caller expects.
  */
+
+/** What the reconstruction and the stored submission fix; the receipt itself states `evidenceRecord`. */
+export type SubmissionReceiptExpectation = Omit<SubmissionReceiptExpectationV2, "evidenceRecord">;
 
 export type SubmissionReceiptIssue =
   | { status: "signed"; receipt: SignedSubmissionReceiptV2 }
@@ -49,7 +56,7 @@ const single = <T>(rows: T[]): T | undefined => (rows.length === 1 ? rows[0] : u
 async function checkedPayload(
   text: unknown,
   digest: unknown,
-  expected: SubmissionReceiptExpectationV2,
+  expected: SubmissionReceiptExpectation,
 ) {
   if (typeof text !== "string" || typeof digest !== "string") return null;
   try {
@@ -66,7 +73,7 @@ async function checkedPayload(
 }
 
 /** A stored row as the receipt on the wire, or null when any part is not what this submission needs. */
-async function storedReceipt(row: ReceiptRow, expected: SubmissionReceiptExpectationV2) {
+async function storedReceipt(row: ReceiptRow, expected: SubmissionReceiptExpectation) {
   const checked = await checkedPayload(row.receipt_payload, row.payload_digest_sha256, expected);
   if (!checked) return null;
   const receipt = {
@@ -80,7 +87,7 @@ async function storedReceipt(row: ReceiptRow, expected: SubmissionReceiptExpecta
 export async function issueSubmissionReceiptV2(
   deps: SubmissionReceiptDependencies,
   token: string,
-  expected: SubmissionReceiptExpectationV2,
+  expected: SubmissionReceiptExpectation,
 ): Promise<SubmissionReceiptIssue> {
   try {
     const { rows } = await deps.withActor(token, (tx) =>

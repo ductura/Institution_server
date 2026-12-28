@@ -81,10 +81,12 @@ export const MENTORSHIP_REQUEST_HANDLERS: Handlers = {
     return { status: 200, body: { requestId: request.id, state: "withdrawn" } };
   },
   // SRV-1414: the student's side. One institution in the fake; a caller with
-  // the teacher role is refused, as app.student_mentorship_requests does.
+  // the teacher role and no student status is refused, as
+  // app.student_mentorship_requests does.
   "mentorship.student-requests.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
-    if (account.roles.includes("teacher")) return { error: "forbidden" };
+    if (account.roles.includes("teacher") && !account.roles.includes("student"))
+      return { error: "forbidden" };
     const requests = state.mentorshipRequests
       .filter((r) => r.studentId === account.id)
       .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt) || a.id.localeCompare(b.id))

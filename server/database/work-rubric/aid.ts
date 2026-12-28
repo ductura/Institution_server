@@ -1,11 +1,11 @@
 // STUDIO-07-SRV (Ductura Studio 60, functions 11, 12 and 19): the database port of the teacher's
 // own aids on a criterion of a work, the passages linked to it and the reasoned examples kept
-// beside it (20261224020000). Each call is one withActor transaction over one RPC of schema
+// beside it (20261224020000). Each call is one withActor transaction over RPCs of schema
 // collaboration; the RPCs decide who may (a teacher of the work, and only the author reads the
 // rows). The answer is a closed status, never a database message or SQLSTATE: ZD401 is
 // unauthenticated, ZD403 not_found (one answer for "not yours", "not there", "no relation" and
 // "no such criterion in the latest rubric version", C-23), ZD409 conflict (another submission
-// than the shown one, ARH-C1), ZD422 invalid, anything else unavailable. A row of an unexpected
+// or rubric version than the shown one, ARH-C1 and OC-50), ZD422 invalid, anything else unavailable. A row of an unexpected
 // shape is unavailable too. Nothing here reads or writes the work, and no number is computed from
 // an aid.
 // The work is first named by the reference of the request (../work-ref).
@@ -52,6 +52,7 @@ export type WorkRubricAidStore = {
       | { readonly kind: "examples"; readonly list: readonly WorkRubricAidExample[] },
     /** ARH-C1: the submission the teacher was shown (null: none), if given. */
     expectedSubmissionId?: string | null,
+    expectedRubricVersion?: number,
   ): Promise<{ readonly status: "saved"; readonly aid: WorkRubricAidEntry } | WorkRubricAidRefusal>;
 };
 
@@ -128,24 +129,34 @@ export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
+  const readAids = async (tx: ActorTransaction, workId: string) => {
+    const rows = (await rowsOf(tx, SQL.list, [workId])).map(toRow);
+    const first = rows[0];
+    if (first === undefined) throw new Malformed();
+    if (rows.some((row) => row.version !== first.version)) throw new Malformed();
+    const ids = rows.map((row) => row.entry.criterionId);
+    if (new Set(ids).size !== ids.length) throw new Malformed();
+    return {
+      status: "ok" as const,
+      rubricVersion: first.version,
+      criteria: rows.map((row) => row.entry),
+    };
+  };
+
   return {
-    list: (token, documentId) =>
-      run(token, documentId, async (tx, workId) => {
-        const rows = (await rowsOf(tx, SQL.list, [workId])).map(toRow);
-        const first = rows[0];
-        if (first === undefined) throw new Malformed();
-        if (rows.some((row) => row.version !== first.version)) throw new Malformed();
-        const ids = rows.map((row) => row.entry.criterionId);
-        if (new Set(ids).size !== ids.length) throw new Malformed();
-        return {
-          status: "ok" as const,
-          rubricVersion: first.version,
-          criteria: rows.map((row) => row.entry),
-        };
-      }),
-    save: (token, documentId, criterionId, change, expectedSubmissionId) =>
+    list: (token, documentId) => run(token, documentId, readAids),
+    save: (token, documentId, criterionId, change, expectedSubmissionId, expectedRubricVersion) =>
       run(token, documentId, async (tx, workId) => {
         await holdShownSubmission(tx, workId, expectedSubmissionId);
+        // OC-50: hold_shown_submission holds the assignment until commit. Publishing a rubric
+        // needs FOR UPDATE on that same row. Read in a fresh statement after any wait.
+        if (expectedRubricVersion !== undefined) {
+          if (expectedSubmissionId === undefined || change.kind !== "passages")
+            return { status: "invalid" as const };
+          const current = await readAids(tx, workId);
+          if (current.rubricVersion !== expectedRubricVersion)
+            return { status: "conflict" as const };
+        }
         const rows = await rowsOf(tx, SQL.save, [
           workId,
           criterionId,

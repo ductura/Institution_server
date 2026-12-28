@@ -25,7 +25,7 @@ Radnik izvodi `nightlyPartCheckJob` (`part-pass.ts`, isto ime posla i isti termi
 
 ## Tko ga zove
 
-Sastavljač radnika (`server/http/worker-composition.ts`, SRV-DNEVNIK-WORKER-PRAVA): registrira posao po dijelovima s portovima `createNightlyPartReader` (`server/worker/nightly-chain-check`) nad `createWorkerChainPartStore` (`server/database/worker-nightly-chain`, migracija `20261227930000`) i pohranom ustanove, a izvodi ga radnik `nightly-chain-check` jednom dnevno.
+Sastavljač radnika (`server/http/worker-composition.ts`, SRV-DNEVNIK-WORKER-PRAVA): registrira posao po dijelovima s portovima `createNightlyPartReader` (`server/worker/nightly-chain-check`) nad `createWorkerChainPartStore` (`server/database/worker-nightly-chain`, migracija `20261229290000`) i pohranom ustanove, a izvodi ga radnik `nightly-chain-check` jednom dnevno.
 
 ## Koje podatke dira
 

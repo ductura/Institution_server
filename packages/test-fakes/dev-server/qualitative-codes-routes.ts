@@ -10,7 +10,13 @@ import { createHash } from "node:crypto";
 import type { Handlers } from "./server.ts";
 import type { State } from "./state.ts";
 
-type Code = { id: string; name: string; description: string; order: number };
+type Code = {
+  id: string;
+  name: string;
+  description: string;
+  order: number;
+  parentId: string | null;
+};
 
 /** The invented id of a code: of its owner and its name (the case aside), so a test can name it. */
 export const fakeQualCodeId = (accountId: string, name: string): string =>
@@ -46,6 +52,16 @@ export const fakeQualCodebookOf = (state: State, accountId: string): readonly Co
   codebookOf(state, accountId);
 
 const renumber = (book: Code[]): void => book.forEach((code, index) => (code.order = index + 1));
+/** A parent is a code of the same codebook that is not the code and does not stand under it. */
+function isParentFor(book: Code[], parentId: string | null, codeId?: string): boolean {
+  if (parentId === null) return true;
+  let above = book.find((code) => code.id === parentId);
+  if (above === undefined) return false;
+  for (; above !== undefined; above = book.find((code) => code.id === above!.parentId)) {
+    if (above.id === codeId) return false;
+  }
+  return true;
+}
 const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 export const QUALITATIVE_CODES_HANDLERS: Handlers = {
@@ -59,11 +75,14 @@ export const QUALITATIVE_CODES_HANDLERS: Handlers = {
     if (book.length >= FAKE_CODES_MAX || book.some((c) => sameName(c.name, body.name))) {
       return { error: "conflict" };
     }
+    const parentId = body.parentId ?? null;
+    if (!isParentFor(book, parentId)) return { error: "invalid_input" };
     const code = {
       id: freshId(book, account.id, body.name),
       name: body.name,
       description: body.description ?? "",
       order: book.length + 1,
+      parentId,
     };
     book.push(code);
     return { status: 201, body: { ...code } };
@@ -74,10 +93,14 @@ export const QUALITATIVE_CODES_HANDLERS: Handlers = {
     const code = book.find((c) => c.id === params.id.toLowerCase());
     if (code === undefined) return { error: "not_found" };
     if (body.order !== undefined && body.order > book.length) return { error: "invalid_input" };
-    const { name } = body;
+    const { name, parentId } = body;
+    if (parentId !== undefined && !isParentFor(book, parentId, code.id)) {
+      return { error: "invalid_input" };
+    }
     if (name !== undefined && book.some((c) => c !== code && sameName(c.name, name))) {
       return { error: "conflict" };
     }
+    if (parentId !== undefined) code.parentId = parentId;
     if (name !== undefined) code.name = name;
     if (body.description !== undefined) code.description = body.description;
     if (body.order !== undefined) {
@@ -92,7 +115,9 @@ export const QUALITATIVE_CODES_HANDLERS: Handlers = {
     const book = codebookOf(state, account.id);
     const index = book.findIndex((c) => c.id === params.id.toLowerCase());
     if (index === -1) return { error: "not_found" };
-    book.splice(index, 1);
+    // What stood under it goes up one level.
+    const [gone] = book.splice(index, 1);
+    for (const code of book) if (code.parentId === gone!.id) code.parentId = gone!.parentId;
     renumber(book);
     return { status: 204 };
   },

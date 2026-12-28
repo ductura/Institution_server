@@ -69,6 +69,7 @@ async function commit(segment: Uint8Array) {
   const stored: string[] = [];
   const committer: EvidenceCommitter = {
     readContext: async () => ({ status: "ok", context: structuredClone(CONTEXT) }),
+    studioReceiptsMatch: async () => false,
     commit: async (_token, input) => {
       committed.push(input);
       return { status: "committed_pending", revision: 4 };

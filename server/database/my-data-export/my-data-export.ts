@@ -5,7 +5,8 @@
 // by the same database call that uses it. Every part of the package is checked
 // before it leaves this folder (with the student's Studio notebooks of
 // 20261226200000, STUDIO-UGR-S7, and the caller's own messages about works of
-// 20261227378000, ARH-SRV-1); an answer is the port's shape or a closed
+// 20261227378000, ARH-SRV-1, and her notes on named versions of 20261229120000,
+// ED-POB-54); an answer is the port's shape or a closed
 // status, never the driver's text and never a partial package.
 import type { WithActor } from "../index.ts";
 
@@ -66,6 +67,13 @@ export type MyDataContents = {
     assignmentId: string;
     sentAt: string;
     body: string;
+  }[];
+  /** ED-POB-54 (S-4): the notes the caller wrote on named versions, never another author's. */
+  versionNotes: {
+    documentId: string;
+    assignmentId: string;
+    revision: number;
+    note: string;
   }[];
 };
 
@@ -149,6 +157,22 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T {
   return value as T;
 }
 
+/** The work a row is about, with its assignment. */
+function workOf(row: Record<string, unknown>): { documentId: string; assignmentId: string } {
+  const assignmentId = text(row.assignmentId);
+  if (!UUID.test(assignmentId)) throw new BadPackage("assignmentId");
+  const documentId = text(row.documentId);
+  if (documentId.length === 0 || documentId.length > 256) throw new BadPackage("documentId");
+  return { documentId, assignmentId };
+}
+
+function revisionOf({ revision }: Record<string, unknown>): number {
+  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1) {
+    throw new BadPackage("revision");
+  }
+  return revision;
+}
+
 /** The package as the database built it, checked part by part; a throw is a package of another shape. */
 export function myDataContentsOf(value: unknown): MyDataContents {
   if (!isRecord(value) || !isRecord(value.profile) || !isRecord(value.profile.institution)) {
@@ -201,24 +225,21 @@ export function myDataContentsOf(value: unknown): MyDataContents {
         body: text(row.body),
       };
     }),
-    studioNotebooks: list(value.studioNotebooks, (row) => {
-      const assignmentId = text(row.assignmentId);
-      if (!UUID.test(assignmentId)) throw new BadPackage("assignmentId");
-      const documentId = text(row.documentId);
-      if (documentId.length === 0 || documentId.length > 256) throw new BadPackage("documentId");
-      const revision = row.revision;
-      if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1) {
-        throw new BadPackage("revision");
-      }
-      return { documentId, assignmentId, revision, state: text(row.state) };
-    }),
-    workMessages: list(value.workMessages, (row) => {
-      const assignmentId = text(row.assignmentId);
-      if (!UUID.test(assignmentId)) throw new BadPackage("assignmentId");
-      const documentId = text(row.documentId);
-      if (documentId.length === 0 || documentId.length > 256) throw new BadPackage("documentId");
-      return { documentId, assignmentId, sentAt: instant(row.sentAt), body: text(row.body) };
-    }),
+    studioNotebooks: list(value.studioNotebooks, (row) => ({
+      ...workOf(row),
+      revision: revisionOf(row),
+      state: text(row.state),
+    })),
+    workMessages: list(value.workMessages, (row) => ({
+      ...workOf(row),
+      sentAt: instant(row.sentAt),
+      body: text(row.body),
+    })),
+    versionNotes: list(value.versionNotes, (row) => ({
+      ...workOf(row),
+      revision: revisionOf(row),
+      note: text(row.note),
+    })),
   };
 }
 

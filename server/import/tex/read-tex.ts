@@ -316,7 +316,7 @@ export function readTex(
     };
     const sub = (inner: readonly LNode[], extra: Flags) => {
       flush();
-      out.push(...inline(inner, { ...flags, ...extra }, depth + 1));
+      for (const run of inline(inner, { ...flags, ...extra }, depth + 1)) out.push(run);
     };
     let swallow = false;
     for (const node of nodes) {
@@ -367,16 +367,9 @@ export function readTex(
           else if (PLAIN_WRAPPERS.has(name)) sub(lastArg(node), {});
           else if (name === "href") {
             const [url, text] = mandatory(node);
-            flush();
-            out.push(
-              ...inline(
-                text === undefined ? [] : nodesOf(text),
-                {
-                  ...flags,
-                  ...(url === undefined ? {} : { href: printRaw(nodesOf(url) as never) }),
-                },
-                depth + 1,
-              ),
+            sub(
+              text === undefined ? [] : nodesOf(text),
+              url === undefined ? {} : { href: printRaw(nodesOf(url) as never) },
             );
           } else if (name === "url") {
             const url = printRaw(lastArg(node) as never);

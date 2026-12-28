@@ -54,7 +54,7 @@ SELECT ok(NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'),
 -- of the fixture is v4 before it is opened (db/main/tests/302-open-work-v4.sql).
 SELECT ok(
   (SELECT p.prosrc FROM pg_proc p
-    WHERE p.oid = 'app.open_student_work(uuid, boolean)'::regprocedure) LIKE '%revision_zero_document_v4()%',
+    WHERE p.oid = 'app.open_student_work(uuid, boolean, integer)'::regprocedure) LIKE '%revision_zero_document_v4()%',
   'app.open_student_work opens a new text work from the v4 revision 0');
 SELECT is_empty($$
   SELECT 1 FROM evidence.document_revision WHERE revision = 0 AND content_hash = '52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5' $$,
