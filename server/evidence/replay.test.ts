@@ -1,6 +1,6 @@
 // DAN-818: port of Ductus src/application/evidence/replay-reader.test.ts at
 // 333e163, the same assertions; only the imports change (attack plan #136 C).
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import type {

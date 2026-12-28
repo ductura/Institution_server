@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect, it } from "vitest";
 
 import { ENDED_MARK_COOKIE, liveSessionToken } from "./ended-mark.ts";
@@ -18,8 +18,8 @@ const hexTag = fc
 // hide it, and the own tag, in either place, always does.
 // Ported from @fast-check/vitest test.prop to fc.assert(fc.property(...)):
 // same arbitraries and assertions, the default 100 runs either way.
-it("a session reads as ended exactly when its own tag is marked", () => {
-  fc.assert(
+it("a session reads as ended exactly when its own tag is marked", async () => {
+  await fc.assert(
     fc.property(
       token,
       fc.array(hexTag, { maxLength: 6 }),

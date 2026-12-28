@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
@@ -342,7 +342,7 @@ describe("institutionCoursesOf", () => {
     expect(courses?.[0]?.groups.map((g) => g.groupId)).toEqual([id(21), id(22), id(23)]);
   });
 
-  it("gives the same courses, as a permutation of the rows, whatever order the rows come in", () => {
+  it("gives the same courses, as a permutation of the rows, whatever order the rows come in", async () => {
     const names = fc.option(
       fc.constantFrom<[string, string]>(["Ana", "Cvjetić"], ["Bor", "Čavlić"], ["Ivo", "Zorić"]),
       { nil: null },
@@ -370,7 +370,7 @@ describe("institutionCoursesOf", () => {
           ...team.slice(0, g % 3).map((u) => groupTeacher(c, 1000 + c * 10 + g, u, nameOfUser(u))),
         ]),
       ]);
-    fc.assert(
+    await fc.assert(
       fc.property(shape, fc.func(names), fc.func(fc.integer()), (list, nameFn, key) => {
         const input = rowsOf(list, (u) => nameFn(u));
         const shuffled = input

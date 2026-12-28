@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { MAX_IMPORT_FILE_NAME_LENGTH, normalizeImportFileName } from "./file-name.ts";
@@ -32,8 +32,8 @@ const anyText = fc.oneof(
 );
 
 describe("import file name: properties", () => {
-  it("N9: normalizing twice equals normalizing once", () => {
-    fc.assert(
+  it("N9: normalizing twice equals normalizing once", async () => {
+    await fc.assert(
       fc.property(anyText, (input) => {
         const once = normalizeImportFileName(input);
         expect(normalizeImportFileName(once)).toBe(once);
@@ -42,8 +42,8 @@ describe("import file name: properties", () => {
     );
   });
 
-  it("N4/N6: a result is bounded, NFC, trimmed and free of separators, lone surrogates and invisible characters", () => {
-    fc.assert(
+  it("N4/N6: a result is bounded, NFC, trimmed and free of separators, lone surrogates and invisible characters", async () => {
+    await fc.assert(
       fc.property(anyText, (input) => {
         const name = normalizeImportFileName(input);
         if (name === null) return;

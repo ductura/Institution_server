@@ -87,7 +87,7 @@
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "fast-check": "^4.10.2",
+    "fast-check": "^5.0.1",
     "lefthook": "2.3.3",
     "oidc-provider": "9.16.3",
     "pdf-lib": "npm:@cantoo/pdf-lib@2.11.1",

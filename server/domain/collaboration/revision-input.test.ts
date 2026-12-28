@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -30,8 +30,8 @@ describe("isRevisionText (class 8)", () => {
       expect(isRevisionText(value)).toBe(false);
   });
 
-  it("refuses a lone surrogate anywhere", () => {
-    fc.assert(
+  it("refuses a lone surrogate anywhere", async () => {
+    await fc.assert(
       fc.property(
         fc.string({ minLength: 1, maxLength: 40 }),
         fc.integer({ min: 0xd800, max: 0xdfff }),
@@ -46,8 +46,8 @@ describe("isRevisionText (class 8)", () => {
     );
   });
 
-  it("refuses every text made only of the blank set", () => {
-    fc.assert(
+  it("refuses every text made only of the blank set", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.constantFrom(...BLANKS), { minLength: 1, maxLength: 50 }),
         (parts) => !isRevisionText(parts.join("")),
@@ -55,7 +55,7 @@ describe("isRevisionText (class 8)", () => {
     );
   });
 
-  it("refuses the NFD form of an NFC text with a combining mark", () => {
+  it("refuses the NFD form of an NFC text with a combining mark", async () => {
     const letters = fc.constantFrom(
       "\u010D",
       "\u0107",
@@ -67,7 +67,7 @@ describe("isRevisionText (class 8)", () => {
       "\u0151",
       "\u00F1",
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string({ maxLength: 20 }), letters, (prefix, letter) => {
         const nfc = `x${prefix.replace(/[\uD800-\uDFFF]/g, "")}${letter}`.normalize("NFC");
         return nfc.normalize("NFD") === nfc || !isRevisionText(nfc.normalize("NFD"));
@@ -75,12 +75,12 @@ describe("isRevisionText (class 8)", () => {
     );
   });
 
-  it("refuses every C0 and C1 control inside text except newline and tab", () => {
+  it("refuses every C0 and C1 control inside text except newline and tab", async () => {
     const control = fc.oneof(
       fc.integer({ min: 0, max: 0x1f }),
       fc.integer({ min: 0x7f, max: 0x9f }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(
         control,
         (code) =>
@@ -89,8 +89,8 @@ describe("isRevisionText (class 8)", () => {
     );
   });
 
-  it("counts code points, not UTF-16 units", () => {
-    fc.assert(
+  it("counts code points, not UTF-16 units", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: REVISION_TEXT_MAX + 5 }),
         (n) => isRevisionText("\u{1D11E}".repeat(n)) === n <= REVISION_TEXT_MAX,
@@ -125,8 +125,8 @@ describe("numbers (classes 6 and 7)", () => {
     for (const bad of [0, ...BAD]) expect(isExpectedSeq(bad)).toBe(false);
   });
 
-  it("agrees with the bigint range for every integer", () => {
-    fc.assert(
+  it("agrees with the bigint range for every integer", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: Number.MIN_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER }),
         (n) => isRevisionNumber(n) === n >= 0 && isExpectedSeq(n) === n >= 1,

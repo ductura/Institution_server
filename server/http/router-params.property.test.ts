@@ -3,7 +3,7 @@
 // and workIdFromPath gives back the value exactly when it is a work id.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../contracts/index.ts";

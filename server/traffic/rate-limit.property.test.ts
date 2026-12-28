@@ -3,7 +3,7 @@
 // ranges; cookies are invented.
 import type { IncomingMessage } from "node:http";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { clientIpLayer } from "./client-ip.ts";

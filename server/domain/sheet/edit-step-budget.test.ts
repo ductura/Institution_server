@@ -1,7 +1,7 @@
 // F4S-REPLAY: `applySheetSteps` validates and measures the whole spreadsheet
 // once per event, not once per step, and still gives the verdict
 // `applySheetStep` gives step by step. Invented sheets and texts only.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { canonicalizeJcs } from "../forensics/index.ts";
@@ -154,7 +154,7 @@ describe("applySheetSteps gives the step-by-step verdict", () => {
     ],
   };
 
-  it("agrees with step by step on random events", () => {
+  it("agrees with step by step on random events", async () => {
     const pick = fc.record({
       kind: fc.integer({ min: 0, max: 7 }),
       sheet: fc.integer({ min: 1, max: 2 }),
@@ -166,7 +166,7 @@ describe("applySheetSteps gives the step-by-step verdict", () => {
       ),
       name: fc.constantFrom("List1", "list1", "Drugi", "Treći", " Razmak", "a:b"),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(pick, { minLength: 1, maxLength: 20 }), (picks) => {
         // Each step is built over the reference's document at that point, so hashes mostly match.
         let current: SheetDocument = two;

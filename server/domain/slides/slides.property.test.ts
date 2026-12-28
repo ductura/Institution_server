@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -73,8 +73,8 @@ const docArb: fc.Arbitrary<SlidesDocument> = fc
   }));
 
 describe("slides documents (property)", () => {
-  it("a built document validates to itself and its JCS bytes verify", () => {
-    fc.assert(
+  it("a built document validates to itself and its JCS bytes verify", async () => {
+    await fc.assert(
       fc.property(docArb, (doc) => {
         const outcome = validateSlidesDocument(doc);
         expect(outcome.ok).toBe(true);
@@ -87,8 +87,8 @@ describe("slides documents (property)", () => {
     );
   });
 
-  it("an unknown key anywhere makes it invalid", () => {
-    fc.assert(
+  it("an unknown key anywhere makes it invalid", async () => {
+    await fc.assert(
       fc.property(docArb, fc.nat(), (doc, pick) => {
         const copy = JSON.parse(JSON.stringify(doc)) as SlidesDocument;
         const slide = copy.slides[pick % copy.slides.length]!;
@@ -98,8 +98,8 @@ describe("slides documents (property)", () => {
     );
   });
 
-  it("never throws on arbitrary JSON", () => {
-    fc.assert(
+  it("never throws on arbitrary JSON", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (value) => {
         expect(() => validateSlidesDocument(value)).not.toThrow();
       }),

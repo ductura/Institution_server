@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -195,8 +195,8 @@ describe("DOCX corpus (DAN-242)", () => {
     const clone = () => ({ ...committed });
     const fixtureClone = () => JSON.parse(manifestText) as Manifest;
 
-    it("a changed byte", () => {
-      fc.assert(
+    it("a changed byte", async () => {
+      await fc.assert(
         fc.property(
           fc.constantFrom(...manifest.fixtures.map((f) => f.file)),
           fc.nat(),

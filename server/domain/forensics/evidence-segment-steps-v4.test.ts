@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -130,12 +130,12 @@ describe("segment step format v4 (SRV-10E)", () => {
     },
   );
 
-  it("follows the v4 parser on any steps, never a reader of its own", () => {
+  it("follows the v4 parser on any steps, never a reader of its own", async () => {
     const steps = fc.oneof(
       fc.constantFrom(...CANDIDATES.map(([, value]) => value)),
       fc.array(fc.jsonValue({ maxDepth: 4 }), { maxLength: 3 }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(steps, (value) => {
         const input = value as JcsJsonValue;
         expect(isEvidenceSegment(segment(V4, input))).toBe(parseEditSteps(V4, input).ok);

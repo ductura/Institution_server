@@ -1,6 +1,6 @@
 // DAN-805, plan of attack ductura/server#98 part A as properties: any header
 // at all, the order of other pairs, and a large header (A8).
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { sessionTokenFromCookie } from "./cookie.ts";
@@ -17,8 +17,8 @@ const otherPair = fc
   .map(([name, value]) => `${name}=${value}`);
 
 describe("sessionTokenFromCookie, properties", () => {
-  it("never throws, and a token it gives has the form and is in the header", () => {
-    fc.assert(
+  it("never throws, and a token it gives has the form and is in the header", async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(
           fc.string(),
@@ -39,8 +39,8 @@ describe("sessionTokenFromCookie, properties", () => {
     );
   });
 
-  it("one session pair among any others gives its token, in any order", () => {
-    fc.assert(
+  it("one session pair among any others gives its token, in any order", async () => {
+    await fc.assert(
       fc.property(token, fc.array(otherPair, { maxLength: 8 }), fc.nat(), (value, others, at) => {
         const pairs = [...others];
         pairs.splice(at % (pairs.length + 1), 0, `${NAME}=${value}`);
@@ -49,8 +49,8 @@ describe("sessionTokenFromCookie, properties", () => {
     );
   });
 
-  it("two session pairs give nothing, whatever their values and place", () => {
-    fc.assert(
+  it("two session pairs give nothing, whatever their values and place", async () => {
+    await fc.assert(
       fc.property(
         token,
         fc.string(),
