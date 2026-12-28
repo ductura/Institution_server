@@ -543,8 +543,8 @@ export const WORK_IDENTITY = {
   ],
   /** Only its own id and content: a picture in the text of a work, the reader's own note. */
   item: ["teacher.note.delete", "work.attachments-svg.get", "work.attachments.get"],
-  /** No handler yet; when it gets one, `author` is null while the assignment hides the names. */
-  unmounted: ["teacher.work-profile.get"],
+  /** No handler yet. In the work profile, `author` is null while the assignment hides the names. */
+  unmounted: ["teacher.work-profile.get", "work.sentence-roles.get"],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export const TO_SWITCH = [] as const satisfies readonly (keyof typeof WORK_IDENTITY)[];
