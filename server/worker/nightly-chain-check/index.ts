@@ -17,3 +17,4 @@ export {
   type NightlyChainCheckWorker,
   type NightlyChainCheckWorkerDeps,
 } from "./nightly-chain-check-worker.ts";
+export { createNightlyPartReader, type NightlyPartReaderDeps } from "./part-reader.ts";

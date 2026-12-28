@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -115,8 +115,8 @@ function accepted(picks: Pick[]): { steps: SlideStep[]; doc: SlidesDocument } {
 }
 
 describe("slide steps, properties", () => {
-  it("every document that steps produce is valid, canonical and verifiable", () => {
-    fc.assert(
+  it("every document that steps produce is valid, canonical and verifiable", async () => {
+    await fc.assert(
       fc.property(fc.array(pick, { maxLength: 40 }), (picks) => {
         const { doc } = accepted(picks);
         expect(validateSlidesDocument(doc).ok).toBe(true);
@@ -127,8 +127,8 @@ describe("slide steps, properties", () => {
     );
   });
 
-  it("order matters and replay is exact: the same steps on the same document give the same bytes", () => {
-    fc.assert(
+  it("order matters and replay is exact: the same steps on the same document give the same bytes", async () => {
+    await fc.assert(
       fc.property(fc.array(pick, { maxLength: 30 }), (picks) => {
         const { steps, doc } = accepted(picks);
         // through the wire: JSON text and back, then parse, then apply as one event
@@ -149,8 +149,8 @@ describe("slide steps, properties", () => {
     );
   });
 
-  it("splitting the steps into events changes nothing", () => {
-    fc.assert(
+  it("splitting the steps into events changes nothing", async () => {
+    await fc.assert(
       fc.property(fc.array(pick, { maxLength: 30 }), fc.nat(30), (picks, cut) => {
         const { steps, doc } = accepted(picks);
         const at = Math.min(cut, steps.length);
@@ -164,8 +164,8 @@ describe("slide steps, properties", () => {
     );
   });
 
-  it("setting steps are idempotent; adding and removing are not", () => {
-    fc.assert(
+  it("setting steps are idempotent; adding and removing are not", async () => {
+    await fc.assert(
       fc.property(fc.array(pick, { maxLength: 25 }), pick, (picks, last) => {
         const { doc } = accepted(picks);
         const step = stepFor(doc, last, 1000);
@@ -193,7 +193,7 @@ describe("slide steps, properties", () => {
     );
   });
 
-  it("an unknown step type is refused whatever else it holds", () => {
+  it("an unknown step type is refused whatever else it holds", async () => {
     const known = new Set([
       "slideAdd",
       "slideRemove",
@@ -205,7 +205,7 @@ describe("slide steps, properties", () => {
       "notesSet",
       "notesRemove",
     ]);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 20 }),
         fc.dictionary(fc.string({ maxLength: 8 }), fc.string({ maxLength: 8 })),
@@ -218,8 +218,8 @@ describe("slide steps, properties", () => {
     );
   });
 
-  it("arbitrary JSON never makes the parser or the applier throw", () => {
-    fc.assert(
+  it("arbitrary JSON never makes the parser or the applier throw", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue({ maxDepth: 4 }), (value) => {
         const parsed = parseSlideStep(value);
         if (parsed.ok) applySlideStep(slidesRevisionZeroDocument(), parsed.step);

@@ -350,7 +350,7 @@ describe("evidence segment format v2/v3 on schema v1: round trip", () => {
   );
 
   it("refuses a body over the size limit before it is parsed", async () => {
-    const [generated] = fc.sample(segment, { numRuns: 1, seed: 83 });
+    const [generated] = await fc.sample(segment, { numRuns: 1, seed: 83 });
     const canonical = canonicalizeJcs(generated);
     const oversized = canonical + " ".repeat(MAX_EVIDENCE_SEGMENT_BYTES - canonical.length + 1);
     expect(await verifyCanonicalEvidencePayloadV2(utf8.encode(oversized))).toEqual({
@@ -364,7 +364,7 @@ describe("evidence segment format v2/v3 on schema v1: round trip", () => {
   });
 
   it("refuses an own __proto__ key that only the bytes can carry", async () => {
-    const [generated] = fc.sample(segment, { numRuns: 1, seed: 84 });
+    const [generated] = await fc.sample(segment, { numRuns: 1, seed: 84 });
     const canonical = canonicalizeJcs(generated);
     const injected = `{"__proto__":{},${canonical.slice(1)}`;
     expect(Object.keys(JSON.parse(injected) as object)).toContain("__proto__");
@@ -373,8 +373,8 @@ describe("evidence segment format v2/v3 on schema v1: round trip", () => {
 });
 
 describe("evidence segment format v2/v3 on schema v1: refusals by class", () => {
-  it("has a row of refused values for every field of a generated segment", () => {
-    const [generated] = fc.sample(
+  it("has a row of refused values for every field of a generated segment", async () => {
+    const [generated] = await fc.sample(
       segment.filter((s) => "touchedNodeIds" in eventsOf(s)[0]!),
       { numRuns: 1, seed: 85 },
     );

@@ -34,6 +34,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   "external/lti13": [],
   // EVID-JAVNO-SIDRO: the publication and witnesses of the daily checkpoint; fetch is injected by http.
   "external/anchor": [],
+  // PODUDARNOST-SRV (D-260): the client of the separate similarity service; fetch is injected by http.
+  "external/similarity": [],
   traffic: ["settings", "log", "metrics"],
   session: ["settings", "log", "metrics", "domain", "database", "external/srce-auth"],
   roles: ["settings", "log", "metrics", "domain", "contracts", "database"],
@@ -92,6 +94,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     "external/tsa",
     // EVID-JAVNO-SIDRO: the worker composition passes the publisher and witness clients to the daily job.
     "external/anchor",
+    "external/similarity",
     "identity",
     "import",
     // The composition of the worker process (F4-PM2-R01B, D-71, D-102); the web process builds no worker.

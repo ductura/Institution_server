@@ -38,6 +38,7 @@ describe("the routes outside the check", () => {
       "evidence.commit-paste.post",
       "evidence.commit.post",
       "evidence.open.post",
+      "evidence.replay-authors.post",
       "evidence.replay.post",
       "evidence.team-changes.post",
       "institution.roster-imports.post",

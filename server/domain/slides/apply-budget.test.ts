@@ -1,7 +1,7 @@
 // F4S-REPLAY: `applySlideSteps` validates and measures the whole deck once per
 // event, not once per step, and still gives the verdict `applySlideStep`
 // gives step by step. Invented decks and texts only.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import { canonicalizeJcs } from "../forensics/index.ts";
@@ -300,7 +300,7 @@ describe("applySlideSteps gives the step-by-step verdict", () => {
     });
   });
 
-  it("agrees with step by step on random events", () => {
+  it("agrees with step by step on random events", async () => {
     const pick = fc.record({
       kind: fc.integer({ min: 0, max: 7 }),
       slide: fc.integer({ min: 1, max: 4 }),
@@ -308,7 +308,7 @@ describe("applySlideSteps gives the step-by-step verdict", () => {
       index: fc.integer({ min: 0, max: 3 }),
       text: fc.constantFrom("A", "b ", " c", "Izmišljeno", "č\u{1f600}"),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(pick, { minLength: 1, maxLength: 25 }), (picks) => {
         const raw = picks.map((p) => {
           const id = slideId(p.slide);

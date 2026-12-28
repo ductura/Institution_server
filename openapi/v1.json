@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.516.0",
+    "version": "1.518.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -15583,6 +15583,445 @@
           { "status": 404, "code": "not_found", "key": "errors.not_found" },
           { "status": 409, "code": "not_accepting", "key": "errors.not_accepting" },
           { "status": 409, "code": "not_started", "key": "errors.not_started" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
+        ]
+      }
+    },
+    "/api/v1/evidence/replay-authors": {
+      "post": {
+        "operationId": "evidence.replay-authors.post",
+        "summary": "One page of the replay of a work with the person who sent each segment. The request, the guards, the page, `head` and every refusal are those of evidence.replay.post; `authors` names one person per segment of the page. The author is the person signed in when the server accepted the segment, never a value of the device. While names are hidden from the teacher the work is 404, as for evidence.replay.post. A record with a segment whose author is not known is 503, never a partial page. No answer counts, measures or ranks people. Since 1.516.0.",
+        "x-access": "owner_or_course_teacher",
+        "x-inventory": "app/api/evidence/replay-authors/route.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": ["documentId", "from"],
+                    "properties": {
+                      "documentId": { "type": "string" },
+                      "from": { "const": 0, "type": "number" }
+                    }
+                  },
+                  {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": ["documentId", "from", "head"],
+                    "properties": {
+                      "documentId": { "type": "string" },
+                      "from": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                      "head": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["segmentHash", "segmentCount"],
+                        "properties": {
+                          "segmentHash": {
+                            "pattern": "^[0-9a-f]{64}$",
+                            "type": "string"
+                          },
+                          "segmentCount": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "one page, its JCS text unchanged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["replayFormat", "notice", "segmentCount", "head", "from", "next", "startDocument", "segments", "resumeDocuments", "resolutions", "restores", "suggestions", "persons", "authors", "sessions"],
+                  "properties": {
+                    "replayFormat": { "const": "ductura.replay-authors.v1", "type": "string" },
+                    "notice": { "description": "Who sent a segment is not evidence of who thought of its text.", "const": "not_authorship_evidence", "type": "string" },
+                    "segmentCount": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                    "head": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["segmentHash", "segmentCount"],
+                          "properties": {
+                            "segmentHash": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "segmentCount": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" }
+                          }
+                        },
+                        { "type": "null" }
+                      ]
+                    },
+                    "from": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                    "next": {
+                      "anyOf": [
+                        { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                        { "type": "null" }
+                      ]
+                    },
+                    "startDocument": {
+                      "anyOf": [
+                        { "type": "string" },
+                        { "type": "null" }
+                      ]
+                    },
+                    "segments": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": { "type": "string" }
+                    },
+                    "resumeDocuments": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": { "type": "string" }
+                      }
+                    },
+                    "resolutions": {
+                      "additionalProperties": false,
+                      "description": "Per segment hash on this page whose revision was committed over a conflict: the text of the committing device was kept over revision conflictBaseRevision. A segment without an entry resolved no conflict; the same for owner and teacher. Sent on every page since 1.193.0.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["kind", "conflictBaseRevision"],
+                          "properties": {
+                            "kind": { "const": "keep_local", "type": "string" },
+                            "conflictBaseRevision": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" }
+                          }
+                        }
+                      }
+                    },
+                    "restores": {
+                      "additionalProperties": false,
+                      "description": "Per segment hash on this page whose revision the server recorded as a restore of an earlier version (work.restore.post): the revision the segment committed and restoredFromRevision, the earlier revision whose text it put back, always lower. Named only for a segment whose last change has the shape of a restore (source unattributed), so the segment's last change is the restore, to be shown as one, never as typing or a paste. A segment without an entry is not shown as a restore; the same for owner and teacher. Sent on every page since 1.350.0.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["kind", "revision", "restoredFromRevision"],
+                          "properties": {
+                            "kind": { "const": "restore", "type": "string" },
+                            "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                            "restoredFromRevision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" }
+                          }
+                        }
+                      }
+                    },
+                    "suggestions": {
+                      "additionalProperties": false,
+                      "description": "Per segment hash on this page whose revision is exactly a teacher's suggestion the student owner accepted and applied (an event of the writing log): the id of the suggestion, the role of its author in the relation to the work (never the author), the anchor it was made on and `beforeRevision`, the version before the suggestion. The student's own commit binds it; the teacher writes neither the document nor the chain. A segment without an entry holds no accepted suggestion; the same for owner and teacher. Since 1.345.0.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["kind", "suggestionId", "authorRole", "anchor", "beforeRevision"],
+                          "properties": {
+                            "kind": { "const": "accepted_suggestion", "type": "string" },
+                            "suggestionId": {
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                              "type": "string"
+                            },
+                            "authorRole": { "const": "teacher", "type": "string" },
+                            "anchor": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["nodeId", "quote", "prefix", "suffix", "startHint", "endHint"],
+                              "properties": {
+                                "nodeId": { "type": "string" },
+                                "quote": { "type": "string" },
+                                "prefix": { "type": "string" },
+                                "suffix": { "type": "string" },
+                                "startHint": { "type": "integer" },
+                                "endHint": { "type": "integer" }
+                              }
+                            },
+                            "beforeRevision": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" }
+                          }
+                        }
+                      }
+                    },
+                    "persons": {
+                      "description": "Everyone who sent a segment of the record up to `head`, the same on every page, in alphabetical order. Both names are null when the account has no stored name; such people stand last. `person` tells apart two people of the same name or without one; it means nothing outside this record.",
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["person", "givenName", "familyName"],
+                            "properties": {
+                              "person": {
+                                "pattern": "^[0-9a-f]{16}$",
+                                "type": "string"
+                              },
+                              "givenName": { "minLength": 1, "type": "string" },
+                              "familyName": { "minLength": 1, "type": "string" }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["person", "givenName", "familyName"],
+                            "properties": {
+                              "person": {
+                                "pattern": "^[0-9a-f]{16}$",
+                                "type": "string"
+                              },
+                              "givenName": { "type": "null" },
+                              "familyName": { "type": "null" }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "authors": {
+                      "maxItems": 256,
+                      "description": "One entry per segment of this page, in the order of `segments`: its person and the `number` of its session.",
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["person", "session"],
+                        "properties": {
+                          "person": {
+                            "pattern": "^[0-9a-f]{16}$",
+                            "type": "string"
+                          },
+                          "session": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" }
+                        }
+                      }
+                    },
+                    "sessions": {
+                      "description": "The writing sessions of each person up to `head`: the segments one person sent in one opening of the work, so sessions of two people may overlap. Times are whole UTC minutes. Filled on the first page only.",
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["number", "firstIndex", "lastIndex", "startedAt", "endedAt", "person"],
+                        "properties": {
+                          "number": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                          "firstIndex": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                          "lastIndex": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                          "startedAt": {
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                            "type": "string"
+                          },
+                          "endedAt": {
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                            "type": "string"
+                          },
+                          "person": {
+                            "pattern": "^[0-9a-f]{16}$",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "bad_request", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "unauthenticated", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "forbidden", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "not_found", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "timeout", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "record_changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "record_changed", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "too_large", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "unsupported_media_type", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "invalid", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "upgrade_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "const": "upgrade_required", "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["status", "stage"],
+                  "properties": {
+                    "status": { "const": "unavailable", "type": "string" },
+                    "stage": {
+                      "anyOf": [
+                        { "const": "context", "type": "string" },
+                        { "const": "storage", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" },
+          { "status": 426, "code": "upgrade_required", "key": "errors.upgrade_required" },
+          { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
+          { "status": 401, "code": "unauthenticated", "key": "errors.unauthenticated" },
+          { "status": 413, "code": "too_large", "key": "errors.too_large" },
+          { "status": 408, "code": "timeout", "key": "errors.timeout" },
+          { "status": 400, "code": "bad_request", "key": "errors.bad_request" },
+          { "status": 422, "code": "invalid", "key": "errors.invalid" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 409, "code": "record_changed", "key": "errors.record_changed" },
           { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
         ]
       }
@@ -166597,6 +167036,685 @@
         ]
       }
     },
+    "/api/v1/teacher/assignments/{assignmentId}/similarity-settings": {
+      "get": {
+        "operationId": "teacher.assignment-similarity.get",
+        "summary": "How the share of the similarity check is counted for one course assignment: {enabled, settings}; enabled is false while the check is turned off here, settings null while none are set. Only the teacher of the course of a course assignment: a student, a teacher of another course or institution, a mentorship assignment, an unknown and a malformed id all read the same 404.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/assignments/[assignmentId]/similarity-settings/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the settings of the assignment",
+            "headers": {
+              "cache-control": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["enabled", "settings"],
+                  "properties": {
+                    "enabled": { "type": "boolean" },
+                    "settings": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                          "properties": {
+                            "categories": {
+                              "minItems": 1,
+                              "maxItems": 4,
+                              "uniqueItems": true,
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  { "const": "correctly-cited", "type": "string" },
+                                  { "const": "cited-without-quotes", "type": "string" },
+                                  { "const": "uncited", "type": "string" },
+                                  { "const": "own-earlier", "type": "string" }
+                                ]
+                              }
+                            },
+                            "minWords": {
+                              "anyOf": [
+                                { "const": 8, "type": "number" },
+                                { "const": 10, "type": "number" },
+                                { "const": 15, "type": "number" },
+                                { "const": 20, "type": "number" },
+                                { "const": 30, "type": "number" }
+                              ]
+                            },
+                            "minSource": {
+                              "anyOf": [
+                                { "const": 0, "type": "number" },
+                                { "const": 0.5, "type": "number" },
+                                { "const": 1, "type": "number" },
+                                { "const": 2, "type": "number" },
+                                { "const": 5, "type": "number" }
+                              ]
+                            },
+                            "without": {
+                              "anyOf": [
+                                { "const": "paper", "type": "string" },
+                                { "const": "web", "type": "string" },
+                                { "type": "null" }
+                              ]
+                            },
+                            "setAt": {
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        { "type": "null" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      },
+      "put": {
+        "operationId": "teacher.assignment-similarity.put",
+        "summary": "Sets how the share of the similarity check is counted for one course assignment, exactly {own, categories, minWords, minSource, without}; own false returns it to the settings of the application. At least one kind of match, none twice. The students of the assignment read them at once in work.similarity.get, with the time they were set; no report changes. 503 while the check is turned off here. Only the teacher of the course of a course assignment: a student, a teacher of another course or institution, a mentorship assignment, an unknown and a malformed id all read the same 404.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/assignments/[assignmentId]/similarity-settings/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": ["own", "categories", "minWords", "minSource", "without"],
+                "properties": {
+                  "own": { "type": "boolean" },
+                  "categories": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        { "const": "correctly-cited", "type": "string" },
+                        { "const": "cited-without-quotes", "type": "string" },
+                        { "const": "uncited", "type": "string" },
+                        { "const": "own-earlier", "type": "string" }
+                      ]
+                    }
+                  },
+                  "minWords": {
+                    "anyOf": [
+                      { "const": 8, "type": "number" },
+                      { "const": 10, "type": "number" },
+                      { "const": 15, "type": "number" },
+                      { "const": 20, "type": "number" },
+                      { "const": 30, "type": "number" }
+                    ]
+                  },
+                  "minSource": {
+                    "anyOf": [
+                      { "const": 0, "type": "number" },
+                      { "const": 0.5, "type": "number" },
+                      { "const": 1, "type": "number" },
+                      { "const": 2, "type": "number" },
+                      { "const": 5, "type": "number" }
+                    ]
+                  },
+                  "without": {
+                    "anyOf": [
+                      { "const": "paper", "type": "string" },
+                      { "const": "web", "type": "string" },
+                      { "type": "null" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "the settings now",
+            "headers": {
+              "cache-control": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["enabled", "settings"],
+                  "properties": {
+                    "enabled": { "type": "boolean" },
+                    "settings": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                          "properties": {
+                            "categories": {
+                              "minItems": 1,
+                              "maxItems": 4,
+                              "uniqueItems": true,
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  { "const": "correctly-cited", "type": "string" },
+                                  { "const": "cited-without-quotes", "type": "string" },
+                                  { "const": "uncited", "type": "string" },
+                                  { "const": "own-earlier", "type": "string" }
+                                ]
+                              }
+                            },
+                            "minWords": {
+                              "anyOf": [
+                                { "const": 8, "type": "number" },
+                                { "const": 10, "type": "number" },
+                                { "const": 15, "type": "number" },
+                                { "const": 20, "type": "number" },
+                                { "const": 30, "type": "number" }
+                              ]
+                            },
+                            "minSource": {
+                              "anyOf": [
+                                { "const": 0, "type": "number" },
+                                { "const": 0.5, "type": "number" },
+                                { "const": 1, "type": "number" },
+                                { "const": 2, "type": "number" },
+                                { "const": 5, "type": "number" }
+                              ]
+                            },
+                            "without": {
+                              "anyOf": [
+                                { "const": "paper", "type": "string" },
+                                { "const": "web", "type": "string" },
+                                { "type": "null" }
+                              ]
+                            },
+                            "setAt": {
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        { "type": "null" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "content_length_invalid, content_length_mismatch, body_stream_error, invalid_json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_invalid", "type": "string" },
+                        "code": { "const": "content_length_invalid", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthInvalid", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_mismatch", "type": "string" },
+                        "code": { "const": "content_length_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthMismatch", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "body_stream_error", "type": "string" },
+                        "code": { "const": "body_stream_error", "type": "string" },
+                        "messageKey": { "const": "errors.bodyStreamError", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "invalid_json", "type": "string" },
+                        "code": { "const": "invalid_json", "type": "string" },
+                        "messageKey": { "const": "errors.invalidJson", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_missing", "type": "string" },
+                        "code": { "const": "origin_missing", "type": "string" },
+                        "messageKey": { "const": "errors.originMissing", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_mismatch", "type": "string" },
+                        "code": { "const": "origin_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.originMismatch", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "cross_site", "type": "string" },
+                        "code": { "const": "cross_site", "type": "string" },
+                        "messageKey": { "const": "errors.crossSite", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "forbidden", "type": "string" },
+                        "code": { "const": "forbidden", "type": "string" },
+                        "messageKey": { "const": "errors.forbidden", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                          "anyOf": [
+                            { "const": "second_factor_required", "type": "string" },
+                            { "const": "second_factor_enrolment_required", "type": "string" }
+                          ]
+                        },
+                        "reasonKey": {
+                          "description": "The key of the reason's text in the server's catalogue (locales).",
+                          "anyOf": [
+                            { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                            { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "body_timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_timeout", "type": "string" },
+                    "code": { "const": "body_timeout", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTimeout", "type": "string" },
+                    "status": { "const": 408, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_too_large", "type": "string" },
+                    "code": { "const": "body_too_large", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTooLarge", "type": "string" },
+                    "status": { "const": 413, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unsupported_media_type", "type": "string" },
+                    "code": { "const": "unsupported_media_type", "type": "string" },
+                    "messageKey": { "const": "errors.unsupportedMediaType", "type": "string" },
+                    "status": { "const": 415, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "invalid_input", "type": "string" },
+                    "code": { "const": "invalid_input", "type": "string" },
+                    "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                    "status": { "const": 422, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 403, "code": "origin_missing", "key": "errors.origin_missing" },
+          { "status": 403, "code": "origin_mismatch", "key": "errors.origin_mismatch" },
+          { "status": 403, "code": "cross_site", "key": "errors.cross_site" },
+          { "status": 413, "code": "body_too_large", "key": "errors.body_too_large" },
+          { "status": 408, "code": "body_timeout", "key": "errors.body_timeout" },
+          { "status": 400, "code": "content_length_invalid", "key": "errors.content_length_invalid" },
+          { "status": 400, "code": "content_length_mismatch", "key": "errors.content_length_mismatch" },
+          { "status": 400, "code": "body_stream_error", "key": "errors.body_stream_error" },
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
+          { "status": 400, "code": "invalid_json", "key": "errors.invalid_json" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      }
+    },
     "/api/v1/teacher/assignments/{assignmentId}/status-export": {
       "get": {
         "operationId": "teacher.assignment-status-export.get",
@@ -280231,6 +281349,2439 @@
           { "status": 404, "code": "not_found", "key": "errors.not_found" },
           { "status": 409, "code": "work_not_submitted", "key": "errors.work_not_submitted" },
           { "status": 409, "code": "model_not_released", "key": "errors.model_not_released" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      }
+    },
+    "/api/v1/works/{documentId}/similarity/exclusions/{exclusionId}/restore": {
+      "post": {
+        "operationId": "work.similarity-exclusion-restore.post",
+        "summary": "A reader of a submitted work takes back an exclusion of a source, exactly {text}: the reason, 1 to 2000 characters, as for an exclusion, required. The exclusion stays in the record with its restoration; the source counts again and may be excluded again later as a new exclusion. Answers 200 with the exclusion and its restoration. An exclusion already restored is 409. A body that is not exactly this or an exclusion id that is not a UUID is 422. The student who owns the work, anyone without the relation, a work that is not submitted, an exclusion of another work, an unknown exclusion and an unknown or malformed work get 404. 503 while the check is turned off.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/works/[documentId]/similarity/exclusions/[exclusionId]/restore/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclusionId",
+            "in": "path",
+            "required": true,
+            "schema": { "minLength": 1, "maxLength": 64, "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "minLength": 1, "maxLength": 2000, "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 16384,
+        "responses": {
+          "200": {
+            "description": "the source counts again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["exclusionId", "source", "reason", "text", "excludedBy", "excludedAt", "restoration"],
+                  "properties": {
+                    "exclusionId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "source": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["id", "title", "url"],
+                      "properties": {
+                        "id": {
+                          "pattern": "^[0-9a-f]{16}(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "title": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                        "url": {
+                          "anyOf": [
+                            { "pattern": "^https?://", "maxLength": 4096, "type": "string" },
+                            { "type": "null" }
+                          ]
+                        }
+                      }
+                    },
+                    "reason": {
+                      "anyOf": [
+                        { "const": "assignment_template", "type": "string" },
+                        { "const": "own_earlier_work", "type": "string" },
+                        { "const": "quotation", "type": "string" },
+                        { "const": "other", "type": "string" }
+                      ]
+                    },
+                    "text": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                    "excludedBy": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["name", "role"],
+                      "properties": {
+                        "name": {
+                          "anyOf": [
+                            { "minLength": 1, "maxLength": 511, "type": "string" },
+                            { "type": "null" }
+                          ]
+                        },
+                        "role": {
+                          "anyOf": [
+                            { "const": "teacher", "type": "string" },
+                            { "const": "mentor", "type": "string" },
+                            { "const": "seminar_teacher", "type": "string" }
+                          ]
+                        }
+                      }
+                    },
+                    "excludedAt": {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                      "type": "string"
+                    },
+                    "restoration": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["text", "restoredBy", "restoredAt"],
+                          "properties": {
+                            "text": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                            "restoredBy": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["name", "role"],
+                              "properties": {
+                                "name": {
+                                  "anyOf": [
+                                    { "minLength": 1, "maxLength": 511, "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "role": {
+                                  "anyOf": [
+                                    { "const": "teacher", "type": "string" },
+                                    { "const": "mentor", "type": "string" },
+                                    { "const": "seminar_teacher", "type": "string" }
+                                  ]
+                                }
+                              }
+                            },
+                            "restoredAt": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        { "type": "null" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "content_length_invalid, content_length_mismatch, body_stream_error, invalid_json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_invalid", "type": "string" },
+                        "code": { "const": "content_length_invalid", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthInvalid", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_mismatch", "type": "string" },
+                        "code": { "const": "content_length_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthMismatch", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "body_stream_error", "type": "string" },
+                        "code": { "const": "body_stream_error", "type": "string" },
+                        "messageKey": { "const": "errors.bodyStreamError", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "invalid_json", "type": "string" },
+                        "code": { "const": "invalid_json", "type": "string" },
+                        "messageKey": { "const": "errors.invalidJson", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_missing", "type": "string" },
+                        "code": { "const": "origin_missing", "type": "string" },
+                        "messageKey": { "const": "errors.originMissing", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_mismatch", "type": "string" },
+                        "code": { "const": "origin_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.originMismatch", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "cross_site", "type": "string" },
+                        "code": { "const": "cross_site", "type": "string" },
+                        "messageKey": { "const": "errors.crossSite", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "forbidden", "type": "string" },
+                        "code": { "const": "forbidden", "type": "string" },
+                        "messageKey": { "const": "errors.forbidden", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                          "anyOf": [
+                            { "const": "second_factor_required", "type": "string" },
+                            { "const": "second_factor_enrolment_required", "type": "string" }
+                          ]
+                        },
+                        "reasonKey": {
+                          "description": "The key of the reason's text in the server's catalogue (locales).",
+                          "anyOf": [
+                            { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                            { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "body_timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_timeout", "type": "string" },
+                    "code": { "const": "body_timeout", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTimeout", "type": "string" },
+                    "status": { "const": 408, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "conflict", "type": "string" },
+                    "code": { "const": "conflict", "type": "string" },
+                    "messageKey": { "const": "errors.conflict", "type": "string" },
+                    "status": { "const": 409, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_too_large", "type": "string" },
+                    "code": { "const": "body_too_large", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTooLarge", "type": "string" },
+                    "status": { "const": 413, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unsupported_media_type", "type": "string" },
+                    "code": { "const": "unsupported_media_type", "type": "string" },
+                    "messageKey": { "const": "errors.unsupportedMediaType", "type": "string" },
+                    "status": { "const": 415, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "invalid_input", "type": "string" },
+                    "code": { "const": "invalid_input", "type": "string" },
+                    "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                    "status": { "const": 422, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 403, "code": "origin_missing", "key": "errors.origin_missing" },
+          { "status": 403, "code": "origin_mismatch", "key": "errors.origin_mismatch" },
+          { "status": 403, "code": "cross_site", "key": "errors.cross_site" },
+          { "status": 413, "code": "body_too_large", "key": "errors.body_too_large" },
+          { "status": 408, "code": "body_timeout", "key": "errors.body_timeout" },
+          { "status": 400, "code": "content_length_invalid", "key": "errors.content_length_invalid" },
+          { "status": 400, "code": "content_length_mismatch", "key": "errors.content_length_mismatch" },
+          { "status": 400, "code": "body_stream_error", "key": "errors.body_stream_error" },
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
+          { "status": 400, "code": "invalid_json", "key": "errors.invalid_json" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 409, "code": "conflict", "key": "errors.conflict" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      }
+    },
+    "/api/v1/works/{documentId}/similarity/exclusions": {
+      "post": {
+        "operationId": "work.similarity-exclusions.post",
+        "summary": "A reader of a submitted work (the teacher of the course or of the seminar group, the mentor) leaves one source of its finished check out of the share, exactly {sourceId, reason, text}: sourceId a source of the report, reason one of assignment_template, own_earlier_work, quotation and other, text the reason, 1 to 2000 characters (NFC, not blank, no control character but newline and tab), required. Answers 201 with the exclusion as work.similarity.get lists it. The report itself is not changed, and the student reads the same record. A source that is already excluded and not restored is 409. A body that is not exactly this, or a work that already has 1000 exclusions, is 422. The student who owns the work, anyone without the relation, a work that is not submitted, a check that is not done, a source that is not in the report and an unknown or malformed work get 404. 503 while the check is turned off.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/works/[documentId]/similarity/exclusions/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": ["sourceId", "reason", "text"],
+                "properties": {
+                  "sourceId": {
+                    "pattern": "^[0-9a-f]{16}(?![\\s\\S])",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      { "const": "assignment_template", "type": "string" },
+                      { "const": "own_earlier_work", "type": "string" },
+                      { "const": "quotation", "type": "string" },
+                      { "const": "other", "type": "string" }
+                    ]
+                  },
+                  "text": { "minLength": 1, "maxLength": 2000, "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 16384,
+        "responses": {
+          "201": {
+            "description": "the source is excluded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["exclusionId", "source", "reason", "text", "excludedBy", "excludedAt", "restoration"],
+                  "properties": {
+                    "exclusionId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "source": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["id", "title", "url"],
+                      "properties": {
+                        "id": {
+                          "pattern": "^[0-9a-f]{16}(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "title": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                        "url": {
+                          "anyOf": [
+                            { "pattern": "^https?://", "maxLength": 4096, "type": "string" },
+                            { "type": "null" }
+                          ]
+                        }
+                      }
+                    },
+                    "reason": {
+                      "anyOf": [
+                        { "const": "assignment_template", "type": "string" },
+                        { "const": "own_earlier_work", "type": "string" },
+                        { "const": "quotation", "type": "string" },
+                        { "const": "other", "type": "string" }
+                      ]
+                    },
+                    "text": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                    "excludedBy": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["name", "role"],
+                      "properties": {
+                        "name": {
+                          "anyOf": [
+                            { "minLength": 1, "maxLength": 511, "type": "string" },
+                            { "type": "null" }
+                          ]
+                        },
+                        "role": {
+                          "anyOf": [
+                            { "const": "teacher", "type": "string" },
+                            { "const": "mentor", "type": "string" },
+                            { "const": "seminar_teacher", "type": "string" }
+                          ]
+                        }
+                      }
+                    },
+                    "excludedAt": {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                      "type": "string"
+                    },
+                    "restoration": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["text", "restoredBy", "restoredAt"],
+                          "properties": {
+                            "text": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                            "restoredBy": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["name", "role"],
+                              "properties": {
+                                "name": {
+                                  "anyOf": [
+                                    { "minLength": 1, "maxLength": 511, "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "role": {
+                                  "anyOf": [
+                                    { "const": "teacher", "type": "string" },
+                                    { "const": "mentor", "type": "string" },
+                                    { "const": "seminar_teacher", "type": "string" }
+                                  ]
+                                }
+                              }
+                            },
+                            "restoredAt": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        { "type": "null" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "content_length_invalid, content_length_mismatch, body_stream_error, invalid_json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_invalid", "type": "string" },
+                        "code": { "const": "content_length_invalid", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthInvalid", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_mismatch", "type": "string" },
+                        "code": { "const": "content_length_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthMismatch", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "body_stream_error", "type": "string" },
+                        "code": { "const": "body_stream_error", "type": "string" },
+                        "messageKey": { "const": "errors.bodyStreamError", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "invalid_json", "type": "string" },
+                        "code": { "const": "invalid_json", "type": "string" },
+                        "messageKey": { "const": "errors.invalidJson", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_missing", "type": "string" },
+                        "code": { "const": "origin_missing", "type": "string" },
+                        "messageKey": { "const": "errors.originMissing", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_mismatch", "type": "string" },
+                        "code": { "const": "origin_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.originMismatch", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "cross_site", "type": "string" },
+                        "code": { "const": "cross_site", "type": "string" },
+                        "messageKey": { "const": "errors.crossSite", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "forbidden", "type": "string" },
+                        "code": { "const": "forbidden", "type": "string" },
+                        "messageKey": { "const": "errors.forbidden", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                          "anyOf": [
+                            { "const": "second_factor_required", "type": "string" },
+                            { "const": "second_factor_enrolment_required", "type": "string" }
+                          ]
+                        },
+                        "reasonKey": {
+                          "description": "The key of the reason's text in the server's catalogue (locales).",
+                          "anyOf": [
+                            { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                            { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "body_timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_timeout", "type": "string" },
+                    "code": { "const": "body_timeout", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTimeout", "type": "string" },
+                    "status": { "const": 408, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "conflict", "type": "string" },
+                    "code": { "const": "conflict", "type": "string" },
+                    "messageKey": { "const": "errors.conflict", "type": "string" },
+                    "status": { "const": 409, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_too_large", "type": "string" },
+                    "code": { "const": "body_too_large", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTooLarge", "type": "string" },
+                    "status": { "const": 413, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unsupported_media_type", "type": "string" },
+                    "code": { "const": "unsupported_media_type", "type": "string" },
+                    "messageKey": { "const": "errors.unsupportedMediaType", "type": "string" },
+                    "status": { "const": 415, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "invalid_input", "type": "string" },
+                    "code": { "const": "invalid_input", "type": "string" },
+                    "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                    "status": { "const": 422, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 403, "code": "origin_missing", "key": "errors.origin_missing" },
+          { "status": 403, "code": "origin_mismatch", "key": "errors.origin_mismatch" },
+          { "status": 403, "code": "cross_site", "key": "errors.cross_site" },
+          { "status": 413, "code": "body_too_large", "key": "errors.body_too_large" },
+          { "status": 408, "code": "body_timeout", "key": "errors.body_timeout" },
+          { "status": 400, "code": "content_length_invalid", "key": "errors.content_length_invalid" },
+          { "status": 400, "code": "content_length_mismatch", "key": "errors.content_length_mismatch" },
+          { "status": 400, "code": "body_stream_error", "key": "errors.body_stream_error" },
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
+          { "status": 400, "code": "invalid_json", "key": "errors.invalid_json" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 409, "code": "conflict", "key": "errors.conflict" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      }
+    },
+    "/api/v1/works/{documentId}/similarity/sources/{sourceId}": {
+      "get": {
+        "operationId": "work.similarity-source.get",
+        "summary": "The copy of one source of the report as it was read, with the matching words marked red: the web page (part=page, the default) or its PDF (part=pdf). A page is somebody else's: it is served sandboxed, with no script, form, frame or access to this origin. For the readers of work.similarity.get and only for a report that is done. A source without a copy, one not in the report, another's, an unknown or a malformed work returns 404.",
+        "x-access": "owner_or_course_teacher",
+        "x-inventory": "app/api/works/[documentId]/similarity/sources/[sourceId]/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{16}(?![\\s\\S])",
+              "type": "string"
+            }
+          },
+          {
+            "name": "part",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "const": "page", "type": "string" },
+                { "const": "pdf", "type": "string" }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the marked copy",
+            "content": {
+              "text/html": {
+                "schema": { "type": "string", "contentMediaType": "text/html" }
+              },
+              "application/pdf": {
+                "schema": { "type": "string", "contentMediaType": "application/pdf" }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "invalid_input", "type": "string" },
+                    "code": { "const": "invalid_input", "type": "string" },
+                    "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                    "status": { "const": 422, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      }
+    },
+    "/api/v1/works/{documentId}/similarity": {
+      "get": {
+        "operationId": "work.similarity.get",
+        "summary": "The check of the newest version of a work against public sources: {state}, off while the check is turned off here, none before one was asked for, running, failed, outdated when the text changed since, unreadable with a closed reason, or done with the report (the text compared, the share of matching words, the sources, every match with its place in the work and in the source, what was not compared and what was searched on the internet; while internet.running it is a first result that may still change), the sources a teacher excluded with their reasons and restorations, and the share without them; the report itself never changes. Reading starts nothing. The owner and a teacher of the work read the same report of the submitted text; a teacher of a work that is not submitted reads not_submitted and nothing of a check the student made before. A teacher's read writes the access log. Another's, an unknown or a malformed work returns 404.",
+        "x-access": "owner_or_course_teacher",
+        "x-inventory": "app/api/works/[documentId]/similarity/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the state of the check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state"],
+                      "properties": {
+                        "state": { "const": "off", "type": "string" }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state"],
+                      "properties": {
+                        "state": { "const": "not_submitted", "type": "string" }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "submitted", "settings"],
+                      "properties": {
+                        "state": { "const": "none", "type": "string" },
+                        "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                        "submitted": { "type": "boolean" },
+                        "settings": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                              "properties": {
+                                "categories": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      { "const": "correctly-cited", "type": "string" },
+                                      { "const": "cited-without-quotes", "type": "string" },
+                                      { "const": "uncited", "type": "string" },
+                                      { "const": "own-earlier", "type": "string" }
+                                    ]
+                                  }
+                                },
+                                "minWords": {
+                                  "anyOf": [
+                                    { "const": 8, "type": "number" },
+                                    { "const": 10, "type": "number" },
+                                    { "const": 15, "type": "number" },
+                                    { "const": 20, "type": "number" },
+                                    { "const": 30, "type": "number" }
+                                  ]
+                                },
+                                "minSource": {
+                                  "anyOf": [
+                                    { "const": 0, "type": "number" },
+                                    { "const": 0.5, "type": "number" },
+                                    { "const": 1, "type": "number" },
+                                    { "const": 2, "type": "number" },
+                                    { "const": 5, "type": "number" }
+                                  ]
+                                },
+                                "without": {
+                                  "anyOf": [
+                                    { "const": "paper", "type": "string" },
+                                    { "const": "web", "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "setAt": {
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            { "type": "null" }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "submitted", "settings"],
+                      "properties": {
+                        "state": { "const": "running", "type": "string" },
+                        "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                        "submitted": { "type": "boolean" },
+                        "settings": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                              "properties": {
+                                "categories": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      { "const": "correctly-cited", "type": "string" },
+                                      { "const": "cited-without-quotes", "type": "string" },
+                                      { "const": "uncited", "type": "string" },
+                                      { "const": "own-earlier", "type": "string" }
+                                    ]
+                                  }
+                                },
+                                "minWords": {
+                                  "anyOf": [
+                                    { "const": 8, "type": "number" },
+                                    { "const": 10, "type": "number" },
+                                    { "const": 15, "type": "number" },
+                                    { "const": 20, "type": "number" },
+                                    { "const": 30, "type": "number" }
+                                  ]
+                                },
+                                "minSource": {
+                                  "anyOf": [
+                                    { "const": 0, "type": "number" },
+                                    { "const": 0.5, "type": "number" },
+                                    { "const": 1, "type": "number" },
+                                    { "const": 2, "type": "number" },
+                                    { "const": 5, "type": "number" }
+                                  ]
+                                },
+                                "without": {
+                                  "anyOf": [
+                                    { "const": "paper", "type": "string" },
+                                    { "const": "web", "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "setAt": {
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            { "type": "null" }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "submitted", "settings"],
+                      "properties": {
+                        "state": { "const": "failed", "type": "string" },
+                        "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                        "submitted": { "type": "boolean" },
+                        "settings": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                              "properties": {
+                                "categories": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      { "const": "correctly-cited", "type": "string" },
+                                      { "const": "cited-without-quotes", "type": "string" },
+                                      { "const": "uncited", "type": "string" },
+                                      { "const": "own-earlier", "type": "string" }
+                                    ]
+                                  }
+                                },
+                                "minWords": {
+                                  "anyOf": [
+                                    { "const": 8, "type": "number" },
+                                    { "const": 10, "type": "number" },
+                                    { "const": 15, "type": "number" },
+                                    { "const": 20, "type": "number" },
+                                    { "const": 30, "type": "number" }
+                                  ]
+                                },
+                                "minSource": {
+                                  "anyOf": [
+                                    { "const": 0, "type": "number" },
+                                    { "const": 0.5, "type": "number" },
+                                    { "const": 1, "type": "number" },
+                                    { "const": 2, "type": "number" },
+                                    { "const": 5, "type": "number" }
+                                  ]
+                                },
+                                "without": {
+                                  "anyOf": [
+                                    { "const": "paper", "type": "string" },
+                                    { "const": "web", "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "setAt": {
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            { "type": "null" }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "submitted", "settings"],
+                      "properties": {
+                        "state": { "const": "outdated", "type": "string" },
+                        "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                        "submitted": { "type": "boolean" },
+                        "settings": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                              "properties": {
+                                "categories": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      { "const": "correctly-cited", "type": "string" },
+                                      { "const": "cited-without-quotes", "type": "string" },
+                                      { "const": "uncited", "type": "string" },
+                                      { "const": "own-earlier", "type": "string" }
+                                    ]
+                                  }
+                                },
+                                "minWords": {
+                                  "anyOf": [
+                                    { "const": 8, "type": "number" },
+                                    { "const": 10, "type": "number" },
+                                    { "const": 15, "type": "number" },
+                                    { "const": 20, "type": "number" },
+                                    { "const": 30, "type": "number" }
+                                  ]
+                                },
+                                "minSource": {
+                                  "anyOf": [
+                                    { "const": 0, "type": "number" },
+                                    { "const": 0.5, "type": "number" },
+                                    { "const": 1, "type": "number" },
+                                    { "const": 2, "type": "number" },
+                                    { "const": 5, "type": "number" }
+                                  ]
+                                },
+                                "without": {
+                                  "anyOf": [
+                                    { "const": "paper", "type": "string" },
+                                    { "const": "web", "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "setAt": {
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            { "type": "null" }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "submitted", "settings", "reason"],
+                      "properties": {
+                        "state": { "const": "unreadable", "type": "string" },
+                        "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                        "submitted": { "type": "boolean" },
+                        "settings": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                              "properties": {
+                                "categories": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      { "const": "correctly-cited", "type": "string" },
+                                      { "const": "cited-without-quotes", "type": "string" },
+                                      { "const": "uncited", "type": "string" },
+                                      { "const": "own-earlier", "type": "string" }
+                                    ]
+                                  }
+                                },
+                                "minWords": {
+                                  "anyOf": [
+                                    { "const": 8, "type": "number" },
+                                    { "const": 10, "type": "number" },
+                                    { "const": 15, "type": "number" },
+                                    { "const": 20, "type": "number" },
+                                    { "const": 30, "type": "number" }
+                                  ]
+                                },
+                                "minSource": {
+                                  "anyOf": [
+                                    { "const": 0, "type": "number" },
+                                    { "const": 0.5, "type": "number" },
+                                    { "const": 1, "type": "number" },
+                                    { "const": 2, "type": "number" },
+                                    { "const": 5, "type": "number" }
+                                  ]
+                                },
+                                "without": {
+                                  "anyOf": [
+                                    { "const": "paper", "type": "string" },
+                                    { "const": "web", "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "setAt": {
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            { "type": "null" }
+                          ]
+                        },
+                        "reason": {
+                          "anyOf": [
+                            { "const": "too_little_text", "type": "string" },
+                            { "const": "not_readable", "type": "string" }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "submitted", "settings", "report", "exclusions", "share"],
+                      "properties": {
+                        "state": { "const": "done", "type": "string" },
+                        "revision": { "minimum": 1, "maximum": 9007199254740991, "type": "integer" },
+                        "submitted": { "type": "boolean" },
+                        "settings": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["categories", "minWords", "minSource", "without", "setAt"],
+                              "properties": {
+                                "categories": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      { "const": "correctly-cited", "type": "string" },
+                                      { "const": "cited-without-quotes", "type": "string" },
+                                      { "const": "uncited", "type": "string" },
+                                      { "const": "own-earlier", "type": "string" }
+                                    ]
+                                  }
+                                },
+                                "minWords": {
+                                  "anyOf": [
+                                    { "const": 8, "type": "number" },
+                                    { "const": 10, "type": "number" },
+                                    { "const": 15, "type": "number" },
+                                    { "const": 20, "type": "number" },
+                                    { "const": 30, "type": "number" }
+                                  ]
+                                },
+                                "minSource": {
+                                  "anyOf": [
+                                    { "const": 0, "type": "number" },
+                                    { "const": 0.5, "type": "number" },
+                                    { "const": 1, "type": "number" },
+                                    { "const": 2, "type": "number" },
+                                    { "const": 5, "type": "number" }
+                                  ]
+                                },
+                                "without": {
+                                  "anyOf": [
+                                    { "const": "paper", "type": "string" },
+                                    { "const": "web", "type": "string" },
+                                    { "type": "null" }
+                                  ]
+                                },
+                                "setAt": {
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            { "type": "null" }
+                          ]
+                        },
+                        "report": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["text", "percent", "matchedWords", "countedWords", "checkedAt", "sources", "matches", "notCompared", "internet", "references"],
+                          "properties": {
+                            "text": { "maxLength": 4194304, "type": "string" },
+                            "percent": { "minimum": 0, "maximum": 100, "type": "number" },
+                            "matchedWords": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                            "countedWords": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                            "checkedAt": {
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                              "type": "string"
+                            },
+                            "sources": {
+                              "maxItems": 5000,
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["id", "title", "author", "year", "url", "words", "readAt"],
+                                "properties": {
+                                  "id": {
+                                    "pattern": "^[0-9a-f]{16}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  "title": { "maxLength": 2000, "type": "string" },
+                                  "author": {
+                                    "anyOf": [
+                                      { "maxLength": 2000, "type": "string" },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "year": {
+                                    "anyOf": [
+                                      { "minimum": 0, "maximum": 9999, "type": "integer" },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "url": {
+                                    "anyOf": [
+                                      { "pattern": "^https?://", "maxLength": 4096, "type": "string" },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "words": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                  "readAt": {
+                                    "anyOf": [
+                                      {
+                                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z(?![\\s\\S])",
+                                        "type": "string"
+                                      },
+                                      { "type": "null" }
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "matches": {
+                              "maxItems": 20000,
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["sourceId", "category", "start", "end", "same", "words", "source", "copy"],
+                                "properties": {
+                                  "sourceId": {
+                                    "pattern": "^[0-9a-f]{16}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  "category": {
+                                    "anyOf": [
+                                      { "const": "correctly-cited", "type": "string" },
+                                      { "const": "cited-without-quotes", "type": "string" },
+                                      { "const": "uncited", "type": "string" },
+                                      { "const": "own-earlier", "type": "string" }
+                                    ]
+                                  },
+                                  "start": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                  "end": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                  "same": {
+                                    "maxItems": 20000,
+                                    "type": "array",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": ["start", "end"],
+                                      "properties": {
+                                        "start": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                        "end": { "minimum": 0, "maximum": 4194304, "type": "integer" }
+                                      }
+                                    }
+                                  },
+                                  "words": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                  "source": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["before", "text", "after", "same", "page"],
+                                        "properties": {
+                                          "before": { "maxLength": 2000, "type": "string" },
+                                          "text": { "maxLength": 2097152, "type": "string" },
+                                          "after": { "maxLength": 2000, "type": "string" },
+                                          "same": {
+                                            "maxItems": 20000,
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["start", "end"],
+                                              "properties": {
+                                                "start": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                                "end": { "minimum": 0, "maximum": 4194304, "type": "integer" }
+                                              }
+                                            }
+                                          },
+                                          "page": {
+                                            "anyOf": [
+                                              { "minimum": 1, "type": "integer" },
+                                              { "type": "null" }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "copy": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["part", "fragment"],
+                                        "properties": {
+                                          "part": {
+                                            "anyOf": [
+                                              { "const": "page", "type": "string" },
+                                              { "const": "pdf", "type": "string" }
+                                            ]
+                                          },
+                                          "fragment": {
+                                            "pattern": "^(?:page=[0-9]{1,6}|ductura-n[0-9]{1,6})?(?![\\s\\S])",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      { "type": "null" }
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "notCompared": {
+                              "maxItems": 20000,
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["kind", "start", "end"],
+                                "properties": {
+                                  "kind": {
+                                    "anyOf": [
+                                      { "const": "bibliography", "type": "string" },
+                                      { "const": "footnote", "type": "string" },
+                                      { "const": "template", "type": "string" }
+                                    ]
+                                  },
+                                  "start": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                  "end": { "minimum": 0, "maximum": 4194304, "type": "integer" }
+                                }
+                              }
+                            },
+                            "internet": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": ["running", "passages", "notSearched", "pages", "wholeWeb"],
+                                  "properties": {
+                                    "running": { "type": "boolean" },
+                                    "passages": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                    "notSearched": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                    "pages": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                    "wholeWeb": { "type": "boolean" }
+                                  }
+                                },
+                                { "type": "null" }
+                              ]
+                            },
+                            "references": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": ["entries", "found", "foreign"],
+                                  "properties": {
+                                    "entries": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                    "found": {
+                                      "maxItems": 5000,
+                                      "type": "array",
+                                      "items": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["start", "end", "title", "author", "year", "url", "otherYear", "retraction"],
+                                        "properties": {
+                                          "start": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                          "end": { "minimum": 0, "maximum": 4194304, "type": "integer" },
+                                          "title": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                                          "author": {
+                                            "anyOf": [
+                                              { "maxLength": 2000, "type": "string" },
+                                              { "type": "null" }
+                                            ]
+                                          },
+                                          "year": {
+                                            "anyOf": [
+                                              { "minimum": 0, "maximum": 9999, "type": "integer" },
+                                              { "type": "null" }
+                                            ]
+                                          },
+                                          "url": { "pattern": "^https?://", "maxLength": 4096, "type": "string" },
+                                          "otherYear": { "type": "boolean" },
+                                          "retraction": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "type": "object",
+                                                "required": ["kind", "date", "url"],
+                                                "properties": {
+                                                  "kind": {
+                                                    "anyOf": [
+                                                      { "const": "retracted", "type": "string" },
+                                                      { "const": "partial", "type": "string" },
+                                                      { "const": "concern", "type": "string" }
+                                                    ]
+                                                  },
+                                                  "date": {
+                                                    "anyOf": [
+                                                      {
+                                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                                        "type": "string"
+                                                      },
+                                                      { "type": "null" }
+                                                    ]
+                                                  },
+                                                  "url": {
+                                                    "anyOf": [
+                                                      { "pattern": "^https?://", "maxLength": 4096, "type": "string" },
+                                                      { "type": "null" }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              { "type": "null" }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "foreign": {
+                                      "anyOf": [
+                                        { "const": "off", "type": "string" },
+                                        { "const": "running", "type": "string" },
+                                        { "const": "done", "type": "string" },
+                                        { "const": "partial", "type": "string" }
+                                      ]
+                                    }
+                                  }
+                                },
+                                { "type": "null" }
+                              ]
+                            }
+                          }
+                        },
+                        "exclusions": {
+                          "maxItems": 1000,
+                          "type": "array",
+                          "items": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["exclusionId", "source", "reason", "text", "excludedBy", "excludedAt", "restoration"],
+                            "properties": {
+                              "exclusionId": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "source": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["id", "title", "url"],
+                                "properties": {
+                                  "id": {
+                                    "pattern": "^[0-9a-f]{16}(?![\\s\\S])",
+                                    "type": "string"
+                                  },
+                                  "title": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                                  "url": {
+                                    "anyOf": [
+                                      { "pattern": "^https?://", "maxLength": 4096, "type": "string" },
+                                      { "type": "null" }
+                                    ]
+                                  }
+                                }
+                              },
+                              "reason": {
+                                "anyOf": [
+                                  { "const": "assignment_template", "type": "string" },
+                                  { "const": "own_earlier_work", "type": "string" },
+                                  { "const": "quotation", "type": "string" },
+                                  { "const": "other", "type": "string" }
+                                ]
+                              },
+                              "text": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                              "excludedBy": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["name", "role"],
+                                "properties": {
+                                  "name": {
+                                    "anyOf": [
+                                      { "minLength": 1, "maxLength": 511, "type": "string" },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "role": {
+                                    "anyOf": [
+                                      { "const": "teacher", "type": "string" },
+                                      { "const": "mentor", "type": "string" },
+                                      { "const": "seminar_teacher", "type": "string" }
+                                    ]
+                                  }
+                                }
+                              },
+                              "excludedAt": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                "type": "string"
+                              },
+                              "restoration": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["text", "restoredBy", "restoredAt"],
+                                    "properties": {
+                                      "text": { "minLength": 1, "maxLength": 2000, "type": "string" },
+                                      "restoredBy": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["name", "role"],
+                                        "properties": {
+                                          "name": {
+                                            "anyOf": [
+                                              { "minLength": 1, "maxLength": 511, "type": "string" },
+                                              { "type": "null" }
+                                            ]
+                                          },
+                                          "role": {
+                                            "anyOf": [
+                                              { "const": "teacher", "type": "string" },
+                                              { "const": "mentor", "type": "string" },
+                                              { "const": "seminar_teacher", "type": "string" }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "restoredAt": {
+                                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  { "type": "null" }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "share": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["percent", "matchedWords"],
+                          "properties": {
+                            "percent": { "minimum": 0, "maximum": 100, "type": "number" },
+                            "matchedWords": { "minimum": 0, "maximum": 4194304, "type": "integer" }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      },
+      "post": {
+        "operationId": "work.similarity.post",
+        "summary": "Asks for the check of the newest version of a work; no body. Answers 202 when it runs or is already there; work.similarity.get then says how it goes. A submitted text is checked once; a text before submission at most once in five minutes, sooner is 429 with Retry-After. A teacher may ask only about a submitted work. A work that is not submitted (for a teacher), another's, an unknown or a malformed work returns 404. 503 while the check is turned off.",
+        "x-access": "owner_or_course_teacher",
+        "x-inventory": "app/api/works/[documentId]/similarity/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": { "description": "the check is running or done" },
+          "400": {
+            "description": "content_length_invalid, content_length_mismatch, body_stream_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_invalid", "type": "string" },
+                        "code": { "const": "content_length_invalid", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthInvalid", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_mismatch", "type": "string" },
+                        "code": { "const": "content_length_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthMismatch", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "body_stream_error", "type": "string" },
+                        "code": { "const": "body_stream_error", "type": "string" },
+                        "messageKey": { "const": "errors.bodyStreamError", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_missing", "type": "string" },
+                        "code": { "const": "origin_missing", "type": "string" },
+                        "messageKey": { "const": "errors.originMissing", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_mismatch", "type": "string" },
+                        "code": { "const": "origin_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.originMismatch", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "cross_site", "type": "string" },
+                        "code": { "const": "cross_site", "type": "string" },
+                        "messageKey": { "const": "errors.crossSite", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "forbidden", "type": "string" },
+                        "code": { "const": "forbidden", "type": "string" },
+                        "messageKey": { "const": "errors.forbidden", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                          "anyOf": [
+                            { "const": "second_factor_required", "type": "string" },
+                            { "const": "second_factor_enrolment_required", "type": "string" }
+                          ]
+                        },
+                        "reasonKey": {
+                          "description": "The key of the reason's text in the server's catalogue (locales).",
+                          "anyOf": [
+                            { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                            { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "body_timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_timeout", "type": "string" },
+                    "code": { "const": "body_timeout", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTimeout", "type": "string" },
+                    "status": { "const": 408, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_too_large", "type": "string" },
+                    "code": { "const": "body_too_large", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTooLarge", "type": "string" },
+                    "status": { "const": 413, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too_many_attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "too_many_attempts", "type": "string" },
+                    "code": { "const": "too_many_attempts", "type": "string" },
+                    "messageKey": { "const": "errors.tooManyAttempts", "type": "string" },
+                    "status": { "const": 429, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 403, "code": "origin_missing", "key": "errors.origin_missing" },
+          { "status": 403, "code": "origin_mismatch", "key": "errors.origin_mismatch" },
+          { "status": 403, "code": "cross_site", "key": "errors.cross_site" },
+          { "status": 413, "code": "body_too_large", "key": "errors.body_too_large" },
+          { "status": 408, "code": "body_timeout", "key": "errors.body_timeout" },
+          { "status": 400, "code": "content_length_invalid", "key": "errors.content_length_invalid" },
+          { "status": 400, "code": "content_length_mismatch", "key": "errors.content_length_mismatch" },
+          { "status": 400, "code": "body_stream_error", "key": "errors.body_stream_error" },
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 429, "code": "too_many_attempts", "key": "errors.too_many_attempts" },
           { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
           { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
         ]

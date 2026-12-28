@@ -1,7 +1,7 @@
 // Properties of the client IP rule (S-1C.1, DAN-790). Addresses come from the
 // documentation ranges only: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24
 // and 2001:db8::/32.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { parseTrustedProxies, resolveClientIp, type TrustedProxies } from "./client-ip.ts";
@@ -53,8 +53,8 @@ const junk = fc.oneof(
 const leftovers = fc.array(fc.oneof(anyClient, anyProxy, junk), { maxLength: 8 });
 
 describe("client IP properties", () => {
-  it("an untrusted peer is the client whatever the header says", () => {
-    fc.assert(
+  it("an untrusted peer is the client whatever the header says", async () => {
+    await fc.assert(
       fc.property(anyClient, fc.option(fc.string({ maxLength: 300 })), (peer, header) => {
         const plain = resolveClientIp(peer, undefined, PROXIES);
         expect(resolveClientIp(peer, header ?? undefined, PROXIES)).toBe(plain);
@@ -63,16 +63,16 @@ describe("client IP properties", () => {
     );
   });
 
-  it("an empty list never reads the header", () => {
-    fc.assert(
+  it("an empty list never reads the header", async () => {
+    await fc.assert(
       fc.property(anyProxy, fc.string({ maxLength: 300 }), (peer, header) => {
         expect(resolveClientIp(peer, header, [])).toBe(resolveClientIp(peer, undefined, []));
       }),
     );
   });
 
-  it("nothing left of the first untrusted address moves the choice", () => {
-    fc.assert(
+  it("nothing left of the first untrusted address moves the choice", async () => {
+    await fc.assert(
       fc.property(
         anyProxy,
         leftovers,
@@ -87,8 +87,8 @@ describe("client IP properties", () => {
     );
   });
 
-  it("every spelling of an address gives the same result and trust", () => {
-    fc.assert(
+  it("every spelling of an address gives the same result and trust", async () => {
+    await fc.assert(
       fc.property(fc.oneof(proxy6, client6), styles, styles, (ws, a, b) => {
         const one = resolveClientIp("192.0.2.1", `203.0.113.1, ${spell(ws, a)}`, PROXIES);
         const two = resolveClientIp("192.0.2.1", `203.0.113.1, ${spell(ws, b)}`, PROXIES);
@@ -96,7 +96,7 @@ describe("client IP properties", () => {
         expect(one === "203.0.113.1").toBe(ws[2] === 1);
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(octet, (o) => {
         const plain = resolveClientIp("192.0.2.1", `192.0.2.${o}`, PROXIES);
         expect(resolveClientIp("192.0.2.1", `::ffff:192.0.2.${o}`, PROXIES)).toBe(plain);
@@ -106,9 +106,9 @@ describe("client IP properties", () => {
     );
   });
 
-  it("CIDR membership matches a reference check on numbers", () => {
+  it("CIDR membership matches a reference check on numbers", async () => {
     const toNumber = (ws: number[]) => ws.reduce((acc, w) => (acc << 16n) | BigInt(w), 0n);
-    fc.assert(
+    await fc.assert(
       fc.property(
         words([0x2001, 0xdb8]),
         words([0x2001, 0xdb8]),
@@ -133,8 +133,8 @@ describe("client IP properties", () => {
     );
   });
 
-  it("never throws on any input", () => {
-    fc.assert(
+  it("never throws on any input", async () => {
+    await fc.assert(
       fc.property(
         fc.option(fc.string({ maxLength: 60 })),
         fc.option(fc.oneof(fc.string({ maxLength: 400 }), fc.array(fc.string(), { maxLength: 4 }))),

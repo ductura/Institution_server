@@ -675,6 +675,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "evidence.replay-authors.post:body": (() => {
+  const local0 = /^[0-9a-f]{64}$/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedHead = (typeof value === 'object' && value !== null ? value['head'] : undefined) as Record<string, unknown>;
+    return (
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['documentId'] === 'string') && (value['from'] === 0) && Object.getOwnPropertyNames(value).length === 2) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['documentId'] === 'string') && (typeof value['from'] === 'number' && Number.isInteger(value['from'])) && value['from'] <= 9007199254740991 && value['from'] >= 1 && (typeof value['head'] === 'object' && value['head'] !== null && !Array.isArray(value['head'])) && (typeof nestedHead['segmentHash'] === 'string') && local0.test(nestedHead['segmentHash']) && (typeof nestedHead['segmentCount'] === 'number' && Number.isInteger(nestedHead['segmentCount'])) && nestedHead['segmentCount'] <= 9007199254740991 && nestedHead['segmentCount'] >= 1 && Object.getOwnPropertyNames(value['head']).length === 2 && Object.getOwnPropertyNames(value).length === 3))
+    )
+  }
+  })(),
   "evidence.replay.post:body": (() => {
   const local0 = /^[0-9a-f]{64}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -7172,6 +7181,42 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "teacher.assignment-similarity.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.assignment-similarity.put:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.assignment-similarity.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['own'] === 'boolean') &&
+      Array.isArray(value['categories']) &&
+      value['categories'].length <= 4 &&
+      value['categories'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'correctly-cited')) || ((value === 'cited-without-quotes')) || ((value === 'uncited')) || ((value === 'own-earlier')))))) { return false }; return true; })(value['categories']) &&
+      (((value['minWords'] === 8)) || ((value['minWords'] === 10)) || ((value['minWords'] === 15)) || ((value['minWords'] === 20)) || ((value['minWords'] === 30))) &&
+      (((value['minSource'] === 0)) || ((value['minSource'] === 0.5)) || ((value['minSource'] === 1)) || ((value['minSource'] === 2)) || ((value['minSource'] === 5))) &&
+      (((value['without'] === 'paper')) || ((value['without'] === 'web')) || ((value['without'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 5
+    )
+  }),
   "teacher.assignment-status-export.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -12967,6 +13012,98 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }
   })(),
   "work.sentence-roles.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.similarity-exclusion-restore.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['exclusionId'] === 'string') &&
+      value['exclusionId'].length <= 64 &&
+      value['exclusionId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.similarity-exclusion-restore.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['text'] === 'string') &&
+      value['text'].length <= 2000 &&
+      value['text'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "work.similarity-exclusions.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.similarity-exclusions.post:body": (() => {
+  const local0 = /^[0-9a-f]{16}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['sourceId'] === 'string') &&
+      local0.test(value['sourceId']) &&
+      (((value['reason'] === 'assignment_template')) || ((value['reason'] === 'own_earlier_work')) || ((value['reason'] === 'quotation')) || ((value['reason'] === 'other'))) &&
+      (typeof value['text'] === 'string') &&
+      value['text'].length <= 2000 &&
+      value['text'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "work.similarity-source.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{16}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['sourceId'] === 'string') &&
+      local1.test(value['sourceId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.similarity-source.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['part'] !== undefined ? ((((value['part'] === 'page')) || ((value['part'] === 'pdf')))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['part'].includes(key))
+    )
+  }),
+  "work.similarity.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.similarity.post:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (

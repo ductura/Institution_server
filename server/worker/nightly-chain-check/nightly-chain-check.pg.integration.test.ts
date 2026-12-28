@@ -17,21 +17,25 @@ import {
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
+  createWorkerChainPartStore,
   createWorkerNightlyChainSource,
   readReceiptKeys,
 } from "../../database/index.ts";
 import {
   createSignPendingReceipt,
   nightlyChainCheckJob,
+  nightlyPartCheckJob,
   type ChainStepReplayers,
   type NightlyChainAlarm,
   type NightlyChainCheckSummary,
+  type NightlyPartAlarm,
+  type NightlyPartSummary,
 } from "../../evidence/index.ts";
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import { testSigner } from "../../../test-support/pending-receipt/index.ts";
 import { createReceiptSigningWorker } from "../signing/index.ts";
 
-import { createNightlyChainReader } from "./index.ts";
+import { createNightlyChainReader, createNightlyPartReader } from "./index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
@@ -316,6 +320,117 @@ it("alarms a signed receipt stored for a segment that names another package of t
         at: { segment: 1, sequence: null, detail: "evidencePackageId" },
       },
     ]);
+  } finally {
+    await db.close();
+  }
+});
+
+it("checks a work by parts through the worker's functions and alarms every night until it is repaired", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    await db.exec(evidenceFixture());
+    const port = testSigner(KEY_ID);
+    await db.exec("SET LOCAL ROLE ductus_evidence");
+    await db.query(
+      `INSERT INTO evidence.signing_key (key_id, key_version, evidence_domain_id, institution_id,
+         purpose, algorithm, key_base64url, valid_from, valid_to, revoked_at)
+       VALUES ($1, '1', $2, pg_temp.id('fak_a'), 'receipt', 'Ed25519', $3,
+         date_trunc('minute', now()) - interval '1 day', NULL, NULL)`,
+      [KEY_ID, DOMAIN, port.key().keyBase64Url],
+    );
+    await db.exec("RESET ROLE");
+    const committed = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0,
+         repeat('a', 64), repeat('d', 64), repeat('b', 64)) AS outcome`,
+    );
+    expect(committed.rows[0]?.outcome).toBe("reserved");
+    const worker = asWorker(db);
+    const slot = new Date((Math.floor(Date.now() / DAY_MS) + 1) * DAY_MS);
+
+    // One night: a new reader, store and job each time, as after a restart of the worker.
+    const night = async (evidenceDomainId: string) => {
+      const alarms: NightlyPartAlarm[] = [];
+      const reports: NightlyPartSummary[] = [];
+      const job = nightlyPartCheckJob({
+        evidenceDomainId,
+        ...createNightlyPartReader({
+          evidenceDomainId,
+          store: createWorkerChainPartStore({
+            db: worker as never,
+            evidenceDomainId,
+            checkVersion: 1,
+          }),
+          readKeys: async () => {
+            const read = await readReceiptKeys(worker as never, evidenceDomainId);
+            return read.status === "ok"
+              ? { status: "ok", keys: read.keys }
+              : { status: "unavailable", reason: read.reason };
+          },
+          payloads: {
+            readImmutable: async () => ({ status: "not_found" }),
+          },
+        }),
+        // Never reached: the check stops at the segment that is not in storage.
+        replayers: {} as ChainStepReplayers,
+        alarm: (event) => alarms.push(event),
+        report: (summary) => reports.push(summary),
+        now: () => slot.getTime() + 1_000,
+      });
+      await job.candidates(slot, new AbortController().signal);
+      return { alarms, summary: reports[0] };
+    };
+    const kept = async () => {
+      await db.exec("SET LOCAL ROLE ductus_evidence");
+      try {
+        return (
+          await db.query(
+            `SELECT evidence_package_id AS id, outcome FROM evidence.chain_part_check
+              ORDER BY checked_at`,
+          )
+        ).rows;
+      } finally {
+        await db.exec("RESET ROLE");
+      }
+    };
+
+    // Not signed yet: counted as waiting for the signer, never as checked.
+    const unsigned = await night(DOMAIN);
+    expect(unsigned.alarms).toEqual([]);
+    expect(unsigned.summary).toMatchObject({ checked: 0, broken: 0, pendingSegments: 1 });
+    expect(await kept()).toEqual([]);
+
+    const signing = createReceiptSigningWorker({
+      queue: createPendingReceiptQueue(worker as never),
+      store: createPendingReceiptStore(worker as never),
+      objects: createPendingReceiptObjectSource(worker as never),
+      locator: {
+        storageRefFor: async () => ({ status: "ok", storageRef: "synthetic://pkg-a/request-1" }),
+      },
+      presence: { headImmutable: async () => ({ status: "present" }) },
+      signer: port.provider,
+      log: () => undefined,
+      config: { signTimeoutMs: 5_000 },
+    });
+    expect((await signing.runPass())?.summary.receipts.signed).toBe(1);
+
+    // Another domain does not see the work.
+    expect((await night(OTHER_DOMAIN)).summary).toMatchObject({ checked: 0, broken: 0 });
+    expect(await kept()).toEqual([]);
+
+    // A failed part that never counted as checked needs no row: it stays first in line and is
+    // checked, and raises the alarm, again after a restart.
+    for (let restart = 0; restart < 2; restart += 1) {
+      const broken = await night(DOMAIN);
+      expect(broken.alarms).toEqual([
+        expect.objectContaining({
+          evidencePackageId: "pkg-a",
+          problem: "invalid_segment",
+          at: { segment: 1, sequence: null, detail: null },
+        }),
+      ]);
+      expect(broken.summary).toMatchObject({ checked: 1, broken: 1, unverified: 0 });
+      expect(await kept()).toEqual([]);
+    }
   } finally {
     await db.close();
   }

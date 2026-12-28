@@ -1,6 +1,6 @@
 // DAN-822-1: the bounds of the retry decision hold for every valid policy,
 // whatever the attempt number and the random value. Every value is invented.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -25,8 +25,8 @@ const attempt = fc.oneof(fc.integer({ min: -2, max: 12 }), fc.double(), fc.const
 const random = fc.oneof(fc.double({ min: 0, max: 1, maxExcluded: true }), fc.double());
 
 describe("signature retry bounds", () => {
-  it("every delay is an integer in [1, maxDelayMs]", () => {
-    fc.assert(
+  it("every delay is an integer in [1, maxDelayMs]", async () => {
+    await fc.assert(
       fc.property(policy, attempt, random, (p, a, r) => {
         const ms = signatureRetryDelayMs(a, p, r);
         expect(Number.isSafeInteger(ms) && ms >= 1 && ms <= p.maxDelayMs).toBe(true);
@@ -34,8 +34,8 @@ describe("signature retry bounds", () => {
     );
   });
 
-  it("a transient reply on attempt maxAttempts or later is never retried", () => {
-    fc.assert(
+  it("a transient reply on attempt maxAttempts or later is never retried", async () => {
+    await fc.assert(
       fc.property(
         policy,
         fc.integer({ min: 0, max: 20 }),

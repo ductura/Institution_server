@@ -66,6 +66,8 @@ export type BinaryContentType =
   | "audio/mp4"
   | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   | "text/csv"
+  /** PODUDARNOST-SRV: a sandboxed copy of a source page (SOURCE_COPY_POLICY). */
+  | "text/html"
   /** STU-KALENDAR-VEZA: an iCalendar feed (RFC 5545). */
   | "text/calendar"
   | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -312,11 +314,14 @@ export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
 
 /**
  * Teacher routes the teacher setting gates with their own refusal, not a
- * problem body: evidence.replay.post answers {status: "forbidden"},
+ * problem body: evidence.replay.post and evidence.replay-authors.post answer {status: "forbidden"},
  * {status: "unauthenticated"} and {status: "unavailable", stage: "context"}
  * (server/http/second-factor-gate.ts), so its contract keeps its own 403.
  */
-export const TEACHER_ROUTE_IDS_OWN_REFUSAL: ReadonlySet<string> = new Set(["evidence.replay.post"]);
+export const TEACHER_ROUTE_IDS_OWN_REFUSAL: ReadonlySet<string> = new Set([
+  "evidence.replay.post",
+  "evidence.replay-authors.post",
+]);
 
 /** Whether the teacher setting gates a route of this access and id at all. */
 function teacherSettingCovers(route: Pick<RouteContract, "access" | "id">): boolean {

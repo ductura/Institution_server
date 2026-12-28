@@ -289,6 +289,8 @@ ALTER TABLE evidence.submission_receipt DISABLE TRIGGER submission_receipt_no_tr
 ALTER TABLE evidence.document_checkpoint DISABLE TRIGGER evidence_checkpoint_no_truncate;
 -- A reconstruction checkpoint (SRV-1503) references the package and is append-only.
 ALTER TABLE evidence.reconstruction_checkpoint DISABLE TRIGGER reconstruction_checkpoint_no_truncate;
+-- A verified part of the writing record (IP-17) references the package too.
+ALTER TABLE evidence.chain_part_check DISABLE TRIGGER chain_part_check_no_truncate;
 -- The access log (080) references the assignment too and is append-only.
 ALTER TABLE audit.access_log DISABLE TRIGGER access_log_no_truncate;
 -- The notice read mark (SRV-06) references the assignment and is append-only.
@@ -313,6 +315,9 @@ ALTER TABLE evidence.assistant_match_explanation DISABLE TRIGGER assistant_match
 -- An exclusion from the report and its restoration (IZVJ-UKLONI-IZVOR-SRV) reference the assignment and are append-only.
 ALTER TABLE evidence.report_exclusion DISABLE TRIGGER report_exclusion_no_truncate;
 ALTER TABLE evidence.report_exclusion_restore DISABLE TRIGGER report_exclusion_restore_no_truncate;
+-- An exclusion of a source of the check and its restoration (PODUDARNOST-IZUZIMANJE-SRV) likewise.
+ALTER TABLE evidence.similarity_exclusion DISABLE TRIGGER similarity_exclusion_no_truncate;
+ALTER TABLE evidence.similarity_exclusion_restore DISABLE TRIGGER similarity_exclusion_restore_no_truncate;
 -- A work's attachment (SRV-10B) references the assignment and is append-only.
 ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
@@ -515,6 +520,8 @@ ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_a
 ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
 ALTER TABLE evidence.report_exclusion ENABLE TRIGGER report_exclusion_no_truncate;
 ALTER TABLE evidence.report_exclusion_restore ENABLE TRIGGER report_exclusion_restore_no_truncate;
+ALTER TABLE evidence.similarity_exclusion ENABLE TRIGGER similarity_exclusion_no_truncate;
+ALTER TABLE evidence.similarity_exclusion_restore ENABLE TRIGGER similarity_exclusion_restore_no_truncate;
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
@@ -562,6 +569,7 @@ ALTER TABLE assistant.conversation ENABLE TRIGGER conversation_no_truncate;
 ALTER TABLE audit.access_log ENABLE TRIGGER access_log_no_truncate;
 ALTER TABLE evidence.submission_receipt ENABLE TRIGGER submission_receipt_no_truncate;
 ALTER TABLE evidence.submission_receipt_issuance ENABLE TRIGGER submission_receipt_issuance_no_truncate;
+ALTER TABLE evidence.chain_part_check ENABLE TRIGGER chain_part_check_no_truncate;
 ALTER TABLE evidence.reconstruction_checkpoint ENABLE TRIGGER reconstruction_checkpoint_no_truncate;
 ALTER TABLE evidence.document_checkpoint ENABLE TRIGGER evidence_checkpoint_no_truncate;
 ALTER TABLE evidence.submission ENABLE TRIGGER evidence_submission_no_truncate;

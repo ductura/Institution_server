@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EDIT_STEP_FORMAT_V1 } from "../document/index.ts";
@@ -448,8 +448,8 @@ describe("evidence segment v4: closed set (fast-check)", () => {
     pasteOrigin: origin,
   };
 
-  it("refuses any key outside the closed set at every level", () => {
-    fc.assert(
+  it("refuses any key outside the closed set at every level", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...Object.keys(levels)),
         fc.string({ minLength: 1, maxLength: 24 }),
@@ -465,13 +465,13 @@ describe("evidence segment v4: closed set (fast-check)", () => {
     );
   });
 
-  it("refuses an import id that is not a canonical lower-case UUID v4", () => {
-    fc.assert(
+  it("refuses an import id that is not a canonical lower-case UUID v4", async () => {
+    await fc.assert(
       fc.property(fc.uuid({ version: [1, 2, 3, 5, 6, 7, 8] }), (id) => {
         return !isEvidenceSegment(mutated((v) => (event(v, 1).importId = id)));
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.uuid({ version: 4 }), (id) => {
         expect(isEvidenceSegment(mutated((v) => (event(v, 1).importId = id)))).toBe(true);
         expect(isEvidenceSegment(mutated((v) => (event(v, 1).importId = id.toUpperCase())))).toBe(

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -214,8 +214,8 @@ function mayConfirm(c: Case): boolean {
 }
 
 describe("import confirmation: properties over every input class", () => {
-  it("confirms exactly when §5 allows it", () => {
-    fc.assert(
+  it("confirms exactly when §5 allows it", async () => {
+    await fc.assert(
       fc.property(anyCase, (c) => {
         expect(decideImportConfirmation(c.record, c.request, c.context).kind === "confirm").toBe(
           mayConfirm(c),
@@ -224,8 +224,8 @@ describe("import confirmation: properties over every input class", () => {
     );
   });
 
-  it("P4: any identity difference or empty identity answers NOT_FOUND, whatever else is drawn", () => {
-    fc.assert(
+  it("P4: any identity difference or empty identity answers NOT_FOUND, whatever else is drawn", async () => {
+    await fc.assert(
       fc.property(anyCase, (c) => {
         fc.pre(!sameIdentity(c));
         expect(decideImportConfirmation(c.record, c.request, c.context)).toEqual({
@@ -236,13 +236,13 @@ describe("import confirmation: properties over every input class", () => {
     );
   });
 
-  it("P1/P8: a confirmed import with the same valid hash returns its one event under any context", () => {
+  it("P1/P8: a confirmed import with the same valid hash returns its one event under any context", async () => {
     const context = fc.record({
       nowMs: time,
       currentRevision: revision,
       importAllowed: fc.boolean(),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(
         hex64,
         revision,
@@ -272,8 +272,8 @@ describe("import confirmation: properties over every input class", () => {
     );
   });
 
-  it("P2: a request hash that is not the stored valid hash is never confirmed or answered with an event", () => {
-    fc.assert(
+  it("P2: a request hash that is not the stored valid hash is never confirmed or answered with an event", async () => {
+    await fc.assert(
       fc.property(anyCase, (c) => {
         fc.pre(
           sameIdentity(c) &&
@@ -285,8 +285,8 @@ describe("import confirmation: properties over every input class", () => {
     );
   });
 
-  it("a decision carries a code or an event id only, and leaves its inputs unchanged", () => {
-    fc.assert(
+  it("a decision carries a code or an event id only, and leaves its inputs unchanged", async () => {
+    await fc.assert(
       fc.property(anyCase, (c) => {
         const before = JSON.stringify(c);
         const result = decideImportConfirmation(c.record, c.request, c.context);

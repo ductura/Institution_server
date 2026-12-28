@@ -84,6 +84,7 @@ import {
   createDownloadsManifestRoute,
   createEvidenceCommitRouteFor,
   createEvidenceOpenRoute,
+  createEvidenceReplayAuthorsRouteFor,
   createEvidenceReplayRouteFor,
   createTeamChangesRouteFor,
   createSubmissionRouteFor,
@@ -293,6 +294,7 @@ import {
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
+  createWorkSimilarityRoutesFor,
   createLti13RoutesFor,
   lti13ConfigFrom,
   createAiTransferRoutesFor,
@@ -489,6 +491,11 @@ const SESSION_ROUTES = {
   },
   "evidence.replay.post": {
     path: "/api/v1/evidence/replay",
+    body: () => ({ documentId: randomUUID(), from: 0 }),
+    live: 404,
+  },
+  "evidence.replay-authors.post": {
+    path: "/api/v1/evidence/replay-authors",
     body: () => ({ documentId: randomUUID(), from: 0 }),
     live: 404,
   },
@@ -2666,6 +2673,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // PODUDARNOST-POSTAVKE-SRV: the session before the relation and before the switch.
+  "teacher.assignment-similarity.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/similarity-settings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-similarity.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/similarity-settings`,
+    body: () => ({
+      own: false,
+      categories: ["uncited"],
+      minWords: 8,
+      minSource: 0,
+      without: null,
+    }),
+    live: 404,
+  },
   "teacher.assignment-milestones.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/milestones`,
@@ -3234,6 +3260,42 @@ const SESSION_ROUTES = {
     method: "POST",
     path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions/7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51/restore",
     body: () => ({ text: "Vraćam u izvještaj." }),
+    live: 404,
+  },
+  // PODUDARNOST-IZUZIMANJE-SRV: the check is off here, so a live session is told so and nothing is written.
+  "work.similarity-exclusions.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity/exclusions",
+    body: () => ({
+      sourceId: "1f43cecceb48b245",
+      reason: "assignment_template",
+      text: "Predložak zadatka.",
+    }),
+    live: 503,
+  },
+  "work.similarity-exclusion-restore.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity/exclusions/7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51/restore",
+    body: () => ({ text: "Vraćam u izvještaj." }),
+    live: 503,
+  },
+  // PODUDARNOST-SRV: the same on the similarity check, before the switch says it is off.
+  "work.similarity.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity",
+    body: () => undefined,
+    live: 200,
+  },
+  "work.similarity.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity",
+    body: () => undefined,
+    live: 503,
+  },
+  "work.similarity-source.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/similarity/sources/1f43cecceb48b245",
+    body: () => undefined,
     live: 404,
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: the same on the student's explanation of a finding.
@@ -6594,6 +6656,7 @@ const FACTORIES = [
   "createOriginCompositionRoutesFor",
   "createAssistantMatchRoutesFor",
   "createReportExclusionRoutesFor",
+  "createWorkSimilarityRoutesFor",
   "createLti13RoutesFor",
   "createAiTransferRoutesFor",
   "createInputRhythmRoutesFor",
@@ -6701,6 +6764,7 @@ const FACTORIES = [
   // PASTE-IZVOR-SRV: and once more, for evidence.commit-paste.post.
   "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
+  "createEvidenceReplayAuthorsRouteFor",
   "createTeamChangesRouteFor",
   "createWorkVersionsRouteFor",
   "createWorkVersionsSecondRouteFor",
@@ -6943,6 +7007,7 @@ const MOUNTED = [
   ...createOriginCompositionRoutesFor(databases.main),
   ...createAssistantMatchRoutesFor(databases.main),
   ...createReportExclusionRoutesFor(databases.main),
+  ...createWorkSimilarityRoutesFor(databases.main, {}),
   ...createLti13RoutesFor(databases.main, { config: LTI13_CONFIG }),
   ...createAiTransferRoutesFor(databases.main),
   ...createInputRhythmRoutesFor(databases.main),
@@ -7072,6 +7137,7 @@ const MOUNTED = [
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
+  createEvidenceReplayAuthorsRouteFor(databases.main, evidenceDeps),
   createTeamChangesRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
   createWorkVersionsSecondRouteFor(databases.main),

@@ -1,0 +1,496 @@
+{
+  "route": "work.similarity.get",
+  "vectors": [
+    {
+      "name": "done",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "done",
+          "revision": 3,
+          "submitted": true,
+          "report": {
+            "text": "Uvod. Građani srednje velikih gradova sve rjeđe koriste autobus za svakodnevne odlaske na posao.\nLiteratura\nHorvatić, L. (2021). Javni prijevoz.",
+            "percent": 92.9,
+            "matchedWords": 13,
+            "countedWords": 14,
+            "checkedAt": "2026-12-26T10:00:00.000Z",
+            "sources": [
+              {
+                "id": "1f43cecceb48b245",
+                "title": "Javni prijevoz i navike građana",
+                "author": "Horvatić, Lada",
+                "year": 2021,
+                "url": "https://izvor.example.invalid/promet",
+                "words": 13,
+                "readAt": "2026-12-26T09:59:00.000Z"
+              }
+            ],
+            "matches": [
+              {
+                "sourceId": "1f43cecceb48b245",
+                "category": "uncited",
+                "start": 6,
+                "end": 95,
+                "same": [
+                  {
+                    "start": 6,
+                    "end": 95
+                  }
+                ],
+                "words": 13,
+                "source": {
+                  "before": "Sažetak. ",
+                  "text": "Građani srednje velikih gradova sve rjeđe koriste autobus za svakodnevne odlaske na posao",
+                  "after": ". Slijede nalazi.",
+                  "same": [
+                    {
+                      "start": 0,
+                      "end": 89
+                    }
+                  ],
+                  "page": null
+                },
+                "copy": {
+                  "part": "page",
+                  "fragment": "ductura-n0"
+                }
+              }
+            ],
+            "notCompared": [
+              {
+                "kind": "bibliography",
+                "start": 97,
+                "end": 144
+              }
+            ],
+            "internet": {
+              "running": false,
+              "passages": 2,
+              "notSearched": 0,
+              "pages": 5,
+              "wholeWeb": true
+            },
+            "references": {
+              "entries": 1,
+              "found": [
+                {
+                  "start": 108,
+                  "end": 144,
+                  "title": "Javni prijevoz",
+                  "author": "Horvatić, Lana",
+                  "year": 2021,
+                  "url": "https://hrcak.example.invalid/1",
+                  "otherYear": false,
+                  "retraction": null
+                }
+              ],
+              "foreign": "done"
+            }
+          },
+          "exclusions": [],
+          "share": {
+            "percent": 92.9,
+            "matchedWords": 13
+          },
+          "settings": {
+            "categories": ["uncited", "cited-without-quotes"],
+            "minWords": 15,
+            "minSource": 1,
+            "without": null,
+            "setAt": "2026-12-27T08:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "done-source-excluded",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "done",
+          "revision": 3,
+          "submitted": true,
+          "report": {
+            "text": "Uvod. Građani srednje velikih gradova sve rjeđe koriste autobus za svakodnevne odlaske na posao.\nLiteratura\nHorvatić, L. (2021). Javni prijevoz.",
+            "percent": 92.9,
+            "matchedWords": 13,
+            "countedWords": 14,
+            "checkedAt": "2026-12-26T10:00:00.000Z",
+            "sources": [
+              {
+                "id": "1f43cecceb48b245",
+                "title": "Javni prijevoz i navike građana",
+                "author": "Horvatić, Lada",
+                "year": 2021,
+                "url": "https://izvor.example.invalid/promet",
+                "words": 13,
+                "readAt": "2026-12-26T09:59:00.000Z"
+              }
+            ],
+            "matches": [
+              {
+                "sourceId": "1f43cecceb48b245",
+                "category": "uncited",
+                "start": 6,
+                "end": 95,
+                "same": [
+                  {
+                    "start": 6,
+                    "end": 95
+                  }
+                ],
+                "words": 13,
+                "source": {
+                  "before": "Sažetak. ",
+                  "text": "Građani srednje velikih gradova sve rjeđe koriste autobus za svakodnevne odlaske na posao",
+                  "after": ". Slijede nalazi.",
+                  "same": [
+                    {
+                      "start": 0,
+                      "end": 89
+                    }
+                  ],
+                  "page": null
+                },
+                "copy": {
+                  "part": "page",
+                  "fragment": "ductura-n0"
+                }
+              }
+            ],
+            "notCompared": [
+              {
+                "kind": "bibliography",
+                "start": 97,
+                "end": 144
+              }
+            ],
+            "internet": {
+              "running": false,
+              "passages": 2,
+              "notSearched": 0,
+              "pages": 5,
+              "wholeWeb": true
+            },
+            "references": null
+          },
+          "exclusions": [
+            {
+              "exclusionId": "7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c52",
+              "source": {
+                "id": "1f43cecceb48b245",
+                "title": "Javni prijevoz i navike građana",
+                "url": "https://izvor.example.invalid/promet"
+              },
+              "reason": "quotation",
+              "text": "Citirani dio s navodom izvora.",
+              "excludedBy": {
+                "name": null,
+                "role": "mentor"
+              },
+              "excludedAt": "2026-12-19T09:05:00.000Z",
+              "restoration": null
+            }
+          ],
+          "share": {
+            "percent": 0,
+            "matchedWords": 0
+          },
+          "settings": null
+        }
+      }
+    },
+    {
+      "name": "off",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "off"
+        }
+      }
+    },
+    {
+      "name": "not-submitted",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "not_submitted"
+        }
+      }
+    },
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "none",
+          "revision": 2,
+          "submitted": false,
+          "settings": null
+        }
+      }
+    },
+    {
+      "name": "running",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "running",
+          "revision": 3,
+          "submitted": true,
+          "settings": null
+        }
+      }
+    },
+    {
+      "name": "failed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "failed",
+          "revision": 3,
+          "submitted": true,
+          "settings": null
+        }
+      }
+    },
+    {
+      "name": "outdated",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "outdated",
+          "revision": 4,
+          "submitted": false,
+          "settings": null
+        }
+      }
+    },
+    {
+      "name": "unreadable",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "state": "unreadable",
+          "revision": 3,
+          "submitted": true,
+          "reason": "too_little_text",
+          "settings": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000002000"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000002001"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000002003"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f308a",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
+    }
+  ]
+}

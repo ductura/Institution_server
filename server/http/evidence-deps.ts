@@ -44,7 +44,7 @@ import { kmsProblems, kmsSettings, type KmsSettings } from "../settings/index.ts
 
 import type { Databases } from "./databases.ts";
 import { createEvidenceCommitRoute } from "./evidence-commit.ts";
-import { createEvidenceReplayRoute } from "./evidence-replay.ts";
+import { createEvidenceReplayAuthorsRoute, createEvidenceReplayRoute } from "./evidence-replay.ts";
 import type { Route } from "./router.ts";
 import { createTeamChangesGate } from "./team-changes-gate.ts";
 import { createTeamChangesRoute } from "./team-changes.ts";
@@ -232,6 +232,18 @@ export function createEvidenceReplayRouteFor(
   deps: Pick<EvidenceIngestDependencies, "payloads">,
 ): Route {
   return createEvidenceReplayRoute({
+    actorReader: main.actorReader,
+    withActor: main.withActor,
+    payloads: deps.payloads,
+  });
+}
+
+/** IP-13: the replay with the author of each segment, over the same reads. */
+export function createEvidenceReplayAuthorsRouteFor(
+  main: Databases["main"],
+  deps: Pick<EvidenceIngestDependencies, "payloads">,
+): Route {
+  return createEvidenceReplayAuthorsRoute({
     actorReader: main.actorReader,
     withActor: main.withActor,
     payloads: deps.payloads,

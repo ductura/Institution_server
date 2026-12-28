@@ -4,7 +4,7 @@
 // code points, and the same bytes for the same chain. The chain is built from
 // a model kept apart from the module: blocks as lists of code points, each
 // with the category of the event that put it in. Text is invented.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { EDIT_STEP_FORMAT_V1, revisionZeroDocument } from "../document/index.ts";
@@ -165,8 +165,8 @@ function documentOf(blocks: readonly Block[]): unknown {
 }
 
 describe("computeProvenanceShare over random chains", () => {
-  it("counts every code point once, in the category of the event that put it in", () => {
-    fc.assert(
+  it("counts every code point once, in the category of the event that put it in", async () => {
+    await fc.assert(
       fc.property(fc.array(op, { maxLength: 40 }), (ops) => {
         const { events, blocks } = chain(ops);
         const input = {
@@ -201,8 +201,8 @@ describe("computeProvenanceShare over random chains", () => {
     );
   });
 
-  it("gives no share when the submitted document differs from the chain", () => {
-    fc.assert(
+  it("gives no share when the submitted document differs from the chain", async () => {
+    await fc.assert(
       fc.property(fc.array(op, { minLength: 1, maxLength: 30 }), fc.nat(), (ops, pick) => {
         const { events, blocks } = chain(ops);
         const target = blocks[pick % blocks.length]!;

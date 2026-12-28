@@ -279,6 +279,12 @@ export type {
   ReceiptKeysRead,
 } from "./pending-receipt-signing.ts";
 export type {
+  ReplayAuthorName,
+  ReplayAuthorReader,
+  ReplayAuthorsResult,
+  ReplaySegmentAuthor,
+} from "./replay-authors.ts";
+export type {
   ReplayCheckpointsResult,
   ReplayHead,
   ReplayResolutionMark,
@@ -545,6 +551,7 @@ export {
   type PendingReceiptObjectRead,
   type PendingReceiptObjectSource,
 } from "./receipts/index.ts";
+export { createReplayAuthorReader } from "./replay-authors.ts";
 export {
   createReplayResolutionReader,
   createReplaySessionReader,
@@ -1483,6 +1490,17 @@ export {
   type AssistantMatchFound,
   type AssistantMatchListOutcome,
 } from "./assistant-match/index.ts";
+// PODUDARNOST-SRV (D-260): the version of a work whose similarity is checked.
+export {
+  createSimilarityExclusions,
+  createSimilaritySettings,
+  createSimilarityWorkReader,
+  type SimilarityExclusionRecord,
+  type SimilarityExclusions,
+  type SimilaritySettingsStore,
+  type SimilarityWork,
+  type SimilarityWorkReader,
+} from "./work-similarity/index.ts";
 export {
   createReportExclusions,
   type ReportExclusionInput,

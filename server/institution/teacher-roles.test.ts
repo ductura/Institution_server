@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
@@ -187,7 +187,7 @@ describe("teacherRolesOf", () => {
     ]);
   });
 
-  it("keeps each list a permutation of its rows, in an order that does not depend on the input order", () => {
+  it("keeps each list a permutation of its rows, in an order that does not depend on the input order", async () => {
     const names = fc.option(
       fc.record({
         given_name: fc.constantFrom("Ana", "Bor", "Čedo", "Ivo"),
@@ -211,7 +211,7 @@ describe("teacherRolesOf", () => {
           return pending ? candidate(n, pair) : teacher(n, { ...pair, for_review: mark });
         }),
       );
-    fc.assert(
+    await fc.assert(
       fc.property(rows, fc.func(fc.integer()), (input, key) => {
         const shuffled = [...input].sort((a, b) => key(a.user_id) - key(b.user_id));
         const first = teacherRolesOf(input);

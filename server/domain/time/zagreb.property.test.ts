@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { zagrebInstant, zagrebLocalMinute, zagrebWall } from "./zagreb.ts";
@@ -37,18 +37,18 @@ afterEach(() => {
 });
 
 describe.each(["America/New_York", "Asia/Tokyo"])("Zagreb time with TZ=%s", (zone) => {
-  it("reads the wall clock the IANA zone reads", () => {
+  it("reads the wall clock the IANA zone reads", async () => {
     vi.stubEnv("TZ", zone);
-    fc.assert(
+    await fc.assert(
       fc.property(minutes, (epochMs) => {
         expect(zagrebWall(epochMs)).toEqual(iana(epochMs));
       }),
     );
   });
 
-  it("turns the minute a field shows back into the same instant, except the second repeated autumn hour", () => {
+  it("turns the minute a field shows back into the same instant, except the second repeated autumn hour", async () => {
     vi.stubEnv("TZ", zone);
-    fc.assert(
+    await fc.assert(
       fc.property(minutes, (epochMs) => {
         const iso = new Date(epochMs).toISOString();
         const back = zagrebInstant(zagrebLocalMinute(iso));

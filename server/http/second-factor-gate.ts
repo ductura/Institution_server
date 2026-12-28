@@ -13,8 +13,9 @@
 // forbidden was declared, the owner's decision of 18 December 2026). The
 // signed_in routes of SIGNED_IN_TEACHER_ROUTE_IDS that give a teacher content
 // of students are gated the same way; a route on both lists (a mentor
-// substitution) asks while either setting asks. evidence.replay.post
-// (TEACHER_ROUTE_IDS_OWN_REFUSAL) is gated too, but answers its own refusals:
+// substitution) asks while either setting asks. evidence.replay.post and
+// evidence.replay-authors.post (TEACHER_ROUTE_IDS_OWN_REFUSAL) are gated too,
+// but answer their own refusals:
 // {status: "unauthenticated"}, {status: "unavailable", stage: "context"} and
 // {status: "forbidden"} without a reason (private finding 133).
 //
@@ -96,7 +97,7 @@ function forbiddenOf(id: string): ErrorSpec {
   return spec;
 }
 
-/** The refusals of a route gated with its own refusal (evidence.replay.post). */
+/** The refusals of a route gated with its own refusal (the two replay reads). */
 function ownRefusals(route: Route) {
   type Response = Parameters<Route["handle"]>[1];
   const send = (response: Response, answer: EvidenceAnswer) =>

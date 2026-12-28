@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   CURRENT_PURPOSE_CATALOG_VERSION,
@@ -138,8 +138,8 @@ describe("unknown version", () => {
     expect(parsePurpose(version, "proofreading")).toEqual(reason);
   });
 
-  it("rejects every value that is not 1 or 2", () => {
-    fc.assert(
+  it("rejects every value that is not 1 or 2", async () => {
+    await fc.assert(
       fc.property(
         fc.anything({ withBigInt: true, withBoxedValues: true }).filter((v) => v !== 1 && v !== 2),
         (version) => {
@@ -193,9 +193,9 @@ describe("unknown purpose", () => {
 
   it.each(PURPOSE_CATALOG_VERSIONS)(
     "version %i rejects every string that is not one of its keys",
-    (version) => {
+    async (version) => {
       const keys = new Set(catalog(version).map((e) => e.key));
-      fc.assert(
+      await fc.assert(
         fc.property(
           fc
             .oneof(
@@ -212,8 +212,8 @@ describe("unknown purpose", () => {
     },
   );
 
-  it("rejects every non-string key", () => {
-    fc.assert(
+  it("rejects every non-string key", async () => {
+    await fc.assert(
       fc.property(
         fc.anything({ withBoxedValues: true }).filter((v) => typeof v !== "string"),
         (key) => {

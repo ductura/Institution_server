@@ -26,6 +26,16 @@ export const FAILURE_STYLE_HASH = `'sha256-${createHash("sha256").update(FAILURE
  */
 export const CONTENT_SECURITY_POLICY = `default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; style-src ${FAILURE_STYLE_HASH}`;
 
+/**
+ * PODUDARNOST-SRV: the policy of the copy of somebody else's page
+ * (work.similarity-source.get). "sandbox" gives it an origin of its own, so it
+ * reads no cookie, storage or API of ours and runs no script; its styles and
+ * pictures come from https. A route may only ask for this fixed policy
+ * (useSourceCopyPolicy), never write one.
+ */
+export const SOURCE_COPY_POLICY =
+  "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src https: data:; style-src https: 'unsafe-inline'; font-src https: data:; form-action 'none'; frame-ancestors 'none'";
+
 /** Camera, microphone and location off, with the other powerful features. */
 export const PERMISSIONS_POLICY =
   "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), display-capture=(), clipboard-write=(self)";
@@ -73,6 +83,11 @@ export function enforcedHeaders(
 }
 
 const enforcing = new WeakSet<ServerResponse>();
+const sourceCopies = new WeakSet<ServerResponse>();
+/** This response is the copy of a source page and is served under SOURCE_COPY_POLICY. */
+export function useSourceCopyPolicy(response: ServerResponse): void {
+  sourceCopies.add(response);
+}
 const isEnforced = (name: unknown): boolean =>
   typeof name === "string" && ENFORCED_HEADER_NAMES.includes(name.toLowerCase());
 
@@ -118,6 +133,9 @@ export function enforceSecurityHeaders(response: ServerResponse, mode: SecurityM
       const last = args.length - 1;
       if (last >= 1 && typeof args[last] !== "string") args[last] = withoutEnforced(args[last]);
       for (const { key, value } of headers) this.setHeader(key, value);
+      // Only a success: a problem body answered after all keeps the policy of the API.
+      const status = typeof args[0] === "number" ? args[0] : this.statusCode;
+      if (sourceCopies.has(this) && status === 200) this.setHeader(CSP_HEADER, SOURCE_COPY_POLICY);
       if (mode.local) this.removeHeader(HSTS_HEADER);
       if (mode.staging !== true) this.removeHeader(DEPLOYMENT_HEADER);
     }

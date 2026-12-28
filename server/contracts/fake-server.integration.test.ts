@@ -370,16 +370,19 @@ describe("fake server over HTTP", () => {
     // RITAM-ROK-SRV: institution.admin-rhythm-unit.put five.
     // HR-1: sources.hrcak-search.post five, as sources.search.post.
     // FAK-10-SRV: institution.admin-ai-record.put and admin-ai-record-check.post ten.
+    // IP-13: evidence.replay-authors.post two, as evidence.replay.post.
     // OC-50: teacher.work-rubric-passages-for-version.put five.
     // STE-UPI-1-SRV: teacher.questionnaire-results.post and .delete five each.
     // IDN-1-SRV: institution.study-status.post five.
     // ED-POB-26-SRV: student.work-source-records.put and .import.post five each.
     // OC-55: work.interview-question-close.post two (the two wrong lengths); OC-54: work.interview-question-criterion.put two.
+    // PODUDARNOST-SRV: work.similarity.post five; PODUDARNOST-IZUZIMANJE-SRV: the exclusion and its restoration five each;
+    // PODUDARNOST-POSTAVKE-SRV: teacher.assignment-similarity.put five.
     // ED-POB-54: work.version-note.put five.
     // ED-POB-120-SRV: work.imports.preview-lists.post five.
     // UVOZ-PREGLED-BEZ-SLIKA-SRV: work.imports.review.post five.
     // profile.appearance.put: five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2186);
+    expect(VECTORS.length - overHttp.length).toBe(2208);
     expect(
       VECTORS.filter(
         (v) =>
@@ -431,6 +434,7 @@ describe("fake server over HTTP", () => {
     ["POST", "/api/v1/profile/interface-locale", 501, "not_implemented"],
     ["DELETE", "/api/v1/health", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/replay", 405, "method_not_allowed"],
+    ["GET", "/api/v1/evidence/replay-authors", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/replay/extra", 404, "not_found"],
     ["GET", "/api/v1/evidence/team-changes", 405, "method_not_allowed"],
     ["GET", "/api/v1/evidence/commit", 405, "method_not_allowed"],

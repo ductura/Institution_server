@@ -10,6 +10,8 @@ Izvor (`ChainSource`) daje odsječke, glavu i ključeve odmah, a potvrde i poče
 
 `verifyEvidenceChainInParts(source, replayers)` ista je provjera kad odsječci stižu u dijelovima (`ChainPartsSource`): u memoriji je najviše jedan dio, sljedeći se traži tek kad je prethodni provjeren, a `verifyEvidenceChainSource` je isto s jednim dijelom. Ishod ne ovisi o tome gdje su dijelovi odrezani. Zato prekid u jednom dijelu ne završava provjeru: kasniji dijelovi provjeravaju se još samo za korake koji su prije koraka tog prekida, jer bi njih prolaz u jednom komadu našao prvi. Provjeru odmah završava samo prekid u vezi odsječaka.
 
+`verifyEvidenceChainPart(source, replayers, verifyReceipt?)` provjerava jedan dio lanca zasebno (IP-17): izvor uz odsječke daje spremljeni dokument s početka dijela te hash i potvrdu odsječka prije njega. Dokument vrijedi samo ako mu se hash slaže s krajem tog odsječka. Unutar dijela provjere su iste kao gore. Rezultat nosi i završni dokument i otisak zadnje potvrde, od kojih počinje sljedeći dio. Rad je provjeren tek kad su provjereni svi dijelovi od revizije 0 do glave, bez praznine.
+
 ## Tko ga zove
 
 `scripts/evidence-verify/chain.ts` i `server/evidence/nightly-check`.
@@ -20,7 +22,7 @@ Nikakve: radi nad bajtovima koje mu preda pozivatelj.
 
 ## Što izvozi
 
-`verifyEvidenceChainSource`, `verifyEvidenceChainInParts`, `chainStepReplayers` i tipove `ChainSource`, `ChainPartsSource`, `ChainRead`, `ChainReadProblem`, `ChainVerifyProblem`, `ChainVerifyResult`, `ChainVerifySummary`, `ChainBreak`, `ChainStepReplayers`.
+`verifyEvidenceChainSource`, `verifyEvidenceChainInParts`, `verifyEvidenceChainPart`, `chainStepReplayers` i tipove `ChainSource`, `ChainPartsSource`, `ChainRead`, `ChainReadProblem`, `ChainVerifyProblem`, `ChainVerifyResult`, `ChainVerifySummary`, `ChainBreak`, `ChainStepReplayers`.
 
 ## Što ne smije uvoziti
 

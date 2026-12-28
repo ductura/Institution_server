@@ -77,6 +77,7 @@ import {
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
+  createWorkSimilarityRoutesFor,
   createLti13RoutesFor,
   lti13ConfigFrom,
   lti13Problems,
@@ -327,6 +328,7 @@ import {
   createWebAuthnRoutesFor,
   createTotpRoutesFor,
   createEvidenceOpenRoute,
+  createEvidenceReplayAuthorsRouteFor,
   createEvidenceReplayRouteFor,
   createTeamChangesRouteFor,
   createSubmissionRouteFor,
@@ -718,6 +720,8 @@ async function main(): Promise<void> {
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
       ...createReportExclusionRoutesFor(databases.main),
+      // PODUDARNOST-SRV (D-260): the similarity check; only in local development with the fake identity.
+      ...createWorkSimilarityRoutesFor(databases.main, process.env),
       // LTI13-SRV: the LTI 1.3 tool for Merlin and Moodle; off unless its three secrets are set.
       ...createLti13RoutesFor(databases.main, { config: LTI13_CONFIG }),
       ...createAiTransferRoutesFor(databases.main),
@@ -914,6 +918,7 @@ async function main(): Promise<void> {
       createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
       // DAN-818: one replay page, read from the same storage as commit writes.
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
+      createEvidenceReplayAuthorsRouteFor(databases.main, evidenceDeps),
       createTeamChangesRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.
       createWorkVersionsRouteFor(databases.main),

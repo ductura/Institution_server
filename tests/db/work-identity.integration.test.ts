@@ -348,6 +348,7 @@ const ANSWER_THE_LABEL = [
   "work.revision-plan-marks.get",
   "work.revision-plans.get",
   "work.seen-by-student.get",
+  "work.similarity.get",
   "work.studio-assessments.get",
   "work.studio-exchange.get",
   "work.submission-acceptance.get",
@@ -481,17 +482,25 @@ describe("the ids in the answers of the real server", () => {
         return { id, status, answer };
       });
     expect(answers(withReal)).toEqual(answers(withUnknown));
-    // These have always refused a work out of reach with 403; the others say 404.
-    const refused = withReal
+    // With similarity disabled the route never looks up a work. For a real id,
+    // a label and an unknown id it must return only the same switch state.
+    for (const seen of [withReal, withLabels, withUnknown]) {
+      const read = seen.find(({ id }) => id === "work.similarity.get")!;
+      expect(read.status).toBe(200);
+      expect(JSON.parse(read.answer)).toEqual({ state: "off" });
+    }
+    // Other reads of a work out of reach have always answered with 403 or 404.
+    const non404 = withReal
       .filter(({ id, status }) => SWITCHED_READS.includes(id) && status !== 404)
       .map(({ id, status }) => [id, status]);
-    expect(Object.fromEntries(refused)).toEqual({
+    expect(Object.fromEntries(non404)).toEqual({
       "institution.work-work-language.get": 403,
       "live.document.get": 403,
       "work.consultation-slot-details.get": 403,
       "work.consultation-slots.get": 403,
       "work.interview-pdf.get": 403,
       "work.interview.get": 403,
+      "work.similarity.get": 200,
     });
   });
 

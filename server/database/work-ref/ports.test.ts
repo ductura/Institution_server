@@ -10,6 +10,7 @@ import { createFacultyThresholds } from "../faculty-thresholds/index.ts";
 import { createImports } from "../import/index.ts";
 import {
   createLiveStates,
+  createReplayAuthorReader,
   createReplayResolutionReader,
   createReplaySessionReader,
   createReplaySource,
@@ -32,6 +33,7 @@ import {
   createSummaryStepsNotReceivedReader,
 } from "../replay-steps-not-received/index.ts";
 import { createReportExclusions } from "../report-exclusions/index.ts";
+import { createSimilarityExclusions } from "../work-similarity/index.ts";
 import { createReviewFlagsReader } from "../review-flags/index.ts";
 import { readWorkCitationStyle, readWorkSubmissionCitationStyles } from "../settings/index.ts";
 import { createSourceNotebook } from "../source-notebook/index.ts";
@@ -163,6 +165,9 @@ const ACTS: readonly Act[] = [
   ...port("replay restores", (w) => createReplayRestoreReader(w, "t"), {
     read: (s) => s.readRestores(LABEL),
   }),
+  ...port("replay authors", (w) => createReplayAuthorReader(w, "t"), {
+    read: (s) => s.readAuthors(LABEL),
+  }),
   ...port("replay resolutions", (w) => createReplayResolutionReader(w, "t"), {
     read: (s) => s.readResolutions(LABEL),
   }),
@@ -189,6 +194,16 @@ const ACTS: readonly Act[] = [
     exclude: (s) =>
       s.exclude("t", LABEL, {
         target: { kind: "origin_segment", revision: 1, blockId: "blok-1", start: 0, end: 7 },
+        reason: "quotation",
+        text: "Izmišljeni razlog.",
+      }),
+    restore: (s) => s.restore("t", LABEL, ID, "Izmišljeni razlog."),
+  }),
+  ...port("similarity exclusions", createSimilarityExclusions, {
+    list: (s) => s.list("t", LABEL),
+    exclude: (s) =>
+      s.exclude("t", LABEL, {
+        source: { id: "a".repeat(16), title: "Izmišljeno", url: null },
         reason: "quotation",
         text: "Izmišljeni razlog.",
       }),

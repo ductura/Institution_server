@@ -86,7 +86,7 @@ type Read =
   { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly done: true };
 
 /** The guard, the media type, the size and the JSON of a write; a refusal is sent here. */
-async function readJson(
+export async function readJson(
   request: IncomingMessage,
   response: ServerResponse,
   maxBodyBytes: number,
