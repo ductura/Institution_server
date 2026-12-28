@@ -121,7 +121,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 29, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 30, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,
