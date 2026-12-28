@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: ductura-neon-demo
+    runtime: docker
+    branch: staging/neon-demo-2212
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: "off"
+    dockerfilePath: ./infra/neon-demo/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: DUCTURA_DEPLOYMENT
+        value: staging
+      - key: DUCTUS_AUTH_PROVIDER
+        value: fake-oidc
+      - key: APP_ORIGIN
+        value: https://ductura-staging.vercel.app
+      - key: OIDC_ISSUER
+        value: https://ductura-fake-oidc-staging.onrender.com
+      - key: OIDC_CLIENT_ID
+        value: ductura-staging
+      - key: OIDC_REDIRECT_URI
+        value: https://ductura-staging.vercel.app/api/v1/auth/callback
+      - key: OIDC_POST_LOGOUT_REDIRECT_URI
+        value: https://ductura-staging.vercel.app/
+      - key: METRICS_INTERVAL_MS
+        value: "3600000"
+      - key: DEMO_INSTITUTION_ID
+        value: "e1ecd24f-e755-4440-a2b8-19e9614d6773"
+      - key: OIDC_CLIENT_SECRET
+        fromService:
+          type: web
+          name: ductura-fake-oidc-staging
+          envVarKey: FAKE_OIDC_CLIENT_SECRET
+      - key: DUCTURA_PROVISIONING_TOKEN
+        generateValue: true
+      # 32 random bytes in base64: without it an administrator cannot enrol the
+      # second factor (503) that every administrator route now asks for.
+      - key: DUCTURA_TOTP_KEY
+        sync: false
+      - key: DEMO_ED25519_PKCS8
+        sync: false
+      - key: DEMO_STORE_URL
+        sync: false
+      - key: APP_DATABASE_URL
+        sync: false
+      - key: AUTH_DATABASE_URL
+        sync: false
+      - key: LOGS_DATABASE_URL
+        sync: false
+      - key: LEGAL_DATABASE_URL
+        sync: false
