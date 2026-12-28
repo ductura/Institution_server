@@ -28,13 +28,14 @@ CREATE FUNCTION pg_temp.team(p_actor text, p_action text, p_team uuid DEFAULT NU
   SELECT pg_temp.ask(p_actor, format('SELECT ''ok'' FROM app.team_action({z1}, %L, %L)', p_action, p_team))
 $$;
 CREATE FUNCTION pg_temp.commit(p_actor text, p_request text, p_segment text, p_seq bigint, p_initial text, p_final text,
-                               p_payload text, p_predecessor text, p_resolution jsonb DEFAULT NULL) RETURNS text
+                               p_payload text, p_predecessor text, p_resolution jsonb DEFAULT NULL,
+                               p_not_received boolean DEFAULT false) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
-    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, %L::jsonb)',
+    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, %L::jsonb, %L::boolean)',
     'pkg-a', p_request, p_seq - 1, pg_temp.sha(p_initial), pg_temp.sha(p_final),
     pg_temp.descriptor('pkg-a', 'doc-a', p_segment, p_seq, p_seq, 1, p_payload, p_predecessor, 123, 'session-' || p_actor)::text,
-    p_payload, 'synthetic://pkg-a/' || p_request, p_final, p_resolution::text))
+    p_payload, 'synthetic://pkg-a/' || p_request, p_final, p_resolution::text, p_not_received))
 $$;
 
 -- The shared reads, each asked for all its rows as one text.
@@ -45,7 +46,11 @@ INSERT INTO read_path (label, call) VALUES
   ('read_replay_checkpoints', $$app.read_replay_checkpoints('doc-a', (SELECT array_agg(pg_temp.sha(b)) FROM unnest(ARRAY['prvi','prvi drugi','prvi treći','prvi']) b))$$),
   ('read_replay_resolutions', $$app.read_replay_resolutions('doc-a')$$),
   ('read_replay_restores', $$app.read_replay_restores('doc-a')$$),
+  ('read_replay_steps_not_received', $$app.read_replay_steps_not_received('doc-a')$$),
+  ('read_replay_moments', $$app.read_replay_moments('doc-a')$$),
   ('read_process_summary_restores', $$app.read_process_summary_restores('doc-a')$$),
+  ('read_process_summary_steps_not_received', $$app.read_process_summary_steps_not_received('doc-a', 'process_summary')$$),
+  ('read_replay_sessions_with_arrivals', $$app.read_replay_sessions_with_arrivals('doc-a')$$),
   ('read_replay_sessions', $$app.read_replay_sessions('doc-a')$$),
   ('read_replay_authors', $$app.read_replay_authors('doc-a')$$),
   ('read_replay_suggestions', $$app.read_replay_suggestions('doc-a')$$),
@@ -67,7 +72,7 @@ SELECT is(pg_temp.ask('ana', 'SELECT outcome FROM app.open_student_work({z1}, tr
 SELECT is(pg_temp.commit('ana', 'r-1', 'seg-1', 1, repeat('a', 64), 'prvi', repeat('1', 64), NULL), 'reserved', 'Ana writes revision 1');
 SELECT is(pg_temp.commit('dora', 'r-2', 'seg-2', 2, 'prvi', 'prvi drugi', repeat('2', 64), repeat('1', 64),
   '{"kind": "keep_local", "conflictBaseRevision": 0}'), 'reserved', 'Dora writes revision 2 over a conflict');
-SELECT is(pg_temp.commit('ana', 'r-3', 'seg-3', 3, 'prvi drugi', 'prvi treći', repeat('3', 64), repeat('2', 64)), 'reserved', 'Ana writes revision 3');
+SELECT is(pg_temp.commit('ana', 'r-3', 'seg-3', 3, 'prvi drugi', 'prvi treći', repeat('3', 64), repeat('2', 64), NULL, true), 'reserved', 'Ana writes revision 3');
 SELECT is(pg_temp.commit('ana', 'r-4', 'seg-4', 4, 'prvi treći', 'prvi', repeat('4', 64), repeat('3', 64)), 'reserved', 'Ana goes back to the text of revision 1');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.record_revision_restore('doc-a', 1) $$), 'recorded', 'and it is recorded as a restore');
 SELECT is(pg_temp.ask('ana', $$ SELECT 'ok' FROM collaboration.publish_live_state('doc-a', NULL, 'prvi') $$), 'ok', 'live');

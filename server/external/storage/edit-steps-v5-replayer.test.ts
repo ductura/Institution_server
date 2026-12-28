@@ -11,6 +11,7 @@ import {
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V5_JCS,
   REVISION_ZERO_V5_SHA256,
+  TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
@@ -23,8 +24,10 @@ import {
   editStepJsonV4,
   editStepsV4Schema,
   editStepsV5Schema,
+  olderRemovedRangeForms,
   type EditStepsV4Document,
 } from "./edit-steps-v4-rules.ts";
+import { claimWork } from "./edit-steps-work.ts";
 
 /**
  * Replay of `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2;
@@ -150,6 +153,47 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     // Back to absent, written as null in the step and left out of the document.
     const back = play(explicit, (tr) => markup(tr, P1, { align: null, indent: null })).state;
     expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(plain));
+  });
+
+  it("the marker and the start of a list replay, and an older schema's range does (§2.16, §2.17)", () => {
+    const two = play(withSecond("Stavka."), (tr) => {
+      const at1 = at(tr.doc, P1);
+      tr.setNodeMarkup(at1, schema.nodes.orderedItem!, { nodeId: P1 });
+    }).state;
+    const plain = canonicalizeJcs(replayer.toCanonical(two));
+    expect(plain).not.toMatch(/listStyle|start/);
+    const look = { listStyle: "lowerRomanDot", start: 4 };
+    const changed = play(two, (tr) => markup(tr, P1, look));
+    expect(changed.steps).toHaveLength(1);
+    expect(changed.steps[0]).toMatchObject({ stepType: "replaceAround" });
+    expect(canonicalOf(changed.state).nodes[1]).toMatchObject({ type: "orderedItem", ...look });
+    expect(validateDocumentV5(replayer.toCanonical(changed.state)).ok).toBe(true);
+    // The saved bytes hold the fields, so their hash is another; without them, the same again.
+    expect(canonicalizeJcs(replayer.toCanonical(changed.state))).not.toBe(plain);
+    const back = play(changed.state, (tr) =>
+      markup(tr, P1, { listStyle: null, start: null }),
+    ).state;
+    expect(canonicalizeJcs(replayer.toCanonical(back))).toBe(plain);
+
+    // A schema without the fields signs no key for them; a value is never left out.
+    const removal = (state: EditStepsV4Document) => {
+      const from = at(state.doc, P1);
+      const to = from + state.doc.nodeAt(from)!.nodeSize;
+      // A copy: toJSON hands out the attributes of the document itself.
+      const range = structuredClone(state.doc.slice(from, to).toJSON()) as {
+        content: { attrs: object }[];
+      };
+      for (const { attrs } of range.content) {
+        Reflect.deleteProperty(attrs, "listStyle");
+        Reflect.deleteProperty(attrs, "start");
+      }
+      const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
+      return event([{ stepType: "replace", from, to, removedSha256 }]);
+    };
+    expect(canonicalOf(replayer.apply(two, removal(two))).nodes).toHaveLength(1);
+    expect(() => replayer.apply(changed.state, removal(changed.state))).toThrow(
+      /removed_range_hash/,
+    );
   });
 
   it("class 72: strike comes and goes by addMark and removeMark, after underline", () => {
@@ -365,6 +409,13 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ["widthPercent", TABLE, 60, 45],
   ["rowHeights", TABLE, [0, 24], [30, 0]],
   ["columnAligns", TABLE, ["left", "right"], ["center", "left"]],
+  ["verticalAlign", TABLE, "center", "bottom"],
+  [
+    "cellAligns",
+    TABLE,
+    [{ row: 0, column: 1, horizontal: "center" }],
+    [{ row: 0, column: 0, vertical: "top" }],
+  ],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
 ];
@@ -415,9 +466,13 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths"],
   },
-  "the schema with every field": {
+  "the schema with the look of a table": {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS],
+  },
+  "the schema with every field": {
+    image: ["alt", "chartSource", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
   },
 };
 /** The attributes of an image as the first v5 schema wrote them. */
@@ -493,10 +548,15 @@ describe.each(FIELDS)("%s in the v5 replay (ED-POB-64-SRV-2)", (field, bare, val
       const step = remove(1, signedRange(known, plain));
       expect(() => replayer.apply(state, event([step]))).toThrow(/removed_range_hash/);
     }
-    // The look of a table came into the schema whole.
-    const own = field === "columnWidths" ? [field] : [...TABLE_LOOK_FIELDS];
-    const signed = remove(1, signedRange({ image: [field], table: own }, withField));
-    expect(replayer.toCanonical(replayer.apply(state, event([signed])))).toEqual(documentOf());
+    // Every schema that has the field signed the value, whichever others it lacks.
+    const having = Object.values(CLIENTS).filter((known) =>
+      known[bare.type as "image" | "table"].includes(field),
+    );
+    expect(having.length).toBeGreaterThan(0);
+    for (const known of having) {
+      const signed = remove(1, signedRange(known, withField));
+      expect(replayer.toCanonical(replayer.apply(state, event([signed])))).toEqual(documentOf());
+    }
   });
 });
 
@@ -579,5 +639,178 @@ describe("removed images and tables signed by an older schema (ED-POB-64-SRV-2)"
         /removed_range_hash/,
       );
     }
+  });
+});
+
+describe("an incomplete source (§2.12)", () => {
+  const S1 = "cccccccc-cccc-4ccc-8ccc-000000000001";
+  const first = { id: S1, type: "book", title: "Samo naslov" };
+  const then = {
+    ...first,
+    year: 2020,
+    doi: "10.1234/primjer",
+    translator: [{ kind: "person", family: "Prevoditelj", given: "Iva" }],
+  };
+  const hash = (value: unknown) => sha256(canonicalizeJcs(value as JcsJsonValue));
+
+  it("is added, filled in over the hash of its bytes, and removed", () => {
+    const added = replayer.apply(zero(), event([{ stepType: "sourceSet", source: first }]));
+    expect(added.sources).toEqual([first]);
+    const filled = replayer.apply(
+      added,
+      event([{ stepType: "sourceSet", source: then, removedSha256: hash(first) }]),
+    );
+    const canonical = replayer.toCanonical(filled);
+    expect(validateDocumentV5(canonical)).toMatchObject({ ok: true, doc: { sources: [then] } });
+    expect(replayer.load(canonical).sources).toEqual([then]);
+    const removed = replayer.apply(
+      filled,
+      event([{ stepType: "sourceRemove", sourceId: S1, removedSha256: hash(then) }]),
+    );
+    expect(removed.sources).toEqual([]);
+  });
+
+  it("is refused by the replay of v4", () => {
+    const v4 = createEditStepsV4Replayer();
+    const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+    expect(() => v4.apply(state, event([{ stepType: "sourceSet", source: first }]))).toThrow();
+  });
+});
+
+describe("a citation of several sources (§2.13)", () => {
+  const S1 = "cccccccc-cccc-4ccc-8ccc-000000000001";
+  const S2 = "cccccccc-cccc-4ccc-8ccc-000000000002";
+  const old = { sourceId: S1, locator: "7" };
+  const full = {
+    ...old,
+    locatorKind: "chapter",
+    prefix: "usp.",
+    suffix: "bilj. 3",
+    suppressAuthor: true,
+    also: [{ sourceId: S2, locator: "4", locatorKind: "point" }, { sourceId: S1 }],
+  };
+  const documentWith = (...citations: object[]) =>
+    ({
+      schemaVersion: 5,
+      nodes: [
+        {
+          type: "paragraph",
+          id: P0,
+          children: [
+            { type: "text", text: "Uvod.", marks: [] },
+            ...citations.map((citation) => ({ type: "citation", ...citation })),
+          ],
+        },
+      ],
+      sources: [],
+    }) as unknown as JcsJsonValue;
+  const FROM = 6;
+  const V4_NAMES = ["locator", "rq", "sourceId", "via"];
+  const V5_NAMES = [...V4_NAMES, "also", "locatorKind", "prefix", "suffix", "suppressAuthor"];
+  const signed = (names: readonly string[], ...citations: Record<string, unknown>[]) =>
+    sha256(
+      canonicalizeJcs({
+        content: citations.map((citation) => ({
+          type: "citation",
+          attrs: Object.fromEntries(names.map((name) => [name, citation[name] ?? null])),
+        })),
+      } as unknown as JcsJsonValue),
+    );
+  const swap = (removedSha256: string, size: number, ...citations: object[]) => ({
+    stepType: "replace",
+    from: FROM,
+    to: FROM + size,
+    removedSha256,
+    ...(citations.length > 0
+      ? { slice: { content: citations.map((fields) => ({ type: "citation", ...fields })) } }
+      : {}),
+  });
+  const after = (state: EditStepsV4Document, step: object) =>
+    replayer.toCanonical(replayer.apply(state, event([step])));
+
+  it("is loaded, written, changed and taken away with the same bytes", () => {
+    for (const citation of [old, full]) {
+      const document = documentWith(citation);
+      expect(replayer.toCanonical(replayer.load(document))).toEqual(document);
+      expect(validateDocumentV5(document).ok).toBe(true);
+    }
+    const plain = replayer.load(documentWith(old));
+    expect(after(plain, swap(signed(V5_NAMES, old), 1, full))).toEqual(documentWith(full));
+    const whole = replayer.load(documentWith(full));
+    expect(after(whole, swap(signed(V5_NAMES, full), 1, old))).toEqual(documentWith(old));
+    expect(after(whole, swap(signed(V5_NAMES, full), 1))).toEqual(documentWith());
+  });
+
+  it("a removed range signed by a schema without the fields still replays", () => {
+    const state = replayer.load(documentWith(old, { sourceId: S2 }));
+    // Computed outside this code (Python, json.dumps with sorted keys).
+    const recorded = "81b67e896790f2e3bad7f6ca2f0cd7394c9fc512b0219c94db21b62c6592823e";
+    expect(signed(V4_NAMES, old, { sourceId: S2 })).toBe(recorded);
+    expect(after(state, swap(recorded, 2))).toEqual(documentWith());
+  });
+
+  it("a value the document holds is never left out, nor one field of the five alone", () => {
+    const { also, ...withoutAlso } = full;
+    expect(also).toBeDefined();
+    const state = replayer.load(documentWith(full));
+    for (const hash of [
+      signed(V4_NAMES, full),
+      signed(V5_NAMES, old),
+      signed(V5_NAMES, withoutAlso),
+      signed(V5_NAMES, { ...full, also: [...full.also].reverse() }),
+    ])
+      expect(() => after(state, swap(hash, 1))).toThrow(/removed_range_hash/);
+    const plain = replayer.load(documentWith(old));
+    const partly = V5_NAMES.filter((name) => name !== "also");
+    expect(() => after(plain, swap(signed(partly, old), 1))).toThrow(/removed_range_hash/);
+    // Both citations were written by one schema.
+    const mixed = replayer.load(documentWith(old, full));
+    expect(() => after(mixed, swap(signed(V4_NAMES, old, full), 2))).toThrow(/removed_range_hash/);
+    expect(after(mixed, swap(signed(V5_NAMES, old, full), 2))).toEqual(documentWith());
+  });
+
+  it("the replay of v4 has none of the fields", () => {
+    const names = Object.keys(editStepsV4Schema().nodes.citation!.spec.attrs!).sort();
+    expect(names).toEqual([...V4_NAMES].sort());
+  });
+});
+
+describe("an event applied in parts", () => {
+  const steps = Array.from({ length: 5 }, () => ({
+    stepType: "replace",
+    from: 1,
+    to: 1,
+    slice: { content: [{ type: "text", text: "a" }] },
+  }));
+
+  it("yields before every step and gives what apply gives", () => {
+    const run = replayer.applyInParts(zero(), event(steps));
+    // A boundary comes before every step, its work after it, the document's work last.
+    const parts: (number | void)[] = [];
+    let next = run.next();
+    for (; !next.done; next = run.next()) parts.push(next.value);
+    expect(parts).toEqual([
+      ...steps.flatMap(() => [undefined, expect.any(Number)]),
+      expect.any(Number),
+    ]);
+    expect(next.value.doc.eq(replayer.apply(zero(), event(steps)).doc)).toBe(true);
+  });
+
+  it("yields before the hash of every form of a removed range, and refuses as apply does", () => {
+    const { state } = play(zero(), (tr) => tr.insert(1, schema.text("abc")));
+    const removal = [{ stepType: "replace", from: 1, to: 3, removedSha256: "0".repeat(64) }];
+    const range = canonicalizeJcs(state.doc.slice(1, 3).toJSON() as JcsJsonValue);
+    // Two readings of the event, each with its step and the forms of its range.
+    const forms = [range, ...olderRemovedRangeForms(5, range)].length;
+    let boundaries = 0;
+    let hashes = 0;
+    expect(() => {
+      for (const part of replayer.applyInParts(state, event(removal))) {
+        if (part === undefined) boundaries += 1;
+        else if (part >= claimWork(range)) hashes += 1;
+      }
+    }).toThrow(/removed_range_hash/);
+    expect(boundaries).toBe(2);
+    expect(hashes).toBeGreaterThanOrEqual(2 * forms);
   });
 });

@@ -11,7 +11,7 @@ export function sourceKey(state: State, account: Account, id: string, sourceId: 
     !studentAssignments(state, account).some((a) => a.id === work.assignmentId)
   )
     return undefined;
-  const source = state.workSources.find(
+  const source = [...state.workSources, ...state.extendedSources].find(
     (s) => s.id === sourceId && s.assignmentId === work.assignmentId && s.studentId === account.id,
   );
   if (source !== undefined) return `${source.assignmentId}:${source.studentId}:${source.id}`;

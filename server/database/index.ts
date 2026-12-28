@@ -72,7 +72,11 @@ export { createMentorNotesStore } from "./mentor-notes/index.ts";
 export { createMentorWorkingStyleStore } from "./mentor-working-style/index.ts";
 export { createPracticeJournalStore } from "./practice-journal/index.ts";
 export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnaire/index.ts";
-export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
+export {
+  createQualitativeCodingStore,
+  type QualCode,
+  type QualCodeChange,
+} from "./qualitative-coding.ts";
 export {
   createWorkTeamStore,
   type ContributionSource,
@@ -98,6 +102,14 @@ export {
 } from "./person-offboarding/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
+// NAS-ROK-1-SRV: the end of a role and the work of people without one.
+export { createRoleEndsStore, type RoleEndsStore } from "./role-ends/index.ts";
+// IDN-1-SRV: the institution's confirmation of a student's study status.
+export {
+  createStudyConfirmationStore,
+  type StudyConfirmationStore,
+  type StudyValues,
+} from "./study-confirmation/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
@@ -549,6 +561,17 @@ export {
 export { sessionTeamDocumentChanges, teamDocumentChangesResult } from "./team-document-changes.ts";
 export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
 export type {
+  ReplayStepsNotReceivedMark,
+  ReplayStepsNotReceivedReader,
+  ReplayStepsNotReceivedResult,
+  SummarySurface,
+} from "./replay-steps-not-received/index.ts";
+export {
+  createReplayStepsNotReceivedReader,
+  createSummaryStepsNotReceivedReader,
+  stepsNotReceivedResult,
+} from "./replay-steps-not-received/index.ts";
+export type {
   ReplayRestoreMark,
   ReplayRestoreReader,
   ReplayRestoresResult,
@@ -585,9 +608,11 @@ export {
   bibliographyRecordWithId,
   isBibliographyFormat,
   parseBibliographyFile,
+  parseBibliographyFileRecords,
   planBibliographyImport,
   serializeBibliography,
   type BibliographyFormat,
+  type BibliographyRejection,
   compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,
@@ -597,8 +622,12 @@ export {
   type StoredSource,
   type WorkSource,
   type WorkSourceImport,
+  type WorkSourceRecordImport,
   type WorkSourceInput,
   type WorkSourceList,
+  type WorkSourceRecordList,
+  type WorkSourceRecordSave,
+  type WorkSourceRecordV5,
   type WorkSourceRemove,
   type WorkSourceRequirement,
   type WorkSourceSave,
@@ -636,6 +665,8 @@ export {
   isWorkAttachmentMediaType,
   WORK_ATTACHMENT_MAX_BYTES,
   WORK_ATTACHMENT_SVG_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_BYTES,
+  WORK_ATTACHMENTS_MAX_COUNT,
   WORK_ATTACHMENT_MEDIA_TYPES,
   type WorkAttachment,
   type WorkAttachmentAdd,
@@ -888,6 +919,9 @@ export {
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {
   createEvidenceExportReader,
+  createSubmittedUnderReader,
+  type SubmittedUnder,
+  type SubmittedUnderReader,
   type EvidenceExportReader,
   type EvidenceExportSegmentRow,
   type EvidenceExportSource,
@@ -1160,6 +1194,7 @@ export {
 export {
   calendarFeedEventOf,
   createCalendarFeedStore,
+  type CalendarFeedCoursesRotated,
   type CalendarFeedEvent,
   type CalendarFeedStore,
 } from "./calendar-feed.ts";
@@ -1398,6 +1433,20 @@ export {
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
 export {
+  createReplayMoments,
+  type ReplayComment,
+  type ReplayDeclaration,
+  type ReplayMoments,
+} from "./replay-moments/index.ts";
+export {
+  createVersionNotes,
+  isVersionNote,
+  VERSION_NOTE_LIMIT,
+  VERSION_NOTES_PAGE_SIZE,
+  type VersionNote,
+  type VersionNotes,
+} from "./version-notes/index.ts";
+export {
   COURSE_ROLLOUT_STATES,
   COURSE_ROLLOUTS_MAX,
   createCourseRollouts,
@@ -1588,6 +1637,7 @@ export {
 } from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+export { createWorkRetention, type WorkRetention } from "./work-retention/index.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work.
 export {
   createWorkConclusions,

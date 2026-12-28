@@ -16,6 +16,7 @@ import {
   createReplayRestoreReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplayStepsNotReceivedReader,
   createReplaySuggestionReader,
   type ReplayHead,
   type WithActor,
@@ -179,7 +180,13 @@ function replayRoute(
 export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route {
   return replayRoute(REPLAY, options, (token, { documentId, from, pin }) => {
     const sessions = createReplaySessionReader(options.withActor, token);
-    return readReplayPage({ ...pageDeps(options, token), sessions }, documentId, from, pin);
+    const stepsNotReceived = createReplayStepsNotReceivedReader(options.withActor, token);
+    return readReplayPage(
+      { ...pageDeps(options, token), sessions, stepsNotReceived },
+      documentId,
+      from,
+      pin,
+    );
   });
 }
 

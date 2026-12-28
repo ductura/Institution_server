@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { jcsUtf8Bytes } from "../forensics/index.ts";
 import { REVISION_ZERO_V5_JCS, REVISION_ZERO_V5_SHA256 } from "./revision-zero.ts";
-import { TABLE_LOOK_FIELDS } from "./schema.ts";
+import { TABLE_CELL_ALIGN_FIELDS, TABLE_LOOK_FIELDS } from "./schema.ts";
 import { validateVersionedDocument, type ValidationError } from "./validate.ts";
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 
@@ -81,6 +81,18 @@ describe("golden vectors of document v5", () => {
     expect(image.chartSource.tableSha256).toBe(createHash("sha256").update(data).digest("hex"));
   });
 
+  it("holds the same table data under a chart whatever the alignment of its cells (§2.7)", () => {
+    const dataOf = (name: string) => {
+      const [table] = (
+        VECTORS.documentsV5.find((vector) => vector.name === name)!.value as {
+          nodes: [{ header: boolean; rows: string[][] }];
+        }
+      ).nodes;
+      return Buffer.from(jcsUtf8Bytes({ header: table.header, rows: table.rows })).toString("hex");
+    };
+    expect(dataOf("v5-table-cell-aligns")).toBe(dataOf("v5-table-look-narrowest-column"));
+  });
+
   it("covers align, indent, every list level, strike and the table and image fields", () => {
     const text = JSON.stringify(VECTORS.documentsV5.map((vector) => vector.value));
     for (const align of ["left", "center", "right", "justify"]) {
@@ -89,7 +101,14 @@ describe("golden vectors of document v5", () => {
     for (const indent of [0, 5]) expect(text).toContain(`"indent":${indent}`);
     for (let level = 0; level <= 8; level += 1) expect(text).toContain(`"level":${level}`);
     expect(text).toContain('"strike"');
-    for (const field of ["alt", "columnWidths", "wrap", "chartSource", ...TABLE_LOOK_FIELDS]) {
+    for (const field of [
+      "alt",
+      "columnWidths",
+      "wrap",
+      "chartSource",
+      ...TABLE_LOOK_FIELDS,
+      ...TABLE_CELL_ALIGN_FIELDS,
+    ]) {
       expect(text).toContain(`"${field}":`);
     }
   });

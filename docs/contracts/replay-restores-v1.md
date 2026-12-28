@@ -37,6 +37,7 @@ Kod:
 ## Pristup i dosljednost
 
 - Iste osobe i isti presjek predaje kao `app.read_replay_source`: student vlasnik i nastavnik zadatka (C-23); svi ostali, neispravan i nepostojeći rad dobivaju prazno, kao za nepostojeći rad. Nastavnikovo čitanje upisuje se u `audit.access_log` kao `replay`, vlasnikovo ne.
+- Od migracije `20261229200000` (pgTAP `543`) čitanje uspoređuje glavu zapisa sa zadnjim segmentom, kao `app.read_process_summary_source`; kad se razlikuju, odgovor je bez redaka.
 - Oznake se čitaju nakon popisa zapisa i razrješenja (`resolutions`). Oznaka segmenta koji nije na stranici se ne šalje. Neispravan redak (hash, revizija, `restoredFromRevision` ≥ `revision`, dvaput isti segment) daje 503 cijele stranice, nikad stranicu bez oznaka.
 - Zapis vraćanja nastaje nakon što je revizija potvrđena (`work.restore.post`), pa se oznaka može pojaviti tek pri kasnijem čitanju iste stranice; jednom zapisana ne nestaje (tablica je samo za dodavanje).
 - `app.replay_restore_marks` izvršava samo `ductus_identity` (vlasnik `ductus_evidence`), `app.read_replay_restores` samo `ductus_app` (vlasnik `ductus_identity`); ustanova dolazi iz sesije, nikad iz parametra. Nijedna tablica ni pravo na tablici se ne mijenja.
@@ -46,7 +47,7 @@ Kod:
 - **Stariji klijenti:** poziv bez `revision` i dalje može ostaviti pravo vraćanje bez oznake kad je ranija revizija slučajno imala isti tekst. Poziv s točnim `revision` uklanja tu neodređenost bez promjene povijesnog ponašanja starih klijenata.
 - **Uvjet za WEB:** oznaka postoji samo ako editor vraćanje potvrdi u zasebnom segmentu, odnosno ako je vraćanje zadnja promjena revizije. Ako se vraćanje u istom segmentu spoji s kasnijim tipkanjem, tekst revizije više nije tekst verzije iz koje se vraća, pa zapisa ni oznake nema.
 - **Uvjet za WEB:** oznaka postoji samo kad je vlasnik zabilježio vraćanje kroz `work.restore.post`. Klijent nakon provjerene potvrde revizije mora pozvati tu rutu s izvornom i točnom ciljnom revizijom te u reprodukciji prikazati segment iz `restores` kao vraćanje.
-- Potpisani sažetak procesa (`ductus-process-summary-v1`) se ne mijenja: vraćanje u njemu ni dosad nije bilo lijepljenje. Broj brisanja (`pasteAndDeletionCounts.deletionCount`) i dalje broji vraćanje kao jedan događaj koji uklanja tekst; to nije tipkanje ni lijepljenje, a promjena brojanja je zaseban zadatak ako se traži.
+- Sažetak procesa (`ductus-process-summary-v1`) se ne mijenja: vraćanje u njemu ni dosad nije bilo lijepljenje. Broj brisanja (`pasteAndDeletionCounts.deletionCount`) i dalje broji vraćanje kao jedan događaj koji uklanja tekst; to nije tipkanje ni lijepljenje, a promjena brojanja je zaseban zadatak ako se traži.
 - Lažni dev server nema reviziju po segmentu, pa uvijek šalje `restores: {}`.
 
 ## Dovršavanje stvarnog zapisivanja, API 1.356.0
@@ -67,5 +68,6 @@ Plan napada: Ductus#2104. `projection.process-summary-details.post` uz `sessionW
 - `null` znači da se oznake nisu mogle pročitati, što nije isto što i „nema vraćanja”; ostatak odgovora se šalje. Polja nema samo kod starijeg poslužitelja.
 - Oznake se čitaju pri svakom zahtjevu i ne spremaju se uz broj riječi: vraćanje se bilježi nakon potvrde revizije i ne mijenja zadnji segment zapisa.
 - `app.read_process_summary_restores` (migracija `20261227860000`, pgTAP `509`) ima iste čitatelje i isti presjek predaje, a nastavnikovo čitanje bilježi kao `process_summary`, nikad kao `replay`.
-- Potpisani sažetak se ne mijenja, a `deletionCount` i dalje broji vraćanje kao jedan događaj.
+- Od migracije `20261229200000` (pgTAP `543`) i ovo čitanje uspoređuje glavu zapisa sa zadnjim segmentom, kao `app.read_process_summary_source`; kad se razlikuju, odgovor je bez redaka.
+- Sažetak procesa se ne mijenja, a `deletionCount` i dalje broji vraćanje kao jedan događaj.
 - Granica: sažetak i oznake čitaju se u dvije transakcije. Ako predaja ili vraćanje uđe točno između njih, taj jedan odgovor može biti bez nove oznake; sljedeći je točan.

@@ -158,6 +158,12 @@ export type Work = {
   live: { readonly json: string; readonly token: string } | null;
 };
 
+/** ED-POB-26-SRV: a source of a student's work that only document v5 can hold. */
+export type ExtendedSource = Operations["student.work-source-records.put"]["success"]["body"] & {
+  readonly assignmentId: string;
+  readonly studentId: string;
+};
+
 /** A source of a student's work (SRV-7C); a teacher's carries its requirement. */
 export type WorkSource = Operations["student.work-sources.put"]["success"]["body"] & {
   readonly assignmentId: string;
@@ -489,6 +495,8 @@ export type State = {
     Operations["teacher.submission-withdrawal.get"]["success"]["body"]
   >;
   workSources: WorkSource[];
+  /** ED-POB-26-SRV: the sources only document v5 can hold; student.work-sources.get leaves them out. */
+  extendedSources: ExtendedSource[];
   /** SRV-PRAVILA-FAKULTETA: the student's choice of rules by "assignmentId:studentId"; none is unit. */
   workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
   /** RAD-PROFIL: the data and profile of a work by "assignmentId:studentId", without the rules. */
@@ -635,6 +643,8 @@ export type State = {
     comment: string;
     revisionDueAt: string | null;
     returnedAt: string;
+    /** When the returned submission was asked for (R-155). */
+    submittedAt: string;
     /** True once the student submitted again: the return is no longer open (F4-NAS-R16-SRV). */
     closed?: boolean;
   }[];
@@ -889,6 +899,7 @@ export function createState(
     submissionWithdrawals: [],
     withdrawalSettings: new Map(),
     workSources: [],
+    extendedSources: [],
     workRules: new Map(),
     workProfiles: new Map(),
     feedbackSnippets: [],

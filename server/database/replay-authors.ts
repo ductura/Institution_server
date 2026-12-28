@@ -3,7 +3,11 @@
  * The author is the person whose session delivered the segment, as the server
  * recorded it; what a device names inside a segment is never the author.
  */
-import { isUnauthenticated, type ReplaySegmentSession, sessionsResult } from "./replay-source.ts";
+import {
+  isUnauthenticated,
+  type ReplaySegmentSession,
+  readSegmentSession,
+} from "./replay-source.ts";
 import type { WithActor } from "./with-actor.ts";
 import { withWork } from "./work-ref/index.ts";
 
@@ -14,7 +18,7 @@ export type ReplayAuthorName =
   { givenName: string; familyName: string } | { givenName: null; familyName: null };
 
 /** One segment with its session, its minute, and the person who sent it. */
-export type ReplaySegmentAuthor = ReplaySegmentSession &
+export type ReplaySegmentAuthor = Omit<ReplaySegmentSession, "late"> &
   ReplayAuthorName & {
     /** The account of the author. It never leaves the server; a page carries a label instead. */
     authorId: string;
@@ -51,13 +55,13 @@ function authorName(givenName: unknown, familyName: unknown): ReplayAuthorName |
  */
 export function authorsResult(rows: readonly Row[]): ReplayAuthorsResult {
   const malformed = { status: "unavailable", reason: "authors_malformed" } as const;
-  const sessions = sessionsResult(rows);
-  if (sessions.status !== "found") return malformed;
+  const seen = new Set<string>();
   const segments: ReplaySegmentAuthor[] = [];
-  for (const [index, segment] of sessions.segments.entries()) {
-    const row = rows[index];
-    const authorId = row?.author_id;
-    const name = authorName(row?.given_name, row?.family_name);
+  for (const row of rows) {
+    const segment = readSegmentSession(row, seen);
+    if (segment === null) return malformed;
+    const authorId = row.author_id;
+    const name = authorName(row.given_name, row.family_name);
     if (typeof authorId !== "string" || !UUID.test(authorId)) return malformed;
     if (name === null) return malformed;
     segments.push({ ...segment, ...name, authorId });

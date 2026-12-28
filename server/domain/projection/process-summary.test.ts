@@ -261,6 +261,43 @@ describe("falsification pairs: the record cannot tell these apart (#384 30, 31)"
     expect(canonicalizeJcs(results[0])).toBe(canonicalizeJcs(results[1]));
   });
 
+  it("a stated break is declared, has no cause or number, and makes the record has_gaps (OS-2)", async () => {
+    const record = await buildPackage([
+      minuteSegment("10:00"),
+      minuteSegment("10:07"),
+      minuteSegment("10:09"),
+    ]);
+    const hashes = await Promise.all(record.payloads.map((payload) => sha256WebCrypto(payload)));
+    const project = async (stepsNotReceived?: string[]) => {
+      const result = await projectProcessSummary({
+        ...record,
+        thresholds: THRESHOLDS,
+        ...(stepsNotReceived === undefined ? {} : { stepsNotReceived }),
+      });
+      if (!result.ok) throw new Error(result.reason);
+      return result.summary;
+    };
+    const plain = await project();
+    expect("stepsNotReceived" in plain).toBe(false);
+    // None, or one of a segment the record does not hold: the same bytes as before.
+    for (const none of [[], [hash(9)]]) {
+      expect(canonicalizeJcs(await project(none))).toBe(canonicalizeJcs(plain));
+    }
+    // In the order of the chain whatever the order given; no minute before the first segment.
+    expect(await project([hashes[2]!, hashes[0]!, hash(9)])).toStrictEqual({
+      ...plain,
+      stepsNotReceived: {
+        evidenceKind: "declared",
+        items: [
+          { nextStartedAt: at("10:00") },
+          { previousEndedAt: at("10:07"), nextStartedAt: at("10:09") },
+        ],
+      },
+      recordState: "has_gaps",
+    });
+    await expect(project(["nije-hash"])).rejects.toThrow("segment hashes");
+  });
+
   it("an accidental outage and deliberate offline writing never reveal the unobserved reason (#55)", async () => {
     // A time interval alone is not a gap. With an actual sequence gap, both
     // histories must expose the same discontinuity without inventing a cause.

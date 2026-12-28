@@ -271,10 +271,23 @@ it("keeps private marks out of every student-facing and export contract", () => 
   // OC-7: the student's published grade names the number of the rubric version it was given by;
   // it carries no criterion, level, mark, note or author.
   const GRADE = "student.work-grade.get";
+  // OC-54: a question for the discussion names the criterion the teacher linked it to (version,
+  // id, title); it carries no level, mark, note or author. That the student gets it only while
+  // they read that rubric is held by db/main/tests/531 and server/http/work-interview.
+  const interview = [
+    "work.interview.get",
+    "work.interview-questions.post",
+    "work.interview-question-close.post",
+    "work.interview-question-criterion.put",
+    "work.interview-invite.post",
+    "work.interview-appointment.put",
+    "work.interview-held.post",
+  ];
   expect(found).toEqual([
     "student.exercise-rubric-publication.get",
     "student.assessment-publication.get",
     GRADE,
+    ...interview,
     ...objections,
   ]);
   const gradeRoute = ROUTES.find((route) => route.id === GRADE);
@@ -282,6 +295,13 @@ it("keeps private marks out of every student-facing and export contract", () => 
   expect(JSON.stringify(gradeRoute?.responses)).not.toMatch(
     /"(?:selectedLevels|level|criteri[^"]*|marks|note|private[^"]*|score|rank|weight|total|author[^"]*)":/iu,
   );
+  for (const id of interview) {
+    const route = ROUTES.find((candidate) => candidate.id === id);
+    expect(route?.access).toBe("owner_or_course_teacher");
+    expect(JSON.stringify(route?.responses)).not.toMatch(
+      /"(?:selectedLevels|level|marks|note|private[^"]*|grade|score|points|rank|weight|total|author[^"]*)":/iu,
+    );
+  }
   for (const id of objections) {
     const objection = ROUTES.find((route) => route.id === id);
     expect(objection?.access).toBe("student_owner");
@@ -289,7 +309,9 @@ it("keeps private marks out of every student-facing and export contract", () => 
       /"(?:selectedLevels|level|marks|note|private[^"]*|grade|score|points|rank|weight|total|author[^"]*)":/iu,
     );
   }
-  for (const id of found.filter((routeId) => routeId !== GRADE && !objections.includes(routeId))) {
+  for (const id of found.filter(
+    (routeId) => routeId !== GRADE && !interview.includes(routeId) && !objections.includes(routeId),
+  )) {
     const publication = ROUTES.find((route) => route.id === id);
     expect(publication?.access).toBe("student_owner");
     const publicSchema = JSON.stringify(

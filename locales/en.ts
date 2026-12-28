@@ -2171,6 +2171,60 @@ const en = {
     sheet: "Submission states",
   },
   evidenceExport: {
+    versions: {
+      server: "Server version at export",
+      api: "API version at export",
+      chain: "Chain format",
+      unknownClient: "The version of the application used to write the work is unknown.",
+      rules:
+        "Rules recorded in confirmed segments (segment schema / transaction format / capture profile)",
+      empty: "There are no confirmed segments.",
+      shortened: "The list is shortened. The individual segments contain all the identifiers.",
+      submissions: {
+        title: "Submissions of this work and the versions they were taken under, the latest first:",
+        none: "The work has not been submitted, so there is no version or rules of a submission.",
+        notListed:
+          "The list of submissions is not available in this export. This does not mean that the work was not submitted.",
+        shortened: "The list of submissions is shortened. Earlier submissions are not listed.",
+        submission: "Submission",
+        api: "API version",
+        components: "fingerprint of the list of components (SHA-256)",
+        citationStyle: "citation style",
+        printVersion: "print version",
+        release: "release of the formatting rules",
+        profile: "rules profile",
+        notRecorded: "not recorded",
+      },
+    },
+    quality: {
+      title:
+        "Nine questions about the quality of this record (ALCOA+). Each answer says what the record holds or what was checked at export, and what cannot be seen from it:",
+      empty:
+        "The quality of the record (ALCOA+) was not checked because the export holds no confirmed segments.",
+      attributable:
+        "Attributable: every receipt carries the identifier of the account the work is kept under. In a shared document of a team that is the account of the holder of the document, not of the member who sent the change. An account identifier does not show who wrote the text.",
+      legible:
+        "Legible: all files are text in UTF-8 and open without Ductura. The list of files with their hashes is in manifest.json.",
+      contemporaneous:
+        "Contemporaneous: each segment has the time on the device and the time the server received it, both to the minute. The time on the device depends on the device clock.",
+      original:
+        "Original: the segments in the export are byte for byte what the server received, and the hash of each equals the one in its receipt. Where the text came from before it was entered into the work cannot be seen.",
+      accurate:
+        "Accurate: at export it was checked that every receipt has a valid signature and belongs to its segment. The accuracy of the content of the work was not checked.",
+      complete:
+        "Complete: the record reaches the last revision the server confirmed. Changes that did not reach the server are not in it. A gap says nothing about how the work was written.",
+      gaps: "Number of gaps in the record:",
+      start:
+        "The record starts from text that already existed, which is in dokument-0.json; how that text came about cannot be seen.",
+      startNotKept:
+        "The record starts from text that already existed and was not kept on the server, so it is not in the export.",
+      consistent:
+        "Consistent: at export it was checked that every segment names the hash of the one before it, so the order cannot be changed unnoticed and a segment in the middle cannot be left out.",
+      enduring:
+        "Enduring: this export does not depend on Ductura and holds as long as you keep the whole file. The institution decides how long the record is kept on the server.",
+      available:
+        "Available: the check needs no network, no account and no access to Ductura. You can download the export again while you have access to the work.",
+    },
     notSubmission:
       "This is not a submission. The file holds the record of your work up to the last revision the server confirmed. A work is submitted only in the application.",
     integrity:

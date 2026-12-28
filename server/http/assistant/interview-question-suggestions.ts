@@ -111,6 +111,18 @@ function textOf(canonical: string): string | null {
   }
 }
 
+/** The port input of the text, or null when it cannot be built. */
+function portInputOf(
+  workText: string,
+  modelId: string,
+): ReturnType<typeof interviewQuestionsPortInput> | null {
+  try {
+    return interviewQuestionsPortInput(workText, modelId);
+  } catch {
+    return null;
+  }
+}
+
 export function createInterviewQuestionSuggestionRoutes(
   deps: InterviewQuestionSuggestionRouteDeps,
 ): Route[] {
@@ -188,10 +200,12 @@ export function createInterviewQuestionSuggestionRoutes(
               return sendProblem(response, 401, "unauthorized");
             return sendProblem(response, 503, "unavailable");
           }
-          const { input, truncated } = interviewQuestionsPortInput(
-            workText,
-            provider.config.provider.modelId,
-          );
+          const prepared = portInputOf(workText, provider.config.provider.modelId);
+          if (prepared === null) {
+            await release();
+            return sendProblem(response, 503, "unavailable");
+          }
+          const { input, truncated } = prepared;
           // The answer is JSON: it is parsed masked and each question restored.
           const masked = pseudonymizingPort(provider.port, names.names, { restore: false });
           const outcome = await callPort(masked, input, deps.portTimeoutMs ?? PORT_TIMEOUT_MS);

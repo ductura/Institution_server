@@ -7,7 +7,7 @@
  *
  * Against v1: `fileFormat` may also be `odt`; `traces` is required for every
  * format (empty allowed); `contentSchemaVersion` names the document version
- * whose JCS `contentSha256` hashes (4 for DOCX, 2 for PDF and ODT); and a
+ * whose JCS `contentSha256` hashes (4 or 5 for DOCX, 2 for PDF and ODT); and a
  * DOCX manifest carries `omitted`, what the reader left out of the content,
  * as `{omittedKind, count}` (kind and number only, never text, author, date
  * or file name; D-198 t. 5, D-292). PDF and ODT readers count nothing
@@ -46,8 +46,12 @@ export const IMPORT_OMITTED_KINDS_V2 = Object.freeze([
   "table",
   "textBox",
 ] as const);
-/** The document version whose JCS `contentSha256` hashes, per format. */
-export const IMPORT_CONTENT_SCHEMA_VERSION_V2 = Object.freeze({ docx: 4, pdf: 2, odt: 2 } as const);
+/** The document versions whose JCS `contentSha256` may hash, per format; a DOCX read with its lists is v5. */
+export const IMPORT_CONTENT_SCHEMA_VERSIONS_V2 = Object.freeze({
+  docx: Object.freeze([4, 5] as const),
+  pdf: Object.freeze([2] as const),
+  odt: Object.freeze([2] as const),
+});
 
 export type ImportFileFormatV2 = (typeof IMPORT_FILE_FORMATS_V2)[number];
 export type ImportOmittedKindV2 = (typeof IMPORT_OMITTED_KINDS_V2)[number];
@@ -78,7 +82,7 @@ const omitted = Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.
 const docx = {
   ...common,
   fileFormat: Type.Literal("docx"),
-  contentSchemaVersion: Type.Literal(4),
+  contentSchemaVersion: Type.Union([Type.Literal(4), Type.Literal(5)]),
   omitted,
 };
 
@@ -213,7 +217,8 @@ function isManifest(v: Record<string, unknown>): boolean {
     return false;
   const format = v.fileFormat as ImportFileFormatV2;
   const docx = format === "docx";
-  if (v.contentSchemaVersion !== IMPORT_CONTENT_SCHEMA_VERSION_V2[format]) return false;
+  const versions: readonly unknown[] = IMPORT_CONTENT_SCHEMA_VERSIONS_V2[format];
+  if (!versions.includes(v.contentSchemaVersion)) return false;
   // cloud-version is docx only.
   if (v.importKind === "cloud-version" && !docx) return false;
   if (!isCountList(v.traces, "traceKind", IMPORT_TRACE_KINDS_V1)) return false;

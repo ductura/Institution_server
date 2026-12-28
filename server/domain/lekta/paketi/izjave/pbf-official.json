@@ -1,22 +1,24 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "izvori": [
     {
       "datoteka": "data/declarations/declarations.json",
-      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+      "sha256": "d88611b449cc59fb8cc059c098fc300f983897f02fcd2d7ec8ec9d006df0bdfb"
     }
   ],
   "vrsta": "izjava",
   "id": "pbf-official",
   "fakultet": "pbf",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
   "status": "nepotvrdeno",
   "porijeklo": "official",
   "izvoriId": [
-    "pbf-upute-diplomski-2018"
+    "pbf-predlozak-diplomski-2026"
   ],
-  "sourcePage": 6,
-  "tekst": "izjavom o izvornosti ispod koje se navodi ime i prezime studenta te vlastoručni potpis: Izjavljujem da je ovaj diplomski rad izvorni rezultat mojeg rada te da se u njegovoj izradi nisam koristio/la drugim izvorima, osim onih koji su u njemu navedeni. Ovu stranicu treba uključiti u digitalni oblik diplomskog rada u pdf formatu kao skeniranu potpisanu stranicu. 5.5. Tablice i slike Nazivi svih tablica unutar rada pišu se iznad tablica. Nazivi svih slikovnih prikaza unutar rada pišu se ispod slika. Sve tablice i slikovni prikazi moraju biti citirani u tekstu, bilo kao dio rečenice ili na kraju rečenice (navedeni u zagradi). Sve slike i tablice moraju biti označene u rastućem nizu počevši od broja 1 kroz sva poglavlja do kraja diplomskog rada. Svaka tablica i slika mora imati naveden literaturni navod rada iz kojeg su preuzeti koji odgovara izvoru informacije, osim onih koje prikazuju eksperimentalne uvjete i rezultate istraživanja ili su studentovo vlastito autorsko djelo. 5.6. Jedinice i kemijska nomenklatura Ukoliko se u radu navodi više od tri jednadžbe potrebno ih je numerirati u rastućem nizu u uglatoj zagradi, npr. 1. Koristiti SI sustav jedinica i pisat",
+  "sourcePage": 29,
+  "tekst": "IZJAVA O IZVORNOSTI Ja Ime i Prezime izjavljujem da je ovaj diplomski rad izvorni rezultat mojeg rada te da se u njegovoj izradi nisam koristio/la drugim izvorima, osim onih koji su u njemu navedeni. Diplomski rad je napisan prema važećim Uputama za izradu i obranu diplomskog rada. Vlastoručni potpis",
   "lokator": "pbf-official"
 }

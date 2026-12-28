@@ -48,7 +48,8 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.teacher_source_guidance(text)', 'app.teacher_source_recommend(text,jsonb,text,text,text,boolean)',
+     CROSS JOIN unnest(ARRAY['app.teacher_source_guidance(text)', 'app.teacher_source_guidance_records(text)',
+       'app.teacher_source_recommend(text,jsonb,text,text,text,boolean)',
        'app.teacher_source_unrecommend(text,uuid)', 'app.teacher_proof_request_put(text,uuid,text,timestamp with time zone)',
        'app.teacher_proof_request_close(text,uuid)', 'app.teacher_literature_seen_put(text)', 'app.student_proof_requests(uuid)',
        'app.course_literature_read(uuid)', 'app.course_literature_put(uuid,jsonb,text,text,boolean)',
@@ -74,8 +75,9 @@ SELECT matches(pg_temp.ask(a.name, $$ SELECT app.teacher_source_guidance('doc-a'
 FROM (VALUES ('ana'), ('dora'), ('boris'), ('nina'), ('iva'), ('lea'), ('petra'), ('tomo')) AS a (name);
 SELECT matches(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-nema') $$), '^ZD403', 'an unknown document: ZD403');
 SELECT matches(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-b') $$), '^ZD403', 'another institution''s document: ZD403');
-SELECT matches(pg_temp.ask(t.name, $$ SELECT app.teacher_source_guidance('doc-a') $$), '^ZD401', 'session ' || t.name || ' is not signed in')
-FROM (VALUES ('anon'), ('expired'), ('closed'), ('unknown')) AS t (name);
+SELECT matches(pg_temp.ask(t.name, format('SELECT %s(''doc-a'')', f.name)), '^ZD401', 'session ' || t.name || ' is not signed in for ' || f.name)
+FROM (VALUES ('anon'), ('expired'), ('closed'), ('unknown')) AS t (name)
+CROSS JOIN (VALUES ('app.teacher_source_guidance'), ('app.teacher_source_guidance_records')) AS f (name);
 
 -- 3. s2Rec / s2RecDel: the recommendation of a source on the work.
 SELECT is(pg_temp.ask('vesna', format($q$ SELECT app.teacher_source_recommend('doc-a', %L::jsonb, 'recommended')->>'requirement' $q$, pg_temp.rec(1))),
@@ -99,6 +101,47 @@ SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(requirement, ',') FROM institu
   'the student of the work sees the recommendation (the work source list)');
 SELECT is(pg_temp.ask('vesna', $$ SELECT app.teacher_source_guidance('doc-a')->'sources'->0->>'proofCount' $$), '0', 'the guidance counts the proofs of a source');
 SELECT is(pg_temp.ask('marko', $$ SELECT app.teacher_source_guidance('doc-a')->'sources'->0->>'requirement' $$), 'required', 'a collaborator reads it');
+-- ED-POB-26-SRV: a source only document v5 can hold is not in the guidance, whose record is v2's.
+SELECT is(pg_temp.ask('ana', $$ SELECT 'ok' FROM institution.save_work_source_record({z1},
+    '{"id": "00000000-0000-4000-8000-000000000099", "type": "book", "title": "Nepotpun"}'::jsonb, NULL, NULL, true, true) $$), 'ok',
+  'fixture: Ana has an incomplete source');
+SELECT is(pg_temp.ask('vesna', $$ SELECT jsonb_array_length(app.teacher_source_guidance('doc-a')->'sources')::text $$), '1',
+  'the guidance leaves it out');
+-- app.teacher_source_guidance_records reads every source, for the same readers.
+SELECT is(pg_temp.ask(t.name, $$ SELECT string_agg(s->>'id', ',' ORDER BY s->>'id')
+    FROM jsonb_array_elements(app.teacher_source_guidance_records('doc-a')->'sources') s $$),
+  pg_temp.sid(1) || ',' || pg_temp.sid(99), 'the records show both sources to ' || t.name)
+FROM (VALUES ('vesna'), ('marko')) AS t (name);
+SELECT is(pg_temp.ask('vesna', $$ SELECT s::text
+    FROM jsonb_array_elements(app.teacher_source_guidance_records('doc-a')->'sources') s
+    WHERE s->>'id' = '00000000-0000-4000-8000-000000000001' $$),
+  pg_temp.ask('vesna', $$ SELECT (app.teacher_source_guidance('doc-a')->'sources'->0)::text $$),
+  'a complete source is the same in both');
+SELECT is(pg_temp.ask('vesna', $$ SELECT s->'record'->>'title' || ' ' || (s->>'undated') || ' ' || (s->>'proofCount')
+    FROM jsonb_array_elements(app.teacher_source_guidance_records('doc-a')->'sources') s
+    WHERE s->>'id' = '00000000-0000-4000-8000-000000000099' $$),
+  'Nepotpun true 0', 'the incomplete source has its record as kept and its proofs counted');
+SELECT is(pg_temp.ask(t.name, $$ SELECT app.teacher_source_guidance_records('doc-a')->>'canWrite' $$), t.said,
+  'the records say whether ' || t.name || ' may write')
+FROM (VALUES ('vesna', 'true'), ('marko', 'false')) AS t (name, said);
+SELECT is(left(pg_temp.ask(a.name, format('SELECT app.teacher_source_guidance_records(%L)', d.doc)), 5),
+  left(pg_temp.ask(a.name, format('SELECT app.teacher_source_guidance(%L)', d.doc)), 5),
+  a.name || ' is answered for ' || d.doc || ' as by the guidance')
+FROM (VALUES ('ana'), ('dora'), ('petra'), ('vesna'), ('marko')) AS a (name)
+CROSS JOIN (VALUES ('doc-a'), ('doc-b'), ('doc-nema')) AS d (doc);
+SELECT matches(pg_temp.ask(a.name, format('SELECT app.teacher_source_guidance_records(%L)', a.doc)), '^ZD403',
+  a.name || ' does not read the records of ' || a.doc)
+FROM (VALUES ('ana', 'doc-a'), ('dora', 'doc-a'), ('petra', 'doc-a'), ('vesna', 'doc-b'), ('vesna', 'doc-nema')) AS a (name, doc);
+-- The access check is one text: a change of one function without the other fails here.
+SELECT is(
+  (SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'app.teacher_source_guidance_records(text)'::regprocedure),
+  (SELECT replace(p.prosrc, ' AND NOT w.extended', '') FROM pg_proc p WHERE p.oid = 'app.teacher_source_guidance(text)'::regprocedure),
+  'the two functions differ only in the sources they leave out');
+SELECT ok((SELECT p.prosecdef AND p.proowner = 'ductus_identity'::regrole AND p.proconfig = g.proconfig AND p.provolatile = g.provolatile
+    FROM pg_proc p, pg_proc g WHERE p.oid = 'app.teacher_source_guidance_records(text)'::regprocedure
+      AND g.oid = 'app.teacher_source_guidance(text)'::regprocedure),
+  'the owner, the search path and the volatility are the same');
+SELECT is(pg_temp.ask('ana', format('SELECT institution.delete_work_source({z1}, %L)::text', pg_temp.sid(99))), 'true', 'fixture: removed');
 
 -- 4. s2Req / s2ReqDel: the request for a proof, with an instruction and a deadline.
 SELECT is(pg_temp.ask('vesna', format($q$ SELECT app.teacher_proof_request_put('doc-a', %L, 'Priložite stranicu 14.', now() + interval '7 days')->>'closedAt' $q$, pg_temp.sid(1))),

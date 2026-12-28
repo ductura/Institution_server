@@ -16,3 +16,5 @@ verzija nikad ne prikazuje `unknown_input`. Ugovor:
 [docs/contracts/origin-composition-v2.md](../../../docs/contracts/origin-composition-v2.md).
 
 `typed` (D-345) i `unknown_input` (D-343) nemaju prag ni u jednoj verziji: `PUT` je 422 tek iza provjere uloge, `DELETE` ostaje 204, a popis i usporedba ih ne vraćaju. Popisi vrsta u `index.ts` zato namjerno ostaju na šest i sedam. Pojedinosti: [origin-composition-v2.md](../../../docs/contracts/origin-composition-v2.md).
+
+Od R-155 (20261229270000, API 1.514.0) predani rad trajno zadržava pragove koji su vrijedili u trenutku predaje. Oba čitanja rada to kažu u polju `rules`, isto studentu i nastavniku: `current` (rad nije predan ili je povučen), `submission` (`changedSince`) ili `unknown` (rad je predan prije ove promjene, a trag ne daje siguran odgovor; usporedba je tada prazna). Vrijeme se ne navodi, jer bi uz skrivena imena moglo otkriti čiji je rad. Rad vraćen na doradu zadržava pravila svoje predaje do nove predaje.

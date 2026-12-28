@@ -3,10 +3,11 @@
 import { createHash } from "node:crypto";
 
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   headingNode,
+  MAX_COMBINING_MARKS,
   newNodeId,
   paragraphNode,
   textNode,
@@ -71,6 +72,23 @@ describe("renderWorkFiles", () => {
     expect(Buffer.from(first.docx).subarray(0, 2).toString("latin1")).toBe("PK");
     expect(sha256Hex(first.pdf)).toBe(sha256Hex(second.pdf));
     expect(sha256Hex(first.docx)).toBe(sha256Hex(second.docx));
+  });
+
+  it("gives both files for a work of any text, normalized in bounded parts", async () => {
+    const long = `x${"\u0301".repeat(3 * MAX_COMBINING_MARKS)}`;
+    const spy = vi.spyOn(String.prototype, "normalize");
+    const files = await renderWorkFiles({
+      ...input,
+      document: {
+        ...DOC,
+        nodes: [headingNode(id(1), 1, [textNode(long)]), paragraphNode(id(2), [textNode(long)])],
+      },
+    });
+    const longest = Math.max(...spy.mock.contexts.map((text) => String(text).length));
+    spy.mockRestore();
+    expect(longest).toBeLessThanOrEqual(MAX_COMBINING_MARKS + 2);
+    expect(Buffer.from(files.pdf).subarray(0, 5).toString("latin1")).toBe("%PDF-");
+    expect(Buffer.from(files.docx).toString("utf8")).toContain(long);
   });
 
   it("puts the text of the work in the DOCX and changes the bytes with the text", async () => {

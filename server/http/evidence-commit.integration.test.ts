@@ -495,3 +495,22 @@ describe("E8: the mounted route takes protocol 2 only under DUCTUS_EVIDENCE_ASYN
     ]);
   });
 });
+
+describe("C12. the mark of steps not received (OPORAVAK-SLANJA)", () => {
+  it("hands the mark to the service, and none for a body without one", async () => {
+    next = async () => ({ status: "committed", revision: 5, signedReceipt: {} as never });
+    expect((await post(envelope({ stepsNotReceived: true }))).status).toBe(200);
+    await post(JSON.stringify(GOOD_BODY));
+    expect(calls.map((call) => "stepsNotReceived" in call.request)).toEqual([true, false]);
+  });
+
+  it.each([[false], [null], ["true"]])(
+    "%s is 422 invalid and never reaches the service",
+    async (value) => {
+      const answer = await post(envelope({ stepsNotReceived: value }));
+      expect(answer.status).toBe(422);
+      expect(JSON.parse(answer.body)).toEqual({ status: "invalid" });
+      expect(calls).toEqual([]);
+    },
+  );
+});

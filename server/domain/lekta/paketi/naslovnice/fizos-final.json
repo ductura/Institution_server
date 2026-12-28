@@ -1,0 +1,95 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fizos-final",
+  "fakultet": "fizos",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Odjel za fiziku, Sveučilište u Osijeku: završni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.fizika.unios.hr/wp-content/uploads/2026/09/Upute-za-pisanje-zavrsnog-rada.pdf",
+  "sourcePage": 1,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "Sveučilište Josipa Jurja Strossmayera u Osijeku"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "Odjel za fiziku"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true,
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "bold": true
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
+    },
+    {
+      "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+      "sha256": "b60f7265a7e959ab049cff4e37b40f02a19b29a32e3469c68d26b65633ba5288",
+      "sourceId": "fizos-upute-zavrsni-2024"
+    }
+  ],
+  "lokator": "fizos-final"
+}

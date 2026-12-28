@@ -62,6 +62,7 @@ import {
   type SignedEvidenceReceiptV2,
   type VerifiedEvidencePayloadV2,
 } from "../../domain/index.ts";
+import { replayInTurns } from "../replay-turns/index.ts";
 import { sheetStepReplayer } from "../sheet/index.ts";
 import { slidesStepReplayer } from "../slides/index.ts";
 
@@ -242,7 +243,8 @@ function replayOf<T>(replayer: EvidenceStepReplayerV2<T>, revisionZero: string):
   return {
     revisionZero,
     start: (initial, first) => findEvidenceStartBreakV2(initial, first, replayer),
-    replay: (initial, segments) => replayEvidenceSegmentsV2(initial, segments, replayer),
+    replay: (initial, segments) =>
+      replayEvidenceSegmentsV2(initial, segments, replayInTurns(replayer)),
   };
 }
 

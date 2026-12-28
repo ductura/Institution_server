@@ -15,6 +15,8 @@ import {
   personOffboardingRoutes,
   institutionAppointmentRoutes,
   roleExpiryRoutes,
+  roleEndsRoutes,
+  studyConfirmationRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -61,6 +63,7 @@ import {
   mePinsRoutes,
   profilePhotoRoutes,
   profilePresenceRoutes,
+  profileAppearanceRoutes,
   profileAwayRoutes,
   profileSessionsRoutes,
   staffAffiliationRoutes,
@@ -135,6 +138,7 @@ import {
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
   workRevisionDueRoutes,
+  workRetentionRoutes,
   workRubricRoutes,
   workRubricAidRoutes,
   teacherSourcesRoutes,
@@ -161,6 +165,7 @@ import {
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
+  questionnaireResultsRoutes,
   collaborationSuggestionsRoutes,
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
@@ -171,6 +176,8 @@ import {
   teacherSecondFactorRoutes,
   aiLevelRoutes,
   TOO_MANY_REQUESTS,
+  replayMomentsRoutes,
+  versionNotesRoutes,
   versionsRoutes,
   workExportDocxRoutes,
   workExportOdtRoutes,
@@ -523,6 +530,7 @@ export {
   mePinsPut,
   PRESENCE_STATUSES,
   ProfilePresence,
+  ProfileAppearance,
   AWAY_NOTE_MAX,
   ProfileAway,
   ProfileAwayInput,
@@ -707,6 +715,17 @@ export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
 export { institutionAppointmentRoutes } from "./routes/index.ts";
 // PRISTUP-ROK-SRV: for server/http/role-expiry.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
+// NAS-ROK-1-SRV: for server/http/role-ends.
+export {
+  ROLE_ENDS_PAGE,
+  ROLE_EXPIRIES_DAYS,
+  roleEndsRoutes,
+  roleExpiriesGet,
+  roleExpiryGet,
+  workWithoutRoleGet,
+} from "./routes/index.ts";
+// IDN-1-SRV: for server/http/study-confirmation.
+export { studyStatusGet, studyStatusPost } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -797,6 +816,7 @@ export {
 } from "./routes/index.ts";
 export {
   POINT_NAME_MAX,
+  VERSION_NOTE_MAX,
   RESTORE_MAX_FROM_REVISION,
   RHYTHM_MAX_GAP_MS,
   RHYTHM_MAX_GAPS,
@@ -933,10 +953,12 @@ export {
   CALENDAR_FEED_PAST_DAYS,
   CALENDAR_FEED_PUBLIC_PATH,
   CALENDAR_FEED_TOKEN_PATTERN,
+  CalendarFeedCourses,
   CalendarFeedCreated,
   CalendarFeedState,
   calendarFeedRoutes,
   publicCalendarFeedGet,
+  studentCalendarFeedCoursesPost,
   studentCalendarFeedDelete,
   studentCalendarFeedGet,
   studentCalendarFeedPost,
@@ -970,6 +992,8 @@ export {
   SourceProof,
   WORKING_CRITERION_IDS,
   WorkSourceRecord,
+  WorkSourceRecordV5,
+  WorkSourceV5,
 } from "./routes/index.ts";
 export {
   AssignmentRubricInput,
@@ -1143,6 +1167,7 @@ export {
   workAttachmentPost,
   workAttachmentSvgGet,
   workAttachmentSvgPost,
+  workAttachmentsUsageGet,
 } from "./routes/index.ts";
 export {
   researchAttachmentGet,
@@ -1259,6 +1284,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...mePinsRoutes,
   ...profilePhotoRoutes,
   ...profilePresenceRoutes,
+  ...profileAppearanceRoutes,
   ...profileAwayRoutes,
   ...profileSessionsRoutes,
   ...staffAffiliationRoutes,
@@ -1302,6 +1328,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,
   ...workRevisionDueRoutes,
+  ...workRetentionRoutes,
   ...workRubricRoutes,
   ...workRubricAidRoutes,
   courseAggregateGet,
@@ -1366,6 +1393,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...personOffboardingRoutes,
   ...institutionAppointmentRoutes,
   ...roleExpiryRoutes,
+  ...roleEndsRoutes,
+  ...studyConfirmationRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -1394,6 +1423,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
+  ...versionNotesRoutes,
+  ...replayMomentsRoutes,
   ...workExportDocxRoutes,
   ...workExportOdtRoutes,
   ...workExportTextRoutes,
@@ -1476,6 +1507,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,
+  ...questionnaireResultsRoutes,
   ...collaborationSuggestionsRoutes,
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,

@@ -33,6 +33,7 @@ Kod:
 ## Pristup i dosljednost
 
 - Iste osobe i isti presjek predaje kao `app.read_replay_source`: student vlasnik i nastavnik zadatka (C-23); svi ostali dobivaju isto što i za nepostojeći rad (404 rute). Vlasnik i nastavnik dobivaju iste bajtove (PRODUCT §5 pravilo 5). Nastavnikovo čitanje upisuje se u `audit.access_log` kao `replay`, vlasnikovo ne.
+- Od migracije `20261229200000` (pgTAP `543`) čitanje sesija i čitanje razrješenja (`app.read_replay_resolutions`) uspoređuju glavu zapisa sa zadnjim segmentom, kao `app.read_process_summary_source`; kad se razlikuju, odgovor je bez redaka.
 - Sesije se čitaju nakon popisa zapisa i razrješenja. Ako segmentu s popisa nedostaje redak, zapis se ponovno čita: zapis koji više ne drži `head` daje 409 `record_changed`, inače 503. Neispravan redak (hash, `sessionId`, vrijeme izvan oblika minute, dvostruki segment) daje 503; nikad stranicu bez sesija.
 - `app.replay_segment_sessions` izvršava samo `ductus_identity` (vlasnik `ductus_evidence`), `app.read_replay_sessions` samo `ductus_app` (vlasnik `ductus_identity`); ustanova dolazi iz sesije, nikad iz parametra. Nijedna tablica ni pravo na tablici se ne mijenja.
 

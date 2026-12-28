@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "fdmz",
   "profil": "fdmz-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fdmz/drafts/fdmz-diplomski.json",
-      "sha256": "32d20cf67b36e7b8e428d25601c35c81964e63ac8321487c7b1c3a6f28070bd2"
+      "sha256": "9b73b0b63dae86a1189a84d502c6a377c1bd10b54c173398a097521332196cc4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
@@ -219,6 +219,26 @@
       "quote": "navodi se niz od tri do sedam ključnih riječi napisanih na hrvatskome jeziku",
       "sourceId": "fdmz-upute-2025",
       "sourcePage": "2.7. Sažetak (Summary)",
+      "scored": true
+    },
+    {
+      "id": "fdmz-diplomski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr+en",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "fdmz-diplomski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Nakon sažetka na engleskome jeziku navode se ključne riječi na engleskome jeziku.",
+      "sourceId": "fdmz-upute-2025",
+      "sourcePage": "PDF str. 10",
       "scored": true
     },
     {

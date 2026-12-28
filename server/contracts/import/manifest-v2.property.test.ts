@@ -34,7 +34,7 @@ describe("import manifest v2: schema and reader agree", () => {
     manifestSchema: [IMPORT_MANIFEST_SCHEMA_V2, "ductus-import-manifest-v1", 2],
     importKind: ["file-upload", "cloud-version", "email"],
     fileFormat: ["docx", "pdf", "odt", "DOCX"],
-    contentSchemaVersion: [4, 2, absent, 3],
+    contentSchemaVersion: [4, 5, 2, absent, 3],
     traces: [
       [],
       absent,

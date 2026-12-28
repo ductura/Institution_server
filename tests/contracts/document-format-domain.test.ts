@@ -7,20 +7,36 @@ import { describe, expect, it } from "vitest";
 import { DOCUMENT_FORMAT_V5 } from "../../server/contracts/index.ts";
 import {
   CHART_KINDS,
+  CITATION_ADDED_FIELDS_V5,
+  CITATION_LOCATOR_KINDS,
   COLUMN_WIDTH_UNIT,
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
   LIST_LEVELS,
   MARK_V5_ORDER,
+  MAX_CITATION_AFFIX_CODE_POINTS,
+  MAX_CITATION_ALSO,
   MAX_IMAGE_ALT_CODE_POINTS,
   MAX_PARAGRAPH_INDENT,
+  BULLET_LIST_STYLES,
+  CELL_VERTICAL_ALIGNS,
   COLUMN_ALIGNS,
+  MAX_LIST_START,
   MAX_ROW_HEIGHT_PT,
+  ORDERED_LIST_STYLES,
   MIN_COLUMN_WIDTH,
   MIN_TABLE_COLUMN_PERCENT,
   MIN_TABLE_WIDTH_PERCENT,
   TABLE_ALIGNS,
+  TABLE_VERTICAL_ALIGNS,
   PARAGRAPH_ALIGNMENTS,
+  MAX_SOURCE_DOI_LENGTH,
+  MAX_SOURCE_EDITORS,
+  SOURCE_COMMON_OPTIONAL_V5,
+  SOURCE_REQUIRED_V5,
+  SOURCE_TEXT_FIELD_MAX_V5,
+  SOURCE_TYPES,
+  missingSourceFields,
   validateDocumentV5,
 } from "../../server/domain/index.ts";
 
@@ -31,6 +47,9 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.paragraphAlignments).toEqual(PARAGRAPH_ALIGNMENTS);
     expect(DOCUMENT_FORMAT_V5.maxParagraphIndent).toBe(MAX_PARAGRAPH_INDENT);
     expect(DOCUMENT_FORMAT_V5.listLevels).toBe(LIST_LEVELS);
+    expect(DOCUMENT_FORMAT_V5.orderedListStyles).toEqual(ORDERED_LIST_STYLES);
+    expect(DOCUMENT_FORMAT_V5.bulletListStyles).toEqual(BULLET_LIST_STYLES);
+    expect(DOCUMENT_FORMAT_V5.maxListStart).toBe(MAX_LIST_START);
     expect(DOCUMENT_FORMAT_V5.maxImageAltCodePoints).toBe(MAX_IMAGE_ALT_CODE_POINTS);
     expect(DOCUMENT_FORMAT_V5.columnWidthUnit).toBe(COLUMN_WIDTH_UNIT);
     expect(DOCUMENT_FORMAT_V5.minColumnWidth).toBe(MIN_COLUMN_WIDTH);
@@ -39,8 +58,83 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.tableAlignments).toEqual(TABLE_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.maxRowHeightPt).toBe(MAX_ROW_HEIGHT_PT);
     expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
+    expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments).toEqual(CELL_VERTICAL_ALIGNS);
+    // The whole table takes any but the first, which is what absence means.
+    expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments.slice(1)).toEqual(TABLE_VERTICAL_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.chartKinds).toEqual(CHART_KINDS);
     expect(DOCUMENT_FORMAT_V5.markOrder).toEqual(MARK_V5_ORDER);
+  });
+
+  it("holds what a citation adds, and the validator takes exactly that (§2.13)", () => {
+    const format = DOCUMENT_FORMAT_V5;
+    expect(format.citationAddedFields).toEqual(CITATION_ADDED_FIELDS_V5);
+    expect(format.citationLocatorKinds).toEqual(CITATION_LOCATOR_KINDS);
+    expect(format.maxCitationAffixCodePoints).toBe(MAX_CITATION_AFFIX_CODE_POINTS);
+    expect(format.maxCitationAlso).toBe(MAX_CITATION_ALSO);
+    const sourceId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const citing = (fields: object) =>
+      validateDocumentV5({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [
+          {
+            type: "paragraph",
+            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            children: [{ type: "citation", sourceId, locator: "7", ...fields }],
+          },
+        ],
+      }).ok;
+    for (const locatorKind of format.citationLocatorKinds)
+      expect(citing({ locatorKind }), locatorKind).toBe(true);
+    for (const field of ["prefix", "suffix"]) {
+      expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints) })).toBe(true);
+      expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints + 1) })).toBe(false);
+    }
+    const others = (length: number) => Array.from({ length }, () => ({ sourceId }));
+    expect(citing({ also: others(format.maxCitationAlso) })).toBe(true);
+    expect(citing({ also: others(format.maxCitationAlso + 1) })).toBe(false);
+  });
+
+  it("holds the domain's source fields, and the validator takes exactly those (§2.12)", () => {
+    const format = DOCUMENT_FORMAT_V5;
+    expect(format.sourceRequired).toEqual(SOURCE_REQUIRED_V5);
+    expect(format.sourceOptional).toEqual(SOURCE_COMMON_OPTIONAL_V5);
+    expect(format.maxSourceEditionCodePoints).toBe(SOURCE_TEXT_FIELD_MAX_V5.edition);
+    expect(format.maxSourceSeriesCodePoints).toBe(SOURCE_TEXT_FIELD_MAX_V5.series);
+    expect(format.maxSourceDoiLength).toBe(MAX_SOURCE_DOI_LENGTH);
+    expect(format.maxSourceTranslators).toBe(MAX_SOURCE_EDITORS);
+    expect(Object.keys(format.sourceTypeFields)).toEqual([...SOURCE_TYPES]);
+
+    const person = [{ kind: "person", family: "Autor", given: "Ana" }];
+    const values: Record<string, unknown> = {
+      authors: person,
+      year: 2020,
+      editors: person,
+      translator: person,
+      url: "https://primjer.invalid/a",
+      accessed: "2026-01-02",
+      doi: "10.1234/primjer",
+      isbn: "9780000000002",
+    };
+    const every = new Set(
+      Object.values(format.sourceTypeFields).flatMap(({ complete, other }) => [
+        ...complete,
+        ...other,
+        ...format.sourceOptional,
+      ]),
+    );
+    for (const type of SOURCE_TYPES) {
+      const own = format.sourceTypeFields[type]!;
+      const least = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", type, title: "Naslov" };
+      expect(missingSourceFields(least)).toEqual(own.complete.filter((name) => name !== "title"));
+      for (const name of every) {
+        const known = [...own.complete, ...own.other, ...format.sourceOptional].includes(name);
+        const source = { ...least, [name]: values[name] ?? "Podatak" };
+        const node = { type: "pageBreak", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1" };
+        const read = validateDocumentV5({ schemaVersion: 5, sources: [source], nodes: [node] });
+        expect(read.ok, `${type}.${name}`).toBe(known);
+      }
+    }
   });
 
   it("describes what the validator accepts at each bound", () => {

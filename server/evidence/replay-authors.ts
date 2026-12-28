@@ -42,7 +42,10 @@ export type ReplayPerson = ReplayAuthorName & { person: string };
  */
 export type ReplayPersonSession = ReplaySession & { person: string };
 
-export type ReplayAuthorsPage = Omit<ReplayPage, "replayFormat" | "sessions"> & {
+export type ReplayAuthorsPage = Omit<
+  ReplayPage,
+  "replayFormat" | "sessions" | "arrivals" | "stepsNotReceived"
+> & {
   replayFormat: typeof REPLAY_AUTHORS_FORMAT;
   notice: "not_authorship_evidence";
   /** On every page: everyone who sent a segment of the record up to `head`. */
@@ -125,7 +128,7 @@ export async function attributeRecord(
   return { persons: [...people.values()].sort(byName), authors, sessions };
 }
 
-export type ReplayAuthorsReaderDeps = Omit<ReplayReaderDeps, "sessions"> & {
+export type ReplayAuthorsReaderDeps = Omit<ReplayReaderDeps, "sessions" | "stepsNotReceived"> & {
   readonly authors: ReplayAuthorReader;
 };
 
@@ -162,7 +165,18 @@ export async function readReplayAuthorsPage(
   }
 
   const body: ReplayAuthorsPage = {
-    ...page,
+    // The closed IP-13 response contains the original marks and its own sessions.
+    segmentCount: page.segmentCount,
+    head: page.head,
+    from: page.from,
+    next: page.next,
+    startDocument: page.startDocument,
+    segments: page.segments,
+    resumeDocuments: page.resumeDocuments,
+    resolutions: page.resolutions,
+    restores: page.restores,
+    suggestions: page.suggestions,
+
     replayFormat: REPLAY_AUTHORS_FORMAT,
     notice: "not_authorship_evidence",
     persons: attribution.persons,

@@ -21,6 +21,7 @@ type Shares = {
   basisCharacters: number;
   textCharacters: number | null;
   parts: { kind: string; percent: number; characters: number }[];
+  countVersion?: number;
 };
 type Vector = {
   name: string;
@@ -47,7 +48,7 @@ const seen: (readonly unknown[] | undefined)[] = [];
 let answer: unknown = [];
 
 const big = (value: number | null) => (value === null ? null : String(value));
-/** Rows as app.work_origin_shares returns them: bigint and numeric are strings. */
+/** Rows as app.work_origin_shares_counted returns them: bigint and numeric are strings. */
 const rowsOf = (shares: Shares) =>
   shares.parts.map((part) => ({
     kind: part.kind,
@@ -58,10 +59,11 @@ const rowsOf = (shares: Shares) =>
     state: shares.state,
     basisCharacters: big(shares.basisCharacters),
     textCharacters: big(shares.textCharacters),
+    countVersion: shares.countVersion ?? (shares.revision === null ? null : 1),
   }));
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 
-async function start(): Promise<string> {
+async function start(notes = false): Promise<string> {
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(_text, values) {
@@ -77,7 +79,11 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: createOriginCompositionRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
+    routes: createOriginCompositionRoutesFor(
+      { withActor: withRefs(withRefs(withActor)) },
+      null,
+      notes,
+    ),
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
@@ -107,6 +113,39 @@ describe("work.origin-shares.get", () => {
     const sent = (await got.json()) as Record<string, unknown>;
     if (status === 200) expect(sent).toEqual(body);
     else expect(sent.error).toBe(body.error);
+  });
+
+  // ED-POB-37: how the text of the revision was counted, so that shares of two
+  // ways of counting are not read as the same. The old answer keeps its bytes.
+  it("without the setting an old record answers the same bytes as before", async () => {
+    answer = rowsOf(COMPLETE.response.body as Shares);
+    const base = await start();
+    const { shownRevision, revision, state, basisCharacters, textCharacters, parts } = COMPLETE
+      .response.body as Shares;
+    expect(await (await get(base)).text()).toBe(
+      JSON.stringify({
+        shownRevision,
+        revision,
+        state,
+        basisCharacters,
+        textCharacters,
+        parts: parts.map(({ kind, percent, characters }) => ({ kind, percent, characters })),
+        comparedWithSignedRecord: false,
+      }),
+    );
+  });
+
+  it("says how a record was counted: with the setting always, without it when notes count", async () => {
+    const count = async (base: string) =>
+      ((await (await get(base)).json()) as { countVersion?: number }).countVersion;
+    answer = rowsOf(COMPLETE.response.body as Shares);
+    let base = await start(true);
+    expect(await count(base)).toBe(1);
+    answer = rowsOf({ ...(COMPLETE.response.body as Shares), countVersion: 2 });
+    expect(await count(base)).toBe(2);
+    await running?.close();
+    base = await start();
+    expect(await count(base)).toBe(2);
   });
 
   it("hands the asked revision to the RPC, and none without the query", async () => {

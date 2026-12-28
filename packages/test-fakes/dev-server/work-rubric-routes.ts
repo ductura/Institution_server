@@ -408,6 +408,18 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     }
     return savePassages(state, account, params, body);
   },
+  "teacher.work-rubric-passages-for-version.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const assignmentId = assignmentOfWork(state, params.documentId);
+    if (assignmentId === undefined) return { error: "not_found" };
+    if (latestRubricIds(state, assignmentId).version !== body.expectedRubricVersion)
+      return { error: "conflict" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
+    }
+    return savePassages(state, account, params, body);
+  },
   "teacher.work-rubric-examples.put": ({ state, account, params, body }) =>
     saveExamples(state, account, params, body),
   "teacher.work-rubric-examples-for-submission.put": ({ state, account, params, body }) => {

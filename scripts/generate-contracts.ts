@@ -382,10 +382,12 @@ function contractRoutes(): RouteContract[] {
 /** Keep required-field lists compact in the published document.
  * Only fold whitespace between simple identifiers. Escaped names stay untouched. */
 export const openapiJson = (): string =>
-  json(openapi(contractRoutes())).replace(
-    /"required": \[\n(?: +"[A-Za-z0-9._-]+",?\n)+ +\]/g,
-    (list) => list.replace(/\n +/g, "").replaceAll(",", ", "),
-  );
+  json(openapi(contractRoutes()))
+    // Keep short leaf schemas on one line as the published contract grows.
+    .replace(/\{\n[^{}]{1,480}\n +\}/g, (leaf) => leaf.replace(/\n +/g, " "))
+    .replace(/"required": \[\n(?: +"[A-Za-z0-9._-]+",?\n)+ +\]/g, (list) =>
+      list.replace(/\n +/g, "").replaceAll(",", ", "),
+    );
 export const openapiDocument = (): unknown => JSON.parse(openapiJson());
 
 export function generate(): Record<string, string> {

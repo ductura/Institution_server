@@ -19,7 +19,7 @@ const TOKEN = "izmisljeni-token-studenta-0000000000000001";
 const ID = "00000000-0000-4000-8000-0000000000c1";
 
 /** The rows of each query; a function answers per statement (PODRIJETLO-LEKTA-SRV). */
-function port(answer: unknown, typedBound: TypedBound = null) {
+function port(answer: unknown, typedBound: TypedBound = null, notes = false) {
   const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
@@ -33,7 +33,7 @@ function port(answer: unknown, typedBound: TypedBound = null) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createOriginKind(withRefs(withActor), typedBound), seen };
+  return { port: createOriginKind(withRefs(withActor), typedBound, notes), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 /** The paragraph of the saved bodies: the BLOCK of the ranges below. */
@@ -282,6 +282,76 @@ describe("origin composition port", () => {
     });
   });
 
+  // ED-POB-37: ranges of the notes of a block, only with the setting.
+  describe("notes", () => {
+    const FOOTNOTED = JSON.stringify({
+      nodes: [
+        {
+          children: [
+            { marks: [], text: "Kuća 🏠", type: "text" },
+            { type: "footnote", text: "Vidi 🏠." },
+            { marks: [], text: ".", type: "text" },
+            { type: "footnote", text: "Isto" },
+          ],
+          id: PARAGRAPH,
+          type: "paragraph",
+        },
+      ],
+      schemaVersion: 3,
+      sources: [],
+    });
+    const footnoted = (text: string) => {
+      if (text.includes("FROM evidence.document d")) return [{}];
+      if (text.includes("app.work_lekta_revision_texts")) {
+        return [{ revision: "3", body: FOOTNOTED }];
+      }
+      return [{ recorded: 1 }];
+    };
+    const segment = { blockId: BLOCK, start: 0, end: 4, kind: "typed", note: 1 } as const;
+    const block = { blockId: BLOCK, start: 0, end: 4, kind: "typed" } as const;
+
+    it("reads the note of a range; a range of the block has none", async () => {
+      const { port: origin, seen } = port(
+        both([row({ note: null }), row({ note: 0 })], []),
+        null,
+        true,
+      );
+      const got = await origin.segments(TOKEN, "izmisljeni-rad-0001", null);
+      expect(got).toMatchObject({ status: "ok" });
+      expect(got.status === "ok" && got.segments.map((s) => s.note)).toEqual([undefined, 0]);
+      expect(got.status === "ok" && "note" in got.segments[0]!).toBe(false);
+      expect(seen[0]!.text).toContain("app.work_origin_segments_notes(");
+    });
+
+    it.each([-1, 1.5, "0"])("answers unavailable for the note %s", async (note) => {
+      const { port: origin } = port([row({ note })], null, true);
+      expect(await origin.segments(TOKEN, "izmisljeni-rad-0001", null)).toEqual({
+        status: "unavailable",
+      });
+    });
+
+    it("records with the lengths of the notes by their place, in code points", async () => {
+      const { port: origin, seen } = port(footnoted, null, true);
+      expect(
+        await origin.recordSegments(TOKEN, "izmisljeni-rad-0001", 3, [segment], []),
+      ).toMatchObject({
+        status: "ok",
+      });
+      const { text, values } = seen.at(-1)!;
+      expect(text).toContain("app.work_origin_segments_record_notes(");
+      expect(JSON.parse(values![2] as string)).toEqual([segment]);
+      expect(JSON.parse(values![6] as string)).toEqual({ [PARAGRAPH]: 7 });
+      expect(JSON.parse(values![7] as string)).toEqual({ [PARAGRAPH]: [7, 4] });
+    });
+
+    it("without the setting records with the statement of before", async () => {
+      const { port: origin, seen } = port(footnoted);
+      await origin.recordSegments(TOKEN, "izmisljeni-rad-0001", 3, [block], []);
+      expect(seen.at(-1)!.text).toContain("app.work_origin_segments_record_text(");
+      expect(seen.at(-1)!.values).toHaveLength(7);
+    });
+  });
+
   // ORIG-UPIS, OU-1a (Ductus#2106): the shares of the ranges of a revision.
   describe("shares", () => {
     const rows = (of: Record<string, unknown>, characters: Record<string, number> = {}) =>
@@ -294,6 +364,7 @@ describe("origin composition port", () => {
         state: "complete",
         basisCharacters: "50",
         textCharacters: "50",
+        countVersion: of.revision === null ? null : 1,
         ...of,
       }));
     const typed = { typed: 50 };
@@ -316,7 +387,7 @@ describe("origin composition port", () => {
         percent: 100,
         characters: 50,
       });
-      expect(seen[0]!.text).toContain("app.work_origin_shares($1, $2::bigint)");
+      expect(seen[0]!.text).toContain("app.work_origin_shares_counted($1, $2::bigint)");
       expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", null]);
       await origin.shares(TOKEN, "izmisljeni-rad-0001", 5);
       expect(seen[1]!.values).toEqual(["izmisljeni-rad-0001", "5"]);
@@ -348,6 +419,8 @@ describe("origin composition port", () => {
       ["a revision above the one shown", rows({ revision: "8" }, typed)],
       ["no revision with shares", rows({ revision: null }, typed)],
       ["a percent past 100", rows({ percent: "100.1" }, typed)],
+      ["no way of counting for a recorded revision", rows({ countVersion: null }, typed)],
+      ["an unknown way of counting", rows({ countVersion: 3 }, typed)],
       ["no rows", []],
     ])("answers unavailable for %s", async (_name, answer) => {
       const { port: origin } = port(answer);

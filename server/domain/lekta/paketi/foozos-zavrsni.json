@@ -1,0 +1,282 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "foozos",
+  "profil": "foozos-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/foozos/drafts/foozos-zavrsni.json",
+      "sha256": "d14ecfe90568240b43455261a24ddd3afca5aae0fd7d1e9dd0a68ffad64bf273"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+      "sha256": "4807bc1444338745744004dc0411fd34e9010c0e1333e7d4ba24fe5f7ac343a3",
+      "sourceId": "foozos-smjernice-s-empirijskim"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "foozos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Tehnička obrada teksta"
+      },
+      "ruleId": "foozos-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Tehnička obrada teksta",
+      "scored": false
+    },
+    {
+      "id": "foozos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Tehnička obrada teksta"
+      },
+      "ruleId": "foozos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Tehnička obrada teksta",
+      "scored": false
+    },
+    {
+      "id": "foozos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Tehnička obrada teksta"
+      },
+      "ruleId": "foozos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Tehnička obrada teksta",
+      "scored": false
+    },
+    {
+      "id": "foozos-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Tehnička obrada teksta"
+      },
+      "ruleId": "foozos-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Tehnička obrada teksta",
+      "scored": false
+    },
+    {
+      "id": "foozos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "foozos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Veličina je stranice A4.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "PDF str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "PDF str. 9"
+      },
+      "ruleId": "foozos-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Svaku stranicu treba numerirati na način da se stranice do Uvoda numeriraju rimskim brojevima, a stranice od Uvoda pa nadalje arapskim brojevima.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "PDF str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Ključne riječi"
+      },
+      "ruleId": "foozos-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporučuje se da se u popisu ključnih riječi navodi od 3 do 5 zaista ključnih riječi poredanih abecednim redom.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Ključne riječi",
+      "scored": false
+    },
+    {
+      "id": "foozos-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "foozos-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se navodi koristeći se APA stilom navođenja koji je dostupan i na sljedećoj poveznici",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Popis literature",
+      "scored": false
+    },
+    {
+      "id": "foozos-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "foozos-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ukoliko se neki od korištenih izvora preuzimaju s interneta, onda je potrebno navesti mrežnu stranicu i datum pristupanja istoj",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Popis literature",
+      "scored": true
+    },
+    {
+      "id": "foozos-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Rezultati istraživanja i interpretacija"
+      },
+      "ruleId": "foozos-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica nalaze se iznad tablica i počinju oznakom i numeracijom: Tablica 1., Tablica 2., Tablica X.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Rezultati istraživanja i interpretacija",
+      "scored": true
+    },
+    {
+      "id": "foozos-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Rezultati istraživanja i interpretacija"
+      },
+      "ruleId": "foozos-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika (grafova, dijagrama, crteža, fotografija) nalaze se ispod slike i počinju oznakom i numeracijom: Slika 1., Slika 2., Slika X.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Rezultati istraživanja i interpretacija",
+      "scored": true
+    },
+    {
+      "id": "foozos-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Arapski brojevi od Uvoda",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Tehnička obrada teksta"
+      },
+      "ruleId": "foozos-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Arapski brojevi od Uvoda",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "stranice od Uvoda pa nadalje arapskim brojevima",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Tehnička obrada teksta",
+      "scored": false
+    }
+  ]
+}

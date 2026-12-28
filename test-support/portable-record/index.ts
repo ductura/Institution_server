@@ -2,9 +2,13 @@
 // scripts/evidence-verify: two invented students, an invented text, a receipt
 // signed with the public RFC 8032 test vector 1 key (never a deployed key) and
 // a reader of the stored ZIP the builder writes. No real person, work or key.
-import { createHash, createPrivateKey, sign } from "node:crypto";
+import { createHash, createPrivateKey, sign, type KeyObject } from "node:crypto";
 
-import type { PortableRecordSource, renderReceiptPdf } from "../../server/downloads/index.ts";
+import type {
+  PortableListSigner,
+  PortableRecordSource,
+  renderReceiptPdf,
+} from "../../server/downloads/index.ts";
 import {
   canonicalizeJcs,
   digestSubmissionReceiptPayloadV2,
@@ -81,6 +85,39 @@ export const RECEIPT_KEY = {
   validTo: null,
   revokedAt: null,
 } as const;
+
+const keyOnly = {
+  algorithm: "Ed25519",
+  keyId: RECEIPT_KEY.keyId,
+  keyVersion: RECEIPT_KEY.keyVersion,
+  encoding: "spki-der",
+} as const;
+
+/** R-25: signs the list of files; without a key of its own, with the receipt's. */
+export function listSigner(
+  own?: { privateKey: KeyObject; publicKey: KeyObject },
+  seen?: Uint8Array[],
+): PortableListSigner {
+  return async (input) => {
+    seen?.push(input);
+    return {
+      key: {
+        ...keyOnly,
+        keyBase64Url:
+          own === undefined
+            ? RECEIPT_KEY.keyBase64Url
+            : own.publicKey.export({ format: "der", type: "spki" }).toString("base64url"),
+      },
+      signature: {
+        algorithm: "Ed25519",
+        keyId: RECEIPT_KEY.keyId,
+        keyVersion: RECEIPT_KEY.keyVersion,
+        signatureEncoding: "raw",
+        signatureBase64Url: sign(null, input, own?.privateKey ?? PRIVATE_KEY).toString("base64url"),
+      },
+    };
+  };
+}
 
 /** The rows of one submission as the database adapter gives them. */
 export async function sourceOf(payload = PAYLOAD, text = TEXT): Promise<PortableRecordSource> {

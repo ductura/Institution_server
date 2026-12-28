@@ -42,6 +42,9 @@ beforeAll(async () => {
           if (marks instanceof Error) throw marks;
           return { rows: marks as Row[], rowCount: marks.length };
         }
+        if (sql.includes("app.read_process_summary_steps_not_received($1, $2)")) {
+          return { rows: [], rowCount: 0 };
+        }
         expect(sql).toContain("app.read_process_summary_source($1)");
         const row = Object.fromEntries([
           ["outcome", "found"],

@@ -63,7 +63,7 @@ async function formOutcome(request: EvidenceCommitRequest) {
   });
   const payloads = { putImmutable: vi.fn(), storageRefFor: vi.fn() };
   const service = createEvidenceService({
-    committer: { readContext, commit },
+    committer: { readContext, commit, studioReceiptsMatch: async () => false },
     payloads: payloads as never,
   });
   const outcome = await service.commit("t", request);
@@ -95,6 +95,14 @@ describe("P4 parseCommitEnvelope fuzz", () => {
         if (kind === "case") value[key.toUpperCase()] = kept;
       }
       expect(parse(value)).toBeNull();
+    },
+  );
+
+  test.prop([envelope, fc.jsonValue()])(
+    "OPORAVAK-SLANJA: stepsNotReceived is read only as true, and any other value is refused",
+    (e, value) => {
+      expect(parse({ ...body(e), stepsNotReceived: true })?.stepsNotReceived).toBe(true);
+      if (value !== true) expect(parse({ ...body(e), stepsNotReceived: value })).toBeNull();
     },
   );
 

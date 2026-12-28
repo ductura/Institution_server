@@ -229,12 +229,14 @@ it.each(["docx", "pdf"] as const)(
         JSON.stringify({ fileBase64, fileName: "Rad.docx", requestKey }),
       );
       expect(response.status).toBe(201);
-      return (await response.json()) as { importId: string };
+      return (await response.json()) as { importId: string; content: { nodes: { id: string }[] } };
     };
     const first = await send(KEY);
     expect(await send(KEY.toLowerCase())).toEqual(first);
     const [one, two] = query.mock.calls.filter(([sql]) => String(sql).includes("prepare_import"));
-    expect(one![0]).toContain("collaboration.prepare_import_once($1, $2, $3, $4, $5)");
+    expect(one![0]).toContain("collaboration.prepare_import_with_nodes($1, $2, $3, $4, $5, $6)");
+    expect(one![1]![5]).toEqual(first.content.nodes.map((node) => node.id));
+    expect(first).not.toHaveProperty("previewNodeIds");
     // Id, manifest and hash: the database compares them with the stored row.
     expect(two![1]!.slice(1)).toEqual(one![1]!.slice(1));
     const other = await send("0f0f0f0f-0000-4000-8000-0000000000ac");

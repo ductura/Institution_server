@@ -201,6 +201,10 @@ export const open = defineRoute({
         pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
       }),
       start: Type.Optional(Type.Boolean()),
+      // ED-POB-63-SRV (docs/contracts/document-schema-v5.md §11): the newest document version
+      // this client can write. Read only when this request makes a text work: 5 begins it as v5,
+      // 4 or no field as v4. A work that exists keeps its version, whatever is sent here.
+      maxWorkSchemaVersion: Type.Optional(Type.Union([Type.Literal(4), Type.Literal(5)])),
     }),
   },
   responses: [
@@ -302,6 +306,16 @@ const COMMIT_REQUEST = {
             "A retry sends the same resolution, or none if the first had none.",
         },
       ),
+    ),
+    // OPORAVAK-SLANJA: the client continues after steps it could not deliver.
+    stepsNotReceived: Type.Optional(
+      Type.Literal(true, {
+        description:
+          "Only when earlier steps from this device were not received before this commit: the " +
+          "client states it and the record keeps it beside the new revision as the client's " +
+          "statement. Every event of such a segment is unattributed (422 invalid otherwise). A " +
+          "retry sends the same mark, or none if the first had none (409 txid_reused otherwise).",
+      }),
     ),
   }),
 };
@@ -826,6 +840,41 @@ export const replay = defineRoute({
         // SRV-PRIJEDLOG-DNEVNIK: per segment on this page whose revision holds an accepted
         // teacher's suggestion. Optional for clients of older versions; this server always sends it.
         suggestions: Type.Optional(ReplaySuggestions),
+        // R-132, R-169: per segment on this page, when the server accepted it. Optional for
+        // clients of older versions; this server always sends it.
+        arrivals: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ receivedAt: ReplayMinute, late: Type.Boolean() }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page, every one of them: `receivedAt`, the whole UTC " +
+                "minute in which the server accepted the segment, and `late`, true when it came " +
+                "more than five minutes after the recording minute on the device. " +
+                "The device minute is in the segment. A fact " +
+                "of transport, never of the writer: no delay is named, and the order of the " +
+                "record is that of the chain. The same for owner and teacher. Since 1.472.0.",
+            },
+          ),
+        ),
+        // OPORAVAK-SLANJA: per segment on this page whose commit carried the client's statement.
+        // Absent when no segment of the page has one.
+        stepsNotReceived: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({ statedBy: Type.Literal("client") }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose commit carried `stepsNotReceived`: the " +
+                "client stated that earlier steps from the device were not received. It is the " +
+                "client's own statement and names no cause, no number of steps and nothing of " +
+                "the writer. Present only when a segment of the page has it; the same for owner " +
+                "and teacher. Since 1.505.0.",
+            },
+          ),
+        ),
       }),
     },
   ],
@@ -848,7 +897,7 @@ export const replayAuthors = defineRoute({
     "server accepted the segment, never a value of the device. While names are hidden from the " +
     "teacher the work is 404, as for evidence.replay.post. A record with a segment whose author " +
     "is not known is 503, never a partial page. No answer counts, measures or ranks people. " +
-    "Since 1.464.0.",
+    "Since 1.516.0.",
   request: REPLAY_REQUEST,
   responses: [
     {

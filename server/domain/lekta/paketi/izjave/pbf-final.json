@@ -1,0 +1,25 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "d88611b449cc59fb8cc059c098fc300f983897f02fcd2d7ec8ec9d006df0bdfb"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "pbf-final",
+  "fakultet": "pbf",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": [
+    "pbf-predlozak-zavrsni-teorijski-2026",
+    "pbf-predlozak-zavrsni-eksperimentalni-2026"
+  ],
+  "sourcePage": 19,
+  "tekst": "Izjava o izvornosti Ja Ime i Prezime izjavljujem da je ovaj završni rad izvorni rezultat mojeg rada te da se u njegovoj izradi nisam koristio/la drugim izvorima, osim onih koji su u njemu navedeni. Završni rad je napisan prema važećim Uputama za izradu i obranu završnog rada. Vlastoručni potpis",
+  "lokator": "pbf-final"
+}

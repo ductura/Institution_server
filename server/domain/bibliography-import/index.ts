@@ -1,8 +1,8 @@
 // Public interface of server/domain/bibliography-import; other folders import only this file.
-import { parseBibtex, toBibtex } from "./bibtex.ts";
-import { parseCslJson, toCslJson } from "./csl.ts";
-import { parseRis, toRis } from "./ris.ts";
-import type { ExportableSource, ImportFormat, ParsedFile } from "./types.ts";
+import { toBibtex } from "./bibtex.ts";
+import { toCslJson } from "./csl.ts";
+import { toRis } from "./ris.ts";
+import type { ExportableSource, ImportFormat } from "./types.ts";
 
 export { NO_PLACE, NO_PUBLISHER, withId } from "./build.ts";
 export { judgeCandidate, planImport, type CandidateVerdict, type ImportPlan } from "./plan.ts";
@@ -12,6 +12,7 @@ export {
   type Duplicate,
   type KnownSource,
 } from "./duplicates.ts";
+export { parseBibliography, parseBibliographyRecords } from "./read.ts";
 export { normalizeDoi, normalizeIsbn, titleKey } from "./text.ts";
 export {
   IMPORT_FORMATS,
@@ -23,21 +24,11 @@ export {
   type ImportFormat,
   type ImportedEntry,
   type ParsedFile,
+  type ParsedRecords,
   type RejectionReason,
   type SourceDraft,
+  type SourceRecordDraft,
 } from "./types.ts";
-
-/** Reads one file of a reference manager. `today` is a calendar date (YYYY-MM-DD). */
-export function parseBibliography(format: ImportFormat, text: string, today: string): ParsedFile {
-  switch (format) {
-    case "bibtex":
-      return parseBibtex(text, today);
-    case "ris":
-      return parseRis(text, today);
-    case "csl-json":
-      return parseCslJson(text, today);
-  }
-}
 
 /** Writes the sources of a work as one file of the format. */
 export function serializeBibliography(

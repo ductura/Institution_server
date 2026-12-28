@@ -6,6 +6,7 @@ import { canonicalizeJcs } from "../forensics/index.ts";
 import { contentEqual, documentsEqual } from "./equality.ts";
 import { normalizeDocument } from "./normalize.ts";
 import { textBlocksOf } from "./text-blocks.ts";
+import { missingSourceFields } from "./validate-sources.ts";
 import {
   VALIDATION_ERROR_CODES,
   validateDocument,
@@ -14,7 +15,7 @@ import {
 } from "./validate.ts";
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 import { documentWordCount } from "./word-count.ts";
-import type { CanonicalDocumentV5 } from "./schema.ts";
+import { LIST_STYLES, type CanonicalDocumentV5 } from "./schema.ts";
 
 // Document v5 (docs/contracts/document-schema-v5.md, ED-OGL-POPISI-SRV): v4
 // with the strike mark, paragraph align and indent and the list level 0 to 8.
@@ -61,8 +62,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
     if (outcome.ok) expect(canonicalizeJcs(outcome.doc)).toBe(canonicalizeJcs(as5(vector.value)));
   });
 
-  // Level 3 is the one value v5 widens: the v4 "too deep" vector is valid in v5.
-  const widened = new Set(["v4-list-level-too-deep"]);
+  // What v5 widens: level 3, and `start` of an ordered item (§2.17).
+  const widened = new Set(["v4-list-level-too-deep", "v4-ordered-item-extra-field"]);
   it.each(V4.rejectedDocumentsV4.filter((vector) => !widened.has(vector.name)))(
     "refuses $name relabelled 5 with exactly the errors of v4",
     (vector) => {
@@ -85,7 +86,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-11)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-23)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -97,6 +98,18 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "TABLE_ALIGN_INVALID",
       "TABLE_ROW_HEIGHTS_INVALID",
       "TABLE_COLUMN_ALIGNS_INVALID",
+      "SOURCE_DOI_INVALID",
+      "SOURCE_ISBN_INVALID",
+      "SOURCE_TRANSLATOR_INVALID",
+      "CITATION_LOCATOR_KIND_INVALID",
+      "CITATION_PREFIX_INVALID",
+      "CITATION_SUFFIX_INVALID",
+      "CITATION_SUPPRESS_AUTHOR_INVALID",
+      "CITATION_ALSO_INVALID",
+      "TABLE_VERTICAL_ALIGN_INVALID",
+      "TABLE_CELL_ALIGNS_INVALID",
+      "LIST_STYLE_INVALID",
+      "LIST_START_INVALID",
     ]);
   });
 });
@@ -189,6 +202,52 @@ describe("list level 0 to 8 (§2.3)", () => {
       }
     }
     expect(errorsOf(doc(item("paragraph", 3)))).toEqual([["$.nodes[0].level", "UNKNOWN_FIELD"]]);
+  });
+});
+
+describe("the marker and the start of a list (§2.16, §2.17)", () => {
+  const item = (type: string, fields: object) => ({ type, id: P, ...fields, children: [] });
+  const STYLES: Record<string, readonly string[]> = LIST_STYLES;
+
+  it("accepts every style of the item's own type and a start 1 to 32767, kept as written", () => {
+    for (const [type, styles] of Object.entries(STYLES)) {
+      for (const listStyle of styles) accepts(doc(item(type, { listStyle })));
+    }
+    for (const start of [1, 7, 32767]) accepts(doc(item("orderedItem", { start, level: 8 })));
+    accepts(doc(item("orderedItem", { listStyle: "upperRomanDot", start: 4 })));
+  });
+
+  it("refuses a style of the other type and any other value", () => {
+    for (const [type, foreign] of [
+      ["bulletItem", LIST_STYLES.orderedItem],
+      ["orderedItem", LIST_STYLES.bulletItem],
+    ] as const) {
+      for (const listStyle of [...foreign, "", "DISC", "decimal", null, 1, ["disc"], {}]) {
+        expect(errorsOf(doc(item(type, { listStyle })))).toEqual([
+          ["$.nodes[0].listStyle", "LIST_STYLE_INVALID"],
+        ]);
+      }
+    }
+    for (const start of [0, -0, -1, 32768, 1.5, "1", null, true, Number.NaN, 2 ** 53]) {
+      expect(errorsOf(doc(item("orderedItem", { start })))).toEqual([
+        ["$.nodes[0].start", "LIST_START_INVALID"],
+      ]);
+    }
+  });
+
+  it("is unknown on any other block, on a bullet (start) and in v4", () => {
+    const unknown = (field: string) => [[`$.nodes[0].${field}`, "UNKNOWN_FIELD"]];
+    expect(errorsOf(doc(item("bulletItem", { start: 1 })))).toEqual(unknown("start"));
+    for (const type of ["paragraph", "quote", "codeBlock"]) {
+      expect(errorsOf(doc(item(type, { listStyle: "disc" })))).toEqual(unknown("listStyle"));
+      expect(errorsOf(doc(item(type, { start: 1 })))).toEqual(unknown("start"));
+    }
+    for (const fields of [{ listStyle: "decimalDot" }, { start: 1 }]) {
+      const old = validateDocumentV4({ ...doc(item("orderedItem", fields)), schemaVersion: 4 });
+      expect(old.ok ? [] : old.errors.map(({ path, code }) => [path, code])).toEqual(
+        unknown(Object.keys(fields)[0]!),
+      );
+    }
   });
 });
 
@@ -540,20 +599,134 @@ describe("the look of a table (§2.8 to §2.11)", () => {
   });
 
   it("is not judged against rows that are themselves invalid", () => {
-    const look = { widthPercent: 1, align: "x", rowHeights: 1, columnAligns: 1 };
+    const look = {
+      widthPercent: 1,
+      align: "x",
+      rowHeights: 1,
+      columnAligns: 1,
+      verticalAlign: 1,
+      cellAligns: 1,
+    };
     expect(errorsOf(doc(table(3, { rows: [], ...look })))).toEqual([
       ["$.nodes[0].rows", "TABLE_ROWS_INVALID"],
     ]);
   });
 });
 
-describe("the optional fields together (§2.4 to §2.11)", () => {
+describe("where the text of a cell stands (§2.14, §2.15)", () => {
+  const cells = (...cellAligns: unknown[]) => ({ cellAligns });
+  const refuses = (node: object, field: string, code: string) =>
+    expect(errorsOf(doc(node))).toEqual([[`$.nodes[0].${field}`, code]]);
+  const refusesCell = (look: object, at = 0) =>
+    refuses(table(2, { ...TWO, ...look }), `cellAligns[${at}]`, "TABLE_CELL_ALIGNS_INVALID");
+  const TWO = {
+    rows: [
+      ["a", "b"],
+      ["c", "d"],
+    ],
+  };
+
+  it("takes the whole table and single cells, also one that says what its column or table says", () => {
+    for (const verticalAlign of ["center", "bottom"]) accepts(doc(table(2, { verticalAlign })));
+    accepts(doc(table(2, { ...TWO, ...cells({ row: 0, column: 1, horizontal: "center" }) })));
+    accepts(
+      doc(
+        table(2, {
+          ...TWO,
+          columnAligns: ["left", "right"],
+          verticalAlign: "center",
+          ...cells(
+            { row: 0, column: 0, horizontal: "left", vertical: "center" },
+            { row: 0, column: 1, horizontal: "right" },
+            { row: 1, column: 0, vertical: "top" },
+          ),
+        }),
+      ),
+    );
+  });
+
+  it("keeps a cell's own alignment when its column or the whole table changes", () => {
+    const own = cells({ row: 1, column: 1, horizontal: "right", vertical: "center" });
+    for (const look of [
+      { columnAligns: ["left", "right"], verticalAlign: "center" },
+      { columnAligns: ["left", "center"], verticalAlign: "bottom" },
+      {},
+    ]) {
+      accepts(doc(table(2, { ...TWO, ...look, ...own })));
+    }
+  });
+
+  it("refuses every other value of the table, the default written out among them", () => {
+    for (const verticalAlign of ["top", "middle", "", null, 1, ["center"]]) {
+      refuses(table(2, { verticalAlign }), "verticalAlign", "TABLE_VERTICAL_ALIGN_INVALID");
+    }
+  });
+
+  it("refuses a list that is no list, or holds nothing", () => {
+    for (const cellAligns of [[], null, "center", {}, 1]) {
+      refuses(table(2, { cellAligns }), "cellAligns", "TABLE_CELL_ALIGNS_INVALID");
+    }
+  });
+
+  it("refuses a cell outside the table, without an alignment, or with a wrong one", () => {
+    for (const wrong of [
+      { row: 2, column: 0, horizontal: "right" },
+      { row: 0, column: 2, horizontal: "right" },
+      { row: -1, column: 0, horizontal: "right" },
+      { row: 0.5, column: 0, horizontal: "right" },
+      { row: "0", column: 0, horizontal: "right" },
+      { column: 0, horizontal: "right" },
+      { row: 0, column: 0 },
+      { row: 0, column: 0, horizontal: "justify" },
+      { row: 0, column: 0, horizontal: null },
+      { row: 0, column: 0, horizontal: "right", vertical: null },
+      { row: 0, column: 0, vertical: "middle" },
+      null,
+      "0,0",
+    ]) {
+      refusesCell(cells(wrong));
+    }
+    const unknown = { row: 0, column: 0, horizontal: "right", color: "#FFFFFF" };
+    expect(errorsOf(doc(table(2, { ...TWO, ...cells(unknown) })))).toEqual([
+      ["$.nodes[0].cellAligns[0].color", "UNKNOWN_FIELD"],
+    ]);
+  });
+
+  it("refuses the same cell twice and cells out of order", () => {
+    const cell = (row: number, column: number) => ({ row, column, vertical: "center" });
+    refusesCell(cells(cell(0, 1), cell(0, 1)), 1);
+    refusesCell(cells(cell(0, 1), cell(0, 0)), 1);
+    refusesCell(cells(cell(1, 0), cell(0, 1)), 1);
+  });
+
+  it("takes the first cell of a merge and refuses one the merge covers", () => {
+    const merges = [{ row: 0, column: 0, rowSpan: 1, columnSpan: 2 }];
+    const rows = [
+      ["a", ""],
+      ["c", "d"],
+    ];
+    accepts(doc(table(2, { rows, merges, ...cells({ row: 0, column: 0, vertical: "center" }) })));
+    refusesCell({ rows, merges, ...cells({ row: 0, column: 1, vertical: "center" }) });
+  });
+
+  it("takes the largest table with an alignment on every cell", () => {
+    const rows = Array.from({ length: 60 }, () => Array.from({ length: 50 }, () => "1"));
+    const cellAligns = rows.flatMap((row, r) =>
+      row.map((_, c) => ({ row: r, column: c, horizontal: "right", vertical: "bottom" })),
+    );
+    accepts(doc(table(50, { rows, cellAligns })));
+  });
+});
+
+describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15)", () => {
   const ADDED: [object, string][] = [
     [image({ alt: "Graf" }), "alt"],
     [table(1, { columnWidths: [100] }), "columnWidths"],
     [table(1, { widthPercent: 50 }), "widthPercent"],
     [table(1, { rowHeights: [24] }), "rowHeights"],
     [table(1, { columnAligns: ["right"] }), "columnAligns"],
+    [table(1, { verticalAlign: "center" }), "verticalAlign"],
+    [table(1, { cellAligns: [{ row: 0, column: 0, vertical: "center" }] }), "cellAligns"],
     [image({ wrap: true }), "wrap"],
     [image({ chartSource: chart }), "chartSource"],
   ];
@@ -734,5 +907,213 @@ describe("untrusted input", () => {
     for (const value of [null, [], 5, "{}", undefined]) {
       expect(() => validateDocumentV5(value)).not.toThrow();
     }
+  });
+});
+
+describe("sources of v5 (§2.12)", () => {
+  const S = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const person = { kind: "person", family: "Autor", given: "Ana" };
+  const withSource = (source: object, schemaVersion = 5) => ({
+    ...doc(paragraph()),
+    schemaVersion,
+    sources: [{ id: S, title: "Naslov", ...source }],
+  });
+  const FULL = {
+    book: { place: "Zagreb", publisher: "Primjer" },
+    article: { journal: "Časopis" },
+    chapter: { editors: [person], bookTitle: "Zbornik", place: "Zagreb", publisher: "Primjer" },
+    web: { url: "https://primjer.invalid/a", accessed: "2026-01-02" },
+  } as const;
+  const common = { authors: [person], year: 2020 };
+  const without = (source: object, field: string) =>
+    Object.fromEntries(Object.entries(source).filter(([name]) => name !== field));
+  const bad = (source: object) => errorsOf(withSource({ type: "book", ...source }));
+
+  it.each(Object.entries(FULL))(
+    "%s: any field of its type may be absent, and v4 asks for all",
+    (type, own) => {
+      const full: Record<string, unknown> = { type, ...common, ...own };
+      accepts(withSource(full));
+      expect(missingSourceFields({ ...full, type: type as "book", title: "Naslov" })).toEqual([]);
+      for (const field of Object.keys(full).filter((name) => name !== "type")) {
+        const rest = without(full, field);
+        accepts(withSource(rest));
+        const source = { ...rest, type: type as "book", title: "Naslov" };
+        expect(missingSourceFields(source)).toEqual([field]);
+        expect(errorsOf(withSource(rest, 4), validateDocumentV4)).toEqual([
+          [`$.sources[0].${field}`, "SOURCE_FIELD_MISSING"],
+        ]);
+      }
+    },
+  );
+
+  it("title, id and type stay required, and an empty value is never a missing one", () => {
+    for (const field of ["id", "type", "title"]) {
+      const rest = without({ id: S, type: "book", title: "Naslov" }, field);
+      expect(errorsOf({ ...doc(paragraph()), sources: [rest] })).toEqual([
+        [`$.sources[0].${field}`, "SOURCE_FIELD_MISSING"],
+      ]);
+    }
+    expect(bad({ title: "" })).toEqual([["$.sources[0].title", "SOURCE_FIELD_INVALID"]]);
+    expect(bad({ place: "" })).toEqual([["$.sources[0].place", "SOURCE_FIELD_INVALID"]]);
+    expect(bad({ authors: [] })).toEqual([["$.sources[0].authors", "AUTHORS_INVALID"]]);
+  });
+
+  it("the new fields: at their bounds, past them, and unknown in v4", () => {
+    const good = {
+      accessed: "2024-02-29",
+      doi: `10.1234/${"a".repeat(292)}`,
+      edition: "č".repeat(100),
+      isbn: "080442957X",
+      pages: "1-9",
+      series: "\u{1F600}".repeat(300),
+      translator: Array.from({ length: 20 }, () => person),
+    };
+    const wrong: Record<string, [unknown[], string]> = {
+      accessed: [["2023-02-29", "", null], "SOURCE_ACCESSED_INVALID"],
+      doi: [
+        [`${good.doi}a`, "10.1234/A", "doi:10.1234/a", "10.1234/č", "", null],
+        "SOURCE_DOI_INVALID",
+      ],
+      edition: [["a".repeat(101), " a", "", 2, null], "SOURCE_FIELD_INVALID"],
+      isbn: [
+        ["0804429570", "080442957x", "978-0000000002", "", 9780000000002],
+        "SOURCE_ISBN_INVALID",
+      ],
+      pages: [["a".repeat(51), ""], "SOURCE_FIELD_INVALID"],
+      series: [["a".repeat(301), ""], "SOURCE_FIELD_INVALID"],
+      translator: [[[], [...good.translator, person], "Ana", null], "SOURCE_TRANSLATOR_INVALID"],
+    };
+    for (const type of Object.keys(FULL)) accepts(withSource({ type, ...good }));
+    for (const [field, value] of Object.entries(good)) {
+      const book = { type: "book", ...common, ...FULL.book, [field]: value };
+      expect(errorsOf(withSource(book, 4), validateDocumentV4)).toEqual([
+        [`$.sources[0].${field}`, "UNKNOWN_FIELD"],
+      ]);
+      const [values, code] = wrong[field]!;
+      for (const value of values) {
+        expect(bad({ [field]: value }), field).toEqual([[`$.sources[0].${field}`, code]]);
+      }
+    }
+  });
+
+  it("a field of another type is unknown, and the mark is never stored", () => {
+    expect(bad({ url: FULL.web.url })).toEqual([["$.sources[0].url", "UNKNOWN_FIELD"]]);
+    expect(bad({ journal: "Časopis" })).toEqual([["$.sources[0].journal", "UNKNOWN_FIELD"]]);
+    expect(bad({ incomplete: true })).toEqual([["$.sources[0].incomplete", "UNKNOWN_FIELD"]]);
+  });
+});
+
+describe("a citation of several sources (§2.13)", () => {
+  const S1 = "cccccccc-cccc-4ccc-8ccc-000000000001";
+  const S2 = "cccccccc-cccc-4ccc-8ccc-000000000002";
+  const cite = (fields: object = {}) => ({ type: "citation", sourceId: S1, ...fields });
+  const citing = (fields: object) => doc(paragraph({}, cite(fields)));
+  const AT = "$.nodes[0].children[0]";
+  const every = {
+    locator: "2",
+    locatorKind: "chapter",
+    prefix: "usp.",
+    suffix: "bilj. 3",
+    suppressAuthor: true,
+    via: "Alfa",
+  };
+
+  it("accepts every field, on the first source and on the others, in a note too", () => {
+    for (const locatorKind of ["page", "chapter", "article", "paragraph", "point"])
+      accepts(citing({ locator: "2", locatorKind }));
+    const whole = {
+      ...every,
+      also: [{ sourceId: S2, ...every }, { sourceId: S1 }, { sourceId: S2 }],
+    };
+    accepts(citing(whole));
+    accepts(citing({ prefix: "č".repeat(200), suffix: "\u{1F600}".repeat(200) }));
+    accepts(citing({ also: Array.from({ length: 19 }, () => ({ sourceId: S2 })) }));
+    accepts(
+      doc(paragraph({}, { type: "footnote", text: "Vidi", content: [text("Vidi "), cite(whole)] })),
+    );
+  });
+
+  it.each<[string, readonly unknown[], string]>([
+    [
+      "prefix",
+      ["", " a", "a ", "a\nb", "\u00a0a", "a".repeat(201), 1, null],
+      "CITATION_PREFIX_INVALID",
+    ],
+    [
+      "suffix",
+      ["", " a", "a ", "a\nb", "a\u2028", "a".repeat(201), [], null],
+      "CITATION_SUFFIX_INVALID",
+    ],
+    ["suppressAuthor", [false, null, 1, "true"], "CITATION_SUPPRESS_AUTHOR_INVALID"],
+    ["locatorKind", ["", "PAGE", "stranica", null, 1, ["page"]], "CITATION_LOCATOR_KIND_INVALID"],
+    [
+      "also",
+      [[], {}, null, "x", Array.from({ length: 20 }, () => ({ sourceId: S2 }))],
+      "CITATION_ALSO_INVALID",
+    ],
+  ])("refuses a wrong %s, of the first source and of another", (field, values, code) => {
+    for (const value of values) {
+      expect(errorsOf(citing({ locator: "2", [field]: value }))).toEqual([
+        [`${AT}.${field}`, code],
+      ]);
+      if (field === "also") continue;
+      const also = [{ sourceId: S2 }, { sourceId: S2, locator: "2", [field]: value }];
+      expect(errorsOf(citing({ also }))).toEqual([[`${AT}.also[1].${field}`, code]]);
+    }
+  });
+
+  it("a kind needs a locator that starts and ends with a sign", () => {
+    for (const fields of [{}, { locator: " 2" }, { locator: "2 " }, { locator: " " }]) {
+      expect(errorsOf(citing({ ...fields, locatorKind: "article" }))).toEqual([
+        [`${AT}.locatorKind`, "CITATION_LOCATOR_KIND_INVALID"],
+      ]);
+      // Without a kind such a locator stays valid, as in v4.
+      accepts(citing(fields));
+    }
+    // A locator that is itself wrong has its own code only.
+    expect(errorsOf(citing({ locator: "", locatorKind: "page" }))).toEqual([
+      [`${AT}.locator`, "CITATION_LOCATOR_INVALID"],
+    ]);
+  });
+
+  it("another source is only a source: no type, question or further sources", () => {
+    for (const [item, errors] of [
+      [{ sourceId: S2, type: "citation" }, [["type", "UNKNOWN_FIELD"]]],
+      [{ sourceId: S2, rq: A }, [["rq", "UNKNOWN_FIELD"]]],
+      [{ sourceId: S2, also: [{ sourceId: S1 }] }, [["also", "UNKNOWN_FIELD"]]],
+      [{ sourceId: S2, note: "a" }, [["note", "UNKNOWN_FIELD"]]],
+      [{ locator: "2" }, [["sourceId", "CITATION_SOURCE_ID_INVALID"]]],
+    ] as const) {
+      expect(errorsOf(citing({ also: [item] }))).toEqual(
+        errors.map(([field, code]) => [`${AT}.also[0].${field}`, code]),
+      );
+    }
+    for (const item of [null, S2, [S2]])
+      expect(errorsOf(citing({ also: [item] }))).toEqual([
+        [`${AT}.also[0]`, "CITATION_ALSO_INVALID"],
+      ]);
+  });
+
+  it("v2 to v4 know none of the fields", () => {
+    for (const schemaVersion of [2, 3, 4]) {
+      for (const [field, value] of Object.entries({ ...every, also: [{ sourceId: S2 }] })) {
+        if (field === "locator" || field === "via") continue;
+        const old = { ...citing({ locator: "2", [field]: value }), schemaVersion };
+        expect(errorsOf(old, validateVersionedDocument)).toEqual([
+          [`${AT}.${field}`, "UNKNOWN_FIELD"],
+        ]);
+      }
+    }
+  });
+
+  it("the consumers keep the fields, and see that they differ", () => {
+    const whole = citing({ ...every, also: [{ sourceId: S2, ...every }] }) as CanonicalDocumentV5;
+    expect(normalizeDocument(whole)).toEqual(whole);
+    expect(documentsEqual(whole, structuredClone(whole))).toBe(true);
+    const plain = citing({ locator: "2", via: "Alfa" }) as CanonicalDocumentV5;
+    expect(documentsEqual(whole, plain)).toBe(false);
+    expect(contentEqual(whole, plain)).toBe(false);
+    expect(documentWordCount(whole)).toBe(documentWordCount(plain));
   });
 });

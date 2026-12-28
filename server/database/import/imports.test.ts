@@ -93,6 +93,29 @@ describe("createImports.prepare", () => {
     expect(await run.port.prepare("t", { ...input, once: true })).toEqual({ status: "invalid" });
   });
 
+  it("stores ordered reader IDs with the keyed import, without falling back after a refusal", async () => {
+    const run = scripted([
+      [{ outcome: "prepared", baseRevision: "7", preparedAt: AT }],
+      dbError("ZD409"),
+    ]);
+    const previewNodeIds = [
+      "93342309-22af-44e1-b697-e628f5097e4f",
+      "54bbbf37-ace5-4406-8abd-8493d820faaf",
+    ];
+    expect(await run.port.prepare("t", { ...input, previewNodeIds })).toEqual({
+      status: "invalid",
+    });
+    expect(run.calls).toHaveLength(0);
+    const request = { ...input, once: true, previewNodeIds };
+    expect(await run.port.prepare("t", request)).toMatchObject({ status: "prepared" });
+    expect(run.calls[0]!.text).toContain("collaboration.prepare_import_with_nodes(");
+    expect(run.calls[0]!.values).toEqual(["doc-a", IMPORT_ID, "{}", HASH, null, previewNodeIds]);
+    expect(
+      await run.port.prepare("t", { ...request, previewNodeIds: [...previewNodeIds].reverse() }),
+    ).toEqual({ status: "invalid" });
+    expect(run.calls).toHaveLength(2);
+  });
+
   it("answers not_allowed, and unavailable for a bad revision or time", async () => {
     expect(
       await scripted([

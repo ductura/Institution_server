@@ -31,7 +31,7 @@ Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je
 
 Glavno izdanje nakon `test-fakes-v7.0.0`, iz istog commita kao `contracts-v7.0.0`: lažni poslužitelj odgovara po ugovoru 1.452.0. Izvozi paketa su isti.
 
-- **Pragovi podrijetla** (`institution.origin-threshold.put`, `institution.origin-threshold-second.put`): `typed` i `unknown_input` odbijaju se s 422. Uklonjen je vektor `set-unknown-input` rute `institution.origin-threshold-second.put`. Odgovori `institution.origin-thresholds-second.get` (`written`) i `work.origin-thresholds-second.get` (`compared`) više nemaju `unknown_input`.
+- **Pragovi podrijetla** (`institution.origin-threshold.put`, `institution.origin-threshold-second.put`): `typed` i `unknown_input` odbijaju se s 422. Uklonjen je vektor `set-unknown-input` rute `institution.origin-threshold-second.put`. Odgovori `institution.origin-thresholds-second.get` (`written`) i `work.origin-thresholds-second.get` (`compared`) više nemaju `unknown_input`. R-155: predani rad uspoređuje se s pragovima svoje predaje; polje `rules` kaže koji su to.
 - **Ritam:** `work.input-rhythm.delete` razvojnog poslužitelja uvijek odgovara 404. Dok je fakultet isključio ritam, prekidači vraćaju `enabled: false` i `offByFaculty: true`, bez `source`.
 - **Nove rute** su iste kao u `contracts` 7.0.0.
 

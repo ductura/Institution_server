@@ -4,6 +4,7 @@
 // place for shutdown. It may import only http, settings and config
 // (docs/server-map.md §2); it never opens a database connection itself.
 import {
+  COMPONENTS_SHA256,
   appOrigin,
   environmentProblems,
   EXIT_CONFIGURATION,
@@ -26,6 +27,7 @@ import {
   createCspReportRoutes,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createWorkPdfWithUncitedRouteFor,
   createRepositoryPackageRouteFor,
   createDatabases,
   createErrorReporter,
@@ -83,6 +85,8 @@ import {
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
+  createReplayMomentsRoutesFor,
+  createVersionNotesRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
@@ -98,6 +102,7 @@ import {
   createTeacherSubmissionVersionRoutesFor,
   createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkRetentionRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceBibliographyRoutesFor,
@@ -115,6 +120,7 @@ import {
   createWorkVersionsSecondRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
+  createWorkExportWithUncitedRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -122,6 +128,7 @@ import {
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createPortableRecordRouteFor,
+  createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
@@ -211,6 +218,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAppearanceRoutesFor,
   createProfileAwayRoutesFor,
   addinReceptionMounted,
   createAddinLinkRoutesFor,
@@ -255,6 +263,8 @@ import {
   createPersonOffboardingRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
+  createRoleEndsRoutesFor,
+  createStudyConfirmationRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -330,6 +340,7 @@ import {
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
   createQuestionnaireExportRoutesFor,
+  createQuestionnaireResultsRoutesFor,
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createProcessSummaryRouteFor,
@@ -382,6 +393,8 @@ import {
   metricsIntervalMs,
   metricsIntervalProblems,
   nonProductionAddressProblems,
+  originSegmentNotes,
+  originSegmentNotesProblems,
   originTypedBound,
   originTypedBoundProblems,
   originTypedBoundUnsetLine,
@@ -453,6 +466,7 @@ const problems = [
   ...dictationProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
+  ...originSegmentNotesProblems(process.env),
   ...errorReportProblems(process.env),
   ...institutionsProblems(),
   ...facultyRulesProblems(),
@@ -622,6 +636,8 @@ async function main(): Promise<void> {
     timeStamping: submissionTimeStampingFor(process.env, evidenceDeps.payloads, (url, init) =>
       fetch(url, init),
     ),
+    // R-189: the build recorded with every submission.
+    build: { commit: releaseOf(process.env).commit, componentsSha256: COMPONENTS_SHA256 },
   };
   // One reader of session idle limits per process: the idle tracker reads
   // through it and the network engineer's cache_clear empties its cache.
@@ -695,7 +711,11 @@ async function main(): Promise<void> {
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
       // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
-      ...createOriginCompositionRoutesFor(databases.main, originTypedBound(process.env)),
+      ...createOriginCompositionRoutesFor(
+        databases.main,
+        originTypedBound(process.env),
+        originSegmentNotes(process.env),
+      ),
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
       ...createReportExclusionRoutesFor(databases.main),
@@ -710,6 +730,8 @@ async function main(): Promise<void> {
       createReviewFlagsRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
+      ...createVersionNotesRoutesFor(databases.main),
+      ...createReplayMomentsRoutesFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       ...createTeacherSecondFactorRoutesFor(databases.main),
@@ -732,6 +754,7 @@ async function main(): Promise<void> {
       ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
+      ...createWorkRetentionRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
       ...createWorkConclusionRoutesFor(databases.main),
       ...createSourceLookupRoutesFor(databases.main, process.env),
@@ -764,6 +787,10 @@ async function main(): Promise<void> {
       ...createPersonOffboardingRoutesFor(databases.main),
       // PRISTUP-ROK-SRV: the end date of a role.
       ...createRoleExpiryRoutesFor(databases.main),
+      // NAS-ROK-1-SRV: the end of a role and the work of people without one.
+      ...createRoleEndsRoutesFor(databases.main, consoleLog),
+      // IDN-1-SRV: the institution confirms a student's study status.
+      ...createStudyConfirmationRoutesFor(databases.main, consoleLog),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
@@ -895,6 +922,8 @@ async function main(): Promise<void> {
       createWorkVersionsSecondRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main, imageStore),
+      // ED-POB-106: the same DOCX with the uncited sources the student lists.
+      createWorkExportWithUncitedRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),
@@ -910,14 +939,24 @@ async function main(): Promise<void> {
       createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
       // SRV-1312: the portable record of the student's own submission, a checked deterministic ZIP.
       createPortableRecordRouteFor(databases.main, APP_ORIGIN),
+      // R-25: the same record with its list of files signed (format v2), over the one signer.
+      createSignedPortableRecordRouteFor(databases.main, APP_ORIGIN, evidenceDeps.signer),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
-      createEvidenceExportRouteFor(databases.main, evidenceDeps),
+      createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
       // NF-PORTFELJ: the student's process portfolio across the whole study.
       createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
       ...createSubmissionPackageRoutesFor(databases.main, APP_ORIGIN),
       excludePracticeAssignment(
         createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore),
+        databases.main,
+      ),
+      excludePracticeAssignment(
+        createWorkPdfWithUncitedRouteFor(
+          databases.main,
+          process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+          imageStore,
+        ),
         databases.main,
       ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
@@ -984,6 +1023,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireResponsesRoutesFor(databases.main),
       // SRV-V18-UPITNIK-IZVOZ: the author reads the answers as questionnaire-export-v1.
       ...createQuestionnaireExportRoutesFor(databases.main),
+      // STE-UPI-1-SRV: a teacher publishes the results of a closed questionnaire; its students read the totals.
+      ...createQuestionnaireResultsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-GRADIVO: the student's own material for qualitative coding.
       ...createQualitativeMaterialsRoutesFor(databases.main),
       // SRV-V18-KODIRANJE-OZNAKE: the passages a student marks and the export of the coding.
@@ -1184,6 +1225,7 @@ async function main(): Promise<void> {
       ...createMePinsRoutesFor(databases.main),
       ...createProfilePhotoRoutesFor(databases.main),
       ...createProfilePresenceRoutesFor(databases.main),
+      ...createProfileAppearanceRoutesFor(databases.main),
       // POST-SRV-ODSUTNOST: the signed-in person's away period and note.
       ...createProfileAwayRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only

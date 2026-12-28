@@ -35,6 +35,8 @@ describe("server/settings public interface", () => {
       "metricsIntervalMs",
       "metricsIntervalProblems",
       "nonProductionAddressProblems",
+      "originSegmentNotes",
+      "originSegmentNotesProblems",
       "originTypedBound",
       "originTypedBoundProblems",
       "originTypedBoundUnsetLine",

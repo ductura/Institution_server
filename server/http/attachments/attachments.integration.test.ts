@@ -44,6 +44,7 @@ afterEach(async () => {
   if (directory !== undefined) {
     for (const name of await readdir(directory)) await unlink(join(directory, name));
     await rmdir(directory);
+    directory = undefined;
   }
 });
 
@@ -429,4 +430,102 @@ it("answers 503 and stores nothing when the faculty's limit cannot be read", asy
   const { uploadSvg, put } = await fixture(imageLimit("unavailable"));
   expect((await uploadSvg(CLEAN_SVG)).status).toBe(503);
   expect(put).not.toHaveBeenCalled();
+});
+
+// SL-1: the used space of a work, on its own withActor that answers the list RPC.
+describe("attachments/usage", () => {
+  const UNKNOWN = "00000000-0000-4000-8000-000000000099";
+  const image = (n: number, mediaType: string, byteSize: number) => ({
+    id: `00000000-0000-4000-8000-0000000001${String(n).padStart(2, "0")}`,
+    mediaType,
+    byteSize,
+    sha256: String(n).repeat(64),
+    pixelWidth: null,
+    pixelHeight: null,
+    storageRef: `izmisljeno-${n}`,
+    createdAt: new Date("2026-12-27T10:00:00.000Z"),
+  });
+
+  async function usageServer(rows: unknown[], failure?: Error) {
+    const asked: (readonly unknown[])[] = [];
+    const withActor: WithActor = (token, run) =>
+      run({
+        query<Row>(sql: string, values: readonly unknown[] = []) {
+          expect(sql).toContain("institution.work_attachments(");
+          asked.push(values);
+          if (failure !== undefined) return Promise.reject(failure);
+          if (token === ENDED)
+            return Promise.reject(Object.assign(new Error("closed session"), { code: "ZD401" }));
+          if (token !== OWNER || values[0] !== ASSIGNMENT)
+            return Promise.reject(Object.assign(new Error("no relation"), { code: "ZD403" }));
+          return Promise.resolve({ rows: rows as Row[], rowCount: rows.length });
+        },
+      });
+    const storage = { put: vi.fn(), read: vi.fn() };
+    running = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      databases: createDatabases(),
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      routes: createAttachmentRoutes(createAttachments(withActor, storage), {
+        currentActor: () => Promise.reject(new Error("not asked")),
+        currentActorWithInstitution: () => Promise.reject(new Error("not asked")),
+      }),
+    });
+    const usage = (token?: string, assignment = ASSIGNMENT) =>
+      fetch(
+        `http://127.0.0.1:${running!.port}/api/v1/student/assignments/${assignment}/attachments/usage`,
+        token === undefined ? {} : { headers: { cookie: cookie(token) } },
+      );
+    return { usage, asked, storage };
+  }
+
+  it("answers zero and the bounds for a work without images", async () => {
+    const { usage } = await usageServer([]);
+    const answer = await usage(OWNER);
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    expect(await answer.json()).toEqual({
+      usedBytes: 0,
+      count: 0,
+      maxBytes: 104_857_600,
+      maxCount: 200,
+    });
+  });
+
+  it("adds PNG, JPEG and SVG of the caller's own work and reads no stored file", async () => {
+    const { usage, asked, storage } = await usageServer([
+      image(1, "image/png", 5_242_880),
+      image(2, "image/jpeg", 2048),
+      image(3, "image/svg+xml", 95),
+    ]);
+    expect(await (await usage(OWNER)).json()).toEqual({
+      usedBytes: 5_245_023,
+      count: 3,
+      maxBytes: 104_857_600,
+      maxCount: 200,
+    });
+    expect(asked).toEqual([[ASSIGNMENT, null]]);
+    expect(storage.read).not.toHaveBeenCalled();
+  });
+
+  it("gives everyone else one 404, no session 401 and a failed read 503", async () => {
+    const { usage } = await usageServer([image(1, "image/png", 2048)]);
+    const bodies: unknown[] = [];
+    for (const answer of [
+      await usage(READER),
+      await usage(UNRELATED),
+      await usage(OWNER, UNKNOWN),
+      await usage(OWNER, "zadatak"),
+    ]) {
+      expect(answer.status).toBe(404);
+      bodies.push({ ...((await answer.json()) as object), requestId: "" });
+    }
+    expect(new Set(bodies.map((body) => JSON.stringify(body))).size).toBe(1);
+    expect((await usage()).status).toBe(401);
+    expect((await usage(ENDED)).status).toBe(401);
+    await running?.close();
+    const broken = await usageServer([], new Error("connection lost"));
+    expect((await broken.usage(OWNER)).status).toBe(503);
+  });
 });

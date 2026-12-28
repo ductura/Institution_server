@@ -1,5 +1,6 @@
 // Small text helpers shared by the parsers and the writers. Pure: no I/O.
-import { FORBIDDEN_CODE_POINT_RANGES } from "../document/index.ts";
+import { FORBIDDEN_CODE_POINT_RANGES, SOURCE_TEXT_FIELD_MAX_V5 } from "../document/index.ts";
+import { isBounded } from "../text/index.ts";
 import { LATEX } from "./latex.ts";
 import type { SourceAuthorLike } from "./types.ts";
 
@@ -18,7 +19,15 @@ const LETTERS: ReadonlyMap<string, string> = LATEX.letters;
 // Every mark the patterns below match is in the table; an unknown one adds nothing.
 const accent = (mark: string): string => ACCENTS.get(mark) ?? "";
 
-/** LaTeX to plain text: accents, special letters, escaped symbols and braces. */
+// NFC writes at most four code points as one, so a longer text is over the limit of every field.
+const MOST_CODE_POINTS = 4 * Math.max(...Object.values(SOURCE_TEXT_FIELD_MAX_V5));
+const canFit = (text: string): boolean =>
+  text.length <= MOST_CODE_POINTS || codePoints(cleanText(text)) <= MOST_CODE_POINTS;
+
+/**
+ * LaTeX to plain text: accents, special letters, escaped symbols and braces, in NFC. Text no field
+ * holds stays as it is, so the length check of the record refuses the entry that would keep it.
+ */
 export function unLatex(raw: string): string {
   // A literal tilde is written \textasciitilde{} (a bare one is a space in LaTeX), a literal brace
   // \{ or \}, a literal backslash \textbackslash{}: each is kept through the pass as a marker that
@@ -57,7 +66,7 @@ export function unLatex(raw: string): string {
     .replace(/\u0002/gu, "{")
     .replace(/\u0003/gu, "}")
     .replace(/\u0004/gu, "\\");
-  return text.normalize("NFC");
+  return canFit(text) && isBounded(text) ? text.normalize("NFC") : text;
 }
 
 /** Plain text of one field: forbidden code points out, white space collapsed, ends trimmed. */

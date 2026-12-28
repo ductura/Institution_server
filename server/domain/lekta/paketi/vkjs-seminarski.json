@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.33",
-  "lektaCommit": "cd2de0a33e53",
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
   "jezik": "hr",
   "fakultet": "vkjs",
   "profil": "vkjs-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vkjs/drafts/vkjs-seminarski.json",
-      "sha256": "8ecfb35b9b70e382710b81762d5ade8582ca55aeec2fecb09760d50f30bd499c"
+      "sha256": "22ac64672dc1c604876466902e4c519a0fa78b8be169edceb9af8838673f2669"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
     },
     {
       "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
@@ -193,6 +193,26 @@
       "quote": "Ispod sažetka pišu se ključne riječi kojih treba biti najmanje tri, a najviše šest.",
       "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
       "sourcePage": "Prilog 6, 2.5. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--keyword-languages",
+      "podrucje": "scope",
+      "opis": "Jezik ključnih riječi",
+      "vrijednost": "hr",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "PDF str. 15"
+      },
+      "ruleId": "vkjs-seminarski--keyword-languages",
+      "checkId": "keyword-languages",
+      "label": "Jezik ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak: na hrvatskom jeziku od 200 do 250 riječi kojim se na skraćeni način predstavlja sadržaj rada, opći prikaz teme, metodologija rada, postavljene teze i sl.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "PDF str. 15",
       "scored": true
     },
     {

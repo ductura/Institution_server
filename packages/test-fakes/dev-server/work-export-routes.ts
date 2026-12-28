@@ -12,10 +12,12 @@ import {
   validateSheetDocument,
   validateVersionedDocument,
   type CanonicalDocumentV4,
+  type UncitedSources,
 } from "../../../server/domain/index.ts";
 import {
   A4_PAGE,
   buildExportModel,
+  hasListedSources,
   PPTX_TYPE,
   ODT_TYPE,
   renderDocx,
@@ -24,6 +26,8 @@ import {
   renderSheetXlsx,
   renderSlidesPptx,
   renderWorkText,
+  styledCitations,
+  uncitedOf,
   slidesBodyKind,
   XLSX_TYPE,
 } from "../../../server/downloads/index.ts";
@@ -35,43 +39,57 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** The fake has no setting of a faculty, so every work has the style of one without a setting. */
 const CITATIONS = { kind: "styled", style: "fpzg" } as const;
 
+type Asked = Parameters<NonNullable<Handlers["work.export-with-uncited.get"]>>[0];
+
+/** The DOCX of the current revision, with these uncited sources in its literature. */
+function docxOf(
+  { state, account, params }: Pick<Asked, "state" | "account" | "params">,
+  versionId: string | undefined,
+  uncited: UncitedSources | undefined | "invalid",
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const work = state.works.find((w) => w.documentId === params.documentId);
+  if (work === undefined || readerOf(state, work, account) === null)
+    return { error: "not_found" as const };
+  if (uncited === "invalid") return { error: "invalid_input" as const };
+  const asked = versionId === undefined ? work.revision : Number(versionId);
+  if (work.revision < 1 || asked !== work.revision || work.lastChangeAt === null)
+    return { error: "not_found" as const };
+  const body = Buffer.from(work.document, "base64").toString("utf8");
+  const checked = validateVersionedDocument(JSON.parse(body));
+  if (!checked.ok) return { error: "not_found" as const };
+  if (!hasListedSources(body, uncited)) return { error: "invalid_input" as const };
+  const citations = styledCitations(CITATIONS.style, uncited);
+  const snapshot = freezeExportSnapshot({
+    document: checked.doc as CanonicalDocumentV4,
+    versionId: String(work.revision),
+    kind: work.submittedAt === null ? "saved" : "submitted",
+    pageSetup: A4_PAGE,
+    cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
+    expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
+    citations,
+  });
+  const model = buildExportModel(
+    snapshot.document as CanonicalDocumentV4,
+    merlinHr.exportLabels,
+    citations,
+  );
+  return {
+    status: 200 as const,
+    headers: {
+      "cache-control": "private, no-store",
+      "x-export-snapshot-sha256": snapshot.sha256,
+    },
+    body: new Blob([renderDocx(model, snapshot.cover, snapshot.pageSetup)], { type: DOCX_TYPE }),
+  };
+}
+
 export const WORK_EXPORT_HANDLERS: Handlers = {
-  "work.export.get": ({ state, account, params, query }) => {
-    if (account === null) return { error: "unauthorized" };
-    const work = state.works.find((w) => w.documentId === params.documentId);
-    if (work === undefined || readerOf(state, work, account) === null)
-      return { error: "not_found" };
-    if (query.format !== "docx") return { error: "invalid_input" };
-    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
-    if (work.revision < 1 || asked !== work.revision || work.lastChangeAt === null)
-      return { error: "not_found" };
-    const checked = validateVersionedDocument(
-      JSON.parse(Buffer.from(work.document, "base64").toString("utf8")),
-    );
-    if (!checked.ok) return { error: "not_found" };
-    const snapshot = freezeExportSnapshot({
-      document: checked.doc as CanonicalDocumentV4,
-      versionId: String(work.revision),
-      kind: work.submittedAt === null ? "saved" : "submitted",
-      pageSetup: A4_PAGE,
-      cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
-      expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
-      citations: CITATIONS,
-    });
-    const model = buildExportModel(
-      snapshot.document as CanonicalDocumentV4,
-      merlinHr.exportLabels,
-      CITATIONS,
-    );
-    return {
-      status: 200,
-      headers: {
-        "cache-control": "private, no-store",
-        "x-export-snapshot-sha256": snapshot.sha256,
-      },
-      body: new Blob([renderDocx(model, snapshot.cover, snapshot.pageSetup)], { type: DOCX_TYPE }),
-    };
-  },
+  "work.export.get": (asked) =>
+    docxOf(asked, asked.query.versionId, asked.query.format === "docx" ? undefined : "invalid"),
+  // ED-POB-106: the same DOCX with the uncited sources the student lists.
+  "work.export-with-uncited.get": (asked) =>
+    docxOf(asked, asked.query.versionId, uncitedOf(new URLSearchParams(asked.query))),
   // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, for the readers of the DOCX.
   // A work whose document is not a valid spreadsheet (a text work) and an unknown
   // sheet are the same 404. The real source is app.read_work_export.

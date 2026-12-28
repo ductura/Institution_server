@@ -50,7 +50,7 @@
 // a failure reports only the route and a closed code. v1 to v3 are unchanged.
 import { resolve } from "node:path";
 
-import { ROUTES } from "../contracts/index.ts";
+import { API_VERSION, ROUTES } from "../contracts/index.ts";
 import {
   type ActorReader,
   createSubmissionDeclarationGate,
@@ -64,6 +64,7 @@ import {
   createSubmissionTimeStamping,
   DUCTUS_PROTOCOL_VERSION,
   normalizeSubmissionMessage,
+  type SubmissionBuild,
   type SubmissionTimeStamping,
   type SubmissionTimeStamps,
   submitWork,
@@ -370,6 +371,8 @@ export function createSubmissionRouteFor(
     readonly signer: SigningKeyProvider;
     /** EVID-ZIG-PREDAJE: one per process (submissionTimeStampingFor), shared by both majors. */
     readonly timeStamping?: SubmissionTimeStamping | undefined;
+    /** R-189: this build beside the API version, recorded with every submission. */
+    readonly build?: Omit<SubmissionBuild, "apiVersion"> | undefined;
   },
   major: SubmissionMajor = 1,
 ): Route {
@@ -380,6 +383,7 @@ export function createSubmissionRouteFor(
         payloads: deps.payloads,
         signer: deps.signer,
         timeStamping: deps.timeStamping,
+        build: deps.build && { ...deps.build, apiVersion: API_VERSION },
       },
       token,
       input.message === undefined

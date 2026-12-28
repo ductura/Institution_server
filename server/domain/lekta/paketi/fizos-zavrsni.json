@@ -1,0 +1,361 @@
+{
+  "packageVersion": "2.2.70",
+  "lektaCommit": "5b99e881d878",
+  "jezik": "hr",
+  "fakultet": "fizos",
+  "profil": "fizos-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fizos-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fizos/drafts/fizos-zavrsni.json",
+      "sha256": "19ed900e568bceefb823e4470b160d96eff69125d01af17133f8945b08f8b77b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+    },
+    {
+      "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+      "sha256": "b60f7265a7e959ab049cff4e37b40f02a19b29a32e3469c68d26b65633ba5288",
+      "sourceId": "fizos-upute-zavrsni-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fizos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2,5 cm.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Oblik naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "bold": true,
+            "uppercase": true
+          },
+          "2": {
+            "uppercase": false
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblik naslova po razinama",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Nazive poglavlja pisati velikim podebljanim (bold) slovima, a nazive potpoglavlja malim slovima.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "uvodni odlomak"
+      },
+      "ruleId": "fizos-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "a stranice trebaju biti numerirane u donjem desnom kutu.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Arapski brojevi od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 8."
+      },
+      "ruleId": "fizos-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Arapski brojevi od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice od UVODA se numeriraju arapskim brojkama u donjem desnom kutu",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 8.",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 7. SADRŽAJ"
+      },
+      "ruleId": "fizos-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "SADRŽAJ je kazalo pojedinih naslova (poglavlja) s navođenjem stranica.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 7. SADRŽAJ",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 5. i 6."
+      },
+      "ruleId": "fizos-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "SAŽETAK NA ENGLESKOM JEZIKU",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 5. i 6.",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezna poglavlja",
+      "vrijednost": [
+        "uvod",
+        "zakljucak",
+        "literatura",
+        "zivotopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 9., 13., 14. i 17."
+      },
+      "ruleId": "fizos-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezna poglavlja",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Poglavlje LITERATURA sadrži popis svih izvornika",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 9., 13., 14. i 17.",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 10."
+      },
+      "ruleId": "fizos-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj slike i opis slike idu ispod slike",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 10.",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 10."
+      },
+      "ruleId": "fizos-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj tablice i opis tablice uvijek idu iznad tablice.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 10.",
+      "scored": true
+    },
+    {
+      "id": "fizos-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu sliku i tablicu",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 10."
+      },
+      "ruleId": "fizos-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu sliku i tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako je tablica preuzeta iz nekog drugog izvora taj izvor se navodi u zagradama.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 10.",
+      "scored": false
+    },
+    {
+      "id": "fizos-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
+        "lokator": "t. 14., Mrežna stranica"
+      },
+      "ruleId": "fizos-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Prezime i inicijali imena autora stranice/institucije, naslov teksta, naslov cijele stranice, adresa stranice i datum pristupa.",
+      "sourceId": "fizos-upute-zavrsni-2024",
+      "sourcePage": "t. 14., Mrežna stranica",
+      "scored": false
+    }
+  ]
+}
