@@ -1,12 +1,15 @@
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import { createRegistry } from "../../server/database/registry.ts";
-import { evidenceObjectKey, evidenceStorageRef } from "../../server/domain/evidence/object-key.ts";
-import { decodeEd25519SignatureBase64Url } from "../../server/external/keys/ed25519-signature-encoding.ts";
-import type { SigningKeyProvider } from "../../server/external/keys/signing-key-provider.ts";
-import { isStagingDeployment } from "../../server/settings/deployment.ts";
-import type { EvidenceIngestDependencies } from "../../server/http/evidence-deps.ts";
-import type { Pool } from "pg";
+import { createRegistry, type Registry } from "../../server/database/index.ts";
+import { evidenceObjectKey, evidenceStorageRef } from "../../server/domain/evidence/index.ts";
+import {
+  decodeEd25519SignatureBase64Url,
+  type SigningKeyProvider,
+} from "../../server/external/keys/index.ts";
+import { isStagingDeployment } from "../../server/settings/index.ts";
+import type { EvidenceIngestDependencies } from "../../server/http/index.ts";
 
+type Pool = Pick<ReturnType<Registry["pool"]>, "query">;
+type Settings = ReturnType<Parameters<typeof createRegistry>[1]["settings"]>;
 type Env = Readonly<Record<string, string | undefined>>;
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const unavailable = { status: "unavailable", reason: "storage_unavailable" } as const;
@@ -185,13 +188,16 @@ export function evidenceIngestDependencies(env: Env) {
   const registry = createRegistry(
     { APP_DATABASE_URL: env.DEMO_STORE_URL },
     {
-      settings: (connectionString) => ({
-        connectionString,
-        connectionTimeoutMillis: 5000,
-        idleTimeoutMillis: 5000,
-        statement_timeout: 4000,
-        allowExitOnIdle: true,
-      }),
+      settings: (connectionString) => {
+        const settings: Settings = {
+          connectionString,
+          connectionTimeoutMillis: 5000,
+          idleTimeoutMillis: 5000,
+          allowExitOnIdle: true,
+        };
+        settings.statement_timeout = 4000;
+        return settings;
+      },
     },
   );
   return { signer, payloads: demoStorage(registry.pool("main"), institution), asyncSigning: false };

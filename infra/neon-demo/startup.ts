@@ -7,8 +7,20 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { checkDemo } from "./demo.ts";
-const service = parse(readFileSync(resolve(import.meta.dirname, "render.demo.yaml"), "utf8"))
-  .services[0];
+type Manifest = {
+  services: [
+    {
+      plan: string;
+      autoDeployTrigger: string;
+      healthCheckPath?: string;
+      envVars: { key: string; value?: string }[];
+    },
+  ];
+};
+const manifest: Manifest = parse(
+  readFileSync(resolve(import.meta.dirname, "render.demo.yaml"), "utf8"),
+);
+const service = manifest.services[0];
 assert.equal(service.plan, "free");
 assert.equal(service.autoDeployTrigger, "off");
 assert.equal(service.healthCheckPath, undefined);
@@ -22,7 +34,7 @@ for (const name of [
   "LEGAL_DATABASE_URL",
   "DEMO_STORE_URL",
 ]) {
-  const role = name === "DEMO_STORE_URL" ? "store" : name.split("_")[0].toLowerCase();
+  const role = name === "DEMO_STORE_URL" ? "store" : name.slice(0, name.indexOf("_")).toLowerCase();
   const host = role === "logs" ? "ep-tiny-cloud-bhx3hgfs" : "ep-quiet-lake-bhkc5p73";
   const db = ["logs", "legal"].includes(role) ? "ductus_" + role : "ductura";
   env[name] =
@@ -44,7 +56,9 @@ const socket = createServer();
 socket.listen(0, "127.0.0.1");
 await once(socket, "listening");
 env.HOST = "127.0.0.1";
-env.PORT = String(socket.address().port);
+const address = socket.address();
+assert.ok(address && typeof address !== "string");
+env.PORT = String(address.port);
 await new Promise((r) => socket.close(r));
 const proc = spawn(
   process.execPath,

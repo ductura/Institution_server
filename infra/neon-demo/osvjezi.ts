@@ -1,7 +1,7 @@
 // Owner's refresh of the isolated Neon demo databases (README.md, "Prijelaz"):
 //
-//   node infra/neon-demo/osvjezi.mjs --stanje   state only, changes nothing
-//   node infra/neon-demo/osvjezi.mjs            state, copy, migration, check
+//   node infra/neon-demo/osvjezi.ts --stanje   state only, changes nothing
+//   node infra/neon-demo/osvjezi.ts            state, copy, migration, check
 //   --bez-pravne                                only with --stanje
 //
 // Asks for the two owner URLs without echo and keeps them in memory only: they
@@ -17,8 +17,18 @@ import { delimiter, join, resolve } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { pathToFileURL } from "node:url";
 import { databaseNamed, readMigrations } from "../../scripts/db/index.ts";
-import { processLaunch, splitPassword } from "../../scripts/operations/backup/index.ts";
 import {
+  BACKUP_DIR_ENV,
+  PG_BIN_DIR_ENV,
+  processLaunch,
+  splitPassword,
+} from "../../scripts/operations/backup/index.ts";
+import {
+  READY_TIMEOUT_ENV,
+  READY_URL_ENV,
+  RELEASE_URL_ENV,
+  type ReleaseConfig,
+  type ReleasePlan,
   holdReleaseLock,
   planRelease,
   releaseMigrateMain,
@@ -26,21 +36,44 @@ import {
   runPsql,
   waitReady,
 } from "../../scripts/operations/release-migrate/index.ts";
-import { isAgeRecipient } from "../../server/backup/index.ts";
+import {
+  AGE_RECIPIENT_ENV,
+  isAgeRecipient,
+  DEFAULT_RETENTION_DAYS,
+  type Launch,
+} from "../../server/backup/index.ts";
 
+type Env = Readonly<Record<string, string | undefined>>;
+type Target = Exclude<ReturnType<typeof targetOf>, string>;
+type Input = {
+  hidden?: (question: string) => Promise<string>;
+  visible?: (question: string) => Promise<string>;
+  write?: (line: string) => void;
+};
+type Rehearsal = { host?: string; sslmode?: string; readyUrl?: string };
+type Facts = {
+  server: number;
+  bytes: string;
+  set: boolean;
+  admin: boolean;
+  groups: number;
+  foreign: number;
+  dump: boolean;
+};
+type Ready = Facts & { plan: Extract<ReleasePlan, { ok: true }>; top: string | undefined };
 const ROOT = resolve(import.meta.dirname, "../..");
 /** The one demo project; demo.ts refuses every other host too. */
 const HOST = "ep-quiet-lake-bhkc5p73.c-10.eu-central-1.aws.neon.tech";
 const READY_URL = "https://ductura-staging.vercel.app/api/v1/ready";
 const READY_TIMEOUT_S = 240;
-const mb = (bytes) => (Number(bytes) / 1048576).toFixed(1) + " MB";
+const mb = (bytes: string) => (Number(bytes) / 1048576).toFixed(1) + " MB";
 
 /**
  * The target of a pasted Neon URL, or an error text without the URL. Only the
  * direct address of the demo project is accepted; the query is replaced
  * (release:migrate takes sslmode alone, Neon adds channel_binding).
  */
-export function targetOf(text, name, host = HOST, sslmode = "require") {
+export function targetOf(text: string, name: string, host = HOST, sslmode = "require") {
   const database = databaseNamed(name);
   const split = splitPassword(text.trim());
   if (split === null) return "to nije valjan URL";
@@ -61,12 +94,12 @@ export function targetOf(text, name, host = HOST, sslmode = "require") {
 }
 
 /** Reads one line from a terminal without showing it. */
-export function readHidden(question, input = process.stdin, output = process.stdout) {
-  return new Promise((done, fail) => {
+export function readHidden(question: string, input = process.stdin, output = process.stdout) {
+  return new Promise<string>((done, fail) => {
     output.write(question);
     const decoder = new StringDecoder("utf8");
     let line = "";
-    const finish = (error) => {
+    const finish = (error?: Error) => {
       input.off("data", onData);
       input.setRawMode(false);
       input.pause();
@@ -74,7 +107,7 @@ export function readHidden(question, input = process.stdin, output = process.std
       if (error) fail(error);
       else done(line);
     };
-    const onData = (chunk) => {
+    const onData = (chunk: Buffer) => {
       // Terminals may wrap a paste in ESC[200~ and ESC[201~.
       for (const char of decoder.write(chunk).replaceAll(/\x1b\[20[01]~/g, "")) {
         if (char === "\r" || char === "\n") return finish();
@@ -89,7 +122,7 @@ export function readHidden(question, input = process.stdin, output = process.std
   });
 }
 
-async function readVisible(question) {
+async function readVisible(question: string) {
   const { createInterface } = await import("node:readline/promises");
   const lines = createInterface({ input: process.stdin, output: process.stdout });
   try {
@@ -100,8 +133,8 @@ async function readVisible(question) {
 }
 
 /** Directory of psql and pg_dump: the variable, PATH, or the usual Windows place. */
-function pgBinDir(env) {
-  const has = (dir) => ["psql", "psql.exe"].some((file) => existsSync(join(dir, file)));
+function pgBinDir(env: Env) {
+  const has = (dir: string) => ["psql", "psql.exe"].some((file) => existsSync(join(dir, file)));
   if (env.DUCTURA_PG_BIN_DIR) return env.DUCTURA_PG_BIN_DIR;
   const inPath = (env.PATH ?? env.Path ?? "").split(delimiter).find((dir) => dir && has(dir));
   if (inPath) return inPath;
@@ -109,7 +142,11 @@ function pgBinDir(env) {
 }
 
 /** What the database says about itself, and the plan against this checkout. */
-async function stateOf(target, launch, bin) {
+async function stateOf(
+  target: Target,
+  launch: Launch,
+  bin: string,
+): Promise<Ready | { problem: string }> {
   const facts = await runPsql(launch, bin, target, [
     `SELECT pg_catalog.json_build_object(
        'server', pg_catalog.current_setting('server_version_num')::int / 10000,
@@ -134,7 +171,7 @@ async function stateOf(target, launch, bin) {
     const role = /role "[a-z_]+" does not exist/.exec(facts.stderr)?.[0];
     return { problem: role ?? "spajanje nije uspjelo (URL, lozinka ili mreža)" };
   }
-  const fact = JSON.parse(facts.stdout);
+  const fact: Facts = JSON.parse(facts.stdout);
   const { migrator } = target.database;
   if (!fact.set)
     return {
@@ -166,25 +203,30 @@ async function stateOf(target, launch, bin) {
     : { ...fact, problem: `${plan.problem} ${plan.details.slice(0, 5).join(", ")}` };
 }
 
-async function toolMajor(launch, command) {
-  return new Promise((done) => {
+async function toolMajor(launch: Launch, command: string) {
+  return new Promise<number | null>((done) => {
     let out = "";
     const child = launch(command, ["--version"], {});
-    child.stdout.on("data", (chunk) => (out += chunk));
+    child.stdout?.on("data", (chunk) => (out += chunk));
     child.once("error", () => done(null));
     child.once("close", () => done(Number(/\) (\d+)/.exec(out)?.[1]) || null));
   });
 }
 
 /** `io` and `options` are replaced only by a rehearsal against a local cluster. */
-export async function main(argv, env, io = {}, options = {}) {
+export async function main(
+  argv: readonly string[],
+  env: Env,
+  io: Input = {},
+  options: Rehearsal = {},
+) {
   const {
     hidden = readHidden,
     visible = readVisible,
     write = (line) => process.stdout.write(line + "\n"),
   } = io;
   const { host = HOST, sslmode = "require", readyUrl = READY_URL } = options;
-  const refuse = (why) => (write("STOP: " + why + ". Ništa nije promijenjeno."), 2);
+  const refuse = (why: string) => (write("STOP: " + why + ". Ništa nije promijenjeno."), 2);
   if (argv.some((arg) => arg !== "--stanje" && arg !== "--bez-pravne"))
     return refuse("dopušteno je samo --stanje i --bez-pravne");
   const onlyState = argv.includes("--stanje");
@@ -197,7 +239,7 @@ export async function main(argv, env, io = {}, options = {}) {
   const bin = pgBinDir(env);
   if (bin === undefined) return refuse("nema psql-a; postavi DUCTURA_PG_BIN_DIR");
 
-  const targets = [];
+  const targets: Target[] = [];
   for (const name of names) {
     const { database } = databaseNamed(name);
     const target = targetOf(
@@ -210,28 +252,34 @@ export async function main(argv, env, io = {}, options = {}) {
     targets.push(target);
   }
 
-  const states = [];
+  const states: Ready[] = [];
   for (const target of targets) {
     const state = await stateOf(target, launch, bin);
-    states.push(state);
     const { database } = target.database;
-    if (state.problem) write(`${database}: PROBLEM: ${state.problem}`);
-    else
+    if ("problem" in state) write(`${database}: PROBLEM: ${state.problem}`);
+    else {
+      states.push(state);
       write(
         `${database}: PostgreSQL ${state.server}, primijenjeno ${state.plan.applied} (vrh ${state.top}), čeka ${state.plan.pending.length}`,
       );
+    }
   }
   // Both databases are checked before either is changed.
-  if (states.some((state) => state.problem))
+  const [primary, legal] = states;
+  if (!primary || states.length !== targets.length)
     return refuse("provjera stanja baza nije prošla");
-  write(`Sve baze projekta zajedno: ${mb(states[0].bytes)}`);
+  write(`Sve baze projekta zajedno: ${mb(primary.bytes)}`);
   if (onlyState) return 0;
   // The approved demo upgrade ends at API 1.511.0. No legal database writes.
-  const [primary, legal] = states;
-  if (primary.plan.applied < 617 || primary.plan.applied + primary.plan.pending.length !== 657 ||
-      legal.plan.applied !== 5 || legal.plan.pending.length !== 0)
+  if (
+    !legal ||
+    primary.plan.applied < 617 ||
+    primary.plan.applied + primary.plan.pending.length !== 657 ||
+    legal.plan.applied !== 5 ||
+    legal.plan.pending.length !== 0
+  )
     return refuse("stanje baza nije u odobrenom rasponu za API 1.511.0");
-  const work = targets.filter((_, index) => states[index].plan.pending.length > 0);
+  const work = targets.filter((_, index) => (states[index]?.plan.pending.length ?? 0) > 0);
   if (work.length === 0) {
     write("Nema migracija koje čekaju.");
     return 0;
@@ -246,16 +294,20 @@ export async function main(argv, env, io = {}, options = {}) {
   write(
     "Povratna točka: Neon > projekt > Branches > Create branch, iz grane demo, „Current point in time”,",
   );
-  write("ime prije-1511-fcb1f146, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.");
-  if ((await visible("Kad je grana stvorena upiši prije-1511-fcb1f146: ")) !== "prije-1511-fcb1f146")
+  write(
+    "ime prije-1511-fcb1f146, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.",
+  );
+  if (
+    (await visible("Kad je grana stvorena upiši prije-1511-fcb1f146: ")) !== "prije-1511-fcb1f146"
+  )
     return refuse("povratna točka nije potvrđena");
 
   // The encrypted copy of release:migrate needs an owner that row security
   // does not filter and a pg_dump not older than the server.
   let recipient = "";
   const major = await toolMajor(launch, join(bin, "pg_dump"));
-  if (!states[0].dump) write("Šifrirana kopija se preskače: vlasnik baze nema BYPASSRLS.");
-  else if (major === null || major < states[0].server)
+  if (!primary.dump) write("Šifrirana kopija se preskače: vlasnik baze nema BYPASSRLS.");
+  else if (major === null || major < primary.server)
     write(`Šifrirana kopija se preskače: pg_dump ${major} je stariji od servera.`);
   else
     recipient = await visible(
@@ -271,13 +323,24 @@ export async function main(argv, env, io = {}, options = {}) {
     write(`--- ${database}`);
     let code;
     if (recipient === "") {
-      const lock = await holdReleaseLock({ ...target, pgBinDir: bin }, launch);
+      // Both operations take the full release configuration. This branch
+      // does not invoke backup and keeps the existing empty recipient.
+      const config: ReleaseConfig = {
+        ...target,
+        pgBinDir: bin,
+        readyUrl: new URL(readyUrl),
+        readyTimeoutS: READY_TIMEOUT_S,
+        directory: env.DUCTURA_BACKUP_DIR || join(homedir(), "ductura-kopije-neon-demo"),
+        recipient,
+        retentionDays: DEFAULT_RETENTION_DAYS,
+      };
+      const lock = await holdReleaseLock(config, launch);
       if (!lock.ok) {
         write(`STOP: ${lock.problem}`);
         return 1;
       }
       try {
-        code = await runMigrateLocked(target, launch, write);
+        code = await runMigrateLocked(config, launch, write);
       } finally {
         await lock.release();
       }
@@ -288,19 +351,21 @@ export async function main(argv, env, io = {}, options = {}) {
         ["--database", name],
         {
           PATH: env.PATH ?? env.Path,
-          DUCTURA_RELEASE_URL: owner.href,
-          DUCTURA_RELEASE_READY_URL: readyUrl,
-          DUCTURA_RELEASE_READY_TIMEOUT_S: String(READY_TIMEOUT_S),
-          DUCTURA_BACKUP_DIR: env.DUCTURA_BACKUP_DIR || join(homedir(), "ductura-kopije-neon-demo"),
-          DUCTURA_BACKUP_AGE_RECIPIENT: recipient,
-          DUCTURA_PG_BIN_DIR: bin,
+          [RELEASE_URL_ENV]: owner.href,
+          [READY_URL_ENV]: readyUrl,
+          [READY_TIMEOUT_ENV]: String(READY_TIMEOUT_S),
+          [BACKUP_DIR_ENV]: env.DUCTURA_BACKUP_DIR || join(homedir(), "ductura-kopije-neon-demo"),
+          [AGE_RECIPIENT_ENV]: recipient,
+          [PG_BIN_DIR_ENV]: bin,
         },
         write,
         launch,
       );
     }
     if (code !== 0) {
-      write(`STOP: postupak za ${database} nije uspio. Provjeri stanje baza i ne objavljuj na Renderu.`);
+      write(
+        `STOP: postupak za ${database} nije uspio. Provjeri stanje baza i ne objavljuj na Renderu.`,
+      );
       write("Povratna točka je grana prije-1511-fcb1f146.");
       return 1;
     }
@@ -309,11 +374,11 @@ export async function main(argv, env, io = {}, options = {}) {
   let done = true;
   for (const target of targets) {
     const state = await stateOf(target, launch, bin);
-    done &&= !state.problem && state.plan.pending.length === 0;
+    done &&= !("problem" in state) && state.plan.pending.length === 0;
     write(
-      `${target.database.database}: ${state.problem ?? `primijenjeno ${state.plan.applied} (vrh ${state.top}), čeka ${state.plan.pending.length}`}`,
+      `${target.database.database}: ${"problem" in state ? state.problem : `primijenjeno ${state.plan.applied} (vrh ${state.top}), čeka ${state.plan.pending.length}`}`,
     );
-    if (target === targets.at(-1) && !state.problem)
+    if (target === targets.at(-1) && !("problem" in state))
       write(`Sve baze projekta zajedno: ${mb(state.bytes)}`);
   }
   if (!done || !(await waitReady(new URL(readyUrl), READY_TIMEOUT_S))) {
@@ -330,7 +395,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   } catch (error) {
     // Never the error itself: it could carry a URL.
     process.stdout.write(
-      `STOP: ${error?.message === "prekinuto" ? "prekinuto" : "neočekivana greška"}.\n`,
+      `STOP: ${error instanceof Error && error.message === "prekinuto" ? "prekinuto" : "neočekivana greška"}.\n`,
     );
     process.exitCode = 1;
   }

@@ -1,7 +1,7 @@
 # Ductura · izolirani demo na Neonu
 
 Ovaj profil služi samo za izmišljene podatke na ductura-staging.vercel.app.
-Ne primjenjuje se na produkciju. Ulaz je infra/neon-demo/build.mjs, a redovita
+Ne primjenjuje se na produkciju. Ulaz je infra/neon-demo/build.ts, a redovita
 izgradnja i produkcijski Dockerfile ostaju nepromijenjeni.
 
 ## Provjera na razvojnom laptopu
@@ -9,9 +9,9 @@ izgradnja i produkcijski Dockerfile ostaju nepromijenjeni.
 Iz korijena lokalnog API repozitorija pokreni ove naredbe.
 
 ```powershell
-node infra/neon-demo/build.mjs
-node infra/neon-demo/check.mjs
-node infra/neon-demo/startup.mjs
+node infra/neon-demo/build.ts
+node infra/neon-demo/check.ts
+node infra/neon-demo/startup.ts
 ```
 
 Check radi s privremenim lokalnim PostgreSQL poslužiteljem i jednokratnim
@@ -45,13 +45,13 @@ Baza zapisa nema novih migracija.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
-node infra/neon-demo/osvjezi.mjs --stanje
+node infra/neon-demo/osvjezi.ts --stanje
 ```
 
 1. Na grani demo prije prijelaza mora biti 617 primijenjenih i točno
    40 novih migracija baze ductura. Za ductus_legal očekuje se svih
    pet primijenjenih. Provjeri popis verzija prema fcb1f146.
-2. Pokreni `node infra/neon-demo/osvjezi.mjs`. Kada zatraži povratnu
+2. Pokreni `node infra/neon-demo/osvjezi.ts`. Kada zatraži povratnu
    točku, stvori novu granu `prije-1511-fcb1f146` iz trenutačnog stanja
    grane demo. Pričekaj da bude spremna i provjeri izvornu granu i vrijeme.
    Ako je ime već zauzeto, stani. Staru granu prije-2212 sačuvaj.
