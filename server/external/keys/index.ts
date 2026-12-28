@@ -66,3 +66,4 @@ export {
   type HybridSignatures,
   type HybridSigningKeyProvider,
 } from "./hybrid-signer.ts";
+export { decodeEd25519SignatureBase64Url } from "./ed25519-signature-encoding.ts";
