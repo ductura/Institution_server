@@ -809,8 +809,8 @@ describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () =>
 });
 
 // SRV-DNEVNIK-WORKER-PRAVA: the nightly check of the writing record is
-// mounted in the real worker process, over the worker's own login and its two
-// read-only functions, and runs once a day for the slot from midnight UTC.
+// mounted in the real worker process, over the worker's own login and its
+// functions for parts of a work (IP-17), and runs once a day for the slot from midnight UTC.
 describe("the nightly chain check of the process (SRV-DNEVNIK-WORKER-PRAVA)", () => {
   function buildNightly() {
     const { database, statements } = fakeDatabase();
@@ -829,7 +829,7 @@ describe("the nightly chain check of the process (SRV-DNEVNIK-WORKER-PRAVA)", ()
     return { process, lines, statements };
   }
 
-  it("registers evidence_nightly_chain_check and asks the worker's domain for the works of the day before", async () => {
+  it("registers evidence_nightly_chain_check and asks the worker's domain for the parts that wait", async () => {
     const { process, lines, statements } = buildNightly();
     expect(process.nightlyChainCheck.jobs).toEqual(["evidence_nightly_chain_check"]);
     const runs = await process.nightlyChainCheck.runPass();
@@ -842,25 +842,20 @@ describe("the nightly chain check of the process (SRV-DNEVNIK-WORKER-PRAVA)", ()
     });
     const slot = new Date(runs![0]!.slot);
     expect(slot.getTime() % 86_400_000).toBe(0);
-    const listed = statements.filter((s) =>
-      s.text.includes("app.worker_packages_with_segments_between"),
-    );
-    expect(listed).toEqual([
-      {
-        text: expect.any(String),
-        values: [
-          ENV.WORKER_EVIDENCE_DOMAIN_ID,
-          // The day checked and the one before it (no time of signing is recorded).
-          new Date(slot.getTime() - 2 * 86_400_000).toISOString(),
-          slot.toISOString(),
-          null,
-          500,
-        ],
-      },
+    const listed = statements.filter((s) => s.text.includes("app.worker_packages_next_chain_part"));
+    expect(listed.length).toBeGreaterThan(0);
+    // The domain, the version of the check, the size of a part, from the first work, one page.
+    expect(listed[0]!.values).toEqual([
+      ENV.WORKER_EVIDENCE_DOMAIN_ID,
+      1,
+      10_000,
+      33_554_432,
+      "",
+      500,
     ]);
     expect(lines.find((l) => l.event === "evidence.nightly_chain_check.pass")).toMatchObject({
       level: "info",
-      fields: { checked: 0, broken: 0 },
+      fields: { checked: 0, broken: 0, unverified: 0, waitingParts: 0 },
     });
     expect(lines.find((l) => l.event === "worker.nightly_chain_check.run")).toMatchObject({
       fields: { job: "evidence_nightly_chain_check", count: 0 },
@@ -872,9 +867,9 @@ describe("the nightly chain check of the process (SRV-DNEVNIK-WORKER-PRAVA)", ()
     const { process, statements } = buildNightly();
     process.start();
     await vi.waitFor(() =>
-      expect(
-        statements.some((s) => s.text.includes("app.worker_packages_with_segments_between")),
-      ).toBe(true),
+      expect(statements.some((s) => s.text.includes("app.worker_packages_next_chain_part"))).toBe(
+        true,
+      ),
     );
     await process.stop();
     expect(await process.nightlyChainCheck.runPass()).toBeNull();
