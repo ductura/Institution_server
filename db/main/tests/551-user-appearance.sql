@@ -15,6 +15,12 @@ SELECT is(
   'user_appearance_session_owner * ductus_identity',
   'the only policy is the owner role''s, for every command'
 );
+SELECT ok(
+  NOT has_table_privilege('ductus_app', 'identity.user_appearance', 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
+  AND NOT has_any_column_privilege('ductus_app', 'identity.user_appearance', 'SELECT, INSERT, UPDATE, REFERENCES'),
+  'the application cannot bypass the two session-scoped calls via direct table or column grants'
+);
+
 -- 2. The access matrix of the new table: role by operation, without a session.
 CREATE FUNCTION pg_temp.probe(p_role text, p_actor text, p_op text) RETURNS text
 LANGUAGE plpgsql AS $$
