@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { openapiDocument } from "../../scripts/index.ts";
@@ -85,8 +85,8 @@ describe("breaking changes on the real contract", () => {
   // Each run copies only the edited route, so its time no longer grows with
   // the contract; the 30 s limit stays as headroom (it was reached on CI, run
   // 47410799966). No run is dropped and every route is still covered.
-  it("removing any route is reported", () => {
-    fc.assert(
+  it("removing any route is reported", async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...operations), ({ path, method }) => {
         const after = edited(
           path,
@@ -100,8 +100,8 @@ describe("breaking changes on the real contract", () => {
     );
   }, 30_000);
 
-  it("removing any field of a success body is reported", () => {
-    fc.assert(
+  it("removing any field of a success body is reported", async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...fields), ({ path, method, status, name }) => {
         const after = edited(path, method, (d) => {
           const op = (d.paths as Record<string, Obj>)[path]?.[method] as Obj;
@@ -174,8 +174,8 @@ describe("a new field in a oneOf branch of the real contract", () => {
   // ZEL-SRV-BREAKING-TIMEOUT: each run now copies only the edited route (see
   // `edited`), so its time no longer grows with the contract; the limit stays
   // as headroom.
-  it("an optional one is safe, a required one is reported", () => {
-    fc.assert(
+  it("an optional one is safe, a required one is reported", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...branches),
         fc.stringMatching(/^[a-z][a-zA-Z]{0,11}$/u),

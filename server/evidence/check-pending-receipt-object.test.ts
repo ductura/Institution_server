@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import { InMemoryEvidencePayloadStore } from "../external/storage/in-memory-evidence-payload-store.ts";

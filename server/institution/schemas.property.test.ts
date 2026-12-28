@@ -1,6 +1,6 @@
 // DAN-852-1: a body built from parts of known validity is accepted exactly
 // when every part is valid and nothing is extra. Every value is invented.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { parseCourseBody, parseEnrollmentBody } from "./schemas.ts";
@@ -40,8 +40,8 @@ const badPolicy = fc.oneof(
 );
 
 describe("parseCourseBody (property)", () => {
-  it("accepts exactly when all three parts are valid and no key is extra", () => {
-    fc.assert(
+  it("accepts exactly when all three parts are valid and no key is extra", async () => {
+    await fc.assert(
       fc.property(
         part(goodName, badName),
         part(goodYear, badYear),
@@ -84,33 +84,33 @@ const accepted = ofUnits(fc.oneof(fc.constantFrom(0, 1, 63, 64), fc.integer({ mi
 const refused = ofUnits(fc.oneof(fc.constantFrom(65, 66), fc.integer({ min: 65, max: 200 })));
 
 describe("parseEnrollmentBody properties", () => {
-  it("the generators reach the boundary in UTF-16 units", () => {
-    const sample = (arbitrary: fc.Arbitrary<string>) =>
-      fc.sample(arbitrary, { numRuns: 400, seed: 853 }).map((s) => s.length);
-    expect(sample(accepted)).toContain(64);
-    expect(sample(refused)).toContain(65);
-    const units = fc.sample(accepted, { numRuns: 400, seed: 853 });
+  it("the generators reach the boundary in UTF-16 units", async () => {
+    const sample = async (arbitrary: fc.Arbitrary<string>) =>
+      (await fc.sample(arbitrary, { numRuns: 400, seed: 853 })).map((s) => s.length);
+    expect(await sample(accepted)).toContain(64);
+    expect(await sample(refused)).toContain(65);
+    const units = await fc.sample(accepted, { numRuns: 400, seed: 853 });
     expect(units.some((s) => /[\ud800-\udfff]/.test(s))).toBe(true);
   });
 
-  it("accepts every code of 0 to 64 units unchanged", () => {
-    fc.assert(
+  it("accepts every code of 0 to 64 units unchanged", async () => {
+    await fc.assert(
       fc.property(accepted, (code) => {
         expect(parseEnrollmentBody({ code })).toEqual({ code });
       }),
     );
   });
 
-  it("refuses every code of 65 to 200 units", () => {
-    fc.assert(
+  it("refuses every code of 65 to 200 units", async () => {
+    await fc.assert(
       fc.property(refused, (code) => {
         expect(parseEnrollmentBody({ code })).toBeNull();
       }),
     );
   });
 
-  it("refuses any other key next to a valid code", () => {
-    fc.assert(
+  it("refuses any other key next to a valid code", async () => {
+    await fc.assert(
       fc.property(
         fc.string().filter((key) => key !== "code"),
         fc.jsonValue(),

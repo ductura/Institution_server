@@ -4,7 +4,7 @@
 // names, arguments outside the schema, addresses), answers of every size,
 // provider errors, timeouts, revocations at any step and both an allowed and
 // an empty starting set. Everything is invented.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {

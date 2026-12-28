@@ -16,8 +16,8 @@ describe("conditional-validity property tests (S-UV1)", () => {
     delete process.env.CONDITIONAL_VALIDITY;
   });
 
-  it("trivial whitespace and trailing punctuation never trigger re-review", () => {
-    fc.assert(
+  it("trivial whitespace and trailing punctuation never trigger re-review", async () => {
+    await fc.assert(
       fc.property(
         fc.string({ minLength: 1, maxLength: 200 }),
         fc
@@ -52,10 +52,10 @@ describe("conditional-validity property tests (S-UV1)", () => {
   // digits only, so a different word is always a changed sentence, whatever
   // the final mark (owner decision of 31 October 2026, #87 comment 6544623431:
   // a change of the final mark alone is no change).
-  it("changing a word always triggers re-review (independent oracle)", () => {
+  it("changing a word always triggers re-review (independent oracle)", async () => {
     const word = fc.stringMatching(/^[a-zA-Z0-9čćđšžČĆĐŠŽ]{1,12}$/);
     const mark = fc.constantFrom("", ".", "?", "!", " ", " .");
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(word, { minLength: 1, maxLength: 12 }),
         fc.nat(),
@@ -82,15 +82,15 @@ describe("conditional-validity property tests (S-UV1)", () => {
     );
   });
 
-  it("changing a word in arbitrary text triggers re-review", () => {
-    fc.assert(changingAWord(), { numRuns: 50 });
+  it("changing a word in arbitrary text triggers re-review", async () => {
+    await fc.assert(changingAWord(), { numRuns: 50 });
   });
 
   // #963: this seed and path once produced "!" -> " ", a change that only
   // removes trailing punctuation and whitespace, which normalisation ignores
   // on purpose (see the test above). It must stay a passing case.
-  it("changing a word: regression seed of #963", () => {
-    fc.assert(changingAWord(), {
+  it("changing a word: regression seed of #963", async () => {
+    await fc.assert(changingAWord(), {
       seed: -167247653,
       path: "9:0:0:0:0:0:1:0:0:0:0:1:1",
       endOnFailure: true,
@@ -125,8 +125,8 @@ describe("conditional-validity property tests (S-UV1)", () => {
     );
   }
 
-  it("old confirmation is never deleted", () => {
-    fc.assert(
+  it("old confirmation is never deleted", async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1, maxLength: 100 }), (text) => {
         const condition: ValidityCondition = {
           kind: "text_range",

@@ -328,6 +328,7 @@ import {
   createWebAuthnRoutesFor,
   createTotpRoutesFor,
   createEvidenceOpenRoute,
+  createEvidenceReplayAuthorsRouteFor,
   createEvidenceReplayRouteFor,
   createTeamChangesRouteFor,
   createSubmissionRouteFor,
@@ -917,6 +918,7 @@ async function main(): Promise<void> {
       createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
       // DAN-818: one replay page, read from the same storage as commit writes.
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
+      createEvidenceReplayAuthorsRouteFor(databases.main, evidenceDeps),
       createTeamChangesRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.
       createWorkVersionsRouteFor(databases.main),

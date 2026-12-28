@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { attributeChain, teamDocumentRecord, type TeamDocumentRow } from "./team-document.ts";
@@ -35,8 +35,8 @@ const shuffled = <T>(rows: readonly T[]) =>
   fc.shuffledSubarray([...rows], { minLength: rows.length, maxLength: rows.length });
 
 describe("team document order", () => {
-  it("lists the changes in chain order with the right member, in any order of the rows", () => {
-    fc.assert(
+  it("lists the changes in chain order with the right member, in any order of the rows", async () => {
+    await fc.assert(
       fc.property(
         interleaving.chain((order) => fc.tuple(fc.constant(order), shuffled(rowsOf(order)))),
         ([order, rows]) => {
@@ -54,8 +54,8 @@ describe("team document order", () => {
     );
   });
 
-  it("attributes the reconstructed chain exactly as the interleaving was sent", () => {
-    fc.assert(
+  it("attributes the reconstructed chain exactly as the interleaving was sent", async () => {
+    await fc.assert(
       fc.property(
         interleaving.chain((order) => fc.tuple(fc.constant(order), shuffled(rowsOf(order)))),
         ([order, rows]) => {
@@ -72,8 +72,8 @@ describe("team document order", () => {
     );
   });
 
-  it("never shows a record with a change lost or sent twice", () => {
-    fc.assert(
+  it("never shows a record with a change lost or sent twice", async () => {
+    await fc.assert(
       fc.property(
         interleaving.filter((order) => order.length >= 2),
         fc.nat(),

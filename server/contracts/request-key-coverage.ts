@@ -139,6 +139,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "collaboration.suggestion-origins.post",
       "collaboration.suggestions-list.post",
       "evidence.replay.post",
+      "evidence.replay-authors.post",
       "evidence.team-changes.post",
       "institution.admin-year-opening-preview.post",
       "institution.isvu-roster-imports.post",

@@ -57,7 +57,7 @@ const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/;
 type Row = Record<string, unknown>;
 
 /** ZD401: no open session (DAN-85). Anything else is rethrown. */
-function isUnauthenticated(error: unknown): boolean {
+export function isUnauthenticated(error: unknown): boolean {
   return Boolean(error && typeof error === "object" && "code" in error && error.code === "ZD401");
 }
 
@@ -204,28 +204,39 @@ const isSessionId = (value: unknown): value is string =>
   value.trim() === value &&
   !SESSION_CONTROL.test(value);
 
+/** Both replay queries return the session and minute. Only the ordinary replay reads arrivals. */
+export function readSegmentSession(
+  row: Row,
+  seen: Set<string>,
+): Omit<ReplaySegmentSession, "late"> | null {
+  const hash = row.segment_hash;
+  const sessionId = row.session_id;
+  const acceptedAt = row.accepted_at;
+  if (
+    !isSha256Hex(hash) ||
+    seen.has(hash) ||
+    !isSessionId(sessionId) ||
+    typeof acceptedAt !== "string" ||
+    !ACCEPTED_MINUTE.test(acceptedAt) ||
+    Number.isNaN(Date.parse(acceptedAt))
+  ) {
+    return null;
+  }
+  seen.add(hash);
+  return { segmentHash: hash, sessionId, acceptedAt };
+}
+
 /** The rows of app.read_replay_sessions_with_arrivals, checked before they leave this folder. */
 export function sessionsResult(rows: readonly Row[]): ReplaySessionsResult {
   const segments: ReplaySegmentSession[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
-    const hash = row.segment_hash;
-    const sessionId = row.session_id;
-    const acceptedAt = row.accepted_at;
+    const session = readSegmentSession(row, seen);
     const late = row.received_offline;
-    if (
-      !isSha256Hex(hash) ||
-      seen.has(hash) ||
-      !isSessionId(sessionId) ||
-      typeof acceptedAt !== "string" ||
-      typeof late !== "boolean" ||
-      !ACCEPTED_MINUTE.test(acceptedAt) ||
-      Number.isNaN(Date.parse(acceptedAt))
-    ) {
+    if (session === null || typeof late !== "boolean") {
       return { status: "unavailable", reason: "sessions_malformed" };
     }
-    seen.add(hash);
-    segments.push({ segmentHash: hash, sessionId, acceptedAt, late });
+    segments.push({ ...session, late });
   }
   return { status: "found", segments };
 }

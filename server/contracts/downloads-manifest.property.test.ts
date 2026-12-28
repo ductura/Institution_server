@@ -3,7 +3,7 @@
 // its host and path. Node does not run IDNA validation (it keeps xn--a), so
 // reserved labels, punycode included, are a closed table below.
 import { Value } from "@sinclair/typebox/value";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { ROUTES } from "./index.ts";
@@ -40,8 +40,8 @@ const path = fc.array(segment, { minLength: 1, maxLength: 4 }).map((s) => `/${s.
 const query = fc.option(fc.constantFrom("?v=1", "?a=%2F&b=c", "?x"), { nil: "" });
 
 describe("an accepted manifest url", () => {
-  it("is opened by WHATWG URL at the same host and path", () => {
-    fc.assert(
+  it("is opened by WHATWG URL at the same host and path", async () => {
+    await fc.assert(
       fc.property(fc.option(host, { nil: undefined }), path, query, (name, file, rest) => {
         const url = `${name === undefined ? "" : `https://${name}`}${file}${rest}`;
         fc.pre(accepts(url));

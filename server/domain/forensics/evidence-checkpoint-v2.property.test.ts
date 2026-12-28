@@ -329,7 +329,7 @@ describe("evidence checkpoints v2", () => {
     "a non-canonical or unreadable checkpoint is rejected even under its own hash",
     async (text, name, seed) => {
       const honest = canonicalBytes(text);
-      const mutate = fc.sample(MUTATIONS[name]!, { numRuns: 1, seed })[0];
+      const mutate = (await fc.sample(MUTATIONS[name]!, { numRuns: 1, seed }))[0];
       const forged = mutate!(honest, text, honest);
       fc.pre(
         forged.byteLength !== honest.byteLength ||
@@ -461,7 +461,11 @@ const documentText = (bytes: Uint8Array) =>
   JSON.parse(new TextDecoder().decode(bytes)).text as string;
 
 /** What a store might hold for each position of the record: honest, nothing or forged. */
-function offered(built: BuiltChain, offers: Offer[], seed: number): Map<string, Uint8Array> {
+async function offered(
+  built: BuiltChain,
+  offers: Offer[],
+  seed: number,
+): Promise<Map<string, Uint8Array>> {
   const result = new Map<string, Uint8Array>();
   for (const [index, segment] of built.segments.entries()) {
     const kind = offers[index % offers.length];
@@ -469,7 +473,7 @@ function offered(built: BuiltChain, offers: Offer[], seed: number): Map<string, 
     if (kind === "absent") continue;
     if (kind === "honest") result.set(segment.initialDocumentHash, honest);
     else {
-      const mutate = fc.sample(MUTATIONS[kind!]!, { numRuns: 1, seed: seed + index })[0];
+      const mutate = (await fc.sample(MUTATIONS[kind!]!, { numRuns: 1, seed: seed + index }))[0];
       result.set(
         segment.initialDocumentHash,
         mutate!(honest, documentText(honest), canonicalBytes("iz drugog lanca")),
@@ -503,7 +507,7 @@ describe("resuming a replay from a checkpoint v2", () => {
     "gives what the full replay gives with the same checkpoints, from the newest verified position",
     async (spec, offers, seed, junk) => {
       const built = await buildChain(spec);
-      const checkpoints = new Map([...junk, ...offered(built, offers, seed)]);
+      const checkpoints = new Map([...junk, ...(await offered(built, offers, seed))]);
       const full = await replayEvidenceAcrossGapsV2(INITIAL, built.segments, replayer, checkpoints);
       const resumed = await replayEvidenceFromCheckpointV2(
         INITIAL,
@@ -645,7 +649,7 @@ describe("resuming a replay from a checkpoint v2", () => {
   it.each(rows)("input class: $name", async ({ spec, at, expected }) => {
     const built = await buildChain(spec);
     const offers = built.segments.map((unusedSegment, index) => at[index] ?? "absent");
-    const checkpoints = offered(built, offers, 7);
+    const checkpoints = await offered(built, offers, 7);
     const resumed = await replayEvidenceFromCheckpointV2(
       INITIAL,
       built.segments,
@@ -660,7 +664,7 @@ describe("resuming a replay from a checkpoint v2", () => {
 
   it("a repeated job and two jobs at once give the same result and leave their input as it was", async () => {
     const built = await buildChain(withGap);
-    const checkpoints = offered(built, ["absent", "honest", "truncated", "honest"], 3);
+    const checkpoints = await offered(built, ["absent", "honest", "truncated", "honest"], 3);
     const before = JSON.stringify([
       built.segments,
       [...checkpoints].map(([hash, bytes]) => [hash, [...bytes]]),
@@ -693,7 +697,7 @@ describe("resuming a replay from a checkpoint v2", () => {
     const built = await buildChain(withGap);
     const gap = built.segments[1]!.initialDocumentHash;
     // Only the gap has a checkpoint, so the scan for a start comes back to it.
-    const honest = offered(built, ["absent", "honest", "absent", "absent"], 1);
+    const honest = await offered(built, ["absent", "honest", "absent", "absent"], 1);
     const reads = new Map<string, number>();
     // Honest on the first read of a hash, forged on every later one.
     const changing = {

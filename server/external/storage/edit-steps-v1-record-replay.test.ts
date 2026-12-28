@@ -8,7 +8,7 @@
 // code ran; the step-by-step view (kinds, blocks, pauses, a paragraph's
 // history) is the browser's and is tested there. Synthetic only: invented ids
 // and filler text (replay-record.fixture.ts), no real work or person.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { describe, expect, it, vi } from "vitest";
 

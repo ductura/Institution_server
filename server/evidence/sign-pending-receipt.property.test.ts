@@ -2,7 +2,7 @@
 // as the original. Ported from Ductus sign-pending-receipt.test.ts at 333e163
 // with the same assertions, as a property test (docs/CODE_STYLE.md §7). It
 // needs the store's digest check, so it runs through the whole factory.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {

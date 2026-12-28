@@ -1,6 +1,6 @@
 // Properties of the IP rules (S-1C.2, DAN-832-1): the decision is the numeric
 // comparison of the address with the range. Synthetic addresses only.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { networkAllows, parseAllowedNetworks } from "./ip-rules.ts";
@@ -9,8 +9,8 @@ const octet = fc.integer({ min: 0, max: 255 });
 const word = fc.integer({ min: 0, max: 0xffff });
 
 describe("networkAllows", () => {
-  it("an IPv4 address is allowed exactly when its top prefix bits equal the network's", () => {
-    fc.assert(
+  it("an IPv4 address is allowed exactly when its top prefix bits equal the network's", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 8, max: 32 }), octet, octet, (prefix, a, b) => {
         const net = ((198 << 24) | (51 << 16) | (a << 8)) >>> 0;
         const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
@@ -25,9 +25,9 @@ describe("networkAllows", () => {
     );
   });
 
-  it("an IPv6 address in 2001:db8::/32 is allowed and one outside it is not", () => {
+  it("an IPv6 address in 2001:db8::/32 is allowed and one outside it is not", async () => {
     const networks = parseAllowedNetworks("2001:db8::/32") ?? [];
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(word, { minLength: 6, maxLength: 6 }), word, (rest, second) => {
         const ip = (head: number) => [0x2001, head, ...rest].map((w) => w.toString(16)).join(":");
         expect(networkAllows(networks, ip(0xdb8))).toBe(true);

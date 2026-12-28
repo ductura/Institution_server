@@ -62,7 +62,7 @@ export const MAX_NIGHTLY_READ_ATTEMPTS = 3;
  */
 export const MAX_NIGHTLY_OUTAGE_READ_ATTEMPTS = 72;
 /** The progress of an open slot is kept this long after the slot; the worker gives it up sooner. */
-const KEEP_PROGRESS_MS = 7 * DAY_MS;
+export const KEEP_PROGRESS_MS = 7 * DAY_MS;
 
 /** Why a work stayed unverified: a closed list, never the text of an error. */
 export const NIGHTLY_UNREADABLE_REASONS = [
@@ -79,7 +79,7 @@ export const NIGHTLY_UNREADABLE_REASONS = [
 export type NightlyUnreadableReason = (typeof NIGHTLY_UNREADABLE_REASONS)[number];
 
 /** The readings a reason that may pass is given; every other reason is the work's own and final at once. */
-const READINGS_OF: ReadonlyMap<NightlyUnreadableReason, number> = new Map([
+export const READINGS_OF: ReadonlyMap<NightlyUnreadableReason, number> = new Map([
   ["database_source_failed", MAX_NIGHTLY_READ_ATTEMPTS],
   ["storage_unavailable", MAX_NIGHTLY_READ_ATTEMPTS],
   ["read_failed", MAX_NIGHTLY_READ_ATTEMPTS],
@@ -90,14 +90,14 @@ const READINGS_OF: ReadonlyMap<NightlyUnreadableReason, number> = new Map([
  * The failed readings of one work: those its storage did not answer and all
  * others. Neither is ever set back, so reasons that take turns still end.
  */
-type NightlyReadings = {
+export type NightlyReadings = {
   readonly outage: number;
   readonly own: number;
 };
-const NO_READINGS: NightlyReadings = { outage: 0, own: 0 };
+export const NO_READINGS: NightlyReadings = { outage: 0, own: 0 };
 
 /** The id of an evidence package, as the database writes it. */
-const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/u;
+export const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/u;
 
 /**
  * The list port: the evidence packages of the worker's domain that took at
@@ -259,11 +259,13 @@ export function nightlyCheckDay(slot: Date): string | null {
   return dayOf(time - DAY_MS);
 }
 
-const isCount = (value: unknown): value is number =>
+export const isCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 /** Absent, null, or a 1-based segment with one of the two closed fields. */
-function isReceiptMismatch(value: unknown): value is NightlyReceiptMismatch | null | undefined {
+export function isReceiptMismatch(
+  value: unknown,
+): value is NightlyReceiptMismatch | null | undefined {
   if (value === undefined || value === null) return true;
   if (typeof value !== "object") return false;
   const { segment, detail } = value as Partial<NightlyReceiptMismatch>;
@@ -297,7 +299,7 @@ function readChainShape(value: unknown): NightlyChain | null {
 }
 
 /** Calls a sink of the composition; a sink that fails never undoes or fails the check. */
-function safely<T>(sink: ((value: T) => void) | undefined, value: T): void {
+export function safely<T>(sink: ((value: T) => void) | undefined, value: T): void {
   try {
     sink?.(value);
   } catch {

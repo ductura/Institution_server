@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -67,8 +67,8 @@ function parseImportManifestV1Bytes(bytes: Uint8Array) {
 }
 
 describe("import manifest v1: properties", () => {
-  it("every generated manifest parses, has one JCS form and is a fixed point", () => {
-    fc.assert(
+  it("every generated manifest parses, has one JCS form and is a fixed point", async () => {
+    await fc.assert(
       fc.property(manifest, (value) => {
         const parsed = parseImportManifestV1(value);
         expect(parsed.ok).toBe(true);
@@ -82,8 +82,8 @@ describe("import manifest v1: properties", () => {
     );
   });
 
-  it("any other byte form of the same value is refused", () => {
-    fc.assert(
+  it("any other byte form of the same value is refused", async () => {
+    await fc.assert(
       fc.property(manifest, (value) => {
         const pretty = new TextEncoder().encode(JSON.stringify(value, null, 1));
         expect(parseImportManifestV1Bytes(pretty)).toEqual({
@@ -94,7 +94,7 @@ describe("import manifest v1: properties", () => {
     );
   });
 
-  it("an extra key of any name is refused", () => {
+  it("an extra key of any name is refused", async () => {
     const known = new Set([
       "manifestSchema",
       "importId",
@@ -107,7 +107,7 @@ describe("import manifest v1: properties", () => {
       "traces",
       "savedAt",
     ]);
-    fc.assert(
+    await fc.assert(
       fc.property(
         manifest,
         fc.string({ minLength: 1, maxLength: 12 }).filter((k) => !known.has(k)),

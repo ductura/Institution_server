@@ -1,7 +1,7 @@
 // DAN-852-3a (contract Ductus#1836 c.6945059378): any real instant of the
 // years 1 to 9999, written as toISOString or with Z replaced by a valid
 // offset, is accepted; the same with one field made known invalid is refused.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { parseEnrollmentCodeBody } from "./schemas.ts";
@@ -38,16 +38,16 @@ const breaks: ((iso: string) => string)[] = [
 ];
 
 describe("parseEnrollmentCodeBody properties", () => {
-  it("accepts every real written instant unchanged", () => {
-    fc.assert(
+  it("accepts every real written instant unchanged", async () => {
+    await fc.assert(
       fc.property(written, (validUntil) => {
         expect(parseEnrollmentCodeBody({ validUntil })).toEqual({ validUntil });
       }),
     );
   });
 
-  it("refuses the same instant with one field broken", () => {
-    fc.assert(
+  it("refuses the same instant with one field broken", async () => {
+    await fc.assert(
       fc.property(instant, fc.integer({ min: 0, max: breaks.length - 1 }), (iso, which) => {
         expect(parseEnrollmentCodeBody({ validUntil: breaks[which]!(iso) })).toBeNull();
       }),
