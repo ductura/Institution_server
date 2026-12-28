@@ -58,8 +58,7 @@ node infra/neon-demo/osvjezi.mjs --stanje
 3. Potvrdi točno ime nove grane. Skripta vodi zaključanu migraciju i
    provjeru obiju baza. Uz javni ključ age koristi release:migrate
    sa šifriranom kopijom. Bez njega koristi migrate-locked.ts.
-   Ako završna provjera spremnosti ne vrati 200, stani čak i ako
-   skripta nakon primijenjenih migracija završi s izlaznim kodom 0.
+   Postupak se prekida na pogrešci i kada završna provjera spremnosti ne vrati 200.
 4. Tek nakon uspjeha provjeri svih 657 verzija i objavi isti commit
    na postojećem probnom servisu. Provjeri /api/v1/ready, verziju API-ja,
    obje prijave, spremanje, predaju, potvrdu i ponovno otvaranje.

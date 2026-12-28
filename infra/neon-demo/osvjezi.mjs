@@ -1,8 +1,8 @@
-// Owner's refresh of the isolated Neon demo databases (README.md, "Osvježenje"):
+// Owner's refresh of the isolated Neon demo databases (README.md, "Prijelaz"):
 //
 //   node infra/neon-demo/osvjezi.mjs --stanje   state only, changes nothing
 //   node infra/neon-demo/osvjezi.mjs            state, copy, migration, check
-//   --bez-pravne                                leaves ductus_legal as it is
+//   --bez-pravne                                only with --stanje
 //
 // Asks for the two owner URLs without echo and keeps them in memory only: they
 // are never printed, written or passed in argv (child processes get the
@@ -188,6 +188,7 @@ export async function main(argv, env, io = {}, options = {}) {
   if (argv.some((arg) => arg !== "--stanje" && arg !== "--bez-pravne"))
     return refuse("dopušteno je samo --stanje i --bez-pravne");
   const onlyState = argv.includes("--stanje");
+  if (!onlyState && argv.includes("--bez-pravne")) return refuse("obvezna je provjera obiju baza");
   const names = argv.includes("--bez-pravne") ? ["main"] : ["main", "legal"];
   if (io.hidden === undefined && !process.stdin.isTTY)
     return refuse("pokreni u PowerShell prozoru, ne kroz cjevovod");
@@ -222,9 +223,14 @@ export async function main(argv, env, io = {}, options = {}) {
   }
   // Both databases are checked before either is changed.
   if (states.some((state) => state.problem))
-    return refuse("stanje baza nije kako treba (samo pravna: može se preskočiti s --bez-pravne)");
+    return refuse("provjera stanja baza nije prošla");
   write(`Sve baze projekta zajedno: ${mb(states[0].bytes)}`);
   if (onlyState) return 0;
+  // The approved demo upgrade ends at API 1.511.0. No legal database writes.
+  const [primary, legal] = states;
+  if (primary.plan.applied < 617 || primary.plan.applied + primary.plan.pending.length !== 657 ||
+      legal.plan.applied !== 5 || legal.plan.pending.length !== 0)
+    return refuse("stanje baza nije u odobrenom rasponu za API 1.511.0");
   const work = targets.filter((_, index) => states[index].plan.pending.length > 0);
   if (work.length === 0) {
     write("Nema migracija koje čekaju.");
@@ -233,13 +239,12 @@ export async function main(argv, env, io = {}, options = {}) {
 
   // The Free service and the databases may be asleep.
   write("Budim probni server i čekam /api/v1/ready (do 4 minute)...");
-  // A run that already migrated the main database is not held up by the old server.
-  if (!(await waitReady(new URL(readyUrl), READY_TIMEOUT_S)) && states[0].plan.pending.length > 0)
+  if (!(await waitReady(new URL(readyUrl), READY_TIMEOUT_S)))
     return refuse("server ne odgovara 200 na /api/v1/ready");
 
   write("");
   write(
-    "Povratna točka: Neon > projekt > Branches > Create branch, iz glavne grane, „Current point in time”,",
+    "Povratna točka: Neon > projekt > Branches > Create branch, iz grane demo, „Current point in time”,",
   );
   write("ime prije-1511-fcb1f146, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.");
   if ((await visible("Kad je grana stvorena upiši prije-1511-fcb1f146: ")) !== "prije-1511-fcb1f146")
@@ -294,17 +299,9 @@ export async function main(argv, env, io = {}, options = {}) {
         launch,
       );
     }
-    // release:migrate also ends with 1 when only /ready failed after a whole migration.
-    const after = code === 0 ? null : await stateOf(target, launch, bin);
-    if (after?.plan?.pending.length === 0)
-      write(`${database}: sve su migracije ipak primijenjene, nastavljam.`);
-    else if (code !== 0) {
-      write(
-        `STOP: ${database} nije dovršena. Ne objavljuj na Renderu i pošalji ispis orkestratoru.`,
-      );
-      write(
-        "Ponovno pokretanje nastavlja od prve neprimijenjene migracije; povratak je grana prije-1511-fcb1f146.",
-      );
+    if (code !== 0) {
+      write(`STOP: postupak za ${database} nije uspio. Provjeri stanje baza i ne objavljuj na Renderu.`);
+      write("Povratna točka je grana prije-1511-fcb1f146.");
       return 1;
     }
   }
@@ -319,14 +316,12 @@ export async function main(argv, env, io = {}, options = {}) {
     if (target === targets.at(-1) && !state.problem)
       write(`Sve baze projekta zajedno: ${mb(state.bytes)}`);
   }
-  if (!(await waitReady(new URL(readyUrl), READY_TIMEOUT_S))) {
-    write("Migracije su gotove, ali stari server ne odgovara 200. Nastavi s objavom na Renderu.");
-    return done ? 0 : 1;
+  if (!done || !(await waitReady(new URL(readyUrl), READY_TIMEOUT_S))) {
+    write("STOP: završna provjera nije prošla. Ne objavljuj na Renderu.");
+    return 1;
   }
-  write(
-    done ? "GOTOVO. Sada objavi novu granu na Renderu (README.md)." : "STOP: provjera nije prošla.",
-  );
-  return done ? 0 : 1;
+  write("GOTOVO. Provjeri verzije prije objave na Renderu (README.md).");
+  return 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
