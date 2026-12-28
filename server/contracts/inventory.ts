@@ -513,6 +513,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064",
   },
+  "app/api/profile/appearance/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "Ductura: versioned personal appearance backup",
+  },
   // POST-SRV-ODSUTNOST: the away period of the signed-in person; Ductus has no such route.
   "app/api/profile/away/route.ts": {
     methods: ["GET", "PUT"],

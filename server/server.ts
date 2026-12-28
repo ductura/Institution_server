@@ -218,6 +218,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAppearanceRoutesFor,
   createProfileAwayRoutesFor,
   addinReceptionMounted,
   createAddinLinkRoutesFor,
@@ -1222,6 +1223,7 @@ async function main(): Promise<void> {
       ...createMePinsRoutesFor(databases.main),
       ...createProfilePhotoRoutesFor(databases.main),
       ...createProfilePresenceRoutesFor(databases.main),
+      ...createProfileAppearanceRoutesFor(databases.main),
       // POST-SRV-ODSUTNOST: the signed-in person's away period and note.
       ...createProfileAwayRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only

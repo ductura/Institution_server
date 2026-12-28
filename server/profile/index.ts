@@ -32,3 +32,4 @@ export {
   type PresenceOutcome,
   type PresenceStatus,
 } from "./presence.ts";
+export { accountAppearance, isAppearanceBody, type AppearanceOutcome } from "./appearance.ts";
