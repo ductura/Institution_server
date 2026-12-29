@@ -43,19 +43,26 @@ type Links = string[];
 /** The notes of `word/footnotes.xml` and the targets of their links (own part, own relationships). */
 type Notes = { xml: string[]; links: Links; styled: boolean };
 
-/** A line feed is a break and a tab a tab stop; a literal one in `w:t` is not rendered (§4.2 allows both). */
+/** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
 function textParts(text: string): string {
   return text
-    .split(/(\n|\t)/)
-    .map((part) =>
-      part === "\n"
-        ? "<w:br/>"
-        : part === "\t"
-          ? "<w:tab/>"
-          : part === ""
-            ? ""
-            : `<w:t xml:space="preserve">${xmlEscape(part)}</w:t>`,
-    )
+    .split(/([\n\t\u00ad\u2011])/)
+    .map((part) => {
+      switch (part) {
+        case "\n":
+          return "<w:br/>";
+        case "\t":
+          return "<w:tab/>";
+        case "­": // U+00AD
+          return "<w:softHyphen/>";
+        case "‑": // U+2011
+          return "<w:noBreakHyphen/>";
+        case "":
+          return "";
+        default:
+          return `<w:t xml:space="preserve">${xmlEscape(part)}</w:t>`;
+      }
+    })
     .join("");
 }
 
