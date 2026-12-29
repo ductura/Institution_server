@@ -167,6 +167,22 @@ SELECT is(pg_temp.ask('ana', format(
   'attached', 'fixture: her receipt is bound');
 SELECT is(pg_temp.state(), 'potvrdeno 1', 'Ana''s submission is confirmed');
 
+-- R-96/R-188: a reason given in a note is not a field of the signed receipt.
+-- Capture the whole first submission and receipt before any later action.
+CREATE TEMP VIEW first_attempt AS
+  SELECT to_jsonb(s) AS submitted, to_jsonb(r) AS receipt
+  FROM evidence.submission s JOIN evidence.submission_receipt r ON r.submission_id = s.id
+  WHERE s.id = pg_temp.id('s1');
+CREATE TEMP TABLE frozen_attempt AS SELECT * FROM first_attempt;
+SELECT is((SELECT count(*) FROM frozen_attempt), 1::bigint, 'one complete first attempt is frozen');
+SELECT is(pg_temp.ask('ana', $$ SELECT text FROM app.add_submission_note({z1},
+  'Ispravak: izostavila sam jedan izvor.') $$),
+  'Ispravak: izostavila sam jedan izvor.', 'Ana records why she needs a change');
+CREATE TEMP TABLE frozen_note AS SELECT * FROM evidence.submission_note;
+SELECT is((SELECT count(*) FROM frozen_note WHERE student_id = pg_temp.id('ana')
+  AND assignment_id = pg_temp.id('z1') AND created_at IS NOT NULL), 1::bigint,
+  'the note is dated and attributed to Ana on this assignment');
+
 -- 3. Who may withdraw: only the student, of her own submission.
 SELECT is(pg_temp.withdraw(a.name), a.result, a.name || ': ' || a.result)
 FROM (VALUES ('anon', 'unauthorized'), ('expired', 'unauthorized'), ('closed', 'unauthorized'),
@@ -382,6 +398,17 @@ SELECT matches(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_r
   '^ZD409', 'an old dialog cannot return the new submission after withdrawal');
 SELECT is((SELECT count(*)::integer FROM evidence.submission_return), 0, 'no stale return was recorded');
 SELECT is(pg_temp.state(), 'potvrdeno 2', 'the second submission stays confirmed');
+
+SELECT is(pg_temp.ask('ana', $$ SELECT text FROM app.add_submission_note({z1},
+  'Dopuna: navela sam izvor u drugoj predaji.') $$),
+  'Dopuna: navela sam izvor u drugoj predaji.', 'a second note may be added after resubmission');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(DISTINCT text)::text FROM app.submission_notes({z1}, {ana})
+  WHERE text IN ('Ispravak: izostavila sam jedan izvor.', 'Dopuna: navela sam izvor u drugoj predaji.') $$),
+  '2', 'the teacher still reads both notes for this student and assignment');
+SELECT results_eq($$ SELECT n.* FROM evidence.submission_note n JOIN frozen_note f ON f.id = n.id $$,
+  $$ SELECT * FROM frozen_note $$, 'the second note does not replace the first or change its date');
+SELECT results_eq($$ SELECT * FROM first_attempt $$, $$ SELECT * FROM frozen_attempt $$,
+  'notes, withdrawal and the new signed attempt preserve the complete first submission and receipt');
 
 SELECT * FROM finish();
 ROLLBACK;
