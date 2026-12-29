@@ -176,6 +176,40 @@ function scoreCandidate(reference: CitationReference, item: Record<string, unkno
 
 const RETRACTED = new Set(["retraction", "withdrawal", "removal"]);
 
+// A notice date is a calendar value. Preserve the local day of an offset timestamp and never
+// supply a month or day missing from Crossref. An invalid date does not invalidate the notice.
+function calendarDate(parts: unknown): string {
+  if (!Array.isArray(parts) || !parts.length || parts.length > 3) return "";
+  const numbers: unknown[] = Array.from(parts);
+  if (!numbers.every((n): n is number => typeof n === "number" && Number.isInteger(n) && n > 0))
+    return "";
+  const [year, month, day] = numbers;
+  if (!year || year > 9999 || (month !== undefined && month > 12)) return "";
+  if (day !== undefined && month !== undefined) {
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const limit = month === 2 ? (leap ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31;
+    if (day > limit) return "";
+  }
+  return numbers.map((n, i) => String(n).padStart(i ? 2 : 4, "0")).join("-");
+}
+
+const CLOCK =
+  /^T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/;
+
+function noticeDate(updated: unknown): string {
+  const values = record(updated);
+  const stamp = values?.["date-time"];
+  const parts = values?.["date-parts"];
+  const date = Array.isArray(parts) && parts.length === 1 ? calendarDate(parts[0]) : "";
+  if (typeof stamp !== "string") return date;
+  const prefix = stamp.slice(0, 10);
+  if (!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(prefix)) return date;
+  if (stamp.length > 10 && !CLOCK.test(stamp.slice(10))) return date;
+  const local = calendarDate(prefix.split("-").map(Number));
+  if (local.startsWith(date)) return local;
+  return date.startsWith(local) ? date : "";
+}
+
 /** Retraction or expression of concern from Crossref `updated-by`; never from `update-to`. */
 export function retractionFromWork(message: unknown): RetractionInfo | null {
   const updatedBy = record(message)?.["updated-by"];
@@ -193,20 +227,11 @@ export function retractionFromWork(message: unknown): RetractionInfo | null {
           ? "concern"
           : null;
     if (update === undefined || kind === null) continue;
-    const updated = record(update.updated);
-    const stamp = updated?.["date-time"];
-    const parts = Array.isArray(updated?.["date-parts"]) ? updated["date-parts"][0] : undefined;
-    const date =
-      typeof stamp === "string"
-        ? stamp.slice(0, 10)
-        : Array.isArray(parts) && parts.every((n) => typeof n === "number")
-          ? parts.map((n, i) => (i ? String(n).padStart(2, "0") : String(n))).join("-")
-          : "";
     const info: RetractionInfo = {
       kind,
       source: typeof update.source === "string" ? update.source.slice(0, 100) : "",
       noticeDoi: typeof update.DOI === "string" ? update.DOI.slice(0, 300) : "",
-      date,
+      date: noticeDate(update.updated),
     };
     if (kind === "retracted") return info;
     if (kind === "partial") partial ??= info;

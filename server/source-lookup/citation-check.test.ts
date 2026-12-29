@@ -362,3 +362,75 @@ describe("enrich", () => {
     });
   });
 });
+
+describe("publication notice dates", () => {
+  function notice(updated: unknown) {
+    return retractionFromWork({
+      "updated-by": [{ type: "withdrawal", source: "publisher", ["DOI"]: "10.99999/a", updated }],
+    });
+  }
+
+  it.each([
+    { parts: [2025], date: "2025" },
+    { parts: [2024, 2], date: "2024-02" },
+    { parts: [2024, 2, 29], date: "2024-02-29" },
+    { parts: [1900, 2, 29], date: "" },
+    { parts: [2000, 2, 29], date: "2000-02-29" },
+    { parts: [2023, 2, 29], date: "" },
+    { parts: [2024, 4, 31], date: "" },
+    { parts: [2025, 0], date: "" },
+    { parts: [2024, 13, 1], date: "" },
+    { parts: [2024, 1, 0], date: "" },
+    { parts: [2024, 1, 1, 1], date: "" },
+    { parts: [2024, 1.5], date: "" },
+    { parts: ["2024"], date: "" },
+    { parts: [0], date: "" },
+    { parts: [], date: "" },
+  ])("keeps the withdrawal and the supported precision for $parts", ({ parts, date }) => {
+    expect(notice({ "date-parts": [parts] })).toEqual({
+      kind: "retracted",
+      source: "publisher",
+      noticeDoi: "10.99999/a",
+      date,
+    });
+  });
+
+  it.each([
+    ["2024-02-29T00:01:02.321+14:00", "2024-02-29"],
+    ["2024-02-29T23:59:59-11:00", "2024-02-29"],
+    ["2024-02-29", "2024-02-29"],
+    ["2024-02", "2024-02"],
+    ["2024", "2024"],
+    ["2024-04-31T12:00:00Z", ""],
+    ["2023-02-29T12:00:00Z", ""],
+    ["2024-02-29T24:61:01Z", ""],
+    ["2024-02-29T11:00:00+15:01", ""],
+    ["2024-02-29suffix", ""],
+  ])("validates %s without shifting to a UTC day", (stamp, date) => {
+    expect(notice({ "date-time": stamp })?.date).toBe(date);
+  });
+
+  it("uses the more precise compatible date and abstains on disagreement", () => {
+    const date = (stamp: string, parts: number[]) =>
+      notice({ "date-time": stamp, "date-parts": [parts] })?.date;
+    expect(date("2024-02-29T12:00:00Z", [2024])).toBe("2024-02-29");
+    expect(date("2024-02", [2024, 2, 29])).toBe("2024-02-29");
+    expect(date("2024-02-29", [2024, 3])).toBe("");
+    expect(date("2024-02-29", [2024, 2, 28])).toBe("");
+    expect(date("bad", [2024, 2])).toBe("2024-02");
+  });
+
+  it("keeps the chosen notice intact without borrowing the other notice's date", () => {
+    const one = { type: "expression_of_concern", updated: { "date-parts": [[2024]] } };
+    const two = { type: "partial_retraction", updated: { "date-parts": [[2024, 4, 31]] } };
+    for (const pair of [
+      [one, two],
+      [two, one],
+    ]) {
+      expect(retractionFromWork({ "updated-by": pair })).toMatchObject({
+        kind: "partial",
+        date: "",
+      });
+    }
+  });
+});
