@@ -286,9 +286,30 @@ it("keeps a working grade with its history and shows the student only what was p
     );
     expect(justification.status).toBe(200);
     const { id: justificationId } = (await justification.json()) as { id: string };
-    const published = (await (
-      await put(TEACHER, { grade: "3", reason: "Izmišljeni razlog.", publish: true })
-    ).json()) as TeacherBody;
+
+    // OC-253: Marko is a K1 assistant without a seminar group covering Ana's work.
+    await withActor(TEACHER, async (tx) => {
+      await tx.query("SELECT institution.set_course_holder(pg_temp.id('k1'), pg_temp.id('vesna'))");
+      await tx.query(
+        "SELECT institution.replace_course_assistants(pg_temp.id('k1'), ARRAY[pg_temp.id('marko')])",
+      );
+    });
+    const assistant = OTHER_TEACHER;
+    const team = await withActor(assistant, (tx) =>
+      tx.query("SELECT institution.read_teaching_team_view(pg_temp.id('k1')) AS team"),
+    );
+    expect(team.rows[0]).toMatchObject({ team: { role: "assistant", groups: [] } });
+
+    const publication = { grade: "3", reason: "Izmišljeni razlog.", publish: true };
+    const denied = await put(assistant, publication);
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toMatchObject({ code: "forbidden" });
+    expect(await (await history(TEACHER)).json()).toEqual(firstBody);
+    expect(await (await read(OWNER)).json()).toEqual({ official: false, grade: null, history: [] });
+
+    const acceptedPublication = await put(TEACHER, publication);
+    expect(acceptedPublication.status).toBe(200);
+    const published = (await acceptedPublication.json()) as TeacherBody;
     expect(published.shown).toMatchObject({
       grade: "3",
       previousGrade: "4",
