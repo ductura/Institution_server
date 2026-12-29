@@ -502,6 +502,26 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     expect((await withAuthors(documentId, leaving.token)).status).toBe(200);
   });
 
+  it("a partial transaction never changes the attribution visible to another session", async () => {
+    const before = await withAuthors(documentId, teacher.token);
+    expect(before.status).toBe(200);
+    const writer = await admin.connect();
+    try {
+      await writer.query("BEGIN");
+      await writer.query("SET LOCAL session_replication_role = replica");
+      const removed = await writer.query(
+        "DELETE FROM evidence.segment_author WHERE document_id=$1 AND institution_id=$2 AND revision=1",
+        [documentId, faculty],
+      );
+      expect(removed.rowCount).toBe(1);
+      expect((await withAuthors(documentId, member.token)).text).toBe(before.text);
+    } finally {
+      await writer.query("ROLLBACK");
+      writer.release();
+    }
+    expect((await withAuthors(documentId, teacher.token)).text).toBe(before.text);
+  });
+
   it("every member and the teacher read the same bytes", async () => {
     const first = await withAuthors(documentId, holder.token);
     expect(first.status).toBe(200);

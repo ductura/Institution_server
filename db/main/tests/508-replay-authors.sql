@@ -198,11 +198,28 @@ SELECT is(pg_temp.damaged($$DELETE FROM identity.person_name WHERE given_name = 
 -- From the first shared segment on, a missing author's row never becomes the holder.
 SELECT is(pg_temp.damaged(format('DELETE FROM evidence.segment_author WHERE document_id = ''doc-a'' AND revision = %s', v.revision)),
   replace((SELECT line FROM whole), v.whole, v.damaged), 'segment ' || v.revision || ' without its row has no author; the others keep theirs')
-  FROM (VALUES (3, '3:session-ana:ana:An', '3:session-ana:?'),
+  FROM (VALUES (2, '2:session-dora:dora:Do', '2:session-dora:?'),
+               (3, '3:session-ana:ana:An', '3:session-ana:?'),
                (4, '4:session-dora:dora:Do', '4:session-dora:?')) AS v (revision, whole, damaged);
 
 SELECT is(pg_temp.damaged($$DELETE FROM evidence.segment_author WHERE document_id = 'doc-a' AND revision = 3$$, 'vesna', true),
           '-', 'an unknown sender cannot support a grant to read names');
+
+-- A missing first row must also fail the notice check. Removing all
+-- sender rows does not turn the whole shared document into a solo work.
+SELECT is(pg_temp.damaged($$DELETE FROM evidence.segment_author WHERE document_id = 'doc-a' AND revision = 2$$, w, true),
+  '-', w || ' has no grant after losing the first author') FROM unnest(ARRAY['ana','dora','vesna']) AS a(w);
+SELECT is(pg_temp.damaged($$DELETE FROM evidence.segment_author WHERE document_id = 'doc-a'$$),
+  '1:session-ana:ana:An,2:session-dora:?,3:session-ana:?,4:session-dora:?', 'only the prior solo segment retains its owner');
+SELECT is(pg_temp.damaged($$UPDATE evidence.team_document SET created_at=(SELECT accepted_at FROM evidence.segment
+   WHERE document_id='doc-a' AND segment_hash=repeat('1',64)) WHERE document_id='doc-a'$$),
+  replace((SELECT line FROM whole), '1:session-ana:ana:An', '1:session-ana:?'), 'equal timestamps never prove a solo prefix');
+SELECT is(pg_temp.damaged($$UPDATE evidence.team_document SET created_at=(SELECT accepted_at FROM evidence.segment
+   WHERE document_id='doc-a' AND segment_hash=repeat('1',64)) + interval '1 microsecond' WHERE document_id='doc-a'$$),
+  (SELECT line FROM whole), 'the prior solo segment remains visible up to the boundary');
+SELECT is(pg_temp.damaged($$UPDATE evidence.team_document SET created_at='infinity' WHERE document_id='doc-a';
+   DELETE FROM evidence.segment_author WHERE document_id='doc-a' AND revision=3$$),
+  replace((SELECT line FROM whole), '3:session-ana:ana:An', '3:session-ana:?'), 'time cannot override the order in the record');
 
 -- A missing, old, unverified, incorrect or late acknowledgment never allows
 -- even direct or repeated access. The ordinary replay is untouched.
