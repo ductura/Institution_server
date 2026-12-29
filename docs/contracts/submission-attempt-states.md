@@ -23,6 +23,32 @@ Tablice opisuju pojedinačnu predaju tekstualnog rada i čitanje reprodukcije (R
 
 [Popis zadataka i stanje predaje](../../server/contracts/routes/student.ts) odgovaraju na različita pitanja. Popis može pokazati `submitted` čim postoji važeća zabilježena predaja. Upit o potvrdi razlikuje `ceka` i `potvrdeno`. Vrijednost `none` ne isključuje ranije povlačenje. [Povijest pokušaja](../../server/contracts/routes/submissions.ts) čuva redoslijed. Nastavnik može otvoriti [ranije vraćenu inačicu](../../server/contracts/routes/teacher-submission-versions.ts). Povučena predaja nije dostupna tim putem. Kad je ista revizija predana više puta, upit po reviziji vraća posljednji odgovarajući pokušaj.
 
+## Prijelazi pri spremanju odsječka
+
+Za provjeru novog ključa poslužitelj čita reviziju rada, otisak posljednjeg odsječka, posljednji redni broj događaja i otisak sadržaja. U praznom nizu prethodnika nema i prvi događaj ima broj 1. Redni broj opisuje slijed u zapisu. Iz njega se ne može utvrditi kada je pojedini autor pisao.
+
+Za inače valjan zahtjev primjenjuje se prvi odgovarajući redak. U prva četiri slučaja nema upisa u spremište ni pokušaja potvrde promjene u bazi.
+
+| Uvjet za novi ključ                                                                    | Ishod provjere                                       | Sljedeće stanje                                                                                                            |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Polazna revizija različita je od trenutačne.                                           | `stale_base`                                         | Rad ostaje na zatečenoj reviziji.                                                                                          |
+| Prethodnik se razlikuje od posljednjeg odsječka.                                       | `chain_conflict`                                     | Niz ostaje bez novog odsječka.                                                                                             |
+| Početni broj događaja manji je ili jednak posljednjem broju.                           | `invalid`                                            | Niz ostaje nepromijenjen čak i ako se sadržaj podudara.                                                                    |
+| Početni broj preskače događaj ili se početni otisak sadržaja razlikuje od spremljenog. | `not_continuous`                                     | Poslužitelj ne popunjava prazninu.                                                                                         |
+| Revizija, prethodnik, sljedeći broj i sadržaj odgovaraju.                              | Nastavljaju se ostale provjere i postupak spremanja. | Tek prihvat u bazi pomiče reviziju i kraj niza. Ako u međuvremenu stigne druga izmjena, prihvat i dalje može biti odbijen. |
+
+Kad je ključ poznat, postupak vodi prema izvornoj potvrdi čak i ako je rad u međuvremenu napredovao. Za isti opis i isti otisak primljenih bajtova ishod je `duplicate`. Različit opis vodi u `idempotency_conflict`, a isti opis uz različit otisak u `invalid`. Nijedan od tih ishoda ne dodaje odsječak.
+
+## Provjera već spremljenog niza
+
+| Provjera                | Dopušten nastavak                                                                                             | Ako uvjet nije ispunjen                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Veza odsječaka          | Svaki odsječak pripada istom radu i navodi otisak prethodnika. Prvi nema prethodnika.                         | `document_mismatch` ili `predecessor_mismatch` prekida provjeru na tom odsječku.                                                          |
+| Slijed i sadržaj        | Sljedeći broj raste za jedan, a početni otisak sadržaja odgovara prethodnom završnom otisku.                  | Provjera veza bilježi preskok (`gap`), povratak ili ponavljanje broja (`regression`) i zasebno prekid sadržaja. Mogu se pojaviti zajedno. |
+| Kraj provjeravanog niza | Za neprazan niz moraju odgovarati i broj odsječaka i završni otisak. Samo prazan niz ima praznu oznaku kraja. | `head_mismatch` znači da traženi niz nije potvrđen.                                                                                       |
+
+Uspješna provjera veza sama po sebi ne jamči neprekinut zapis. Prije predaje i obnova s podudarnim završnim sadržajem preko praznine (`match_across_gaps`) daje `record_discontinuous`. Ako sačuvani zapis prikazuje nemoguć prijelaz, provjerava se kvar evidencije. Iz njega se ne smije izvesti zaključak na štetu studenta.
+
 ## Sukob, nedostupnost i kvar zapisa
 
 | Kada                                   | Odgovor                                                      | Što dalje                                                                                                                                                                                                              |
@@ -56,3 +82,4 @@ Primjer je povlačenje prvog pokušaja pa nova predaja revizije 1. U povijesti s
 - [Postupak predaje](../../server/evidence/submission.ts), [vrijeme i ponavljanje zahtjeva](../../db/main/tests/060-submission-request.sql), [veza predaje i revizije](../../db/main/tests/061-submission.sql), [zatvaranje zapisa](../../db/main/tests/064-submission-closes-package.sql) i [potvrda](../../db/main/tests/067-submission-receipt.sql).
 - [Povlačenje](../../db/main/tests/205-submission-withdrawal.sql), [povrat na doradu](../../db/main/tests/206-work-return-for-revision.sql), [pravila važećeg pokušaja](../../db/main/migrations/20261220910000_submission_attempt_state_checks.sql) i [provjere rokova i zamjene zahtjeva](../../db/main/tests/294-submission-attempt-states.sql).
 - [Razlozi za odbijanje predaje](../../server/evidence/submission-decision.test.ts), [obnova iz kontrolne točke](../../server/evidence/evidence-reconstruction-checkpoint.test.ts), [čitanje stranica](../../server/evidence/replay.test.ts), [naknadna provjera](../../server/evidence/submission-verdict.test.ts) te [ista revizija u dva pokušaja](../../db/main/tests/262-submission-reconstruction.sql).
+- [Redoslijed provjera novog ključa](../../server/evidence/service.test.ts), [veze, završna oznaka i ponavljanje zahtjeva](../../server/domain/forensics/evidence-chain-v2.test.ts) i [provjere za različite nizove](../../server/domain/forensics/evidence-chain-v2.property.test.ts).

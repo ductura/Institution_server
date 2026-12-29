@@ -299,3 +299,21 @@ describe("one segment after a position in the chain", () => {
     expect(sameEvidenceChainHeadV2(head, { ...head, segmentHash: B })).toBe(false);
   });
 });
+
+describe("R-194: a retry cannot advance the chain", () => {
+  it.each([
+    [null, false, A, "new"],
+    [null, true, A, "new"],
+    [A, true, A, "duplicate"],
+    [A, true, B, "invalid"],
+    [A, false, A, "idempotency_conflict"],
+    [A, false, B, "idempotency_conflict"],
+  ] as const)(
+    "accepted %s, same descriptor %s, received %s: %s",
+    (acceptedSegmentHash, descriptorMatches, receivedPayloadSha256, expected) => {
+      expect(
+        decideEvidenceRetry({ acceptedSegmentHash, descriptorMatches, receivedPayloadSha256 }),
+      ).toBe(expected);
+    },
+  );
+});
