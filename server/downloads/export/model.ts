@@ -154,6 +154,8 @@ type BlockShape =
       readonly widthPercent: number;
       readonly align: "left" | "center" | "right";
       readonly landscape: boolean;
+      /** v5 §2.6: the side left for text beside the picture. */
+      readonly wrapText?: "left" | "right";
       /** v5: what the image shows, for a reader who cannot see it. */
       readonly alt?: string;
       readonly unavailable: string;
@@ -579,6 +581,10 @@ export function buildExportModel(
           widthPercent: node.widthPercent,
           align: node.align,
           landscape: node.landscape,
+          // A full-width picture leaves no space alongside it. Keep it inline in both formats.
+          ...(v5 && "wrap" in node && node.wrap && node.widthPercent < 100
+            ? { wrapText: node.align === "left" ? "right" : "left" }
+            : {}),
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
           ...anchored(node.id, labels.image, images),

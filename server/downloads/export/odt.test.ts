@@ -440,6 +440,34 @@ describe("document v5", () => {
     expect(widths(contentOf(v5(table(1))))).toHaveLength(1);
   });
 
+  it("keeps the wrap side separate for pictures with the same crop", () => {
+    const bytes = png(120, 80);
+    const bound = { attachmentId: ATT, attachmentSha256: sha(bytes), title: "Graf" };
+    const doc = v5(
+      image(1, { ...bound, align: "left", wrap: true, alt: "Čaj & med" }),
+      image(2, { ...bound, align: "right", wrap: true }),
+      image(3, { ...bound, align: "left" }),
+      image(4, { ...bound, align: "right", wrap: true, widthPercent: 100 }),
+    );
+    const xml = contentOf(doc, new Map([[ATT, { bytes }]]));
+    const frames = [...xml.matchAll(/<draw:frame draw:style-name="([^"]+)"[^>]*>/gu)];
+    expect(frames).toHaveLength(4);
+    for (const [i, side, flow] of [
+      [0, "left", "right"],
+      [1, "right", "left"],
+    ] as const) {
+      const frame = frames[i]!;
+      expect(frame[0]).toContain('text:anchor-type="paragraph"');
+      expect(xml).toContain(
+        `<style:style style:name="${frame[1]}" style:family="graphic"><style:graphic-properties style:wrap="${flow}" style:horizontal-pos="${side}"`,
+      );
+    }
+    expect(xml).toContain("<svg:desc>Čaj &amp; med</svg:desc>");
+    expect(frames[2]![0]).toContain('text:anchor-type="as-char"');
+    expect(frames[3]![0]).toContain('text:anchor-type="as-char"');
+    expect(frames[3]![1]).toBe(frames[2]![1]);
+  });
+
   it("describes the picture with its own description, escaped, beside the caption", () => {
     const bytes = png(4, 2);
     const image = (more: object) => ({
