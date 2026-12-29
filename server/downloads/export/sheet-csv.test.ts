@@ -87,6 +87,27 @@ describe("renderSheetCsv", () => {
     expect(lines[6]).toBe("sigurno =tekst");
   });
 
+  it("protects a leading line feed before quoting the cell and preserves internal line feeds", () => {
+    const cells = { ["A1"]: text("\n=1+1"), ["B1"]: text("prvi\ndrugi"), ["C1"]: text('a;"b"') };
+    expect(csv(doc(sheet(ID_A, "Demo", cells)))).toBe('﻿"\'\n=1+1";"prvi\ndrugi";"a;""b"""\r\n');
+  });
+
+  it.each(["＝", "＋", "－", "＠"])(
+    "guards fullwidth %s in literal and computed text only",
+    (sign) => {
+      const cells = {
+        ["A1"]: text(sign + "12"),
+        ["B1"]: formula('=IF(1>0,"' + sign + '12","")'),
+        ["C1"]: text("a" + sign + "b"),
+        ["D1"]: num(-12),
+        ["E1"]: formula("=0-12"),
+      };
+      expect(csv(doc(sheet(ID_A, "Demo", cells)))).toBe(
+        `﻿'${sign}12;'${sign}12;a${sign}b;-12;-12\r\n`,
+      );
+    },
+  );
+
   it("guards the text a formula returns, but not a number, even a negative one", () => {
     expect(
       csv(

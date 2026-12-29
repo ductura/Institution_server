@@ -6,8 +6,8 @@
 // computed here from the formulas, never read from the document. A number is
 // plain decimal text with a point and at most 15 significant digits (the rule
 // of the result, locale free); an error is its code (#DIV/0!). A text a
-// spreadsheet would read as a formula (= + - @ or a tab or carriage return
-// first) gets a leading apostrophe; it is never evaluated. A number, even a
+// spreadsheet could read as a formula (= + - @, their fullwidth forms, tab,
+// CR or LF first) gets a leading apostrophe. A number, even a
 // negative one, is not such a text and is written as it is.
 import {
   computeSheet,
@@ -23,7 +23,7 @@ import {
 const BOM = "﻿";
 const SEPARATOR = ";";
 const LINE_END = "\r\n";
-const FORMULA_START = /^[=+\-@\t\r]/u;
+const FORMULA_START = /^[=+\-@＝＋－＠\t\r\n]/u;
 const NEEDS_QUOTES = /[;"\r\n]/u;
 
 /** A finite number as plain decimal text: no exponent, no `-0`, shortest digits that read back. */

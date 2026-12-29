@@ -141,6 +141,30 @@ describe("appendDocxV4", () => {
     });
   });
 
+  it.each([4, 5])(
+    "does not append the same fragment twice to a v%i work",
+    async (schemaVersion) => {
+      const input = pinned({ ...baseDocument, schemaVersion });
+      const first = await appendDocxV4(input);
+      if (!first.ok) throw new Error(first.reason);
+      expect(first.document.nodes).toEqual([baseParagraph, importedParagraph, importedTable]);
+      expect(first.document.schemaVersion).toBe(schemaVersion);
+
+      // A retry against the saved result still carries the reviewed base hash.
+      // Even replacing it with the current hash must not duplicate the imported nodes.
+      const retry = (sha256: string) =>
+        appendDocxV4({
+          ...input,
+          base: { contentCanonical: first.finalDocumentCanonical, sha256 },
+        });
+      expect(await retry(input.base.sha256)).toEqual({ ok: false, reason: "base_mismatch" });
+      expect(await retry(first.finalDocumentHash)).toEqual({
+        ok: false,
+        reason: "node_id_collision",
+      });
+    },
+  );
+
   it("rejects a stale base hash and refuses a noncanonical base with a matching hash", async () => {
     const input = pinned();
     expect(
