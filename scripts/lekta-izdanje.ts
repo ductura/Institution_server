@@ -25,6 +25,9 @@ const REPO_API = "https://api.github.com/repos/danielrisavi77-create/Lekta";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LEKTA = join(ROOT, "server/domain/lekta");
 const CATALOG = join(LEKTA, "catalog.ts");
+const SETTINGS = join(ROOT, "server/domain/settings/lekta-profiles.ts");
+// These Law course packages have no faculty profile in Lekta's index.
+const COURSE_PACKAGES = new Set(["radno-socijalno-pravo", "sociologija", "trgovacko-pravo"]);
 const HISTORY = join(LEKTA, "history.json");
 const BOUNDARY = join(ROOT, "scripts/lint-rules/import-boundary.ts");
 const FILE_NAME = /^(?:(?:naslovnice|izjave|citati)\/)?[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
@@ -87,6 +90,7 @@ export function readTar(tar: Buffer): Map<string, Buffer> {
 export function verifyRelease(assets: ReleaseAssets): {
   manifest: ReleaseManifest;
   files: Map<string, Buffer>;
+  profileIds: string[];
 } {
   const published = /^([0-9a-f]{64})\s+paketi\.tar\.gz\s*$/.exec(assets.archiveSha256)?.[1];
   if (published === undefined) throw new Error("paketi.tar.gz.sha256 is not a SHA-256 line");
@@ -101,6 +105,7 @@ export function verifyRelease(assets: ReleaseAssets): {
     );
   const packed = readTar(gunzipSync(assets.archive, { maxOutputLength: MAX_UNPACKED }));
   const files = new Map<string, Buffer>();
+  const profilesToServe = new Set(LEKTA_PROFILE_IDS);
   for (const { datoteka, sha256: expected } of manifest.datoteke) {
     if (!FILE_NAME.test(datoteka)) throw new Error(`manifest: file name ${datoteka}`);
     if (files.has(datoteka)) throw new Error(`manifest: ${datoteka} twice`);
@@ -117,6 +122,7 @@ export function verifyRelease(assets: ReleaseAssets): {
       const parsed = parseLektaPackage(pkg);
       if (!parsed.ok || parsed.value.profil !== datoteka.slice(0, -".json".length))
         throw new Error(`${datoteka} is not a valid package of its profile`);
+      if (!COURSE_PACKAGES.has(parsed.value.profil)) profilesToServe.add(parsed.value.profil);
     }
     files.set(datoteka, body);
   }
@@ -132,7 +138,7 @@ export function verifyRelease(assets: ReleaseAssets): {
     profiles === 0
   )
     throw new Error("the manifest's counts differ from its files");
-  return { manifest, files };
+  return { manifest, files, profileIds: [...profilesToServe].sort() };
 }
 
 /** Throws for a release older than the current one; the same release may be taken again. */
@@ -266,17 +272,21 @@ function option(name: string): string | undefined {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const assets = await download(option("oznaka"));
-  const { manifest, files } = verifyRelease(assets);
+  const { manifest, files, profileIds } = verifyRelease(assets);
   const here = JSON.parse(readFileSync(join(LEKTA, "izdanje.json"), "utf8")) as ReleaseManifest;
   assertNotOlder(here.packageVersion, manifest.packageVersion);
   const before = new Map(
     here.datoteke.map((f) => [f.datoteka, readFileSync(join(LEKTA, "paketi", f.datoteka))]),
   );
+  const settings = readFileSync(SETTINGS, "utf8");
+  const newline = settings.includes("\r\n") ? "\r\n" : "\n";
+  const current = LEKTA_PROFILE_IDS.join(newline);
+  if (!settings.includes(current)) throw new Error("LEKTA_PROFILE_IDS list not found");
   // Made before anything is written, since it throws for an entry that would lose a rule. The same
   // release taken again replaces nothing.
   const replaced = here.lektaCommit !== manifest.lektaCommit;
   const past = replaced
-    ? [pastRelease(catalogOf(before, LEKTA_PROFILE_IDS), catalogOf(files, LEKTA_PROFILE_IDS))]
+    ? [pastRelease(catalogOf(before, LEKTA_PROFILE_IDS), catalogOf(files, profileIds))]
     : [];
   for (const name of before.keys()) if (!files.has(name)) rmSync(join(LEKTA, "paketi", name));
   for (const [name, body] of files) {
@@ -287,6 +297,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const history = JSON.parse(readFileSync(HISTORY, "utf8")) as unknown[];
   writeFileSync(HISTORY, `${JSON.stringify([...history, ...past], null, 2)}\n`);
   const ids = [...files.keys()].filter((f) => !f.includes("/")).map((f) => f.slice(0, -5));
+  writeFileSync(SETTINGS, settings.replace(current, profileIds.join(newline)));
   writeFileSync(CATALOG, rewriteCatalog(readFileSync(CATALOG, "utf8"), ids.sort()));
   writeFileSync(BOUNDARY, rewriteBoundary(readFileSync(BOUNDARY, "utf8"), ids));
   const report = option("izvjestaj");
@@ -295,9 +306,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     `Lekta ${here.packageVersion} -> ${manifest.packageVersion} (${manifest.lektaCommit}): ` +
       `${manifest.profila} profiles, ${files.size} files, ${manifest.preskoceno.length} skipped by Lekta`,
   );
-  const added = [...files.keys()].filter((f) => !f.includes("/") && !before.has(f));
+  const added = profileIds.filter((id) => !LEKTA_PROFILE_IDS.includes(id));
   if (added.length > 0)
     console.log(
-      `new profiles, add to LEKTA_PROFILE_IDS where served and take the release again from a clean tree: ${added.join(", ")}`,
+      `Added faculty profiles: ${added.join(", ")}. Check institution.rules_profile and regenerate the settings catalogue contract.`,
     );
 }
