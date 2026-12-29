@@ -268,19 +268,26 @@ const confirmUrl = (id = IMPORT_ID) => `${base()}/${id}/confirm`;
 const confirm = (body: Record<string, unknown>, id = IMPORT_ID) =>
   post(confirmUrl(id), JSON.stringify(body));
 
-it("confirms with the one event, the same for a retry", async () => {
-  query
-    .mockResolvedValueOnce(rows([{ outcome: "confirmed", eventId: EVENT_ID }]))
-    .mockResolvedValueOnce(rows([{ outcome: "already-confirmed", eventId: EVENT_ID }]));
-  for (let i = 0; i < 2; i += 1) {
-    const response = await confirm({ importId: IMPORT_ID, manifestSha256: HASH });
+it("forwards the same confirmation from two tabs even while the first reply is pending", async () => {
+  // The database has committed the first confirmation, but its reply has not reached the route.
+  let release!: () => void;
+  const pending = new Promise<ReturnType<typeof rows>>((resolve) => {
+    release = () => resolve(rows([{ outcome: "confirmed", eventId: EVENT_ID }]));
+  });
+  query.mockReturnValueOnce(pending).mockImplementationOnce(() => {
+    release();
+    return Promise.resolve(rows([{ outcome: "already-confirmed", eventId: EVENT_ID }]));
+  });
+  const body = { importId: IMPORT_ID, manifestSha256: HASH };
+  for (const response of await Promise.all([confirm(body), confirm(body)])) {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ importId: IMPORT_ID, eventId: EVENT_ID });
   }
-  expect(query.mock.calls[0]).toEqual([
+  const expected = [
     'SELECT outcome, event_id AS "eventId" FROM collaboration.confirm_import($1, $2, $3)',
     ["izmisljeni-rad", IMPORT_ID, HASH],
-  ]);
+  ];
+  expect(query.mock.calls).toEqual([expected, expected]);
 });
 
 it.each([
