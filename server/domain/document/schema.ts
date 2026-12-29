@@ -617,11 +617,11 @@ export type InlineFormulaNode = { type: "inlineFormula"; tex: string };
 
 /**
  * Formatted footnote content (v4 §3.3, UGOVOR-FUSNOTA-CONTENT): a flat run of
- * text with `bold`, `italic` and `link`, and citations. Nothing in it nests,
+ * text with `bold`, `italic`, `sup`, `sub` and `link`, and citations. Nothing in it nests,
  * so its depth is one. `text` stays required and is its plain form
  * (`footnotePlainText`); a reader without `content` shows `text`.
  */
-export const FOOTNOTE_CONTENT_MARKS = ["bold", "italic", "link"] as const;
+export const FOOTNOTE_CONTENT_MARKS = ["bold", "italic", "sup", "sub", "link"] as const;
 /** Most nodes of one footnote's `content`. */
 export const MAX_FOOTNOTE_CONTENT_NODES = 200;
 // The fields v5 adds to a citation are optional; the validator refuses them under v4.
