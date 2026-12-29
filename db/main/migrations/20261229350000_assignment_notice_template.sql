@@ -9,7 +9,6 @@ SET LOCAL ROLE ductus_identity;
 ALTER TABLE institution.assignment ADD COLUMN notice_template_version integer NOT NULL DEFAULT 2;
 ALTER TABLE institution.assignment ADD CONSTRAINT assignment_notice_template_check
   CHECK (notice_template_version IN (2, 4)) NOT VALID;
-ALTER TABLE institution.assignment VALIDATE CONSTRAINT assignment_notice_template_check;
 CREATE TRIGGER assignment_notice_immutable BEFORE UPDATE OF notice_template_version ON institution.assignment
   FOR EACH ROW WHEN (OLD.notice_template_version IS DISTINCT FROM NEW.notice_template_version)
   EXECUTE FUNCTION institution.refuse_assignment_setup_change();
