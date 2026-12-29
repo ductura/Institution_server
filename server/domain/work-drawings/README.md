@@ -17,3 +17,9 @@ Ništa ovdje ne ocjenjuje, ne rangira i ne sankcionira. Ne uvozi ništa.
 - Probni pomak prihvaća samo slobodnu, nepotisnutu točku na zadnjem stanju. Svaka proba počinje iz istog zabilježenog stanja. Ne nastaje nova verzija ni zaključak o autoru.
 
 Model očekuje interne podatke i primjenjuje postojeću granicu broja verzija crteža. Prije povezivanja s vanjskim ulazom treba odrediti opseg i izvor koraka, provjeriti ovlasti i format te ograničiti ukupan broj operacija ili uvesti djelomičan ponovni izračun. Trenutačno se nakon svake operacije obilaze svi definirani elementi.
+
+## Zasebna lokalna provjera postupka
+
+`construction.ts` računa slobodne točke i polovišta samo iz zadanih koraka. `construction-review.ts` provjerava zatvoreni ogledni ulaz u kanonskom JSON-u. Pozivatelj unaprijed daje oznaku crteža, točan broj koraka svake verzije, najveći broj koraka u cijelom nizu i najveću veličinu u bajtovima. Granice moraju dolaziti izvan samog ulaza. Trošak jednog prolaza u najgorem slučaju kvadratno raste s brojem koraka. Nakon provjere svih verzija pokusni pomak računa se samo nad koracima zaključno s odabranim. Ne mijenja zapis. Točke se povezuju isključivo po oznaci. Uvezeni oblik bez postupka ostaje označen kao takav.
+
+Ovaj pokus nema rutu ni upis. Broj koraka ne potvrđuje izvor ni vjerodostojnost sadržaja. Ugovor za crteže v1 veže verziju uz otiske datoteke i slike. Ne donosi korake konstrukcije, njihove oznake ni popis ovisnosti. Prije povezivanja potrebno je zasebno ugovoriti izvor i provjeru tog postupka uz točnu verziju i njezine otiske, obuhvat predaje i pravo čitanja. Iz datoteke ili sličnosti slika ne izvodimo te podatke.
