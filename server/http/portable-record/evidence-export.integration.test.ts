@@ -98,6 +98,17 @@ function fakeDatabase(record: SignedRecord): WithActor {
               profileId: "fpzg",
             },
           ];
+        } else if (sql.includes("app.work_event_disputes")) {
+          if (token !== OWNER) throw new Error("owner check must precede the dispute read");
+          rows = [
+            {
+              id: "00000000-0000-4000-8000-0000000f0001",
+              kind: "dispute",
+              eventId: "pastes/0",
+              text: "Ogledni prigovor.",
+              createdAt: new Date("2026-12-09T09:15:42.517Z"),
+            },
+          ];
         } else if (sql.includes("app.work_event_explanations")) {
           rows = [];
         } else {
@@ -174,6 +185,20 @@ describe("student.evidence-export.get", () => {
     const notice = new TextDecoder().decode(files.get(EVIDENCE_EXPORT_FILES.notice));
     expect(notice).toContain(messagesHr.evidenceExport.notSubmission);
     expect(notice).toContain(messagesHr.evidenceExport.integrity);
+    expect(JSON.parse(new TextDecoder().decode(files.get(EVIDENCE_EXPORT_FILES.disputes)))).toEqual(
+      {
+        format: "ductura.event-disputes.v1",
+        records: [
+          {
+            id: "00000000-0000-4000-8000-0000000f0001",
+            kind: "dispute",
+            eventId: "pastes/0",
+            text: "Ogledni prigovor.",
+            createdAt: "2026-12-09T09:15:00.000Z",
+          },
+        ],
+      },
+    );
     const labels = messagesHr.evidenceExport.versions;
     expect(notice).toContain(`${labels.server} ${NOTICE.serverVersion}`);
     expect(notice).toContain(`${labels.api} ${NOTICE.apiVersion}`);

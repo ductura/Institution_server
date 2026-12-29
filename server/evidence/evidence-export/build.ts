@@ -6,10 +6,10 @@
 // with its size, import with its manifest hash, AI transfer with its hash),
 // the signed receipt v2 of each (the minute the server accepted it, kept apart
 // from the device time, so work done offline stays recognisable as such,
-// rule 10), the receipt keys and the student's own explanations, to the
+// rule 10), the receipt keys and the student's own explanations, amendments and disputes, to the
 // minute. Never the per-change timing class, the live view or the student's
 // own history of the work (rule 7). The same input gives the same bytes.
-import type { SubmittedUnder } from "../../database/index.ts";
+import type { EventDispute, SubmittedUnder } from "../../database/index.ts";
 import {
   canonicalizeJcs,
   findEvidenceBreakV2,
@@ -28,6 +28,7 @@ import {
 
 import {
   EVIDENCE_EXPORT_CHAIN_FORMAT,
+  EVIDENCE_EXPORT_DISPUTES_FORMAT,
   EVIDENCE_EXPORT_FILES as FILES,
   EVIDENCE_EXPORT_FORMAT,
   MAX_EVIDENCE_EXPORT_BYTES,
@@ -59,6 +60,7 @@ export type EvidenceExportInput = {
   readonly receipts: readonly SignedEvidenceReceiptV2[];
   readonly keys: readonly EvidenceDomainKey[];
   readonly notes: readonly EvidenceExportNoteInput[];
+  readonly disputes: readonly EventDispute[];
   /** The canonical starting document when the record does not start at a revision 0. */
   readonly initialDocument: string | null;
   /** What every submission was taken under, the oldest first; null: the list is not available. */
@@ -278,6 +280,17 @@ export async function buildEvidenceExport(
     createdAt: wholeMinute(note.createdAt),
   }));
   body.set(FILES.notes, jcs(notes));
+  // Keep the original notes file and manifest format. A dispute is not an explanation.
+  if (input.disputes.length > 0) {
+    const records = input.disputes.map(({ id, eventId, kind, text, createdAt }) => ({
+      id,
+      eventId,
+      kind,
+      text,
+      createdAt: wholeMinute(createdAt),
+    }));
+    body.set(FILES.disputes, jcs({ format: EVIDENCE_EXPORT_DISPUTES_FORMAT, records }));
+  }
 
   let total = 0;
   for (const bytes of body.values()) total += bytes.byteLength;

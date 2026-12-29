@@ -4,7 +4,11 @@
 // receipt is signed, the last confirmed revision. The segment bytes come from
 // the institution's store under the institution the source names, never one
 // from the request. Every failure is whole: no partial export ever leaves.
-import type { EvidenceExportReader, SubmittedUnderReader } from "../../database/index.ts";
+import type {
+  EventDisputes,
+  EvidenceExportReader,
+  SubmittedUnderReader,
+} from "../../database/index.ts";
 import {
   orderedReads,
   digestEvidenceReceiptPayloadV2,
@@ -43,6 +47,7 @@ export type EvidenceExportDeps = {
   /** The canonical body of the work's document with this hash, or null (commit-history.ts). */
   readonly documentAt: (token: string, documentId: string, hash: string) => Promise<string | null>;
   readonly notes: EvidenceExportNotesReader;
+  readonly disputes: EventDisputes["listForWork"];
   /** R-73: the version and the rules every submission of the work was taken under. */
   readonly submittedUnder: SubmittedUnderReader;
   /** Storage of every institution; bound here to the institution the source names. */
@@ -142,6 +147,13 @@ export async function readEvidenceExport(
       : { status: "not_found" };
   }
 
+  const disputes = await deps.disputes(token, documentId);
+  if (disputes.status !== "read") {
+    return disputes.status === "unauthorized"
+      ? { status: "unauthenticated" }
+      : { status: "not_found" };
+  }
+
   const submitted = await deps.submittedUnder(token, documentId);
   if (submitted.status === "unauthorized") return { status: "unauthenticated" };
 
@@ -152,6 +164,7 @@ export async function readEvidenceExport(
     receipts,
     keys: source.keys,
     notes: notes.records,
+    disputes: disputes.records,
     initialDocument,
     submissions: submitted.status === "read" ? submitted.submissions : null,
     notice: deps.notice,
