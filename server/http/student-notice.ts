@@ -11,7 +11,6 @@ import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
 import { createStudentNoticeReader, type StudentNoticeReader } from "../database/index.ts";
-import { NOTICE_TEMPLATE_VERSION } from "../institution/index.ts";
 import { liveSessionTokenFromCookie } from "../session/index.ts";
 
 import type { Databases } from "./databases.ts";
@@ -49,7 +48,7 @@ export function createStudentNoticeRoute(reader: StudentNoticeReader): Route {
           if (read.error.code === NOT_FOUND) return sendProblem(response, 404, "not_found");
           return sendProblem(response, 503, "unavailable");
         }
-        const answer = { ...read.value, templateVersion: NOTICE_TEMPLATE_VERSION };
+        const answer = read.value;
         if (Value.Check(body, answer)) return sendJson(response, 200, answer);
         reportServerError(
           "route",

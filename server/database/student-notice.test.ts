@@ -19,6 +19,7 @@ const USER = "5a000000-0000-4000-8000-000000000001";
 // The columns as the driver names them; built from entries, as they are no camelCase names.
 const BASE: readonly (readonly [string, unknown])[] = [
   ["assignment_id", A],
+  ["notice_template_version", 2],
   ["version_no", 2],
   ["title", "Seminarski rad: kućno kompostiranje"],
   ["instructions", "Izmišljena uputa."],
@@ -97,6 +98,7 @@ describe("student notice", () => {
       ok: true,
       value: {
         assignmentId: A,
+        templateVersion: 2,
         versionNo: 2,
         title: "Seminarski rad: kućno kompostiranje",
         instructions: "Izmišljena uputa.",
@@ -162,6 +164,8 @@ describe("student notice", () => {
   it("a row it cannot vouch for is row_malformed", async () => {
     const bads: readonly (readonly [string, unknown])[] = [
       ["version_no", 0],
+      ["notice_template_version", 3],
+      ["notice_template_version", null],
       ["opens_at", "2026-11-02"],
       ["word_min", 0],
       ["ai_purposes", [1]],

@@ -30,8 +30,9 @@ export type NoticeAcknowledgments = {
   ): Promise<NoticeAcknowledgmentOutcome>;
 };
 
-const ACKNOWLEDGE_SQL =
-  "SELECT institution.acknowledge_notice($1::uuid, $2::integer, $3::integer) AS acknowledged_at";
+const ACKNOWLEDGE_SQL = `SELECT institution.acknowledge_notice($1::uuid, $2::integer,
+      coalesce((SELECT a.notice_template_version FROM institution.assignment a
+                 WHERE a.id = $1::uuid), $3::integer)) AS acknowledged_at`;
 // The student's own row only: the policy limits it too, the predicate keeps
 // the read from depending on that alone.
 const STORED_FINGERPRINT_SQL = `SELECT notice_fingerprint FROM institution.notice_acknowledgment
