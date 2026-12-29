@@ -254,6 +254,38 @@ describe("column widths and image description (contract v5)", () => {
     expect(doc).not.toContain("<w:tcW");
   });
 
+  it("anchors wrapped pictures on their own side and keeps other pictures inline", () => {
+    const bytes = png(120, 80);
+    const bound = { attachmentId: ATT, attachmentSha256: sha(bytes), title: "Graf" };
+    const model = buildExportModel(
+      v5(
+        image(1, { ...bound, align: "left", wrap: true, alt: "Čaj & med" }),
+        image(2, { ...bound, align: "right", wrap: true }),
+        image(3, { ...bound, align: "left" }),
+        image(4, { ...bound, align: "right", wrap: true, widthPercent: 100 }),
+      ),
+      LABELS,
+      { kind: "legacy" },
+    );
+    const parts = entries(renderDocx(model, COVER, undefined, new Map([[ATT, { bytes }]])));
+    const doc = parts.get("word/document.xml")!;
+    const anchors = doc.match(/<wp:anchor [^]*?<\/wp:anchor>/gu) ?? [];
+    expect(anchors).toHaveLength(2);
+    for (const [i, side, flow] of [
+      [0, "left", "right"],
+      [1, "right", "left"],
+    ] as const) {
+      expect(anchors[i]).toContain(
+        `<wp:positionH relativeFrom="column"><wp:align>${side}</wp:align>`,
+      );
+      expect(anchors[i]).toContain('<wp:positionV relativeFrom="paragraph">');
+      expect(anchors[i]).toContain(`<wp:wrapSquare wrapText="${flow}"/>`);
+    }
+    expect(anchors[0]).toContain('descr="Čaj &amp; med"');
+    expect(doc.match(/<wp:inline /gu)).toHaveLength(2);
+    expect(doc.match(/r:embed="rIdI1"/gu)).toHaveLength(4);
+  });
+
   it("describes the image with its own description, escaped, otherwise with the caption", () => {
     const png1 = png(4, 2);
     const attachment = { attachmentId: ATT, attachmentSha256: sha(png1), title: "Graf" };
