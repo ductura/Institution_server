@@ -228,3 +228,41 @@ describe("suggestions over versioned canonical documents", () => {
     );
   });
 });
+
+it.each([1, 2, 3, 4, 5])(
+  "requires the whole recorded context to replace a quote in v%i",
+  (version) => {
+    const first = "Mali vrt bio je jedina zelena površina u susjedstvu. ";
+    const second = "Veliki vrt ima staklenik.";
+    const original = first + second;
+    const apply = (body: string, from: string) =>
+      applySuggestion(versioned(version, [text(body)]), pending("vrt", "park", from));
+    for (const [body, from] of [
+      [second, original],
+      ["Žuti vrt.", "Mali vrt."],
+      ["Veliki vrt.", "Mali vrt."],
+      ["Veliki vrt.", "vrt."],
+      ["Veliki vrt", "vrt"],
+      ["Mali vrt cvjeta.", "Mali vrt raste."],
+    ] as const) {
+      expect(apply(body, from)).toEqual({ ok: false, reason: "missing" });
+    }
+    expect(apply("vrt", "vrt")).toMatchObject({ ok: true, change: { start: 0, end: 3 } });
+    const shifted = "🌻 " + original;
+    const doc = versioned(version, [text(shifted)]);
+    const parsed = validateVersionedDocument({
+      ...doc,
+      nodes: [{ type: "paragraph", id: OTHER, children: [text(second)] }, ...doc.nodes],
+    });
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.errors));
+    const before = canonicalizeJcs(parsed.doc);
+    const applied = applySuggestion(parsed.doc, pending("vrt", "park", original));
+    if (!applied.ok) throw new Error(applied.reason);
+    expect(applied.document.nodes[0]).toEqual(parsed.doc.nodes[0]);
+    expect(applied.document.nodes[1]).toMatchObject({
+      children: [text(shifted.replace("vrt", "park"))],
+    });
+    expect(applied.change.start).toBe(shifted.indexOf("vrt"));
+    expect(canonicalizeJcs(parsed.doc)).toBe(before);
+  },
+);

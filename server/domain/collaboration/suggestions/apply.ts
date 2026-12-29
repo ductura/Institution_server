@@ -164,6 +164,18 @@ export function applySuggestion(document: VersionedDocument, suggestion: Suggest
   if (place.status === "missing" || place.status === "ambiguous") {
     return { ok: false, reason: place.status };
   }
+  // The best remaining quote might belong to another sentence. To write at a
+  // new position require all saved context and something beyond punctuation.
+  if (place.status === "moved") {
+    const { prefix, suffix } = anchor;
+    if (
+      !nodeText.slice(0, place.start).endsWith(prefix) ||
+      !nodeText.startsWith(suffix, place.end) ||
+      !/[\p{L}\p{N}]/u.test(prefix + suffix)
+    ) {
+      return { ok: false, reason: "missing" };
+    }
+  }
   if (crossesAtom(node.children, place.start, place.end)) return { ok: false, reason: "invalid" };
   const children = replaceRange(node.children, place.start, place.end, suggestion.text);
   const replace = (block: DocumentNodeV5) =>

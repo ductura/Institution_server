@@ -268,6 +268,18 @@ describe("collaboration.suggestion-accept.post", () => {
     }
   });
 
+  it("rolls back a different occurrence that shares only the final punctuation", async () => {
+    const liveBody = snapshot("Naselje dobiva tri trga.");
+    const liveHash = createHash("sha256").update(liveBody).digest("hex");
+    answers = {
+      decideSuggestion: [{ ...decided[0], liveBody, liveHash }],
+      recordSuggestionApplication: recorded,
+    };
+    expect(await codeOf(await post("/accept", { suggestionId: ID }))).toEqual([409, "conflict"]);
+    expect(calls).toEqual(["decideSuggestion"]);
+    expect(rolledBack).toHaveLength(1);
+  });
+
   it("a quote that no longer stands is 409 and the decision is rolled back", async () => {
     answers = {
       decideSuggestion: [
