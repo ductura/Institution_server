@@ -13,7 +13,7 @@ Kod:
 
 ## Odgovor
 
-`POST /api/v1/evidence/replay-authors` (`evidence.replay-authors.post`). Zahtjev, zaštite, straničenje, `head` i sva odbijanja jednaki su kao u `evidence.replay.post`. Odgovor 200 nosi ista polja stranice i još:
+`POST /api/v1/evidence/replay-authors` (`evidence.replay-authors.post`). Zahtjev, zaštite, straničenje i `head` jednaki su kao u `evidence.replay.post`. Za imena u zajedničkom radu dodatno vrijedi provjera D-342. Odgovor 200 nosi ista polja stranice i još:
 
 ```json
 "replayFormat": "ductura.replay-authors.v1",
@@ -44,7 +44,9 @@ Kod:
 
 ## Pristup i dosljednost
 
-- Iste osobe i isti presjek predaje kao postojeća reprodukcija; svi ostali dobivaju isto što i za nepostojeći rad (404). Svi kojima je rad otvoren dobivaju isti sadržaj.
+- Pravo na reprodukciju i presjek predaje provjeravaju se kao i za uobičajenu reprodukciju. Svi koji imaju pravo na oznake dobivaju jednak sadržaj.
+- Za zajednički rad vrijedi D-342. Zadatak mora nositi predložak 4 od stvaranja. Svaki pošiljatelj u presjeku mora imati potvrdu s valjanim otiskom predloška 4 najkasnije u trenutku svojeg prvog primitka, čak i ako je kasnije napustio tim. Ranije potvrđene inačice zadatka vrijede za tada poslane promjene. Student koji čita mora potvrditi i sadašnju inačicu. Poslužitelj uspoređuje vrijeme primitka bez zaokruživanja, a odgovor i dalje daje samo minute.
+- `app.replay_author_notice` ovlaštenom čitatelju zajedničkog rada vraća samo 4, inače NULL. Ne daje tuđe potvrde, vremena ni broj članova. `app.read_replay_authors` za svaku stranicu neovisno provjerava iste uvjete na istom presjeku koji će vratiti. Bez potvrde nema oznaka i ruta za zapis sa segmentima vraća isto što i za nepostojeći rad (404). Na nultoj reviziji odgovor nema osoba, oznaka ni sesija. Uobičajena reprodukcija i samostalni rad ostaju nepromijenjeni.
 - Dok zadatak skriva imena, nastavniku je i ova ruta 404, kao i postojeća. Ruta tada ne daje ni zamjenske oznake. Nakon otkrivanja imena radi uobičajeno.
 - Čitanje se upisuje u `audit.access_log` kao `replay`, po istom pravilu kao postojeća reprodukcija; jedno čitanje ne stvara dvije različite vrste zapisa.
 - Ako autor bilo kojeg segmenta do `head` nedostaje ili je neispravan, cijeli odgovor je 503. Isto vrijedi za pola imena i za prazno ime. Nema pogađanja ni djelomične stranice. Nositelj zapisa vrijedi kao autor samo za segmente prije prvog zajedničkog, a prvi zajednički je najraniji koji ima zapisanog autora (isto pravilo kao kod dohvata promjena zajedničkog rada). Račun bez spremljenog imena nije takav slučaj: autor je poznat, samo bez imena.
