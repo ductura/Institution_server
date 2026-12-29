@@ -34,6 +34,7 @@ import {
 import {
   createDatabases,
   createEvidenceCommitRouteFor,
+  createSubmissionRouteFor,
   createEvidenceOpenRoute,
   createEvidenceReplayAuthorsRouteFor,
   createEvidenceReplayRouteFor,
@@ -291,6 +292,7 @@ beforeAll(async () => {
     routes: [
       createEvidenceOpenRoute(main),
       createEvidenceCommitRouteFor(main, { signer, payloads }),
+      createSubmissionRouteFor(main, { signer, payloads }),
       createEvidenceReplayRouteFor(main, { payloads }),
       createEvidenceReplayAuthorsRouteFor(main, { payloads }),
     ],
@@ -383,14 +385,14 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
   let zeroHash = "";
 
   /** Saves the event at this index as the next revision, through the commit route. */
-  const save = async (index: number, author: Person): Promise<Answer> => {
+  const save = async (index: number, author: Person, separate?: Opened): Promise<Answer> => {
     const document = states[index]!;
-    const before = index === 0 ? zeroHash : sha256(states[index - 1]!);
+    const before = index === 0 ? (separate?.documentHash ?? zeroHash) : sha256(states[index - 1]!);
     const after = sha256(document);
     const sequence = index + 1;
     const segment = canonicalizeJcs({
       ...asV4(chain.segments[0]!.segment),
-      documentId,
+      documentId: separate?.documentId ?? documentId,
       // One label for both writers; the last segment comes from another device.
       sessionId: `sesija-${suffix}-${index === 3 ? 2 : 1}`,
       segmentId: `segment-${suffix}-${sequence}`,
@@ -399,7 +401,7 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
       initialDocumentHash: before,
       finalDocumentHash: after,
       predecessorSegmentHash: index === 0 ? null : sha256(written[index - 1]!),
-      evidenceProfileId: profile,
+      evidenceProfileId: separate?.evidenceProfileId ?? profile,
       events: [
         { ...events[index], sequence, beforeDocumentHash: before, afterDocumentHash: after },
       ],
@@ -407,7 +409,7 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     const answer = await post(
       "/api/v1/evidence/commit",
       {
-        documentId,
+        documentId: separate?.documentId ?? documentId,
         clientTransactionId: `tx-${suffix}-${sequence}`,
         baseRevision: index,
         segments: [Buffer.from(segment, "utf8").toString("base64")],
@@ -415,7 +417,7 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
       },
       author.token,
     );
-    if (answer.status === 200) written.push(segment);
+    if (!separate && answer.status === 200) written.push(segment);
     return answer;
   };
 
@@ -629,6 +631,54 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
       corruptBytes = null;
     }
     expect((await withAuthors(documentId, member.token)).status).toBe(200);
+  });
+
+  it("signs a non-holder's first click and returns that receipt on retries and in both histories", async () => {
+    // A submitted team cannot leave. Use the other team so the replay's
+    // membership change remains independent of this receipt.
+    const owner = otherTeam[0]!;
+    const clicker = otherTeam[1]!;
+    const open = (one: Person) =>
+      post("/api/v1/evidence/open", { assignmentId: assignment, start: true }, one.token);
+    const opened = await open(owner);
+    expect(opened.status).toBe(200);
+    const teamWork = opened.body as Opened;
+    expect((await open(clicker)).body.documentId).toBe(teamWork.documentId);
+    expect((await save(0, owner, teamWork)).status).toBe(200);
+    const submit = (one: Person) =>
+      post("/api/v1/submission", { documentId: teamWork.documentId, revision: 1 }, one.token);
+    expect((await submit(classmate)).status).toBe(404);
+    const first = await submit(clicker);
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({
+      status: "submitted",
+      receipt: { signature: expect.any(Object) },
+    });
+    const read = (one: Person) =>
+      createWithActor(app)(one.token, async (tx) => {
+        const personal = await tx.query(
+          "SELECT id FROM evidence.submission WHERE assignment_id = $1",
+          [assignment],
+        );
+        const history = await tx.query(
+          `SELECT h.payload_digest_sha256 AS "payloadDigestSha256", h.signature
+             FROM app.my_submission_history($1) h
+             JOIN app.my_team_submission_confirmations($1) c ON h.submission_id = c.submission_id
+            WHERE h.kind = 'submission'`,
+          [assignment],
+        );
+        return { personal: personal.rows.length, history: history.rows };
+      });
+    const current = await read(clicker);
+    expect(current.personal).toBe(0);
+    expect(current.history).toHaveLength(1);
+    expect(first.body.receipt).toMatchObject(current.history[0]!);
+    expect(await read(owner)).toEqual({ personal: 1, history: current.history });
+    expect((await submit(clicker)).body.receipt).toEqual(first.body.receipt);
+    expect((await submit(owner)).body.receipt).toEqual(first.body.receipt);
+    expect(await read(clicker)).toEqual(current);
+    expect(first.text).not.toContain(nameOf(owner));
+    expect(first.text).not.toContain(clicker.token);
   });
 
   it("who left the team reads what the replay without authors gives, and keeps the name for the rest", async () => {
