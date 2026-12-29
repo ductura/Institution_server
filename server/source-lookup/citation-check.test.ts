@@ -388,7 +388,10 @@ describe("publication notice dates", () => {
     { parts: [], date: "" },
   ])("keeps the withdrawal and the supported precision for $parts", ({ parts, date }) => {
     expect(notice({ "date-parts": [parts] })).toEqual({
-      kind: "retracted", source: "publisher", noticeDoi: "10.99999/a", date,
+      kind: "retracted",
+      source: "publisher",
+      noticeDoi: "10.99999/a",
+      date,
     });
   });
 
@@ -420,8 +423,14 @@ describe("publication notice dates", () => {
   it("keeps the chosen notice intact without borrowing the other notice's date", () => {
     const one = { type: "expression_of_concern", updated: { "date-parts": [[2024]] } };
     const two = { type: "partial_retraction", updated: { "date-parts": [[2024, 4, 31]] } };
-    for (const pair of [[one, two], [two, one]]) {
-      expect(retractionFromWork({ "updated-by": pair })).toMatchObject({ kind: "partial", date: "" });
+    for (const pair of [
+      [one, two],
+      [two, one],
+    ]) {
+      expect(retractionFromWork({ "updated-by": pair })).toMatchObject({
+        kind: "partial",
+        date: "",
+      });
     }
   });
 });

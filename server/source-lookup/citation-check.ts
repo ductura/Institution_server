@@ -181,7 +181,8 @@ const RETRACTED = new Set(["retraction", "withdrawal", "removal"]);
 function calendarDate(parts: unknown): string {
   if (!Array.isArray(parts) || !parts.length || parts.length > 3) return "";
   const numbers: unknown[] = Array.from(parts);
-  if (!numbers.every((n): n is number => typeof n === "number" && Number.isInteger(n) && n > 0)) return "";
+  if (!numbers.every((n): n is number => typeof n === "number" && Number.isInteger(n) && n > 0))
+    return "";
   const [year, month, day] = numbers;
   if (!year || year > 9999 || (month !== undefined && month > 12)) return "";
   if (day !== undefined && month !== undefined) {
@@ -192,7 +193,8 @@ function calendarDate(parts: unknown): string {
   return numbers.map((n, i) => String(n).padStart(i ? 2 : 4, "0")).join("-");
 }
 
-const CLOCK = /^T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/;
+const CLOCK =
+  /^T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/;
 
 function noticeDate(updated: unknown): string {
   const values = record(updated);
