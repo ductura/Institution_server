@@ -48,3 +48,12 @@ Nalaz neovisnog pregleda `sigurnosni-nalazi#100` (pregled PR-a #1610) zatvoren j
 Kao područje `evidence`: `domain` (samo tipovi), `log` (samo tip) i susjedne mape `../chain-verify`, `../daily-root`. Ne imenuje mapu reda (`server/database/queue`): oblik definicije posla napisan je ovdje (`server/database/registry-boundary.test.ts`).
 
 Testovi: `tests/unit/evidence/nocna-provjera-dijelovi.test.ts` (provjera po dijelovima), `tests/unit/evidence/nocna-provjera.test.ts` (namjerno pokvaren odsječak daje alarm, ispravan ne; isti odgovor kao CLI; posao kroz stvarni raspored) i `tests/unit/evidence/nocna-provjera-radnik.test.ts` (posao kako ga montira radnik, kroz adapter baze, čitač lanca i izvođača).
+
+## Proračun pogreške provjere dijelova (R-166)
+
+[Izračun](part-budget.ts) je pripremljen za jedan dovršeni noćni prolaz. Radnik ga još ne uključuje. Za primjenu treba odobriti cilj, opseg i postupak ponovne provjere. Cilj je obvezan ulaz izražen razlomkom uspješnih provjera. Vrijednosti u [testovima](part-budget.test.ts) vrijede samo za te primjere.
+
+- Udio neuspjelih provjera iznosi `broken / checked`. U [provjeri dijela](part-pass.ts) prvi kvar uračuna taj dio u oba broja i zaustavlja daljnju provjeru tog rada. Broj uključuje i iznimku pri provjeri. Iz njega se ne može zaključiti da je sadržaj oštećen niti išta o studentu.
+- Dopušteni udio iznosi 1 umanjeno za cilj. Brzina trošenja proračuna (`burnRate`) omjer je opaženog i dopuštenog udjela. Točno na cilju proračun nije premašen. Ako cilj ne dopušta pogrešku, omjer nije definiran i prvi neuspjeh prelazi proračun. Bez provjerenih dijelova nema mjerenja.
+- Nepregledani radovi, odsječci koji čekaju potpis i donja granica broja dijelova na čekanju imaju različite jedinice. Svaki podatak ostaje zaseban. Granica čekanja temelji se na postojećih sedam dana. Provjera čitanja može ostati nedostupna i uz povoljan omjer.
+- Razlog za stanku izvedenih činjenica odnosi se samo na paket iz otvorenog upozorenja unutar iste domene. Zbirna stopa ne ukida prikaz drugim radovima. Izostanak upozorenja ne potvrđuje ispravnost zapisa, ne dodjeljuje pravo čitanja i ne ukida već određenu stanku.
