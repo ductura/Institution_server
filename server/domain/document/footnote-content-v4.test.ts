@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { EDIT_STEP_FORMAT_V3, EDIT_STEP_FORMAT_V4, parseEditSteps } from "./edit-step.ts";
+import {
+  EDIT_STEP_FORMAT_V3,
+  EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V5,
+  parseEditSteps,
+} from "./edit-step.ts";
 import { MAX_FOOTNOTE_CONTENT_NODES, footnotePlainText } from "./schema.ts";
 import { validateVersionedDocument } from "./validate.ts";
 import { validateDocumentV4 } from "./validate-v4.ts";
@@ -27,6 +32,13 @@ const errorsOf = (value: unknown) => {
   const outcome = validateDocumentV4(value);
   return outcome.ok ? [] : outcome.errors.map((error) => [error.path, error.code]);
 };
+
+const SCRIPT_NOTE = note("H2O, x2", [
+  run("H"),
+  run("2", ["sub"]),
+  run("O, x"),
+  run("2", ["bold", "sup", LINK]),
+]);
 
 const GOOD = note("Usp. izmišljeni pregled, str. 4.", [
   run("Usp. "),
@@ -59,8 +71,19 @@ describe("footnote content in document v4 (§3.3)", () => {
     }
   });
 
-  it("refuses marks outside bold, italic and link", () => {
-    for (const mark of ["sup", "imported", { color: "#f2d24b", type: "highlight" }]) {
+  it.each([4, 5])("preserves subscripts and superscripts in v%i", (schemaVersion) => {
+    const value = { ...doc(SCRIPT_NOTE), schemaVersion };
+    expect(validateVersionedDocument(value)).toEqual({ ok: true, doc: value });
+  });
+
+  it("refuses a subscript and a superscript on the same run", () => {
+    expect(errorsOf(doc(note("2", [run("2", ["sup", "sub"])])))).toEqual([
+      [`${AT}.content[0].marks`, "MARKS_EXCLUSIVE"],
+    ]);
+  });
+
+  it("refuses marks outside the footnote subset", () => {
+    for (const mark of ["underline", "imported", { color: "#f2d24b", type: "highlight" }]) {
       const value = doc(note("Bilješka.", [run("Bilješka.", [mark])]));
       expect(errorsOf(value)).toEqual([[`${AT}.content[0].marks[0]`, "FOOTNOTE_CONTENT_INVALID"]]);
     }
@@ -161,12 +184,21 @@ describe("footnote content in ductus-edit-steps-v4 (§9 t. 1)", () => {
     );
   });
 
+  it("preserves scripts when reading both v4 and v5 steps", () => {
+    for (const result of [
+      v4(SCRIPT_NOTE),
+      parseEditSteps(EDIT_STEP_FORMAT_V5, [insert(SCRIPT_NOTE)]),
+    ]) {
+      expect(result).toMatchObject({ ok: true, steps: [insert(SCRIPT_NOTE)] });
+    }
+  });
+
   it("judges the content by the rules of the document", () => {
     expect(refused(v4({ ...GOOD, text: "Drugo." }))).toEqual([
       "invalid_value",
       "$[0].slice.content[0].text",
     ]);
-    expect(refused(v4(note("a", [run("a", ["sup"])])))).toEqual([
+    expect(refused(v4(note("a", [run("a", ["underline"])])))).toEqual([
       "invalid_node",
       "$[0].slice.content[0].content[0].marks[0]",
     ]);

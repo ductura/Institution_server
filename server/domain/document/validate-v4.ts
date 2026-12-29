@@ -490,7 +490,7 @@ function validateText(
 /**
  * A footnote of v4 (§3.3): the footnote of v3 and, optionally, `content`, a
  * flat run of 1 to `MAX_FOOTNOTE_CONTENT_NODES` text nodes with `bold`,
- * `italic` and `link` and citations. Whatever else stands in it (an atom, a
+ * `italic`, `sup`, `sub` and `link` and citations. Whatever else stands in it (an atom, a
  * node with children, another mark) is FOOTNOTE_CONTENT_INVALID, so content
  * never nests. With `content`, `text` is exactly its plain form
  * (`footnotePlainText`), or FOOTNOTE_TEXT_MISMATCH.
