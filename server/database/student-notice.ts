@@ -40,6 +40,7 @@ export const STUDENT_NOTICE_ERRORS: readonly AppError[] = [
 /** The notice as stored; instants as Date.toISOString writes them. */
 export type StoredNotice = {
   assignmentId: string;
+  templateVersion: 2 | 4;
   versionNo: number;
   title: string;
   instructions: string;
@@ -121,7 +122,7 @@ const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
 // one definer that compares the current version with the faculty rule
 // version it is bound to (the student reads no rule version); it is null for
 // another's assignment and for a version bound to none.
-const NOTICE_SQL = `SELECT a.id AS assignment_id, v.version_no, v.title, v.instructions, v.work_type,
+const NOTICE_SQL = `SELECT a.id AS assignment_id, a.notice_template_version, v.version_no, v.title, v.instructions, v.work_type,
     v.opens_at, v.due_at, v.ai_policy, v.ai_purposes, v.evidence_profile, v.word_min, v.word_max,
     v.ai_purpose_reasons, v.purpose_catalog_version, a.ai_summary_only,
     p.version_no AS prev_version_no, p.title AS prev_title, p.instructions AS prev_instructions,
@@ -266,6 +267,7 @@ export function noticeOf(rows: unknown): StoredNotice | null {
     return null;
   const row = rows[0] as object;
   const current = versionOf(row, "");
+  const templateVersion = own(row, "notice_template_version");
   const assignmentId = own(row, "assignment_id");
   const readAt = instant(own(row, "read_at"));
   const acknowledgedAt = instant(own(row, "acknowledged_at"));
@@ -280,6 +282,7 @@ export function noticeOf(rows: unknown): StoredNotice | null {
   const previous = first ? null : versionOf(row, "prev_");
   if (
     current === null ||
+    (templateVersion !== 2 && templateVersion !== 4) ||
     typeof assignmentId !== "string" ||
     !UUID.test(assignmentId) ||
     readAt === undefined ||
@@ -297,6 +300,7 @@ export function noticeOf(rows: unknown): StoredNotice | null {
   }
   return {
     assignmentId,
+    templateVersion,
     ...current,
     readAt,
     acknowledgedAt,

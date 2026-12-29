@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../test-support/database/index.ts";
 
+import { createNoticeAcknowledgments } from "./notice-acknowledgment.ts";
 import { createStudentNoticeReader, STUDENT_NOTICE_NOT_FOUND } from "./student-notice.ts";
 import type { WithActor } from "./with-actor.ts";
 
@@ -73,6 +74,75 @@ async function withFixtures(test: (db: TestDatabase) => Promise<void>): Promise<
 }
 
 describe("student.notice.get over PostgreSQL", () => {
+  it("pins the template at creation, independently of revisions and older acknowledgments", () =>
+    withFixtures(async (db) => {
+      const fresh = "00000000-0000-4000-8000-0000000000c4";
+      await db.query(
+        `WITH made AS (
+           INSERT INTO institution.assignment
+             (id, course_id, institution_id, current_version, created_by, notice_template_version)
+           SELECT $1, course_id, institution_id, 1, created_by, 4
+             FROM institution.assignment WHERE id = $2
+           RETURNING id, created_by
+         )
+         INSERT INTO institution.assignment_version
+           (assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy,
+            ai_purposes, evidence_profile, import_allowed, created_by)
+         SELECT id, 1, 'Z4', 'Upute za izmišljeni zadatak.', 'essay', now(),
+                now() + interval '30 days', 'prohibited', '{}', 'basic', false, created_by FROM made`,
+        [fresh, Z1],
+      );
+      const actor = actorOver(db);
+      const reader = createStudentNoticeReader(actor);
+      expect(await reader.read(TOKEN.dora, Z1)).toMatchObject({
+        ok: true,
+        value: { versionNo: 2, templateVersion: 2 },
+      });
+      expect(await reader.read(TOKEN.dora, fresh)).toMatchObject({
+        ok: true,
+        value: { versionNo: 1, templateVersion: 4, acknowledgedAt: null },
+      });
+      expect(await reader.read(TOKEN.boris, fresh)).toEqual(notFound);
+      for (const [id, revision, wrong] of [
+        [Z1, 2, 4],
+        [fresh, 1, 2],
+      ] as const) {
+        await expect(
+          db.query("UPDATE institution.assignment SET notice_template_version = $2 WHERE id = $1", [
+            id,
+            wrong,
+          ]),
+        ).rejects.toMatchObject({ code: "ZD409" });
+        await expect(
+          actor(TOKEN.dora, (tx) =>
+            tx.query("SELECT institution.acknowledge_notice($1, $2, $3)", [id, revision, wrong]),
+          ),
+        ).rejects.toMatchObject({ code: "ZD409" });
+      }
+      const fingerprint = (
+        await db.query<{ fp: string }>(
+          `SELECT institution.notice_fingerprint(4, title, instructions, work_type, opens_at, due_at,
+             ai_policy, ai_purposes, evidence_profile, word_min, word_max, ai_purpose_reasons) AS fp
+           FROM institution.assignment_version WHERE assignment_id = $1`,
+          [fresh],
+        )
+      ).rows[0]!.fp;
+      const port = createNoticeAcknowledgments(actor);
+      const input = { assignmentId: fresh, versionNo: 1, templateVersion: 2, fingerprint };
+      const first = await port.acknowledge(TOKEN.dora, input);
+      expect(first.status).toBe("acknowledged");
+      expect(await port.acknowledge(TOKEN.dora, input)).toEqual(first);
+      expect(
+        (
+          await db.query(
+            `SELECT notice_template_version AS template, notice_binding AS binding
+           FROM institution.notice_acknowledgment WHERE assignment_id = $1`,
+            [fresh],
+          )
+        ).rows,
+      ).toEqual([{ template: 4, binding: "bound" }]);
+    }));
+
   it.each([1, 2])("keeps a template-%i acknowledgment valid and immutable", (templateVersion) =>
     withFixtures(async (db) => {
       const withActor = actorOver(db);

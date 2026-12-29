@@ -58,9 +58,7 @@ afterEach(async () => {
 });
 
 function storedOf(body: Record<string, unknown>): StoredNotice {
-  const rest: Record<string, unknown> = { ...body };
-  delete rest.templateVersion;
-  return rest as StoredNotice;
+  return { ...body } as StoredNotice;
 }
 
 describe("student.notice.get", () => {
@@ -75,6 +73,16 @@ describe("student.notice.get", () => {
       versionNo: acknowledged.response.body.versionNo,
       acknowledgedAt: "2026-11-03T09:20:00.000Z",
     });
+  });
+
+  it("uses the assigned template independently of the assignment revision", async () => {
+    const sample = VECTORS.find((v) => v.name === "read-and-acknowledged")!;
+    const value = storedOf({ ...sample.response.body, templateVersion: 4, acknowledgedAt: null });
+    answer = async () => ({ ok: true, value });
+    const base = await start();
+    const got = await fetch(`${base}/${A}/notice`, { headers: { cookie: COOKIE } });
+    expect(got.status).toBe(200);
+    expect(await got.json()).toEqual(value);
   });
 
   it.each(VECTORS.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {

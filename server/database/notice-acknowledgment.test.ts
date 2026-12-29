@@ -67,8 +67,9 @@ describe("acknowledge", () => {
       [1, [ASSIGNMENT, 2, 1]],
       [1, [ASSIGNMENT, 2]],
     ]);
-    expect(seen[0]!.sql).toContain(
-      "institution.acknowledge_notice($1::uuid, $2::integer, $3::integer)",
+    expect(seen[0]!.sql.replace(/\s+/gu, " ")).toContain(
+      "institution.acknowledge_notice($1::uuid, $2::integer, coalesce(" +
+        "(SELECT a.notice_template_version FROM institution.assignment a WHERE a.id = $1::uuid), $3::integer))",
     );
     expect(seen[1]!.sql).toContain("student_id = app.current_user_id()");
     expect(rolledBack).toEqual([]);
