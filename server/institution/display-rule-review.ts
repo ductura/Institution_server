@@ -11,8 +11,6 @@ type Proposal = Stamp & {
   card: string;
   notice: string;
   pauseNotice: string;
-  limit: number;
-  windowMs: number;
 };
 type Approval = Stamp & { kind: "approve"; proposalId: string; reason: string };
 type Report = Stamp & { kind: "report"; caseId: string };
@@ -24,9 +22,6 @@ type Reviewed = {
   proposal: Proposal;
   approval: Approval;
   reports: Map<string, Report>;
-  confirmed: Set<string>;
-  times: number[];
-  first: number;
   paused: boolean;
   withdrawal?: Withdrawal;
 };
@@ -39,16 +34,7 @@ const uuid = (value: string) =>
 const described = (value: string) => typeof value === "string" && /[\p{L}\p{N}]/u.test(value);
 const positive = (n: number) => Number.isSafeInteger(n) && n > 0;
 const fields = {
-  propose: [
-    "proposalId",
-    "reason",
-    "evidenceRef",
-    "card",
-    "notice",
-    "pauseNotice",
-    "limit",
-    "windowMs",
-  ],
+  propose: ["proposalId", "reason", "evidenceRef", "card", "notice", "pauseNotice"],
   approve: ["proposalId", "reason"],
   report: ["caseId"],
   confirm: ["caseId", "evidenceRef"],
@@ -70,8 +56,9 @@ function exact(event: Event) {
   );
 }
 
-// A report alone never spends the budget. The ledger supplies one stable
-// case ID per independently judged issue. Retries cannot spend it twice.
+// R-195: the first independently confirmed error pauses this version.
+// Reports alone have no effect. Neither elapsed time nor another report
+// can lift a pause. A new version needs its own proposal and approval.
 function confirm(state: Reviewed, event: Confirmation) {
   const report = state.reports.get(event.caseId);
   if (
@@ -82,19 +69,12 @@ function confirm(state: Reviewed, event: Confirmation) {
     event.actorId === state.approval.actorId
   )
     return false;
-  if (state.confirmed.has(event.caseId)) return true;
-  state.confirmed.add(event.caseId);
-  const { windowMs, limit } = state.proposal;
-  const { times } = state;
-  times.push(event.atMs);
-  // Rolling window (t - windowMs, t]. Once paused, time alone cannot reactivate it.
-  while (times[state.first]! <= event.atMs - windowMs) state.first++;
-  if (times.length - state.first >= limit) state.paused = true;
+  state.paused = true;
   return true;
 }
 
 /** One decision for either reader of the pinned version. A missing decision
- * must hide the presentation too. No version, threshold or fallback is inferred. */
+ * must hide the presentation too. No version or fallback is inferred. */
 export function displayDecision(
   pin: Pin,
   nowMs: number,
@@ -133,8 +113,6 @@ export function displayDecision(
         event.version !== versions.length + 1 ||
         !uuid(event.proposalId) ||
         proposals.has(event.proposalId) ||
-        !positive(event.limit) ||
-        !positive(event.windowMs) ||
         !described(event.reason) ||
         !described(event.evidenceRef) ||
         !described(event.card) ||
@@ -157,9 +135,6 @@ export function displayDecision(
         proposal,
         approval: event,
         reports: new Map(),
-        confirmed: new Set(),
-        times: [],
-        first: 0,
         paused: false,
       });
     } else {

@@ -16,9 +16,7 @@ const proposal = {
   evidenceRef: "pokus-1",
   card: "Što bilježi zapis",
   notice: "Prikaz je dopunjen.",
-  pauseNotice: "Prikaz se privremeno ne prikazuje.",
-  limit: 2,
-  windowMs: 7 * day,
+  pauseNotice: "Prikaz je privremeno zaustavljen.",
 };
 const approval = {
   ...scope,
@@ -50,11 +48,13 @@ const paused = { kind: "paused", version: 1, notice: proposal.pauseNotice };
 const view = (events: Events) => displayDecision(pin, 90 * day, events);
 
 describe("a separate decision for each approved presentation", () => {
-  it("requires explicit settings, a card, notice and a separate approval of the same proposal", () => {
+  it("requires a card, notice and a separate approval of the same proposal", () => {
     expect(view([])).toBeNull();
     expect(view([proposal])).toBeNull();
     expect(view([approval])).toBeNull();
     for (const delta of [
+      { limit: 2 },
+      { windowMs: 7 * day },
       { limit: 0 },
       { limit: 0.5 },
       { windowMs: -1 },
@@ -87,7 +87,7 @@ describe("a separate decision for each approved presentation", () => {
     expect(view([...reviewed, ...Array.from({ length: 100 }, (_, i) => report(i, day))])).toEqual(
       approved,
     );
-    expect(view([...first, confirm(8, 2 * day)])).toEqual(approved);
+    expect(view([...first, confirm(8, 2 * day)])).toEqual(paused);
     expect(view([...first, confirm(10, 2 * day)])).toBeNull();
     for (const actorId of [proposal.actorId, approval.actorId, id(6)]) {
       expect(view([...first, { ...confirm(9, 2 * day), actorId }])).toBeNull();
@@ -97,17 +97,22 @@ describe("a separate decision for each approved presentation", () => {
     expect(displayDecision(pin, day, first)).toBeNull();
   });
 
-  it("uses the supplied rolling window and never restarts after time passes", () => {
-    expect(view([...first, confirm(9, day * 8)])).toEqual(approved);
-    const trail = [...first, confirm(9, day * 8 - 1)];
-    expect(displayDecision(pin, day * 8 - 1, trail)).toEqual(paused);
+  it("pauses on the first independent confirmation and never resumes that version", () => {
+    const reported = [...reviewed, report(8, day)];
+    expect(displayDecision(pin, day, reported)).toEqual(approved);
+    const trail = [...reported, confirm(8, day)];
+    expect(displayDecision(pin, day, trail)).toEqual(paused);
     expect(view(trail)).toEqual(paused);
-    expect(view([{ ...proposal, limit: 1 }, approval, report(8, day), confirm(8, day)])).toEqual(
-      paused,
-    );
+    expect(view([...reported, confirm(8, 89 * day)])).toEqual(paused);
+    expect(view([...trail, report(9, 2 * day)])).toEqual(paused);
+    expect(view([...trail, { ...approval, atMs: 2 * day }])).toBeNull();
+    expect(view([...trail, { ...proposal, proposalId: id(12), atMs: 2 * day }])).toBeNull();
+    for (const actorId of [proposal.actorId, approval.actorId, id(6)]) {
+      expect(view([...reported, { ...confirm(8, day), actorId }])).toBeNull();
+    }
   });
 
-  it("sends the same decision to either view and never mutates the original record or journal", () => {
+  it("returns the same pause to either role and preserves the original journal", () => {
     const trail = Object.freeze([...first, confirm(9, 2 * day)].map((e) => Object.freeze(e)));
     const copy = structuredClone(trail);
     const student = view(trail);
@@ -119,8 +124,8 @@ describe("a separate decision for each approved presentation", () => {
     expect(JSON.stringify(student)).not.toContain(id(6));
   });
 
-  it("never transfers errors, settings or a new decision between versions", () => {
-    const next = { ...proposal, version: 2, proposalId: id(10), atMs: 3 * day, limit: 1 };
+  it("allows only a newly reviewed version and keeps the original version paused", () => {
+    const next = { ...proposal, version: 2, proposalId: id(10), atMs: 3 * day };
     const accepted = { ...approval, version: 2, proposalId: id(10), atMs: 4 * day };
     const latest = { ...pin, version: 2, boundAtMs: 5 * day };
     const trail = [...first, next, accepted];
@@ -132,7 +137,21 @@ describe("a separate decision for each approved presentation", () => {
       { ...confirm(9, 6 * day), version: 2 },
     ];
     expect(displayDecision(latest, 6 * day, later)).toEqual({ ...paused, version: 2 });
-    expect(view(later)).toEqual(approved);
+    expect(view(later)).toEqual(paused);
+    expect(view(trail)).toEqual(paused);
+    expect(
+      displayDecision(latest, 6 * day, [...trail, { ...confirm(9, 6 * day), version: 2 }]),
+    ).toBeNull();
+    const oldReport = [
+      ...reviewed,
+      report(8, day),
+      next,
+      accepted,
+      { ...report(8, 5 * day), version: 2 },
+    ];
+    const corrected = [...oldReport, confirm(8, 6 * day)];
+    expect(view(corrected)).toEqual(paused);
+    expect(displayDecision(latest, 6 * day, corrected)).toEqual({ ...approved, version: 2 });
     const withdrawn = {
       ...scope,
       kind: "withdraw" as const,
