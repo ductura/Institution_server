@@ -168,7 +168,7 @@ describe("v5 PDF and DOCX share a validated revision and the same page", () => {
     nodes: [
       {
         align: "center",
-        children: [{ marks: ["strike"], text: "Pokusni odlomak", type: "text" }],
+        children: [{ marks: ["strike"], text: "Po\u00adkusni A\u2011B odlomak", type: "text" }],
         id: "00000000-0000-4000-8000-000000000001",
         indent: 5,
         type: "paragraph",
@@ -218,6 +218,8 @@ describe("v5 PDF and DOCX share a validated revision and the same page", () => {
     expect(convert).toHaveBeenCalledWith(Buffer.from(direct.bytes), "plain");
     expect(result.docx).toEqual(Buffer.from(direct.bytes));
     expect(result.docx.toString("utf8")).toContain("<w:strike");
+    expect(result.docx.toString("utf8")).toContain("<w:softHyphen/>");
+    expect(result.docx.toString("utf8")).toContain("<w:noBreakHyphen/>");
     expect(result.docx.toString("utf8")).toContain("Deveta razina");
     expect(result.docx.toString("utf8")).toContain("word/numbering.xml");
     expect(result.docx.toString("utf8")).toContain("word/footer1.xml");

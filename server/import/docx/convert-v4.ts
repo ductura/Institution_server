@@ -370,7 +370,8 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
       }
       continue;
     } else run = item;
-    const clean = cleanText(run.text);
+    // Only inline text allows discretionary hyphens. Cells, footnotes and formulas stay strict.
+    const clean = cleanText(run.text, true);
     if (clean === "") continue;
     const text = afterTex(lastTex, clean);
     lastTex = ownTex;

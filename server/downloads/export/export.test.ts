@@ -836,6 +836,28 @@ describe("student print layout", () => {
       br(7),
       heading(8, "2. Zaključak"),
     ]).get("word/document.xml")!;
+    // Select the Word 2013+ branch, then the empty fallback used by the PDF converter.
+    const choice =
+      /<mc:AlternateContent [^>]+><mc:Choice Requires="w15">(.*?)<\/mc:Choice><mc:Fallback\/><\/mc:AlternateContent>/gu;
+    const word = xml.replace(choice, "$1");
+    const fallback = xml.replace(choice, "");
+    expect(word.match(/w:fldCharType="\w+"/gu)).toEqual([
+      'w:fldCharType="begin"',
+      'w:fldCharType="separate"',
+      'w:fldCharType="end"',
+    ]);
+    expect(word).toContain('<w:instrText xml:space="preserve"> TOC \\u \\h </w:instrText>');
+    expect([...word.matchAll(/<w:outlineLvl w:val="(\d)"\/>/gu)].map((m) => m[1])).toEqual([
+      "9",
+      "9",
+      "0",
+      "1",
+      "0",
+    ]);
+    const cached = word.split('w:fldCharType="separate"')[1]!.split('w:fldCharType="end"')[0]!;
+    expect(cached.match(/PAGEREF /gu)).toHaveLength(3);
+    expect(fallback).not.toMatch(/w:fldChar|w:instrText|w:outlineLvl/u);
+    expect(fallback.match(/PAGEREF /gu)).toHaveLength(3);
     expect(xml.match(/PAGEREF /gu)).toHaveLength(3);
     for (const n of [1, 2, 3]) {
       expect(xml).toContain(`PAGEREF Ductura${n} \\h`);
@@ -850,6 +872,19 @@ describe("student print layout", () => {
     expect(xml).not.toContain(">3 </w:t>");
   });
 
+  it("closes a one-entry TOC in the same paragraph and omits it without listed headings", () => {
+    const contents = heading(1, "Contents");
+    const doc = (nodes: CanonicalDocumentV4["nodes"]) =>
+      print(profile(start), nodes).get("word/document.xml")!;
+    expect(doc([contents, heading(2, "Sažetak")])).not.toContain("w:fldChar");
+    expect(doc([heading(2, "Uvod")])).not.toContain("w:fldChar");
+    const xml = doc([contents, heading(2, "Uvod")]);
+    const entry = xml.match(/<w:p>.*?<\/w:p>/gu)?.find((p) => p.includes("PAGEREF"));
+    expect(entry).toMatch(
+      /w:fldCharType="begin".*? TOC .*?w:fldCharType="separate".*?PAGEREF Ductura1.*?w:fldCharType="end"/u,
+    );
+  });
+
   it("leaves an author's own contents alone, even after a manual break", () => {
     const xml = print(profile(start), [
       heading(1, "Sadržaj"),
@@ -859,6 +894,7 @@ describe("student print layout", () => {
     ]).get("word/document.xml")!;
     expect(xml).toContain("Uvod .... 5");
     expect(xml).not.toContain("PAGEREF");
+    expect(xml).not.toContain("w:fldChar");
     expect(xml).not.toContain("w:bookmarkStart");
   });
 
