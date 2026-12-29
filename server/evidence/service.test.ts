@@ -362,6 +362,60 @@ describe("createEvidenceService().commit", () => {
     },
   );
 
+  // R-194: exercise the precedence of the guards against the same valid
+  // second segment. The fixture's commit RPC simulates a concurrent save.
+  describe("transitions for a new key", () => {
+    const predecessor = "b".repeat(64);
+    const segment = segmentWith({
+      predecessorSegmentHash: predecessor,
+      sequenceFrom: 2,
+      sequenceTo: 3,
+      events: golden.segment.events.map((event, index) => ({ ...event, sequence: index + 2 })),
+    });
+    const cases = [
+      { revision: "4", head: "other", expected: "stale_base" },
+      { revision: "4", head: "same", expected: "stale_base" },
+      { revision: "3", head: "other", expected: "chain_conflict" },
+      { revision: "3", head: "same", expected: null },
+    ];
+    const sequences = [
+      { last: "0", outcome: "not_continuous" },
+      { last: "1", outcome: null },
+      { last: "2", outcome: "invalid" },
+      { last: "3", outcome: "invalid" },
+    ];
+    for (const { revision, head, expected } of cases) {
+      for (const { last, outcome } of sequences) {
+        it.each([true, false])(
+          `revision ${revision}, ${head} head, last sequence ${last}, matching content %s`,
+          async (matches) => {
+            const row = {
+              ...CONTEXT_ROW,
+              currentRevision: revision,
+              headSegmentHash: head === "same" ? predecessor : "a".repeat(64),
+              lastSequenceTo: last,
+              documentHash: matches ? CONTEXT_ROW.documentHash : "c".repeat(64),
+            };
+            const { run, payloads, queries } = setup(row);
+            const result = await run({ segment });
+            const refusal = expected ?? outcome ?? (matches ? null : "not_continuous");
+            if (refusal === null) {
+              expect(payloads.putImmutable).toHaveBeenCalledTimes(1);
+              expect(queries.map((q) => q.kind)).toEqual(["context", "commit"]);
+              expect(result.status).toBe("stale_base");
+              return;
+            }
+            expect(result).toEqual(
+              refusal === "invalid" ? { status: refusal } : { status: refusal, state: read(row) },
+            );
+            expect(payloads.putImmutable).not.toHaveBeenCalled();
+            expect(queries.map((q) => q.kind)).toEqual(["context"]);
+          },
+        );
+      }
+    }
+  });
+
   it("answers not_accepting from the context without storing or committing", async () => {
     const { run, queries, payloads } = setup({ outcome: "not_accepting" });
     expect(await run()).toEqual({ status: "not_accepting" });
