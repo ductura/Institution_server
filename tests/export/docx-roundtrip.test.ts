@@ -446,7 +446,11 @@ function marksOf(value: unknown): unknown[][] {
   return [...own, ...Object.values(node).flatMap(marksOf)];
 }
 
-async function roundTrip(version: Version, nodes: readonly Json[]) {
+async function roundTrip(
+  version: Version,
+  nodes: readonly Json[],
+  citations: Parameters<typeof renderWorkDocxWithImages>[0]["citations"] = { kind: "legacy" },
+) {
   let next = 0x1000;
   const withIds = (node: Json): Json => ({
     id: uuid((next += 1)),
@@ -476,7 +480,7 @@ async function roundTrip(version: Version, nodes: readonly Json[]) {
       revision: 1,
       savedAt: "2026-12-22T10:00:00.000Z",
       labels: LABELS,
-      citations: { kind: "legacy" },
+      citations,
     },
     () => Promise.resolve(new Map([[ATTACHMENT, { bytes: PICTURE }]])),
   );
@@ -529,6 +533,22 @@ describe.each([4, 5] as const)("renderDocx then readDocxV4, a v%i work", (versio
     const fields = cases.reduce((sum, c) => sum + (c.fields ?? 0), 0);
     expect(read.omitted).toEqual(leftOut(fields));
   });
+});
+
+// ED-POB-177-SRV: the indirect citation and a direct one of the same book stay distinct.
+it("reads back the v5 indirect citation with its via text and locator from Word", async () => {
+  const cite = { type: "citation", sourceId: SOURCE };
+  const paragraph = p(
+    t("Vidi "),
+    { ...cite, locator: "9", via: "Čović & Žić, 1973" },
+    t(" i "),
+    { ...cite, locator: "10" },
+    t("."),
+  );
+  const read = await roundTrip(5, [paragraph], { kind: "styled", style: "fpzg" });
+  expect(read.nodes[0]).toEqual(
+    line("Vidi (Čović & Žić, 1973, cit. prema Izmišljeni, 2020: 9) i (Izmišljeni, 2020: 10)."),
+  );
 });
 
 it("has a case for every loss on the list", () => {
