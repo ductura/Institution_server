@@ -169,6 +169,8 @@ SELECT f.oid, f.name, f.signature, EXISTS (SELECT 1 FROM reached r JOIN asking a
 -- with two overloads, so a new overload needs a look of its own.
 CREATE TEMP TABLE exception AS
 SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
+  ('only the caller''s own recorded request or a team confirmation at the click with current membership through app.shared_document_team_of (355)',
+    $$ app.recorded_submission_for_receipt $$),
   ('the caller''s own work, requests, notes or notices', $$
     app.my_assistant_available app.my_assistant_requests app.my_lekta_profile app.my_practice_feedback_available app.my_session_actor
     app.my_submission_reconstruction app.my_team_submission_confirmations app.my_work_deletion_requests app.work_submitted

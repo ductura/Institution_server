@@ -7047,6 +7047,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_team_work_state(uuid)'),
   -- NF-S-TIM-DOK-SRV-3: the caller's own confirmations of a team's submission, in 355-team-submission.sql.
   ('app.my_team_submission_confirmations(uuid)'),
+  ('app.recorded_submission_for_receipt(uuid,uuid)'),
   -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.
   ('institution.student_archive()'),
   -- SRV-TEMPO-PISANJA-RUTA: every role, relation and institution cell is in 343-writing-pace.sql.

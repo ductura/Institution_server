@@ -238,6 +238,17 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission({
   'recorded', 'Ana, the holder, records the submission Dora asked for');
 INSERT INTO ref SELECT 'submission', id::text FROM evidence.submission WHERE assignment_id = pg_temp.id('z1');
 
+-- The signer receives the same stored facts from either current member at
+-- this click. This does not grant a read of the holder's private row.
+SELECT is(pg_temp.ask(a.who, $q$ SELECT count(*)::text FROM app.recorded_submission_for_receipt(
+    {request}::uuid, {submission}::uuid) WHERE id = {submission}::uuid AND assignment_id = {z1}::uuid $q$),
+  a.n, a.who || ' gets only the facts of this request and submission')
+FROM (VALUES ('ana', '1'), ('dora', '1'), ('boris', '0'), ('nina', '0'), ('vesna', '0'), ('anon', '0')) AS a(who, n);
+SELECT is(pg_temp.ask('dora', $$ SELECT count(*)::text FROM evidence.submission WHERE id = {submission}::uuid $$),
+  '0', 'the other member still cannot read the holder''s submission directly');
+SELECT is(pg_temp.ask('dora', $$ SELECT count(*)::text FROM app.recorded_submission_for_receipt(
+    {submission}::uuid, {submission}::uuid) $$), '0', 'cannot substitute another request');
+
 -- The reconstruction of the team's submission from the rows.
 SELECT is((SELECT concat_ws('|', s.principal_id = pg_temp.id('ana'), u.team_id = pg_temp.id('team'),
                             u.submitted_by = pg_temp.id('dora'), u.submitted_at = s.requested_at, u.assignment_id = s.assignment_id,
@@ -250,6 +261,22 @@ SELECT is((SELECT string_agg(n.family_name || ':' || (m.confirmed_at = s.request
              JOIN identity.person_name n ON n.user_id = m.member_id),
   'Babić:true,Horvat:true', 'every current member, and only they, has a confirmation with the server time');
 SELECT is((SELECT count(*)::integer FROM evidence.team_submission_withdrawal), 0, 'nothing is withdrawn');
+
+-- A later member cannot initiate or bind a receipt, even with both ids.
+SAVEPOINT late_signer;
+SELECT pg_temp.code('boris', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, pg_temp.id('team')))
+  AS joined_later \gset
+SELECT pg_temp.ask('boris', $$ SELECT outcome FROM app.prepare_submission_receipt({submission}::uuid, 'key-a', '1') $$)
+  AS late_prepare \gset
+INSERT INTO ref SELECT 'lateissuance', pg_temp.ask('dora',
+  $$ SELECT issuance_id::text FROM app.prepare_submission_receipt({submission}::uuid, 'key-a', '1') $$);
+SELECT pg_temp.ask('boris', format('SELECT outcome FROM app.attach_submission_receipt({lateissuance}::uuid, %L, %L::jsonb)',
+    (SELECT payload_digest_sha256 FROM evidence.submission_receipt_issuance), pg_temp.sig()::text))
+  AS late_attach \gset
+ROLLBACK TO late_signer;
+SELECT is(:'joined_later'::text, 'ok', 'Boris joins after the request');
+SELECT is(:'late_prepare'::text, 'unauthorized', 'a later member cannot initiate signing');
+SELECT is(:'late_attach'::text, 'not_found', 'a later member cannot bind the signature');
 
 -- The receipt: prepared by one member, bound by another, in the holder's name.
 INSERT INTO ref SELECT 'issuance', pg_temp.ask('dora',
@@ -316,11 +343,18 @@ SELECT is(pg_temp.confirmations('boris'), '0|-', 'he has no confirmation of a su
 SELECT is(pg_temp.history('boris'), 'submission:1:1:true', 'but reads the team''s submission as a current member');
 SELECT is((SELECT count(*)::integer FROM evidence.team_submission_member), 2, 'and no row was added for him');
 
+SELECT is(pg_temp.ask('boris', $$ SELECT count(*)::text FROM app.recorded_submission_for_receipt(
+    {request}::uuid, {submission}::uuid) $$), '0', 'membership after submission is not confirmation at the click');
+
 -- Withdrawal: any current member, in the holder's name.
 SELECT is(pg_temp.ask('nina', $$ SELECT outcome FROM app.withdraw_submission({z1}, 'key-a', '1') $$), 'none',
   'Nina, who left, withdraws nothing of it (she has no submission of her own)');
 SELECT is(pg_temp.ask('boris', $$ SELECT outcome FROM app.withdraw_submission({z1}, 'key-a', '1') $$), 'withdrawn',
   'Boris withdraws the team''s submission');
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.prepare_submission_receipt({submission}::uuid, 'key-a', '1') $$),
+  'unauthorized', 'a withdrawn submission cannot be signed again');
+SELECT is(pg_temp.ask('dora', $$ SELECT count(*)::text FROM app.recorded_submission_for_receipt(
+    {request}::uuid, {submission}::uuid) $$), '0', 'no signing facts after withdrawal');
 INSERT INTO ref SELECT 'withdrawal', id::text FROM evidence.submission_withdrawal;
 SELECT is((SELECT concat_ws('|', w.principal_id = pg_temp.id('ana'), w.submission_id = pg_temp.id('submission'),
                             t.withdrawn_by = pg_temp.id('boris'), t.withdrawn_at = w.withdrawn_at)

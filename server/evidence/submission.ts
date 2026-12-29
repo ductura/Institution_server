@@ -93,7 +93,7 @@ const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
 const RECORD_SQL = "SELECT outcome, submission_id FROM app.record_submission($1::uuid, $2)";
 const STORED_SQL = `SELECT id::text, assignment_id::text, assignment_version, revision::text, artifact_hash,
        ${US("requested_at")} AS requested_at, ${US("due_at")} AS due_at, after_deadline
-  FROM evidence.submission WHERE id = $1::uuid`;
+  FROM app.recorded_submission_for_receipt($1::uuid, $2::uuid)`;
 
 const unavailable = (stage: SubmissionStage, code: string): SubmissionOutcome => ({
   status: "unavailable",
@@ -243,7 +243,10 @@ export async function submitWork(
         return { status: "blocked", reason: "record_mismatch" } as const;
       if (outcome !== "recorded" && outcome !== "existing")
         return unavailable("submission", "submission_outcome_unknown");
-      const { rows } = await tx.query<StoredRow>(STORED_SQL, [recorded.rows[0]!.submission_id]);
+      const { rows } = await tx.query<StoredRow>(STORED_SQL, [
+        requested.id,
+        recorded.rows[0]!.submission_id,
+      ]);
       return rows.length === 1 ? rows[0]! : unavailable("submission", "submission_malformed");
     });
   } catch (error) {
