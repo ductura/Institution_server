@@ -114,6 +114,12 @@ describe("faculty rules for new assignments only", () => {
     expect(read(proposal, approval, mixed)).toBeNull();
     expect(read({ ...proposal, at: "2026-11-30T00:00:00.000Z" })).toBeNull();
     expect(read(approval)).toBeNull();
+    expect(read(...([null] as unknown as Events))).toBeNull();
+    expect(read(proposal, { ...approval, actorId: [id(2)] as unknown as string })).toBeNull();
+    expect(read({ ...proposal, proposalId: [id(4)] as unknown as string })).toBeNull();
+    expect(
+      reviewFacultyRules({ ...scope, institutionId: [id(1)] as unknown as string }, [], []),
+    ).toBeNull();
     expect(read(proposal, proposal)).toBeNull();
     expect(read(proposal, approval, approval)).toBeNull();
   });

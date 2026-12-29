@@ -41,6 +41,7 @@ type Entry = Readonly<{
 }>;
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const uuid = (value: string) => typeof value === "string" && UUID.test(value);
 const fields = {
   propose: ["proposalId", "evidenceRef", "notice", "rule"],
   approve: ["proposalId"],
@@ -75,14 +76,17 @@ const freeze = (rule: FacultyRuleVersion) =>
  * An approval models the point of publication for new assignments only.
  */
 export function reviewFacultyRules(
-  { institutionId, workType }: Scope,
+  scope: Scope,
   published: readonly FacultyRuleVersion[],
   events: readonly Event[],
 ) {
-  if (!UUID.test(institutionId) || !WORK_TYPES.includes(workType)) return null;
+  if (!scope || !Array.isArray(published) || !Array.isArray(events)) return null;
+  const { institutionId, workType } = scope;
+  if (!uuid(institutionId) || !WORK_TYPES.includes(workType)) return null;
   const versions: Entry[] = [];
   let last = "";
   for (const rule of published) {
+    if (!rule || typeof rule !== "object" || Array.isArray(rule)) return null;
     const { versionNo, publishedAt, origin, ...terms } = rule;
     if (
       versionNo !== versions.length + 1 ||
@@ -99,11 +103,13 @@ export function reviewFacultyRules(
   const seen = new Set<string>();
   for (const event of events) {
     if (
+      !event ||
+      typeof event.kind !== "string" ||
       !Object.hasOwn(fields, event.kind) ||
       !exactEvent(event) ||
       event.institutionId !== institutionId ||
       event.workType !== workType ||
-      !UUID.test(event.actorId) ||
+      !uuid(event.actorId) ||
       !meaningful(event.reason) ||
       !instant(event.at) ||
       event.at < last
@@ -114,7 +120,7 @@ export function reviewFacultyRules(
     const base = latest?.rule.versionNo ?? null;
     if (event.kind === "propose") {
       if (
-        !UUID.test(event.proposalId) ||
+        !uuid(event.proposalId) ||
         seen.has(event.proposalId) ||
         !meaningful(event.evidenceRef) ||
         !meaningful(event.notice) ||
@@ -175,6 +181,7 @@ export function reviewFacultyRules(
     history: Object.freeze(versions),
     forExistingAssignment(pin: Scope & { versionNo: number | null }) {
       if (
+        !pin ||
         pin.institutionId !== institutionId ||
         pin.workType !== workType ||
         pin.versionNo === null ||
