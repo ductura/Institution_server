@@ -139,10 +139,16 @@ FROM (VALUES
   ('z2', 1, 'prohibited', '{}', 'basic', false, 'marko'),
   ('z3', 1, 'encouraged', '{translation}', 'basic', true, 'petra')
 ) AS v (name, version_no, ai_policy, ai_purposes, evidence_profile, import_allowed, teacher);
+-- IP-14 exercises the actual acknowledgment RPC for the new template.
+\if :{?replay_notice_v4}
+INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+VALUES (pg_temp.id('z3'), 1, pg_temp.id('tomo'), pg_temp.id('fak_b'));
+\else
 INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
 SELECT a.id, n.version_no, pg_temp.id(n.student), a.institution_id
 FROM (VALUES ('z1', 1, 'ana'), ('z1', 1, 'dora'), ('z1', 2, 'ana'), ('z3', 1, 'tomo')) AS n (name, version_no, student)
 JOIN institution.assignment a ON a.id = pg_temp.id(n.name);
+\endif
 
 -- Runs one statement as p_role with p_actor's session token and returns its
 -- single value as text, or "SQLSTATE: message" when it fails. The assertions

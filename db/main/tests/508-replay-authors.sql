@@ -4,13 +4,16 @@
 -- another one. Names and texts are invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
+ALTER TABLE institution.assignment ALTER COLUMN notice_template_version SET DEFAULT 4;
+\set replay_notice_v4 1
 \ir fixtures/evidence-acceptance.inc
+\unset replay_notice_v4
 SELECT no_plan();
 
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('boris'), 'student');
-INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
-SELECT pg_temp.id('z1'), 2, pg_temp.id(s.who), pg_temp.id('fak_a') FROM (VALUES ('dora'), ('boris')) AS s (who);
+SELECT is(pg_temp.ask(w, 'SELECT ''ok'' FROM institution.acknowledge_notice({z1}, 2, 4)'), 'ok',
+          w || ' acknowledges the shared notice') FROM unnest(ARRAY['ana','dora','boris']) AS a(w);
 CREATE FUNCTION pg_temp.teams(p_enabled boolean) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   SET LOCAL ROLE ductus_identity;
@@ -63,6 +66,9 @@ SELECT is(
   (SELECT concat_ws('|', p.proowner::regrole, p.prosecdef::text, p.provolatile, (p.proconfig IS NOT NULL)::text) FROM pg_proc p WHERE p.oid = f::regprocedure),
   expected, f || ' runs as its owner with a pinned search path')
   FROM (VALUES ('app.read_replay_authors(text)', 'ductus_identity|true|v|true'),
+               ('app.replay_author_hashes(text,boolean)', 'ductus_identity|true|s|true'),
+               ('app.replay_author_notice(text)', 'ductus_identity|true|s|true'),
+               ('app.replay_sender_starts(text,text[])', 'ductus_evidence|true|s|true'),
                ('app.replay_segment_authors(text,text[])', 'ductus_evidence|true|s|true')) AS v (f, expected);
 SELECT ok(NOT has_schema_privilege(r, 'app', 'CREATE'), 'no CREATE is left on app for ' || r)
   FROM unnest(ARRAY['ductus_identity', 'ductus_evidence']) AS o (r);
@@ -74,6 +80,13 @@ SELECT is(pg_temp.authors(w), '1:session-ana:ana:?', w || ' reads the holder as 
 INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
 VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'An', 'Probna'), (pg_temp.id('dora'), pg_temp.id('fak_a'), 'Do', 'Ogledna');
 SELECT is(pg_temp.authors('ana'), '1:session-ana:ana:An', 'and with a name it is theirs');
+
+CREATE FUNCTION pg_temp.proof(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, 'SELECT coalesce(app.replay_author_notice(''doc-a'')::text, ''-'')')
+$$;
+SELECT matches(pg_temp.ask('ana', $$SELECT app.replay_author_hashes('doc-a', false)::text$$), '^42501:',
+               'the private cut is never available to the web role');
+SELECT is(pg_temp.proof('ana'), '-', 'a solo replay carries no shared notice');
 
 -- 3. The shared document.
 SELECT pg_temp.teams(true);
@@ -103,6 +116,12 @@ SELECT matches(pg_temp.authors(w), '^ZD401:', w || ' has no session') FROM unnes
 SELECT is(pg_temp.authors('ana', d), 'none', 'an id that is none')
   FROM unnest(ARRAY['doc-none', '', ' doc-a', 'doc-a ', E'doc-a\n', repeat('d', 257), 'DOC-A', 'pkg-a']) AS i (d);
 
+SELECT is(pg_temp.proof(w), expected, w || ' sees only an authorized shared notice')
+  FROM (VALUES ('ana','4'), ('dora','4'), ('vesna','4'), ('boris','-'), ('marko','-'),
+               ('iva','-'), ('nina','-'), ('tomo','-'), ('petra','-'), ('lea','-')) AS a(w,expected);
+SELECT matches(pg_temp.proof(w), '^ZD401:', w || ' cannot read the notice')
+  FROM unnest(ARRAY['anon','expired','closed']) AS a(w);
+
 -- 5. The access log: the teacher's opening, one entry for both reads; no student's and no refused one.
 SELECT is(pg_temp.log_lines(), ARRAY['doc-a|vesna|replay|teacher'], 'the teacher''s read is in the log once');
 
@@ -114,6 +133,7 @@ SELECT is(pg_temp.ask_as('ductus_identity', w, format('SELECT count(*)::text FRO
 
 -- 7. Leaving, coming back, a new name.
 SELECT is(pg_temp.team('dora', 'leave'), 'ok', 'Dora leaves the team');
+SELECT is(pg_temp.proof('dora'), '-', 'leaving the team revokes the notice proof');
 SELECT is(pg_temp.authors('dora'), 'none', 'a member who left reads nothing');
 SELECT is(pg_temp.authors('ana'), (SELECT line FROM whole), 'what they wrote keeps their name');
 UPDATE identity.person_name SET given_name = 'Nov' WHERE user_id = pg_temp.id('dora');
@@ -129,6 +149,7 @@ SELECT pg_temp.teams(true);
 CREATE TEMP TABLE logged AS SELECT count(*) AS n FROM audit.access_log;
 INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 'enabled', pg_temp.id('vesna'));
+SELECT is(pg_temp.proof('vesna'), '-', 'the notice proof also follows anonymous grading');
 SELECT is(pg_temp.authors('vesna'), 'none', 'while names are hidden the teacher reads no author');
 SELECT is((SELECT count(*) FROM audit.access_log), (SELECT n FROM logged), 'and no opening is logged');
 SELECT is(pg_temp.authors(w), (SELECT line FROM whole), w || ' reads as before') FROM unnest(ARRAY['ana', 'dora']) AS a (w);
@@ -136,13 +157,13 @@ SELECT matches(pg_temp.ask('vesna', 'SELECT collaboration.reveal_anonymous_gradi
 SELECT is(pg_temp.authors('vesna'), (SELECT line FROM whole), 'and reads the authors');
 
 -- 9. A record that does not add up never names somebody else. Each damage is undone.
-CREATE FUNCTION pg_temp.damaged(p_sql text) RETURNS text LANGUAGE plpgsql AS $$
+CREATE FUNCTION pg_temp.damaged(p_sql text, p_reader text DEFAULT 'ana', p_proof boolean DEFAULT false) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE v_line text;
 BEGIN
   BEGIN
     SET LOCAL session_replication_role = replica;
     EXECUTE p_sql;
-    v_line := pg_temp.authors('ana');
+    v_line := CASE WHEN p_proof THEN pg_temp.proof(p_reader) ELSE pg_temp.authors(p_reader) END;
     RAISE EXCEPTION USING ERRCODE = 'ZZ999';
   EXCEPTION WHEN SQLSTATE 'ZZ999' THEN NULL;
   END;
@@ -157,6 +178,25 @@ SELECT is(pg_temp.damaged(format('DELETE FROM evidence.segment_author WHERE docu
   FROM (VALUES (3, '3:session-ana:ana:An', '3:session-ana:?'),
                (4, '4:session-dora:dora:Do', '4:session-dora:?')) AS v (revision, whole, damaged);
 
+SELECT is(pg_temp.damaged($$DELETE FROM evidence.segment_author WHERE document_id = 'doc-a' AND revision = 3$$, 'vesna', true),
+          '-', 'an unknown sender cannot support a grant to read names');
+
+-- A missing, old, unverified, incorrect or late acknowledgment never allows
+-- even direct or repeated access. The ordinary replay is untouched.
+WITH damage(scenario, statement) AS (VALUES
+ ('old assignment', $$UPDATE institution.assignment SET notice_template_version=2 WHERE id=pg_temp.id('z1')$$),
+ ('missing', $$DELETE FROM institution.notice_acknowledgment WHERE student_id=pg_temp.id('dora')$$),
+ ('legacy', $$UPDATE institution.notice_acknowledgment SET notice_template_version=NULL,
+       notice_fingerprint=NULL, notice_binding='legacy_unverified' WHERE student_id=pg_temp.id('dora')$$),
+ ('old template', $$UPDATE institution.notice_acknowledgment SET notice_template_version=2 WHERE student_id=pg_temp.id('ana')$$),
+ ('wrong fingerprint', $$UPDATE institution.notice_acknowledgment SET notice_fingerprint=repeat('a',64) WHERE student_id=pg_temp.id('dora')$$),
+ ('late', $$UPDATE institution.notice_acknowledgment SET acknowledged_at=(SELECT min(accepted_at) FROM evidence.segment
+       WHERE session_id='session-dora') + interval '1 microsecond' WHERE student_id=pg_temp.id('dora')$$)
+)
+SELECT is(pg_temp.damaged(statement,w,proof), expected, scenario || ': ' || w || ' cannot read ' || what)
+  FROM damage CROSS JOIN unnest(ARRAY['ana','vesna','dora']) AS a(w)
+  CROSS JOIN (VALUES (true, '-', 'proof'), (false, 'ZD404: not found', 'names')) AS b(proof,expected,what);
+
 -- 10. The submission cuts the authors with the text.
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
     (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.sha('prvi drugi'))),
@@ -165,6 +205,21 @@ SELECT is(pg_temp.authors(w), '1:session-ana:ana:An,2:session-dora:dora:Do', w |
   FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
 SELECT is(pg_temp.plain(w, 'read_replay_authors'), pg_temp.plain(w, 'read_replay_sessions'), w || ' reads the same cut in both')
   FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
+
+-- Revisions do not rewrite earlier acknowledgments. Every student must
+-- acknowledge the new revision to view names, including a returning sender.
+INSERT INTO institution.assignment_version (
+  assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+  evidence_profile, import_allowed, created_by)
+SELECT assignment_id, 3, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+       evidence_profile, import_allowed, created_by FROM institution.assignment_version
+ WHERE assignment_id = pg_temp.id('z1') AND version_no = 2;
+UPDATE institution.assignment SET current_version=3 WHERE id=pg_temp.id('z1');
+SELECT is(pg_temp.proof('vesna'), '4', 'the original grants still cover both senders');
+SELECT is(pg_temp.proof('ana'), '-', 'an earlier grant does not cover a reader on a later revision');
+SELECT is(pg_temp.ask('ana', 'SELECT ''ok'' FROM institution.acknowledge_notice({z1}, 3, 4)'), 'ok', 'Ana acknowledges revision 3');
+SELECT is(pg_temp.proof('ana'), '4', 'the other sender does not have to acknowledge again to preserve the record');
+SELECT is(pg_temp.proof('dora'), '-', 'without her new acknowledgment Dora still has no grant to read');
 
 SELECT * FROM finish();
 ROLLBACK;

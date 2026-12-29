@@ -7,14 +7,17 @@
 -- Boris in another one, Iva in none. Names and texts are invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
+ALTER TABLE institution.assignment ALTER COLUMN notice_template_version SET DEFAULT 4;
+\set replay_notice_v4 1
 \ir fixtures/evidence-acceptance.inc
+\unset replay_notice_v4
 \ir fixtures/suggestion-receipt-signing.inc
 SELECT no_plan();
 
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('boris'), 'student');
-INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
-SELECT pg_temp.id('z1'), 2, pg_temp.id(s.who), pg_temp.id('fak_a') FROM (VALUES ('dora'), ('boris')) AS s (who);
+SELECT is(pg_temp.ask(w, 'SELECT ''ok'' FROM institution.acknowledge_notice({z1}, 2, 4)'), 'ok',
+          w || ' acknowledges the shared notice') FROM unnest(ARRAY['ana','dora','boris']) AS a(w);
 SET LOCAL ROLE ductus_identity;
 INSERT INTO institution.assignment_team_setting
   (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)

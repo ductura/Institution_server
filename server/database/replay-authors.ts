@@ -27,6 +27,7 @@ export type ReplaySegmentAuthor = Omit<ReplaySegmentSession, "late"> &
 export type ReplayAuthorsResult =
   | { status: "found"; segments: readonly ReplaySegmentAuthor[] }
   | { status: "unauthenticated" }
+  | { status: "not_found" }
   | { status: "unavailable"; reason: string };
 
 /**
@@ -82,6 +83,8 @@ export function createReplayAuthorReader(withActor: WithActor, token: string): R
         ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
+        if (error && typeof error === "object" && "code" in error && error.code === "ZD404")
+          return { status: "not_found" };
         throw error;
       }
       return authorsResult(rows);

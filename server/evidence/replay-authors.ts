@@ -151,6 +151,7 @@ export async function readReplayAuthorsPage(
     } catch {
       return unavailable("authors_unavailable");
     }
+    if (found.status === "not_found") return { status: "not_found" };
     if (found.status === "unauthenticated") return { status: "unauthenticated" };
     if (found.status !== "found") return unavailable("authors_unavailable");
     attribution = await attributeRecord(recordedId, hashes, found.segments);

@@ -203,8 +203,8 @@ beforeAll(async () => {
   // One statement: an assignment and its current version refer to each other.
   await admin.query(
     `WITH created AS (
-       INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
-       VALUES ($1, $2, $3, 1, $4))
+       INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by, notice_template_version)
+       VALUES ($1, $2, $3, 1, $4, 4))
      INSERT INTO institution.assignment_version
        (assignment_id, institution_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy,
         ai_purposes, evidence_profile, import_allowed, created_by)
@@ -216,11 +216,6 @@ beforeAll(async () => {
     await admin.query(
       "INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES ($1, $2)",
       [one.id, faculty],
-    );
-    await admin.query(
-      `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
-       VALUES ($1, 1, $2, $3)`,
-      [assignment, one.id, faculty],
     );
   }
   for (const one of students)
@@ -275,6 +270,10 @@ beforeAll(async () => {
   url.password = password;
   app = new pg.Pool({ connectionString: url.href, max: POOLS.main.max });
   const withActor = createWithActor(app);
+  for (const one of students.filter((student) => student !== leaving))
+    await withActor(one.token, (tx) =>
+      tx.query("SELECT institution.acknowledge_notice($1, 1, 4)", [assignment]),
+    );
   const main = {
     withActor,
     actorReader: createActorReader(withActor),
@@ -423,7 +422,7 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
 
   beforeAll(async () => {
     const opened: Opened[] = [];
-    for (const one of [holder, member, leaving]) {
+    for (const one of [holder, member]) {
       const answer = await post(
         "/api/v1/evidence/open",
         { assignmentId: assignment, start: true },
@@ -437,6 +436,9 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     documentId = work.documentId;
     profile = work.evidenceProfileId;
     zeroHash = work.documentHash;
+    const empty = await withAuthors(documentId, holder.token);
+    expect(empty.status).toBe(200);
+    expect(empty.body).toMatchObject({ head: null, authors: [], persons: [], sessions: [] });
     for (const [index, author] of authors.entries()) {
       const committed = await save(index, author);
       expect(committed.status, committed.text).toBe(200);
@@ -477,6 +479,27 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
       { number: 2, person: second, firstIndex: 1, lastIndex: 1, ...times },
       { number: 3, person: second, firstIndex: 3, lastIndex: 3, ...times },
     ]);
+  });
+
+  it("a member without the current notice cannot read names, even with a valid page head", async () => {
+    const missing = await withAuthors(`dokument-nepostojeci-${suffix}`, leaving.token);
+    const whole = (await withAuthors(documentId, holder.token)).body as Page;
+    for (const page of [{ from: 0 }, { from: 2, head: whole.head }]) {
+      const withheld = await withAuthors(documentId, leaving.token, page);
+      expect(withheld.status).toBe(404);
+      expect(withheld.text).toBe(missing.text);
+    }
+    await createWithActor(app)(leaving.token, (tx) =>
+      tx.query("SELECT institution.acknowledge_notice($1, 1, 4)", [assignment]),
+    );
+    const opening = await post(
+      "/api/v1/evidence/open",
+      { assignmentId: assignment, start: true },
+      leaving.token,
+    );
+    expect(opening.status).toBe(200);
+    expect((opening.body as Opened).documentId).toBe(documentId);
+    expect((await withAuthors(documentId, leaving.token)).status).toBe(200);
   });
 
   it("every member and the teacher read the same bytes", async () => {
@@ -580,6 +603,12 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
        VALUES ($1, $2, 'enabled', $3)`,
       [faculty, assignment, teacher.id],
     );
+    const later = await withAuthors(documentId, teacher.token, {
+      from: 2,
+      head: (whole.body as Page).head,
+    });
+    expect(later.status).toBe(404);
+    expect(later.text).toBe(missing.text);
     for (const read of [withAuthors, replay]) {
       const hidden = await read(documentId, teacher.token);
       expect(hidden.status).toBe(404);
@@ -691,6 +720,11 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     await leave(member);
     for (const one of [leaving, member]) {
       const answer = await withAuthors(documentId, one.token);
+      const later = await withAuthors(documentId, one.token, {
+        from: 2,
+        head: (before.body as Page).head,
+      });
+      expect(later.status).toBe(404);
       const plain = await replay(documentId, one.token);
       expect(answer.status).toBe(plain.status);
       expect(answer.status).toBe(404);

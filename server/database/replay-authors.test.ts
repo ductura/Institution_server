@@ -67,6 +67,11 @@ describe("createReplayAuthorReader", () => {
   const readerOf = (failure: Error) =>
     createReplayAuthorReader((() => Promise.reject(failure)) as unknown as WithActor, "t");
 
+  it("withholds a shared record without the required notice", async () => {
+    const missing = Object.assign(new Error("not found"), { code: "ZD404" });
+    expect(await readerOf(missing).readAuthors("rad-1")).toEqual({ status: "not_found" });
+  });
+
   it("answers a dead session as unauthenticated and passes on every other failure", async () => {
     const dead = Object.assign(new Error("dead"), { code: "ZD401" });
     expect(await readerOf(dead).readAuthors("rad-1")).toEqual({ status: "unauthenticated" });
