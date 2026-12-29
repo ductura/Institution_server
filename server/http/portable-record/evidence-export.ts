@@ -16,6 +16,7 @@ import { messagesHr } from "../../../locales/index.ts";
 import { API_VERSION, ROUTES } from "../../contracts/index.ts";
 import {
   createEvidenceCommitHistory,
+  createEventDisputes,
   createEventExplanations,
   createEvidenceExportReader,
   createSubmittedUnderReader,
@@ -114,10 +115,12 @@ export function createEvidenceExportRouteFor(
 ): Route {
   const history = createEvidenceCommitHistory(main.withActor);
   const explanations = createEventExplanations(main.withActor);
+  const disputes = createEventDisputes(main.withActor);
   return createEvidenceExportRoute({
     read: createEvidenceExportReader(main.withActor),
     documentAt: (token, documentId, hash) => history.documentAt(token, documentId, hash),
     notes: (token, documentId) => explanations.listForWork(token, documentId),
+    disputes: (token, documentId) => disputes.listForWork(token, documentId),
     submittedUnder: createSubmittedUnderReader(main.withActor),
     payloads: storage.payloads,
     notice: { ...messagesHr.evidenceExport, serverVersion, apiVersion: API_VERSION },

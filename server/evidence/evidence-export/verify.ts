@@ -25,6 +25,7 @@ import {
 
 import {
   EVIDENCE_EXPORT_CHAIN_FORMAT,
+  EVIDENCE_EXPORT_DISPUTES_FORMAT,
   EVIDENCE_EXPORT_FILES as FILES,
   EVIDENCE_EXPORT_FORMAT,
   MAX_EVIDENCE_EXPORT_FILE_BYTES as MAX,
@@ -48,6 +49,7 @@ export type EvidenceExportProblem =
   | "receipt_invalid"
   | "receipt_segment_mismatch"
   | "notes_malformed"
+  | "disputes_malformed"
   | "notice_malformed"
   | "verification_unavailable";
 
@@ -210,6 +212,40 @@ function isNotes(value: unknown): boolean {
   );
 }
 
+function isDisputes(value: unknown): boolean {
+  if (
+    !isObject(value) ||
+    !hasExactly(value, ["format", "records"]) ||
+    value.format !== EVIDENCE_EXPORT_DISPUTES_FORMAT ||
+    !Array.isArray(value.records) ||
+    value.records.length === 0
+  )
+    return false;
+  const ids = new Set<string>();
+  let previous = "";
+  for (const row of value.records) {
+    if (
+      !isObject(row) ||
+      !hasExactly(row, ["id", "eventId", "kind", "text", "createdAt"]) ||
+      typeof row.id !== "string" ||
+      !UUID.test(row.id) ||
+      ids.has(row.id) ||
+      typeof row.eventId !== "string" ||
+      !EVENT_ID.test(row.eventId) ||
+      (row.kind !== "amendment" && row.kind !== "dispute") ||
+      typeof row.text !== "string" ||
+      !row.text.trim() ||
+      [...row.text].length > 1000 ||
+      !isEvidenceMinuteV2(row.createdAt) ||
+      row.createdAt < previous
+    )
+      return false;
+    ids.add(row.id);
+    previous = row.createdAt;
+  }
+  return true;
+}
+
 /** The receipt fields that must repeat the segment they confirm (as scripts/evidence-verify --chain). */
 function receiptSegmentMismatch(
   receipt: SignedEvidenceReceiptV2,
@@ -289,6 +325,11 @@ export async function verifyEvidenceExport(
     if (notes === "missing") return fail("file_missing");
     if (notes === "too_large") return fail("file_too_large");
     if (!isNotes(parseJcs(notes))) return fail("notes_malformed");
+
+    const disputes = read(FILES.disputes, MAX.disputes);
+    if (disputes === "too_large") return fail("file_too_large");
+    if (disputes !== "missing" && !isDisputes(parseJcs(disputes)))
+      return fail("disputes_malformed");
 
     const chainBytes = read(FILES.chain, MAX.chain);
     if (chainBytes === "missing") return fail("file_missing");

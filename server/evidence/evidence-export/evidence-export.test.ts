@@ -54,6 +54,14 @@ const NOTE = {
   createdAt: "2026-12-09T09:15:42.517Z",
 };
 
+const DISPUTE = {
+  id: "00000000-0000-4000-8000-0000000f0001",
+  eventId: NOTE.eventId,
+  kind: "dispute" as const,
+  text: "Ogledni prigovor na prikaz lijepljenja.",
+  createdAt: NOTE.createdAt,
+};
+
 async function input(over: Partial<EvidenceExportInput> = {}): Promise<EvidenceExportInput> {
   const record = await signedRecord();
   return {
@@ -63,6 +71,7 @@ async function input(over: Partial<EvidenceExportInput> = {}): Promise<EvidenceE
     receipts: record.receipts,
     keys: record.keys,
     notes: [NOTE],
+    disputes: [],
     initialDocument: null,
     submissions: [],
     notice: NOTICE,
@@ -391,6 +400,73 @@ describe("buildEvidenceExport", () => {
     }
   });
 
+  it("retains the old export without disputes and links both kinds of response by event", async () => {
+    const original = await built();
+    expect(original.has("prigovori.json")).toBe(false);
+    expect(await verifyEvidenceExport(original)).toMatchObject({ ok: true });
+    const extra = { ...DISPUTE, actor: "not for export" };
+    const amendment = {
+      ...DISPUTE,
+      id: "00000000-0000-4000-8000-0000000f0002",
+      kind: "amendment" as const,
+      text: "Ogledna dopuna.",
+    };
+    const files = await built({ disputes: [extra, amendment] });
+    expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true });
+    expect(await chainCheck(files)).toMatchObject({ exitCode: 0 });
+    expect(files.get(FILES.notes)).toEqual(original.get(FILES.notes));
+    const createdAt = "2026-12-09T09:15:00.000Z";
+    expect(json(files.get("prigovori.json"))).toEqual({
+      format: "ductura.event-disputes.v1",
+      records: [
+        { ...DISPUTE, createdAt },
+        { ...amendment, createdAt },
+      ],
+    });
+  });
+
+  it("checks the listed response file and its closed schema even with an updated manifest", async () => {
+    const name = "prigovori.json";
+    const files = await built({ disputes: [DISPUTE] });
+    const manifest = json(files.get(FILES.manifest)) as {
+      files: { name: string; sha256: string; bytes: number }[];
+    };
+    const line = manifest.files.find((file) => file.name === name)!;
+    files.delete(name);
+    expect(await verifyEvidenceExport(files)).toEqual({
+      ok: false,
+      segment: null,
+      problem: "file_missing",
+    });
+    for (const change of [
+      { createdAt: DISPUTE.createdAt },
+      { actor: "unexpected" },
+      { kind: "other" },
+      { text: " " },
+      { text: "x".repeat(1001) },
+      { eventId: "" },
+    ]) {
+      const row = { ...DISPUTE, createdAt: "2026-12-09T09:15:00.000Z", ...change };
+      const bytes = utf8.encode(
+        canonicalizeJcs({ format: "ductura.event-disputes.v1", records: [row] }),
+      );
+      files.set(name, bytes);
+      expect(await verifyEvidenceExport(files)).toEqual({
+        ok: false,
+        segment: null,
+        problem: "file_mismatch",
+      });
+      line.sha256 = createHash("sha256").update(bytes).digest("hex");
+      line.bytes = bytes.byteLength;
+      files.set(FILES.manifest, utf8.encode(canonicalizeJcs(manifest as never)));
+      expect(await verifyEvidenceExport(files)).toEqual({
+        ok: false,
+        segment: null,
+        problem: "disputes_malformed",
+      });
+    }
+  });
+
   it("exports an empty record: no segments, a null head, still checked", async () => {
     const files = await built({ segments: [], receipts: [], initialDocument: null, notes: [] });
     expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true, head: null, segments: 0 });
@@ -516,6 +592,7 @@ describe("readEvidenceExport", () => {
         return null;
       },
       notes: async () => ({ status: "read", records: [] }),
+      disputes: async () => ({ status: "read", records: [] }),
       submittedUnder: async () => ({ status: "read", submissions: [] }),
       payloads: {
         readImmutable: async ({ segmentHash }) => {
@@ -605,6 +682,24 @@ describe("readEvidenceExport", () => {
     const text = new TextDecoder().decode(files.get(FILES.notice));
     expect(text).toContain("q-complete q-gaps 0.\n");
     expect(text).not.toContain("q-start");
+  });
+
+  it("never exports a partial record if the second access check refuses the reader", async () => {
+    for (const status of ["unauthorized", "not_found"] as const) {
+      const { value, record } = await deps({ disputes: async () => ({ status }) });
+      expect(await readEvidenceExport(value, "token", record.documentId)).toEqual({
+        status: status === "unauthorized" ? "unauthenticated" : "not_found",
+      });
+    }
+    const denied = await deps({
+      read: async () => ({ status: "not_found" }),
+      disputes: async () => {
+        throw new Error("must not read disputes");
+      },
+    });
+    expect(await readEvidenceExport(denied.value, "token", denied.record.documentId)).toEqual({
+      status: "not_found",
+    });
   });
 
   it("passes not_found and unauthenticated through, and a missing object is unavailable", async () => {

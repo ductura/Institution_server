@@ -9,6 +9,9 @@
 
 export const EVIDENCE_EXPORT_FORMAT = "ductura.evidence-export.v1";
 
+/** R-46: an optional file in the v1 manifest. Earlier exports have no such file. */
+export const EVIDENCE_EXPORT_DISPUTES_FORMAT = "ductura.event-disputes.v1";
+
 /** The download name of the ZIP. */
 export const EVIDENCE_EXPORT_FILENAME = "evidencija-rada.zip";
 
@@ -27,6 +30,8 @@ export const EVIDENCE_EXPORT_FILES = {
   keys: "kljucevi-potvrda.json",
   /** JCS of the student's explanations of events (the trail, oldest first; minutes only). */
   notes: "napomene.json",
+  /** The owner's amendments and disputes, in record order, only when present. */
+  disputes: "prigovori.json",
   /** The canonical starting document, only when the record does not start at a revision 0. */
   initialDocument: "dokument-0.json",
 } as const;
@@ -44,6 +49,7 @@ export const MAX_EVIDENCE_EXPORT_FILE_BYTES = {
   chain: 4 * 1024 * 1024,
   keys: 1024 * 1024,
   notes: 4 * 1024 * 1024,
+  disputes: 4 * 1024 * 1024,
   initialDocument: 16 * 1024 * 1024,
   // MAX_EVIDENCE_SEGMENT_BYTES of the domain.
   segment: 2 * 1024 * 1024,

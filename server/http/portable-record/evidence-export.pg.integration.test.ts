@@ -13,6 +13,7 @@ import { unzipStored } from "../../../test-support/portable-record/index.ts";
 import { createTestDatabase } from "../../../test-support/database/index.ts";
 import {
   createEvidenceExportReader,
+  createEventDisputes,
   createSubmittedUnderReader,
   type WithActor,
 } from "../../database/index.ts";
@@ -87,9 +88,30 @@ it("gives the owner the confirmed record only, and everyone else the 404 of a mi
         headers: token === null ? {} : { cookie: `__Host-ductus_session=${token}` },
       });
 
+    const eventId = "pastes/0";
+    const text = "Ogledni prigovor na lijepljenje.";
+    const added = await createEventDisputes(withActor).addToWork(STUDENT, DOCUMENT, {
+      kind: "dispute",
+      eventId,
+      text,
+    });
+    if (added.status !== "added") throw new Error("expected a stored dispute");
     const own = await get(STUDENT);
     expect(own.status).toBe(200);
     const files = unzipStored(new Uint8Array(await own.arrayBuffer()));
+    const record = added.record;
+    expect(JSON.parse(new TextDecoder().decode(files.get("prigovori.json")))).toEqual({
+      format: "ductura.event-disputes.v1",
+      records: [
+        {
+          id: record.id,
+          kind: "dispute",
+          eventId,
+          text,
+          createdAt: record.createdAt.slice(0, 16) + ":00.000Z",
+        },
+      ],
+    });
     expect(await verifyEvidenceExport(files)).toMatchObject({
       ok: true,
       documentId: DOCUMENT,
