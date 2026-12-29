@@ -6,3 +6,14 @@ Crteži kao verzirani prilozi rada (PRILOG-CRTEZ-VERZIJE-SRV; ugovor [docs/contr
 - **Granice** (iste drži baza): datoteka do 16 MiB, zasebna slika za prikaz do 8 MiB, SVG do 512 KiB; po radu 50 crteža i 512 MiB pohrane; po crtežu 100 verzija; naslov 1 do 200 znakova, sažetak verzije do 500 (obavezan od druge verzije).
 
 Ništa ovdje ne ocjenjuje, ne rangira i ne sankcionira. Ne uvozi ništa.
+
+## Zabilježeni koraci konstrukcije (R-108, R-109 i TEH-35)
+
+[Odvojeni model](construction.ts) obrađuje primjere s izričitim identitetima crteža, verzija i elemenata. Nije povezan s datotekama ni javnim sučeljem. Trenutačni prilozi nemaju takav protokol. Iz dviju slika nije moguće utvrditi da prikazuju pomak iste točke.
+
+- Koraci se čitaju od prve verzije bez preskakanja. Nedostaje li verzija ili veza, model ne vraća djelomičnu putanju.
+- Slobodna točka ima koordinate. Polovište ovisi o dvije različite postojeće točke. Ovisnosti mogu ići samo prema ranijim definicijama. Oznaka namjene dolazi iz koraka. Ne izvodi se iz položaja ili sličnosti.
+- Potiskivanje zadržava definiciju, ali skriva položaj i blokira ovisne elemente. Obnova računa položaje prema trenutačnim ulazima. Uvoz bez postupka ima zasebnu oznaku i nema položaj iz kojega bi drugi koraci mogli računati.
+- Probni pomak prihvaća samo slobodnu, nepotisnutu točku na zadnjem stanju. Svaka proba počinje iz istog zabilježenog stanja. Ne nastaje nova verzija ni zaključak o autoru.
+
+Model očekuje interne podatke i primjenjuje postojeću granicu broja verzija crteža. Prije povezivanja s vanjskim ulazom treba odrediti opseg i izvor koraka, provjeriti ovlasti i format te ograničiti ukupan broj operacija ili uvesti djelomičan ponovni izračun. Trenutačno se nakon svake operacije obilaze svi definirani elementi.
