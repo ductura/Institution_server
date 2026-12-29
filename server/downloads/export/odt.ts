@@ -393,14 +393,19 @@ function imageXml(
     crop.left + crop.right + crop.top + crop.bottom === 0
       ? ""
       : ` fo:clip="rect(${inch(image.height, crop.top)}, ${inch(image.width, crop.right)}, ${inch(image.height, crop.bottom)}, ${inch(image.width, crop.left)})"`;
+  // A paragraph anchor lets later lines run alongside the picture. Include placement in
+  // the style key: the same crop can appear on either side or inline in one document.
+  const placement = b.wrapText
+    ? `style:wrap="${b.wrapText}" style:horizontal-pos="${b.align === "left" ? "left" : "right"}" style:horizontal-rel="paragraph" style:vertical-pos="top" style:vertical-rel="paragraph" fo:margin-${b.wrapText}="0.125in"`
+    : 'style:wrap="none" style:vertical-pos="top" style:vertical-rel="baseline" fo:margin="0in"';
   const frameStyle = ctx.frames.get(
-    clip,
+    placement + clip,
     (name) =>
-      `<style:style style:name="${name}" style:family="graphic"><style:graphic-properties style:wrap="none" style:vertical-pos="top" style:vertical-rel="baseline" fo:margin="0in" fo:border="none" style:mirror="none"${clip}/></style:style>`,
+      `<style:style style:name="${name}" style:family="graphic"><style:graphic-properties ${placement} fo:border="none" style:mirror="none"${clip}/></style:style>`,
   );
   const align = b.align === "center" ? "center" : b.align === "right" ? "end" : "start";
   const frame =
-    `<draw:frame draw:style-name="${frameStyle}" draw:name="Image ${n}" text:anchor-type="as-char" svg:width="${inches(cx)}" svg:height="${inches(cy)}">` +
+    `<draw:frame draw:style-name="${frameStyle}" draw:name="Image ${n}" text:anchor-type="${b.wrapText ? "paragraph" : "as-char"}" svg:width="${inches(cx)}" svg:height="${inches(cy)}">` +
     `<draw:image xlink:href="Pictures/${file}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>` +
     `<svg:title>${xmlEscape(b.caption)}</svg:title>${b.alt === undefined ? "" : `<svg:desc>${xmlEscape(b.alt)}</svg:desc>`}</draw:frame>`;
   return (

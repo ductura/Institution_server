@@ -2102,7 +2102,7 @@
       "errors": [["$.nodes[0].children[1].text", "FOOTNOTE_TEXT_MISMATCH"]]
     },
     {
-      "name": "v4-footnote-content-sup",
+      "name": "v4-footnote-content-underline",
       "value": {
         "schemaVersion": 4,
         "sources": [
@@ -2149,7 +2149,7 @@
                   {
                     "type": "text",
                     "text": "izmi\u0161ljeni pregled",
-                    "marks": ["bold", "sup"]
+                    "marks": ["bold", "underline"]
                   },
                   {
                     "type": "text",
