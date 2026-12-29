@@ -1,9 +1,7 @@
 // Profile IDs from Lekta dist-packs/katedra-pack.json, c445a71, as shipped in
 // the editor prototype's rules/unizg.json (blob b9a5992d8bef6aba646101593b21cd985cf47937).
-// FAK-2-SRV: since then every package in server/domain/lekta/paketi/ whose profile
-// Lekta's own index lists (pin 272ea0f90c42) is here too, so a rule package of any
-// faculty can be served. tests/unit/lekta/catalog.test.ts fails for a package that is
-// neither here nor on its short list of course packages.
+// FAK-2-SRV: scripts/lekta-izdanje.ts adds faculty profiles from each verified
+// release. Keep existing settings valid even when a package is no longer shipped.
 export const LEKTA_PROFILE_IDS = `adu-dramaturgija-diplomski
 adu-ftv-rezija-diplomski
 adu-gluma-diplomski
