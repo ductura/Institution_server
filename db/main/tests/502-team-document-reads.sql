@@ -8,9 +8,11 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 ALTER TABLE institution.assignment ALTER COLUMN notice_template_version SET DEFAULT 4;
-\set replay_notice_v4 1
 \ir fixtures/evidence-acceptance.inc
-\unset replay_notice_v4
+-- Start Z1 without the generic fixture's synthetic legacy rows. Only these
+-- two team tests seed new acknowledgments through the real template-4 RPC.
+DELETE FROM institution.notice_acknowledgment
+ WHERE assignment_id = pg_temp.id('z1') AND notice_binding = 'legacy_unverified';
 \ir fixtures/suggestion-receipt-signing.inc
 SELECT no_plan();
 
