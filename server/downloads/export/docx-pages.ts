@@ -113,6 +113,20 @@ function contentsTitle(blocks: readonly ExportBlock[]) {
   return blocks[index]!;
 }
 
+// LibreOffice drops the page numbers of PAGEREF fields nested in a TOC when
+// converting to PDF. Expose the TOC and its outline levels to Word 2013+. Both
+// projections share the same linked paragraphs, tabs and section boundaries.
+function wordContents(markup: string) {
+  return `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"><mc:Choice Requires="w15">${markup}</mc:Choice><mc:Fallback/></mc:AlternateContent>`;
+}
+
+const tocStart = wordContents(
+  '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+    '<w:r><w:instrText xml:space="preserve"> TOC \\u \\h </w:instrText></w:r>' +
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
+);
+const tocEnd = wordContents('<w:r><w:fldChar w:fldCharType="end"/></w:r>');
+
 /** The contents and the body must use exactly the same chapter labels. Page references
  * resolve at layout time, after text has wrapped and section numbering has restarted.
  * Where numbering starts at the introduction, list the main chapters only. */
@@ -134,9 +148,11 @@ function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: Pag
     const label = number ? `${number} ${text}` : text;
     const ref = `<w:r><w:tab/></w:r><w:fldSimple w:instr="PAGEREF Ductura${id} \\h" w:dirty="true"/>`;
     entries.push(
-      `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${width}"/></w:tabs><w:ind w:left="${(b.level - 1) * 360}"/></w:pPr><w:hyperlink w:anchor="Ductura${id}"><w:r><w:t>${xmlEscape(label)}</w:t></w:r></w:hyperlink>${ref}</w:p>`,
+      `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${width}"/></w:tabs><w:ind w:left="${(b.level - 1) * 360}"/></w:pPr>${id === 1 ? tocStart : ""}<w:hyperlink w:anchor="Ductura${id}"><w:r><w:t>${xmlEscape(label)}</w:t></w:r></w:hyperlink>${ref}</w:p>`,
     );
   }
+  const last = entries.length - 1;
+  if (last >= 0) entries[last] = entries[last]!.replace(/<\/w:p>$/u, tocEnd + "</w:p>");
   return { title, xml: entries.join(""), targets, headings };
 }
 
@@ -183,8 +199,15 @@ export function pagedBody(
       ? page.heightTwips - layout.margins.top - layout.margins.bottom
       : page.widthTwips - layout.margins.left - layout.margins.right;
     let xml = render(plan.headings.get(b) ?? b, width);
-    if (b === plan.title) xml += plan.xml;
     const target = plan.targets.get(b);
+    // TOC \u reads outline levels. Keep the contents title and any excluded
+    // front matter out of the result when the reader refreshes it in Word.
+    if (plan.targets.size > 0 && b.kind === "heading") {
+      const level = target === undefined ? 9 : b.level - 1;
+      const outline = wordContents(`<w:outlineLvl w:val="${level}"/>`);
+      xml = xml.replace("</w:pPr>", outline + "</w:pPr>");
+    }
+    if (b === plan.title) xml += plan.xml;
     if (target !== undefined) {
       xml = xml
         .replace(
