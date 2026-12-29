@@ -16,6 +16,7 @@ import {
   type ReleaseAssets,
   type ReleaseManifest,
 } from "../../../scripts/index.ts";
+import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/index.ts";
 
 const LEKTA = new URL("../../../server/domain/lekta/", import.meta.url);
 const sha = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");
@@ -123,6 +124,28 @@ describe("verifyRelease", () => {
     expect([...files.keys()]).toEqual(Object.keys(VALID));
     expect(files.get("zzz-zavrsni.json")?.toString()).toBe(VALID["zzz-zavrsni.json"]);
     expect(manifest.lektaCommit).toBe(COMMIT);
+  });
+
+  it("adds new faculty profiles once, retaining settings and omitting course and auxiliary files", () => {
+    const { files, profileIds } = verifyRelease(
+      release({
+        ...VALID,
+        "trgovacko-pravo.json": pkg("trgovacko-pravo"),
+        "radno-socijalno-pravo.json": pkg("radno-socijalno-pravo"),
+        "sociologija.json": pkg("sociologija"),
+        "fer-zavrsni.json": pkg("fer-zavrsni"),
+        "aaa-diplomski.json": pkg("aaa-diplomski"),
+      }),
+    );
+    expect(profileIds).toEqual([...LEKTA_PROFILE_IDS, "aaa-diplomski", "zzz-zavrsni"].sort());
+    const after = catalogOf(files, profileIds);
+    expect(Object.keys(after).sort()).toEqual(["aaa-diplomski", "fer-zavrsni", "zzz-zavrsni"]);
+    const old = pkg("fer-zavrsni", [], { lektaCommit: "f".repeat(12) });
+    const before = catalogOf(new Map([["fer-zavrsni.json", Buffer.from(old)]]), LEKTA_PROFILE_IDS);
+    expect(pastRelease(before, after).profiles).toMatchObject({
+      "aaa-diplomski": null,
+      "zzz-zavrsni": null,
+    });
   });
 
   it("refuses an archive that is not the published one", () => {
