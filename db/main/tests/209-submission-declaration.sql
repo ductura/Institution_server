@@ -83,6 +83,22 @@ SELECT is(pg_temp.state(), 'bound', 'the student reads the pinned version as bou
 SELECT is(pg_temp.ask('ana', 'SELECT declaration.read_statement({z1}) #>> ''{statement,declarationSha256}'''),
   split_part((SELECT val FROM ref WHERE name = 'saved_pin'), ':', 2),
   'the bound state shows the hash the request froze');
+
+-- A student's explanation is appended beside the work, not written into the
+-- declaration or the version/hash pair pinned to the submission (R-188).
+SELECT is(pg_temp.ask('ana', format(
+  'SELECT outcome FROM app.record_submission((SELECT id FROM evidence.submission_request), %L)',
+  pg_temp.h('d'))), 'recorded', 'the submission with its declaration is recorded');
+CREATE TEMP TABLE frozen_statement AS SELECT * FROM declaration.statement
+  WHERE id = (SELECT declaration_version_id FROM evidence.submission_request);
+SELECT is((SELECT count(*) FROM frozen_statement), 1::bigint, 'one pinned declaration is captured');
+SELECT is(pg_temp.ask('ana', $$ SELECT text FROM app.add_submission_note({z1},
+  'Ispravak: izostavila sam naziv alata za provjeru pravopisa.') $$),
+  'Ispravak: izostavila sam naziv alata za provjeru pravopisa.', 'a student may explain an omission after submission');
+SELECT results_eq($$ SELECT to_jsonb(s) FROM declaration.statement s JOIN frozen_statement f ON f.id = s.id $$,
+  $$ SELECT to_jsonb(f) FROM frozen_statement f $$, 'the entire original declaration remains unchanged');
+SELECT is(pg_temp.pinned(), (SELECT val FROM ref WHERE name = 'saved_pin'),
+  'the explanation changes neither the version nor the declaration hash');
 ROLLBACK TO SAVEPOINT fresh;
 
 -- 6.2: a conversation that became required after the confirmation.
