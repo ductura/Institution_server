@@ -630,6 +630,7 @@ describe("route inventory", () => {
       "work.page-shape.get: app/api/works/[documentId]/page-shape/route.ts is not in the inventory",
       "work.export-sheet-csv.get: app/api/works/[documentId]/export/csv/route.ts is not in the inventory",
       "work.export-sheet-xlsx.get: app/api/works/[documentId]/export/xlsx/route.ts is not in the inventory",
+      "work.export-sheet-xlsx-verified.get: app/api/works/[documentId]/export/xlsx/verified/route.ts is not in the inventory",
       "work.export-slides.get: app/api/works/[documentId]/export-slides/route.ts is not in the inventory",
       "student.portable-record.get: app/api/student/submissions/[submissionId]/portable-record/route.ts is not in the inventory",
       "student.portable-record-second.get: app/api/student/submissions/[submissionId]/portable-record/v2/route.ts is not in the inventory",
