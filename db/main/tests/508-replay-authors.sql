@@ -77,7 +77,23 @@ SELECT ok(NOT has_schema_privilege(r, 'app', 'CREATE'), 'no CREATE is left on ap
 
 -- 2. A work of one student: every segment is the holder's.
 SELECT is(pg_temp.commit('ana', 1, repeat('a', 64), 'prvi'), 'reserved', 'Ana writes revision 1 alone');
-SELECT is(pg_temp.authors(w), '1:session-ana:ana:?', w || ' reads the holder as the author; a person without a name has none here')
+-- Keep the teacher's solo opening out of the five-minute deduplication
+-- window below. Verify it before rolling back only this read.
+CREATE FUNCTION pg_temp.solo(p_actor text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE result text;
+BEGIN
+  BEGIN
+    result := pg_temp.authors(p_actor);
+    IF p_actor = 'vesna' AND pg_temp.log_lines() <> ARRAY['doc-a|vesna|replay|teacher'] THEN
+      RAISE EXCEPTION 'missing teacher opening';
+    END IF;
+    RAISE EXCEPTION USING ERRCODE = 'ZZ999';
+  EXCEPTION WHEN SQLSTATE 'ZZ999' THEN NULL;
+  END;
+  RETURN result;
+END
+$$;
+SELECT is(pg_temp.solo(w), '1:session-ana:ana:?', w || ' reads the holder as the author; a person without a name has none here')
   FROM unnest(ARRAY['ana', 'vesna']) AS a (w);
 INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
 VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'An', 'Probna'), (pg_temp.id('dora'), pg_temp.id('fak_a'), 'Do', 'Ogledna');
@@ -101,6 +117,11 @@ SELECT is(pg_temp.commit('dora', 2, 'prvi', 'prvi drugi'), 'reserved', 'Dora wri
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 2) $$), 'requested', 'the submission of revision 2 is requested');
 SELECT is(pg_temp.commit('ana', 3, 'prvi drugi', 'treći'), 'reserved', 'Ana writes revision 3');
 SELECT is(pg_temp.commit('dora', 4, 'treći', 'četvrti'), 'reserved', 'Dora writes revision 4');
+-- A notice check alone is not a replay opening (M10.4-P02).
+SELECT is(pg_temp.proof(w), '4', w || ' receives only the template number')
+  FROM unnest(ARRAY['ana', 'dora', 'vesna']) AS a (w);
+SELECT is(pg_temp.proof('boris'), '-', 'another team receives no notice proof');
+SELECT is(pg_temp.log_lines(), ARRAY[]::text[], 'checking notice coverage alone opened no work');
 CREATE TEMP TABLE whole AS SELECT '1:session-ana:ana:An,2:session-dora:dora:Do,3:session-ana:ana:An,4:session-dora:dora:Do'::text AS line;
 GRANT SELECT ON whole TO PUBLIC;
 SELECT is(pg_temp.authors(w), (SELECT line FROM whole), w || ' reads who sent each segment, what was written before sharing is the holder''s')

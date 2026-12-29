@@ -268,6 +268,12 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
+    fn: "app.replay_author_notice",
+    why: "no_content",
+    note: "D-342: checks replay access and notice coverage over the selected segment hashes. Returns only the template number 4 or NULL, never content, hashes, people or a summary. Opening the names through app.read_replay_authors still logs the replay.",
+    callers: [],
+  },
+  {
     fn: "app.open_student_work",
     why: "owner_only",
     note: "the owner opens their own work to write (principal_id = actor); with a shared document (NF-S-TIM-DOK-SRV-2) a current member opens the team's one work, which belongs to the team and which each member writes as its student (actor_role 'student', as audit.reader_role never logs the owner), so it is no read of another person's work; a former member opens nothing of it",
