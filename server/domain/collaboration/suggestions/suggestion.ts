@@ -72,5 +72,7 @@ export function nextState(
   action: SuggestionAction,
 ): SuggestionState | null {
   if (state !== "pending") return null;
-  return action === "accept" ? "accepted" : "rejected";
+  if (action === "accept") return "accepted";
+  if (action === "reject") return "rejected";
+  return null;
 }
