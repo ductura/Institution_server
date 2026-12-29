@@ -6,7 +6,12 @@ import { describe, expect, it } from "vitest";
 import { merlinHr } from "../../locales/index.ts";
 import { IMPORT_READ_LIMITS } from "../../server/contracts/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../server/domain/index.ts";
-import { buildExportModel, renderOdt, type ExportLabels } from "../../server/downloads/index.ts";
+import {
+  buildExportModel,
+  renderOdt,
+  renderWorkOdt,
+  type ExportLabels,
+} from "../../server/downloads/index.ts";
 import { readOdt } from "../../server/import/odt/index.ts";
 
 const LABELS: ExportLabels = {
@@ -73,6 +78,48 @@ describe("renderOdt then readOdt", () => {
     expect(textOf(paragraph)).toBe(`${edge} podebljano kurziv`);
     expect(JSON.stringify(paragraph)).toContain('"marks":["bold"]');
     expect(JSON.stringify(paragraph)).toContain('"marks":["italic"]');
+  });
+
+  // ED-POB-177-SRV: check the printed attribution through the actual ODT reader.
+  it("reads back the v5 indirect citation with its via text and locator from ODT", () => {
+    const cite = { type: "citation", sourceId: id(2) };
+    const work = renderWorkOdt({
+      body: JSON.stringify({
+        schemaVersion: 5,
+        nodes: [
+          {
+            type: "paragraph",
+            id: id(1),
+            children: [
+              t("Vidi "),
+              { ...cite, locator: "9", via: "Čović & Žić, 1973" },
+              t(" i "),
+              { ...cite, locator: "10" },
+              t("."),
+            ],
+          },
+        ],
+        sources: [
+          {
+            id: id(2),
+            type: "book",
+            authors: [{ kind: "person", family: "Izmišljeni", given: "Ivo" }],
+            year: 2020,
+            title: "Izmišljena knjiga",
+            place: "Zagreb",
+            publisher: "Izmišljena naklada",
+          },
+        ],
+      }),
+      revision: 1,
+      savedAt: "2026-12-22T10:00:00.000Z",
+      labels: LABELS,
+      citations: { kind: "styled", style: "fpzg" },
+    });
+    if (work.status !== "rendered") throw new Error(work.reason);
+    expect(imported(work.bytes).map(textOf)).toContain(
+      "Vidi (Čović & Žić, 1973, cit. prema Izmišljeni, 2020: 9) i (Izmišljeni, 2020: 10).",
+    );
   });
 
   it("keeps a table and a list item as text, and the text beside a footnote", () => {
