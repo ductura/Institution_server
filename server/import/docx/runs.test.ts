@@ -1,7 +1,8 @@
 // The runs of one paragraph become text nodes in one pass. Counted, not timed.
 import { describe, expect, it, vi } from "vitest";
 
-import { convertDocument, W_NS } from "./convert.ts";
+import { convertDocumentV4 } from "./convert-v4.ts";
+import { cleanText, convertDocument, W_NS } from "./convert.ts";
 import { readXml, type XmlElement } from "./xml.ts";
 
 const xml = (text: string): XmlElement => {
@@ -45,4 +46,40 @@ describe("runs of one paragraph", () => {
       ],
     });
   });
+});
+
+it.each([4, 5])(
+  "keeps hyphenation within the marked v%s text, outside field instructions",
+  (version) => {
+    const run =
+      '<w:r><w:rPr><w:b/><w:i/><w:u w:val="single"/></w:rPr>' +
+      '<w:fldChar w:fldCharType="begin"/><w:softHyphen/><w:noBreakHyphen/><w:fldChar w:fldCharType="end"/>' +
+      "<w:softHyphen/><w:t>Po</w:t><w:softHyphen/><w:t>kušaj A</w:t><w:noBreakHyphen/>" +
+      "<w:t>B&#xA0;&amp; &lt;C&gt;&#x200B;</w:t><w:noBreakHyphen/><w:softHyphen/></w:r>";
+    const parts = {
+      ...partsOf(`<w:p>${run}</w:p>`),
+      footnotes: null,
+      numbering: null,
+      headersFooters: 0,
+      image: () => null,
+    };
+    expect(convertDocumentV4(parts, undefined, undefined, undefined, version === 5)).toMatchObject({
+      nodes: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "text",
+              text: "\u00adPo\u00adkušaj A\u2011B\u00a0& <C>\u2011\u00ad",
+              marks: ["bold", "italic", "underline", "imported"],
+            },
+          ],
+        },
+      ],
+    });
+  },
+);
+
+it("still strips discretionary hyphens from restricted fields", () => {
+  expect(cleanText("A\u00adB\u2011C\u200bD")).toBe("AB\u2011CD");
 });

@@ -164,12 +164,13 @@ function styleKind(
 }
 
 /** Text as document v2 takes it: control characters become a space, FORBIDDEN code points go, NFC. */
-export function cleanText(text: string): string {
+export function cleanText(text: string, keepSoftHyphen = false): string {
   let out = "";
   for (const char of text) {
     const codePoint = char.codePointAt(0)!;
     if (codePoint <= 0x1f || (codePoint >= 0x7f && codePoint <= 0x9f)) out += " ";
-    else if (!isForbiddenCodePoint(codePoint)) out += char;
+    else if ((keepSoftHyphen && codePoint === 0x00ad) || !isForbiddenCodePoint(codePoint))
+      out += char;
   }
   return nfcOf(out);
 }
@@ -329,8 +330,11 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         // A character of a symbol font, named by its code there: it has no text to keep.
         if (!inInstruction()) lost?.lose("symbol");
         break;
+      case "softHyphen":
+        if (!inInstruction()) text += "­"; // U+00AD
+        break;
       case "noBreakHyphen":
-        if (!inInstruction()) text += "-";
+        if (!inInstruction()) text += "‑"; // U+2011
         break;
       case "footnoteReference": {
         const id = attributeOf(child, W_NS, "id");
