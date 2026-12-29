@@ -83,6 +83,12 @@ describe("isSuggestionInput", () => {
 });
 
 describe("nextState", () => {
+  it.each(["withdraw", "edit", "", null])("refuses an unsupported action %j", (action) => {
+    // Exercise the runtime guard outside the typed action table.
+    // @ts-expect-error An unchecked action is not a SuggestionAction.
+    expect(nextState("pending", action)).toBeNull();
+  });
+
   it("moves only a pending suggestion, once, for every (state, action) pair", () => {
     const table = SUGGESTION_STATES.flatMap((state) =>
       (["accept", "reject"] as const).map((action) => [state, action, nextState(state, action)]),
