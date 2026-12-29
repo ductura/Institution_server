@@ -258,6 +258,9 @@ async function request(path: string, who: Account | null, body?: unknown) {
     redirect: "manual",
     method: body === undefined ? "GET" : "POST",
     headers: {
+      // Constructing the next large fixture can outlast the loopback server's
+      // idle timeout while the client is still busy. Use a fresh socket.
+      connection: "close",
       origin,
       "sec-fetch-site": "same-origin",
       ...(who ? { cookie: who.cookie } : {}),
