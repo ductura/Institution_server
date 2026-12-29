@@ -1,8 +1,12 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
 
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import {
+  digestEvidenceReceiptPayloadV2,
+  isEvidenceReceiptPayloadV2,
+} from "../../../server/domain/forensics/evidence-receipt.ts";
 import { createWithActor, type ActorTransaction } from "../../../server/database/with-actor.ts";
 
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
@@ -37,6 +41,8 @@ const courseId = randomUUID();
 const assignmentId = randomUUID();
 const evidenceDomainId = randomUUID();
 const teacher = { id: randomUUID(), token: randomBytes(32).toString("base64url") };
+const key = generateKeyPairSync("ed25519");
+const keyId = `restore-${suffix}`;
 const initialHash = "a".repeat(64);
 const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const ANCHOR = JSON.stringify({
@@ -49,7 +55,7 @@ const ANCHOR = JSON.stringify({
 });
 
 // One work per test: its own student, document and package, with revision 1
-// committed and requested, so only record_submission is left.
+// committed and requested (revision 3 for the two restore races).
 const writes = ["create", "respond", "accept", "reopen", "withdraw"] as const;
 type Write = (typeof writes)[number];
 const workNames = [
@@ -58,6 +64,8 @@ const workNames = [
   "nowait",
   "commitfirst",
   "recordfirst",
+  "restorefirst",
+  "submitfirst",
 ];
 type Work = {
   name: string;
@@ -83,16 +91,23 @@ const works = new Map<string, Work>(
 );
 const work = (name: string) => works.get(name)!;
 
+const restoring = (w: Work) => w.name === "restorefirst" || w.name === "submitfirst";
+const snapshot = (w: Work, n: number) =>
+  restoring(w)
+    ? n % 2 === 0
+      ? "Prvi odlomak."
+      : "Prvi odlomak.\nDrugi odlomak."
+    : `snapshot-${w.name}-${n}`;
+
 /** The arguments of app.commit_evidence_segment for segment `n` (revision n - 1 to n). */
 function segment(w: Work, n: number) {
-  const snapshot = (k: number) => `snapshot-${w.name}-${k}`;
   const hash = (k: number) => sha256Hex(`segment-${w.name}-${k}`);
   return [
     w.packageId,
     `request-${w.name}-${n}`,
     n - 1,
-    n === 1 ? initialHash : sha256Hex(snapshot(n - 1)),
-    sha256Hex(snapshot(n)),
+    n === 1 ? initialHash : sha256Hex(snapshot(w, n - 1)),
+    sha256Hex(snapshot(w, n)),
     {
       evidencePackageId: w.packageId,
       documentId: w.documentId,
@@ -113,22 +128,46 @@ function segment(w: Work, n: number) {
     },
     hash(n),
     `synthetic://${w.packageId}/${n}`,
-    snapshot(n),
+    snapshot(w, n),
   ];
 }
 type Outcome = { outcome: string };
-const commit = (w: Work, n: number) => async (tx: ActorTransaction) =>
-  (
-    await tx.query<Outcome>(
-      "SELECT outcome FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)",
+const commit = (w: Work, n: number) => async (tx: ActorTransaction) => {
+  const { outcome, receipt_payload } = (
+    await tx.query<Outcome & { receipt_payload: string }>(
+      "SELECT outcome, receipt_payload FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)",
       segment(w, n),
     )
   ).rows[0]!;
+  // The exact restore annotation only accepts a signed target revision.
+  if (restoring(w) && outcome === "reserved") {
+    const payload: unknown = JSON.parse(receipt_payload);
+    if (!isEvidenceReceiptPayloadV2(payload)) throw new Error("Invalid receipt");
+    const digest = await digestEvidenceReceiptPayloadV2(payload);
+    const signature = {
+      algorithm: "Ed25519",
+      keyId,
+      keyVersion: "1",
+      signatureEncoding: "raw",
+      signatureBase64Url: sign(null, digest.signingInput, key.privateKey).toString("base64url"),
+    };
+    expect(
+      (
+        await tx.query("SELECT outcome FROM app.attach_receipt_signature($1, $2, $3::jsonb)", [
+          payload.receiptId,
+          digest.sha256,
+          signature,
+        ])
+      ).rows,
+    ).toEqual([{ outcome: "signed" }]);
+  }
+  return { outcome };
+};
 const record = (w: Work) => async (tx: ActorTransaction) =>
   (
     await tx.query<Outcome>("SELECT outcome FROM app.record_submission($1, $2)", [
       w.requestId,
-      sha256Hex(`snapshot-${w.name}-1`),
+      sha256Hex(snapshot(w, restoring(w) ? 3 : 1)),
     ])
   ).rows[0]!;
 
@@ -375,6 +414,7 @@ async function cleanUp() {
       "collaboration.revision_request_version",
       "collaboration.revision_request",
       "audit.access_log",
+      "evidence.revision_restore",
       "evidence.submission",
       "evidence.submission_request",
       "evidence.receipt",
@@ -384,6 +424,7 @@ async function cleanUp() {
       "evidence.document_revision",
       "evidence.document",
       "evidence.project",
+      "evidence.signing_key",
       "evidence.domain",
       "institution.notice_acknowledgment",
     ]) {
@@ -415,15 +456,30 @@ async function cleanUp() {
 
 beforeAll(async () => {
   await insertFixture();
+  await admin.query(
+    `INSERT INTO evidence.signing_key
+      (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+      VALUES ($1, '1', $2, $3, 'receipt', 'Ed25519', $4, date_trunc('minute', now()) - interval '1 day')`,
+    [
+      keyId,
+      evidenceDomainId,
+      institutionId,
+      key.publicKey.export({ type: "spki", format: "der" }).toString("base64url"),
+    ],
+  );
   for (const w of works.values()) {
     expect(await withActor(w.token, commit(w, 1))).toEqual({ outcome: "reserved" });
+    if (restoring(w)) {
+      expect(await withActor(w.token, commit(w, 2))).toEqual({ outcome: "reserved" });
+      expect(await withActor(w.token, commit(w, 3))).toEqual({ outcome: "reserved" });
+    }
     const requested = await withActor(
       w.token,
       async (tx) =>
         (
           await tx.query<{ outcome: string; submission_request_id: string }>(
-            "SELECT outcome, submission_request_id FROM app.request_submission($1, 1)",
-            [w.documentId],
+            "SELECT outcome, submission_request_id FROM app.request_submission($1, $2)",
+            [w.documentId, restoring(w) ? 3 : 1],
           )
         ).rows[0]!,
     );
@@ -553,4 +609,79 @@ describe("submission and segment commit of one document, in both orders, without
     expect(await committing).toEqual({ value: { outcome: "not_accepting" }, code: null });
     expect(await revision(w)).toBe(1);
   });
+
+  // Revision 2 deletes a paragraph, 3 restores 1 and is requested for submission.
+  // Restoring 2 as revision 4 races that submission. Both annotations arrive late.
+  it.each([true, false])(
+    "restoring deleted content races a submission (restore first: %s)",
+    async (first) => {
+      const w = work(first ? "restorefirst" : "submitfirst");
+      const leading = hold(w.token, first ? commit(w, 4) : record(w));
+      let waiting: ReturnType<typeof settle<Outcome>>;
+      try {
+        expect(await leading.answered).toEqual({ outcome: first ? "reserved" : "recorded" });
+        waiting = settle(withActor(w.token, first ? record(w) : commit(w, 4)));
+        await waitForBlocked(first ? "record_submission" : "commit_evidence_segment");
+      } finally {
+        leading.release();
+      }
+      await leading.done;
+      expect(await waiting).toEqual({
+        value: { outcome: first ? "recorded" : "not_accepting" },
+        code: null,
+      });
+
+      const annotate = (from: number, to: number) => async (tx: ActorTransaction) =>
+        (
+          await tx.query("SELECT outcome FROM app.record_revision_restore($1, $2, $3)", [
+            w.documentId,
+            from,
+            to,
+          ])
+        ).rows;
+      expect(await withActor(w.token, annotate(2, 4))).toEqual([
+        { outcome: first ? "recorded" : "no_matching_revision" },
+      ]);
+      expect(await withActor(w.token, annotate(2, 4))).toEqual([
+        { outcome: first ? "already_recorded" : "no_matching_revision" },
+      ]);
+      expect(await withActor(w.token, annotate(1, 3))).toEqual([{ outcome: "recorded" }]);
+      expect(await revision(w)).toBe(first ? 4 : 3);
+      expect(
+        (
+          await admin.query(
+            `SELECT q.revision::int, s.revision::int AS submitted_revision, q.content_hash, s.artifact_hash AS submitted
+         FROM evidence.submission_request q JOIN evidence.submission s
+           ON s.institution_id=q.institution_id AND s.submission_request_id=q.id
+        WHERE q.document_id=$1`,
+            [w.documentId],
+          )
+        ).rows,
+      ).toEqual([
+        {
+          revision: 3,
+          submitted_revision: 3,
+          content_hash: sha256Hex(snapshot(w, 3)),
+          submitted: sha256Hex(snapshot(w, 3)),
+        },
+      ]);
+      const marks = await withActor(
+        w.token,
+        async (tx) =>
+          (
+            await tx.query(
+              "SELECT segment_hash, revision::int, restored_from_revision::int FROM app.read_replay_restores($1)",
+              [w.documentId],
+            )
+          ).rows,
+      );
+      expect(marks).toEqual([
+        {
+          segment_hash: sha256Hex(`segment-${w.name}-3`),
+          revision: 3,
+          restored_from_revision: 1,
+        },
+      ]);
+    },
+  );
 });
