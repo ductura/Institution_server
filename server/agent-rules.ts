@@ -10,6 +10,7 @@ export const DUCTUS_BLOB_PREFIX = "https://github.com/danielrisavi77-create/Duct
 export const DUCTURA_RULES = "https://github.com/ductura/.github/blob/main/docs/pravila/CLAUDE.md";
 export const DUCTURA_SOURCES: ReadonlySet<string> = new Set([
   DUCTURA_RULES,
+  "https://github.com/ductura/.github/blob/main/docs/plan/PLAN.md",
   "https://github.com/ductura/.github/tree/main/docs/pravila/uloge",
 ]);
 
