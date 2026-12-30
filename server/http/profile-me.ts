@@ -21,6 +21,7 @@ import {
   createAppAdminReader,
   createMentorshipEligibilityReader,
   createMyAccountReader,
+  createJournalKeyReader,
   createOperatorSessionReader,
   type MentorshipEligibilityReader,
   type MyAccountReader,
@@ -67,6 +68,7 @@ export function createMeRoute(
   read: MyAccountReader,
   readEligible: MentorshipEligibilityReader,
   readStanding: MeStandingReader,
+  readKey: (token: string) => Promise<string>,
 ): Route {
   return {
     contract: CONTRACT,
@@ -82,6 +84,11 @@ export function createMeRoute(
         if (!account.ok) return sendProblem(response, 401, "unauthorized");
         const mentorshipEligible = await readEligible(token);
         const { operator, appAdmin } = await readStanding(token);
+        if (request.headers["ductus-journal-key"] === "1" && site?.[0] === "same-origin") {
+          const key = await readKey(token);
+          response.setHeader("Cache-Control", "private, no-store");
+          response.setHeader("Ductus-Journal-Key", key);
+        }
         sendJson(response, 200, {
           ...account.value,
           journalScope: principalScope(account.userId, account.institutionId),
@@ -110,5 +117,6 @@ export function createMeRouteFor(main: Pick<Databases["main"], "withActor">): Ro
       createOperatorSessionReader(main.withActor),
       createAppAdminReader(main.withActor),
     ),
+    createJournalKeyReader(main.withActor),
   );
 }

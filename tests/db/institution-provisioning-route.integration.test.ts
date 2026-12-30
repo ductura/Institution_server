@@ -21,6 +21,7 @@ import {
 import {
   createAppAdminReader,
   createMentorshipEligibilityReader,
+  createJournalKeyReader,
   createMyAccountReader,
   createOperatorSessionReader,
 } from "../../server/database/index.ts";
@@ -113,6 +114,7 @@ beforeAll(async () => {
           createOperatorSessionReader(createWithActor(app)),
           createAppAdminReader(createWithActor(app)),
         ),
+        createJournalKeyReader(createWithActor(app)),
       ),
     ],
   });

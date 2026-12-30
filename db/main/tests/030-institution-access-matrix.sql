@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12161);
+SELECT plan(12166);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -6376,6 +6376,18 @@ FROM (VALUES (1, 'ana', 'true'), (2, 'dora', 'false'), (3, 'vesna', 'false'), (4
              (5, 'tomo', 'false'), (6, 'closed', 'ZD401: unauthenticated'), (7, 'anon', 'ZD401: unauthenticated'))
   AS a (k, actor, result)
 ORDER BY a.k;
+
+-- A10: compare the keys without printing them in TAP output.
+SELECT ok(pg_temp.ask('ana', 'SELECT length(app.my_journal_key())::text') = '64',
+  'A10: authenticated owner has a draft key');
+SELECT ok(pg_temp.ask('ana', 'SELECT app.my_journal_key()') <> pg_temp.ask('dora', 'SELECT app.my_journal_key()'),
+  'A10: different accounts have different draft keys');
+SELECT ok(pg_temp.ask('anon', 'SELECT app.my_journal_key()') IS NULL,
+  'A10: an anonymous visitor has no draft key');
+SELECT ok(pg_temp.ask('closed', 'SELECT app.my_journal_key()') IS NULL,
+  'A10: an ended session has no draft key');
+SELECT ok(NOT has_column_privilege('ductus_app', 'identity.user_account', 'journal_key', 'SELECT'),
+  'A10: the application cannot select the keys directly');
 
 -- 9. F4S-PRISTUP: every function the application may execute is called by
 -- this file (track_functions, set at the top), or is on the list below of

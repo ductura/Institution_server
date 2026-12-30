@@ -163,10 +163,11 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
   ('operator', '
     app.operator_action_record app.operator_appoint_first_admin app.operator_aps_code_issue
     app.operator_infrastructure_grant app.put_institution_branding app.set_app_state'),
+  -- my_journal_key initializes only the caller's own account, with no administrator privilege.
   ('not_admin', '
     app.approve_mentorship_request_with_work app.consume_my_data_export app.decide_work_thesis_topic
     app.input_rhythm_course_switch app.input_rhythm_record app.input_rhythm_record_with_key
-    app.input_rhythm_switch app.input_rhythm_switch_clear
+    app.input_rhythm_switch app.input_rhythm_switch_clear app.my_journal_key
     app.open_mentorship app.request_student_data_export app.set_work_mentor_consent app.set_work_thesis_topic
     identity.submit_course_problem_report identity.submit_problem_report institution.create_course
     institution.post_course_announcement institution.post_course_announcement_with_key
