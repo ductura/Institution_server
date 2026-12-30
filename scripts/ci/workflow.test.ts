@@ -41,7 +41,7 @@ const DRAFT_LEGS = [STATIC_LEG];
 // CI-ISTI-SADRZAJ: a push to main with the tree its pull request passed on leaves out the test legs.
 const TESTED_LEGS = [STATIC_LEG, PROPERTY_LEG];
 const FULL_LEGS = [STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS];
-const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || needs.scope.outputs.profile == 'tested' && '${JSON.stringify(TESTED_LEGS).replaceAll(",", ", ")}' || github.event.pull_request.draft && '${JSON.stringify(DRAFT_LEGS)}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
+const CHECKS_MATRIX = `\n      fail-fast: \${{ github.event_name == 'pull_request' && !startsWith(github.head_ref, 'vlak/') && !startsWith(github.head_ref, 'claude/arh-vlak-') }}\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || needs.scope.outputs.profile == 'tested' && '${JSON.stringify(TESTED_LEGS).replaceAll(",", ", ")}' || github.event.pull_request.draft && '${JSON.stringify(DRAFT_LEGS)}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
 // pnpm test:database as its two vitest runs, each with the files the time-based plan
@@ -557,7 +557,10 @@ describe("ci.yml", () => {
 
   it("reads only, and never runs on pull_request_target", () => {
     expect(CI).not.toMatch(/pull_request_target|workflow_run|write-all|: write\b/);
-    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(3);
+    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(4);
+    expect(job("ci-ok")).toContain(
+      "\n    permissions:\n      contents: read\n      actions: read\n",
+    );
     expect(job("scope")).toContain(
       "\n    permissions:\n      contents: read\n      actions: read\n      pull-requests: read\n    outputs:",
     );
