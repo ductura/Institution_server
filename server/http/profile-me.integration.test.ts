@@ -85,6 +85,7 @@ async function start(next: () => Promise<MyAccountResult>) {
           standingReads.push(token);
           return standing();
         },
+        async () => "ab".repeat(32),
       ),
     ],
   });
@@ -100,11 +101,13 @@ afterEach(async () => {
   server = undefined;
 });
 
+let responseKey: string | string[] | undefined;
 function get(headers: Record<string, string> = {}): Promise<{ status: number; body: unknown }> {
   return new Promise((resolve, reject) => {
     const req = httpRequest(
       { host: "127.0.0.1", port: server!.port, method: "GET", path: "/api/v1/me", headers },
       (res) => {
+        responseKey = res.headers["ductus-journal-key"];
         let text = "";
         res.setEncoding("utf8");
         res.on("data", (chunk: string) => (text += chunk));
@@ -122,6 +125,22 @@ const withoutRequestId = (body: unknown) =>
   );
 
 describe("GET /api/v1/me", () => {
+  it("issues the local draft key only to a same-origin, authenticated opt-in", async () => {
+    const v = vector("student");
+    await start(async () => signedIn(v, PERSON.student!));
+    const headers = { ...v.request.headers, "sec-fetch-site": "same-origin" };
+    await get(headers);
+    expect(responseKey).toBeUndefined();
+    const ask = { ...headers, "ductus-journal-key": "1" };
+    expect((await get(ask)).status).toBe(200);
+    expect(responseKey).toBe("ab".repeat(32));
+    expect((await get({ ...ask, "sec-fetch-site": "cross-site" })).status).toBe(403);
+    expect(responseKey).toBeUndefined();
+    answer = async () => ({ ok: false, reason: "unauthenticated" });
+    expect((await get(ask)).status).toBe(401);
+    expect(responseKey).toBeUndefined();
+  });
+
   it("every success vector is answered here", () => {
     expect(
       VECTORS.filter((v) => v.response.status === 200)

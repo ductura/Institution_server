@@ -337,7 +337,12 @@ export {
   createInstitutionOnboarding,
   createInstitutionProvisioning,
 } from "./institution-provisioning.ts";
-export { createMyAccountReader, MY_ACCOUNT_ROLES, unitOf } from "./my-account.ts";
+export {
+  createJournalKeyReader,
+  createMyAccountReader,
+  MY_ACCOUNT_ROLES,
+  unitOf,
+} from "./my-account.ts";
 // SRV-1403: the caller's own staff affiliation (identity.my_staff_affiliation).
 export {
   createMyStaffAffiliationReader,

@@ -139,3 +139,16 @@ export function createMyAccountReader(withActor: WithActor): MyAccountReader {
     }
   };
 }
+
+export function createJournalKeyReader(withActor: WithActor) {
+  return (token: string) =>
+    withActor(token, async (tx) => {
+      const { rows } = await tx.query<{ secret: string | null }>(
+        "SELECT app.my_journal_key() AS secret",
+      );
+      const secret = rows[0]?.secret;
+      if (!secret) throw Object.assign(new Error("session ended"), { code: "ZD401" });
+      if (!/^[0-9a-f]{64}$/.test(secret)) throw new Error("invalid journal key");
+      return secret;
+    });
+}
