@@ -324,7 +324,7 @@ export async function migrationMain(
   process.on("SIGINT", forward);
   process.on("SIGTERM", forward);
   return runLocked({
-    beforeStart,
+    ...(beforeStart ? { beforeStart } : {}),
     connect: () => connectLockClient(url, { signal: controller.signal }),
     signal: controller.signal,
     start: () => {
