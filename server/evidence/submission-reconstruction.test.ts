@@ -424,6 +424,23 @@ describe("reconstruction of a submission over receipts v2 (B-12 step 4b1)", () =
     });
   });
 
+  it("3-R07: an earlier match does not survive an outage or replace a new verification", async () => {
+    const built = await build();
+    const available = built.payloads;
+    expect(decideSubmission(await run(built)).decision).toBe("submit");
+    built.payloads = { readImmutable: async () => ({ status: "unavailable", reason: "timeout" }) };
+    expect(decideSubmission(await run(built))).toEqual({ decision: "retry", stage: "storage" });
+    built.payloads = available;
+    expect(decideSubmission(await run(built, []))).toEqual({
+      decision: "retry",
+      stage: "verification",
+    });
+    expect(decideSubmission(await run(built))).toMatchObject({
+      decision: "submit",
+      artifactSha256: built.record.contentHash,
+    });
+  });
+
   it("asks for a retry when the storage does not answer (C18)", async () => {
     const built = await build();
     built.payloads = { readImmutable: async () => ({ status: "unavailable", reason: "timeout" }) };
