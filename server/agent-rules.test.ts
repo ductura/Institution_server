@@ -133,6 +133,11 @@ describe("agent instruction adapters", () => {
     },
   );
 
+  it.each(["AGENTS.md", "CLAUDE.md"])("%s links to the shared plan on main", (name) => {
+    const linked = extractLinks(readFileSync(join(ROOT, name), "utf8"));
+    expect(linked).toContain("https://github.com/ductura/.github/blob/main/docs/plan/PLAN.md");
+  });
+
   it("CLAUDE.md links to the Ductura rules and the forbidden terms source", () => {
     const linked = extractLinks(readFileSync(join(ROOT, "CLAUDE.md"), "utf8"));
     expect(linked).toContain(DUCTURA_RULES);
