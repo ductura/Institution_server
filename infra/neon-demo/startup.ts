@@ -7,7 +7,7 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { checkDemo } from "./demo.ts";
-import { requireDemoSource } from "./pin.ts";
+import { requireDemoSource } from "./source-pin.ts";
 
 requireDemoSource();
 type Manifest = {
@@ -65,7 +65,12 @@ env.PORT = String(address.port);
 await new Promise((r) => socket.close(r));
 const proc = spawn(
   process.execPath,
-  ["--disallow-code-generation-from-strings", "dist/neon-demo/server.js"],
+  [
+    "--import",
+    "./infra/neon-demo/no-network.mjs",
+    "--disallow-code-generation-from-strings",
+    "dist/neon-demo/server.js",
+  ],
   { env, stdio: ["ignore", "pipe", "pipe"] },
 );
 const timeout = setTimeout(() => proc.kill(), 12000);

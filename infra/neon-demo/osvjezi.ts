@@ -43,7 +43,7 @@ import {
   type Launch,
 } from "../../server/backup/index.ts";
 
-import { DEMO_REFUSAL, requireDemoSource } from "./pin.ts";
+import { DEMO_REFUSAL, requireDemoSource, allowedTransition } from "./source-pin.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 type Target = Exclude<ReturnType<typeof targetOf>, string>;
@@ -274,15 +274,9 @@ export async function main(
     return refuse("provjera stanja baza nije prošla");
   write(`Sve baze projekta zajedno: ${mb(primary.bytes)}`);
   if (onlyState) return 0;
-  // The approved demo upgrade ends at API 1.511.0. No legal database writes.
-  if (
-    !legal ||
-    primary.plan.applied < 617 ||
-    primary.plan.applied + primary.plan.pending.length !== 657 ||
-    legal.plan.applied !== 5 ||
-    legal.plan.pending.length !== 0
-  )
-    return refuse("stanje baza nije u odobrenom rasponu za API 1.511.0");
+  // A partial migration requires inspection before any further writes.
+  if (!legal || !allowedTransition(primary.plan, legal.plan))
+    return refuse("stanje baza nije u odobrenom rasponu za API 1.518.0");
   const work = targets.filter((_, index) => (states[index]?.plan.pending.length ?? 0) > 0);
   if (work.length === 0) {
     write("Nema migracija koje čekaju.");
@@ -299,10 +293,10 @@ export async function main(
     "Povratna točka: Neon > projekt > Branches > Create branch, iz grane demo, „Current point in time”,",
   );
   write(
-    "ime prije-1511-fcb1f146, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.",
+    "ime prije-1518-02fbfbe7, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.",
   );
   if (
-    (await visible("Kad je grana stvorena upiši prije-1511-fcb1f146: ")) !== "prije-1511-fcb1f146"
+    (await visible("Kad je grana stvorena upiši prije-1518-02fbfbe7: ")) !== "prije-1518-02fbfbe7"
   )
     return refuse("povratna točka nije potvrđena");
 
@@ -370,7 +364,7 @@ export async function main(
       write(
         `STOP: postupak za ${database} nije uspio. Provjeri stanje baza i ne objavljuj na Renderu.`,
       );
-      write("Povratna točka je grana prije-1511-fcb1f146.");
+      write("Povratna točka je grana prije-1518-02fbfbe7.");
       return 1;
     }
   }

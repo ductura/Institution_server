@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { createServer } from "node:net";
 import { createRegistry } from "../../server/database/index.ts";
 import { checkDemo, demoSigner, demoStorage } from "./demo.ts";
-import { requireDemoSource } from "./pin.ts";
+import { requireDemoSource } from "./source-pin.ts";
 
 requireDemoSource();
 const main = "ep-quiet-lake-bhkc5p73.c-10.eu-central-1.aws.neon.tech";
@@ -63,7 +63,10 @@ assert.ok(addressInfo && typeof addressInfo !== "string");
 const { port } = addressInfo;
 await new Promise((r) => listener.close(r));
 const cmd = (name: string, args: string[]) =>
-  execFileSync(resolve(bin, name + ".exe"), args, { stdio: "ignore", timeout: 35000 });
+  execFileSync(resolve(bin, process.platform === "win32" ? name + ".exe" : name), args, {
+    stdio: "ignore",
+    timeout: 35000,
+  });
 const registry = createRegistry(
   { APP_DATABASE_URL: `postgresql://demo_test:${pw}@127.0.0.1:${port}/postgres` },
   { settings: (connectionString) => ({ connectionString }) },

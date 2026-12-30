@@ -1,6 +1,6 @@
 import { buildServer } from "../../scripts/build/index.ts";
 import { resolve } from "node:path";
-import { requireDemoSource } from "./pin.ts";
+import { requireDemoSource } from "./source-pin.ts";
 
 requireDemoSource();
 const dir = import.meta.dirname;

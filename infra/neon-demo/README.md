@@ -4,23 +4,21 @@ Ovaj profil služi samo za izmišljene podatke na ductura-staging.vercel.app.
 Ne primjenjuje se na produkciju. Ulaz je infra/neon-demo/build.ts, a redovita
 izgradnja i produkcijski Dockerfile ostaju nepromijenjeni.
 
-## Odobrena revizija
+## Kandidat za zasebno odobrenje
 
-Na glavnoj grani ove su datoteke arhivski primjer. Ne pokreći izgradnju,
-provjere, osvježavanje ili objavu s glavne grane. Za pripremu koristi
-isključivo čist izdvojeni radni primjerak odobrenog commita
-`8511790cee0b35841bd98f3caa3ac3266fcb8cec` sa stablom
-`4bdaea27618e5b6cc8013c1d3deb5b058802fbe3`. Ime grane može pokazivati na
-drugi commit. Kod i svih 657 migracija glavne baze pripadaju API-ju
-1.511.0 s osnove `fcb1f14638a9b90dc967a97b83f77487df80c220`.
+Ovo je izdvojeni prijedlog na osnovi `02fbfbe7e5ce374e810a2e125a15b03df04d34dc`.
+Ranije odobrenje za 8511790c i API 1.511.0 ne vrijedi za ovaj prijedlog.
+Bez zasebne odluke vlasnika dopuštena je samo lokalna provjera.
+Za mrežni rad koristi isključivo čist izdvojeni primjerak s punim SHA-om
+commita i stabla iz vlasnikova odobrenja. Ime grane nije dovoljno.
+Ne pokreći postupak s glavne grane.
 
 Prije instalacije ili unosa podataka provjeri `git rev-parse HEAD`,
 `git rev-parse "HEAD^{tree}"` i prazan `git status --porcelain` u novom
 radnom primjerku. Pokreni `node scripts/db/migrations-ledger.ts` i potvrdi
-657 migracija glavne baze, 14 baze zapisa i 5 pravne baze. Provjeri
+669 migracija glavne baze, 14 baze zapisa i 5 pravne baze. Provjeri
 `API_VERSION` u `server/contracts/version.ts`. Stani pri svakoj razlici.
-Izvorni commit prethodi zaštiti dodanoj u arhivskoj kopiji pa je
-provjera cijelog commita prije izvođenja nužna i za `--stanje`.
+Provjera cijelog commita nužna je i za `--stanje`.
 
 Ne stvaraj niti sinkroniziraj Render Blueprint radi provjere. Prvo
 stvaranje može pokrenuti objavu čak i kad su automatske objave isključene.
@@ -55,10 +53,10 @@ Privatni ključ nalazi se izvan repozitorija u zaštićenoj datoteci
 state/neon-demo-key.dpapi na razvojnom računalu. U Neonu je samo javni ključ.
 Ne objavljuj privatni ključ, pristupne podatke, datoteke iz state ni .env.
 
-## Prijelaz probnog sustava na API 1.511.0
+## Prijelaz probnog sustava na API 1.518.0
 
 Grana staging/neon-demo-2212 zadržava šest probnih commitova s 17ab6913.
-Odobreni kod i migracije dolaze iz fcb1f146. Migracije i poslužitelj
+Osnova kandidata je 02fbfbe7. Migracije i poslužitelj
 moraju biti iz iste verzije. Najprije potvrdi da je probni web kompatibilan
 s oba poslužitelja. Pri neuspjeloj provjeri stani. Sačuvaj postojeće
 ključeve i postavke servisa. Ne pokreći ponovno store.sql.
@@ -73,22 +71,22 @@ node infra/neon-demo/osvjezi.ts --stanje
 ```
 
 1. Na grani demo prije prijelaza mora biti 617 primijenjenih i točno
-   40 novih migracija baze ductura. Za ductus_legal očekuje se svih
-   pet primijenjenih. Provjeri popis verzija prema fcb1f146.
+   52 nove migracija baze ductura. Za ductus_legal očekuje se svih
+   pet primijenjenih. Provjeri popis verzija prema 02fbfbe7. Ako je svih 669 već primijenjeno, provjeri podudarnost i preskoči korake 2 i 3. Pri bilo kojem drugom stanju stani.
 2. Pokreni `node infra/neon-demo/osvjezi.ts`. Kada zatraži povratnu
-   točku, stvori novu granu `prije-1511-fcb1f146` iz trenutačnog stanja
+   točku, stvori novu granu `prije-1518-02fbfbe7` iz trenutačnog stanja
    grane demo. Pričekaj da bude spremna i provjeri izvornu granu i vrijeme.
    Ako je ime već zauzeto, stani. Staru granu prije-2212 sačuvaj.
 3. Potvrdi točno ime nove grane. Skripta vodi zaključanu migraciju i
    provjeru obiju baza. Uz javni ključ age koristi release:migrate
    sa šifriranom kopijom. Bez njega koristi migrate-locked.ts.
    Postupak se prekida na pogrešci i kada završna provjera spremnosti ne vrati 200.
-4. Tek nakon uspjeha provjeri svih 657 verzija i objavi isti commit
+4. Tek nakon uspjeha provjeri svih 669 verzija i objavi isti commit
    na postojećem probnom servisu. Provjeri /api/v1/ready, verziju API-ja,
    obje prijave, spremanje, predaju, potvrdu i ponovno otvaranje.
 
 Ako migracija stane, zaustavi objavu i pregledaj stanje. Za povratak
-sačuvaj verziju 17ab6913 i novu točku prije-1511-fcb1f146. Prije vraćanja
+sačuvaj verziju 17ab6913 i novu točku prije-1518-02fbfbe7. Prije vraćanja
 procijeni upise nastale nakon kopije jer se mogu izgubiti.
 
 ## Uvjeti za odvojeni probni deploy
