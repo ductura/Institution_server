@@ -362,6 +362,9 @@ describe("login", () => {
   it.each([
     ["/app/web/rad/1?x=1", "/aplikacija/rad/1?x=1"],
     ["/administracija/kolegiji", "/administracija/kolegiji"],
+    ["/app/mobile/", "/app/mobile"],
+    ["/app/mobile/api/documents", "/aplikacija/"],
+    ["/app/mobile/?next=//zlo.test", "/aplikacija/"],
     ["/rad", "/aplikacija/"],
     ["//zlo.test/aplikacija/", "/aplikacija/"],
   ])("D-318 returns %j to %j after login", async (asked, expected) => {

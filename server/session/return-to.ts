@@ -9,8 +9,9 @@ export const DEFAULT_RETURN_TO = "/aplikacija/";
 /** Where a sign-out without a provider end-session endpoint lands (not a login return). */
 export const SIGNED_OUT_PATH = "/";
 
-// Only these two trees of the address map (D-318) may be returned to.
+// Only these two roots allow descendants (D-318).
 const ALLOWED_ROOTS = ["/aplikacija", "/administracija"] as const;
+const MOBILE_HOME = "/app/mobile";
 // The old web mount, mapped onto the new one.
 const LEGACY_ROOT = "/app/web";
 
@@ -47,6 +48,9 @@ export function safeReturnTo(value: unknown): string {
   // as "//host". What is returned is what must be safe, so check it again.
   const result = parsed.pathname + parsed.search + parsed.hash;
   if (result.startsWith("//") || result.startsWith("/\\")) return DEFAULT_RETURN_TO;
+  // Match the original input, not a normalized alias. The mobile mount also
+  // serves API routes, so only its landing page is a login destination.
+  if (value === MOBILE_HOME || value === `${MOBILE_HOME}/`) return MOBILE_HOME;
   // Checked on the parsed path, so "/aplikacija/../x" and "/%61plikacija" cannot slip by.
   if (!isAllowedRoot(parsed.pathname)) return DEFAULT_RETURN_TO;
   return result;
