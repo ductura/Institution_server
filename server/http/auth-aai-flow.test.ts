@@ -331,6 +331,61 @@ describe("login against an AAI@EduHr-shaped provider", () => {
     await expectRefused(await complete(await begin()));
   });
 
+  // M5-15 (FAK-14-SRV): an unsolicited identifier must never reach storage,
+  // the browser or the login log, and cannot replace hrEduPersonUniqueID.
+  describe.each(["ID token", "UserInfo"])("unsolicited OIB in %s", (source) => {
+    const marker = "synthetic-discard-only";
+    const extra = {
+      ["OIB"]: marker,
+      oib: marker,
+      hrEduPersonOIB: [marker],
+      hrEduPersonPersonalUniqueID: [marker],
+    };
+
+    async function login(withIdentity: boolean) {
+      const logs = vi.spyOn(console, "log").mockImplementation(() => {});
+      const attach = vi.fn((claims: Record<string, unknown>) => ({ ...claims, ...extra }));
+      idp.state.next = {
+        claims: source === "ID token" ? attach : (claims) => claims,
+        userinfo: (claims) => {
+          const info = source === "UserInfo" ? attach(claims) : claims;
+          return withIdentity ? info : { ...info, hrEduPersonUniqueID: null };
+        },
+      };
+      const response = await complete(await begin());
+      expect(attach).toHaveBeenCalledTimes(1);
+      const output = JSON.stringify([
+        deps.openSession.mock.calls,
+        Object.fromEntries(response.headers),
+        response.headers.getSetCookie(),
+        await response.text(),
+        errors.mock.calls,
+        logs.mock.calls,
+      ]);
+      expect(output).not.toContain(marker);
+      return response;
+    }
+
+    it("discards the identifier on successful login", async () => {
+      const response = await login(true);
+      expect(cookieOf(response, SESSION_COOKIE_NAME)).toBeDefined();
+      expect(deps.openSession).toHaveBeenCalledTimes(1);
+      const input = deps.openSession.mock.calls[0]![0] as Record<string, unknown>;
+      for (const key of Object.keys(extra)) expect(input).not.toHaveProperty(key);
+      expect(input).toMatchObject({
+        issuer: ISSUER,
+        subject: ACCOUNT.sub,
+        uniqueId: ACCOUNT.uniqueId,
+        homeOrg: ACCOUNT.homeOrg,
+      });
+    });
+
+    it("refuses a missing unique ID even with the unsolicited identifier", async () => {
+      await expectRefused(await login(false));
+      expect(errors).toHaveBeenCalledWith("login failed", "claims", "missing_claim");
+    });
+  });
+
   it("A9 does not fall back to the ID token when the userinfo array is ambiguous", async () => {
     idp.state.next = {
       claims: (c) => ({
