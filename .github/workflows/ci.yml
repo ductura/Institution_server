@@ -104,7 +104,7 @@ jobs:
       # seeds, as before on legs 3/4 and 4/4), one after the other on their own
       # leg, svojstveni, in parallel with the others. All legs are one job, so ci-ok, which knows exactly
       # scope, checks and database, sees one result for them, failed when any
-      # leg failed. Every check still runs on every full run.
+      # leg failed. Keep complete diagnostics on trains and main.
       # DOCS-CI-BRZO: on the docs profile (only documents on the exact list in
       # scripts/ci/docs-allowlist.ts changed) checks is one leg, dokumenti: the
       # format check and the document links. Any other profile output, empty
@@ -112,7 +112,7 @@ jobs:
       # CI-NACRT-BRZO: on a draft pull request the one leg is provjere (the
       # static checks); ci-ok fails on every draft, so what a draft leaves out
       # always runs before a merge. A push has no draft state: every leg.
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' && !startsWith(github.head_ref, 'vlak/') && !startsWith(github.head_ref, 'claude/arh-vlak-') }}
       matrix:
         leg: ${{ fromJSON(needs.scope.outputs.profile == 'docs' && '["dokumenti"]' || needs.scope.outputs.profile == 'tested' && '["provjere", "svojstveni"]' || github.event.pull_request.draft && '["provjere"]' || '["provjere", "svojstveni", "1/4", "2/4", "3/4", "4/4"]') }}
     steps:
@@ -626,4 +626,20 @@ jobs:
             printf '%s' "$NEEDS" | node scripts/ci/ci-ok.ts
           else
             printf '%s' "$NEEDS" | jq -e 'length == 3 and all(.[]; .result == "success")'
+          fi
+
+      - name: Waiting time and execution time
+        if: ${{ !cancelled() }}
+        # Public job metadata only. No token outside scope, even on a rate limit.
+        run: |
+          if ! curl --max-time 8 -fsS "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" |
+            jq -r '
+              [.jobs[] | select(.started_at and .completed_at and .created_at and .conclusion != "skipped")
+                | {name, wait: ((.started_at|fromdate) - (.created_at|fromdate)),
+                   work: ((.completed_at|fromdate) - (.started_at|fromdate))}] |
+              "### CI · završeni poslovi ovog pokušaja",
+              "Ukupno vrijeme rada u sekundama · " + ((map(.work)|add // 0)|tostring),
+              "", "| Posao | Od stvaranja do početka (s) | Rad (s) |", "|---|---:|---:|",
+              (sort_by(-.wait)[] | "| \(.name) | \(.wait) | \(.work) |")' >> "$GITHUB_STEP_SUMMARY"; then
+            echo "::warning::CI timing report unavailable"
           fi
