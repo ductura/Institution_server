@@ -73,7 +73,7 @@ let running: Running | undefined;
 
 async function get(documentId: string, headers: Record<string, string> = COOKIE) {
   const readSlug: SlugReader = async () => slug;
-  running = await startServer({
+  running ??= await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
@@ -194,6 +194,39 @@ describe("work.review-flags.get", () => {
     const got = await get("nepoznati-rad");
     expect(got.status).toBe(http);
     expect(got.body.status).toBe(http);
+  });
+
+  it("3-R07: the same work has no cached or partial flags during an outage", async () => {
+    const id = "izmisljeni-rad-0001";
+    slug = "izmisljeni-fakultet";
+    const ready = (own: ReviewFlagFacts): ReviewFlagsRead => ({
+      status: "ok",
+      own,
+      pastedThresholdPercent: 20,
+      classmates: [own],
+    });
+    read = async () => ready(OWN);
+    const first = await get(id);
+    expect(first.status).toBe(200);
+    expect(first.body.flags).toContainEqual(
+      expect.objectContaining({ kind: "pasted", state: "for_review" }),
+    );
+
+    for (const result of [{ status: "unavailable" } as const, ready(facts(150, 150, 6))]) {
+      read = async () => result;
+      const failed = await get(id);
+      expect(failed.status).toBe(503);
+      expect(failed.cache).toBe("no-store");
+      expect(failed.body).not.toHaveProperty("flags");
+    }
+
+    read = async () => ready(facts(0, 500, 60));
+    const recovered = await get(id);
+    expect(recovered.status).toBe(200);
+    expect(recovered.body.flags).toContainEqual(
+      expect.objectContaining({ kind: "pasted", state: "in_line", measured: 0 }),
+    );
+    expect(calls).toEqual([id, id, id, id]);
   });
 
   it("gives 503 when the institution cannot be read", async () => {
