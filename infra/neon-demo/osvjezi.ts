@@ -8,7 +8,7 @@
 // are never printed, written or passed in argv (child processes get the
 // password as PGPASSWORD). Migrating is left to release:migrate and
 // migrate-locked.ts (docs/OPERATIONS.md §4.1); this file only asks, checks the
-// target and orders the steps. A second run continues where the first stopped.
+// target and orders the steps. A partial migration requires inspection.
 //
 // Exit 0: done. Exit 1: a step failed. Exit 2: refused, nothing was changed.
 import { existsSync, readFileSync } from "node:fs";
@@ -65,7 +65,7 @@ type Facts = {
 type Ready = Facts & { plan: Extract<ReleasePlan, { ok: true }>; top: string | undefined };
 const ROOT = resolve(import.meta.dirname, "../..");
 /** The one demo project; demo.ts refuses every other host too. */
-const HOST = "ep-quiet-lake-bhkc5p73.c-10.eu-central-1.aws.neon.tech";
+export const HOST = "ep-quiet-lake-bhkc5p73.c-10.eu-central-1.aws.neon.tech";
 const READY_URL = "https://ductura-staging.vercel.app/api/v1/ready";
 const READY_TIMEOUT_S = 240;
 const mb = (bytes: string) => (Number(bytes) / 1048576).toFixed(1) + " MB";
@@ -239,7 +239,13 @@ export async function main(
   if (io.hidden === undefined && !process.stdin.isTTY)
     return refuse("pokreni u PowerShell prozoru, ne kroz cjevovod");
 
-  const launch = processLaunch(env.PATH ?? env.Path);
+  const spawn = processLaunch(env.PATH ?? env.Path);
+  // Both backup modes use runMigrateLocked. Reject any unexpected Node entry.
+  const launch: Launch = (command, args, vars) => {
+    if (command !== process.execPath) return spawn(command, args, vars);
+    if (args[0] !== join(ROOT, "scripts/db/migrate-locked.ts")) throw Error(DEMO_REFUSAL);
+    return spawn(command, [join(ROOT, "infra/neon-demo/locked.ts"), ...args.slice(1)], vars);
+  };
   const bin = pgBinDir(env);
   if (bin === undefined) return refuse("nema psql-a; postavi DUCTURA_PG_BIN_DIR");
 

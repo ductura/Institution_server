@@ -84,3 +84,32 @@ describe("isolated demo 1.518.0", () => {
     }
   });
 });
+
+it("stops a 617 to 618 race under the migration lock before dbmate starts", async () => {
+  const { EventEmitter } = await import("node:events");
+  const { runLocked } = await import("../../scripts/db/index.ts");
+  const { checkLockedPrefix } = await import("./locked.ts");
+  const calls: string[] = [];
+  const client = Object.assign(new EventEmitter(), {
+    query: async (sql: string) => {
+      calls.push(sql);
+      return { rows: Array.from({ length: 618 }, () => ({ version: "changed" })) };
+    },
+    end: async () => {
+      calls.push("closed");
+    },
+  });
+  const start = vi.fn(() => {
+    throw Error("must not start");
+  });
+  expect(
+    await runLocked({
+      connect: async () => client,
+      beforeStart: checkLockedPrefix,
+      start,
+      log: vi.fn(),
+    }),
+  ).toBe(1);
+  expect(start).not.toHaveBeenCalled();
+  expect(calls.join(" ")).toMatch(/pg_advisory_lock.*SELECT version.*closed/);
+});

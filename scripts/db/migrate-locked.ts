@@ -51,6 +51,7 @@ export type LockedChild = EventEmitter & {
 export type RunLockedOptions = {
   connect: () => Promise<LockClient>;
   start: () => LockedChild;
+  beforeStart?: (client: LockClient) => Promise<void>;
   signal?: AbortSignal;
   heartbeatMs?: number;
   lockTimeoutMs?: number;
@@ -148,6 +149,7 @@ function within(promise: Promise<unknown>, ms: number): Promise<boolean> {
 export async function runLocked({
   connect,
   start,
+  beforeStart,
   signal,
   heartbeatMs = 5000,
   lockTimeoutMs = 600_000,
@@ -231,6 +233,19 @@ export async function runLocked({
     return 1;
   }
 
+  if (beforeStart) {
+    try {
+      await beforeStart(client);
+    } catch {
+      log("Migration state could not be verified under lock. Refusing to start dbmate.");
+      await finish();
+      return 1;
+    }
+    if (failed || signal?.aborted) {
+      await finish();
+      return 1;
+    }
+  }
   const running = start();
   child = running;
   let pending: number | null = null;
@@ -288,7 +303,10 @@ export function parseArgs(argv: string[]): { database: Database; url: string } |
   return mismatch ?? { database, url: rest[1] };
 }
 
-async function main(argv: string[]): Promise<number> {
+export async function migrationMain(
+  argv: string[],
+  beforeStart?: RunLockedOptions["beforeStart"],
+): Promise<number> {
   const parsed = parseArgs(argv);
   if (typeof parsed === "string") {
     console.error(parsed);
@@ -306,6 +324,7 @@ async function main(argv: string[]): Promise<number> {
   process.on("SIGINT", forward);
   process.on("SIGTERM", forward);
   return runLocked({
+    beforeStart,
     connect: () => connectLockClient(url, { signal: controller.signal }),
     signal: controller.signal,
     start: () => {
@@ -316,7 +335,7 @@ async function main(argv: string[]): Promise<number> {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  void main(process.argv.slice(2)).then((code) => {
+  void migrationMain(process.argv.slice(2)).then((code) => {
     process.exit(code);
   });
 }

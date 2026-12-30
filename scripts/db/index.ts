@@ -42,6 +42,7 @@ export { newMigration, nextVersion, openPrVersions, refVersions } from "./new-mi
 export type { Runner } from "./new-migration.ts";
 export { planMoves, renumber } from "./renumber-migrations.ts";
 export {
+  migrationMain,
   dbmateArgs,
   dbmateBinary,
   LOCK_KEY,

@@ -77,6 +77,7 @@ node infra/neon-demo/osvjezi.ts --stanje
    točku, stvori novu granu `prije-1518-02fbfbe7` iz trenutačnog stanja
    grane demo. Pričekaj da bude spremna i provjeri izvornu granu i vrijeme.
    Ako je ime već zauzeto, stani. Staru granu prije-2212 sačuvaj.
+   Nakon zaključavanja migracije ponovno se provjerava točan redoslijed svih 617 verzija. Promjena stanja prekida postupak prije pokretanja dbmatea u oba načina rada.
 3. Potvrdi točno ime nove grane. Skripta vodi zaključanu migraciju i
    provjeru obiju baza. Uz javni ključ age koristi release:migrate
    sa šifriranom kopijom. Bez njega koristi migrate-locked.ts.
