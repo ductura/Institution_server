@@ -39,13 +39,17 @@ const signer: SigningKeyProvider = {
   publicVerificationKey: () => Promise.reject(new Error("unused")),
 };
 
-function setup(rows: { actor?: unknown; request?: unknown[] } = {}) {
+function setup(rows: { actor?: unknown; request?: unknown[]; record?: () => unknown[] } = {}) {
   const queries: string[] = [];
   const withActor = vi.fn(
     async (_token: string | null, fn: (tx: ActorTransaction) => Promise<unknown>) => {
       const tx: ActorTransaction = {
         async query(text) {
           queries.push(text);
+          if (text.includes("read_submission_record") && rows.record) {
+            const result = rows.record();
+            return { rows: result as never[], rowCount: result.length };
+          }
           const result = text.includes("current_user_id")
             ? [{ user_id: "actor" in rows ? rows.actor : "00000000-0000-4000-8000-0000000000e1" }]
             : (rows.request ?? []);
@@ -161,6 +165,34 @@ describe("POST /api/submission", () => {
     expect([response.status, await response.json()]).toEqual([status, body]);
     expect(queries.some((text) => text.includes("record_submission"))).toBe(false);
     expect(JSON.stringify(log.mock.calls)).not.toContain("dokument-1");
+  });
+
+  it("3-R07: a first request and retries cannot submit while the record is unreadable", async () => {
+    const row = { outcome: "requested", submission_request_id: REQUEST_ID, revision: "2" };
+    const record = vi
+      .fn<() => unknown[]>()
+      .mockImplementationOnce(() => {
+        throw new Error("offline");
+      })
+      .mockReturnValueOnce([{ outcome: "found", segment_count: 1, segments: [] }])
+      .mockReturnValueOnce([{ outcome: "unavailable" }]);
+    const { deps, queries, log } = setup({ request: [row], record });
+    const sign = vi.fn(signer.sign);
+    for (const outcome of ["requested", "existing", "existing"]) {
+      row.outcome = outcome;
+      const response = await handleSubmissionRequest(post(BODY), {
+        ...deps,
+        signer: { ...signer, sign },
+      });
+      expect([response.status, await response.json()]).toEqual([
+        503,
+        { status: "unavailable", stage: "record" },
+      ]);
+    }
+    expect(record).toHaveBeenCalledTimes(3);
+    expect(queries.some((sql) => sql.includes("record_submission"))).toBe(false);
+    expect(sign).not.toHaveBeenCalled();
+    expect(JSON.stringify(log.mock.calls)).not.toContain("offline");
   });
 
   it("takes revision 0 to the database, which blocks a work with nothing saved as no_evidence", async () => {
