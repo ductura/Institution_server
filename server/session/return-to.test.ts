@@ -17,6 +17,19 @@ const ATTACKS = [
   "/\u0000",
   "/\ud800",
   "/api/auth/login",
+  // Only the literal mobile landing page is a return target, never a subtree.
+  "/app/mobile/api",
+  "/app/mobile/doc/123",
+  "/app/mobile//",
+  "/app/mobile?next=/aplikacija",
+  "/app/mobile/#fragment",
+  "/app/mobile/.",
+  "/app/mobile/foo/..",
+  "/app/%6dobile",
+  "/app/mobile%2F",
+  "/app/mobilex",
+  "/app/mobile/../mobile",
+  "/app/mobile/../../api",
   // Outside /aplikacija and /administracija (D-318).
   "/rad",
   "/aplikacijax",
@@ -79,6 +92,8 @@ describe("safeReturnTo", () => {
 
   it.each([
     ["/aplikacija/rad?x=1", "/aplikacija/rad?x=1"],
+    ["/app/mobile", "/app/mobile"],
+    ["/app/mobile/", "/app/mobile"],
     ["/aplikacija", "/aplikacija"],
     ["/aplikacija/", "/aplikacija/"],
     ["/administracija/", "/administracija/"],
