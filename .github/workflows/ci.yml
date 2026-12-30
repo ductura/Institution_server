@@ -598,9 +598,6 @@ jobs:
 
   ci-ok:
     name: ci-ok
-    permissions:
-      contents: read
-      actions: read
     needs: [scope, checks, database]
     if: always()
     runs-on: ubuntu-latest
@@ -633,10 +630,9 @@ jobs:
 
       - name: Waiting time and execution time
         if: ${{ !cancelled() }}
-        env:
-          GH_TOKEN: ${{ github.token }}
+        # Public job metadata only. No token outside scope, even on a rate limit.
         run: |
-          if ! timeout 8 gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" |
+          if ! curl --max-time 8 -fsS "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" |
             jq -r '
               [.jobs[] | select(.started_at and .completed_at and .created_at and .conclusion != "skipped")
                 | {name, wait: ((.started_at|fromdate) - (.created_at|fromdate)),

@@ -557,10 +557,8 @@ describe("ci.yml", () => {
 
   it("reads only, and never runs on pull_request_target", () => {
     expect(CI).not.toMatch(/pull_request_target|workflow_run|write-all|: write\b/);
-    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(4);
-    expect(job("ci-ok")).toContain(
-      "\n    permissions:\n      contents: read\n      actions: read\n",
-    );
+    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(3);
+    expect(job("ci-ok")).not.toMatch(/github\.token|secrets\.|GH_TOKEN/);
     expect(job("scope")).toContain(
       "\n    permissions:\n      contents: read\n      actions: read\n      pull-requests: read\n    outputs:",
     );
