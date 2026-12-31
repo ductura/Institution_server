@@ -203,7 +203,6 @@ describe("histories", () => {
           payloadDigestSha256: DIGEST,
           signature: SIG,
           teamConfirmedAt: null,
-          teamMembers: null,
         },
         {
           kind: "withdrawal",
@@ -222,7 +221,7 @@ describe("histories", () => {
     expect(seen.map((s) => s.values)).toEqual([[A], [A], [A]]);
   });
 
-  it("GR-23-SRV: a team's submission carries its members, one's own work and a withdrawal none", async () => {
+  it("GR-23-SRV: a team's submission carries its members, one's own work and a withdrawal do not have the field", async () => {
     const { port: p, seen } = port(
       [{ outcome: "found", allowed: true, dueAt: AT }],
       [
@@ -243,7 +242,13 @@ describe("histories", () => {
         { givenName: null, familyName: null, submitted: true, confirmedAt },
       ],
       undefined,
-      null,
+      undefined,
+    ]);
+    // A client that does not know the field yet never meets it on one's own work.
+    expect(read.status === "read" && read.events.map((e) => "teamMembers" in e)).toEqual([
+      true,
+      false,
+      false,
     ]);
     expect(seen[2]?.text).toContain("app.my_team_submission_members($1::uuid)");
   });

@@ -78,9 +78,9 @@ export type SubmissionHistoryEvent = {
   readonly teamConfirmedAt?: string | null;
   /**
    * The caller's own history only (GR-23-SRV): on a submission of a team, its
-   * members at the click that asked to submit it, else null.
+   * members at the click that asked to submit it; absent from any other.
    */
-  readonly teamMembers?: readonly TeamSubmissionMember[] | null;
+  readonly teamMembers?: readonly TeamSubmissionMember[];
 };
 export type TeamSubmissionMember = {
   readonly givenName: string | null;
@@ -265,7 +265,7 @@ function teamMembersOf(rows: readonly Row[]): ReadonlyMap<string, TeamSubmission
   return teams;
 }
 
-/** An event of the caller's own history: a submission adds what is known of the team, or null. */
+/** An event of the caller's own history: a submission adds what is known of the team. */
 function ownEventOf(
   row: Row,
   teams: ReadonlyMap<string, TeamSubmissionMember[]>,
@@ -275,10 +275,11 @@ function ownEventOf(
     if (row.teamConfirmedAt !== null) throw new Error("invalid submission history row");
     return event;
   }
+  const teamMembers = teams.get(event.submissionId);
   return {
     ...event,
     teamConfirmedAt: row.teamConfirmedAt === null ? null : instantOf(row.teamConfirmedAt),
-    teamMembers: teams.get(event.submissionId) ?? null,
+    ...(teamMembers === undefined ? {} : { teamMembers }),
   };
 }
 

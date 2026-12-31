@@ -365,6 +365,30 @@ describe("the histories", () => {
     await expectAnswer(got, v);
   });
 
+  it("a name as long as the database stores leaves the team its history", async () => {
+    // identity.person_name holds up to 255 characters; one outside the BMP is one of them.
+    const v = MY_HISTORY.find((it) => it.name === "team-history")!;
+    const body = v.response.body;
+    const long = { givenName: "\u{1D49C}".repeat(255), familyName: "P".repeat(255) };
+    reply("studentHistory", () => ({
+      status: "read",
+      withdrawalAllowed: body.withdrawalAllowed,
+      dueAt: body.dueAt,
+      events: (body.events as Record<string, unknown>[]).map((event) => ({
+        ...portEvent(event),
+        teamMembers: (event.teamMembers as object[]).map((member) => ({ ...member, ...long })),
+      })),
+    }));
+    const base = await start();
+    const got = await fetch(
+      `${base}/student/assignments/${v.request.params.assignmentId}/submission/history`,
+      { headers: v.request.headers ?? {} },
+    );
+    expect(got.status).toBe(200);
+    const events = ((await got.json()) as { events: { teamMembers: object[] }[] }).events;
+    expect(events[0]?.teamMembers[0]).toMatchObject(long);
+  });
+
   it.each(THEIR_HISTORY.map((v) => [v.name, v] as const))("teacher vector %s", async (_name, v) => {
     reply("teacherHistory", () => {
       if (v.response.status === 503) throw new Error("izmisljena greska");
