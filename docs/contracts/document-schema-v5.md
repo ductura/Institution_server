@@ -509,14 +509,14 @@ Zato vrijedi redoslijed: WEB prvo preuzima čitač izvora i ispis iz ovog odjelj
 
 Odjeljak 2.13 samo dodaje neobavezna polja, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem. Čitač koji ih ne zna takav rad odbija (`UNKNOWN_FIELD`) i ništa ne prepisuje. Zato bez nove verzije vrijedi isti razlog i isti uvjet kao u odjeljku 11.2: WEB prvo preuzima čitač i ispis navoda, a tek onda šalje `maxWorkSchemaVersion: 5` i nova polja.
 
-`purpose` (R-190) ulazi po istom pravilu od ugovora API-ja 1.523.0. Baza se ne mijenja, a klijent ga šalje tek kad ga poslužitelj prima. Klijent koji ga ne poznaje takav rad ne otvara za uređivanje i polje ne ispušta (odjeljak 11.1, točka 7).
+`purpose` (R-190) ulazi po istom pravilu od ugovora API-ja 1.524.0. Baza se ne mijenja, a klijent ga šalje tek kad ga poslužitelj prima. Klijent koji ga ne poznaje takav rad ne otvara za uređivanje i polje ne ispušta (odjeljak 11.1, točka 7).
 
 ### 11.4 Oblikovanje odlomka i teksta te odjeljci: v5, bez v6
 
 Odjeljci 2.18 do 2.22 i 3 samo dodaju neobavezna polja i oznake, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima, hashem i potpisom. Zlatni vektori zapisani prije ovog dodatka nisu mijenjani i to dokazuju. Baza se ne mijenja. Redoslijed:
 
 1. ugovor, validator, čitač koraka i replay: prvo 2.18 i 3, zatim 2.19 do 2.22;
-2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1` (ugovor API-ja 1.522.0), pa `section`;
+2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1` (ugovor API-ja 1.523.0), pa `section`;
 3. uvoz iz Worda. Dok ne uđe, `(i)` se iz Worda čita kao i., a 1.1 kao 1.; odgovor pregleda uvoza ta dva oblika zato ne objavljuje.
 
 WEB polja i oznake prvo čita i čuva, a šalje ih tek kad je spojen izvoz tog polja iz koraka 2. Točka 7 odjeljka 11.1 (nepoznato polje) vrijedi i ovdje, i za nepoznatu oznaku.

@@ -144,4 +144,8 @@ export {
 export { createSheetCsvRoute, createSheetCsvRouteFor } from "./sheet-csv.ts";
 
 // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work.
-export { createSheetXlsxRoute, createSheetXlsxRouteFor } from "./sheet-xlsx.ts";
+export {
+  createSheetXlsxRoute,
+  createSheetXlsxRouteFor,
+  createVerifiedSheetXlsxRouteFor,
+} from "./sheet-xlsx.ts";

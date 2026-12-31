@@ -48,12 +48,24 @@ const TextAnchor = closed({
 const SuggestionText = Type.String({
   pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,2000}${END}`,
 });
+/**
+ * Why the student owner rejects (E27, 5-M11): 1 to 300 code points, not blank.
+ * The bound keeps the body within the route's 1 KiB, which an existing route
+ * cannot raise: 300 characters of the Basic Multilingual Plane always fit, more
+ * than 239 emoji are 413. NFC, no control character (a line break included) and
+ * no bidi character stay the server's (422).
+ */
+const rejectReason = (description: string) =>
+  Type.String({
+    pattern: `^(?=[\\s\\S]*\\S)(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,300}${END}`,
+    description,
+  });
 const Window = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" });
 const literals = <T extends string>(values: readonly T[]) =>
   Type.Union(values.map((value) => Type.Literal(value)));
 
 /** One suggestion as both sides read it: no person, the time in the P-03 window. */
-const SuggestionView = closed({
+const suggestionView = {
   suggestionId: SuggestionId,
   anchor: TextAnchor,
   text: Type.String(),
@@ -62,6 +74,16 @@ const SuggestionView = closed({
   baseHash: ContentHash,
   createdWindow: Window,
   decidedWindow: Type.Union([Window, Type.Null()]),
+};
+const SuggestionView = closed(suggestionView);
+/** E27: a separate view, because the web refuses an unknown field in the answer it already reads. */
+const SuggestionWithReasonView = closed({
+  ...suggestionView,
+  rejectReason: Type.Optional(
+    rejectReason(
+      "The reason the student owner gave, only on a rejected suggestion that has one; the same for both sides.",
+    ),
+  ),
 });
 
 const COMMON_ERRORS = [
@@ -92,6 +114,25 @@ export const suggestionsList = defineRoute({
       status: 200,
       description: "the suggestions of the work",
       body: closed({ suggestions: Type.Array(SuggestionView, { maxItems: 500 }) }),
+    },
+  ],
+  errors: COMMON_ERRORS,
+});
+
+export const suggestionsListReasons = defineRoute({
+  id: "collaboration.suggestions-list-reasons.post",
+  method: "POST",
+  path: "/api/v1/suggestions/list-with-reasons",
+  inventory: "app/api/suggestions/list-with-reasons/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The text suggestions of a work as suggestions/list answers them, with rejectReason on a rejected suggestion whose student owner gave a reason (E27). The field is absent, never null, when there is none; the student owner and every teacher of the work read the same reason. The body, the order, the bound and the refusals are those of suggestions/list, which stays as it is.",
+  request: suggestionsList.request,
+  responses: [
+    {
+      status: 200,
+      description: "the suggestions of the work, with the reasons of the rejected ones",
+      body: closed({ suggestions: Type.Array(SuggestionWithReasonView, { maxItems: 500 }) }),
     },
   ],
   errors: COMMON_ERRORS,
@@ -183,7 +224,14 @@ export const suggestionsReject = defineRoute({
   request: {
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ suggestionId: SuggestionId }),
+    body: closed({
+      suggestionId: SuggestionId,
+      reason: Type.Optional(
+        rejectReason(
+          "E27: why the student owner rejects, one line of 1 to 300 characters, not blank. The teachers of the work read it as rejectReason in suggestions/list-with-reasons. An invalid one is 422 and the suggestion stays pending.",
+        ),
+      ),
+    }),
   },
   responses: [{ status: 204, description: "rejected" }],
   errors: [...COMMON_ERRORS, error(403, "forbidden"), error(409, "conflict")],
@@ -233,6 +281,7 @@ export const suggestionsOrigins = defineRoute({
 
 export const collaborationSuggestionsRoutes = [
   suggestionsList,
+  suggestionsListReasons,
   suggestionsPost,
   suggestionsAccept,
   suggestionsReject,

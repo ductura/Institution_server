@@ -34,7 +34,7 @@ function levelOf(style: Item["style"], level: number, start = 1, own?: Item) {
   const [format, usual] = FORMATS[style];
   const box = own?.kind === "bullet" ? own.ownMarker : undefined;
   const text = own && box ? xmlEscape(own.marker) : usual;
-  const marker = format === "bullet" ? text : text.replace("%", `%${level + 1}`);
+  const marker = format === "bullet" ? text : text.replaceAll("%", `%${level + 1}`);
   const left = 567 + 360 * level;
   return `<w:lvl w:ilvl="${level}"><w:start w:val="${start}"/><w:numFmt w:val="${format}"/><w:lvlText w:val="${marker}"/><w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="${left}"/></w:tabs><w:ind w:left="${left}" w:hanging="283"/></w:pPr>${box === "checkbox" ? CHECKBOX_FONT : ""}</w:lvl>`;
 }
