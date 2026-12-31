@@ -452,7 +452,7 @@ describe("another picture is a difference", () => {
   });
   const work = (node: object) =>
     JSON.stringify({
-      schemaVersion: "usageRight" in node ? 5 : 4,
+      schemaVersion: "usageRight" in node || "license" in node ? 5 : 4,
       nodes: [{ type: "paragraph", id: id(1), children: [text("Prije")] }, node],
       sources: [],
     });
@@ -493,6 +493,13 @@ describe("another picture is a difference", () => {
       replaced,
     ],
     ["with a usage right added", image("a"), image("a", { usageRight: "own" }), replaced],
+    [
+      "with another licence",
+      image("a", { license: "CC0" }),
+      image("a", { license: "CC BY" }),
+      replaced,
+    ],
+    ["with a licence added", image("a"), image("a", { license: "CC0" }), replaced],
     ["and not the same picture", image("a", titled), image("a", titled), same],
     ["and not its width", image("a"), { ...image("a"), widthPercent: 50 }, same],
   ])("%s", (_, before, after, expected) => {

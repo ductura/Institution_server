@@ -35,3 +35,23 @@ describe("usageRight of an image", () => {
     expect(codes(validateDocumentV4(doc(4, { usageRight: "own" })))).toEqual(["UNKNOWN_FIELD"]);
   });
 });
+
+describe("license of an image", () => {
+  it("accepts a text of up to 100 characters and keeps it", () => {
+    for (const license of ["CC BY 4.0", "č".repeat(100)]) {
+      const result = validateDocumentV5(doc(5, { license }));
+      expect(result.ok && result.doc.nodes[0]).toMatchObject({ license });
+    }
+  });
+
+  it.each(["", " CC0", "CC0 ", "a".repeat(101), "a\u0000b", "a\u202eb", null, 1])(
+    "refuses %j",
+    (license) => {
+      expect(codes(validateDocumentV5(doc(5, { license })))).toEqual(["IMAGE_LICENSE_INVALID"]);
+    },
+  );
+
+  it("is not a field of v4", () => {
+    expect(codes(validateDocumentV4(doc(4, { license: "CC0" })))).toEqual(["UNKNOWN_FIELD"]);
+  });
+});

@@ -539,6 +539,7 @@ type Atom = Record<string, unknown> & { type: string };
 /** Field, the atom without it, its value, another value. */
 const FIELDS: [string, Atom, unknown, unknown][] = [
   ["usageRight", IMAGE, "own", "licence"],
+  ["license", IMAGE, "CC BY 4.0", "CC0 1.0"],
   ["alt", IMAGE, "Stupčasti grafikon po gradovima", "Drugi opis"],
   ["columnWidths", TABLE, [60, 140], [150, 50]],
   ["widthPercent", TABLE, 60, 45],
@@ -614,6 +615,10 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "usageRight", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
   },
+  "the schema with the licence of an image": {
+    image: ["alt", "chartSource", "license", "usageRight", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
 };
 /** The attributes of an image as the first v5 schema wrote them. */
 const imageAttrs = ({ id }: { id: string }) => ({
@@ -667,7 +672,7 @@ describe.each(FIELDS)("%s in the v5 replay (ED-POB-64-SRV-2)", (field, bare, val
   });
 
   it("the field is set, changed and taken away, each over the hash of the whole old atom", () => {
-    const every = CLIENTS["the schema with the usage right of an image"]!;
+    const every = CLIENTS["the schema with the licence of an image"]!;
     const next =
       other === undefined ? { ...withField, title: "Naslov" } : { ...plain, [field]: other };
     let state = replayer.load(documentOf(plain));

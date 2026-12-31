@@ -177,6 +177,7 @@ export const VALIDATION_ERROR_CODES = [
   "SOURCE_DATE_INVALID",
   "SOURCE_INTERVIEWER_INVALID",
   "IMAGE_USAGE_RIGHT_INVALID",
+  "IMAGE_LICENSE_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

@@ -1100,6 +1100,9 @@ export type TableLook = {
 export const IMAGE_USAGE_RIGHTS = ["own", "licence", "permission", "publicDomain"] as const;
 export type ImageUsageRight = (typeof IMAGE_USAGE_RIGHTS)[number];
 
+/** §2.7.2: the licence of the picture as the student writes it, printed with its source. */
+export const MAX_IMAGE_LICENSE_CODE_POINTS = 100;
+
 /** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
@@ -1119,6 +1122,7 @@ export type ImageNodeV5 = ImageNode & {
   wrap?: true;
   chartSource?: ChartSource;
   usageRight?: ImageUsageRight;
+  license?: string;
 };
 
 /** The lines of `underlineStyle` (v5 §3); a plain single line without a colour is `underline`. */

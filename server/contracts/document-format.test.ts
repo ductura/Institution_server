@@ -32,6 +32,7 @@ describe("document/format-v5.json", () => {
       bulletListStyles: ["disc", "circle", "square", "dash"],
       maxListStart: 32767,
       maxImageAltCodePoints: 500,
+      maxImageLicenseCodePoints: 100,
       columnWidthUnit: 100,
       minColumnWidth: 10,
       minTableWidthPercent: 20,

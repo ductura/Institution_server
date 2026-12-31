@@ -24,6 +24,7 @@ export type DocumentFormatV5 = {
   readonly maxListStart: number;
   /** Longest `alt` of an image, in code points. */
   readonly maxImageAltCodePoints: number;
+  readonly maxImageLicenseCodePoints: number;
   /** One column of equal width in `columnWidths`; the widths add up to this times the columns. */
   readonly columnWidthUnit: number;
   readonly minColumnWidth: number;
@@ -125,6 +126,7 @@ const KEYS = [
   "maxCitationAffixCodePoints",
   "maxCitationAlso",
   "maxImageAltCodePoints",
+  "maxImageLicenseCodePoints",
   "maxListStart",
   "maxParagraphIndent",
   "maxRowHeightPt",
@@ -241,6 +243,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     bulletListStyles: words("bulletListStyles"),
     maxListStart: count("maxListStart", 1),
     maxImageAltCodePoints: count("maxImageAltCodePoints", 1),
+    maxImageLicenseCodePoints: count("maxImageLicenseCodePoints", 1),
     columnWidthUnit: count("columnWidthUnit", 1),
     minColumnWidth: count("minColumnWidth", 1),
     minTableWidthPercent: count("minTableWidthPercent", 1),

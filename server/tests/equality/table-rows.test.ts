@@ -23,6 +23,7 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licenca:",
   citations: {
     citedAfter: "cit. prema",
     missingSource: "(izvor nije u popisu)",
