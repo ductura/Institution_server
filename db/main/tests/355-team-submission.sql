@@ -67,6 +67,15 @@ CREATE FUNCTION pg_temp.confirmations(p_actor text) RETURNS text LANGUAGE sql AS
     SELECT count(*) || '|' || coalesce(string_agg(c.submission_id || '@' || c.confirmed_at, ','), '-')
       FROM app.my_team_submission_confirmations({z1}) c $q$)
 $$;
+-- GR-23-SRV: who submitted and the members with the time of confirmation: name:submitted:the time of the click.
+CREATE FUNCTION pg_temp.members(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT CASE WHEN r = '-' THEN r ELSE replace(r, (SELECT requested_at::text FROM evidence.submission
+                                                     WHERE assignment_id = pg_temp.id('z1')), 'click') END
+    FROM (SELECT pg_temp.ask(p_actor, $q$
+      SELECT coalesce(string_agg(concat_ws(':', coalesce(given_name || ' ' || family_name, '?'), submitted, confirmed_at), ', '
+                                 ORDER BY family_name), '-')
+        FROM app.my_team_submission_members({z1}) $q$) AS r) x
+$$;
 -- The teacher's acceptance of the live submission; with an expected id, the decision.
 CREATE FUNCTION pg_temp.acceptance(p_actor text, p_expected text DEFAULT NULL) RETURNS text LANGUAGE sql AS $$
   SELECT CASE WHEN r ~ '^ZD[0-9]{3}: ' THEN substr(r, 1, 5) ELSE r END
@@ -113,6 +122,12 @@ SELECT ok(NOT EXISTS (
   CROSS JOIN unnest(ARRAY['app.my_team_submission_confirmations(uuid)', 'app.team_submission_acts_for(uuid,uuid,uuid)']) AS f
   WHERE has_function_privilege(r, f, 'EXECUTE')
 ), 'no other runtime role calls them');
+-- GR-23-SRV: the names go out only through the reader for the team's current members.
+SELECT is((SELECT string_agg(concat_ws(':', r, has_function_privilege(r, 'app.my_team_submission_members(uuid)', 'EXECUTE'),
+                                       has_function_privilege(r, 'app.work_team_member_names(uuid)', 'EXECUTE')), ',' ORDER BY r)
+             FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence']) AS r),
+  'ductus_app:t:f,ductus_auth:f:f,ductus_evidence:t:t,ductus_retention:f:f,ductus_worker:f:f',
+  'the web role reads the members only through the check of the relation');
 
 -- The team: Ana, Dora and Nina; Ana's work becomes the team's document at revision 1.
 SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM app.team_action({z1}, 'create', NULL) $$), 'ok', 'Ana creates a team');
@@ -321,6 +336,15 @@ SELECT is(pg_temp.ask(a.who, $$ SELECT state FROM app.my_submission_state({z1}) 
 FROM (VALUES ('nina'), ('boris')) AS a (who);
 SELECT is(pg_temp.confirmations(a.who), '0|-', a.who || ' has no confirmation')
 FROM (VALUES ('nina'), ('boris'), ('vesna')) AS a (who);
+SELECT is(pg_temp.members(a.who), 'Dora Babić:t:click, Ana Horvat:f:click',
+  a.who || ' reads that Dora submitted and both confirmations with the server time')
+FROM (VALUES ('ana'), ('dora')) AS a (who);
+SELECT is(pg_temp.members(a.who), '-', a.who || ', who left, has no team or teaches, reads no member')
+FROM (VALUES ('nina'), ('boris'), ('vesna')) AS a (who);
+SAVEPOINT erased_name;
+DELETE FROM identity.person_name WHERE user_id = pg_temp.id('dora');
+SELECT is(pg_temp.members('ana'), 'Ana Horvat:f:click, ?:t:click', 'a member without a stored name stays, without the name');
+ROLLBACK TO erased_name;
 
 -- The acceptance: the teacher decides, every current member reads it, no member decides.
 SELECT is(pg_temp.acceptance(a.who), 'false', a.who || ' reads that the team''s submission is not accepted yet')
@@ -342,6 +366,8 @@ SELECT is(pg_temp.code('boris', format($$ SELECT 1 FROM app.team_action({z1}, 'j
 SELECT is(pg_temp.confirmations('boris'), '0|-', 'he has no confirmation of a submission made before he joined');
 SELECT is(pg_temp.history('boris'), 'submission:1:1:true', 'but reads the team''s submission as a current member');
 SELECT is((SELECT count(*)::integer FROM evidence.team_submission_member), 2, 'and no row was added for him');
+SELECT is(pg_temp.members('boris'), 'Dora Babić:t:click, Ana Horvat:f:click',
+  'GR-23-SRV: he reads who submitted and who confirmed, himself not among them');
 
 SELECT is(pg_temp.ask('boris', $$ SELECT count(*)::text FROM app.recorded_submission_for_receipt(
     {request}::uuid, {submission}::uuid) $$), '0', 'membership after submission is not confirmation at the click');
@@ -383,6 +409,7 @@ SELECT is(pg_temp.ask('vesna', 'SELECT required::text FROM institution.set_decla
 -- The holder who leaves reads nothing of the team's submission any more.
 SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok',
   'Ana, the holder, leaves the team once the submission is withdrawn');
+SELECT is(pg_temp.members('ana'), '-', 'GR-23-SRV: who left the team reads its members no more');
 SELECT is(pg_temp.request('ana'), 'unauthorized', 'she asks to submit nothing of it');
 SELECT is(pg_temp.ask('iva', $$ SELECT institution.admin_set_retention_rule(NULL, 'essay', 'years', 1, 'closed', 'Popis (test)', NULL)::text $$),
   '', 'then essays are kept 1 year');

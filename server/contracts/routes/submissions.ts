@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { SignedSubmissionReceipt } from "./evidence.ts";
 import { MUTATION_GUARD } from "./shared.ts";
+import { PersonName, WORK_TEAM_SIZE_MAX } from "./work-team.ts";
 
 // SRV-1903 (P-D3, owner decision of 21. 11. 2026): a student withdraws a
 // confirmed submission and submits again (submission.submit.post) while the
@@ -79,11 +80,29 @@ const History = Type.Array(Event, { maxItems: 2000 });
 // NF-S-TIM-DOK-SRV-3: the caller's own history adds, on a submission of a
 // team's shared document, the server time of the caller's own confirmation
 // (null for a submission of one's own work, or one made before joining).
+// GR-23-SRV: and the members of the team at the click that asked to submit it,
+// each with the server time of the confirmation and who made that click; null
+// for a submission of one's own work. Only a current member of the team reads
+// it; the teacher's histories do not carry it (20261231160000).
+const TeamSubmissionMember = closed({
+  /** Null when the person's name is not stored (any more). */
+  givenName: Type.Union([PersonName, Type.Null()]),
+  familyName: Type.Union([PersonName, Type.Null()]),
+  /** Whether this member submitted the work: exactly one of them did. */
+  submitted: Type.Boolean(),
+  confirmedAt: Instant,
+});
 const StudentHistory = Type.Array(
   Type.Union([
     closed({
       ...SubmissionEventFields,
       teamConfirmedAt: Type.Optional(Type.Union([Instant, Type.Null()])),
+      teamMembers: Type.Optional(
+        Type.Union([
+          Type.Array(TeamSubmissionMember, { minItems: 1, maxItems: WORK_TEAM_SIZE_MAX }),
+          Type.Null(),
+        ]),
+      ),
     }),
     WithdrawalEvent,
   ]),
@@ -166,7 +185,7 @@ export const studentSubmissionHistoryGet = defineRoute({
     {
       status: 200,
       description:
-        "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it)",
+        "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it); teamMembers are the members of the team at that click, by family name, each with the server time of the confirmation, and submitted marks the one who submitted (null for one's own work). A member who left the team since is still listed",
       body: closed({ withdrawalAllowed: Type.Boolean(), dueAt: Instant, events: StudentHistory }),
       headers: ["cache-control"],
     },

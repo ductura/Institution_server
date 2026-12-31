@@ -168,6 +168,8 @@ SELECT bag_eq(
             ('app.my_team_work_state(uuid)'),
             -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
             ('app.my_team_submission_confirmations(uuid)'),
+            -- GR-23-SRV: the members of the team's submissions, for its current members.
+            ('app.my_team_submission_members(uuid)'),
             ('app.recorded_submission_for_receipt(uuid,uuid)'),
             ('app.my_hidden_submission_records()'), ('app.my_workspace_works()'),
             -- IDE-F3-SRV-PREDAJA-BLOK: what the word range of the third submission major counts.

@@ -24,7 +24,7 @@ const Id = Type.String({ pattern: `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$
 /** A path or body id: the same shape, either case; a malformed one is the same 404. */
 const IdParam = Type.String({ pattern: `^${Uuid}${END}` });
 /** A name of a person, one line. */
-const PersonName = Type.String({
+export const PersonName = Type.String({
   pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,100}(?<!\\s)${END}`,
 });
 

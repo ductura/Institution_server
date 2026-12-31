@@ -49,6 +49,14 @@ const frozen = (over: Record<string, unknown> = {}) => ({
   signature: null,
   ...over,
 });
+const member = (over: Record<string, unknown> = {}) => ({
+  submissionId: X,
+  givenName: "Izmisljena",
+  familyName: "Osoba",
+  submitted: false,
+  confirmedAt: AT,
+  ...over,
+});
 const event = (over: Record<string, unknown> = {}) => ({
   kind: "submission",
   eventId: X,
@@ -176,6 +184,7 @@ describe("histories", () => {
           teamConfirmedAt: null,
         }),
       ],
+      [],
     );
     expect(await p.studentHistory(TOKEN, A)).toEqual({
       status: "read",
@@ -194,6 +203,7 @@ describe("histories", () => {
           payloadDigestSha256: DIGEST,
           signature: SIG,
           teamConfirmedAt: null,
+          teamMembers: null,
         },
         {
           kind: "withdrawal",
@@ -209,7 +219,51 @@ describe("histories", () => {
         },
       ],
     });
-    expect(seen.map((s) => s.values)).toEqual([[A], [A]]);
+    expect(seen.map((s) => s.values)).toEqual([[A], [A], [A]]);
+  });
+
+  it("GR-23-SRV: a team's submission carries its members, one's own work and a withdrawal none", async () => {
+    const { port: p, seen } = port(
+      [{ outcome: "found", allowed: true, dueAt: AT }],
+      [
+        event({ teamConfirmedAt: AT }),
+        event({ kind: "withdrawal", eventId: W, afterDeadline: null, teamConfirmedAt: null }),
+        event({ eventId: W, submissionId: W, attempt: 2, teamConfirmedAt: null }),
+      ],
+      [
+        member({ givenName: "Izmisljena", familyName: "Prva" }),
+        member({ givenName: null, familyName: null, submitted: true }),
+      ],
+    );
+    const read = await p.studentHistory(TOKEN, A);
+    const confirmedAt = AT.toISOString();
+    expect(read.status === "read" && read.events.map((e) => e.teamMembers)).toEqual([
+      [
+        { givenName: "Izmisljena", familyName: "Prva", submitted: false, confirmedAt },
+        { givenName: null, familyName: null, submitted: true, confirmedAt },
+      ],
+      undefined,
+      null,
+    ]);
+    expect(seen[2]?.text).toContain("app.my_team_submission_members($1::uuid)");
+  });
+
+  it.each([
+    ["an id that is not one", [member({ submissionId: "x", submitted: true })]],
+    ["a given name that is not text", [member({ givenName: 1, submitted: true })]],
+    ["a family name that is not text", [member({ familyName: undefined, submitted: true })]],
+    ["a flag that is not one", [member({ submitted: "t" })]],
+    ["a time that is not an instant", [member({ confirmedAt: "2026-12-20", submitted: true })]],
+    ["nobody who submitted", [member()]],
+    ["two who submitted", [member({ submitted: true }), member({ submitted: true })]],
+  ])("GR-23-SRV: members with %s are thrown", async (_name, members) => {
+    await expect(
+      port(
+        [{ outcome: "found", allowed: true, dueAt: AT }],
+        [event({ teamConfirmedAt: AT })],
+        members,
+      ).port.studentHistory(TOKEN, A),
+    ).rejects.toThrow();
   });
 
   it("NF-S-TIM-DOK-SRV-3: a team's submission carries the caller's confirmation time", async () => {
@@ -217,6 +271,7 @@ describe("histories", () => {
     const { port: p, seen } = port(
       [{ outcome: "found", allowed: true, dueAt: new Date("2026-12-20T22:59:00.000Z") }],
       [event({ teamConfirmedAt: confirmed })],
+      [],
     );
     const read = await p.studentHistory(TOKEN, A);
     expect(read.status === "read" && read.events.map((e) => e.teamConfirmedAt)).toEqual([
@@ -232,7 +287,10 @@ describe("histories", () => {
       event({ teamConfirmedAt: "2026-12-20" }),
     ]) {
       await expect(
-        port([{ outcome: "found", allowed: true, dueAt: AT }], [row]).port.studentHistory(TOKEN, A),
+        port([{ outcome: "found", allowed: true, dueAt: AT }], [row], []).port.studentHistory(
+          TOKEN,
+          A,
+        ),
       ).rejects.toThrow();
     }
   });
@@ -241,6 +299,8 @@ describe("histories", () => {
     const { port: p, seen } = port([event()]);
     const read = await p.teacherHistory(TOKEN, A, S);
     expect(read.status === "read" && "teamConfirmedAt" in read.events[0]!).toBe(false);
+    expect(read.status === "read" && "teamMembers" in read.events[0]!).toBe(false);
+    expect(seen).toHaveLength(1);
     expect(seen[0]?.text).not.toContain("my_team_submission_confirmations");
     expect(read).toMatchObject({ withheld: false });
   });

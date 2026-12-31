@@ -340,6 +340,7 @@ function portEvent(event: Record<string, unknown>) {
     signature: receipt?.signature ?? null,
     // NF-S-TIM-DOK-SRV-3: only the student's history carries it.
     ...("teamConfirmedAt" in event ? { teamConfirmedAt: event.teamConfirmedAt } : {}),
+    ...("teamMembers" in event ? { teamMembers: event.teamMembers } : {}),
   };
 }
 

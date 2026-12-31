@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.530.0",
+    "version": "1.547.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -141594,7 +141594,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it)",
+            "description": "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it); teamMembers are the members of the team at that click, by family name, each with the server time of the confirmation, and submitted marks the one who submitted (null for one's own work). A member who left the team since is still listed",
             "headers": {
               "cache-control": {
                 "schema": { "type": "string" }
@@ -141793,6 +141793,46 @@
                                   {
                                     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                                     "type": "string"
+                                  },
+                                  { "type": "null" }
+                                ]
+                              },
+                              "teamMembers": {
+                                "anyOf": [
+                                  {
+                                    "minItems": 1,
+                                    "maxItems": 6,
+                                    "type": "array",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": ["givenName", "familyName", "submitted", "confirmedAt"],
+                                      "properties": {
+                                        "givenName": {
+                                          "anyOf": [
+                                            {
+                                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,100}(?<!\\s)(?![\\s\\S])",
+                                              "type": "string"
+                                            },
+                                            { "type": "null" }
+                                          ]
+                                        },
+                                        "familyName": {
+                                          "anyOf": [
+                                            {
+                                              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,100}(?<!\\s)(?![\\s\\S])",
+                                              "type": "string"
+                                            },
+                                            { "type": "null" }
+                                          ]
+                                        },
+                                        "submitted": { "type": "boolean" },
+                                        "confirmedAt": {
+                                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
                                   },
                                   { "type": "null" }
                                 ]

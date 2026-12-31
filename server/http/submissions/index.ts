@@ -144,6 +144,7 @@ function wireEvent(event: SubmissionHistoryEvent): unknown {
         afterDeadline: event.afterDeadline,
         receipt,
         teamConfirmedAt: event.teamConfirmedAt,
+        teamMembers: event.teamMembers,
       };
 }
 

@@ -118437,7 +118437,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.530.0",
+        "apiVersion": "1.547.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -118453,7 +118453,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.530.0",
+        "apiVersion": "1.547.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -173715,7 +173715,27 @@
                 "signatureBase64Url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ"
               }
             },
-            "teamConfirmedAt": "2026-12-20T21:14:05.123Z"
+            "teamConfirmedAt": "2026-12-20T21:14:05.123Z",
+            "teamMembers": [
+              {
+                "givenName": "Izmisljena",
+                "familyName": "Prva",
+                "submitted": false,
+                "confirmedAt": "2026-12-20T21:14:05.123Z"
+              },
+              {
+                "givenName": "Izmisljeni",
+                "familyName": "Drugi",
+                "submitted": true,
+                "confirmedAt": "2026-12-20T21:14:05.123Z"
+              },
+              {
+                "givenName": null,
+                "familyName": null,
+                "submitted": false,
+                "confirmedAt": "2026-12-20T21:14:05.123Z"
+              }
+            ]
           }
         ]
       }
