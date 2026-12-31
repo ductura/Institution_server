@@ -6,7 +6,7 @@
 // Roman, 12 pt and 1.5.
 // With no package the page is A4_PAGE itself, so the file stays byte-equal to an export
 // without it.
-import type { FacultyFormat } from "../../domain/index.ts";
+import { JUSTIFIED_SINCE, type FacultyFormat } from "../../domain/index.ts";
 import { A4_PAGE, type PageSetup } from "./docx.ts";
 
 const TWIPS_PER_CM = 1440 / 2.54;
@@ -62,8 +62,21 @@ function captionsOf(format: FacultyFormat): PageSetup["captions"] {
   return { ...(table ? { table: "below" } : {}), ...(figure ? { figure: "above" } : {}) };
 }
 
+/**
+ * IZVOZ-PORAVNANJE-SRV: justified text from the verified rules of the package, whose ids are
+ * justify, justify-2026 and the like. Rules that disagree say nothing. Only from the version of our
+ * printing that knows the rule, so a work submitted under an older one keeps its page.
+ */
+function justifiedOf(format: FacultyFormat): boolean {
+  const id = `${format.profileId}--justify`;
+  const rules = format.rules.filter(
+    (r) => r.status === "verified" && (r.ruleId === id || r.ruleId.startsWith(`${id}-`)),
+  );
+  return rules.length > 0 && rules.every((r) => r.value === true);
+}
+
 /** The page of an export: A4_PAGE without the faculty's rules, else A4 with their shape. */
-function dimensions(format: FacultyFormat | null): PageSetup {
+function dimensions(format: FacultyFormat | null, printVersion: number): PageSetup {
   if (format === null) return A4_PAGE;
   const margins = marginsOf(format);
   const captions = captionsOf(format);
@@ -77,6 +90,7 @@ function dimensions(format: FacultyFormat | null): PageSetup {
     ...(captions === undefined ? {} : { captions }),
     ...(format.tableLines === "three" ? { tableLines: format.tableLines } : {}),
     ...(format.tableWhole === null ? {} : { tableWhole: true as const }),
+    ...(printVersion >= JUSTIFIED_SINCE && justifiedOf(format) ? { justified: true as const } : {}),
     text: {
       font: preferredFont(format.font),
       halfPoints: Math.round(size * 2),
@@ -94,12 +108,16 @@ function preferredFont(value: string | null): string {
   return fonts.slice(0, or < 0 ? fonts.length : or).join(" ") || DEFAULT_FONT;
 }
 
-/** Preserve the unprofiled historical download. The live preview always has page numbers. */
+/**
+ * Preserve the unprofiled historical download. The live preview always has page numbers.
+ * `printVersion` is the one of WorkExportFormat; the page of version 1 when it is left out.
+ */
 export function pageSetupOf(
   profile: FacultyFormat | null,
   target: "general" | "word" | "preview" = "general",
+  printVersion = 1,
 ): PageSetup {
-  const page = dimensions(profile);
+  const page = dimensions(profile, printVersion);
   if (target === "general" || (target === "word" && !profile)) return page;
   const rule = (name: string) =>
     profile?.rules.find(
