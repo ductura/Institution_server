@@ -4859,12 +4859,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },
   },
+  // ED-POB-115: the same invented work, without marker colors.
+  "work.export-choice.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/choice?highlights=none`,
+      as: "nastavnik",
+    },
+  },
   // ED-POB-106: the same invented work with every source listed.
   "work.export-with-uncited.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {
       path: `/api/v1/works/${IDS.document}/export/with-uncited?uncited=all`,
       as: "nastavnik",
+    },
+  },
+  "work.export-pdf-choice.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/assignments/${IDS.assignment}/works/${IDS.document}/export/pdf/choice?highlights=none`,
+      as: "student",
     },
   },
   "work.export-pdf-with-uncited.get": {
@@ -7306,6 +7321,42 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/submission-reconstruction`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.assignment-late-rule.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/late-rule`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { lateSubmissionAllowed: true, consequence: "Izmišljena posljedica." },
+    },
+  },
+  "teacher.assignment-late-rule.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/late-rule`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-late-rule.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/late-rule`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.late-submissions.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/late-submissions`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.late-submissions.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/late-submissions`,
       as: "student",
       method: "GET",
     },

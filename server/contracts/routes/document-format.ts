@@ -73,6 +73,8 @@ export type DocumentFormatV5 = {
   readonly letterSpacingTwips: Bounds;
   /** The blocks that may hold `layout`, its whole numbers with their bounds, and its true or false. */
   readonly layoutBlocks: readonly string[];
+  /** The blocks whose text may hold a `hardBreak` (§2.23). */
+  readonly hardBreakBlocks: readonly string[];
   readonly layoutNumbers: Readonly<Record<string, Bounds>>;
   readonly layoutFlags: readonly string[];
   /** `border` of a `layout`: its `sides` in this order, its `style`, its `width` in eighths of a point. */
@@ -115,6 +117,7 @@ const KEYS = [
   "columnWidthUnit",
   "format",
   "gutterTwips",
+  "hardBreakBlocks",
   "layoutBlocks",
   "layoutFlags",
   "layoutNumbers",
@@ -269,6 +272,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     underlineStyles: words("underlineStyles"),
     letterSpacingTwips: bounds(value.letterSpacingTwips, "letterSpacingTwips"),
     layoutBlocks: names(value.layoutBlocks, "layoutBlocks"),
+    hardBreakBlocks: names(value.hardBreakBlocks, "hardBreakBlocks"),
     layoutNumbers: record("layoutNumbers", (own) => bounds(own, "layoutNumbers")),
     layoutFlags: names(value.layoutFlags, "layoutFlags"),
     borderSides: words("borderSides"),

@@ -41,6 +41,14 @@ export const merlinHr = {
       // Before a locator of another kind (document v5 §2.13).
       locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
       incomplete: "[nepotpuno]",
+      // In the entry of a thesis and an interview (document v5 §2.12.1).
+      sourceKinds: {
+        undergraduate: "završni rad",
+        graduate: "diplomski rad",
+        specialist: "specijalistički rad",
+        doctoral: "doktorski rad",
+        interview: "razgovor",
+      },
     },
     // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
     notes: "Bilješke",

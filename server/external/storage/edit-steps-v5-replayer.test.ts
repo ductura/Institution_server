@@ -555,6 +555,7 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ["note", TABLE, "Podaci su izmišljeni.", "* p < 0,05"],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
+  ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
 ];
 
 /** The canonical document v5 of a paragraph and these atoms. */
@@ -816,6 +817,26 @@ describe("an incomplete source (§2.12)", () => {
     const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
     expect(() => v4.apply(state, event([{ stepType: "sourceSet", source: first }]))).toThrow();
   });
+
+  it("of an added type is replayed beside the old ones, whose bytes stay (§2.12.1)", () => {
+    const S2 = "cccccccc-cccc-4ccc-8ccc-000000000009";
+    const added = {
+      id: S2,
+      type: "caseLaw",
+      title: "Odluka",
+      court: "Sud Primjer",
+      caseNumber: "Primjer-1/2020",
+      decisionDate: "2020-02-29",
+    };
+    const old = replayer.apply(zero(), event([{ stepType: "sourceSet", source: then }]));
+    const state = replayer.apply(old, event([{ stepType: "sourceSet", source: added }]));
+    expect(replayer.toCanonical(state)).toMatchObject({ sources: [then, added] });
+    const removed = replayer.apply(
+      state,
+      event([{ stepType: "sourceRemove", sourceId: S2, removedSha256: hash(added) }]),
+    );
+    expect(hash(replayer.toCanonical(removed))).toBe(hash(replayer.toCanonical(old)));
+  });
 });
 
 describe("a citation of several sources (§2.13)", () => {
@@ -973,5 +994,54 @@ describe("an event applied in parts", () => {
     }).toThrow(/removed_range_hash/);
     expect(boundaries).toBe(2);
     expect(hashes).toBeGreaterThanOrEqual(2 * forms);
+  });
+});
+
+describe("class 115: the line break (§2.23)", () => {
+  const BREAK = { type: "hardBreak" };
+  const children = (state: EditStepsV4Document) =>
+    (canonicalOf(state).nodes[0] as { children: unknown[] }).children;
+  const plain = (value: string, marks: string[] = []) => ({ type: "text", text: value, marks });
+  const broken = () =>
+    play(zero(), (tr) => {
+      tr.insert(1, schema.text("Prvi drugi"));
+      tr.replaceWith(5, 6, schema.nodes.hardBreak!.create());
+    });
+
+  it("goes in, comes back from the document and is written as the client writes it", () => {
+    const { steps, state } = broken();
+    expect(steps[1]).toMatchObject({ slice: { content: [BREAK] } });
+    expect(children(state)).toEqual([plain("Prvi"), BREAK, plain("drugi")]);
+    const canonical = replayer.toCanonical(state);
+    expect(validateDocumentV5(canonical).ok).toBe(true);
+    const loaded = replayer.load(JSON.parse(canonicalizeJcs(canonical)) as JcsJsonValue);
+    expect(loaded.doc.eq(state.doc)).toBe(true);
+  });
+
+  it("is a removed range with its own hash", () => {
+    const { state } = broken();
+    const range = canonicalizeJcs(state.doc.slice(5, 6).toJSON() as JcsJsonValue);
+    expect(range).toBe('{"content":[{"type":"hardBreak"}]}');
+    const removed = play(state, (tr) => tr.delete(5, 6));
+    expect(removed.steps[0]).toMatchObject({ removedSha256: sha256(range) });
+    expect(children(removed.state)).toEqual([plain("Prvidrugi")]);
+    const unsigned = [{ stepType: "replace", from: 5, to: 6 }];
+    expect(() => replayer.apply(state, event(unsigned))).toThrow(/missing_field/);
+  });
+
+  it("takes no mark from a mark over the whole line, and stands in a heading", () => {
+    let { state } = broken();
+    const bold = [{ stepType: "addMark", from: 1, to: 11, mark: { type: "bold" } }];
+    state = replayer.apply(state, event(bold));
+    expect(children(state)).toEqual([plain("Prvi", ["bold"]), BREAK, plain("drugi", ["bold"])]);
+    const { state: titled } = play(zero(), (tr) => {
+      tr.setNodeMarkup(0, schema.nodes.heading!, { nodeId: P0, level: 1 });
+      tr.insert(1, [schema.text("a"), schema.nodes.hardBreak!.create(), schema.text("b")]);
+    });
+    expect(children(titled)).toEqual([plain("a"), BREAK, plain("b")]);
+  });
+
+  it("is no node of the replay of v4", () => {
+    expect(editStepsV4Schema().nodes).not.toHaveProperty("hardBreak");
   });
 });

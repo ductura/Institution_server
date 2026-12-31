@@ -3,8 +3,14 @@
 // so a later correction of the printing changes no submitted work. A new version is first added to
 // the known ones, in the server and in the web; only after both are out does the server record it.
 
-/** The versions this code can print. */
-export const KNOWN_PRINT_VERSIONS: readonly number[] = [1];
+/**
+ * The versions this code can print. 2 (IZVOZ-PORAVNANJE-SRV): the page takes the faculty's verified
+ * rule of justified text (JUSTIFIED_SINCE); nothing else differs from 1.
+ */
+export const KNOWN_PRINT_VERSIONS: readonly number[] = [1, 2];
+
+/** The first version whose page takes the faculty's rule of justified text. */
+export const JUSTIFIED_SINCE = 2;
 
 /** The version a submission is made under now, and a work in progress is printed under. */
 export const RECORDED_PRINT_VERSION = 1;

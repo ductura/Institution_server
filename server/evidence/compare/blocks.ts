@@ -54,7 +54,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** The text of one block: its text children joined; other inline nodes add nothing. */
+/** The text of one block: its text children joined, a line break as a line feed; other inline nodes add nothing. */
 function textOf(children: unknown): string | null {
   if (!Array.isArray(children)) return null;
   let text = "";
@@ -63,7 +63,7 @@ function textOf(children: unknown): string | null {
     if (child.type === "text") {
       if (typeof child.text !== "string") return null;
       text += child.text;
-    }
+    } else if (child.type === "hardBreak") text += "\n";
   }
   return text;
 }

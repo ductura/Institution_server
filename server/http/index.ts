@@ -380,6 +380,7 @@ export {
   createVerifiedSheetXlsxRouteFor,
   createWorkPdfRouteFor,
   createWorkPdfWithUncitedRouteFor,
+  createWorkPdfChoiceRouteFor,
   type SubmissionPackageRouteDeps,
 } from "./export/index.ts";
 export {
@@ -501,6 +502,7 @@ export {
   createWorkAccommodationRoutesFor,
   type WorkAccommodationPort,
 } from "./work-accommodation.ts";
+export { createLateRuleRoutes, createLateRuleRoutesFor } from "./late-rule/index.ts";
 export { createLateSubmissionRoutes, createLateSubmissionRoutesFor } from "./late-submission.ts";
 export {
   createSubmissionReconstructionRoutes,
@@ -826,6 +828,7 @@ export {
   createWorkExportRoute,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
+  createWorkExportChoiceRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

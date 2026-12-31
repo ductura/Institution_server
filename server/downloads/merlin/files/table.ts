@@ -50,7 +50,7 @@ export type TableLayout = {
   readonly offset?: number;
   readonly size: number;
   readonly line: number;
-  /** v5 §2.23: no lines beside the columns. */
+  /** v5 §2.25: no lines beside the columns. */
   readonly noVertical?: true;
 };
 

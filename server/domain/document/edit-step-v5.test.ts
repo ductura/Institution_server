@@ -214,6 +214,8 @@ const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
   ["widthPercent", table({ widthPercent: 60 })],
   ["rowHeights", table({ rowHeights: [24] })],
@@ -273,7 +275,7 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["wrap", image({ align: "center", wrap: true })],
       ["wrap", image({ landscape: true, wrap: true })],
       ["chartSource", image({ chartSource: null })],
-      ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
+      ["chartSource", image({ chartSource: { ...CHART, kind: "area" } })],
       ["columnWidths", table({ columnWidths: null })],
       ["columnWidths", table({ columnWidths: [100] })],
       ["columnWidths", table({ columnWidths: [100, 101] })],
@@ -532,5 +534,30 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
     }
     const stray = { level: 1, section: { ...SECTION, margin: 1 } };
     expect(refused(v5(markup("heading", stray)))).not.toBe("accepted");
+  });
+});
+
+describe("the line break in a step (§9 t. 9)", () => {
+  const BREAK = { type: "hardBreak" };
+
+  it("is read between text and in a block, and only in v5", () => {
+    const step = insert([text([]), BREAK, text([])]);
+    expect(v5(step)).toEqual({ ok: true, steps: [step] });
+    const heading = {
+      type: "heading",
+      attrs: { nodeId: null, level: 1 },
+      content: [text([]), BREAK],
+    };
+    expect(v5(insert([heading]), assignId).ok).toBe(true);
+    expect(refused(v4(step))).toBe("invalid_node");
+  });
+
+  it("is refused with attributes or marks, in code and in a footnote", () => {
+    expect(refused(v5(insert([{ ...BREAK, attrs: {} }])))).toBe("unknown_field");
+    expect(refused(v5(insert([{ ...BREAK, marks: [{ type: "bold" }] }])))).toBe("unknown_field");
+    const code = { type: "codeBlock", attrs: { nodeId: null }, content: [BREAK] };
+    expect(refused(v5(insert([code])))).toBe("invalid_node");
+    const footnote = { type: "footnote", text: "Izmišljeno.", content: [BREAK] };
+    expect(refused(v5(insert([footnote])))).toBe("invalid_node");
   });
 });

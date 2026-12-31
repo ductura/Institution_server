@@ -50,6 +50,16 @@ describe("blocksOf", () => {
     ).toStrictEqual([p("Prije poslije")]);
   });
 
+  it("reads a line break of v5 as a line feed, so putting one in is a change", () => {
+    const of = (...children: unknown[]) =>
+      blocksOf(
+        JSON.stringify({ schemaVersion: 5, nodes: [{ type: "paragraph", id: ID, children }] }),
+      );
+    expect(of(text("Prije"), { type: "hardBreak" }, text("poslije"))).toStrictEqual([
+      p("Prije\nposlije"),
+    ]);
+  });
+
   it("shows every block of v4 and v5 with no kind of its own as text, one block for one node", () => {
     const line = (value: string) => ({ type: "paragraph", id: ID, children: [text(value)] });
     const nodes = [

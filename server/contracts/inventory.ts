@@ -293,6 +293,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-115: the exports with the student's choices; Ductus has no such routes.
+  "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/choice/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/works/[documentId]/export/choice/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063084126",
@@ -1171,6 +1180,23 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/late-submission/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055",
+  },
+  // 5-M21-SRV: the rule about a late submission, with the teacher's text and since when it stands.
+  "app/api/teacher/assignments/[assignmentId]/late-rule/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
+  },
+  "app/api/student/assignments/[assignmentId]/late-rule/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/late-submissions/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
+  },
+  "app/api/student/assignments/[assignmentId]/late-submissions/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
   },
   // SRV-IZJAVA-PITANJE (Ductus#2055 c.7114546002, owner decision of 23. 11. 2026): the
   // teacher's optional question with the declaration.

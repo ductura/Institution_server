@@ -128,7 +128,7 @@ describe("a table in the PDF of the Merlin package", () => {
     expect(to).toBeCloseTo(LEFT + TEXT_WIDTH, 0);
   });
 
-  it("without vertical lines keeps those of the rows, and the note stands above the source (v5 §2.23, §2.24)", async () => {
+  it("without vertical lines keeps those of the rows, and the note stands above the source (v5 §2.25, §2.26)", async () => {
     const [page] = await pagesOf([
       table({ lineStyle: "noVertical", note: "* p < 0,05", source: "vlastita obrada" }),
     ]);

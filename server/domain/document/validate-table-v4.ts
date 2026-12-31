@@ -165,7 +165,7 @@ export function validateTable(
   };
 }
 
-/** v5 §2.23 and §2.24: neither depends on the rows. Lines of every row and column are the absence. */
+/** v5 §2.25 and §2.26: neither depends on the rows. Lines of every row and column are the absence. */
 function linesAndNote(
   raw: Raw,
   path: string,
