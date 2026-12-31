@@ -5685,12 +5685,26 @@ export type Operations = {
     success: { status: 201; body: { "explanationId": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "work.export-choice.get": {
+    params: { "documentId": string };
+    query: { "highlights"?: "keep" | "none"; "uncited"?: string; "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.export-odt.get": {
     params: { "documentId": string };
     query: { "versionId"?: string };
     body: undefined;
     success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string; "content-disposition"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "work.export-pdf-choice.get": {
+    params: { "assignmentId": string; "documentId": string };
+    query: { "highlights"?: "keep" | "none"; "uncited"?: string };
+    body: undefined;
+    success: { status: 200; body: { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdf"; "reportHash": null; "docxBase64": string; "noticeKey": "workExport.plainPdf" } | { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdfa-2u"; "reportHash": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "work.export-pdf-with-uncited.get": {
     params: { "assignmentId": string; "documentId": string };
