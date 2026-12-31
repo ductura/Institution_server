@@ -93,18 +93,21 @@ BEGIN
 END
 $$;
 
--- The student's choice at a moment, or now if p_at is null.
+-- The student's choice at a moment, or now if p_at is null. The institution is
+-- the one of the assignment, so no caller names it.
 CREATE FUNCTION institution.work_citation_style_choice_at(
-  p_institution_id uuid, p_assignment_id uuid, p_student_id uuid, p_at timestamptz
+  p_assignment_id uuid, p_student_id uuid, p_at timestamptz
 ) RETURNS text
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  SELECT c.style FROM institution.work_citation_style_choice c
-   WHERE c.institution_id = p_institution_id AND c.assignment_id = p_assignment_id AND c.student_id = p_student_id
+  SELECT c.style
+    FROM institution.assignment a
+    JOIN institution.work_citation_style_choice c ON c.assignment_id = a.id AND c.institution_id = a.institution_id
+   WHERE a.id = p_assignment_id AND c.student_id = p_student_id
      AND (p_at IS NULL OR c.chosen_at <= p_at)
    ORDER BY c.id DESC LIMIT 1
 $$;
-REVOKE ALL ON FUNCTION institution.work_citation_style_choice_at(uuid, uuid, uuid, timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.work_citation_style_choice_at(uuid, uuid, timestamptz) FROM PUBLIC;
 
 -- 3. The chosen style of one work, for whoever may export it: the student and
 -- the teacher or mentor get the same answer. student_style: the choice of the
@@ -144,7 +147,7 @@ BEGIN
   RETURN QUERY SELECT 'found'::text, coalesce(
     institution.assignment_template_style(v_scope.institution_id, v_scope.assignment_id, v_at),
     settings.institution_chosen_citation_style(v_scope.institution_id, v_at)),
-    institution.work_citation_style_choice_at(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id, v_at);
+    institution.work_citation_style_choice_at(v_scope.assignment_id, v_scope.principal_id, v_at);
 END
 $$;
 REVOKE ALL ON FUNCTION app.work_chosen_citation_style(text, uuid) FROM PUBLIC;
@@ -182,7 +185,7 @@ BEGIN
      OR settings.institution_chosen_citation_style(v_scope.institution_id, NULL) IS NOT NULL THEN
     RETURN 'conflict';
   END IF;
-  IF institution.work_citation_style_choice_at(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id, NULL)
+  IF institution.work_citation_style_choice_at(v_scope.assignment_id, v_scope.principal_id, NULL)
      IS DISTINCT FROM p_style THEN
     INSERT INTO institution.work_citation_style_choice (institution_id, assignment_id, student_id, style)
     VALUES (v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id, p_style);
@@ -210,7 +213,7 @@ END
 $$;
 DROP FUNCTION app.set_work_citation_style(text, text);
 DROP FUNCTION app.work_chosen_citation_style(text, uuid);
-DROP FUNCTION institution.work_citation_style_choice_at(uuid, uuid, uuid, timestamptz);
+DROP FUNCTION institution.work_citation_style_choice_at(uuid, uuid, timestamptz);
 DROP TABLE institution.work_citation_style_choice;
 DROP FUNCTION institution.refuse_work_citation_style_choice_change();
 DROP FUNCTION settings.institution_chosen_citation_style(uuid, timestamptz);

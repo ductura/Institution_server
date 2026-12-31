@@ -1040,7 +1040,7 @@ SELECT bag_eq(
     'work_rules_choice_clears_export()',
     -- FAK-4-SRV: the student's choice of a citation style (566-work-chosen-citation-style.sql).
     'refuse_work_citation_style_choice_change()',
-    'work_citation_style_choice_at(p_institution_id uuid, p_assignment_id uuid, p_student_id uuid, p_at timestamp with time zone)',
+    'work_citation_style_choice_at(p_assignment_id uuid, p_student_id uuid, p_at timestamp with time zone)',
     -- POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets (351-feedback-snippet.sql).
     'is_feedback_snippet_text(p_body text)',
     'check_feedback_snippet_course(p_course_id uuid)',

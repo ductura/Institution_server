@@ -191,7 +191,7 @@ SELECT is((SELECT concat_ws(' ', p.provolatile, p.prosecdef, pg_get_userbyid(p.p
 SELECT is(has_function_privilege(r.role, f.sig, 'EXECUTE'), r.may AND f.sig LIKE 'app.%', r.role || ' on ' || f.sig)
   FROM (VALUES ('ductus_app', true), ('ductus_test_stranger', false), ('ductus_auth', false), ('ductus_worker', false)) AS r (role, may)
   CROSS JOIN (VALUES ('app.work_chosen_citation_style(text,uuid)'), ('app.set_work_citation_style(text,text)'),
-                     ('institution.work_citation_style_choice_at(uuid,uuid,uuid,timestamptz)'), ('settings.institution_chosen_citation_style(uuid,timestamptz)')) AS f (sig);
+                     ('institution.work_citation_style_choice_at(uuid,uuid,timestamptz)'), ('settings.institution_chosen_citation_style(uuid,timestamptz)')) AS f (sig);
 
 SELECT * FROM finish();
 ROLLBACK;
