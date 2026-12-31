@@ -3085,6 +3085,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
   },
+  // ED-NOV-05-SRV: a second own work of the student against the submitted one.
+  "student.work-own-reuse.get": {
+    before: SUBMIT_STEPS,
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.works.push({
+        ...work,
+        documentId: "rad-demo-drugi",
+        state: "in_progress",
+        submittedAt: null,
+        submissionReceipt: null,
+        submittedDocument: null,
+      });
+    },
+    request: {
+      path: `/api/v1/student/works/rad-demo-drugi/own-reuse/${IDS.document}`,
+      as: "student",
+    },
+  },
   // NF-PORTFELJ: the owner's portfolio of the seeded, submitted work.
   "student.process-portfolio.post": {
     before: SUBMIT_STEPS,
@@ -3919,6 +3938,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
+  },
+  // OC-4: the weights and points beside the criteria.
+  "teacher.assignment-rubric-scale.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/scale`,
+      as: "nastavnik",
+    },
+  },
+  "student.assignment-rubric-scale.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/scale`, as: "student" },
   },
   // RUBRIKA-STATISTIKA-SRV: the fake counts no marks; the changes are those of its own replacements.
   "teacher.assignment-rubric-stats.get": {
@@ -4859,12 +4888,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },
   },
+  // ED-POB-115: the same invented work, without marker colors.
+  "work.export-choice.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/choice?highlights=none`,
+      as: "nastavnik",
+    },
+  },
   // ED-POB-106: the same invented work with every source listed.
   "work.export-with-uncited.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {
       path: `/api/v1/works/${IDS.document}/export/with-uncited?uncited=all`,
       as: "nastavnik",
+    },
+  },
+  "work.export-pdf-choice.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/assignments/${IDS.assignment}/works/${IDS.document}/export/pdf/choice?highlights=none`,
+      as: "student",
     },
   },
   "work.export-pdf-with-uncited.get": {
@@ -7310,6 +7354,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/submission-reconstruction`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.assignment-source-rule.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { allowedTypes: ["web", "book"], note: "Izmišljena napomena." },
+    },
+  },
+  "teacher.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/source-rule`,
       as: "student",
       method: "GET",
     },

@@ -13,11 +13,7 @@ import {
   DICTATION_PER_MINUTE,
 } from "../../contracts/index.ts";
 import type { ActorReader, CommitContextReader } from "../../database/index.ts";
-import {
-  createDictationLimits,
-  createSpeechRecognizer,
-  type Recognition,
-} from "../../dictation/index.ts";
+import { createSpeechRecognizer, type Recognition } from "../../dictation/index.ts";
 import {
   createDatabases,
   createDictationRouteFor,
@@ -28,6 +24,7 @@ import {
 } from "../index.ts";
 
 import { createDictationRoute, type DictationDeps } from "./index.ts";
+import { createDictationLimits } from "./limits.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);

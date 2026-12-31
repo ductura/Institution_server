@@ -5,6 +5,7 @@ import { createNumbering } from "./numbering-v5.ts";
 import {
   definitionStyles,
   formatOnly,
+  ownStyles,
   paragraphProperties,
   runFormat,
   underlineOf,
@@ -18,6 +19,7 @@ import { MATH_NS, texToOmml } from "./omml.ts";
 import { workBudget, type WorkBudget } from "./tex-limit.ts";
 import {
   bookmark,
+  headingNumber,
   numberedText,
   refField,
   seqField,
@@ -49,7 +51,13 @@ const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 
 type Links = string[];
 /** The notes of `word/footnotes.xml` and the targets of their links (own part, own relationships). */
-type Notes = { xml: string[]; links: Links; styled: boolean; formulas: WorkBudget };
+type Notes = {
+  xml: string[];
+  links: Links;
+  styled: boolean;
+  formulas: WorkBudget;
+  headingNumbers?: number;
+};
 
 /** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
 function textParts(text: string): string {
@@ -134,11 +142,15 @@ function block(
       const numbered = !b.number;
       const plainRun = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
-      const number = numbered
+      const typed = numbered
         ? ""
         : b.anchor
           ? bookmark(b.anchor, plainRun(b.number)) + plainRun(" ")
           : plainRun(`${b.number} `);
+      const number =
+        typed === "" || notes.headingNumbers === undefined
+          ? typed
+          : headingNumber(++notes.headingNumbers, typed);
       return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
     case "paragraph":
@@ -312,7 +324,14 @@ export function renderDocx(
   const blocks = justifiedBlocks(model.blocks, page.justified);
   const links: Links = [];
   const styled = model.nativeLists === true;
-  const notes: Notes = { xml: [], links: [], styled, formulas };
+  // Only a v5 work (native lists) marks its heading numbers: older exports keep their bytes.
+  const notes: Notes = {
+    xml: [],
+    links: [],
+    styled,
+    formulas,
+    ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+  };
   const parts: ImagePart[] = [];
   const cache: ImageCache = new Map();
   let drawing = 0;
@@ -380,7 +399,7 @@ export function renderDocx(
     : [];
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${styled ? '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' : ""}${props}</w:style>`;
-  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) : ""}</w:styles>`;
+  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) + ownStyles(model.styles) : ""}</w:styles>`;
   const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")

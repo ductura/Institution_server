@@ -4,7 +4,7 @@
 import "../guard/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
-import { hasListedSources, uncitedOf } from "../../../server/downloads/index.ts";
+import { hasListedSources, highlightsOf, uncitedOf } from "../../../server/downloads/index.ts";
 import { ACCOUNT_HANDLERS } from "./account-routes.ts";
 import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
@@ -116,6 +116,8 @@ import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts"
 import { DEADLINE_REQUEST_HANDLERS } from "./deadline-request-routes.ts";
 import { TEACHER_BULK_HANDLERS } from "./teacher-bulk-routes.ts";
 import { LATE_RULE_HANDLERS } from "./late-rule-routes.ts";
+import { OWN_REUSE_HANDLERS } from "./own-reuse-routes.ts";
+import { SOURCE_RULE_HANDLERS } from "./source-rule-routes.ts";
 import { LATE_SUBMISSION_HANDLERS } from "./late-submission-routes.ts";
 import { COURSE_ASSISTANT_HANDLERS } from "./course-assistant-routes.ts";
 import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
@@ -362,6 +364,8 @@ export const DEV_HANDLERS: Handlers = {
   ...DECLARATION_QUESTION_HANDLERS,
   ...LATE_SUBMISSION_HANDLERS,
   ...LATE_RULE_HANDLERS,
+  ...SOURCE_RULE_HANDLERS,
+  ...OWN_REUSE_HANDLERS,
   // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission.
   ...DEADLINE_REQUEST_HANDLERS,
   // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.
@@ -463,6 +467,38 @@ export const DEV_HANDLERS: Handlers = {
       body: successBody(
         "work.export-pdf-with-uncited.get",
       ) as Operations["work.export-pdf-with-uncited.get"]["success"]["body"],
+    };
+  },
+  // ED-POB-115: the same invented PDF with the student's choices.
+  "work.export-pdf-choice.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.assignmentId === params.assignmentId && item.documentId === params.documentId,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const mentorsWork =
+      account.roles.includes("teacher") &&
+      state.mentorships.some(
+        (item) =>
+          item.assignmentId === work.assignmentId &&
+          item.documentId === work.documentId &&
+          item.mentorId === account.id,
+      );
+    if (work.studentId !== account.id && !mentorsWork) return { error: "not_found" };
+    const asked = new URLSearchParams(query);
+    const uncited = asked.has("uncited") ? uncitedOf(asked) : undefined;
+    const text = Buffer.from(work.document, "base64").toString("utf8");
+    if (
+      highlightsOf(asked) === "invalid" ||
+      uncited === "invalid" ||
+      !hasListedSources(text, uncited)
+    )
+      return { error: "invalid_input" };
+    return {
+      status: 200,
+      body: successBody(
+        "work.export-pdf-choice.get",
+      ) as Operations["work.export-pdf-choice.get"]["success"]["body"],
     };
   },
   "sources.lookup.post": ({ account, body }) => {

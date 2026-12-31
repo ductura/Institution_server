@@ -1,6 +1,6 @@
 // OC-28 and OC-16: notifications.grades.list.get in the dev fake. The student is told once of the
 // first published grade (grade_published) and once of every published change of the grade or its
-// points (grade_changed), as the trigger of 20261231080000_grade_notifications.sql does. The notice
+// points (grade_changed), as the trigger of 20261231105000_grade_notifications.sql does. The notice
 // names only the assignment and the work, never the grade, the points or the reason.
 import { randomUUID } from "node:crypto";
 
