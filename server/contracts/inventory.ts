@@ -293,6 +293,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-115: the exports with the student's choices; Ductus has no such routes.
+  "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/choice/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/works/[documentId]/export/choice/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063084126",

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
+import {
+  facultyFormatOf,
+  lektaPackageOf,
+  type FacultyFormat,
+  type FacultyRule,
+} from "../../domain/index.ts";
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 import { renderDocx, renderOdt, type ExportModel } from "./index.ts";
@@ -127,6 +132,26 @@ describe("pageSetupOf", () => {
     const page = pageSetupOf(format({ rules }));
     expect(page.margins).toBeUndefined();
     expect(sidesOf(page)).toEqual({ top: 1418, right: 1418, bottom: 1418, left: 1418 });
+  });
+
+  const sides = (right: number) => ({ top: 2.5, right, bottom: 2.5, left: 2.5 });
+  const marginsFrom = (...rules: FacultyRule[]) => pageSetupOf(format({ rules })).margins;
+
+  it("takes the rulebook's margins when the margins rule is not verified or is absent", () => {
+    const book = rule("margins-pravilnik-2025", sides(2));
+    const expected = { top: 1417, right: 1134, bottom: 1417, left: 1417 };
+    expect(marginsFrom(rule("margins", sides(2.5), "unverified"), book)).toEqual(expected);
+    expect(marginsFrom(book)).toEqual(expected);
+    expect(marginsFrom(rule("margins", sides(3)), book)?.right).toBe(1701);
+    expect(marginsFrom(rule("margins-pravilnik-2025", sides(2), "unverified"))).toBeUndefined();
+    expect(marginsFrom(book, rule("margins-pravilnik-2011", sides(2.5)))).toBeUndefined();
+    expect(marginsFrom(rule("margins-2024", sides(2)))).toBeUndefined();
+  });
+
+  it("prints the FFOS psychology thesis with the right margin of the 2025 rulebook", () => {
+    const id = "ffos-psihologija-diplomski";
+    const faculty = facultyFormatOf(id, lektaPackageOf(id)!);
+    expect(pageShapeOf(faculty).margins).toEqual({ top: 2.5, right: 2, bottom: 2.5, left: 2.5 });
   });
 
   it("turns the margins with a landscape page", () => {

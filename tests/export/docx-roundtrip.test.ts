@@ -168,14 +168,18 @@ const CASES: readonly Case[] = [
   {
     name: "headings",
     nodes: [1, 2, 3].map((level) => ({ type: "heading", level, children: [t(`Razina ${level}`)] })),
-    back: both({
-      lost: ["headingNumber"],
-      out: ["1", "1.1", "1.1.1"].map((number, i) => ({
-        type: "heading",
-        level: i + 1,
-        children: [t(`${number} Razina ${i + 1}`)],
-      })),
-    }),
+    // A v5 export marks the number it adds, so only an older one types it into the title.
+    back: {
+      4: {
+        lost: ["headingNumber"],
+        out: ["1", "1.1", "1.1.1"].map((number, i) => ({
+          type: "heading",
+          level: i + 1,
+          children: [t(`${number} Razina ${i + 1}`)],
+        })),
+      },
+      5: { lost: [] },
+    },
   },
   {
     name: "superscript and subscript",
@@ -315,8 +319,8 @@ const CASES: readonly Case[] = [
         out: [{ ...block("heading", t("1 Cilj")), level: 1 }, line("Vidi ")],
       },
       5: {
-        lost: ["headingNumber", "crossReference"],
-        out: [{ ...block("heading", t("1 Cilj")), level: 1 }, line("Vidi 1")],
+        lost: ["crossReference"],
+        out: [{ ...block("heading", t("Cilj")), level: 1 }, line("Vidi 1")],
         fields: 1,
       },
     },

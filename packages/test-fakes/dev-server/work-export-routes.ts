@@ -13,13 +13,16 @@ import {
   freezeExportSnapshot,
   validateSheetDocument,
   validateVersionedDocument,
+  withoutHighlights,
   type CanonicalDocumentV4,
+  type RichDocument,
   type UncitedSources,
 } from "../../../server/domain/index.ts";
 import {
   A4_PAGE,
   buildExportModel,
   hasListedSources,
+  highlightsOf,
   PPTX_TYPE,
   ODT_TYPE,
   renderDocx,
@@ -48,6 +51,7 @@ function docxOf(
   { state, account, params }: Pick<Asked, "state" | "account" | "params">,
   versionId: string | undefined,
   uncited: UncitedSources | undefined | "invalid",
+  highlights?: "none",
 ) {
   if (account === null) return { error: "unauthorized" as const };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -70,9 +74,12 @@ function docxOf(
     cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
     expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
     citations,
+    ...(highlights && { highlights }),
   });
   const model = buildExportModel(
-    snapshot.document as CanonicalDocumentV4,
+    (snapshot.highlights === "none"
+      ? withoutHighlights(snapshot.document as RichDocument)
+      : snapshot.document) as CanonicalDocumentV4,
     merlinHr.exportLabels,
     citations,
   );
@@ -123,6 +130,18 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
   // ED-POB-106: the same DOCX with the uncited sources the student lists.
   "work.export-with-uncited.get": (asked) =>
     docxOf(asked, asked.query.versionId, uncitedOf(new URLSearchParams(asked.query))),
+  // ED-POB-115: the DOCX with the student's choices.
+  "work.export-choice.get": (asked) => {
+    const query = new URLSearchParams(asked.query);
+    const highlights = highlightsOf(query);
+    const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+    return docxOf(
+      asked,
+      asked.query.versionId,
+      highlights === "invalid" ? "invalid" : uncited,
+      highlights === "none" ? highlights : undefined,
+    );
+  },
   // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, for the readers of the DOCX.
   // A work whose document is not a valid spreadsheet (a text work) and an unknown
   // sheet are the same 404. The real source is app.read_work_export.
