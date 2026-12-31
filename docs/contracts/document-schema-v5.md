@@ -399,6 +399,14 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 - **`pageNumbering`** ima `format` (`decimal`, `lowerRoman` ili `upperRoman`) i neobavezno `start`, cijeli broj 1 do 32767. Bez `start` brojenje se nastavlja iz prethodnog odjeljka. Nevaljana vrijednost njega, `orientation` i `gutter` daje `SECTION_VALUE_INVALID`.
 - Tekst zaglavlja i podnožja nije tekst rada: ne ulazi u broj riječi, u podjelu na blokove ni u napisani tekst. Granice su izbor ugovora.
 
+### 2.23 Decimalni stupci tablice (`decimalColumns`)
+
+Neobavezno polje na `table`, od ugovora API-ja 1.528.0: stupci u kojima brojevi stoje poravnati na decimalnom znaku.
+
+- Niz indeksa stupaca od 0, strogo rastući, barem jedan; svaki manji od broja stupaca.
+- Neispravna vrijednost daje `TABLE_DECIMAL_COLUMNS_INVALID` na `decimalColumns`.
+- Zaglavlje zadržava poravnanje stupca (`columnAligns`). DOCX stavlja decimalni tabulator na ćelije tijela; ODT i PDF poravnavaju te ćelije udesno.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                       |

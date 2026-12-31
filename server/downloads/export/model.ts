@@ -159,7 +159,7 @@ type BlockShape =
       readonly align?: "center" | "right";
       readonly rowHeights?: readonly number[];
       readonly columnAligns?: readonly ("left" | "center" | "right")[];
-      /** Columns on the decimal separator; their `columnAligns` is "right", for what has no tab. */
+      /** Columns on the decimal separator; where there is no tab, their body cells stand right. */
       readonly decimalColumns?: readonly number[];
       readonly source?: string;
     }
@@ -400,23 +400,6 @@ export function orderedMarker(
   }
 }
 
-/** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
-/** The alignment of the columns; a decimal column stands at the right where there is no tab. */
-function columnsOf(node: {
-  rows: readonly (readonly string[])[];
-  columnAligns?: readonly ("left" | "center" | "right")[];
-  decimalColumns?: readonly number[];
-}) {
-  const { columnAligns: aligns, decimalColumns } = node;
-  if (!decimalColumns) return aligns ? { columnAligns: aligns } : {};
-  return {
-    decimalColumns,
-    columnAligns: Array.from({ length: node.rows[0]?.length ?? 0 }, (_, c) =>
-      decimalColumns.includes(c) ? "right" : (aligns?.[c] ?? "left"),
-    ),
-  };
-}
-
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
@@ -647,7 +630,12 @@ export function buildExportModel(
           ...("rowHeights" in node && node.rowHeights !== undefined
             ? { rowHeights: node.rowHeights }
             : {}),
-          ...columnsOf(node),
+          ...("columnAligns" in node && node.columnAligns !== undefined
+            ? { columnAligns: node.columnAligns }
+            : {}),
+          ...("decimalColumns" in node && node.decimalColumns !== undefined
+            ? { decimalColumns: node.decimalColumns }
+            : {}),
           ...anchored(node.id, labels.table, tables),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });

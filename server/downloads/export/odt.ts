@@ -261,7 +261,8 @@ function tableCell(
       : (merge.columnSpan > 1 ? ` table:number-columns-spanned="${merge.columnSpan}"` : "") +
         (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
   const text = b.rows[r]?.[c] ?? "";
-  const align = b.columnAligns?.[c];
+  // ODT has no tab for the decimal separator here: such a number stands at the right.
+  const align = !inHeader && b.decimalColumns?.includes(c) ? "right" : b.columnAligns?.[c];
   const inner = para(
     ctx,
     span(ctx, plainRun(text, inHeader)),

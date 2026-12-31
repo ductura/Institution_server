@@ -79,4 +79,18 @@ describe("a decimal column from the document to the file", () => {
     expect(tabs(part(renderWorkDocx(input), "word/document.xml"))).toHaveLength(2);
     expect(part(renderWorkOdt(input), "content.xml")).toContain('fo:text-align="end"');
   });
+
+  it("leaves the heading of a decimal column aligned as the column is", () => {
+    const centred = canonicalizeJcs({
+      ...doc,
+      nodes: [{ ...node, columnAligns: ["left", "center"] }],
+      sources: [],
+    });
+    const word = part(renderWorkDocx({ ...input, body: centred }), "word/document.xml");
+    const [grid = ""] = /<w:tbl>.*<\/w:tbl>/s.exec(word) ?? [];
+    expect(grid.match(/<w:jc w:val="center"\/>/g)).toHaveLength(1);
+    expect(part(renderWorkOdt({ ...input, body: centred }), "content.xml")).toContain(
+      'fo:text-align="center"',
+    );
+  });
 });

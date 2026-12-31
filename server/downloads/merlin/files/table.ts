@@ -115,7 +115,8 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
         (striped ? STRIPE_FILL : undefined);
       const wide = edges[c + columnSpan]! - edges[c]!;
       const room = Math.max(1, wide - 2 * padOf(wide));
-      const align = block.columnAligns?.[c];
+      const align =
+        !heading && block.decimalColumns?.includes(c) ? "right" : block.columnAligns?.[c];
       return [{ r, rowSpan, x: edges[c]!, wide, room, fill, align, text: writer.printable(text) }];
     }),
   );
