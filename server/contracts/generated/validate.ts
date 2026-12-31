@@ -468,12 +468,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "collaboration.suggestion-reject.post:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,300}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['suggestionId'] === 'string') &&
       local0.test(value['suggestionId']) &&
-      Object.getOwnPropertyNames(value).length === 1
+      (value['reason'] !== undefined ? ((typeof value['reason'] === 'string') && local1.test(value['reason'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['suggestionId', 'reason'].includes(key))
     )
   }
   })(),

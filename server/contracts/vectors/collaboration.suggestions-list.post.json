@@ -52,7 +52,8 @@
               "isOwn": true,
               "baseHash": "496eb9ee52e6490dc7bf99857892c65637c82866219e747c740249dc52709bb4",
               "createdWindow": "2026-11-26T10:10:00.000Z",
-              "decidedWindow": "2026-11-26T11:00:00.000Z"
+              "decidedWindow": "2026-11-26T11:00:00.000Z",
+              "rejectReason": "Izraz je naziv iz izvora."
             }
           ]
         }

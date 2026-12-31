@@ -337,11 +337,28 @@ describe("dev fake server: live view and collaboration", () => {
     };
     const suggestionId = state.suggestions[0]!.suggestionId;
     expect(await listed()).toEqual({ suggestionId, text: "Druga", state: "pending" });
-    const rejected = await send(state, "/api/v1/suggestions/reject", {
-      body: { suggestionId },
-      headers: student,
-    });
-    expect(rejected.status).toBe(204);
+    const reject = (reason: string) =>
+      send(state, "/api/v1/suggestions/reject", {
+        body: { suggestionId, reason },
+        headers: student,
+      });
+    for (const reason of ["   ", "Dva\nretka", "e\u0301"]) {
+      expect((await reject(reason)).status).toBe(422);
+    }
+    expect(await listed()).toEqual({ suggestionId, text: "Druga", state: "pending" });
+    const reason = "Izraz je naziv iz izvora.";
+    expect((await reject(reason)).status).toBe(204);
+    // E27: the teacher and the student read the same reason.
+    for (const headers of [teacher, student]) {
+      const list = await send(state, "/api/v1/suggestions/list", {
+        body: { documentId: IDS.document },
+        headers,
+      });
+      expect(contractProblems("collaboration.suggestions-list.post", list)).toEqual([]);
+      expect(list.json).toMatchObject({
+        suggestions: [{ suggestionId, state: "rejected", rejectReason: reason }],
+      });
+    }
     expect(await listed()).toEqual({ suggestionId, text: "Druga", state: "rejected" });
     work.submittedAt = "2026-11-26T10:00:00.000Z";
     expect((await create(teacher, "Treća")).status).toBe(409);

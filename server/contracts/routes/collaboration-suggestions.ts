@@ -48,6 +48,18 @@ const TextAnchor = closed({
 const SuggestionText = Type.String({
   pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,2000}${END}`,
 });
+/**
+ * Why the student owner rejects (E27, 5-M11): 1 to 300 code points, not blank.
+ * The bound keeps the body within the route's 1 KiB, which an existing route
+ * cannot raise: 300 characters of the Basic Multilingual Plane always fit, more
+ * than 239 emoji are 413. NFC, no control character (a line break included) and
+ * no bidi character stay the server's (422).
+ */
+const rejectReason = (description: string) =>
+  Type.String({
+    pattern: `^(?=[\\s\\S]*\\S)(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,300}${END}`,
+    description,
+  });
 const Window = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" });
 const literals = <T extends string>(values: readonly T[]) =>
   Type.Union(values.map((value) => Type.Literal(value)));
@@ -62,6 +74,11 @@ const SuggestionView = closed({
   baseHash: ContentHash,
   createdWindow: Window,
   decidedWindow: Type.Union([Window, Type.Null()]),
+  rejectReason: Type.Optional(
+    rejectReason(
+      "E27: the reason the student owner gave, only on a rejected suggestion that has one; the same for both sides.",
+    ),
+  ),
 });
 
 const COMMON_ERRORS = [
@@ -183,7 +200,14 @@ export const suggestionsReject = defineRoute({
   request: {
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ suggestionId: SuggestionId }),
+    body: closed({
+      suggestionId: SuggestionId,
+      reason: Type.Optional(
+        rejectReason(
+          "E27: why the student owner rejects, one line of 1 to 300 characters, not blank. The teachers of the work read it as rejectReason in suggestions/list. An invalid one is 422 and the suggestion stays pending.",
+        ),
+      ),
+    }),
   },
   responses: [{ status: 204, description: "rejected" }],
   errors: [...COMMON_ERRORS, error(403, "forbidden"), error(409, "conflict")],

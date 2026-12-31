@@ -5784,13 +5784,18 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_id
 SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc p CROSS JOIN pg_roles r
     WHERE p.oid IN ('collaboration.create_suggestion(text,jsonb,text,text)'::regprocedure,
                     'collaboration.list_suggestions(text)'::regprocedure,
-                    'collaboration.decide_suggestion(uuid,text)'::regprocedure)
+                    'collaboration.decide_suggestion(uuid,text)'::regprocedure,
+                    'collaboration.list_suggestions_v2(text)'::regprocedure,
+                    'collaboration.reject_suggestion(uuid,text)'::regprocedure)
       AND p.prosecdef AND r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.oid <> p.proowner
       AND has_function_privilege(r.oid, p.oid, 'EXECUTE') $$,
   $$ VALUES ('collaboration.create_suggestion(text,jsonb,text,text)', 'ductus_app'),
             ('collaboration.list_suggestions(text)', 'ductus_app'),
-            ('collaboration.decide_suggestion(uuid,text)', 'ductus_app') $$,
-  'create_suggestion, list_suggestions and decide_suggestion: definer, executable only by the web role');
+            ('collaboration.decide_suggestion(uuid,text)', 'ductus_app'),
+            -- E27 (20261231010000; behaviour in 554): the reason of a rejection.
+            ('collaboration.list_suggestions_v2(text)', 'ductus_app'),
+            ('collaboration.reject_suggestion(uuid,text)', 'ductus_app') $$,
+  'create, list, decide and reject of a suggestion: definer, executable only by the web role');
 
 -- NAS-PROTO-PODRIJETLO-SRV (20261223230000; behaviour in 346): the application
 -- of an accepted suggestion bound to its revision. Forced RLS with the owner's
@@ -6717,6 +6722,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
   ('collaboration.create_work_message(text,text)'), ('collaboration.decide_suggestion(uuid,text)'),
+  ('collaboration.reject_suggestion(uuid,text)'), ('collaboration.list_suggestions_v2(text)'),
   ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'),
   ('collaboration.bind_suggestion_application(text,bigint)'), ('collaboration.suggestion_origin_ranges(text,bigint)'),
   ('collaboration.delete_comment(uuid)'), ('collaboration.delete_comment_template(uuid)'),

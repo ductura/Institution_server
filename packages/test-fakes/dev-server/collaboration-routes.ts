@@ -709,13 +709,27 @@ export const COLLABORATION_HANDLERS: Handlers = {
     return { status: 200, body: { revision: body.revision, ranges: [] } };
   },
   "collaboration.suggestion-reject.post": ({ state, account, body, now }) => {
+    // E27: an optional reason under the text rule, checked first as at the edge.
+    if (typeof body.reason === "string" && !isOneLine(body.reason)) {
+      return { error: "invalid_input" };
+    }
     const decided = decide(state, account, body.suggestionId);
     if (!decided.ok) return { error: decided.error };
     decided.suggestion.state = "rejected";
     decided.suggestion.decidedWindow = window(now);
+    if (typeof body.reason === "string") decided.suggestion.rejectReason = body.reason;
     return { status: 204 };
   },
 };
+
+/**
+ * As isSuggestionText: NFC, no control character (a paragraph holds no line
+ * break) and no bidi character, so lab gets the 422 the server answers.
+ */
+const isOneLine = (text: string) =>
+  text.normalize("NFC") === text &&
+  !/\p{Cc}/u.test(text) &&
+  !/[\u202a-\u202e\u2066-\u2069]/u.test(text);
 
 /** The P-03 window of 5 minutes, as list_suggestions answers it. */
 type Work = State["works"][number];
@@ -736,16 +750,7 @@ function makeSuggestion(
 ): { suggestion: DevSuggestion } | { error: "forbidden" | "conflict" | "invalid_input" } {
   if (reader !== "teacher") return { error: "forbidden" };
   if (work.submittedAt !== null || work.live === null) return { error: "conflict" };
-  // As isSuggestionText: NFC, no control character (a paragraph holds no line
-  // break) and no bidi character, so lab gets the 422 the server answers.
-  if (
-    text === anchor.quote ||
-    text.normalize("NFC") !== text ||
-    /\p{Cc}/u.test(text) ||
-    /[\u202a-\u202e\u2066-\u2069]/u.test(text)
-  ) {
-    return { error: "invalid_input" };
-  }
+  if (text === anchor.quote || !isOneLine(text)) return { error: "invalid_input" };
   const node = liveNodes(work.live.json).find((n) => n.id === anchor.nodeId);
   const nodeText = node?.children.map((c) => c.text).join("") ?? "";
   const stands =

@@ -451,6 +451,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/database/suggestions/suggestions.ts"],
   },
   {
+    fn: "collaboration.reject_suggestion",
+    why: "owner_only",
+    note: "E27: only the student owner rejects, with an optional reason; answers nothing",
+    callers: ["server/database/suggestions/suggestions.ts"],
+  },
+  {
     fn: "collaboration.list_direct_edit_record",
     why: "no_content",
     note: "kinds, sources, modes, byte counts and five-minute times of direct edits, never text",

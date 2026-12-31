@@ -222,10 +222,15 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
     async handle(request, response) {
       const read = await readInput(REJECT, request, response);
       if (read === undefined) return;
-      if (!Value.Check(REJECT.request.body!, read.input)) {
+      const { input } = read;
+      // E27: the optional reason keeps the text rule of a suggestion.
+      if (
+        !Value.Check(REJECT.request.body!, input) ||
+        (input.reason !== undefined && !textWellFormed(input.reason))
+      ) {
         return sendProblem(response, 422, "invalid_input");
       }
-      const result = await store.reject(read.token, read.input.suggestionId as string);
+      const result = await store.reject(read.token, input.suggestionId as string, input.reason);
       if (result.status !== "ok") return answerRefusal(response, REJECT, result);
       response.writeHead(204, { "cache-control": "no-store" });
       response.end();

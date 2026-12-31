@@ -12748,6 +12748,25 @@
   },
   {
     "route": "collaboration.suggestion-reject.post",
+    "name": "rejected-with-reason",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-prijedloga-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "suggestionId": "5a5a5a5a-0000-4000-8000-000000000001",
+        "reason": "Izraz je naziv iz izvora."
+      }
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "collaboration.suggestion-reject.post",
     "name": "origin-missing",
     "request": {
       "headers": {
@@ -13206,7 +13225,8 @@
             "isOwn": true,
             "baseHash": "496eb9ee52e6490dc7bf99857892c65637c82866219e747c740249dc52709bb4",
             "createdWindow": "2026-11-26T10:10:00.000Z",
-            "decidedWindow": "2026-11-26T11:00:00.000Z"
+            "decidedWindow": "2026-11-26T11:00:00.000Z",
+            "rejectReason": "Izraz je naziv iz izvora."
           }
         ]
       }

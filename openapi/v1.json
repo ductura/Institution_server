@@ -10978,6 +10978,11 @@
                   "suggestionId": {
                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
                     "type": "string"
+                  },
+                  "reason": {
+                    "pattern": "^(?=[\\s\\S]*\\S)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,300}(?![\\s\\S])",
+                    "description": "E27: why the student owner rejects, one line of 1 to 300 characters, not blank. The teachers of the work read it as rejectReason in suggestions/list. An invalid one is 422 and the suggestion stays pending.",
+                    "type": "string"
                   }
                 }
               }
@@ -11423,6 +11428,11 @@
                               },
                               { "type": "null" }
                             ]
+                          },
+                          "rejectReason": {
+                            "pattern": "^(?=[\\s\\S]*\\S)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,300}(?![\\s\\S])",
+                            "description": "E27: the reason the student owner gave, only on a rejected suggestion that has one; the same for both sides.",
+                            "type": "string"
                           }
                         }
                       }
