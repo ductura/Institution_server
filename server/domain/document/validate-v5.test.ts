@@ -1927,3 +1927,27 @@ describe("the paragraph styles of the student (§2.24)", () => {
     ]);
   });
 });
+
+describe("index entry text", () => {
+  const marked = (attrs: Record<string, string>) =>
+    doc(
+      paragraph(undefined, {
+        type: "text",
+        text: "šuma",
+        marks: [{ type: "indexTerm", ...attrs }],
+      }),
+    );
+
+  it.each([0xd800, 0x0009, 0x202e, 0x2028, 0x2029, 0xfffe, 0xffff])(
+    "refuses the code point %d in every field",
+    (code) => {
+      for (const field of ["term", "sub", "see", "seeAlso"]) {
+        expect(errorsOf(marked({ [field]: `a${String.fromCharCode(code)}b` }))).not.toEqual([]);
+      }
+    },
+  );
+
+  it("accepts an ordinary entry", () => {
+    expect(validateDocumentV5(marked({ term: "Šume", sub: "bukove 🌳" })).ok).toBe(true);
+  });
+});

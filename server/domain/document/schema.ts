@@ -536,7 +536,7 @@ export function isRequestId(value: unknown): value is RequestId {
 }
 
 /**
- * `targetId` of a cross reference (§3.4): a block id in the form an edit step
+ * `targetId` of a cross reference (§3): a block id in the form an edit step
  * writes it (lowercase UUID v4), narrower than `isNodeId` on purpose.
  */
 export function isCrossReferenceTarget(value: unknown): value is NodeId {
@@ -594,7 +594,7 @@ export function citedSourcesOf(citation: CitationNodeV5): readonly CitedSourceV5
 export type FootnoteNode = { type: "footnote"; text: string };
 
 /**
- * Points at a block by id (§3.4). A target that is no block, or no heading,
+ * Points at a block by id (§3). A target that is no block, or no heading,
  * is valid and shown as a cross reference without a target.
  */
 export type CrossReferenceNode = { type: "crossReference"; targetId: NodeId };
@@ -1170,10 +1170,28 @@ export type UnderlineStyleMark = {
 };
 export type TextColorMark = { type: "textColor"; color: DocumentColor };
 export type LetterSpacingMark = { type: "letterSpacing"; twips: number };
+/**
+ * The marked text is an entry of the index of terms and names (v5 §3):
+ * `term` when it reads otherwise than the text, `sub` for an entry below it.
+ */
+export type IndexTermMark = {
+  type: "indexTerm";
+  term?: string;
+  sub?: string;
+  see?: string;
+  seeAlso?: string;
+};
+export const MAX_INDEX_TERM_CODE_POINTS = 200;
 
 /** The marks of v5: those of v4, `strike`, `smallCaps` and three marks with attributes. */
 export type MarkV5 =
-  MarkV4 | "strike" | "smallCaps" | UnderlineStyleMark | TextColorMark | LetterSpacingMark;
+  | MarkV4
+  | "strike"
+  | "smallCaps"
+  | UnderlineStyleMark
+  | TextColorMark
+  | LetterSpacingMark
+  | IndexTermMark;
 
 /** Canonical order of mark types in v5 (§3). */
 export const MARK_V5_ORDER = [
@@ -1190,6 +1208,7 @@ export const MARK_V5_ORDER = [
   "highlight",
   "lang",
   "link",
+  "indexTerm",
   "paste",
   "imported",
 ] as const;

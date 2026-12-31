@@ -24,6 +24,7 @@ export const merlinHr = {
       formulas: "Popis jednadžbi",
     },
     appendix: "Prilog",
+    index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
     image: "Slika",
     source: "Izvor:",

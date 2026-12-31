@@ -174,15 +174,24 @@ function span(ctx: Context, r: ExportRun): string {
 }
 
 function runs(ctx: Context, items: readonly ExportRun[], inNote = false): string {
+  const entryOf = (r: ExportRun | undefined) => r?.index && JSON.stringify(r.index);
   return items
-    .map((r) => {
+    .map((r, i) => {
       if (r.footnote !== undefined && !inNote) return note(ctx, r.footnote);
       const inner = span(ctx, r);
-      return r.href === undefined
-        ? inner
-        : `<text:a xlink:type="simple" xlink:href="${xmlEscape(r.href)}">${inner}</text:a>`;
+      const xml =
+        r.href === undefined
+          ? inner
+          : `<text:a xlink:type="simple" xlink:href="${xmlEscape(r.href)}">${inner}</text:a>`;
+      // The mark of the index follows the last run of a marked occurrence.
+      return r.index && entryOf(r) !== entryOf(items[i + 1]) ? xml + indexMark(r.index) : xml;
     })
     .join("");
+}
+
+function indexMark({ term, sub }: NonNullable<ExportRun["index"]>): string {
+  const key = sub === undefined ? "" : ` text:key1="${xmlEscape(term)}"`;
+  return `<text:alphabetical-index-mark text:string-value="${xmlEscape(sub ?? term)}"${key}/>`;
 }
 
 /** A footnote (document v4 §3.3) as an ODF note: the reference in the text, the note in its body. */
@@ -758,6 +767,12 @@ export function renderOdt(
     landscape = isLandscape(b);
     first = false;
     const width = textWidthOf(page, landscape);
+    const line = b.kind === "paragraph" ? b.indexLine : undefined;
+    if (line === "first" || line === "only") {
+      body.push(
+        '<text:alphabetical-index text:name="Kazalo1"><text:alphabetical-index-source/><text:index-body>',
+      );
+    }
     body.push(
       b.kind === "imageGroup"
         ? imageGroupXml(ctx, b, images, width, lead, page.captions?.figure === "above")
@@ -767,6 +782,9 @@ export function renderOdt(
             ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
             : block(ctx, b, lead),
     );
+    if (line === "last" || line === "only") {
+      body.push("</text:index-body></text:alphabetical-index>");
+    }
     body.push(under.get(b) ?? "");
   }
   const media = ctx.images;

@@ -2,6 +2,7 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
 import { appendixNumberer } from "./appendix.ts";
+import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
   continuesImageGroup,
@@ -45,6 +46,8 @@ export type ExportLabels = {
   readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
   /** "Prilog", before the letter of an appendix. */
   readonly appendix?: string;
+  /** The title and words of the index of terms. */
+  readonly index?: IndexWords;
   readonly boxes: Readonly<Record<BoxKind, string>>;
   readonly table: string;
   readonly image: string;
@@ -62,6 +65,8 @@ export type ExportLabels = {
 };
 
 export type ExportRun = {
+  /** The entry of the index this text is marked with (v5 §3.4). */
+  readonly index?: IndexEntry;
   readonly text: string;
   readonly bold: boolean;
   readonly italic: boolean;
@@ -149,7 +154,12 @@ type BlockShape =
       readonly appendix?: true;
       readonly runs: readonly ExportRun[];
     } & Formatted)
-  | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
+  | ({
+      readonly kind: "paragraph" | "quote";
+      readonly runs: readonly ExportRun[];
+      /** A line of the printed index, and where in it (v5 §3.4). */
+      readonly indexLine?: "first" | "middle" | "last" | "only";
+    } & Layout)
   | ({
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
@@ -244,21 +254,64 @@ export type ExportModel = {
   readonly blocks: readonly ExportBlock[];
   /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
   readonly styles?: readonly ExportStyle[];
+  /** The words of the index, when the work has marked terms. */
+  readonly index?: IndexWords;
 };
 
 function hasType(mark: MarkV5, type: string): boolean {
   return typeof mark === "string" ? mark === type : mark.type === type;
 }
 
-function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
+function indexEntryOf(text: string, marks: readonly MarkV5[]): IndexEntry | undefined {
+  for (const mark of marks) {
+    if (typeof mark === "string" || mark.type !== "indexTerm") continue;
+    const { term = text.trim(), sub, see, seeAlso } = mark;
+    // A mark on nothing but space names no term.
+    if (term === "") return undefined;
+    return {
+      term,
+      ...(sub === undefined ? {} : { sub }),
+      ...(see === undefined ? {} : { see }),
+      ...(seeAlso === undefined ? {} : { seeAlso }),
+    };
+  }
+  return undefined;
+}
+
+/**
+ * An occurrence without a term of its own is the whole marked stretch, however formatting splits
+ * it: the text each such child belongs to.
+ */
+function markedStretches(children: readonly InlineNodeV5[]): Map<InlineNodeV5, string> {
+  const stretches: { mark: string; parts: InlineNodeV5[]; text: string }[] = [];
+  let open: (typeof stretches)[number] | undefined;
+  for (const child of children) {
+    const mark =
+      child.type === "text" &&
+      child.marks.find((m) => typeof m !== "string" && m.type === "indexTerm");
+    if (child.type !== "text" || !mark) {
+      open = undefined;
+      continue;
+    }
+    const key = JSON.stringify(mark);
+    if (open?.mark !== key) stretches.push((open = { mark: key, parts: [], text: "" }));
+    open.parts.push(child);
+    open.text += child.text;
+  }
+  return new Map(stretches.flatMap(({ parts, text }) => parts.map((part) => [part, text])));
+}
+
+function runOf(text: string, marks: readonly MarkV5[], stretch = text): ExportRun {
   const styled = marks.find((m) => typeof m !== "string" && m.type === "underlineStyle");
   const color = marks.find((m) => typeof m !== "string" && m.type === "textColor");
   const spacing = marks.find((m) => typeof m !== "string" && m.type === "letterSpacing");
   const highlight = marks.find((m) => typeof m !== "string" && m.type === "highlight");
   const lang = marks.find((m) => typeof m !== "string" && m.type === "lang");
   const link = marks.find((m) => typeof m !== "string" && m.type === "link");
+  const index = indexEntryOf(stretch, marks);
   return {
     text,
+    ...(index ? { index } : {}),
     bold: marks.some((m) => hasType(m, "bold")),
     italic: marks.some((m) => hasType(m, "italic")),
     ...(marks.includes("underline") || styled ? { underline: true } : {}),
@@ -339,8 +392,10 @@ function noteRuns(footnote: FootnoteNodeV4, { references, printed }: Notes): Exp
 /** Only v5 resolves cross references. A legacy export up to v4 leaves its citations out. */
 function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
+  const stretches = markedStretches(children);
   for (const child of children) {
-    if (child.type === "text") runs.push(runOf(child.text, child.marks));
+    if (child.type === "text")
+      runs.push(runOf(child.text, child.marks, stretches.get(child) ?? child.text));
     else if (child.type === "hardBreak") runs.push({ ...runOf("\n", []), lineBreak: true });
     else if (child.type === "citation" && notes.printed) {
       const { text, footnote } = nextCitation(notes.printed);
@@ -569,6 +624,28 @@ function literatureBlocks(
   return [
     ...(titled ? [] : [title]),
     ...entries.map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] })),
+  ];
+}
+
+/** The index at the end of a work with marked terms; nothing for a work without. */
+function indexBlocks(blocks: readonly ExportBlock[], words: IndexWords | undefined): ExportBlock[] {
+  if (!words) return [];
+  const entries = blocks
+    .flatMap((block) =>
+      block.kind === "box" ? block.paragraphs.flat() : "runs" in block ? block.runs : [],
+    )
+    .flatMap((run) => (run.index ? [run.index] : []));
+  const lines = indexLines(entries, words);
+  if (lines.length === 0) return [];
+  const last = lines.length - 1;
+  return [
+    { kind: "heading", level: 1, number: "", unnumbered: true, runs: [runOf(words.title, [])] },
+    ...lines.map((line, i): ExportBlock => ({
+      kind: "paragraph",
+      runs: [runOf(line.text, [])],
+      ...(line.below ? { indent: 1 } : {}),
+      indexLine: last === 0 ? "only" : i === 0 ? "first" : i === last ? "last" : "middle",
+    })),
   ];
 }
 
@@ -820,10 +897,13 @@ export function buildExportModel(
       .map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] }));
     blocks.splice(end, 0, ...list);
   }
+  const index = indexBlocks(blocks, labels.index);
+  blocks.push(...index);
   return {
     title,
     blocks,
     ...(v5 ? { nativeLists: true } : {}),
     ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),
+    ...(index.length > 0 ? { index: labels.index! } : {}),
   };
 }

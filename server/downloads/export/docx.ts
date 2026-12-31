@@ -3,6 +3,7 @@ import type { ExportImageBlock } from "./model.ts";
 import type { PageSetup } from "../../domain/index.ts";
 import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
+import { indexField, xeField, type IndexWords } from "./index-terms.ts";
 import { createNumbering } from "./numbering-v5.ts";
 import {
   definitionStyles,
@@ -65,6 +66,7 @@ type Notes = {
   styled: boolean;
   formulas: WorkBudget;
   headingNumbers?: number;
+  index?: IndexWords;
 };
 
 /** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
@@ -105,17 +107,26 @@ function run(r: ExportRun): string {
 }
 
 function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = false): string {
+  const entryOf = (r: ExportRun | undefined) => r?.index && JSON.stringify(r.index);
+  // The XE field follows the last run of a marked occurrence.
+  const marker = (r: ExportRun, i: number) =>
+    r.index && notes.index && entryOf(r) !== entryOf(items[i + 1])
+      ? xeField(r.index, notes.index, xmlEscape)
+      : "";
   return items
-    .map((r) => {
-      if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
-      // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
-      if (r.formula !== undefined) {
-        return texToOmml(r.formula, false, { work: notes.formulas }) ?? run(r);
-      }
-      if (r.ref !== undefined) return refField(r.ref, run(r));
-      if (r.href === undefined) return run(r);
-      links.push(r.href);
-      return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
+    .map((r, i) => {
+      const xml = (() => {
+        if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
+        // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
+        if (r.formula !== undefined) {
+          return texToOmml(r.formula, false, { work: notes.formulas }) ?? run(r);
+        }
+        if (r.ref !== undefined) return refField(r.ref, run(r));
+        if (r.href === undefined) return run(r);
+        links.push(r.href);
+        return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
+      })();
+      return xml + marker(r, i);
     })
     .join("");
 }
@@ -161,8 +172,10 @@ function block(
           : headingNumber(++notes.headingNumbers, typed);
       return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
-    case "paragraph":
-      return `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
+    case "paragraph": {
+      const xml = `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
+      return b.indexLine ? indexField(xml, b.indexLine) : xml;
+    }
     case "bullet":
     case "ordered":
       if (numbering)
@@ -341,6 +354,7 @@ export function renderDocx(
     styled,
     formulas,
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+    ...(model.index ? { index: model.index } : {}),
   };
   const parts: ImagePart[] = [];
   const cache: ImageCache = new Map();
