@@ -399,7 +399,7 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 - **`pageNumbering`** ima `format` (`decimal`, `lowerRoman` ili `upperRoman`) i neobavezno `start`, cijeli broj 1 do 32767. Bez `start` brojenje se nastavlja iz prethodnog odjeljka. Nevaljana vrijednost njega, `orientation` i `gutter` daje `SECTION_VALUE_INVALID`.
 - Tekst zaglavlja i podnožja nije tekst rada: ne ulazi u broj riječi, u podjelu na blokove ni u napisani tekst. Granice su izbor ugovora.
 
-### 2.23 Skupina slika (`group`)
+### 2.24 Skupina slika (`group`)
 
 Neobavezno polje na `image`, od ugovora API-ja 1.529.0. Uzastopne slike s istim `id` skupine čine jednu sliku rada, označenu slovima (a), (b), (c) redom kojim stoje u dokumentu; premještanje bloka mijenja i oznaku.
 

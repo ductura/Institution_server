@@ -179,7 +179,7 @@ type BlockShape =
       readonly source?: string;
     }
   | {
-      /** v5 §2.16: images that are one figure, in a grid. */
+      /** v5 §2.24: images that are one figure, in a grid. */
       readonly kind: "imageGroup";
       readonly columns: 2 | 3;
       readonly caption: string;

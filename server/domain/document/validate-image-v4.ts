@@ -129,7 +129,7 @@ function imageFieldsV5(
   };
 }
 
-/** v5 §2.16: a closed object with the id of the figure, its columns and its title. */
+/** v5 §2.24: a closed object with the id of the figure, its columns and its title. */
 function validateGroup(value: unknown, path: string, errors: ValidationError[]): ImageGroup | null {
   if (!isPlainObject(value)) {
     errors.push({ path, code: "IMAGE_GROUP_INVALID" });
