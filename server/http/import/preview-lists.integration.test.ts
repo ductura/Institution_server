@@ -200,7 +200,7 @@ it("gives every element the import reads in the published shape", async () => {
 
 // UVOZ-IZOSTAVLJENO-SRV: only the review names the formatting the content leaves out.
 it("lists the formatting left out on the review alone, outside the manifest", async () => {
-  const lost = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${text("Precrtano", "<w:strike/>")}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r></w:p>`;
+  const lost = `<w:p><w:pPr><w:jc w:val="distribute"/></w:pPr>${text("Precrtano", "<w:dstrike/>")}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r></w:p>`;
   type Review = Preview & { formattingOmitted?: unknown };
   const review = (await (await send("review", docx(lost))).json()) as Review;
   expect(review.formattingOmitted).toEqual([

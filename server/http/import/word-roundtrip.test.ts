@@ -1,0 +1,117 @@
+// WORD-KRUG: what Ductura writes into a DOCX comes back on a new import into document v5. The
+// works are invented and the packages are built in memory.
+import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
+import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
+import { A4_PAGE, buildExportModel, renderDocx, type ExportLabels } from "../../downloads/index.ts";
+import { readDocxV4 } from "../../import/index.ts";
+
+const LABELS: ExportLabels = {
+  listing: "Ispis",
+  table: "Tablica",
+  image: "Slika",
+  source: "Izvor:",
+  imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
+  boxes: {
+    definition: "D",
+    theorem: "T",
+    lemma: "L",
+    corollary: "K",
+    example: "P",
+    remark: "N",
+    proof: "Dokaz",
+  },
+};
+const COVER = {
+  institution: "Izmišljeno sveučilište",
+  unit: "Izmišljeni fakultet",
+  workType: "Seminarski rad",
+  student: "Demo Student",
+  mentor: "Demo Mentor",
+};
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const t = (text: string, ...marks: string[]) => ({ type: "text", text, marks });
+const paragraph = (n: number, children: unknown[], layout: object = {}) => ({
+  type: "paragraph",
+  id: id(n),
+  children,
+  ...layout,
+});
+
+function without(node: object): Record<string, unknown> {
+  const rest: Record<string, unknown> = { ...node };
+  delete rest["id"];
+  return rest;
+}
+
+/** The nodes of a new import of the exported work, without ids and the `imported` mark. */
+function imported(nodes: unknown[], lists = true) {
+  const work = { schemaVersion: 5, sources: [], nodes };
+  const model = buildExportModel(
+    work as unknown as Parameters<typeof buildExportModel>[0],
+    LABELS,
+    { kind: "legacy" },
+  );
+  const bytes = renderDocx(model, COVER, A4_PAGE);
+  const result = readDocxV4(bytes, IMPORT_READ_LIMITS, undefined, undefined, false, lists, !lists);
+  if (!result.ok) throw new Error(result.code);
+  return {
+    omitted: result.formattingOmitted,
+    nodes: (result.content.nodes as { children?: { text?: string; marks?: string[] }[] }[]).map(
+      (node) => {
+        return JSON.parse(
+          JSON.stringify(without(node), (key, value: unknown) =>
+            key === "marks" ? (value as string[]).filter((m) => m !== "imported") : value,
+          ),
+        ) as Record<string, unknown>;
+      },
+    ),
+  };
+}
+const last = (result: ReturnType<typeof imported>, count: number) => result.nodes.slice(-count);
+
+describe("export, then import: a body paragraph of document v5", () => {
+  const nodes = [
+    paragraph(1, [t("Obostrano s uvlakom")], { align: "justify", indent: 2 }),
+    paragraph(2, [t("Sredina")], { align: "center" }),
+    paragraph(3, [t("Desno")], { align: "right" }),
+    paragraph(4, [t("Lijevo")], { align: "left", indent: 5 }),
+    paragraph(5, [
+      t("cijena "),
+      t("precrtana", "strike"),
+      t(" x"),
+      t("2", "sup"),
+      t(" H"),
+      t("2", "sub"),
+      t("O "),
+      t("oboje", "bold", "underline", "strike"),
+    ]),
+  ];
+  const expected = nodes.map((node) => without(node));
+
+  it("keeps alignment, indent, strikethrough, superscript and subscript", () => {
+    expect(last(imported(nodes), nodes.length)).toEqual(expected);
+  });
+
+  it("gives the same nodes after a second round", () => {
+    const first = last(imported(nodes), nodes.length);
+    const again = first.map((node, i) => ({ ...node, id: id(i + 1) }));
+    expect(last(imported(again), nodes.length)).toEqual(expected);
+  });
+
+  it("leaves the document v4 routes as they were", () => {
+    const read = last(imported(nodes, false), nodes.length);
+    expect(read.every((node) => !("align" in node) && !("indent" in node))).toBe(true);
+    expect(JSON.stringify(read)).not.toMatch(/strike|"sup"|"sub"/u);
+  });
+
+  it("does not count as left out what it keeps", () => {
+    const kinds = imported(nodes).omitted.map(({ kind }) => kind);
+    for (const kind of ["indent", "strikethrough", "superscript", "subscript"]) {
+      expect(kinds).not.toContain(kind);
+    }
+  });
+});

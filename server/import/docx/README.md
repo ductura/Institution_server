@@ -17,3 +17,5 @@ Testovi grade izmišljene pakete u memoriji (`fixtures.test-support.ts`); u repo
 **Popisi (ED-POB-120-SRV):** `numbering.ts` čita `word/numbering.xml` i broji stavke kao Word (zajednički brojač po apstraktnom popisu, `startOverride`, `lvlRestart`, numeriranje iz stila), pa stavkama dokumenta v5 daje razinu 0 do 8, `listStyle` i `start`. Uključuje ga samo `withLists`, koji šalju rute `work.imports.preview-lists.post` i `work.imports.review.post`; bez njega se dio numeriranja ne otvara, a izlaz v2 i v4 je isti kao prije.
 
 **Izostavljeno oblikovanje (UVOZ-IZOSTAVLJENO-SRV):** `formatting.ts` uz `withLists` broji po vrsti oblikovanje kojeg nema ni u sadržaju pregleda ni u dokumentu v2 koji sprema `work.imports.post` (`formattingOmitted`); sadržaj, `omitted` i manifest ne mijenja. Vrste su u [import-preview-v4](../../../docs/contracts/import-preview-v4.md).
+
+**Krug Ductura → Word → Ductura (WORD-KRUG):** uz `withLists` uvoz čita precrtano, eksponent i indeks teksta te poravnanje i uvlaku odlomka u tijelu rada; `server/http/import/word-roundtrip.test.ts` provjerava da izvoz pa uvoz daje iste odlomke.
