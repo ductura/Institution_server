@@ -180,7 +180,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*4 app.read_own_reconstruction_checkpoint
     app.request_submission*2 app.record_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
     app.attach_submission_receipt app.attach_withdrawal_receipt app.read_submission_receipt app.read_submission_record
-    app.read_submission_word_source app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
+    app.read_submission_word_source app.read_own_reuse_sources app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
     app.qual_codes app.qual_export_segments app.qual_material app.qual_materials app.qual_segments app.move_qual_code app.update_qual_code
     app.create_qual_code app.create_qual_material app.create_qual_segment app.delete_qual_code app.delete_qual_material app.delete_qual_segment
     app.set_qual_code_parent
@@ -228,7 +228,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.publish_assignment_version*2 institution.publish_faculty_rule_version institution.declaration_question_setting
     institution.declaration_required_setting institution.profile_tools_setting institution.submission_withdrawal_setting
     institution.set_assignment_work_language institution.set_declaration_question institution.set_declaration_required
-    institution.set_late_submission_allowed institution.set_assignment_late_rule app.teacher_assignment_late_rule institution.set_profile_tools institution.set_submission_withdrawal
+    institution.set_late_submission_allowed institution.set_assignment_late_rule app.teacher_assignment_late_rule institution.set_assignment_source_rule app.teacher_assignment_source_rule institution.set_profile_tools institution.set_submission_withdrawal
     institution.request_merlin_package $$),
   ('the roster, groups and teams of a course, no work', $$
     app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team app.teacher_create_team_with_key
