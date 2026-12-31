@@ -555,6 +555,8 @@ export type State = {
     kind: "agreement" | "student_task" | "teacher_task" | "open_question" | null;
     dueOn: string | null;
     marks: { done: boolean; at: string }[];
+    /** IDE-R19-SRV: the student's own marks, apart from the teacher's; only added. */
+    studentMarks: { done: boolean; at: string; by: string }[];
   }[];
   /** SRV-ED-1: how often each comment-bank entry was used, by account and entry id; none is unused. */
   commentBankUses: Map<string, { useCount: number; lastUsedAt: string }>;

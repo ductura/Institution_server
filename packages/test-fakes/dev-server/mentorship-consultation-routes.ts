@@ -9,8 +9,11 @@
 // - a slot carries an optional topic and preparation; the student withdraws a
 //   request, the teacher declines one, either side cancels an answered slot
 //   that lies ahead;
-// - only the teacher of the work adds and marks agreed tasks; the student reads.
+// - only the teacher of the work adds and marks agreed tasks; the student reads;
+// - IDE-R19-SRV: the student marks a task on its own, apart from the teacher's mark, and both
+//   read it; the teacher without the name while the assignment hides the names.
 import type { Operations } from "../../contracts/index.ts";
+import { hidesNames } from "./anonymous-grading-routes.ts";
 import { slotRequestKey, slotTime, workRole } from "./consultation-slots.ts";
 import { stateOf } from "./notification-archive-routes.ts";
 import type { Handlers } from "./server.ts";
@@ -20,6 +23,8 @@ import { requestKeyOf } from "./request-key.ts";
 type SlotDetail =
   Operations["work.consultation-slot-details.get"]["success"]["body"]["slots"][number];
 type Task = Operations["work.consultation-tasks.get"]["success"]["body"]["tasks"][number];
+type StudentMark =
+  Operations["work.consultation-task-student-marks.get"]["success"]["body"]["marks"][number];
 type Entry = State["consultationSlots"][number];
 
 const TITLES = new Map<Mentorship["workType"], string>([
@@ -67,6 +72,34 @@ function taskOf(task: State["consultationTasks"][number]): Task {
     kind: task.kind,
     dueOn: task.dueOn,
   };
+}
+
+/** The student's newest mark of a task, with the name unless it is withheld from the reader. */
+function studentMarkOf(
+  state: State,
+  task: State["consultationTasks"][number],
+  withName: boolean,
+): StudentMark {
+  const mark = task.studentMarks.at(-1);
+  return {
+    taskId: task.id,
+    done: mark?.done ?? false,
+    markedAt: mark?.at ?? null,
+    markedBy: mark === undefined || !withName ? null : nameOf(state, mark.by),
+  };
+}
+
+/** The agreed tasks of a work by meeting (oldest first) and position. */
+function tasksOf(state: State, documentId: string) {
+  const order = state.consultations
+    .filter((r) => r.documentId === documentId)
+    .sort((a, b) => a.heldOn.localeCompare(b.heldOn))
+    .map((r) => r.id);
+  return state.consultationTasks
+    .filter((t) => t.documentId === documentId)
+    .sort(
+      (a, b) => order.indexOf(a.recordId) - order.indexOf(b.recordId) || a.position - b.position,
+    );
 }
 
 function teacherWork(state: State, documentId: string, account: Account | null) {
@@ -246,17 +279,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
   "work.consultation-tasks.get": ({ state, account, params }) => {
     const found = teacherWork(state, params.documentId, account);
     if (found.role === undefined) return { error: found.error };
-    const order = state.consultations
-      .filter((r) => r.documentId === params.documentId)
-      .sort((a, b) => a.heldOn.localeCompare(b.heldOn))
-      .map((r) => r.id);
-    const tasks = state.consultationTasks
-      .filter((t) => t.documentId === params.documentId)
-      .sort(
-        (a, b) => order.indexOf(a.recordId) - order.indexOf(b.recordId) || a.position - b.position,
-      )
-      .map(taskOf);
-    return { status: 200, body: { tasks } };
+    return { status: 200, body: { tasks: tasksOf(state, params.documentId).map(taskOf) } };
   },
   "work.consultation-tasks.post": ({ state, account, params, body, now }) => {
     const found = teacherWork(state, params.documentId, account);
@@ -291,6 +314,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       kind: body.kind ?? null,
       dueOn: body.dueOn ?? null,
       marks: [],
+      studentMarks: [],
     };
     state.consultationTasks.push(task);
     key.remember(task.id);
@@ -307,5 +331,25 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       task.marks.push({ done: body.done, at: minuteOf(now) });
     }
     return { status: 200, body: taskOf(task) };
+  },
+  "work.consultation-task-student-marks.get": ({ state, account, params }) => {
+    const found = teacherWork(state, params.documentId, account);
+    if (found.role === undefined) return { error: found.error };
+    const withName = found.role === "owner" || !hidesNames(state, found.work.assignmentId);
+    const marks = tasksOf(state, params.documentId).map((t) => studentMarkOf(state, t, withName));
+    return { status: 200, body: { marks } };
+  },
+  "work.consultation-task-student-mark.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const found = teacherWork(state, params.documentId, account);
+    if (found.role === undefined) return { error: found.error };
+    const task = state.consultationTasks.find(
+      (t) => t.id === params.taskId && t.documentId === params.documentId,
+    );
+    if (found.role !== "owner" || task === undefined) return { error: "not_found" };
+    if ((task.studentMarks.at(-1)?.done ?? false) !== body.done) {
+      task.studentMarks.push({ done: body.done, at: minuteOf(now), by: account.id });
+    }
+    return { status: 200, body: studentMarkOf(state, task, true) };
   },
 };

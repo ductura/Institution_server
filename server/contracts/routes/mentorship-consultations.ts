@@ -14,6 +14,11 @@
 //   work.consultation-tasks.post             the teacher of the work adds one
 //   work.consultation-task-mark.post         the teacher of the work marks one
 //
+// IDE-R19-SRV: the student's own mark of an agreed task, apart from the teacher's:
+//
+//   work.consultation-task-student-marks.get what the student marked, for both sides
+//   work.consultation-task-student-mark.post the student of the work marks one
+//
 // Access comes from the relation to the work or the mentorship (C-23); the
 // database decides. Identity and role are never in a body. A preparation is a
 // record of input, never of authorship; nothing here draws a conclusion about
@@ -416,6 +421,69 @@ export const consultationTaskMarkPost = defineRoute({
   errors: TASK_WRITE_ERRORS,
 });
 
+/**
+ * IDE-R19-SRV: what the student says of an agreed task, with who and when. It stands apart from
+ * the teacher's mark (done and markedAt of ConsultationTask); neither is read as the other.
+ */
+export const ConsultationTaskStudentMark = closed({
+  /** The id of the task in work.consultation-tasks.get. */
+  taskId: Uuid,
+  done: Type.Boolean(),
+  /** The whole UTC minute of the student's newest mark; null when the student never marked it. */
+  markedAt: Type.Union([Minute, Type.Null()]),
+  /**
+   * Who made the newest mark: one member of a team's shared work, otherwise the student. Null
+   * when never marked, when the institution holds no name, and for the teacher while the names of
+   * the assignment are hidden (anonymous grading).
+   */
+  markedBy: MentorName,
+});
+
+export const consultationTaskStudentMarksGet = defineRoute({
+  id: "work.consultation-task-student-marks.get",
+  method: "GET",
+  path: `${SLOTS}/consultation-task-student-marks`,
+  inventory: "app/api/works/[documentId]/consultation-task-student-marks/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "What the student marked of every agreed task of the work, in the order of work.consultation-tasks.get: done, when and by whom. The student of the work and the teacher of the work read the same list; only while the names of the assignment are hidden the teacher reads it without the name. It says nothing of the teacher's own mark. Another's, an unknown or a malformed work is 404.",
+  request: { params: closed({ documentId: DocumentId }) },
+  responses: [
+    {
+      status: 200,
+      description: "one row for each agreed task, possibly none",
+      body: closed({ marks: Type.Array(ConsultationTaskStudentMark, { maxItems: 200_000 }) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: TASK_READ_ERRORS,
+});
+
+export const consultationTaskStudentMarkPost = defineRoute({
+  id: "work.consultation-task-student-mark.post",
+  method: "POST",
+  path: `${SLOTS}/consultation-tasks/{taskId}/student-mark`,
+  inventory: "app/api/works/[documentId]/consultation-tasks/[taskId]/student-mark/route.ts",
+  access: "student_owner",
+  summary:
+    "The student of the work marks an agreed task done or not done: exactly {done}. A mark is added, never changed; a mark equal to the student's current state adds nothing and keeps its time and name. The teacher's mark (work.consultation-task-mark.post) stays as it is. For the teacher, another student, another's work and a task of another work this is 404.",
+  request: {
+    ...json,
+    maxBodyBytes: 1024,
+    params: closed({ documentId: DocumentId, taskId: RecordId }),
+    body: closed({ done: Type.Boolean() }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the student's mark of the task",
+      body: ConsultationTaskStudentMark,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: TASK_WRITE_ERRORS,
+});
+
 export const mentorshipConsultationRoutes = [
   mentorshipOpenPost,
   studentMentorshipsGet,
@@ -426,4 +494,6 @@ export const mentorshipConsultationRoutes = [
   consultationTasksGet,
   consultationTasksPost,
   consultationTaskMarkPost,
+  consultationTaskStudentMarksGet,
+  consultationTaskStudentMarkPost,
 ] as const;

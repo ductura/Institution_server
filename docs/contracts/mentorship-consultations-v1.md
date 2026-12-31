@@ -21,17 +21,19 @@ Postojeće rute ostaju kakve jesu, pa nijedan njihov klijent ne dobiva novo polj
 
 ## Rute
 
-| Ruta                                       | Metoda i putanja                                                        | Tko                                | Uspjeh                  |
-| ------------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------- | ----------------------- |
-| `mentorship.open.post`                     | `POST /api/v1/mentorships`                                              | potvrđeni nastavnik                | 201 `{ mentorshipId }`  |
-| `mentorship.student-mentorships.get`       | `GET /api/v1/student/mentorships`                                       | student                            | 200 `{ mentorships[] }` |
-| `notifications.mentorship-opened.list.get` | `GET /api/v1/notifications/mentorship-opened`                           | prijavljeni (vidi samo svoje)      | 200 stranica od 50      |
-| `work.consultation-slot-details.get`       | `GET /api/v1/works/{documentId}/consultation-slot-details`              | student vlasnik ili nastavnik rada | 200 `{ slots[] }`       |
-| `work.consultation-slot-requests.post`     | `POST /api/v1/works/{documentId}/consultation-slot-requests`            | student vlasnik                    | 201 termin              |
-| `work.consultation-slot-close.post`        | `POST /api/v1/works/{documentId}/consultation-slots/{slotId}/close`     | ovisno o radnji                    | 200 termin              |
-| `work.consultation-tasks.get`              | `GET /api/v1/works/{documentId}/consultation-tasks`                     | student vlasnik ili nastavnik rada | 200 `{ tasks[] }`       |
-| `work.consultation-tasks.post`             | `POST /api/v1/works/{documentId}/consultation-records/{recordId}/tasks` | nastavnik rada                     | 201 zadatak             |
-| `work.consultation-task-mark.post`         | `POST /api/v1/works/{documentId}/consultation-tasks/{taskId}/mark`      | nastavnik rada                     | 200 zadatak             |
+| Ruta                                       | Metoda i putanja                                                           | Tko                                | Uspjeh                  |
+| ------------------------------------------ | -------------------------------------------------------------------------- | ---------------------------------- | ----------------------- |
+| `mentorship.open.post`                     | `POST /api/v1/mentorships`                                                 | potvrđeni nastavnik                | 201 `{ mentorshipId }`  |
+| `mentorship.student-mentorships.get`       | `GET /api/v1/student/mentorships`                                          | student                            | 200 `{ mentorships[] }` |
+| `notifications.mentorship-opened.list.get` | `GET /api/v1/notifications/mentorship-opened`                              | prijavljeni (vidi samo svoje)      | 200 stranica od 50      |
+| `work.consultation-slot-details.get`       | `GET /api/v1/works/{documentId}/consultation-slot-details`                 | student vlasnik ili nastavnik rada | 200 `{ slots[] }`       |
+| `work.consultation-slot-requests.post`     | `POST /api/v1/works/{documentId}/consultation-slot-requests`               | student vlasnik                    | 201 termin              |
+| `work.consultation-slot-close.post`        | `POST /api/v1/works/{documentId}/consultation-slots/{slotId}/close`        | ovisno o radnji                    | 200 termin              |
+| `work.consultation-tasks.get`              | `GET /api/v1/works/{documentId}/consultation-tasks`                        | student vlasnik ili nastavnik rada | 200 `{ tasks[] }`       |
+| `work.consultation-tasks.post`             | `POST /api/v1/works/{documentId}/consultation-records/{recordId}/tasks`    | nastavnik rada                     | 201 zadatak             |
+| `work.consultation-task-mark.post`         | `POST /api/v1/works/{documentId}/consultation-tasks/{taskId}/mark`         | nastavnik rada                     | 200 zadatak             |
+| `work.consultation-task-student-marks.get` | `GET /api/v1/works/{documentId}/consultation-task-student-marks`           | student vlasnik ili nastavnik rada | 200 `{ marks[] }`       |
+| `work.consultation-task-student-mark.post` | `POST /api/v1/works/{documentId}/consultation-tasks/{taskId}/student-mark` | student vlasnik                    | 200 oznaka              |
 
 Odbijanja slijede rute uz koje stoje. Tuđe mentorstvo, tuđi zapisnik i tuđi zadatak čitaju se kao 404, kao i nepostojeći. Termin rada bez odnosa daje 403, kao u `work.consultation-slots.*`. Neispravan ID rada ili termina u putanji je 404. Pogreške nikad ne nose ulaz.
 
@@ -64,15 +66,25 @@ Razlog nije obavezan (1 do 600 znakova). Kriva strana dobiva 403, a stanje koje 
 
 Zadatke upisuje i označava samo nastavnik rada (mentor), a student ih čita. Zapis najviše ima 20 zadataka (više daje 422), a tekst ima 1 do 500 znakova. Zadatak se ne mijenja ni ne briše. Oznaka „gotovo” ili „nije gotovo” dodaje se kao novi redak, a stanje je zadnja oznaka. Oznaka jednaka trenutačnom stanju ne dodaje ništa. Vremena su zaokružena na cijelu UTC minutu (D-24).
 
+### (e) IDE-R19-SRV: studentova oznaka dogovorenog zadatka (API 1.532.0)
+
+Student rada sam označava dogovoreni zadatak kao napravljen, a mentor to vidi prije iduće konzultacije. Oznaka je zaseban zapis `{ taskId, done, markedAt, markedBy }`: ne mijenja mentorovu oznaku (`done` i `markedAt` u `work.consultation-tasks.get`), a nijedna se ne čita kao druga. Odgovori postojećih ruta ostaju isti.
+
+- Popis nosi redak za svaki dogovoreni zadatak, istim redom kao `work.consultation-tasks.get`; spaja se po `taskId`. Zadatak koji student nije označio ima `done: false`, `markedAt: null` i `markedBy: null`.
+- Nova oznaka dodaje se kao redak, a stanje je zadnja. Oznaka jednaka trenutačnom stanju ne dodaje ništa i zadržava vrijeme i ime. Vrijeme je zaokruženo na cijelu UTC minutu (D-24).
+- Označava samo student rada (kod zajedničkog rada tima svaki trenutačni član, pa ime kaže koji). Mentor, drugi student, tuđi rad i zadatak drugog rada dobivaju 404.
+- Obje strane čitaju isti popis. Iznimka: dok su imena zadatka skrivena (anonimno ocjenjivanje), nastavnik dobiva `markedBy: null` uz isto vrijeme i stanje. `markedBy` je `null` i kad ustanova nema ime.
+
 ## Pristup i baza
 
 - Nove tablice `institution.mentorship_opening`, `collaboration.consultation_task` i `collaboration.consultation_task_mark` imaju ENABLE i FORCE RLS. Nijedna runtime uloga ih ne čita ni ne piše izravno, a sve ide kroz RPC (`SECURITY DEFINER`, `search_path = ''`), koje smije izvršavati samo `ductus_app`.
+- `collaboration.consultation_task_student_mark` (migracija `20261231080000_consultation_task_student_mark.sql`, pgTAP `560-consultation-task-student-mark.sql`) ima istu zaštitu i samo se dopunjuje.
 - Odnos se uvijek provjerava iz rada ili mentorstva (`collaboration.actor_role`, `institution.require_actor`). Uloga sama ne daje pristup.
 - Kodovi baze: ZD401 nema sesije, ZD403 nije dopušteno ili ne postoji, ZD409 stanje ne dopušta, ZD422 neispravan ulaz, ZD503 nema pravila fakulteta.
 
 ## Lažni poslužitelj
 
-`packages/test-fakes/dev-server/mentorship-consultation-routes.ts` odgovara na svih devet ruta s izmišljenim podacima i istim odbijanjima. Stari lažni rukovatelji termina izostavljaju zatvorene termine. Zapisnik i dopune piše samo nastavnik rada; studentu lažni poslužitelj vraća 404.
+`packages/test-fakes/dev-server/mentorship-consultation-routes.ts` odgovara na svih jedanaest ruta s izmišljenim podacima i istim odbijanjima. Stari lažni rukovatelji termina izostavljaju zatvorene termine. Zapisnik i dopune piše samo nastavnik rada; studentu lažni poslužitelj vraća 404.
 
 ## Dopuna 1.113.0: tema na `work.consultation-slots.*` (SRV-KONZ-STANJA)
 

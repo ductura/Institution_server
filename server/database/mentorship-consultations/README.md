@@ -8,6 +8,7 @@ Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](
 - `app.student_mentorships` i `institution.list_mentorship_notifications`: studentova otvorena mentorstva i njegove obavijesti o otvaranju. SRV-OBAV-ARHIVA-MENTOR: svaka obavijest nosi `archivedAt` i `snoozedUntil`, pročitane jednim pozivom `institution.notification_states` u istoj transakciji (`withStates` iz `../notifications/states.ts`, po ID-u obavijesti); greška tog čitanja je greška poslužitelja (503), nikad prazan popis.
 - `institution.consultation_slot_details`, `request_consultation_slot_detail`, `close_consultation_slot`: termin s temom, pripremom (zapis o unosu, ne o autorstvu) i radnjama povlačenja, odbijanja i otkazivanja.
 - `collaboration.list_consultation_tasks`, `add_consultation_task`, `mark_consultation_task`: dogovoreni zadaci zapisnika; upisuje ih i označava samo nastavnik rada, student čita; ništa se ne mijenja ni ne briše.
+- `collaboration.list_consultation_task_student_marks` i `mark_consultation_task_by_student` (IDE-R19-SRV, migracija `20261231080000`): studentova vlastita oznaka dogovorenog zadatka, odvojena od mentorove, s vremenom i imenom. Upisuje je samo student rada, a čitaju obje strane; dok su imena zadatka skrivena, nastavnik je čita bez imena.
 
 Pisanje vraća redak koji za upisani zapis daje odgovarajuće čitanje, u istoj transakciji.
 

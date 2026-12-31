@@ -6578,6 +6578,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- ED-NOV-16-SRV: every actor and case is in 558-assignment-source-rule.sql.
   ('institution.set_assignment_source_rule(uuid,text[],text)'),
   ('app.my_assignment_source_rule(uuid)'), ('app.teacher_assignment_source_rule(uuid)'),
+  -- IDE-R19-SRV: every actor and case is in 560-consultation-task-student-mark.sql.
+  ('collaboration.mark_consultation_task_by_student(text,uuid,boolean)'),
+  ('collaboration.list_consultation_task_student_marks(text)'),
   -- ED-NOV-05-SRV: every actor and case is in 559-own-reuse-sources.sql.
   ('app.read_own_reuse_sources(text,text)'),
   -- 5-M21-SRV: every actor and case is in 557-late-submissions.sql.

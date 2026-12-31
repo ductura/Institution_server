@@ -316,6 +316,7 @@ const ANSWER_THE_LABEL = [
   "work.consultation-records.get",
   "work.consultation-slot-details.get",
   "work.consultation-slots.get",
+  "work.consultation-task-student-marks.get",
   "work.consultation-tasks.get",
   "work.defence.get",
   "work.direct-edit.get",

@@ -430,6 +430,7 @@ ALTER TABLE evidence.submission_request_origin_rules DISABLE TRIGGER submission_
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
+ALTER TABLE collaboration.consultation_task_student_mark DISABLE TRIGGER consultation_task_student_mark_no_truncate;
 -- The versions of the rubric of an assignment (SRV-V17-RUBRIC-DEF) reference the assignment; they are append only.
 ALTER TABLE institution.assignment_rubric_version DISABLE TRIGGER assignment_rubric_version_no_truncate;
 -- The teams of an assignment (SRV-V19-GRUPA-BAZA) reference the assignment; they are append only.

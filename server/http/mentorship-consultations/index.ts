@@ -48,6 +48,8 @@ const CLOSE = find("work.consultation-slot-close.post");
 const TASKS = find("work.consultation-tasks.get");
 const ADD_TASK = find("work.consultation-tasks.post");
 const MARK_TASK = find("work.consultation-task-mark.post");
+const STUDENT_MARKS = find("work.consultation-task-student-marks.get");
+const MARK_TASK_AS_STUDENT = find("work.consultation-task-student-mark.post");
 
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const BODY_TIMEOUT_MS = 5_000;
@@ -194,6 +196,21 @@ const SPECS: readonly Spec[] = [
     work: true,
     answer: (store, { token, documentId, params, body }) =>
       store.markTask(token, documentId, params.taskId!, body.done!),
+  },
+  {
+    contract: STUDENT_MARKS,
+    refusals: NOT_FOUND,
+    work: true,
+    answer: async (store, { token, documentId }) => ({
+      marks: await store.studentMarks(token, documentId),
+    }),
+  },
+  {
+    contract: MARK_TASK_AS_STUDENT,
+    refusals: NOT_FOUND,
+    work: true,
+    answer: (store, { token, documentId, params, body }) =>
+      store.markTaskAsStudent(token, documentId, params.taskId!, body.done!),
   },
 ];
 

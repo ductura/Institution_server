@@ -357,6 +357,9 @@ const SRV_MENTOR_1 = [
   "work.consultation-tasks.get",
   "work.consultation-tasks.post",
   "work.consultation-task-mark.post",
+  // IDE-R19-SRV
+  "work.consultation-task-student-marks.get",
+  "work.consultation-task-student-mark.post",
 ];
 const SRV_1412 = ["student-work.start.post", "student-work.works.get"];
 const SRV_1407 = [

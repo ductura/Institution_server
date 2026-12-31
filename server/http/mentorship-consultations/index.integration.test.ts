@@ -246,6 +246,64 @@ describe("consultation slots", () => {
   });
 });
 
+describe("the student's own mark of an agreed task (IDE-R19-SRV)", () => {
+  const MARK = `works/doc-izmisljeni/consultation-tasks/${TASK}/student-mark`;
+  const LIST = "works/doc-izmisljeni/consultation-task-student-marks";
+  const markRow = dbRow({
+    taskId: TASK,
+    done: true,
+    markedAt: new Date("2026-12-05T08:15:00.000Z"),
+    givenName: "Dora",
+    familyName: "Izmišljena",
+  });
+  const marked = {
+    taskId: TASK,
+    done: true,
+    markedAt: "2026-12-05T08:15:00.000Z",
+    markedBy: { givenName: "Dora", familyName: "Izmišljena" },
+  };
+
+  it("answers the mark as the list reads it", async () => {
+    query.mockReturnValueOnce([{ id: TASK }]).mockReturnValueOnce([markRow]);
+    const response = await send(MARK, { done: true });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toEqual(marked);
+    expect(query.mock.calls[0]?.[0]).toContain("mark_consultation_task_by_student");
+    expect(query.mock.calls[0]?.[1]).toEqual(["doc-izmisljeni", TASK, true]);
+  });
+
+  it("lists the marks, none for a work without tasks", async () => {
+    query.mockReturnValueOnce([markRow]).mockReturnValueOnce([]);
+    expect(await (await send(LIST)).json()).toEqual({ marks: [marked] });
+    expect(await (await send(LIST)).json()).toEqual({ marks: [] });
+  });
+
+  it.each([
+    ["ZD401", 401],
+    ["ZD403", 404],
+    ["ZD422", 422],
+    ["XX000", 503],
+  ])("maps %s to %i", async (code, status) => {
+    const refuse = () => {
+      throw refusal(code);
+    };
+    query.mockImplementationOnce(refuse).mockImplementationOnce(refuse);
+    expect((await send(MARK, { done: true })).status).toBe(status);
+    expect((await send(LIST)).status).toBe(status);
+  });
+
+  it("refuses before the database what the contract does not take", async () => {
+    for (const body of [{}, { done: "da" }, { done: true, by: "netko" }]) {
+      expect((await send(MARK, body)).status).toBe(422);
+    }
+    expect((await send(MARK.replace(TASK, "x"), { done: true })).status).toBe(404);
+    expect((await send(MARK, { done: true }, null)).status).toBe(401);
+    expect((await send(LIST, undefined, null)).status).toBe(401);
+    expect(query).not.toHaveBeenCalled();
+  });
+});
+
 describe("agreed tasks", () => {
   const taskRow = (done: boolean) =>
     dbRow({

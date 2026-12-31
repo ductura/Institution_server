@@ -14,21 +14,26 @@ const TASK = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c41";
 const AT = new Date("2026-12-04T12:00:00.000Z");
 
 /** A database row: the camelCase keys of the test become the snake_case columns. */
-const taskRow = (extra: Record<string, unknown> = {}) =>
+const dbRow = (values: Record<string, unknown>) =>
   Object.fromEntries(
-    Object.entries({
-      id: TASK,
-      recordId: RECORD,
-      taskPosition: 1,
-      body: "Izmišljeni zadatak.",
-      done: false,
-      markedAt: null,
-      createdAt: AT,
-      kind: null,
-      dueOn: null,
-      ...extra,
-    }).map(([key, value]) => [key.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`), value]),
+    Object.entries(values).map(([key, value]) => [
+      key.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`),
+      value,
+    ]),
   );
+const taskRow = (extra: Record<string, unknown> = {}) =>
+  dbRow({
+    id: TASK,
+    recordId: RECORD,
+    taskPosition: 1,
+    body: "Izmišljeni zadatak.",
+    done: false,
+    markedAt: null,
+    createdAt: AT,
+    kind: null,
+    dueOn: null,
+    ...extra,
+  });
 
 /** The write answers its id; the list statement answers `rows`. */
 function fake(rows: Record<string, unknown>[]) {
@@ -37,7 +42,9 @@ function fake(rows: Record<string, unknown>[]) {
     fn({
       async query(sql: string, values: readonly unknown[] = []) {
         seen.push({ sql, values });
-        const answer = sql.includes("list_consultation_tasks") ? rows : [{ id: TASK }];
+        const answer = /list_consultation_task(?:s|_student_marks)\(/u.test(sql)
+          ? rows
+          : [{ id: TASK }];
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
@@ -60,6 +67,60 @@ describe("tasks", () => {
     expect(seen[0]?.sql).toContain("list_consultation_task_details($1)");
     expect(seen[0]?.sql).toContain("LEFT JOIN");
     expect(seen[0]?.values).toEqual([DOCUMENT]);
+  });
+});
+
+describe("the student's own mark (IDE-R19-SRV)", () => {
+  const markRow = (extra: Record<string, unknown> = {}) =>
+    dbRow({
+      taskId: TASK,
+      done: true,
+      markedAt: AT,
+      givenName: "Ana",
+      familyName: "Izmišljena",
+      ...extra,
+    });
+
+  it("reads who and when, and null for both where the student marked nothing", async () => {
+    const { store, seen } = fake([
+      markRow(),
+      markRow({ done: false, markedAt: null, givenName: null, familyName: null }),
+    ]);
+    expect(await store.studentMarks(TOKEN, DOCUMENT)).toEqual([
+      {
+        taskId: TASK,
+        done: true,
+        markedAt: "2026-12-04T12:00:00.000Z",
+        markedBy: { givenName: "Ana", familyName: "Izmišljena" },
+      },
+      { taskId: TASK, done: false, markedAt: null, markedBy: null },
+    ]);
+    expect(seen[0]?.sql).toContain("collaboration.list_consultation_task_student_marks($1)");
+    expect(seen[0]?.values).toEqual([DOCUMENT]);
+  });
+
+  it("keeps the time of a mark whose name the reader does not get", async () => {
+    const { store } = fake([markRow({ givenName: null, familyName: null })]);
+    expect(await store.studentMarks(TOKEN, DOCUMENT)).toEqual([
+      { taskId: TASK, done: true, markedAt: "2026-12-04T12:00:00.000Z", markedBy: null },
+    ]);
+  });
+
+  it("marks through the student's function and answers the mark as listed", async () => {
+    const { store, seen } = fake([markRow({ taskId: RECORD, done: false }), markRow()]);
+    const mark = await store.markTaskAsStudent(TOKEN, DOCUMENT, TASK, true);
+    expect(seen[0]?.sql).toContain(
+      "collaboration.mark_consultation_task_by_student($1, $2::uuid, $3::boolean)",
+    );
+    expect(seen[0]?.values).toEqual([DOCUMENT, TASK, true]);
+    expect(mark).toMatchObject({ taskId: TASK, done: true });
+  });
+
+  it("fails when the written mark cannot be read back", async () => {
+    const { store } = fake([]);
+    await expect(store.markTaskAsStudent(TOKEN, DOCUMENT, TASK, true)).rejects.toThrow(
+      "written student mark not readable",
+    );
   });
 });
 

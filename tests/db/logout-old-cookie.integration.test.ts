@@ -1693,6 +1693,18 @@ const SESSION_ROUTES = {
     body: () => ({ done: true }),
     live: 404,
   },
+  // IDE-R19-SRV: the student's own mark; a work that is not the caller's is 404.
+  "work.consultation-task-student-marks.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/consultation-task-student-marks`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.consultation-task-student-mark.post": {
+    path: `/api/v1/works/${randomUUID()}/consultation-tasks/${randomUUID()}/student-mark`,
+    body: () => ({ done: true }),
+    live: 404,
+  },
   // SRV-MENTOR-1: the live account is no teacher, so opening reads 404; its own lists are empty.
   "mentorship.open.post": {
     path: "/api/v1/mentorships",

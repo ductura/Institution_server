@@ -102,6 +102,8 @@ INSERT INTO probe VALUES
    '0', '1', 'ZD403: forbidden'),
   ('list_consultation_tasks', 'SELECT count(*)::text FROM collaboration.list_consultation_tasks(%L)',
    '1', '1', 'ZD403: forbidden'),
+  ('list_consultation_task_student_marks', 'SELECT count(*)::text FROM collaboration.list_consultation_task_student_marks(%L)',
+   '1', '1', 'ZD403: forbidden'),
   ('consultation_slots', 'SELECT count(*)::text FROM institution.consultation_slots(%L)',
    '1', '1', 'ZD403: forbidden'),
   ('consultation_slot_details', 'SELECT topic FROM institution.consultation_slot_details(%L)',
@@ -122,6 +124,7 @@ SELECT is(pg_temp.ask(s.name, format(p.sql, pg_temp.mdoc())), p.stranger, s.name
   FROM probe p CROSS JOIN stranger s ORDER BY p.rpc, s.name;
 SELECT is(pg_temp.ask('iva', format(p.sql, pg_temp.mdoc())), 'ZD403: forbidden', 'the administrator reaches nothing through ' || p.rpc)
   FROM probe p WHERE p.rpc IN ('get_work_self_note', 'list_work_items_seen_by_student', 'list_consultation_tasks',
+                               'list_consultation_task_student_marks',
                                'consultation_slots', 'consultation_slot_details') ORDER BY p.rpc;
 SELECT is(pg_temp.ask(n.name, format(p.sql, pg_temp.mdoc())), 'ZD401: not authenticated', n.name || ' is not signed in for ' || p.rpc)
   FROM probe p CROSS JOIN nobody n ORDER BY p.rpc, n.name;
@@ -142,6 +145,8 @@ INSERT INTO wprobe VALUES
    'marko', 'true', 'ana', 'ZD403: forbidden'),
   ('mark_consultation_task', 'SELECT (collaboration.mark_consultation_task(%L, {task}, true) = {task})::text',
    'marko', 'true', 'ana', 'ZD403: forbidden'),
+  ('mark_consultation_task_by_student', 'SELECT (collaboration.mark_consultation_task_by_student(%L, {task}, true) = {task})::text',
+   'ana', 'true', 'marko', 'ZD403: forbidden'),
   ('mark_work_items_seen', 'SELECT string_agg(item_kind, '','') FROM collaboration.mark_work_items_seen(%L, ARRAY[''message''], ARRAY[{msg_m}]::uuid[])',
    'ana', 'message', 'iva', 'ZD403: forbidden');
 SELECT is(pg_temp.ask(s.name, format(w.sql, pg_temp.mdoc())), 'ZD403: forbidden', s.name || ' cannot write through ' || w.rpc)

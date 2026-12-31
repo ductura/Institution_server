@@ -38,6 +38,11 @@ const ADD_TASK_WITH_KEY_SQL =
   "SELECT collaboration.add_consultation_task_with_key($1, $6::uuid, $2::uuid, $3::text, $4::text, $5::date) AS id";
 const MARK_TASK_SQL =
   "SELECT collaboration.mark_consultation_task($1, $2::uuid, $3::boolean) AS id";
+// IDE-R19-SRV: the student's own marks, one row for each task in the order of the tasks.
+const STUDENT_MARKS_SQL = `SELECT task_id, done, marked_at, given_name, family_name
+  FROM collaboration.list_consultation_task_student_marks($1)`;
+const MARK_TASK_AS_STUDENT_SQL =
+  "SELECT collaboration.mark_consultation_task_by_student($1, $2::uuid, $3::boolean) AS id";
 
 type Row = Record<string, unknown>;
 type Name = { readonly givenName: string; readonly familyName: string } | null;
@@ -101,6 +106,16 @@ export type ConsultationTaskDetail = {
   readonly dueOn: string | null;
 };
 
+/** IDE-R19-SRV: what the student marked of an agreed task; apart from the teacher's mark. */
+export type ConsultationTaskStudentMarkRow = {
+  readonly taskId: string;
+  readonly done: boolean;
+  /** Null when the student never marked it. */
+  readonly markedAt: string | null;
+  /** Null when never marked, without a held name, or withheld from the teacher (anonymous grading). */
+  readonly markedBy: Name;
+};
+
 export type SlotPreparation = {
   readonly text: string;
   readonly changedParagraphs: number;
@@ -149,6 +164,13 @@ const taskOf = (row: Row): ConsultationTaskRow => ({
   createdAt: instant(row.created_at),
   kind: typeof row.kind === "string" ? (row.kind as ConsultationTaskKind) : null,
   dueOn: text(row.due_on),
+});
+
+const studentMarkOf = (row: Row): ConsultationTaskStudentMarkRow => ({
+  taskId: row.task_id as string,
+  done: row.done as boolean,
+  markedAt: maybeInstant(row.marked_at),
+  markedBy: nameOf(row.given_name, row.family_name),
 });
 
 /** A day that exists in the calendar, as YYYY-MM-DD (PostgreSQL would refuse another with 22008). */
@@ -297,6 +319,20 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       withWork(withActor, token, documentId, async (tx, work) => {
         const id = await idOf(tx, MARK_TASK_SQL, [work.id, taskId, done]);
         return task(tx, work.id, id);
+      }),
+    /** IDE-R19-SRV: the student's own mark of every agreed task, for either side of the work. */
+    studentMarks: (token: string, documentId: string) =>
+      withWork(withActor, token, documentId, async (tx, { id }) => {
+        const { rows } = await tx.query<Row>(STUDENT_MARKS_SQL, [id]);
+        return rows.map(studentMarkOf);
+      }),
+    markTaskAsStudent: (token: string, documentId: string, taskId: string, done: boolean) =>
+      withWork(withActor, token, documentId, async (tx, work) => {
+        const id = await idOf(tx, MARK_TASK_AS_STUDENT_SQL, [work.id, taskId, done]);
+        const { rows } = await tx.query<Row>(STUDENT_MARKS_SQL, [work.id]);
+        const row = rows.find((candidate) => candidate.task_id === id);
+        if (row === undefined) throw new Error("written student mark not readable");
+        return studentMarkOf(row);
       }),
   };
 }

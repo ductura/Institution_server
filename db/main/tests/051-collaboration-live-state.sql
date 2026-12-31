@@ -241,6 +241,8 @@ SELECT bag_eq(
             ('collaboration.list_consultation_tasks(text)'),
             ('collaboration.add_consultation_task(text,uuid,text)'),
             ('collaboration.mark_consultation_task(text,uuid,boolean)'),
+            ('collaboration.mark_consultation_task_by_student(text,uuid,boolean)'),
+            ('collaboration.list_consultation_task_student_marks(text)'),
             ('collaboration.get_work_self_note(text)'),
             ('collaboration.set_work_sealed_self_note(text,uuid,bytea,bytea)'),
             ('collaboration.set_work_reading_place(text,jsonb)'),

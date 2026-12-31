@@ -4357,6 +4357,23 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { done: true },
     },
   },
+  // IDE-R19-SRV: the student's own mark, read by the teacher of the work.
+  "work.consultation-task-student-marks.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION, ADD_TASK],
+    request: {
+      path: `/api/v1/works/${IDS.document}/consultation-task-student-marks`,
+      as: "nastavnik",
+    },
+  },
+  "work.consultation-task-student-mark.post": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION, ADD_TASK],
+    request: {
+      path: `/api/v1/works/${IDS.document}/consultation-tasks/000000c2-0000-4000-8000-000000000001/student-mark`,
+      as: "student",
+      headers: ORIGIN,
+      body: { done: true },
+    },
+  },
   "work.event-disputes.get": {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_EVENT_DISPUTE],
     request: { path: `/api/v1/works/${IDS.document}/event-disputes`, as: "nastavnik" },

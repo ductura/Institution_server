@@ -419,6 +419,8 @@ export const WORK_IDENTITY = {
     "work.consultation-slots.patch",
     "work.consultation-slots.post",
     "work.consultation-task-mark.post",
+    "work.consultation-task-student-mark.post",
+    "work.consultation-task-student-marks.get",
     "work.consultation-tasks.get",
     "work.consultation-tasks.post",
     "work.defence.get",

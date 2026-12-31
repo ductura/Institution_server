@@ -55,8 +55,9 @@ SELECT bag_eq($$ SELECT c.relname::text FROM pg_class c
     WHERE c.relnamespace = 'collaboration'::regnamespace AND c.relname LIKE 'consultation\_%' AND c.relkind = 'r'
       AND c.relrowsecurity AND c.relforcerowsecurity $$,
   $$ VALUES ('consultation_record'), ('consultation_addition'), ('consultation_task'), ('consultation_task_mark'),
-            ('consultation_confirmation'), ('consultation_task_detail'), ('consultation_teacher_confirmation') $$,
-  'the record tables, the task tables of 232, the answer table, the task detail table of 356 and the teacher confirmation table of 385 have forced row level security');
+            ('consultation_confirmation'), ('consultation_task_detail'), ('consultation_teacher_confirmation'),
+            ('consultation_task_student_mark') $$,
+  'the record tables, the task tables of 232, the answer table, the task detail table of 356, the teacher confirmation table of 385 and the student mark table of 560 have forced row level security');
 SELECT is((SELECT count(*)::integer FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence'])
     AS r, unnest(ARRAY['collaboration.consultation_record', 'collaboration.consultation_addition']) AS t
     WHERE has_table_privilege(r, t, 'SELECT,INSERT,UPDATE,DELETE')), 0, 'no role but the identity role has a right on the tables');

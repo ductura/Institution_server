@@ -524,6 +524,8 @@ describe("route inventory", () => {
       "work.consultation-tasks.get: app/api/works/[documentId]/consultation-tasks/route.ts is not in the inventory",
       "work.consultation-tasks.post: app/api/works/[documentId]/consultation-records/[recordId]/tasks/route.ts is not in the inventory",
       "work.consultation-task-mark.post: app/api/works/[documentId]/consultation-tasks/[taskId]/mark/route.ts is not in the inventory",
+      "work.consultation-task-student-marks.get: app/api/works/[documentId]/consultation-task-student-marks/route.ts is not in the inventory",
+      "work.consultation-task-student-mark.post: app/api/works/[documentId]/consultation-tasks/[taskId]/student-mark/route.ts is not in the inventory",
       "student-work.start.post: app/api/assignments/[assignmentId]/start/route.ts is not in the inventory",
       "student-work.works.get: app/api/student/works/route.ts is not in the inventory",
       "mentorship.key-dates.get: app/api/mentorships/[id]/key-dates/route.ts is not in the inventory",

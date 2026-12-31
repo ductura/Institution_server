@@ -119,6 +119,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116183714",
   },
+  // IDE-R19-SRV: the student's own mark of an agreed task, read by both sides.
+  "app/api/works/[documentId]/consultation-task-student-marks/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
+  "app/api/works/[documentId]/consultation-tasks/[taskId]/student-mark/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   "app/api/works/[documentId]/consultation-tasks/[taskId]/mark/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116183714",

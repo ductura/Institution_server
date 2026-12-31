@@ -290,6 +290,40 @@ describe("mentorship consultations", () => {
       expect(listed.body.tasks).toEqual([marked.body]);
       expect((await call("D", "GET", `${work}/consultation-tasks`)).status).toBe(404);
       expect((await call("X", "GET", `${work}/consultation-tasks`)).status).toBe(401);
+
+      // IDE-R19-SRV: the student's own mark; the mentor reads it, and neither mark moves the other.
+      const studentMark = `${work}/consultation-tasks/${added.body.id as string}/student-mark`;
+      const marks = `${work}/consultation-task-student-marks`;
+      const unmarked = { taskId: added.body.id, done: false, markedAt: null, markedBy: null };
+      expect((await call("A", "GET", marks)).body).toEqual({ marks: [unmarked] });
+      for (const stranger of ["A", "B", "D", "I"]) {
+        expect((await call(stranger, "POST", studentMark, { done: true })).status).toBe(404);
+      }
+      expect((await call("X", "POST", studentMark, { done: true })).status).toBe(401);
+      expect((await call("A", "GET", marks)).body).toEqual({ marks: [unmarked] });
+      await db.exec(`INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+        VALUES (pg_temp.id('dora'), pg_temp.id('fak_a'), 'Dora', 'Izmišljena')`);
+      const byStudent = await call("E", "POST", studentMark, { done: true });
+      expect(byStudent.status).toBe(200);
+      expect(byStudent.body).toEqual({
+        taskId: added.body.id,
+        done: true,
+        markedAt: expect.stringMatching(/:00\.000Z$/u),
+        markedBy: { givenName: "Dora", familyName: "Izmišljena" },
+      });
+      for (const reader of ["A", "E"]) {
+        expect((await call(reader, "GET", marks)).body).toEqual({ marks: [byStudent.body] });
+      }
+      expect((await call("E", "POST", studentMark, { done: false })).body).toMatchObject({
+        done: false,
+      });
+      expect((await call("E", "GET", `${work}/consultation-tasks`)).body.tasks).toEqual([
+        marked.body,
+      ]);
+      for (const stranger of ["B", "D", "I"]) {
+        expect((await call(stranger, "GET", marks)).status).toBe(404);
+      }
+      expect((await call("X", "GET", marks)).status).toBe(401);
     });
   });
 
