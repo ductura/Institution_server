@@ -7,7 +7,7 @@ import type { WithActor } from "../index.ts";
 // is pinned to and the language of the work are read in the same snapshot.
 // Who may is decided by the database: another course's assignment and an
 // unknown one are not_found.
-const OPEN_SQL = "SELECT outcome, document_id FROM app.open_student_work($1::uuid, true)";
+const OPEN_SQL = "SELECT outcome, document_id FROM app.open_student_work($1::uuid, true, 5)";
 const RULES_SQL = "SELECT version FROM app.assignment_institution_config($1::uuid)";
 const LANGUAGE_SQL =
   "SELECT institution.work_language($1::uuid, app.current_user_id()) AS language";

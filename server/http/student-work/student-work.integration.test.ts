@@ -100,10 +100,10 @@ describe("starting a work", () => {
     const response = await start(ASSIGNMENT.toUpperCase(), STUDENT);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ workId: WORK, rulesVersion: 2, language: "en" });
-    // The id reaches the database in lowercase, and the start always asks to make the work.
+    // The id reaches the database in lowercase; the start always asks to make the work, as v5.
     const open = query.mock.calls.find(([, sql]) => String(sql).includes("open_student_work"))!;
     expect(open[2]).toEqual([ASSIGNMENT]);
-    expect(open[1]).toContain("open_student_work($1::uuid, true)");
+    expect(open[1]).toContain("open_student_work($1::uuid, true, 5)");
   });
 
   it("answers the same work on a second start (acceptance 1)", async () => {

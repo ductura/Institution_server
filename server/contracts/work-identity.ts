@@ -68,6 +68,7 @@ export const WORK_IDENTITY = {
     "student.work-conclusion-export.get",
     "student.work-conclusion.get",
     "student.work-deletion-request.post",
+    "student.work-own-reuse.get",
     "student.work-drawing-versions.post",
     "student.work-drawings.get",
     "student.work-drawings.post",

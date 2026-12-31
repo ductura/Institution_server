@@ -292,6 +292,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/database/submission-word-range.ts"],
   },
   {
+    fn: "app.read_own_reuse_sources",
+    why: "owner_only",
+    note: "ED-NOV-05-SRV: the caller's own work and an own earlier submitted work, compared with each other; both must belong to the caller as a student, so a teacher, a mentor and another student get no text; only the passages the two share leave the server",
+    callers: ["server/database/own-reuse/index.ts"],
+  },
+  {
     fn: "app.read_submission_record",
     why: "owner_only",
     note: "the owner's own submission request (principal_id = actor)",

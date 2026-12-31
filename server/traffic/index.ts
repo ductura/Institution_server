@@ -48,6 +48,12 @@ export {
   type RateLimits,
 } from "./rate-limit.ts";
 export {
+  createPersonLimits,
+  type PersonLimitOptions,
+  type PersonLimits,
+  type PersonPlace,
+} from "./person-limits.ts";
+export {
   isOpsPath,
   MAX_ALLOWED_NETWORKS,
   MAX_ALLOWED_NETWORKS_LENGTH,

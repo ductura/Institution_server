@@ -13,6 +13,7 @@ export * from "./transaction.ts";
 export * from "./validate-sources.ts";
 export * from "./validate.ts";
 export * from "./validate-layout-v5.ts";
+export * from "./validate-paragraph-styles-v5.ts";
 export * from "./validate-section-v5.ts";
 export * from "./validate-marks-v4.ts";
 export * from "./validate-v4.ts";
