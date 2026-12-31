@@ -65,10 +65,10 @@ const VERSION_BY_REVISION_ZERO = new Map<string, DocumentSchemaVersion>([
   [REVISION_ZERO_V2_SHA256, 2],
   [REVISION_ZERO_V3_SHA256, 3],
   // KR-V4-SRV (docs/contracts/document-schema-v4.md §10): the v4 revision 0 of
-  // migration 20261220920000. app.open_student_work does not write it yet.
+  // migration 20261220920000.
   [REVISION_ZERO_V4_SHA256, 4],
   // ED-OGL-POPISI-SRV-2 (docs/contracts/document-schema-v5.md §10): the v5
-  // revision 0 of migration 20261225440000. app.open_student_work does not write it yet.
+  // revision 0 of migration 20261225440000, from which every new text work begins.
   [REVISION_ZERO_V5_SHA256, 5],
 ]);
 

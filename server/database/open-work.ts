@@ -101,7 +101,7 @@ export type OpenWorkResult = Result<OpenedWork>;
 export type WorkOpener = {
   /**
    * `maxSchemaVersion` is the newest document version the caller can write. It counts only when
-   * this call makes a text work: 5 begins it as v5, 4 or none as v4 (contract v5 §11 t. 3).
+   * this call makes a text work: 5 or none begins it as v5, 4 as v4 (contract v5 §11 t. 3).
    */
   openWork(
     token: string,
@@ -313,7 +313,7 @@ function isProgrammingError(thrown: unknown): boolean {
 
 export function createWorkOpener(withActor: WithActor): WorkOpener {
   return {
-    async openWork(token, assignmentId, start, maxSchemaVersion = 4) {
+    async openWork(token, assignmentId, start, maxSchemaVersion = 5) {
       try {
         return await withActor(token, (tx) => open(tx, assignmentId, start, maxSchemaVersion));
       } catch (thrown) {
