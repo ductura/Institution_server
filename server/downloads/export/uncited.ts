@@ -20,6 +20,14 @@ export function uncitedOf(query: URLSearchParams): UncitedSources | "invalid" {
   return IDS.test(asked) ? asked.split(",") : "invalid";
 }
 
+/** ED-POB-115: the query `highlights`: "none" drops the marker colors, "keep" or nothing keeps them. */
+export function highlightsOf(query: URLSearchParams): "none" | undefined | "invalid" {
+  const [asked, ...more] = query.getAll("highlights");
+  if (more.length > 0) return "invalid";
+  if (asked === undefined || asked === "keep") return undefined;
+  return asked === "none" ? "none" : "invalid";
+}
+
 /** The citations of the work in its style, with the sources the student added to the literature. */
 export function styledCitations(
   style: PrintedStyleId,
