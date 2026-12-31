@@ -18,6 +18,11 @@ const CREATE_WITH_SUGGESTION =
   "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, $4, $5, $6) AS id";
 const CREATE_WITH_KIND =
   "SELECT collaboration.create_typed_comment($1, $2, $3::jsonb, $4, $5, $6, $7) AS id";
+// OC-40 (20261231140000): one row for the student who owns the work, none for
+// its teacher; then the student's own way to resolve.
+const OWN_THREAD =
+  'SELECT document_id AS "documentId", explained, anchors FROM collaboration.own_thread_to_resolve($1)';
+const RESOLVE_OWN = "SELECT collaboration.resolve_own_thread($1, $2)";
 export const ACTS = {
   create: {
     keys: ["documentId", "body", "anchor"],
@@ -261,6 +266,41 @@ async function createKeyedThread(
   return { status: 200, body };
 }
 
+/**
+ * OC-40: the marked text changed when no anchored quote stands in its block any
+ * more. A comment on the whole work, its title or a node has no anchor, and a
+ * work without a saved text shows no change: both need the student's word.
+ */
+async function markedTextChanged(
+  tx: ActorTransaction,
+  documentId: unknown,
+  anchors: readonly Anchor[],
+): Promise<boolean | undefined> {
+  if (anchors.length === 0) return false;
+  const shown = await readShownText(tx, documentId);
+  if (!("document" in shown)) return shown.status === 409 ? false : undefined;
+  return anchors.every(
+    ({ nodeId, quote }) => !(anchorText(shown.document, nodeId)?.includes(quote) ?? false),
+  );
+}
+
+/** The teacher resolves as before; the student only after a change of the marked text or with a reply. */
+async function resolveThread(tx: ActorTransaction, threadId: unknown): Promise<Answer> {
+  const { rows } = await tx.query(OWN_THREAD, [threadId]);
+  const own = rows[0];
+  if (own === undefined) {
+    await tx.query(ACTS.resolve.sql, [threadId]);
+    return { status: 204 };
+  }
+  const changed =
+    own.explained === true
+      ? false
+      : await markedTextChanged(tx, own.documentId, own.anchors as readonly Anchor[]);
+  if (changed === undefined) return { status: 503 };
+  await tx.query(RESOLVE_OWN, [threadId, changed]);
+  return { status: 204 };
+}
+
 export async function execute(
   tx: ActorTransaction,
   action: Action,
@@ -280,6 +320,7 @@ export async function execute(
     ]);
     return { status: 200, body: rows[0] };
   }
+  if (action === "resolve") return resolveThread(tx, input.threadId);
   const { keys, sql } = ACTS[action];
   const { rows } = await tx.query(
     sql,

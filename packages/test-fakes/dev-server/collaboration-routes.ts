@@ -6,6 +6,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { applySuggestion, type CanonicalDocument } from "../../../server/domain/index.ts";
 import type { Operations } from "../../contracts/index.ts";
+import { mayResolveOwn } from "./own-thread.ts";
 import { contentOf, requestKeyOf } from "./request-key.ts";
 import type { Context, Handlers } from "./server.ts";
 import {
@@ -313,7 +314,14 @@ export const COLLABORATION_HANDLERS: Handlers = {
       case "reopen": {
         const first = threadOf(input.threadId);
         if (first === undefined) return { error: "not_found" };
-        state.threads.set(first.threadId, params.action === "resolve" ? "resolved" : "open");
+        const to = params.action === "resolve" ? "resolved" : "open";
+        // Only the teacher reopens; the student resolves with a change or an explanation (OC-40).
+        if (reader !== "teacher" && to === "open") return { error: "forbidden" };
+        if ((state.threads.get(first.threadId) === "resolved") === (to === "resolved"))
+          return { error: "conflict" };
+        if (reader !== "teacher" && !mayResolveOwn(state, work, first))
+          return { error: "invalid_input" };
+        state.threads.set(first.threadId, to);
         // Every change of state clears a confirmation (20261221500000).
         state.confirmedThreads.delete(first.threadId);
         return { status: 204 };

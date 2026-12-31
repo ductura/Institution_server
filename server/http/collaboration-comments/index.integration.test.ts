@@ -659,7 +659,6 @@ it.each([
 
 it.each([
   ["reply", { threadId: ID, body: INPUT.body }, "reply_comment", [ID, INPUT.body], 200],
-  ["resolve", { threadId: ID }, "resolve_thread", [ID], 204],
   ["reopen", { threadId: ID }, "reopen_thread", [ID], 204],
   ["delete", { commentId: ID }, "delete_comment", [ID], 204],
 ] as const)("routes %s to its own RPC", async (action, payload, rpc, args, status) => {
@@ -667,6 +666,70 @@ it.each([
   const result = await post(action, payload, STUDENT);
   expect(result.status).toBe(status);
   expect(query.mock.calls).toEqual([[expect.stringContaining(`collaboration.${rpc}(`), args]]);
+});
+
+it("resolves a teacher's thread through the teacher's RPC", async () => {
+  query.mockResolvedValue(some([]));
+  expect((await post("resolve", { threadId: ID })).status).toBe(204);
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.own_thread_to_resolve("), [ID]],
+    [expect.stringContaining("collaboration.resolve_thread("), [ID]],
+  ]);
+});
+
+// OC-40: the student resolves with a changed text or with an explanation.
+const placed = (quote: string, nodeId = NODE) => ({ ...INPUT.anchor, nodeId, quote });
+const state = (body = SNAPSHOT, hash = HASH) => some([{ outcome: "state", hash, body }]);
+it.each([
+  ["the quote still stands", [placed("odlomak")], state(), false],
+  ["the quote is gone", [placed("stari tekst")], state(), true],
+  ["the block is gone", [placed("odlomak", BOX)], state(), true],
+  ["one of two places still stands", [placed("stari tekst"), placed("odlomak")], state(), false],
+  ["no text is saved", [placed("odlomak")], some([{ outcome: "empty" }]), false],
+] as const)("tells the database whether the text changed: %s", async (_when, anchors, read, to) => {
+  query
+    .mockResolvedValueOnce(some([{ documentId: INPUT.documentId, explained: false, anchors }]))
+    .mockResolvedValueOnce(read)
+    .mockResolvedValueOnce(some([]));
+  expect((await post("resolve", { threadId: ID }, STUDENT)).status).toBe(204);
+  expect(query.mock.calls.slice(1)).toEqual([
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+    [expect.stringContaining("collaboration.resolve_own_thread("), [ID, to]],
+  ]);
+});
+
+it.each([
+  ["an explained thread", true, [INPUT.anchor]],
+  ["a comment without a place in the text", false, []],
+])("does not read the text for %s", async (_when, explained, anchors) => {
+  query
+    .mockResolvedValueOnce(some([{ documentId: INPUT.documentId, explained, anchors }]))
+    .mockResolvedValueOnce(some([]));
+  expect((await post("resolve", { threadId: ID }, STUDENT)).status).toBe(204);
+  expect(query.mock.calls[1]).toEqual([
+    expect.stringContaining("collaboration.resolve_own_thread("),
+    [ID, false],
+  ]);
+});
+
+it("answers 422 without a change or an explanation and 503 when the text cannot be vouched for", async () => {
+  const own = some([{ documentId: INPUT.documentId, explained: false, anchors: [INPUT.anchor] }]);
+  query
+    .mockResolvedValueOnce(own)
+    .mockResolvedValueOnce(state())
+    .mockRejectedValueOnce(Object.assign(new Error("private detail"), { code: "ZD422" }));
+  const refused = await post("resolve", { threadId: ID }, STUDENT);
+  expect([refused.status, await refused.json()]).toMatchObject([422, { code: "invalid_input" }]);
+
+  const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+  try {
+    query.mockReset();
+    query.mockResolvedValueOnce(own).mockResolvedValueOnce(state(SNAPSHOT, "0".repeat(64)));
+    expect((await post("resolve", { threadId: ID }, STUDENT)).status).toBe(503);
+    expect(query).toHaveBeenCalledTimes(2);
+  } finally {
+    log.mockRestore();
+  }
 });
 
 it("rejects cross-origin, anonymous, unknown actions and bodies for a different action", async () => {

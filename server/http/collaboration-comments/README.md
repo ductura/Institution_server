@@ -13,6 +13,17 @@ Nit komentara veže se uz reviziju rada (INT-15-SRV): `create` prima `revision` 
 
 Pristup je isti kao prije: popis niti odlučuje `collaboration.list_comments`; tuđi rad čitaču nije poznat, pa je `round` tada `null`, a ne greška.
 
+## Kad student smije riješiti komentar (OC-40)
+
+Nastavnik rada rješava nit kao i prije (`collaboration.resolve_thread`). Student vlasnik rada rješava je istom radnjom `resolve`, ali samo ako vrijedi jedno od ovoga:
+
+- označeni tekst je izmijenjen: nijedan citat niti (prvo sidro i dodatna mjesta) više ne stoji u svom odlomku trenutačnog prikazanog teksta ili tog odlomka nema;
+- zadnja je studentova riječ: odgovor na nastavnikov komentar, koji nastavnik čita u niti, ili vlastito pitanje na koje nastavnik još nije odgovorio.
+
+Inače je odgovor 422 `invalid_input`, a nit ostaje otvorena. Komentar na cijeli rad, naslov ili čvor nema citat, pa uvijek traži odgovor. Nakon ponovnog otvaranja ili vraćanja staro objašnjenje ne vrijedi. Ponovno otvara samo nastavnik (403 studentu). Obavezni komentar i dalje čeka nastavnikovu potvrdu.
+
+Ruta čita `collaboration.own_thread_to_resolve` (za nastavnika nema retka), uspoređuje citate s provjerenim tekstom i zove `collaboration.resolve_own_thread` (migracija `20261231140000_komentar_rijesen_uz_objasnjenje.sql`), koja objašnjenje provjerava sama, pod zaključanom niti.
+
 ## Potvrda obaveznog komentara (SRV-ED-KOM-POTVRDA, D47)
 
 `confirmation.ts` postavlja rutu `POST /api/v1/comment-confirmation/{action}` (`collaboration.comment-confirmation.post`), zasebnu uz rutu komentara jer bi nova radnja promijenila postojeće sheme (`contracts:breaking`). Zatvaranje obaveznog komentara ide u dva koraka:
