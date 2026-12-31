@@ -133,7 +133,7 @@
               },
               {
                 "type": "footnote",
-                "text": "Ogledna bilješka."
+                "text": "Ogledna bilje\u0161ka."
               },
               {
                 "type": "crossReference",
@@ -148,7 +148,7 @@
             "children": [
               {
                 "type": "text",
-                "text": "Druga inačica.",
+                "text": "Druga ina\u010dica.",
                 "marks": []
               }
             ]
@@ -157,7 +157,7 @@
             "type": "table",
             "id": "33333333-3333-4333-8333-333333333333",
             "rows": [
-              ["Grad", "Kućanstva", "Udio"],
+              ["Grad", "Ku\u0107anstva", "Udio"],
               ["Ogledni Grad", "12 %", ""],
               ["Drugi Grad", "340", "9 %"]
             ],
@@ -180,7 +180,7 @@
                 "rowSpan": 1
               }
             ],
-            "title": "Kućno kompostiranje po gradovima",
+            "title": "Ku\u0107no kompostiranje po gradovima",
             "source": "izrada autora"
           },
           {
@@ -197,7 +197,7 @@
             "widthPercent": 60,
             "align": "center",
             "landscape": false,
-            "title": "Kompostište u dvorištu",
+            "title": "Komposti\u0161te u dvori\u0161tu",
             "source": "izrada autora"
           },
           {
@@ -209,7 +209,7 @@
             "type": "codeBlock",
             "id": "66666666-6666-4666-8666-666666666666",
             "language": "python",
-            "caption": "Funkcija za izračun prosjeka",
+            "caption": "Funkcija za izra\u010dun prosjeka",
             "children": [
               {
                 "type": "text",
@@ -229,7 +229,7 @@
                 "children": [
                   {
                     "type": "text",
-                    "text": "Svaki konačan skup je ograničen.",
+                    "text": "Svaki kona\u010dan skup je ograni\u010den.",
                     "marks": []
                   }
                 ]
@@ -611,7 +611,7 @@
             "children": [
               {
                 "type": "text",
-                "text": "Obično ",
+                "text": "Obi\u010dno ",
                 "marks": []
               },
               {
@@ -682,7 +682,7 @@
             "widthPercent": 60,
             "align": "left",
             "landscape": false,
-            "alt": "Stupčasti grafikon: udio kućanstava po gradovima"
+            "alt": "Stup\u010dasti grafikon: udio ku\u0107anstava po gradovima"
           },
           {
             "type": "image",
@@ -690,7 +690,7 @@
             "widthPercent": 60,
             "align": "left",
             "landscape": false,
-            "alt": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱",
+            "alt": "\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31",
             "title": "Naslov",
             "source": "izrada autora"
           }
@@ -740,7 +740,7 @@
             "stripes": false,
             "landscape": false,
             "columnWidths": [10, 10, 280],
-            "title": "Najuži stupci"
+            "title": "Naju\u017ei stupci"
           }
         ]
       },
@@ -883,22 +883,22 @@
           {
             "id": "22222222-2222-4222-8222-000000000001",
             "type": "book",
-            "title": "Izmišljeni naslov"
+            "title": "Izmi\u0161ljeni naslov"
           },
           {
             "id": "22222222-2222-4222-8222-000000000002",
             "type": "article",
-            "title": "Izmišljeni naslov"
+            "title": "Izmi\u0161ljeni naslov"
           },
           {
             "id": "22222222-2222-4222-8222-000000000003",
             "type": "chapter",
-            "title": "Izmišljeni naslov"
+            "title": "Izmi\u0161ljeni naslov"
           },
           {
             "id": "22222222-2222-4222-8222-000000000004",
             "type": "web",
-            "title": "Izmišljeni naslov"
+            "title": "Izmi\u0161ljeni naslov"
           }
         ],
         "nodes": [
@@ -922,12 +922,12 @@
             "authors": [
               {
                 "kind": "person",
-                "family": "Čavlić",
+                "family": "\u010cavli\u0107",
                 "given": "Ana"
               },
               {
                 "kind": "organization",
-                "name": "Izmišljeni zavod"
+                "name": "Izmi\u0161ljeni zavod"
               }
             ],
             "year": 2020,
@@ -952,7 +952,7 @@
               {
                 "kind": "person",
                 "family": "Prevoditelj",
-                "given": "Đuro"
+                "given": "\u0110uro"
               }
             ]
           },
@@ -989,7 +989,7 @@
                 "sourceId": "22222222-2222-4222-8222-000000000001",
                 "locator": "2",
                 "locatorKind": "chapter",
-                "prefix": "usp. Čavlić,",
+                "prefix": "usp. \u010cavli\u0107,",
                 "suffix": "bilj. 3",
                 "suppressAuthor": true,
                 "also": [
@@ -997,7 +997,7 @@
                     "sourceId": "22222222-2222-4222-8222-000000000002",
                     "locator": "4",
                     "locatorKind": "point",
-                    "via": "Đurić"
+                    "via": "\u0110uri\u0107"
                   },
                   {
                     "sourceId": "22222222-2222-4222-8222-000000000001",
@@ -1538,7 +1538,7 @@
             "children": [
               {
                 "type": "text",
-                "text": "Primjer č",
+                "text": "Primjer \u010d",
                 "marks": [
                   "bold",
                   "italic",
@@ -1695,7 +1695,7 @@
           {
             "type": "bulletItem",
             "id": "11111111-1111-4111-8111-000000000001",
-            "marker": "–",
+            "marker": "\u2013",
             "children": [
               {
                 "type": "text",
@@ -1721,7 +1721,7 @@
             "type": "bulletItem",
             "id": "11111111-1111-4111-8111-000000000003",
             "checked": false,
-            "marker": "✓",
+            "marker": "\u2713",
             "listStyle": "square",
             "children": [
               {
@@ -1751,7 +1751,7 @@
             "children": [
               {
                 "type": "text",
-                "text": "Izmišljen opis.",
+                "text": "Izmi\u0161ljen opis.",
                 "marks": []
               }
             ]
@@ -1782,7 +1782,7 @@
                   "right": [
                     {
                       "type": "text",
-                      "text": "Izmišljen rad"
+                      "text": "Izmi\u0161ljen rad"
                     }
                   ]
                 },
@@ -1881,7 +1881,7 @@
           {
             "id": "cccccccc-cccc-4ccc-8ccc-000000000001",
             "type": "thesis",
-            "title": "Izmišljeni rad",
+            "title": "Izmi\u0161ljeni rad",
             "authors": [
               {
                 "kind": "person",
@@ -1890,7 +1890,7 @@
               }
             ],
             "year": 2021,
-            "institution": "Sveučilište Primjer",
+            "institution": "Sveu\u010dili\u0161te Primjer",
             "place": "Zagreb",
             "thesisKind": "graduate",
             "url": "https://primjer.invalid/rad",
@@ -2052,7 +2052,7 @@
           {
             "id": "cccccccc-cccc-4ccc-8ccc-000000000001",
             "type": "thesis",
-            "title": "Izmišljeni rad"
+            "title": "Izmi\u0161ljeni rad"
           },
           {
             "id": "cccccccc-cccc-4ccc-8ccc-000000000002",
@@ -2208,7 +2208,7 @@
               },
               {
                 "type": "text",
-                "text": "Treći redak",
+                "text": "Tre\u0107i redak",
                 "marks": ["bold"]
               }
             ]
@@ -2519,11 +2519,11 @@
               },
               {
                 "type": "footnote",
-                "text": "Bilješka",
+                "text": "Bilje\u0161ka",
                 "content": [
                   {
                     "type": "text",
-                    "text": "Bilješka",
+                    "text": "Bilje\u0161ka",
                     "marks": ["strike"]
                   }
                 ]
