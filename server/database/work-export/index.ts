@@ -13,6 +13,7 @@ export {
   type WorkExportFormat,
   type WorkExportFormatReader,
 } from "./format.ts";
+export { createWorkFacultyStyleReader, type WorkFacultyStyleReader } from "./citation-style.ts";
 export {
   createWorkExportRulesStateReader,
   type WorkExportRulesState,

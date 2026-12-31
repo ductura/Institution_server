@@ -117,6 +117,7 @@ import {
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
+  createWorkCitationStyleRouteFor,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createSheetCsvRouteFor,
@@ -1525,6 +1526,13 @@ const SESSION_ROUTES = {
   "work.page-shape.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/page-shape`,
+    body: () => undefined,
+    live: 404,
+  },
+  // FAK-4-SRV: the citation style of a work it may not read is 404, as a missing work.
+  "work.citation-style.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/citation-style`,
     body: () => undefined,
     live: 404,
   },
@@ -6818,6 +6826,7 @@ const FACTORIES = [
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
   "createWorkPageShapeRouteFor",
+  "createWorkCitationStyleRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createVerifiedSheetXlsxRouteFor",
@@ -7197,6 +7206,7 @@ const MOUNTED = [
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),
   createWorkPageShapeRouteFor(databases.main),
+  createWorkCitationStyleRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createVerifiedSheetXlsxRouteFor(databases.main),

@@ -7165,6 +7165,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.assignment_work_activity(uuid)'),
   -- ED-PAPIR-WORD-SRV: the student, the teacher, a classmate, another institution, bad ids and no session in 416-work-export-format.sql.
   ('app.work_export_format(text)'),
+  -- FAK-4-SRV: the student, the teacher, a mentor, a team, a classmate, another institution, bad ids and no session in 565-work-chosen-citation-style.sql.
+  ('app.work_chosen_citation_style(text,uuid)'),
   -- ED-POCETNI-PAPIR-SRV: every role, relation, input and institution cell is in 417-assignment-title-page.sql.
   ('app.read_assignment_title_page(uuid)'),
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.

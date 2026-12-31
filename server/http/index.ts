@@ -833,6 +833,8 @@ export {
   createWorkExportTextRouteFor,
   createWorkPageShapeRoute,
   createWorkPageShapeRouteFor,
+  createWorkCitationStyleRoute,
+  createWorkCitationStyleRouteFor,
 } from "./work-export/index.ts";
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {

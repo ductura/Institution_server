@@ -402,6 +402,7 @@ export const WORK_IDENTITY = {
     "work.autotyper-flag.get",
     "work.changes-since-review-structured.get",
     "work.changes-since-review.get",
+    "work.citation-style.get",
     "work.comment-draft.delete",
     "work.comment-drafts-second.post",
     "work.comment-drafts.get",

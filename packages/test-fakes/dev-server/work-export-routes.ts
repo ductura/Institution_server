@@ -33,6 +33,7 @@ import {
   slidesBodyKind,
   XLSX_TYPE,
 } from "../../../server/downloads/index.ts";
+import { pinsOf } from "./assignment-template-routes.ts";
 import type { Context, Handlers, Reply } from "./server.ts";
 import { readerOf } from "./state.ts";
 
@@ -182,6 +183,16 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
     const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
     if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
     return { status: 200, body: { page: null } };
+  },
+  // FAK-4-SRV: the invented faculty has no style of its own, so only the template of the assignment
+  // names one.
+  "work.citation-style.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    const family = pinsOf(state).get(work.assignmentId.toLowerCase())?.citationStyle ?? null;
+    return { status: 200, body: { id: null, family, confirmed: family !== null } };
   },
   // LEKTA-IZVOZ-VERZIJE: the exact text of the current revision, without the faculty's formatting.
   // As the other ZIP files, the fake answers the headers without the bytes.

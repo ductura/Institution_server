@@ -58,6 +58,8 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
   ],
   // LEKTA-PRAVILA-PRI-PREDAJI: what each release changed (tests/unit/lekta/history.test.ts).
   "server/domain/lekta/history.ts": "./history.json",
+  // FAK-4-SRV: the verified citation styles of the faculties (scripts/lekta-katalog.ts).
+  "server/domain/lekta/citation-style.ts": "./citation-specs.json",
   "server/domain/lekta/catalog.ts": Object.freeze([
     "./paketi/adu-dramaturgija-diplomski.json",
     "./paketi/adu-kazalisna-rezija-diplomski.json",
