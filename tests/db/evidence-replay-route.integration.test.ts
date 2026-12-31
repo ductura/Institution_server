@@ -348,7 +348,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
   async function firstCommit(owner: Student) {
     const opened = await post(
       "/api/v1/evidence/open",
-      { assignmentId: id.z1, start: true },
+      { assignmentId: id.z1, start: true, maxWorkSchemaVersion: 4 },
       tokens[owner],
     );
     expect(opened.status).toBe(200);

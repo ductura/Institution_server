@@ -89,7 +89,7 @@ export type CompareUnavailableReason =
   | "replay_failed"
   | "document_unreadable";
 
-type ComparisonFailure =
+export type ComparisonFailure =
   /** Another's, an unknown or a malformed work, or a revision the record does not hold. */
   | { status: "not_found" | "unauthenticated" | "invalid_input" | "too_large" }
   /** The reason is a closed code for the server's own record, never for the answer. */
@@ -206,39 +206,34 @@ function replayFor<TV1, TV3, TV2, TV4, TV5>(
 /** The step formats of the works that are not text: slides and spreadsheets. */
 const WITHOUT_BLOCKS: ReadonlySet<string> = new Set([SLIDE_STEP_FORMAT_V1, SHEET_STEP_FORMAT_V1]);
 
+/** One record as its source lists it, already allowed to be read. */
+export type ComparedRecord = {
+  readonly institutionId: string;
+  readonly evidencePackageId: string;
+  /** The real id of the work, which its segments name. */
+  readonly documentId: string;
+  readonly segmentHashes: readonly string[];
+};
+
 /**
- * The difference between revision `from` and revision `to` (from < to) of
- * the work `documentId`, by blocks. Input that cannot be a pair of versions
- * is `invalid_input` before any read; a document id that cannot exist and a
- * revision beyond the record (after the submission cut too) are `not_found`
- * after access, as for a work that does not exist. Every failure is whole.
+ * The canonical documents of a listed record after revision `from` and after
+ * revision `to` (1 <= from <= to), from its own checked segments. The caller
+ * has already decided who may read the record.
  */
-async function readComparison<TV1, TV3, TV2, TV4, TV5>(
-  deps: CompareDeps<TV1, TV3, TV2, TV4, TV5>,
-  documentId: string,
+export async function readRecordTexts<TV1, TV3, TV2, TV4, TV5>(
+  deps: Pick<CompareDeps<TV1, TV3, TV2, TV4, TV5>, "payloads" | "replayers">,
+  record: ComparedRecord,
   from: number,
   to: number,
 ): Promise<{ status: "ok"; from: string; to: string } | ComparisonFailure> {
-  if (!isRevision(from) || !isRevision(to) || from >= to) return { status: "invalid_input" };
-  if (!isReplayDocumentId(documentId)) return { status: "not_found" };
-
-  // Access first: a reader who may not see the work learns nothing of its size.
-  let source;
-  try {
-    source = await deps.source.readSource(documentId);
-  } catch {
-    return unavailable("source_unavailable");
-  }
-  if (source.status === "not_found" || source.status === "unauthenticated") {
-    return { status: source.status };
-  }
-  if (source.status !== "found") return unavailable("source_unavailable");
-  const hashes = source.segmentHashes;
-  if (to > hashes.length) return { status: "not_found" };
   if (to > MAX_COMPARE_SEGMENTS) return { status: "too_large" };
-
   // The segments name the work by its real id, never by the label the request may hold.
-  const { institutionId, evidencePackageId, documentId: recordedId } = source;
+  const {
+    institutionId,
+    evidencePackageId,
+    documentId: recordedId,
+    segmentHashes: hashes,
+  } = record;
   let readBytes = 0;
   const take = orderedReads({
     to,
@@ -283,6 +278,37 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
   if (texts === "too_large") return { status: "too_large" };
   if (typeof texts === "string") return unavailable(texts);
   return { status: "ok", ...texts };
+}
+
+/**
+ * The difference between revision `from` and revision `to` (from < to) of
+ * the work `documentId`, by blocks. Input that cannot be a pair of versions
+ * is `invalid_input` before any read; a document id that cannot exist and a
+ * revision beyond the record (after the submission cut too) are `not_found`
+ * after access, as for a work that does not exist. Every failure is whole.
+ */
+async function readComparison<TV1, TV3, TV2, TV4, TV5>(
+  deps: CompareDeps<TV1, TV3, TV2, TV4, TV5>,
+  documentId: string,
+  from: number,
+  to: number,
+): Promise<{ status: "ok"; from: string; to: string } | ComparisonFailure> {
+  if (!isRevision(from) || !isRevision(to) || from >= to) return { status: "invalid_input" };
+  if (!isReplayDocumentId(documentId)) return { status: "not_found" };
+
+  // Access first: a reader who may not see the work learns nothing of its size.
+  let source;
+  try {
+    source = await deps.source.readSource(documentId);
+  } catch {
+    return unavailable("source_unavailable");
+  }
+  if (source.status === "not_found" || source.status === "unauthenticated") {
+    return { status: source.status };
+  }
+  if (source.status !== "found") return unavailable("source_unavailable");
+  if (to > source.segmentHashes.length) return { status: "not_found" };
+  return readRecordTexts(deps, source, from, to);
 }
 
 /** The legacy text-block result used by the existing HTTP contracts. */

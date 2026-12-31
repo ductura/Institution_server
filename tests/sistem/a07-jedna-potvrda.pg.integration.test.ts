@@ -191,7 +191,12 @@ async function answered(promise: Promise<Answer | Lost>): Promise<Answer> {
  */
 async function firstRevision(port: number, protocol: string) {
   const opened = await answered(
-    post(port, "/api/v1/evidence/open", { assignmentId: Z1, start: true }, "1"),
+    post(
+      port,
+      "/api/v1/evidence/open",
+      { assignmentId: Z1, start: true, maxWorkSchemaVersion: 4 },
+      "1",
+    ),
   );
   expect(opened.status).toBe(200);
   const { documentId, documentHash, evidenceProfileId, receiptKeys } = opened.body as {
