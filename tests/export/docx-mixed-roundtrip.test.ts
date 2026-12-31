@@ -82,7 +82,7 @@ it("keeps text, note positions and list boundaries in a mixed Word import saved 
       align: "center",
     })),
     paragraph(run(" ")),
-    heading("1 " + title),
+    heading(title),
     paragraph(run("Voda"), note, run(" je bistra.")),
     paragraph(run("Površina: 3 m"), run("2", "sup"), run(".")),
     first,

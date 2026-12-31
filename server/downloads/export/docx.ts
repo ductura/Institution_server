@@ -10,6 +10,7 @@ import { xmlEscape } from "./xml.ts";
 import { MATH_NS, texToOmml } from "./omml.ts";
 import {
   bookmark,
+  headingNumber,
   numberedText,
   refField,
   seqField,
@@ -41,7 +42,7 @@ const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 
 type Links = string[];
 /** The notes of `word/footnotes.xml` and the targets of their links (own part, own relationships). */
-type Notes = { xml: string[]; links: Links; styled: boolean };
+type Notes = { xml: string[]; links: Links; styled: boolean; headingNumbers?: number };
 
 /** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
 function textParts(text: string): string {
@@ -131,11 +132,15 @@ function block(
       const numbered = !b.number;
       const plainRun = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
-      const number = numbered
+      const typed = numbered
         ? ""
         : b.anchor
           ? bookmark(b.anchor, plainRun(b.number)) + plainRun(" ")
           : plainRun(`${b.number} `);
+      const number =
+        typed === "" || notes.headingNumbers === undefined
+          ? typed
+          : headingNumber(++notes.headingNumbers, typed);
       return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${number}${runs(b.runs, links, notes)}</w:p>`;
     }
     case "paragraph":
@@ -304,7 +309,13 @@ export function renderDocx(
 ): Uint8Array {
   const links: Links = [];
   const styled = model.nativeLists === true;
-  const notes: Notes = { xml: [], links: [], styled };
+  // Only a v5 work (native lists) marks its heading numbers: older exports keep their bytes.
+  const notes: Notes = {
+    xml: [],
+    links: [],
+    styled,
+    ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+  };
   const parts: ImagePart[] = [];
   const cache: ImageCache = new Map();
   let drawing = 0;
