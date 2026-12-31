@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   canonicalizeJcs,
+  KNOWN_PRINT_VERSIONS,
   newNodeId,
   paragraphNode,
   textNode,
@@ -208,7 +209,7 @@ describe("buildMerlinRoster", () => {
     }
   });
 
-  it.each([[null], [2]])(
+  it.each([[null], [Math.max(...KNOWN_PRINT_VERSIONS) + 1]])(
     "keeps the class whole when one work was submitted under version %s of the printing",
     async (printVersion) => {
       const build = (students: SubmittedWorkSource[]) =>
