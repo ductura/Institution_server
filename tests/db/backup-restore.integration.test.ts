@@ -170,6 +170,20 @@ async function cleanClone(url: string): Promise<number> {
   }
 }
 
+/** The first column of `sql`, run in the database of `url` or in `database` of its cluster. */
+async function firstColumn(url: string, sql: string, database?: string): Promise<string[]> {
+  const client = new pg.Client({
+    connectionString: database === undefined ? url : inCluster(url, database),
+  });
+  await client.connect();
+  try {
+    const result = await client.query<string[]>({ text: sql, rowMode: "array" });
+    return result.rows.map((row) => row[0] ?? "");
+  } finally {
+    await client.end();
+  }
+}
+
 async function admin(url: string, sql: string): Promise<void> {
   const client = new pg.Client({ connectionString: inCluster(url, "postgres") });
   await client.connect();
@@ -374,6 +388,69 @@ describe("database backup and restore (POG-BACKUP)", () => {
     },
     120_000,
   );
+
+  // M5-19: another server has none of the roles that own the objects of main. The logs cluster
+  // stands in for it; the roles created here are group roles without login and are dropped again.
+  it("restores main on another server once the roles of the copy exist there", async () => {
+    const main = TARGETS.find((target) => target.name === "main")!;
+    const other = inCluster(LOGS_URL, `backup_other_server_${suffix}`);
+    const systemId = "SELECT system_identifier::text AS id FROM pg_control_system()";
+    expect(await firstColumn(other, systemId, "postgres")).not.toEqual(
+      await firstColumn(main.url, systemId),
+    );
+    const needed = await firstColumn(
+      main.url,
+      `SELECT DISTINCT r.rolname FROM pg_shdepend d JOIN pg_roles r ON r.oid = d.refobjid
+        WHERE d.refclassid = 'pg_authid'::regclass
+          AND d.dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
+        ORDER BY 1`,
+    );
+    const present = await firstColumn(other, "SELECT rolname FROM pg_roles", "postgres");
+    const missing = needed.filter((role) => !present.includes(role));
+    expect(missing).toContain("ductus_evidence");
+    const split = withoutPassword(other);
+    const restore = () =>
+      restoreDatabaseBackup({
+        set: backup.set,
+        name: "main",
+        targetUrl: split.url,
+        targetPassword: split.password,
+        encryptor: testEncryptor,
+        launch,
+        pgBinDir: PG_BIN_DIR,
+      });
+    const created: string[] = [];
+    try {
+      await admin(other, `CREATE DATABASE "backup_other_server_${suffix}"`);
+      // Without the roles nothing is restored, not even in part.
+      await expect(restore()).rejects.toMatchObject({ code: "restore_failed" });
+      expect(await tableSums(other)).toEqual([]);
+
+      const started = performance.now();
+      for (const role of missing) {
+        await admin(other, `CREATE ROLE ${pg.escapeIdentifier(role)} NOLOGIN`);
+        created.push(role);
+      }
+      const result = await restore();
+      const recoveryMs = Math.round(performance.now() - started);
+      const [before, after] = await Promise.all([tableSums(main.url), tableSums(other)]);
+      expect(after).toEqual(before);
+      await checkGrade(other);
+      process.stdout.write(
+        `${JSON.stringify({
+          measured: "backup-restore-other-server",
+          tables: after.length,
+          rows: after.reduce((total, table) => total + table.rows, 0),
+          rolesCreated: created.length,
+          restoreReportedMs: result.durationMs,
+          recoveryMs,
+        })}\n`,
+      );
+    } finally {
+      await admin(other, `DROP DATABASE IF EXISTS "backup_other_server_${suffix}" WITH (FORCE)`);
+      for (const role of created) await admin(other, `DROP ROLE ${pg.escapeIdentifier(role)}`);
+    }
+  }, 120_000);
 
   it("refuses a remote target without --remote and the confirmation, starting nothing", async () => {
     const started: string[] = [];
