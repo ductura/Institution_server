@@ -68,6 +68,7 @@ import {
 } from "./validate-image-v4.ts";
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
 import { validateLayout } from "./validate-layout-v5.ts";
+import { validateParagraphStyles } from "./validate-paragraph-styles-v5.ts";
 import { validateSection } from "./validate-section-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
@@ -87,7 +88,16 @@ export type RichValidationOutcome =
 
 type Raw = Record<string, unknown>;
 
-const DOCUMENT_FIELDS = new Set(["schemaVersion", "nodes", "sources", "cover"]);
+const DOCUMENT_FIELDS_V4: ReadonlySet<string> = new Set([
+  "schemaVersion",
+  "nodes",
+  "sources",
+  "cover",
+]);
+const DOCUMENT_FIELDS: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
+  [DOCUMENT_SCHEMA_VERSION_V4, DOCUMENT_FIELDS_V4],
+  [DOCUMENT_SCHEMA_VERSION_V5, new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles"])],
+]);
 const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["paragraph", new Set(["type", "id", "children", "variantGroup"])],
   ["heading", new Set(["type", "id", "level", "children"])],
@@ -122,6 +132,7 @@ const BLOCK_FIELDS: ReadonlyMap<
           "indent",
           "layout",
           "definition",
+          "style",
         ]),
       ],
       ["heading", new Set(["type", "id", "level", "layout", "section", "children"])],
@@ -171,7 +182,8 @@ export function validateRichDocument(
     return { ok: false, errors: [{ path: "$", code: "DOCUMENT_NOT_OBJECT" }] };
   }
   const errors: ValidationError[] = [];
-  checkUnknownFields(doc, DOCUMENT_FIELDS, "$", errors);
+  const fields = DOCUMENT_FIELDS.get(version)!;
+  checkUnknownFields(doc, fields, "$", errors);
   if (doc.schemaVersion !== version) {
     errors.push({ path: "$.schemaVersion", code: "SCHEMA_VERSION_INVALID" });
   }
@@ -181,6 +193,11 @@ export function validateRichDocument(
     version,
   );
   const cover = Object.hasOwn(doc, "cover") ? validateCover(doc.cover, errors) : null;
+  // v5 §2.24: in v4 the field is UNKNOWN_FIELD above.
+  const paragraphStyles =
+    fields.has("paragraphStyles") && Object.hasOwn(doc, "paragraphStyles")
+      ? validateParagraphStyles(doc.paragraphStyles, errors)
+      : null;
   if (!Array.isArray(doc.nodes)) {
     errors.push({ path: "$.nodes", code: "NODES_NOT_ARRAY" });
     return { ok: false, errors };
@@ -200,7 +217,13 @@ export function validateRichDocument(
   // Every field and mark of v5 was refused above under v4, so the nodes are of `version`.
   return {
     ok: true,
-    doc: { schemaVersion: version, nodes, sources, ...(cover ? { cover } : {}) } as RichDocument,
+    doc: {
+      schemaVersion: version,
+      nodes,
+      sources,
+      ...(cover ? { cover } : {}),
+      ...(paragraphStyles ? { paragraphStyles } : {}),
+    } as RichDocument,
   };
 }
 
@@ -318,6 +341,10 @@ function validateBlock(
   ) {
     errors.push({ path: `${path}.definition`, code: "PARAGRAPH_DEFINITION_INVALID" });
   }
+  // v5 §2.24: a style that is gone is no error, but the part of a definition is a style of its own.
+  if (has("style") && (!isSourceId(raw.style) || has("definition"))) {
+    errors.push({ path: `${path}.style`, code: "PARAGRAPH_STYLE_INVALID" });
+  }
   const section = has("section")
     ? validateSection(raw.section, `${path}.section`, errors)
     : undefined;
@@ -353,6 +380,7 @@ function validateBlock(
         ...(hasIndent ? { indent: raw.indent as ParagraphIndent } : {}),
         ...withLayout,
         ...(has("definition") ? { definition: raw.definition as ParagraphDefinition } : {}),
+        ...(has("style") ? { style: raw.style as string } : {}),
       };
     case "bulletItem":
     case "orderedItem":

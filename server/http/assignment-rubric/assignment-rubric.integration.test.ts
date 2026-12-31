@@ -1,4 +1,4 @@
-// SRV-V17-RUBRIC-DEF: the three rubric routes on a real server and pipeline, over a fake
+// SRV-V17-RUBRIC-DEF: the rubric routes on a real server and pipeline, over a fake
 // withActor that answers like the database (the SQL itself is db/main/tests/250-assignment-rubric.sql):
 // a teacher reads and adds versions, a student reads (the six default criteria while none is set),
 // everyone else reads 404, a stale version is 409, input outside the contract is 422, and nobody
@@ -37,6 +37,8 @@ const criterion = (id: string) => ({
 
 type Row = { version: number; criteria: unknown[] };
 const stored = new Map<string, Row>();
+// OC-4: what the last publish sent as the scale (null: none was sent), as the database would keep it.
+const sentScale = new Map<string, string | null>();
 let touches = 0;
 const roles: Record<string, string> = { [TEACHER]: "teacher", [STUDENT]: "student" };
 const refuse = (code: string) => Object.assign(new Error(code), { code });
@@ -59,12 +61,18 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
         allowed("student");
         return { rows: stored.has(id) ? [stored.get(id)] : [] };
       }
-      if (sql.includes("publish_assignment_rubric")) {
+      if (sql.includes("read_assignment_rubric_scale")) {
+        allowed(params[1] as string);
+        const scale = JSON.parse(sentScale.get(id) ?? "[]") as unknown[];
+        return { rows: stored.has(id) ? [{ version: stored.get(id)!.version, scale }] : [] };
+      }
+      if (sql.includes("publish_scaled_assignment_rubric")) {
         allowed("teacher");
         const latest = stored.get(id)?.version ?? 0;
         if (params[1] !== latest) throw refuse("ZD409");
         const row = { version: latest + 1, criteria: JSON.parse(params[2] as string) as unknown[] };
         stored.set(id, row);
+        sentScale.set(id, params[3] as string | null);
         return { rows: [row] };
       }
       if (sql.includes("assignment_rubric_stats")) {
@@ -112,6 +120,7 @@ afterEach(async () => {
   await server?.close();
   server = undefined;
   stored.clear();
+  sentScale.clear();
   touches = 0;
 });
 
@@ -359,5 +368,83 @@ describe("assignment rubric", () => {
     expect((await call("GET", studentUrl(ASSIGNMENT), BROKEN)).status).toBe(503);
     expect((await put(BROKEN, 0, [criterion("a")])).status).toBe(503);
     expect(recordTeaching).not.toHaveBeenCalled();
+  });
+});
+
+describe("assignment rubric scale (OC-4)", () => {
+  const scaleOf = (side: "teacher" | "student", id = ASSIGNMENT) =>
+    `/api/v1/${side}/assignments/${id}/rubric/scale`;
+  const putScale = (expectedVersion: number, scale: unknown) =>
+    call(
+      "PUT",
+      teacherUrl(ASSIGNMENT),
+      TEACHER,
+      JSON.stringify({ expectedVersion, criteria: [criterion("a"), criterion("b")], scale }),
+    );
+  const entry = { id: "a", weight: 30, points: [0, 2.5, 1000] };
+
+  it("shows both sides what the teacher wrote, and computes nothing from it", async () => {
+    const empty = { status: 200, body: { version: 0, scale: [] } };
+    expect(await call("GET", scaleOf("teacher"), TEACHER)).toEqual(empty);
+    expect(await call("GET", scaleOf("student"), STUDENT)).toEqual(empty);
+    const scale = [entry, { id: "b", weight: 100, points: null }];
+    const answer = await putScale(0, scale);
+    expect(answer).toEqual({
+      status: 200,
+      body: { version: 1, criteria: [criterion("a"), criterion("b")] },
+    });
+    const seen = { status: 200, body: { version: 1, scale } };
+    expect(await call("GET", scaleOf("teacher"), TEACHER)).toEqual(seen);
+    expect(await call("GET", scaleOf("student"), STUDENT)).toEqual(seen);
+  });
+
+  it("tells the database apart a body without a scale and an empty one", async () => {
+    expect((await put(TEACHER, 0, [criterion("a")])).status).toBe(200);
+    expect(sentScale.get(ASSIGNMENT)).toBeNull();
+    expect((await putScale(1, [])).status).toBe(200);
+    expect(sentScale.get(ASSIGNMENT)).toBe("[]");
+  });
+
+  it("answers 422 for a scale outside the bounds, and stores nothing", async () => {
+    for (const bad of [
+      null,
+      {},
+      [{ ...entry, id: "c" }],
+      [entry, entry],
+      [{ ...entry, weight: 0 }],
+      [{ ...entry, weight: 101 }],
+      [{ ...entry, weight: 1.5 }],
+      [{ ...entry, weight: "30" }],
+      [{ ...entry, points: [1, 2] }],
+      [{ ...entry, points: [1, 2, 3, 4] }],
+      [{ ...entry, points: [-1, 2, 3] }],
+      [{ ...entry, points: [1, 2, 1000.1] }],
+      [{ ...entry, points: [1, 2.25, 3] }],
+      [{ ...entry, points: [1, null, 3] }],
+      [{ id: "a", weight: null, points: null }],
+      [{ id: "a", weight: 3 }],
+      [{ ...entry, sum: 5 }],
+    ]) {
+      expect((await putScale(0, bad)).status, JSON.stringify(bad)).toBe(422);
+    }
+    expect(stored.size).toBe(0);
+    expect(recordTeaching).not.toHaveBeenCalled();
+  });
+
+  it("answers the same 404 to the wrong side, a stranger, an unknown and a malformed assignment, 401 without a session", async () => {
+    await putScale(0, [entry]);
+    const answers = await Promise.all([
+      call("GET", scaleOf("teacher"), STUDENT),
+      call("GET", scaleOf("student"), TEACHER),
+      call("GET", scaleOf("teacher"), STRANGER),
+      call("GET", scaleOf("student"), STRANGER),
+      call("GET", scaleOf("teacher", OTHER), TEACHER),
+      call("GET", scaleOf("student", "nije-uuid"), STUDENT),
+    ]);
+    expect(answers.map((a) => a.status)).toEqual(Array(6).fill(404));
+    expect(new Set(answers.map((a) => a.body.code)).size).toBe(1);
+    expect((await call("GET", scaleOf("teacher"))).status).toBe(401);
+    expect((await call("GET", scaleOf("student"), SIGNED_OUT)).status).toBe(401);
+    expect((await call("GET", scaleOf("student"), BROKEN)).status).toBe(503);
   });
 });

@@ -10,6 +10,8 @@ import type { WithActor } from "../index.ts";
 
 export type RubricLevel = { label: string; descriptor: string };
 export type RubricCriterion = { id: string; title: string; levels: RubricLevel[] };
+/** OC-4: what the teacher wrote beside a criterion; nothing is computed from it. */
+export type RubricScaleEntry = { id: string; weight: number | null; points: number[] | null };
 export type AssignmentRubric = { version: number; criteria: RubricCriterion[] };
 
 /**
@@ -56,17 +58,38 @@ export function createAssignmentRubric(withActor: WithActor) {
       const row = await read(token, "app.read_assignment_rubric_student", assignmentId);
       return row ?? { version: 0, criteria: defaultRubricCriteria() };
     },
-    /** Adds the next version; the version number is the database's. */
+    /** OC-4: the scale of the latest version; version 0 and no entries while no rubric is set. */
+    scale(
+      token: string,
+      assignmentId: string,
+      side: "teacher" | "student",
+    ): Promise<{ version: number; scale: RubricScaleEntry[] }> {
+      return withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ version: number; scale: RubricScaleEntry[] }>(
+          "SELECT version, scale FROM app.read_assignment_rubric_scale($1::uuid, $2::text)",
+          [assignmentId, side],
+        );
+        if (rows.length > 1) throw new Error("invalid rubric scale read");
+        return rows[0] ?? { version: 0, scale: [] };
+      });
+    },
+    /** Adds the next version; its number is the database's. Without a scale the kept criteria keep theirs. */
     publish(
       token: string,
       assignmentId: string,
       expectedVersion: number,
       criteria: readonly RubricCriterion[],
+      scale?: readonly RubricScaleEntry[],
     ): Promise<AssignmentRubric> {
       return withActor(token, async (tx) => {
         const { rows } = await tx.query<Row>(
-          "SELECT version, criteria FROM app.publish_assignment_rubric($1::uuid, $2::integer, $3::jsonb)",
-          [assignmentId, expectedVersion, JSON.stringify(criteria)],
+          "SELECT version, criteria FROM app.publish_scaled_assignment_rubric($1::uuid, $2::integer, $3::jsonb, $4::jsonb)",
+          [
+            assignmentId,
+            expectedVersion,
+            JSON.stringify(criteria),
+            scale === undefined ? null : JSON.stringify(scale),
+          ],
         );
         const row = rows[0];
         if (rows.length !== 1 || row === undefined || row.version !== expectedVersion + 1) {

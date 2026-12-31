@@ -1,7 +1,8 @@
 // ED-PAPIR-WORD-SRV: the page shape of an export from the faculty's rules (the rules package of
 // the Lekta profile the work follows, server/domain/lekta). The same reading as the web's
 // derivePageFormat (Institution_front_web_chrome, page-format-of.ts, facultyPageFormat): the
-// margins only from a verified margins rule of 1 to 5 cm on each side, else marginTwips of A4;
+// margins only from a verified margins rule (or, without one, the rulebook's) of 1 to 5 cm on each
+// side, else marginTwips of A4;
 // font, size (8 to 24 pt) and spacing (1 to 3) as the package states them, else Times New
 // Roman, 12 pt and 1.5.
 // With no package the page is A4_PAGE itself, so the file stays byte-equal to an export
@@ -20,16 +21,28 @@ const within = (v: unknown, low: number, high: number): v is number =>
   typeof v === "number" && Number.isFinite(v) && v >= low && v <= high;
 const isMargin = (v: unknown): v is number => within(v, 1, 5);
 
-function marginsOf(format: FacultyFormat): Sides | null {
-  const rule = format.rules.find(
-    (r) => r.status === "verified" && r.ruleId === `${format.profileId}--margins`,
-  );
-  const value = rule?.value;
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const { top, right, bottom, left } = value as Record<string, unknown>;
+function sidesIn(value: unknown): Sides | null {
+  if (!record(value)) return null;
+  const { top, right, bottom, left } = value;
   if (!isMargin(top) || !isMargin(right) || !isMargin(bottom) || !isMargin(left)) return null;
   const twips = (cm: number) => Math.round(cm * TWIPS_PER_CM);
   return { top: twips(top), right: twips(right), bottom: twips(bottom), left: twips(left) };
+}
+
+/**
+ * The verified `--margins` rule; without one, the verified `--margins-pravilnik-*` rules of the
+ * rulebook (FFOS 2025), when they all state the same sides.
+ */
+function marginsOf(format: FacultyFormat): Sides | null {
+  const id = `${format.profileId}--margins`;
+  const verified = format.rules.filter((r) => r.status === "verified");
+  const own = verified.find((r) => r.ruleId === id);
+  if (own) return sidesIn(own.value);
+  const stated = verified
+    .filter((r) => r.ruleId.startsWith(`${id}-pravilnik-`))
+    .map((r) => sidesIn(r.value));
+  const [first = null] = stated;
+  return stated.every((sides) => JSON.stringify(sides) === JSON.stringify(first)) ? first : null;
 }
 
 /**
