@@ -118437,7 +118437,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.530.0",
+        "apiVersion": "1.531.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -118453,7 +118453,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.530.0",
+        "apiVersion": "1.531.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -178634,6 +178634,263 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000003372008"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "places",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "contentType": "application/json",
+      "body": {
+        "places": [
+          {
+            "current": {
+              "block": 4,
+              "start": 0,
+              "end": 101,
+              "blockId": "00000000-0000-4000-8000-000000000a04"
+            },
+            "earlier": {
+              "block": 7,
+              "start": 18,
+              "end": 119,
+              "blockId": "00000000-0000-4000-8000-000000000a07"
+            },
+            "text": "Uzorak obuhvaća sto dvadeset studenata druge godine koji su upitnik ispunili tijekom zimskog semestra"
+          }
+        ],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "no-places",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "contentType": "application/json",
+      "body": {
+        "places": [],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "no-session",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000550"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000551"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "another-students-work",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-b-00000000000002"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000552"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "teacher-of-the-work",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000553"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "not-a-text",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000554"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "text-too-long",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "too_large",
+        "code": "too_large",
+        "messageKey": "errors.tooLarge",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000555"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "too-often",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 429,
+      "headers": {
+        "retry-after": "240"
+      },
+      "contentType": "application/json",
+      "body": {
+        "error": "too_many_attempts",
+        "code": "too_many_attempts",
+        "messageKey": "errors.tooManyAttempts",
+        "status": 429,
+        "requestId": "00000000-0000-4000-8000-000000000556"
+      }
+    }
+  },
+  {
+    "route": "student.work-own-reuse.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "rad-demo-ponovna-uporaba-0002",
+        "earlierDocumentId": "rad-demo-ponovna-uporaba-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studentice-a-0000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000557"
       }
     }
   },

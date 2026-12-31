@@ -45,6 +45,8 @@ export * from "./bibliography-import/index.ts";
 export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.
 export * from "./assistant-match/index.ts";
+// ED-NOV-05-SRV: the places where a work repeats an earlier work of the same student.
+export * from "./own-reuse/index.ts";
 // SLICNOST-KATEGORIJE-SRV: the categories of a match in a similarity report.
 export * from "./similarity-categories/index.ts";
 export * from "./calendar/index.ts";

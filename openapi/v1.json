@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.530.0",
+    "version": "1.531.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -146514,6 +146514,250 @@
         "x-errors": [
           { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
           { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
+        ]
+      }
+    },
+    "/api/v1/student/works/{documentId}/own-reuse/{earlierDocumentId}": {
+      "get": {
+        "operationId": "student.work-own-reuse.get",
+        "summary": "The places where the caller's work repeats one own work the caller submitted earlier: runs of at least 12 same words within one block of each text, in the order of the current work, at most 200 of them, more when there are others. The answer holds no share, number or grade of the match. Both texts are rebuilt by the server from the verified records: each as submitted, or the last recorded change when the current work is not submitted. The earlier works are those of student.archive.get with a submission that stands, and submitted before the current work when that one is submitted too. Only the student both works belong to reads it; a teacher, another student, a work a team writes and an unknown work get the same 404. A work of slides or a spreadsheet is 422 invalid_input, a text over 100000 words 422 too_large. One person may ask 30 times in 10 minutes and once at a time (429 with Retry-After); a busy server is 503 with Retry-After. Nothing is stored and no one else is told.",
+        "x-access": "student_owner",
+        "x-inventory": "app/api/student/works/[documentId]/own-reuse/[earlierDocumentId]/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          },
+          {
+            "name": "earlierDocumentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the places, possibly none",
+            "headers": {
+              "cache-control": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["places", "more"],
+                  "properties": {
+                    "places": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["current", "earlier", "text"],
+                        "properties": {
+                          "current": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["block", "start", "end"],
+                            "properties": {
+                              "block": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                              "start": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                              "end": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                              "blockId": { "minLength": 1, "maxLength": 64, "type": "string" }
+                            }
+                          },
+                          "earlier": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["block", "start", "end"],
+                            "properties": {
+                              "block": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                              "start": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                              "end": { "minimum": 0, "maximum": 9007199254740991, "type": "integer" },
+                              "blockId": { "minLength": 1, "maxLength": 64, "type": "string" }
+                            }
+                          },
+                          "text": { "minLength": 1, "type": "string" }
+                        }
+                      }
+                    },
+                    "more": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input, too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "invalid_input", "type": "string" },
+                        "code": { "const": "invalid_input", "type": "string" },
+                        "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                        "status": { "const": 422, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "too_large", "type": "string" },
+                        "code": { "const": "too_large", "type": "string" },
+                        "messageKey": { "const": "errors.tooLarge", "type": "string" },
+                        "status": { "const": 422, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too_many_attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "too_many_attempts", "type": "string" },
+                    "code": { "const": "too_many_attempts", "type": "string" },
+                    "messageKey": { "const": "errors.tooManyAttempts", "type": "string" },
+                    "status": { "const": 429, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 422, "code": "too_large", "key": "errors.too_large" },
+          { "status": 429, "code": "too_many_attempts", "key": "errors.too_many_attempts" },
           { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
         ]
       }

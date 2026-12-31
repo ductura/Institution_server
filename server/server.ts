@@ -132,6 +132,7 @@ import {
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createOwnReuseRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
@@ -950,6 +951,8 @@ async function main(): Promise<void> {
       createSignedPortableRecordRouteFor(databases.main, APP_ORIGIN, evidenceDeps.signer),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
+      // ED-NOV-05-SRV: where a student's work repeats their own earlier work, for the student alone.
+      createOwnReuseRouteFor(databases.main, evidenceDeps),
       // NF-PORTFELJ: the student's process portfolio across the whole study.
       createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.

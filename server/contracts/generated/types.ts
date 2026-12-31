@@ -3613,6 +3613,13 @@ export type Operations = {
     success: { status: 200; body: { "official": false; "grade": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "justificationId": string; "publishedAt": string; "points"?: { "value": number; "max": number } | null; "previousPoints"?: { "value": number; "max": number } | null; "rubricVersion"?: number | null; "justificationRubricVersion"?: number } | null; "history": ({ "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "justificationId": string; "publishedAt": string; "points"?: { "value": number; "max": number } | null; "previousPoints"?: { "value": number; "max": number } | null; "rubricVersion"?: number | null; "justificationRubricVersion"?: number })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.work-own-reuse.get": {
+    params: { "documentId": string; "earlierDocumentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "places": ({ "current": { "block": number; "start": number; "end": number; "blockId"?: string }; "earlier": { "block": number; "start": number; "end": number; "blockId"?: string }; "text": string })[]; "more": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "too_large" | "too_many_attempts" | "unavailable";
+  };
   "student.work-profile.get": {
     params: { "assignmentId": string };
     query: undefined;

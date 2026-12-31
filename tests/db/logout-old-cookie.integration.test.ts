@@ -126,6 +126,7 @@ import {
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createOwnReuseRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
@@ -1567,6 +1568,13 @@ const SESSION_ROUTES = {
   "student.evidence-export.get": {
     method: "GET",
     path: `/api/v1/student/works/${randomUUID()}/evidence-export`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-NOV-05-SRV: two works that are not the caller's are 404, as missing ones.
+  "student.work-own-reuse.get": {
+    method: "GET",
+    path: `/api/v1/student/works/${randomUUID()}/own-reuse/${randomUUID()}`,
     body: () => undefined,
     live: 404,
   },
@@ -6845,6 +6853,7 @@ const FACTORIES = [
   "createPortableRecordRouteFor",
   "createSignedPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
+  "createOwnReuseRouteFor",
   "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
@@ -7225,6 +7234,7 @@ const MOUNTED = [
   createPortableRecordRouteFor(databases.main, ORIGIN),
   createSignedPortableRecordRouteFor(databases.main, ORIGIN, evidenceDeps.signer),
   createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
+  createOwnReuseRouteFor(databases.main, evidenceDeps),
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),

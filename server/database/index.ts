@@ -1399,6 +1399,12 @@ export {
   createCourseWeeklyPlanPort,
 } from "./course-weekly-plan/index.ts";
 export {
+  createOwnReuseReader,
+  type OwnReuseReader,
+  type OwnReuseRecord,
+  type OwnReuseSources,
+} from "./own-reuse/index.ts";
+export {
   createSourceRulePort,
   type SourceRule,
   type SourceRulePort,
