@@ -1,7 +1,8 @@
 // CSL JSON (Zotero "CSL JSON", Mendeley and Pandoc): reading and writing. Pure: no I/O.
+import { noteLines, readAdded } from "./added-read.ts";
 import { addedFormOf, ownFields } from "./added-types.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
-import { authorResult, cleanText, isoDateOf, pagesOf, personResult } from "./text.ts";
+import { authorResult, cleanText, isoDateOf, pagesOf, personResult, yearOf } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
   type Built,
@@ -108,6 +109,20 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
   const editorList = peopleOf(item.editor);
   const translatorList = peopleOf(item.translator);
   const isPerson = (p: Neutral["authors"][number]): p is SourcePerson => p.kind === "person";
+  const notes = noteLines((str(item.note) ?? "").split("\n"));
+  const added = readAdded("csl", {
+    type: str(item.type) ?? "",
+    named: notes.get("type"),
+    text: ({ csl, bibtex }) =>
+      csl === "issued"
+        ? dateOf(issued)
+        : clean(csl === null ? notes.get(bibtex) : item[csl]) || undefined,
+    people: ({ csl }) => {
+      const { out, lost } = peopleOf(item[csl ?? ""]);
+      return { persons: out.filter(isPerson), lost: lost || !out.every(isPerson) };
+    },
+    year: () => yearOf(notes.get("year")),
+  });
   return {
     kind,
     title: clean(item.title),
@@ -131,6 +146,7 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
     edition: clean(item.edition),
     translators: translatorList.out.filter(isPerson),
     translatorLost: translatorList.lost || !translatorList.out.every(isPerson),
+    added,
   };
 }
 
