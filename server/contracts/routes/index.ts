@@ -296,6 +296,7 @@ export {
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
+export { importV5Routes } from "./import-v5.ts";
 export { MAX_LISTED_MILESTONE_VERSIONS, milestoneVersionRoutes } from "./milestone-versions.ts";
 export {
   CLOUD_CONNECT_LIFETIME_MS,

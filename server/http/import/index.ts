@@ -77,6 +77,8 @@ const PREVIEW_CONTRACT = find("work.imports.preview.post");
 const PREVIEW_IMAGES_CONTRACT = find("work.imports.preview-images.post");
 const PREVIEW_LISTS_CONTRACT = find("work.imports.preview-lists.post");
 const REVIEW_CONTRACT = find("work.imports.review.post");
+const REVIEW_FULL_CONTRACT = find("work.imports.review-full.post");
+const PREVIEW_FULL_CONTRACT = find("work.imports.preview-full.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -303,12 +305,30 @@ export function createImportReviewRoute(
   return previewRoute(REVIEW_CONTRACT, imports, sizes, undefined, true);
 }
 
+/** POST .../imports/review-full (work.imports.review-full.post): the review with the whole form. */
+export function createImportReviewFullRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(REVIEW_FULL_CONTRACT, imports, sizes, undefined, true, true);
+}
+
+/** POST .../imports/preview-full (work.imports.preview-full.post): the same, pictures stored. */
+export function createImportPreviewFullRoute(
+  imports: Imports,
+  images?: ImportImageStore,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(PREVIEW_FULL_CONTRACT, imports, sizes, images, true, true);
+}
+
 function previewRoute(
   contract: typeof PREVIEW_CONTRACT | typeof REVIEW_CONTRACT,
   imports: Imports,
   sizes: ImportSizeLimiter,
   images?: ImportImageStore,
   withLists = false,
+  full = false,
 ): Route {
   return {
     contract,
@@ -338,6 +358,7 @@ function previewRoute(
           limits: IMPORT_READ_LIMITS,
           withImages: images !== undefined,
           withLists,
+          full,
         };
         let prepared = prepareDocxImportV4(input4);
         if (!prepared.ok) return fail(prepared.code);
@@ -366,7 +387,9 @@ function previewRoute(
           traces: preview.traces,
           omitted: preview.omitted,
           // Only the review publishes it: the other previews have a closed answer without it.
-          ...(contract === REVIEW_CONTRACT ? { formattingOmitted: preview.formattingOmitted } : {}),
+          ...(full || contract === REVIEW_CONTRACT
+            ? { formattingOmitted: preview.formattingOmitted }
+            : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
         });
@@ -556,6 +579,8 @@ export function createImportRoutesFor(
     createImportPreviewImagesRoute(imports, images, sizes),
     createImportPreviewListsRoute(imports, images, sizes),
     createImportReviewRoute(imports, sizes),
+    createImportReviewFullRoute(imports, sizes),
+    createImportPreviewFullRoute(imports, images, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }
