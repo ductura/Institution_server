@@ -637,16 +637,15 @@ export const COLLABORATION_HANDLERS: Handlers = {
   // 20261220190000: a teacher creates on the current live state, both sides
   // list, only the owner decides, once; anybody else 404.
   "collaboration.suggestions-list.post": ({ state, account, body }) => {
-    if (account === null) return { error: "unauthorized" };
-    const work = state.works.find((w) => w.documentId === body.documentId);
-    if (readerOf(state, work, account) === null) return { error: "not_found" };
-    const suggestions = state.suggestions
-      .filter((g) => g.documentId === body.documentId)
-      .map(({ authorId, documentId: _d, threadId: _t, ...view }) => ({
-        ...view,
-        isOwn: authorId === account.id,
-      }));
+    const read = suggestionsOf(state, account, body.documentId);
+    if ("error" in read) return read;
+    const suggestions = read.suggestions.map(({ rejectReason: _r, ...view }) => view);
     return { status: 200, body: { suggestions } };
+  },
+  // E27: the same rows with the reason of a rejected suggestion.
+  "collaboration.suggestions-list-reasons.post": ({ state, account, body }) => {
+    const read = suggestionsOf(state, account, body.documentId);
+    return "error" in read ? read : { status: 200, body: read };
   },
   "collaboration.suggestions.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthorized" };
@@ -721,6 +720,20 @@ export const COLLABORATION_HANDLERS: Handlers = {
     return { status: 204 };
   },
 };
+
+/** The suggestions of a work as its student owner or a teacher of it reads them. */
+function suggestionsOf(state: State, account: Account | null, documentId: string) {
+  if (account === null) return { error: "unauthorized" } as const;
+  const work = state.works.find((w) => w.documentId === documentId);
+  if (readerOf(state, work, account) === null) return { error: "not_found" } as const;
+  const suggestions = state.suggestions
+    .filter((g) => g.documentId === documentId)
+    .map(({ authorId, documentId: _d, threadId: _t, ...view }) => ({
+      ...view,
+      isOwn: authorId === account.id,
+    }));
+  return { suggestions };
+}
 
 /**
  * As isSuggestionText: NFC, no control character (a paragraph holds no line

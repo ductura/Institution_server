@@ -2712,6 +2712,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7182025130",
   },
+  "app/api/suggestions/list-with-reasons/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8256574764",
+  },
   "app/api/suggestions/accept/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7182025130",

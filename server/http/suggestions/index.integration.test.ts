@@ -157,7 +157,7 @@ describe("the edge before the database", () => {
   });
 });
 
-describe("collaboration.suggestions-list.post", () => {
+describe("collaboration.suggestions-list.post and suggestions-list-reasons.post", () => {
   it("answers the rows of the database in the contract's shape", async () => {
     const rejected = {
       ...ROW,
@@ -166,28 +166,34 @@ describe("collaboration.suggestions-list.post", () => {
     };
     const reason = "Izraz je naziv iz izvora.";
     answers = { listSuggestionsV2: [ROW, rejected, { ...rejected, rejectReason: reason }] };
-    const response = await post("/list", { documentId: WORK });
-    expect(response.status).toBe(200);
     const pending = { ...OPEN, createdWindow: "2026-11-26T10:05:00.000Z" };
     const decided = { ...pending, state: "rejected", decidedWindow: "2026-11-26T11:00:00.000Z" };
-    // E27: the reason only where there is one, never null.
-    expect(await response.json()).toEqual({
-      suggestions: [pending, decided, { ...decided, rejectReason: reason }],
-    });
-  });
-
-  it("another's work is 404, a malformed row 503", async () => {
-    answers = { listSuggestionsV2: refusal("ZD404") };
-    expect(await codeOf(await post("/list", { documentId: WORK }))).toEqual([404, "not_found"]);
-    for (const row of [
-      { ...ROW, state: "accepted" },
-      { ...ROW, rejectReason: "Razlog." },
-      { ...ROW, rejectReason: 1 },
-    ]) {
-      answers = { listSuggestionsV2: [row] };
-      expect(await codeOf(await post("/list", { documentId: WORK }))).toEqual([503, "unavailable"]);
+    // E27: the reason only where there is one, never null; the older route never carries it.
+    for (const [path, last] of [
+      ["/list", decided],
+      ["/list-with-reasons", { ...decided, rejectReason: reason }],
+    ] as const) {
+      const response = await post(path, { documentId: WORK });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ suggestions: [pending, decided, last] });
     }
   });
+
+  it.each(["/list", "/list-with-reasons"])(
+    "%s: another's work is 404, a malformed row 503",
+    async (path) => {
+      answers = { listSuggestionsV2: refusal("ZD404") };
+      expect(await codeOf(await post(path, { documentId: WORK }))).toEqual([404, "not_found"]);
+      for (const row of [
+        { ...ROW, state: "accepted" },
+        { ...ROW, rejectReason: "Razlog." },
+        { ...ROW, rejectReason: 1 },
+      ]) {
+        answers = { listSuggestionsV2: [row] };
+        expect(await codeOf(await post(path, { documentId: WORK }))).toEqual([503, "unavailable"]);
+      }
+    },
+  );
 });
 
 describe("collaboration.suggestions.post", () => {

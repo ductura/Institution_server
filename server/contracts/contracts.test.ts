@@ -945,6 +945,7 @@ describe("route inventory", () => {
       "student.questionnaire-results.list.get: app/api/student/questionnaire-results/route.ts is not in the inventory",
       "student.questionnaire-results.get: app/api/student/questionnaires/[id]/results/route.ts is not in the inventory",
       "collaboration.suggestions-list.post: app/api/suggestions/list/route.ts is not in the inventory",
+      "collaboration.suggestions-list-reasons.post: app/api/suggestions/list-with-reasons/route.ts is not in the inventory",
       "collaboration.suggestions.post: app/api/suggestions/route.ts is not in the inventory",
       "collaboration.suggestion-accept.post: app/api/suggestions/accept/route.ts is not in the inventory",
       "collaboration.suggestion-reject.post: app/api/suggestions/reject/route.ts is not in the inventory",

@@ -561,6 +561,11 @@ const SESSION_ROUTES = {
     body: () => ({ documentId: randomUUID() }),
     live: 404,
   },
+  "collaboration.suggestions-list-reasons.post": {
+    path: "/api/v1/suggestions/list-with-reasons",
+    body: () => ({ documentId: randomUUID() }),
+    live: 404,
+  },
   "collaboration.suggestions.post": {
     path: "/api/v1/suggestions",
     body: () => ({

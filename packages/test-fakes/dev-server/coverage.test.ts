@@ -2019,6 +2019,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { documentId: IDS.document },
     },
   },
+  "collaboration.suggestions-list-reasons.post": {
+    prepare: prepareSuggestion,
+    request: {
+      path: "/api/v1/suggestions/list-with-reasons",
+      as: "student",
+      body: { documentId: IDS.document },
+    },
+  },
   "collaboration.suggestions.post": {
     prepare: prepareSuggestion,
     request: {

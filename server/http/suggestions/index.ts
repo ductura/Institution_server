@@ -1,6 +1,7 @@
 // SRV-ED42-PRIJEDLOZI (Ductus#2058, PITANJE ED-42; D-34, C-9, D-266 t. 1):
-// the HTTP edge of a teacher's text suggestions. Four POST routes, reads too,
+// the HTTP edge of a teacher's text suggestions. POST routes, reads too,
 // so a work id never lands in a URL: collaboration.suggestions-list.post,
+// collaboration.suggestions-list-reasons.post (E27: with the reject reason),
 // collaboration.suggestions.post, collaboration.suggestion-accept.post and
 // collaboration.suggestion-reject.post. The edge only: the session cookie
 // (401), the media type (415), the bounded body (413/408/400), the JSON
@@ -49,6 +50,7 @@ const find = (id: string) => {
   return found;
 };
 const LIST = find("collaboration.suggestions-list.post");
+const LIST_REASONS = find("collaboration.suggestions-list-reasons.post");
 const POST = find("collaboration.suggestions.post");
 const ACCEPT = find("collaboration.suggestion-accept.post");
 const REJECT = find("collaboration.suggestion-reject.post");
@@ -131,10 +133,10 @@ function answer(response: ServerResponse, contract: Contract, body: unknown) {
 export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route[] {
   const store = createSuggestions(main.withActor);
 
-  const list: Route = {
-    contract: LIST,
+  const listing = (contract: Contract, withReasons: boolean): Route => ({
+    contract,
     async handle(request, response) {
-      const read = await readInput(LIST, request, response);
+      const read = await readInput(contract, request, response);
       if (read === undefined) return;
       const { documentId } = read.input;
       if (Object.keys(read.input).length !== 1 || documentId === undefined) {
@@ -143,10 +145,15 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
       // A malformed id is answered like a missing work, before the database.
       if (!isWorkId(documentId)) return sendProblem(response, 404, "not_found");
       const result = await store.list(read.token, documentId);
-      if (result.status !== "ok") return answerRefusal(response, LIST, result);
-      return answer(response, LIST, { suggestions: result.suggestions });
+      if (result.status !== "ok") return answerRefusal(response, contract, result);
+      const suggestions = withReasons
+        ? result.suggestions
+        : result.suggestions.map(({ rejectReason: _reason, ...row }) => row);
+      return answer(response, contract, { suggestions });
     },
-  };
+  });
+  const list = listing(LIST, false);
+  const listReasons = listing(LIST_REASONS, true);
 
   const post: Route = {
     contract: POST,
@@ -260,5 +267,5 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
     },
   };
 
-  return [list, post, accept, reject, origins];
+  return [list, listReasons, post, accept, reject, origins];
 }

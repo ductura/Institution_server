@@ -273,6 +273,7 @@ export const WORK_IDENTITY = {
     "collaboration.placed-comment.post",
     "collaboration.revision-requests.post",
     "collaboration.suggestion-origins.post",
+    "collaboration.suggestions-list-reasons.post",
     "collaboration.suggestions-list.post",
     "collaboration.suggestions.post",
     "evidence.replay.post",

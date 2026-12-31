@@ -350,11 +350,13 @@ describe("dev fake server: live view and collaboration", () => {
     expect((await reject(reason)).status).toBe(204);
     // E27: the teacher and the student read the same reason.
     for (const headers of [teacher, student]) {
-      const list = await send(state, "/api/v1/suggestions/list", {
-        body: { documentId: IDS.document },
-        headers,
-      });
-      expect(contractProblems("collaboration.suggestions-list.post", list)).toEqual([]);
+      const read = (path: string) =>
+        send(state, path, { body: { documentId: IDS.document }, headers });
+      const plain = await read("/api/v1/suggestions/list");
+      expect(contractProblems("collaboration.suggestions-list.post", plain)).toEqual([]);
+      expect(JSON.stringify(plain.json)).not.toContain("rejectReason");
+      const list = await read("/api/v1/suggestions/list-with-reasons");
+      expect(contractProblems("collaboration.suggestions-list-reasons.post", list)).toEqual([]);
       expect(list.json).toMatchObject({
         suggestions: [{ suggestionId, state: "rejected", rejectReason: reason }],
       });
