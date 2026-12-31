@@ -37,37 +37,51 @@ const CITATION: Group = [
   ["citation"],
   ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
 ];
+const PURPOSE: Group = [["citation"], ["purpose"]];
 const CELLS: Group = [["table"], ["cellAligns", "verticalAlign"]];
 const BULLET: Group = [["bulletItem"], ["listStyle"]];
 const ORDERED: Group = [["orderedItem"], ["listStyle", "start"]];
 const LIST = [BULLET, ORDERED];
 const LAYOUT: Group = [["paragraph", "heading", "bulletItem", "orderedItem", "quote"], ["layout"]];
+const NEWEST: Group[] = [
+  [["paragraph"], ["definition"]],
+  [["heading"], ["section"]],
+  [["bulletItem"], ["checked", "marker"]],
+];
 /** What each client's schema lacked, in the order the forms are tried. */
 const LACKED: Record<4 | 5, Group[][]> = {
   4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
   5: [
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT],
-    [CITATION, CELLS, ...LIST, LAYOUT],
-    [FOOTNOTE, CITATION, CELLS, LAYOUT],
-    [CITATION, CELLS, LAYOUT],
-    [FOOTNOTE, CELLS, ...LIST, LAYOUT],
-    [CELLS, ...LIST, LAYOUT],
-    [FOOTNOTE, CELLS, LAYOUT],
-    [CELLS, LAYOUT],
-    [FOOTNOTE, CITATION, ...LIST, LAYOUT],
-    [CITATION, ...LIST, LAYOUT],
-    [FOOTNOTE, CITATION, LAYOUT],
-    [CITATION, LAYOUT],
-    [FOOTNOTE, ...LIST, LAYOUT],
-    [...LIST, LAYOUT],
-    [FOOTNOTE, LAYOUT],
-    [LAYOUT],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT],
-    [CITATION, CELLS, ...LIST, LOOK, LAYOUT],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE],
+    [CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CELLS, LAYOUT, ...NEWEST, PURPOSE],
+    [CELLS, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CITATION, LAYOUT, ...NEWEST, PURPOSE],
+    [CITATION, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE],
+    [LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE],
+    [CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, ...NEWEST, PURPOSE],
+    [...NEWEST, PURPOSE],
+    [FOOTNOTE, PURPOSE],
+    [PURPOSE],
+    [FOOTNOTE, LAYOUT, ...NEWEST],
+    [LAYOUT, ...NEWEST],
+    [FOOTNOTE, ...NEWEST],
+    [...NEWEST],
     [FOOTNOTE],
   ],
 };
@@ -75,7 +89,7 @@ const absent = (...fields: string[]): Attrs =>
   Object.fromEntries(fields.map((field) => [field, null]));
 const fieldsOf = (type: string) =>
   absent(
-    ...[FOOTNOTE, CITATION, CELLS, LOOK, WIDTHS, SIDE, ALT].flatMap(([types, fields]) =>
+    ...[FOOTNOTE, CITATION, PURPOSE, CELLS, LOOK, WIDTHS, SIDE, ALT].flatMap(([types, fields]) =>
       types.includes(type) ? fields : [],
     ),
   );
@@ -144,13 +158,13 @@ const RANGES: [string, 4 | 5, string, number][] = [
     "every group",
     5,
     canonical(paragraph(text("č\u0000"), footnote(), citation()), image(), table()),
-    13,
+    15,
   ],
   [
     "nodes in a box",
     5,
     canonical(box(paragraph(citation(), footnote()), paragraph(citation()))),
-    3,
+    5,
   ],
   [
     "a newest value on one of two tables",
@@ -168,7 +182,7 @@ const RANGES: [string, 4 | 5, string, number][] = [
     "a value on one of two citations",
     5,
     canonical(paragraph(citation({ prefix: "usp." }), citation())),
-    0,
+    1,
   ],
   [
     "both list items",
@@ -208,6 +222,31 @@ const RANGES: [string, 4 | 5, string, number][] = [
     0,
   ],
   [
+    "the fields of lists and sections, with layout and without it",
+    5,
+    canonical(
+      { type: "paragraph", attrs: { nodeId: "p", layout: null, definition: null } },
+      { type: "heading", attrs: { nodeId: "h", level: 1, layout: null, section: null } },
+      { type: "bulletItem", attrs: { nodeId: "b", layout: null, marker: null, checked: null } },
+    ),
+    2,
+  ],
+  [
+    "a section beside an empty definition",
+    5,
+    canonical(
+      { type: "paragraph", attrs: { nodeId: "p", layout: null, definition: null } },
+      { type: "heading", attrs: { nodeId: "h", layout: null, section: { gutter: 0 } } },
+    ),
+    0,
+  ],
+  [
+    "an unchecked item, which is a value",
+    5,
+    canonical({ type: "bulletItem", attrs: { nodeId: "b", marker: null, checked: false } }),
+    0,
+  ],
+  [
     "every group and layout",
     5,
     canonical(
@@ -216,7 +255,7 @@ const RANGES: [string, 4 | 5, string, number][] = [
       image(),
       table(),
     ),
-    15,
+    19,
   ],
   [
     "v4",
@@ -243,7 +282,7 @@ describe("the forms of a removed range signed by an older schema", () => {
       ]).flat(),
     );
     written.length = 0;
-    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(13);
+    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(15);
     expect(written.length).toBeLessThan(2 * range.length);
   });
 });

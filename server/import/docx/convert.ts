@@ -46,7 +46,7 @@ export type TextRun = {
   text: string;
   marks: Mark[];
   underline?: boolean;
-  /** Only with `V4Sink.formatting`, so only for document v5, which alone has these marks. */
+  /** Only with `V4Sink.formatting` and without `V4Sink.narrow`. */
   strike?: boolean;
   script?: "sup" | "sub";
   /** The formatting it shows in Word, carried or not; only with `V4Sink.formatting`. */
@@ -202,6 +202,8 @@ export type V4Sink = {
   readonly formatting?: Formatting;
   /** The paragraphs of this sink keep `align` and `indent` (the body of document v5). */
   readonly layout?: boolean;
+  /** For a published answer that has no `strike`, `sup` or `sub`: they are counted instead. */
+  readonly narrow?: boolean;
   /** Set where the text is read for a footnote, which has no blocks. */
   readonly footnote?: boolean;
   /** A table, in place of reading its cells as paragraphs. */
@@ -308,7 +310,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       const u = childW(rPr, "u");
       underline = u !== undefined && (valOf(u) ?? "single") === "single";
     }
-    if (context.v4?.formatting !== undefined) {
+    if (context.v4?.formatting !== undefined && context.v4.narrow !== true) {
       strike = toggle(childW(rPr, "strike"));
       const align = valOf(childW(rPr, "vertAlign"));
       script = align === "superscript" ? "sup" : align === "subscript" ? "sub" : undefined;

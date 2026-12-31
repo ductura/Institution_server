@@ -128,6 +128,7 @@ import {
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
+  createVerifiedSheetXlsxRouteFor,
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
@@ -938,6 +939,7 @@ async function main(): Promise<void> {
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.
       createSheetXlsxRouteFor(databases.main),
+      createVerifiedSheetXlsxRouteFor(databases.main),
       // SRV-V13-RUTA-IZVOZ: the .pptx or the PDF of a saved version of a slides work.
       createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
       // SRV-1312: the portable record of the student's own submission, a checked deterministic ZIP.

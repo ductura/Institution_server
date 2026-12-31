@@ -2,12 +2,20 @@
 import type { PageSetup } from "../../domain/index.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
 import { createNumbering } from "./numbering-v5.ts";
-import type { Layout, ExportBlock, ExportModel, ExportRun } from "./model.ts";
+import {
+  definitionStyles,
+  formatOnly,
+  paragraphProperties,
+  runFormat,
+  underlineOf,
+} from "./docx-format.ts";
+import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { imageXml, tableXml, type ImageCache, type ImagePart } from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
 import { MATH_NS, texToOmml } from "./omml.ts";
+import { workBudget, type WorkBudget } from "./tex-limit.ts";
 import {
   bookmark,
   headingNumber,
@@ -42,7 +50,13 @@ const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 
 type Links = string[];
 /** The notes of `word/footnotes.xml` and the targets of their links (own part, own relationships). */
-type Notes = { xml: string[]; links: Links; styled: boolean; headingNumbers?: number };
+type Notes = {
+  xml: string[];
+  links: Links;
+  styled: boolean;
+  formulas: WorkBudget;
+  headingNumbers?: number;
+};
 
 /** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
 function textParts(text: string): string {
@@ -72,24 +86,27 @@ function run(r: ExportRun): string {
     (r.bold ? "<w:b/>" : "") +
     (r.italic ? "<w:i/>" : "") +
     (r.strike ? "<w:strike/>" : "") +
+    runFormat(r) +
     (r.superscript ? '<w:vertAlign w:val="superscript"/>' : "") +
     (r.subscript ? '<w:vertAlign w:val="subscript"/>' : "") +
     (r.highlight ? `<w:shd w:val="clear" w:color="auto" w:fill="${r.highlight.slice(1)}"/>` : "") +
     (r.language ? `<w:lang w:val="${xmlEscape(r.language)}"/>` : "") +
-    (r.underline || r.href !== undefined ? '<w:u w:val="single"/>' : "");
+    underlineOf(r);
   return `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ""}${textParts(r.text)}</w:r>`;
 }
 
-function runs(items: readonly ExportRun[], links: Links, notes?: Notes, prefix = "rIdL"): string {
+function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = false): string {
   return items
     .map((r) => {
-      if (r.footnote !== undefined && notes !== undefined) return noteReference(r.footnote, notes);
+      if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
       // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
-      if (r.formula !== undefined) return texToOmml(r.formula, false) ?? run(r);
+      if (r.formula !== undefined) {
+        return texToOmml(r.formula, false, { work: notes.formulas }) ?? run(r);
+      }
       if (r.ref !== undefined) return refField(r.ref, run(r));
       if (r.href === undefined) return run(r);
       links.push(r.href);
-      return `<w:hyperlink r:id="${prefix}${links.length}">${run(r)}</w:hyperlink>`;
+      return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
     })
     .join("");
 }
@@ -104,21 +121,13 @@ function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): 
     ? '<w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr>'
     : '<w:rPr><w:vertAlign w:val="superscript"/></w:rPr>';
   notes.xml.push(
-    `<w:footnote w:id="${note.number}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r>${sup}<w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>${runs(note.runs, notes.links, undefined, "rIdF")}</w:p></w:footnote>`,
+    `<w:footnote w:id="${note.number}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r>${sup}<w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>${runs(note.runs, notes.links, notes, true)}</w:p></w:footnote>`,
   );
   return `<w:r>${sup}<w:footnoteReference w:id="${note.number}"/></w:r>`;
 }
 
 const plain = (text: string, style?: string, jc?: string): string =>
   `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${run({ text, bold: false, italic: false, superscript: false, subscript: false })}</w:p>`;
-
-function layoutProperties(layout?: Layout): string {
-  const ind = layout?.indent !== undefined ? `<w:ind w:left="${360 * layout.indent}"/>` : "";
-  const jc = layout?.align
-    ? `<w:jc w:val="${layout.align === "justify" ? "both" : layout.align}"/>`
-    : "";
-  return ind || jc ? `<w:pPr>${ind}${jc}</w:pPr>` : "";
-}
 
 function block(
   b: ExportBlock,
@@ -141,18 +150,19 @@ function block(
         typed === "" || notes.headingNumbers === undefined
           ? typed
           : headingNumber(++notes.headingNumbers, typed);
-      return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${number}${runs(b.runs, links, notes)}</w:p>`;
+      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
     case "paragraph":
-      return `<w:p>${layoutProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
+      return `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
     case "bullet":
     case "ordered":
-      if (numbering) return `<w:p>${numbering.properties(b)}${runs(b.runs, links, notes)}</w:p>`;
+      if (numbering)
+        return `<w:p>${paragraphProperties(formatOnly(b), { numbering: numbering.properties(b) })}${runs(b.runs, links, notes)}</w:p>`;
       // Each level (v4 §2.3) indents one more step of 360 twips, as Word's lists.
       return `<w:p><w:pPr><w:ind w:left="${567 + 360 * b.level}" w:hanging="283"/></w:pPr>${run({ text: `${b.marker} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
     case "quote":
       if (notes.styled)
-        return `<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr>${runs(b.runs, links, notes)}</w:p>`;
+        return `<w:p>${paragraphProperties(formatOnly(b), { style: "Quote" })}${runs(b.runs, links, notes)}</w:p>`;
       return `<w:p><w:pPr><w:ind w:left="709" w:right="709"/></w:pPr>${runs(b.runs, links, notes)}</w:p>`;
     case "code":
       return (
@@ -170,11 +180,13 @@ function block(
       return (
         `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="808080"/></w:pBdr></w:pPr>${b.seq ? numberedText(b.label, b.seq, b.anchor, true) : run({ text: b.label, bold: true, italic: false, superscript: false, subscript: false })}</w:p>` +
         b.paragraphs
-          .map((p, i) => `<w:p>${layoutProperties(b.layouts?.[i])}${runs(p, links, notes)}</w:p>`)
+          .map(
+            (p, i) => `<w:p>${paragraphProperties(b.layouts?.[i])}${runs(p, links, notes)}</w:p>`,
+          )
           .join("")
       );
     case "formula": {
-      const omml = texToOmml(b.tex, false);
+      const omml = texToOmml(b.tex, false, { work: notes.formulas });
       const label = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
       const number = b.seq
@@ -306,6 +318,7 @@ export function renderDocx(
   cover: ExportCover,
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
+  formulas: WorkBudget = workBudget(),
 ): Uint8Array {
   const links: Links = [];
   const styled = model.nativeLists === true;
@@ -314,6 +327,7 @@ export function renderDocx(
     xml: [],
     links: [],
     styled,
+    formulas,
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
   };
   const parts: ImagePart[] = [];
@@ -383,7 +397,7 @@ export function renderDocx(
     : [];
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${styled ? '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' : ""}${props}</w:style>`;
-  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) : ""}</w:styles>`;
+  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/>${styled ? `<w:outlineLvl w:val="${n - 1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}${styled ? v5Styles(hasNotes) + definitionStyles(mainBody) : ""}</w:styles>`;
   const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${nums ? `<Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/>` : ""}${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")

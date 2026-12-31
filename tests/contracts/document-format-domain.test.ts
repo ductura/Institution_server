@@ -12,15 +12,26 @@ import {
   CHART_KINDS,
   CITATION_ADDED_FIELDS_V5,
   CITATION_LOCATOR_KINDS,
+  CITATION_PURPOSES,
   COLUMN_WIDTH_UNIT,
   DOCUMENT_COLORS,
   DOCUMENT_COLOR_HEX,
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
+  GUTTER_BOUNDS,
   LAYOUT_BLOCKS,
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
   LETTER_SPACING_BOUNDS,
+  MAX_RUNNING_PARTS,
+  MAX_RUNNING_TEXT_CODE_POINTS,
+  PAGE_NUMBER_FORMATS,
+  PAGE_NUMBER_START_BOUNDS,
+  PAGE_ORIENTATIONS,
+  PARAGRAPH_DEFINITIONS,
+  RUNNING_FIELDS,
+  RUNNING_PAGES,
+  RUNNING_SLOTS,
   LIST_LEVELS,
   MARK_V5_ORDER,
   MAX_CITATION_AFFIX_CODE_POINTS,
@@ -79,6 +90,7 @@ describe("document/format-v5.json and the domain", () => {
     const format = DOCUMENT_FORMAT_V5;
     expect(format.citationAddedFields).toEqual(CITATION_ADDED_FIELDS_V5);
     expect(format.citationLocatorKinds).toEqual(CITATION_LOCATOR_KINDS);
+    expect(format.citationPurposes).toEqual(CITATION_PURPOSES);
     expect(format.maxCitationAffixCodePoints).toBe(MAX_CITATION_AFFIX_CODE_POINTS);
     expect(format.maxCitationAlso).toBe(MAX_CITATION_ALSO);
     const sourceId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
@@ -96,6 +108,7 @@ describe("document/format-v5.json and the domain", () => {
       }).ok;
     for (const locatorKind of format.citationLocatorKinds)
       expect(citing({ locatorKind }), locatorKind).toBe(true);
+    for (const purpose of format.citationPurposes) expect(citing({ purpose }), purpose).toBe(true);
     for (const field of ["prefix", "suffix"]) {
       expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints) })).toBe(true);
       expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints + 1) })).toBe(false);
@@ -145,6 +158,64 @@ describe("document/format-v5.json and the domain", () => {
         expect(read.ok, `${type}.${name}`).toBe(known);
       }
     }
+  });
+
+  it("holds the definition and the section, and the validator takes exactly those (§2.21, §2.22)", () => {
+    const format = DOCUMENT_FORMAT_V5;
+    expect(format.paragraphDefinitions).toEqual(PARAGRAPH_DEFINITIONS);
+    expect(format.sectionPages).toEqual(RUNNING_PAGES);
+    expect(format.sectionSlots).toEqual(RUNNING_SLOTS);
+    expect(format.sectionFields).toEqual(RUNNING_FIELDS);
+    expect(format.maxSectionParts).toBe(MAX_RUNNING_PARTS);
+    expect(format.maxSectionTextCodePoints).toBe(MAX_RUNNING_TEXT_CODE_POINTS);
+    expect(format.pageNumberFormats).toEqual(PAGE_NUMBER_FORMATS);
+    expect(format.pageNumberStart).toEqual(PAGE_NUMBER_START_BOUNDS);
+    expect(format.pageOrientations).toEqual(PAGE_ORIENTATIONS);
+    expect(format.gutterTwips).toEqual(GUTTER_BOUNDS);
+
+    const takes = (node: object) =>
+      validateDocumentV5({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [{ id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1", children: [], ...node }],
+      }).ok;
+    const section = (value: object) => takes({ type: "heading", level: 1, section: value });
+    for (const definition of format.paragraphDefinitions) {
+      expect(takes({ type: "paragraph", definition })).toBe(true);
+    }
+    const parts = format.sectionFields.map((type) => ({ type }));
+    for (const page of format.sectionPages) {
+      for (const slot of format.sectionSlots) {
+        const pages = { [page]: { [slot]: parts } };
+        expect(section({ headers: pages, footers: pages }), `${page} ${slot}`).toBe(true);
+      }
+    }
+    const header = (own: object[]) => section({ headers: { default: { left: own } } });
+    const many = (n: number) => Array.from({ length: n }, () => ({ type: "chapter" }));
+    expect([0, 1].map((over) => header(many(format.maxSectionParts + over)))).toEqual([
+      true,
+      false,
+    ]);
+    const long = (n: number) => header([{ type: "text", text: "č".repeat(n) }]);
+    expect([0, 1].map((over) => long(format.maxSectionTextCodePoints + over))).toEqual([
+      true,
+      false,
+    ]);
+    for (const own of format.pageNumberFormats) {
+      expect(section({ pageNumbering: { format: own } }), own).toBe(true);
+    }
+    for (const orientation of format.pageOrientations) {
+      expect(section({ orientation }), orientation).toBe(true);
+    }
+    const edges = ({ min, max }: { min: number; max: number }, take: (n: number) => boolean) =>
+      [min - 1, min, max, max + 1].map(take);
+    const inside = [false, true, true, false];
+    expect(edges(format.gutterTwips, (gutter) => section({ gutter }))).toEqual(inside);
+    expect(
+      edges(format.pageNumberStart, (start) =>
+        section({ pageNumbering: { format: "decimal", start } }),
+      ),
+    ).toEqual(inside);
   });
 
   it("holds the colours, marks and layout, and the validator takes exactly those (§2.18, §3)", () => {

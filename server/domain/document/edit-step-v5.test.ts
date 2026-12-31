@@ -214,6 +214,8 @@ const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
   ["widthPercent", table({ widthPercent: 60 })],
   ["rowHeights", table({ rowHeights: [24] })],
@@ -271,7 +273,7 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["wrap", image({ align: "center", wrap: true })],
       ["wrap", image({ landscape: true, wrap: true })],
       ["chartSource", image({ chartSource: null })],
-      ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
+      ["chartSource", image({ chartSource: { ...CHART, kind: "area" } })],
       ["columnWidths", table({ columnWidths: null })],
       ["columnWidths", table({ columnWidths: [100] })],
       ["columnWidths", table({ columnWidths: [100, 101] })],
@@ -361,9 +363,19 @@ describe("a citation of several sources in a step (§2.13)", () => {
   const added = {
     locatorKind: "article",
     prefix: "usp.",
+    purpose: "dispute",
     suffix: "bilj. 3",
     suppressAuthor: true,
-    also: [{ sourceId: P1, locator: "4", locatorKind: "point", prefix: "i", via: "Alfa" }],
+    also: [
+      {
+        sourceId: P1,
+        locator: "4",
+        locatorKind: "point",
+        prefix: "i",
+        purpose: "data",
+        via: "Alfa",
+      },
+    ],
   };
   const cite = (extra: object = {}) =>
     insert([{ type: "citation", sourceId: S1, locator: "7", ...extra }]);
@@ -387,6 +399,8 @@ describe("a citation of several sources in a step (§2.13)", () => {
       [{ prefix: " a" }, "invalid_value", "prefix"],
       [{ suppressAuthor: false }, "invalid_value", "suppressAuthor"],
       [{ locatorKind: "stranica" }, "invalid_value", "locatorKind"],
+      [{ purpose: "metoda" }, "invalid_value", "purpose"],
+      [{ also: [{ sourceId: P1, purpose: null }] }, "invalid_value", "also[0].purpose"],
       [{ locator: "7 ", locatorKind: "page" }, "invalid_value", "locatorKind"],
       [{ also: [] }, "invalid_value", "also"],
       [{ also: Array.from({ length: 20 }, () => ({ sourceId: P1 })) }, "invalid_value", "also"],
@@ -473,5 +487,47 @@ describe("the marks and the layout of §3 and §2.18 in a step", () => {
   it("knows no layout on a block of code or an atom", () => {
     expect(refused(v5(markup("codeBlock", { layout: null })))).toBe("unknown_field");
     expect(refused(v5(insert([table({ layout: LAYOUT })])))).toBe("unknown_field");
+  });
+});
+
+describe("the fields of lists and of a section in a step (§2.19 to §2.22)", () => {
+  const SECTION = { headers: { default: { right: [{ type: "pageNumber" }] } }, gutter: 284 };
+  const FIELDS: [string, object, string, unknown[], unknown[]][] = [
+    ["paragraph", {}, "definition", ["term", "description"], ["", "Term", 1, true]],
+    ["heading", { level: 1 }, "section", [SECTION, { headers: {} }], [{}, [], "a", { gutter: -1 }]],
+    ["bulletItem", {}, "marker", ["–", "✓"], ["", "ab", " ", 1]],
+    ["bulletItem", {}, "checked", [true, false], ["true", 0]],
+  ];
+
+  it.each(FIELDS)("reads on %s (%j) %s, null as absent, and refuses a wrong one", (...row) => {
+    const [type, own, field, good, bad] = row;
+    for (const value of [null, ...good]) {
+      const step = markup(type, { ...own, [field]: value });
+      expect(v5(step)).toEqual({ ok: true, steps: [step] });
+      expect(v5(split(type, { ...own, [field]: value }), assignId).ok).toBe(true);
+      expect(refused(v4(step))).toBe("unknown_field");
+    }
+    for (const value of bad) {
+      expect(refused(v5(markup(type, { ...own, [field]: value }))), JSON.stringify(value)).toBe(
+        "invalid_value",
+      );
+    }
+  });
+
+  it("knows each on its own block only, and no stray key in a section", () => {
+    for (const [type, field] of [
+      ["heading", "definition"],
+      ["paragraph", "section"],
+      ["orderedItem", "marker"],
+      ["orderedItem", "checked"],
+      ["quote", "checked"],
+    ] as const) {
+      const own = type === "heading" ? { level: 1 } : {};
+      expect(refused(v5(markup(type, { ...own, [field]: null }))), `${type} ${field}`).toBe(
+        "unknown_field",
+      );
+    }
+    const stray = { level: 1, section: { ...SECTION, margin: 1 } };
+    expect(refused(v5(markup("heading", stray)))).not.toBe("accepted");
   });
 });

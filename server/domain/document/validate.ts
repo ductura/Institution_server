@@ -15,6 +15,7 @@
 import {
   CITATION_ADDED_FIELDS_V5,
   CITATION_LOCATOR_KINDS,
+  CITATION_PURPOSES,
   DOCUMENT_BLOCK_TYPES_BY_VERSION,
   DOCUMENT_SCHEMA_VERSION,
   DOCUMENT_SCHEMA_VERSION_V2,
@@ -163,6 +164,15 @@ export const VALIDATION_ERROR_CODES = [
   "LAYOUT_INVALID",
   "LAYOUT_VALUE_INVALID",
   "LAYOUT_BORDER_INVALID",
+  // An own bullet, a checklist, a list of definitions and a section (§2.19 to §2.22), appended likewise.
+  "LIST_MARKER_INVALID",
+  "LIST_CHECKED_INVALID",
+  "PARAGRAPH_DEFINITION_INVALID",
+  "SECTION_INVALID",
+  "SECTION_VALUE_INVALID",
+  "SECTION_RUNNING_INVALID",
+  // What a source is cited for (§2.13), appended likewise.
+  "CITATION_PURPOSE_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
@@ -498,12 +508,17 @@ function validateShownV5(
       errors.push({ path: `${path}.${field}`, code });
     }
   }
+  if (own("purpose") && !(CITATION_PURPOSES as readonly unknown[]).includes(raw.purpose)) {
+    errors.push({ path: `${path}.purpose`, code: "CITATION_PURPOSE_INVALID" });
+  }
   if (own("suppressAuthor") && raw.suppressAuthor !== true) {
     errors.push({ path: `${path}.suppressAuthor`, code: "CITATION_SUPPRESS_AUTHOR_INVALID" });
   }
   if (errors.length > before) return null;
   return Object.fromEntries(
-    ["locatorKind", "prefix", "suffix", "suppressAuthor"].filter(own).map((f) => [f, raw[f]]),
+    ["locatorKind", "prefix", "purpose", "suffix", "suppressAuthor"]
+      .filter(own)
+      .map((f) => [f, raw[f]]),
   );
 }
 

@@ -11,7 +11,9 @@
     "lowerLetterParen",
     "upperLetterDot",
     "lowerRomanDot",
-    "upperRomanDot"
+    "upperRomanDot",
+    "lowerRomanParens",
+    "decimalMultilevel"
   ],
   "bulletListStyles": ["disc", "circle", "square", "dash"],
   "maxListStart": 32767,
@@ -24,7 +26,7 @@
   "maxRowHeightPt": 400,
   "columnAlignments": ["left", "center", "right"],
   "cellVerticalAlignments": ["top", "center", "bottom"],
-  "chartKinds": ["bar", "line"],
+  "chartKinds": ["bar", "line", "scatter", "pie"],
   "sourceRequired": ["id", "type", "title"],
   "sourceOptional": ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
   "sourceTypeFields": {
@@ -43,8 +45,9 @@
   "maxSourceSeriesCodePoints": 300,
   "maxSourceDoiLength": 300,
   "maxSourceTranslators": 20,
-  "citationAddedFields": ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
+  "citationAddedFields": ["also", "locatorKind", "prefix", "purpose", "suffix", "suppressAuthor"],
   "citationLocatorKinds": ["page", "chapter", "article", "paragraph", "point"],
+  "citationPurposes": ["method", "data", "support", "dispute", "background"],
   "maxCitationAffixCodePoints": 200,
   "maxCitationAlso": 19,
   "colors": {
@@ -75,6 +78,16 @@
   "borderSides": ["top", "right", "bottom", "left"],
   "borderStyles": ["single", "double", "dotted", "dashed"],
   "borderWidthEighths": { "min": 2, "max": 48 },
+  "paragraphDefinitions": ["term", "description"],
+  "sectionPages": ["default", "first", "even"],
+  "sectionSlots": ["left", "center", "right"],
+  "sectionFields": ["chapter", "pageNumber", "pageCount"],
+  "maxSectionParts": 8,
+  "maxSectionTextCodePoints": 200,
+  "pageNumberFormats": ["decimal", "lowerRoman", "upperRoman"],
+  "pageNumberStart": { "min": 1, "max": 32767 },
+  "pageOrientations": ["portrait", "landscape"],
+  "gutterTwips": { "min": 0, "max": 2268 },
   "markOrder": [
     "bold",
     "italic",

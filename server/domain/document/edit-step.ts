@@ -42,6 +42,7 @@ import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import {
   CITATION_ADDED_FIELDS_V5,
   CITATION_LOCATOR_KINDS,
+  CITATION_PURPOSES,
   isHeadingLevel,
   isMark,
   isPlainBlockType,
@@ -147,6 +148,7 @@ export type EditStepCitationV5 = EditStepCitationV3 &
 type EditStepShownV5 = {
   locatorKind?: string;
   prefix?: string;
+  purpose?: string;
   suffix?: string;
   suppressAuthor?: true;
 };
@@ -543,6 +545,13 @@ function shownV5(own: Record<string, unknown>, parsed: EditStepShownV5, path: st
     parsed[field] = affix;
     bytes += affix.length;
   }
+  if ("purpose" in own) {
+    if (!(CITATION_PURPOSES as readonly unknown[]).includes(own.purpose)) {
+      reject("invalid_value", `${path}.purpose`);
+    }
+    parsed.purpose = own.purpose as string;
+    bytes += parsed.purpose.length;
+  }
   if ("suppressAuthor" in own) {
     if (own.suppressAuthor !== true) reject("invalid_value", `${path}.suppressAuthor`);
     parsed.suppressAuthor = true;
@@ -556,7 +565,7 @@ function citedSource(value: unknown, path: string, budget: Budget): EditStepCite
     value,
     path,
     ["sourceId"],
-    ["locator", "locatorKind", "prefix", "suffix", "suppressAuthor", "via"],
+    ["locator", "locatorKind", "prefix", "purpose", "suffix", "suppressAuthor", "via"],
   );
   const { type, ...source } = citation({ ...own, type: "citation" }, path, budget);
   void type;
@@ -1300,15 +1309,16 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
  * `start`, written the same way, as is the `layout` of every text block but
- * code, a table also with `columnWidths` and its look, and an image also with
+ * code, the `definition` of a paragraph, the `section` of a heading and the
+ * `marker` and `checked` of a bullet item, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
-  ["paragraph", withOptional("paragraph", ["align", "indent", "layout"])],
-  ["heading", withOptional("heading", ["layout"])],
-  ["bulletItem", withOptional("bulletItem", ["listStyle", "layout"])],
+  ["paragraph", withOptional("paragraph", ["align", "indent", "layout", "definition"])],
+  ["heading", withOptional("heading", ["layout", "section"])],
+  ["bulletItem", withOptional("bulletItem", ["listStyle", "marker", "checked", "layout"])],
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
@@ -1342,6 +1352,13 @@ export const LIST_ITEM_TYPES: ReadonlySet<string> = new Set(["bulletItem", "orde
 
 /** The blocks of v5 whose optional `layout` (v5 §2.18) ProseMirror writes as `null` when absent. */
 export const LAYOUT_BLOCK_TYPES: ReadonlySet<string> = new Set(LAYOUT_BLOCKS);
+
+/** The fields of §2.19 to §2.22 of v5, by block, which ProseMirror likewise writes as `null` when absent. */
+export const LIST_AND_SECTION_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
+  ["paragraph", ["definition"]],
+  ["heading", ["section"]],
+  ["bulletItem", ["checked", "marker"]],
+]);
 
 /** The block types of v4 that are atoms (§2): one position, no content. */
 export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
@@ -1658,6 +1675,9 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   if (node.type === "paragraph" && block.indent === null) delete block.indent;
   // And the `layout` of a text block of v5 (§2.18).
   if (LAYOUT_BLOCK_TYPES.has(node.type) && block.layout === null) delete block.layout;
+  for (const field of LIST_AND_SECTION_FIELDS.get(node.type) ?? []) {
+    if (block[field] === null) delete block[field];
+  }
   const rule = BLOCKS_V4.get(node.type)!;
   if (rule.content === "paragraphs") {
     // A box without content is the wrapper of a `replaceAround`: one empty

@@ -121,6 +121,7 @@ import {
   createWorkExportWithUncitedRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
+  createVerifiedSheetXlsxRouteFor,
   createWorkExportSlidesRouteFor,
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
@@ -557,6 +558,11 @@ const SESSION_ROUTES = {
   // SRV-ED42-PRIJEDLOZI: a work or suggestion that is not the caller's is 404.
   "collaboration.suggestions-list.post": {
     path: "/api/v1/suggestions/list",
+    body: () => ({ documentId: randomUUID() }),
+    live: 404,
+  },
+  "collaboration.suggestions-list-reasons.post": {
+    path: "/api/v1/suggestions/list-with-reasons",
     body: () => ({ documentId: randomUUID() }),
     live: 404,
   },
@@ -1525,6 +1531,12 @@ const SESSION_ROUTES = {
   "work.export-sheet-xlsx.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/xlsx`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.export-sheet-xlsx-verified.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/xlsx/verified?versionId=1`,
     body: () => undefined,
     live: 404,
   },
@@ -6776,6 +6788,7 @@ const FACTORIES = [
   "createWorkPageShapeRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
+  "createVerifiedSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
   "createPortableRecordRouteFor",
   "createSignedPortableRecordRouteFor",
@@ -7153,6 +7166,7 @@ const MOUNTED = [
   createWorkPageShapeRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
+  createVerifiedSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
   createSignedPortableRecordRouteFor(databases.main, ORIGIN, evidenceDeps.signer),

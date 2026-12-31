@@ -1122,6 +1122,28 @@ const APPOINT = (action: string): Step => ({
   headers: ORIGIN,
   body: {},
 });
+const sheetExport = (path: string): Scenario => ({
+  before: [commit("izmisljena-transakcija-1", 0)],
+  prepare: (state) => {
+    const work = state.works.find((w) => w.documentId === IDS.document);
+    if (work === undefined) throw new Error("no work");
+    const sheet = {
+      schemaVersion: 1,
+      kind: "spreadsheet",
+      sheets: [
+        {
+          id: "00000000-0000-4000-8000-0000000000a1",
+          name: "Demo",
+          rows: 3,
+          columns: 2,
+          cells: { ["A1"]: { value: 2 }, ["A2"]: { value: null, formula: "=A1*2" } },
+        },
+      ],
+    };
+    work.document = Buffer.from(JSON.stringify(sheet)).toString("base64");
+  },
+  request: { path: `/api/v1/works/${IDS.document}/export/xlsx${path}`, as: "nastavnik" },
+});
 const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.requests.post": { request: REQUEST_MENTORSHIP },
   // F4 wave 2 #3: a declined request carries the teacher's reason.
@@ -1993,6 +2015,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     prepare: prepareSuggestion,
     request: {
       path: "/api/v1/suggestions/list",
+      as: "student",
+      body: { documentId: IDS.document },
+    },
+  },
+  "collaboration.suggestions-list-reasons.post": {
+    prepare: prepareSuggestion,
+    request: {
+      path: "/api/v1/suggestions/list-with-reasons",
       as: "student",
       body: { documentId: IDS.document },
     },
@@ -4892,28 +4922,8 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/export/csv`, as: "nastavnik" },
   },
   // SRV-V14-SHEET-XLSX: the same invented spreadsheet, as the saved version of the work.
-  "work.export-sheet-xlsx.get": {
-    before: [commit("izmisljena-transakcija-1", 0)],
-    prepare: (state) => {
-      const work = state.works.find((w) => w.documentId === IDS.document);
-      if (work === undefined) throw new Error("no work");
-      const sheet = {
-        schemaVersion: 1,
-        kind: "spreadsheet",
-        sheets: [
-          {
-            id: "00000000-0000-4000-8000-0000000000a1",
-            name: "Demo",
-            rows: 3,
-            columns: 2,
-            cells: { ["A1"]: { value: 2 }, ["A2"]: { value: null, formula: "=A1*2" } },
-          },
-        ],
-      };
-      work.document = Buffer.from(JSON.stringify(sheet)).toString("base64");
-    },
-    request: { path: `/api/v1/works/${IDS.document}/export/xlsx`, as: "nastavnik" },
-  },
+  "work.export-sheet-xlsx.get": sheetExport(""),
+  "work.export-sheet-xlsx-verified.get": sheetExport("/verified?versionId=1"),
   // SRV-V13-RUTA-IZVOZ: an invented one-slide deck as the saved version of the work.
   "work.export-slides.get": {
     before: [commit("izmisljena-transakcija-1", 0)],

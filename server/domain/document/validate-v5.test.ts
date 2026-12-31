@@ -92,7 +92,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-26)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-33)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -119,6 +119,13 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "LAYOUT_INVALID",
       "LAYOUT_VALUE_INVALID",
       "LAYOUT_BORDER_INVALID",
+      "LIST_MARKER_INVALID",
+      "LIST_CHECKED_INVALID",
+      "PARAGRAPH_DEFINITION_INVALID",
+      "SECTION_INVALID",
+      "SECTION_VALUE_INVALID",
+      "SECTION_RUNNING_INVALID",
+      "CITATION_PURPOSE_INVALID",
     ]);
   });
 });
@@ -443,7 +450,9 @@ describe("image wrap (§2.6)", () => {
 describe("image chartSource (§2.7)", () => {
   it("accepts each kind, a table the document does not hold and one changed since", () => {
     accepts(doc(table(2), image({ chartSource: chart })));
-    accepts(doc(image({ chartSource: { ...chart, kind: "line" } })));
+    for (const kind of ["line", "scatter", "pie"]) {
+      accepts(doc(image({ chartSource: { ...chart, kind } })));
+    }
     accepts(doc(image({ align: "right", alt: "Graf", wrap: true, chartSource: chart })));
   });
 
@@ -457,7 +466,7 @@ describe("image chartSource (§2.7)", () => {
       { tableId, tableSha256 },
       { kind, tableSha256 },
       { kind, tableId },
-      { ...chart, kind: "pie" },
+      { ...chart, kind: "area" },
       { ...chart, kind: "BAR" },
       { ...chart, tableId: "tablica-1" },
       { ...chart, tableId: "ABCDEFAB-2222-4222-8222-222222222222" },
@@ -1023,6 +1032,7 @@ describe("a citation of several sources (§2.13)", () => {
     locator: "2",
     locatorKind: "chapter",
     prefix: "usp.",
+    purpose: "support",
     suffix: "bilj. 3",
     suppressAuthor: true,
     via: "Alfa",
@@ -1031,6 +1041,8 @@ describe("a citation of several sources (§2.13)", () => {
   it("accepts every field, on the first source and on the others, in a note too", () => {
     for (const locatorKind of ["page", "chapter", "article", "paragraph", "point"])
       accepts(citing({ locator: "2", locatorKind }));
+    for (const purpose of ["method", "data", "support", "dispute", "background"])
+      accepts(citing({ purpose, also: [{ sourceId: S2, purpose }] }));
     const whole = {
       ...every,
       also: [{ sourceId: S2, ...every }, { sourceId: S1 }, { sourceId: S2 }],
@@ -1056,6 +1068,7 @@ describe("a citation of several sources (§2.13)", () => {
     ],
     ["suppressAuthor", [false, null, 1, "true"], "CITATION_SUPPRESS_AUTHOR_INVALID"],
     ["locatorKind", ["", "PAGE", "stranica", null, 1, ["page"]], "CITATION_LOCATOR_KIND_INVALID"],
+    ["purpose", ["", "Method", "metoda", null, 1, ["data"]], "CITATION_PURPOSE_INVALID"],
     [
       "also",
       [[], {}, null, "x", Array.from({ length: 20 }, () => ({ sourceId: S2 }))],
@@ -1369,6 +1382,203 @@ describe("the layout of a text block (§2.18)", () => {
     layout.border.width = 48;
     expect(read.ok && read.doc.nodes[0]).toMatchObject({
       layout: { border: { sides: ["top"], width: 4 } },
+    });
+  });
+});
+
+// ED-POB-120-SRV, ED-POB-123-SRV.
+describe("the marker and the box of a bullet item, and a list of definitions (§2.19 to §2.21)", () => {
+  const item = (fields: object) => doc({ type: "bulletItem", id: P, children: [], ...fields });
+  const N = "$.nodes[0]";
+
+  it("takes one visible character, a box and a part of a definition", () => {
+    for (const marker of ["–", "•", "✓", "a", "č", "7", "→", "𝒜", "*"]) accepts(item({ marker }));
+    for (const checked of [true, false]) accepts(item({ checked }));
+    accepts(item({ checked: true, marker: "–", listStyle: "circle", level: 8 }));
+    accepts(
+      doc(
+        paragraph({ definition: "term" }, text("Kompost")),
+        paragraph({ id: Q, definition: "description", indent: 1 }, text("Izmišljen opis.")),
+      ),
+    );
+    const boxed = paragraph({ definition: "term" });
+    accepts(doc({ type: "box", id: Q, kind: "definition", children: [boxed] }));
+  });
+
+  it("refuses any other value at its own key", () => {
+    const bad = [
+      "",
+      " ",
+      "ab",
+      "\t",
+      "\n",
+      "\u00a0",
+      "\u200b",
+      "\u0301",
+      "\ue000",
+      "\ud800",
+      "👍🏽",
+      null,
+      1,
+      ["–"],
+    ];
+    for (const marker of bad) {
+      expect(errorsOf(item({ marker })), JSON.stringify(marker)).toEqual([
+        [`${N}.marker`, "LIST_MARKER_INVALID"],
+      ]);
+    }
+    for (const checked of [null, 0, "true"]) {
+      expect(errorsOf(item({ checked }))).toEqual([[`${N}.checked`, "LIST_CHECKED_INVALID"]]);
+    }
+    for (const definition of [null, "", "Term", true, ["term"]]) {
+      expect(errorsOf(doc(paragraph({ definition })))).toEqual([
+        [`${N}.definition`, "PARAGRAPH_DEFINITION_INVALID"],
+      ]);
+    }
+  });
+
+  it("knows each on its own block of v5 only", () => {
+    const ordered = { type: "orderedItem", id: P, children: [], marker: "–", checked: true };
+    expect(errorsOf(doc(ordered)).map(([, error]) => error)).toEqual([
+      "UNKNOWN_FIELD",
+      "UNKNOWN_FIELD",
+    ]);
+    expect(errorsOf(item({ definition: "term" }))).toEqual([[`${N}.definition`, "UNKNOWN_FIELD"]]);
+    const old = { ...item({ marker: "–" }), schemaVersion: 4 };
+    expect(errorsOf(old, validateDocumentV4)).toEqual([[`${N}.marker`, "UNKNOWN_FIELD"]]);
+  });
+});
+
+describe("the section of a heading (§2.22)", () => {
+  const S = "$.nodes[0].section";
+  const heading = (section: unknown) =>
+    doc({ type: "heading", id: P, level: 1, section, children: [text("Uvod")] });
+  const PAGES = {
+    default: {
+      left: [{ type: "chapter" }],
+      center: [{ type: "text", text: "Izmišljen rad" }],
+      right: [
+        { type: "text", text: "Stranica " },
+        { type: "pageNumber" },
+        { type: "text", text: " od " },
+        { type: "pageCount" },
+      ],
+    },
+    first: {},
+    even: { left: [{ type: "pageNumber" }] },
+  };
+  const EVERY = {
+    headers: PAGES,
+    footers: PAGES,
+    pageNumbering: { format: "lowerRoman", start: 3 },
+    orientation: "landscape",
+    gutter: 284,
+  };
+
+  it("is accepted whole, by each key, and with an empty header", () => {
+    accepts(heading(EVERY));
+    for (const [key, value] of Object.entries(EVERY)) accepts(heading({ [key]: value }));
+    accepts(heading({ headers: {}, footers: { default: {} } }));
+    for (const format of ["decimal", "lowerRoman", "upperRoman"]) {
+      accepts(heading({ pageNumbering: { format } }));
+    }
+    for (const start of [1, 32_767])
+      accepts(heading({ pageNumbering: { format: "decimal", start } }));
+    for (const gutter of [0, 2268]) accepts(heading({ gutter }));
+    accepts(heading({ orientation: "portrait" }));
+  });
+
+  it("refuses a section that is no object, is empty or has a stray key", () => {
+    for (const section of [null, {}, [], "next", 1]) {
+      expect(errorsOf(heading(section))).toEqual([[S, "SECTION_INVALID"]]);
+    }
+    expect(errorsOf(heading({ margins: 1 }))).toEqual([[`${S}.margins`, "UNKNOWN_FIELD"]]);
+  });
+
+  it.each<[string, object, [string, string][]]>([
+    ["a gutter past its bound", { gutter: 2269 }, [[".gutter", "V"]]],
+    ["a gutter under zero", { gutter: -1 }, [[".gutter", "V"]]],
+    ["a gutter not whole", { gutter: 0.5 }, [[".gutter", "V"]]],
+    ["a gutter as text", { gutter: "284" }, [[".gutter", "V"]]],
+    ["an unknown orientation", { orientation: "auto" }, [[".orientation", "V"]]],
+    ["no orientation", { orientation: null }, [[".orientation", "V"]]],
+    ["a numbering that is a word", { pageNumbering: "decimal" }, [[".pageNumbering", "V"]]],
+    [
+      "a numbering without a format",
+      { pageNumbering: { start: 1 } },
+      [[".pageNumbering.format", "V"]],
+    ],
+    [
+      "a numbering from zero, by letters and with a stray key",
+      { pageNumbering: { format: "upperLetter", start: 0, restart: true } },
+      [
+        [".pageNumbering.format", "V"],
+        [".pageNumbering.restart", "UNKNOWN_FIELD"],
+        [".pageNumbering.start", "V"],
+      ],
+    ],
+    ["no header", { headers: null }, [[".headers", "R"]]],
+    ["a header as text", { headers: "Uvod" }, [[".headers", "R"]]],
+    ["an unknown page", { footers: { odd: {} } }, [[".footers.odd", "UNKNOWN_FIELD"]]],
+    [
+      "an unknown place",
+      { footers: { even: { top: [] } } },
+      [[".footers.even.top", "UNKNOWN_FIELD"]],
+    ],
+    ["an empty place", { headers: { first: { left: [] } } }, [[".headers.first.left", "R"]]],
+  ])("refuses %s", (_name, section, errors) => {
+    const codes = new Map([
+      ["V", "SECTION_VALUE_INVALID"],
+      ["R", "SECTION_RUNNING_INVALID"],
+    ]);
+    const found = errorsOf(heading(section)).sort(([a], [b]) => (a! < b! ? -1 : 1));
+    expect(found).toEqual(errors.map(([at, code]) => [`${S}${at}`, codes.get(code) ?? code]));
+  });
+
+  it("holds the parts of one place to their kinds, their number and one line of text", () => {
+    const at = `${S}.headers.default.left`;
+    const left = (...parts: unknown[]) => heading({ headers: { default: { left: parts } } });
+    accepts(left(...Array.from({ length: 8 }, () => ({ type: "chapter" }))));
+    accepts(left({ type: "text", text: "č".repeat(200) }));
+    expect(errorsOf(left(...Array.from({ length: 9 }, () => ({ type: "chapter" }))))).toEqual([
+      [at, "SECTION_RUNNING_INVALID"],
+    ]);
+    for (const part of [null, "chapter", {}, { type: "date" }, { type: "toString" }]) {
+      expect(errorsOf(left(part))).toEqual([[`${at}[0]`, "SECTION_RUNNING_INVALID"]]);
+    }
+    for (const value of ["", "č".repeat(201), "a\nb", "a\u2028b", "a\u0000", undefined, 7]) {
+      expect(errorsOf(left({ type: "text", text: value })), JSON.stringify(value)).toEqual([
+        [`${at}[0].text`, "SECTION_RUNNING_INVALID"],
+      ]);
+    }
+    expect(errorsOf(left({ type: "pageNumber", text: "1" }))).toEqual([
+      [`${at}[0].text`, "UNKNOWN_FIELD"],
+    ]);
+  });
+
+  it("is a field of a heading of v5 only", () => {
+    expect(errorsOf(doc(paragraph({ section: EVERY })))).toEqual([[S, "UNKNOWN_FIELD"]]);
+    const v4 = { ...heading(EVERY), schemaVersion: 4 };
+    expect(errorsOf(v4, validateDocumentV4)).toEqual([[S, "UNKNOWN_FIELD"]]);
+  });
+
+  it("adds no text or words, stays as written, and is copied", () => {
+    const styled = heading(EVERY) as unknown as CanonicalDocumentV5;
+    const plain = doc({
+      type: "heading",
+      id: P,
+      level: 1,
+      children: [text("Uvod")],
+    }) as unknown as CanonicalDocumentV5;
+    expect(normalizeDocument(styled)).toEqual(styled);
+    expect(documentWordCount(styled)).toBe(documentWordCount(plain));
+    expect(textBlocksOf(styled as never)).toEqual(textBlocksOf(plain as never));
+    expect(contentEqual(styled, plain)).toBe(false);
+    const parts = [{ type: "chapter" }];
+    const read = validateDocumentV5(heading({ headers: { default: { left: parts } } }));
+    parts.push({ type: "pageNumber" });
+    expect(read.ok && read.doc.nodes[0]).toMatchObject({
+      section: { headers: { default: { left: [{ type: "chapter" }] } } },
     });
   });
 });
