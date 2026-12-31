@@ -12,7 +12,16 @@
 // look counts. Hidden text always counts, for the content shows it. Size, indent and breaks count
 // only when set in the text itself. The font, the spacing and the look of a table (borders,
 // shading, its style) are not listed.
-import { childW, toggle, valOf, W_NS, type BlockKind, type ListKind, type Run } from "./convert.ts";
+import {
+  childW,
+  toggle,
+  valOf,
+  W_NS,
+  type BlockKind,
+  type ListKind,
+  type ParagraphLayout,
+  type Run,
+} from "./convert.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 /** Every kind, in the order of the answer (code unit order). The meanings are in the docs. */
@@ -241,7 +250,11 @@ export function createFormatting(root: XmlElement | null) {
       if (leads && runs.some(hasText)) lose("link");
     },
     /** What is set on the paragraph itself. */
-    paragraph(pPr: XmlElement | undefined, runs: readonly Run[]): void {
+    paragraph(
+      pPr: XmlElement | undefined,
+      runs: readonly Run[],
+      carried: ParagraphLayout = {},
+    ): void {
       if (pPr !== undefined) {
         if (toggle(childW(pPr, "pageBreakBefore"))) lose("pageBreak");
         const section = childW(pPr, "sectPr");
@@ -250,9 +263,11 @@ export function createFormatting(root: XmlElement | null) {
       }
       if (!runs.some((run) => "text" in run && hasText(run))) return;
       const alignment = alignmentOf(pPr) ?? style?.alignment ?? styles.defaults.alignment;
-      if (alignment !== undefined && !NATURAL.has(alignment)) lose("alignment");
+      if (carried.align === undefined && alignment !== undefined && !NATURAL.has(alignment))
+        lose("alignment");
       const indent = pPr === undefined ? undefined : childW(pPr, "ind");
       if (
+        carried.indent === undefined &&
         indent !== undefined &&
         INDENTS.some((name) => Number(attributeOf(indent, W_NS, name) ?? 0) !== 0)
       )
@@ -281,7 +296,11 @@ export function createFormatting(root: XmlElement | null) {
               (place !== "footnote" &&
                 (one === "bold" || one === "italic") &&
                 run.marks.includes(one)) ||
-              (place === "body" && one === "underline" && run.underline === true)
+              (place === "body" &&
+                ((one === "underline" && run.underline === true) ||
+                  (one === "strikethrough" && run.strike === true) ||
+                  (one === "superscript" && run.script === "sup") ||
+                  (one === "subscript" && run.script === "sub")))
             ),
         );
         for (const one of lost) if (!before.includes(one)) lose(one);

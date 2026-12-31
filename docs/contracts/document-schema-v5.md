@@ -523,7 +523,8 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Rimska oznaka iznad 19 000 može imati više od 31 znaka (najviše 44), koliko Word navodi kao granicu; takav popis u Wordu nije provjeren.
 - `layout` i nove oznake iz odjeljka 3 usporedba verzija još ne prikazuje, a izvoz i uvoz ih još ne nose (odjeljak 11.4).
 - Usporedba verzija promjenu između numerirane i nenumerirane stavke i promjenu razine ne javlja, kao ni prije.
-- Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku, ni precrtano. Oblik i početni broj popisa čitaju samo pregledi `work.imports.preview-lists.post` i `work.imports.review.post` (DOCX); ostali putovi daju blokove v2 ili v4 (odjeljak 8), i u radu v5.
+- Uvoz ODT-a, pregledi v4 i `work.imports.post` ne čitaju poravnanje, uvlaku ni precrtano. Iz DOCX-a ih čitaju samo pregledi s popisima (v5).
+- Oblik i početni broj popisa čitaju samo pregledi `work.imports.preview-lists.post` i `work.imports.review.post` (DOCX); ostali putovi daju blokove v2 ili v4 (odjeljak 8), i u radu v5.
 
 ## Otvorena pitanja
 

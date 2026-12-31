@@ -31,6 +31,7 @@ import {
   isAllowedText,
   isAllowedTrimmedText,
   type MarkV4,
+  type MarkV5,
   MAX_EVIDENCE_SEGMENT_BYTES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   MAX_FORMULA_TEX_CODE_POINTS,
@@ -66,6 +67,7 @@ import {
   type Context,
   type ListKind,
   type Run,
+  type ParagraphLayout,
   type TextRun,
   type V4Sink,
 } from "./convert.ts";
@@ -327,7 +329,7 @@ type Reader = {
 
 function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): InlineNodeV4[] {
   const nodes: InlineNodeV4[] = [];
-  let group: { marks: MarkV4[]; parts: string[] } | undefined;
+  let group: { marks: MarkV5[]; parts: string[] } | undefined;
   /** The LaTeX the last text ends with, if it does. */
   let lastTex = "";
   const emit = (node: InlineNodeV4) => {
@@ -336,7 +338,9 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
   };
   const flush = () => {
     if (group === undefined) return;
-    emit({ type: "text", text: nfcOf(group.parts.join("")), marks: group.marks });
+    // `strike` is read only for v5, whose marks these then are.
+    const marks = group.marks as MarkV4[];
+    emit({ type: "text", text: nfcOf(group.parts.join("")), marks });
     group = undefined;
   };
   for (const item of runs) {
@@ -375,8 +379,11 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
     if (clean === "") continue;
     const text = afterTex(lastTex, clean);
     lastTex = ownTex;
-    const marks: MarkV4[] = [...run.marks];
+    // `strike`, `sup` and `sub` are read only for document v5 (convert.ts).
+    const marks: MarkV5[] = [...run.marks];
     if (run.underline && !reader.basic) marks.push("underline");
+    if (run.strike) marks.push("strike");
+    if (run.script) marks.push(run.script);
     marks.push("imported");
     if (group === undefined || group.marks.join() !== marks.join()) {
       flush();
@@ -390,13 +397,23 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
 
 type Kind = BlockKind | ListKind;
 
-function paragraphNode(kind: Kind, runs: readonly Run[], reader: Reader): DocumentNodeV5 {
+function paragraphNode(
+  kind: Kind,
+  runs: readonly Run[],
+  reader: Reader,
+  layout: ParagraphLayout = {},
+): DocumentNodeV5 {
   const heading = kind.kind === "heading";
   const children = inlineNodes(runs, reader, !heading);
   const id = newNodeId(reader.uuid);
   // As in v2: an empty heading or list item says nothing; an empty paragraph keeps the spacing.
   if (children.length === 0 || kind.kind === "paragraph") {
-    return { type: "paragraph" as const, id, children };
+    return {
+      type: "paragraph" as const,
+      id,
+      children,
+      ...(kind.kind === "paragraph" ? layout : {}),
+    };
   }
   if (kind.kind === "heading") {
     return { type: "heading" as const, id, level: kind.level, children: children as TextNodeV4[] };
@@ -419,19 +436,24 @@ function paragraphNode(kind: Kind, runs: readonly Run[], reader: Reader): Docume
  * node is read in the line, where its LaTeX stays as text and is counted. With `basic` the
  * block is a paragraph of that LaTeX.
  */
-function paragraphNodes(kind: Kind, runs: readonly Run[], reader: Reader): DocumentNodeV5[] {
+function paragraphNodes(
+  kind: Kind,
+  runs: readonly Run[],
+  reader: Reader,
+  layout?: ParagraphLayout,
+): DocumentNodeV5[] {
   const fits = (run: Run): run is { formula: string; display: true } =>
     "formula" in run &&
     run.display &&
     kind.kind !== "heading" &&
     isAllowedTrimmedText(cleanText(run.formula).trim(), MAX_FORMULA_TEX_CODE_POINTS);
-  if (!runs.some(fits)) return [paragraphNode(kind, runs, reader)];
+  if (!runs.some(fits)) return [paragraphNode(kind, runs, reader, layout)];
   const nodes: DocumentNodeV5[] = [];
   let buffer: Run[] = [];
   let own = kind;
   const flush = () => {
     if (buffer.length === 0) return;
-    const node = paragraphNode(own, buffer, reader);
+    const node = paragraphNode(own, buffer, reader, layout);
     buffer = [];
     if (node.type === "paragraph" && node.children.length === 0) return;
     nodes.push(node);
@@ -698,9 +720,10 @@ export function convertDocumentV4(
         take,
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
-    paragraph: (kind, runs) => {
+    layout: lists,
+    paragraph: (kind, runs, layout) => {
       formatting?.text(kind, runs, "body");
-      const nodes = paragraphNodes(kind, runs, reader).map((node) =>
+      const nodes = paragraphNodes(kind, runs, reader, layout).map((node) =>
         kind.kind === "orderedItem" ? run.numbered(node, kind.number) : node,
       );
       // A paragraph that only held a picture says nothing beside it.
