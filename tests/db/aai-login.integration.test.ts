@@ -109,13 +109,17 @@ afterAll(async () => {
 });
 
 /** One whole login of `account` at the AAI-shaped provider. */
-async function signIn(account: TestAccount, next: Misbehaviour = {}) {
+async function signIn(
+  account: TestAccount,
+  next: Misbehaviour = {},
+  openSession = createOpenSession(authPool),
+) {
   const idp = createTestIdp(account, ISSUER, "aai");
   idp.state.next = next;
   const deps: AuthDeps = {
     config,
     oidc: createOidcClient(config, idp.fetch),
-    openSession: createOpenSession(authPool),
+    openSession,
     closeSession: async () => true,
     closeAllSessions: async () => undefined,
   };
@@ -165,6 +169,65 @@ describe("AAI-shaped login into identity.open_session", () => {
     expect(await accountsOf(lea.sub)).toEqual([A.id]);
     expect(await accountsOf(ivo.sub)).toEqual([B.id]);
   });
+
+  // SP16 / M5-15: exercise each source separately through the real open_session.
+  it.each(["ID token", "UserInfo"])(
+    "discards an unsolicited card number during AAI-shaped login (%s)",
+    async (source) => {
+      const local = source === "ID token" ? "cardtoken" : "cardinfo";
+      const user = account(`sub-${local}-${suffix}`, local, A.homeOrg);
+      const marker = `synthetic-card-${local}-${suffix}`;
+      const attach = vi.fn((claims: Record<string, unknown>) => ({
+        ...claims,
+        cardNumber: marker,
+      }));
+      const openSession = vi.fn(createOpenSession(authPool));
+      const logs = vi.spyOn(console, "log").mockImplementation(() => {});
+      try {
+        const response = await signIn(
+          user,
+          source === "ID token" ? { claims: attach } : { userinfo: attach },
+          openSession,
+        );
+        expect(attach).toHaveBeenCalledTimes(1);
+        expect(openSession).toHaveBeenCalledTimes(1);
+        const input = openSession.mock.calls[0]![0];
+        expect(input).not.toHaveProperty("cardNumber");
+        expect(input).toMatchObject({
+          issuer: ISSUER,
+          subject: user.sub,
+          uniqueId: user.uniqueId,
+          homeOrg: user.homeOrg,
+        });
+        expect(response.status).toBe(303);
+        const cookies = response.headers.getSetCookie();
+        expect(
+          cookies.some((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`) && !c.includes("Max-Age=0")),
+        ).toBe(true);
+        const output = JSON.stringify([
+          openSession.mock.calls,
+          Object.fromEntries(response.headers),
+          cookies,
+          await response.text(),
+          logs.mock.calls,
+          vi.mocked(console.error).mock.calls,
+        ]);
+        expect(output).not.toContain(marker);
+      } finally {
+        logs.mockRestore();
+      }
+
+      const { rows } = await admin.query<{ institution_id: string; leaked: boolean }>(
+        `SELECT s.institution_id, strpos(jsonb_build_array(u, n, s)::text, $4) > 0 AS leaked
+           FROM identity.user_account u
+           JOIN identity.person_name n ON n.user_id = u.id
+           JOIN identity.session s ON s.user_id = u.id
+          WHERE u.institution_id = $1 AND u.oidc_subject = $2 AND u.hr_edu_person_unique_id = $3`,
+        [A.id, user.sub, user.uniqueId, marker],
+      );
+      expect(rows).toEqual([{ institution_id: A.id, leaked: false }]);
+    },
+  );
 
   // F4S-19: a refusal is the same 303 to the sign-in page as any failed login.
   const expectRefusedAnswer = (response: Response) => {
