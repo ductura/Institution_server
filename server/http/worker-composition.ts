@@ -99,6 +99,7 @@ import {
   type SubmissionVerdictWorker,
 } from "../worker/index.ts";
 
+import { attachmentStorage } from "./attachments/index.ts";
 import { evidenceIngestDependencies, type EvidenceIngestDependencies } from "./evidence-deps.ts";
 import { ownWorksExportNotice } from "./portable-record/index.ts";
 import { createPushDeliver, createPushSend, pushConfigOf, type PushConfig } from "./push/index.ts";
@@ -468,6 +469,8 @@ export function createWorkerProcess(
         convertPdf: localPdfConverter(env.DUCTURA_PDF_RENDERER_ORIGIN) ?? null,
         readme: ownWorksExportNotice(),
         notPrinted: PACKAGE_NOT_PRINTED_NOTICE,
+        // TEH-140: the pictures, drawings and attachments the web process stored.
+        files: attachmentStorage(env, repositoryRoot),
       },
     },
     log,
