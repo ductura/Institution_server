@@ -135,7 +135,7 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
-  image: ["alt", "chartSource", "wrap"],
+  image: ["alt", "chartSource", "group", "wrap"],
   table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
 };
 
@@ -145,6 +145,7 @@ const FOOTNOTE_CONTENT: FieldGroup = [["footnote"], ["content"]];
 const ITEM_LEVEL: FieldGroup = [["bulletItem", "orderedItem"], ["level"]];
 const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
 const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
+const IMAGE_GROUP: FieldGroup = [["image"], ["group"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
@@ -194,6 +195,7 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .map((lacked) => [...lacked, CITATION_PURPOSE])
     .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, PARAGRAPH_STYLE])
+    .map((lacked) => [...lacked, IMAGE_GROUP])
     .concat([[CITATION_PURPOSE], []])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };

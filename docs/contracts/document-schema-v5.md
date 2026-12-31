@@ -475,6 +475,21 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 - **Prednost.** Ključ koji odlomak sam nosi ima prednost pred stilom, a stil pred profilom fakulteta. Zato uz stil `align: "left"`, `indent: 0` i `pageBreakBefore: false` imaju smisla: poništavaju vrijednost stila. `layout` se spaja po ključu, a `border` zamjenjuje cijeli okvir stila. Oznake teksta dodaju se oznakama stila.
 - U dokumentu v4 i ranije oba polja daju `UNKNOWN_FIELD`. Granice su izbor ugovora.
 
+### 2.25 Skupina slika (`group`)
+
+Neobavezno polje na `image`, od ugovora API-ja 1.529.0. Uzastopne slike s istim `id` skupine čine jednu sliku rada, označenu slovima (a), (b), (c) redom kojim stoje u dokumentu; premještanje bloka mijenja i oznaku.
+
+| Polje     | Pravilo                                                     |
+| --------- | ----------------------------------------------------------- |
+| `id`      | UUID v4 malim slovima; isti na svim slikama skupine         |
+| `columns` | `2` ili `3`: broj stupaca mreže                             |
+| `title`   | neobavezno; zajednički potpis, pravila kao za `title` slike |
+
+- `columns` i `title` skupine čitaju se s prve slike u nizu; vlastiti `title` i `source` svake slike ostaju njezini.
+- Skupina se broji kao jedna slika; unakrsna poveznica na bilo koju njezinu sliku daje broj skupine.
+- Neispravna vrijednost daje `IMAGE_GROUP_INVALID` na `group`. `wrap` uz `group` nije dopušten (`IMAGE_WRAP_INVALID`).
+- DOCX i ODT slažu skupinu u mrežu bez linija; PDF i tekstualni izvoz ispisuju potpise istim redom.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                       |

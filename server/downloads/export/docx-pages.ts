@@ -153,6 +153,12 @@ function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: Pag
   return { title, xml: entries.join(""), targets, headings };
 }
 
+export type ListsPlan = {
+  readonly together: string;
+  readonly under: ReadonlyMap<ExportBlock, string>;
+};
+export const NO_LISTS: ListsPlan = { together: "", under: new Map() };
+
 /** Section properties describe the preceding content. Switch counters only
  * once at the first qualifying heading, and continue across landscape inserts. */
 export function pagedBody(
@@ -161,6 +167,8 @@ export function pagedBody(
   cover: string,
   blocks: readonly ExportBlock[],
   render: (block: ExportBlock, width: number) => string,
+  /** ED-POB-129-SRV: the lists, each under its own heading of the student or together. */
+  lists: ListsPlan = NO_LISTS,
 ) {
   const plan = printHeadings(blocks, layout, page);
   const body = [cover];
@@ -177,7 +185,8 @@ export function pagedBody(
     const intro =
       beforeIntro && b.kind === "heading" && b.level <= 2 && isIntroduction(lineOf(b.runs));
     if (intro) beforeIntro = false;
-    const landscape = (b.kind === "table" || b.kind === "image") && b.landscape;
+    const landscape =
+      (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
     const counter = beforeIntro ? (layout.romanFront ? "upperRoman" : null) : "decimal";
     if (first || intro || landscape !== section.landscape) {
       body[body.length - 1] = closeSection(
@@ -201,7 +210,8 @@ export function pagedBody(
       const outline = wordContents(`<w:outlineLvl w:val="${level}"/>`);
       xml = xml.replace("</w:pPr>", outline + "</w:pPr>");
     }
-    if (b === plan.title) xml += plan.xml;
+    if (b === plan.title) xml += plan.xml + lists.together;
+    xml += lists.under.get(b) ?? "";
     if (target !== undefined) {
       xml = xml
         .replace(
@@ -211,7 +221,9 @@ export function pagedBody(
         .replace("</w:p>", `<w:bookmarkEnd w:id="${target}"/></w:p>`);
     }
     if (breaks > 1) body.push("<w:p><w:pPr><w:pageBreakBefore/></w:pPr></w:p>".repeat(breaks - 1));
-    body.push(breaks ? breakBefore(xml) : xml);
+    // Without a contents heading the lists open the work, on pages of their own.
+    if (first && !plan.title && lists.together) body.push(lists.together + breakBefore(xml));
+    else body.push(breaks ? breakBefore(xml) : xml);
     breaks = 0;
     first = false;
   }

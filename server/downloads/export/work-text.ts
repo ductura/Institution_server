@@ -54,7 +54,7 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
         return ` [${words.note} ${number}]`;
       })
       .join("");
-  const linesOf = (block: ExportBlock): string => {
+  const linesOf = (block: ExportBlock): string | string[] => {
     switch (block.kind) {
       case "heading":
         return `${block.number} ${textOf(block.runs)}`;
@@ -82,12 +82,17 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
           ...(block.alt === undefined ? [] : [block.alt]),
           ...(block.source === undefined ? [] : [block.source]),
         ].join("\n");
+      case "imageGroup":
+        // One line for each image, as for each node; the title of the figure ends the last one.
+        return block.items.map((item, i) =>
+          [linesOf(item), ...(i === block.items.length - 1 ? [block.caption] : [])].join("\n"),
+        );
       case "pageBreak":
         return "";
     }
   };
   // The model gives one block for each node, then one paragraph for each cited source.
-  const lines = blocks.map(linesOf);
+  const lines = blocks.flatMap(linesOf);
   const text = lines.slice(0, document.nodes.length);
   const sources = lines.slice(document.nodes.length);
   return [
