@@ -385,13 +385,15 @@ export function createWorkSimilarityRoutesFor(
     settings: createSimilaritySettings(main.withActor),
     async docx(token, documentId, work) {
       const rules = await format(token, documentId, null);
-      const { faculty, citationStyle } = await rules(work.submitted ? "submitted" : "saved");
+      const { faculty, citationStyle, printVersion } = await rules(
+        work.submitted ? "submitted" : "saved",
+      );
       const docx = await renderWorkDocxWithImages({
         body: work.body,
         revision: work.revision,
         savedAt: work.savedAt,
         labels: WORK_DOCX_LABELS,
-        pageSetup: pageSetupOf(faculty, "word"),
+        pageSetup: pageSetupOf(faculty, "word", printVersion),
         citations: { kind: "styled", style: citationStyle },
       });
       if (docx.status === "unreadable") throw new Error(`similarity: ${docx.reason}`);

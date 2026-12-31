@@ -6,7 +6,13 @@ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from 
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { gridOf } from "./docx-table.ts";
-import type { ExportBlock, ExportModel, ExportRun, Layout } from "./model.ts";
+import {
+  justifiedBlocks,
+  type ExportBlock,
+  type ExportModel,
+  type ExportRun,
+  type Layout,
+} from "./model.ts";
 import {
   DEFINITION_PARENTS,
   definitionStylesXml,
@@ -667,7 +673,7 @@ export function renderOdt(
   const body: string[] = [coverXml(ctx, cover, model.title)];
   let landscape = false;
   let first = true;
-  for (const b of model.blocks) {
+  for (const b of justifiedBlocks(model.blocks, page.justified)) {
     // A change of orientation starts a page in the page style of the new orientation;
     // otherwise the first block after the cover starts on its own page.
     const lead: Lead =
