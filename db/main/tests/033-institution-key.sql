@@ -9,7 +9,7 @@ BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(60);
+SELECT plan(61);
 
 -- Every schema of the application; pgTAP lives in public. The pg-boss queue
 -- (DAN-517) is the package's own schema, installed verbatim: its jobs carry
@@ -489,8 +489,18 @@ FROM (VALUES
 ORDER BY v.n;
 -- B9: with the key from a version to its assignment dropped, Z7 moves to
 -- fak-b over its version of fak-a; the pointer to its current version, which
--- carries the key, refuses the move when its deferred check runs (K-f).
+-- carries the key, refuses the move when its deferred check runs (K-f). The record of
+-- its late rule (20261231040000) carries the key too and refuses the move first.
 ALTER TABLE institution.assignment_version DROP CONSTRAINT assignment_version_assignment_institution_fkey;
+SELECT alike(
+  pg_temp.ask_as('ductus_identity', 'anon', $$ WITH x AS (
+    UPDATE institution.assignment SET institution_id = {fak_b}, course_id = {k3}, created_by = {petra}
+    WHERE id = {z7} RETURNING 1) SELECT count(*) FROM x $$),
+  '23503: %"assignment_late_rule_change_assignment_id_institution_id_fkey"%',
+  'the late-rule record of fak-a refuses its assignment moved to fak-b'
+);
+ALTER TABLE institution.assignment_late_rule_change
+  DROP CONSTRAINT assignment_late_rule_change_assignment_id_institution_id_fkey;
 SELECT is(
   pg_temp.ask_as('ductus_identity', 'anon', $$ WITH x AS (
     UPDATE institution.assignment SET institution_id = {fak_b}, course_id = {k3}, created_by = {petra}
