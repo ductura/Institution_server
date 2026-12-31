@@ -1962,6 +1962,32 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { threadId: "00000000-0000-4000-8000-0000000d4702" },
     },
   },
+  // OC-22: the teacher's own thread gets a criterion of the default rubric.
+  "collaboration.comment-criterion.post": {
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.comments.push({
+        id: "00000000-0000-4000-8000-0000000d2201",
+        threadId: "00000000-0000-4000-8000-0000000d2202",
+        documentId: work.documentId,
+        authorId: IDS.teacher,
+        body: "Komentar uz kriterij.",
+        anchor: null,
+        revision: 1,
+        at: "2026-12-03T10:00:00.000Z",
+        deletedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/comment-criteria",
+      as: "nastavnik",
+      body: {
+        criterion: { rubricVersion: 0, criterionId: "sources" },
+        documentId: IDS.document,
+        threadId: "00000000-0000-4000-8000-0000000d2202",
+      },
+    },
+  },
   // SRV-ED-KOM-VISE-MJESTA: the teacher's thread with a place; the teacher adds a second one.
   "collaboration.comment-place.post": {
     prepare: (state) => {

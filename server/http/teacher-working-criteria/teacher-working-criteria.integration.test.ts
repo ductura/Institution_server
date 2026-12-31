@@ -281,6 +281,7 @@ it("keeps criteria out of every other student-facing and export contract", () =>
     .map((route) => route.id);
   // OC-54: a question for the discussion names one criterion of the rubric (version, id, title)
   // the teacher linked it to, never a working criterion or a mark.
+  const COMMENTS = "collaboration.comments.post";
   const interview = [
     "work.interview.get",
     "work.interview-questions.post",
@@ -293,9 +294,17 @@ it("keeps criteria out of every other student-facing and export contract", () =>
   expect(found).toEqual([
     EXERCISE_PUBLICATION_ROUTE,
     ASSESSMENT_PUBLICATION_ROUTE,
+    COMMENTS,
     ...interview,
     ...OBJECTION_ROUTES,
   ]);
+  // OC-22: a comment names the criterion a teacher linked its thread to (version, id, title), and
+  // no level, mark, points or grade; what the student gets of it is held by db/main/tests/574.
+  const comments = ROUTES.find((route) => route.id === COMMENTS);
+  expect(comments?.access).toBe("owner_or_course_teacher");
+  expect(JSON.stringify(comments?.responses)).not.toMatch(
+    /"(?:selectedLevels|level|feedback|marks|note|private[^"]*|grade|score|points|rank|weight|total)":/iu,
+  );
   for (const id of interview) {
     const route = ROUTES.find((candidate) => candidate.id === id);
     expect(route?.access).toBe("owner_or_course_teacher");

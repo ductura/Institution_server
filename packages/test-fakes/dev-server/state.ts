@@ -626,6 +626,11 @@ export type State = {
   threadPlaces: Map<string, Record<string, unknown>[]>;
   /** ED-OGL-18-MJESTO-SRV: thread id -> the title or node it stands on. */
   threadPlace: Map<string, Operations["collaboration.placed-comment.post"]["body"]["place"]>;
+  /** OC-22: thread id (a published thread or a draft) -> the rubric criterion a teacher linked to it. */
+  threadCriteria: Map<
+    string,
+    { readonly rubricVersion: number; readonly criterionId: string; readonly title: string }
+  >;
   revisionRequests: RevisionRequest[];
   revisionSends: RevisionSend[];
   suggestions: DevSuggestion[];
@@ -984,6 +989,7 @@ export function createState(
     confirmedThreads: new Set(),
     threadPlaces: new Map(),
     threadPlace: new Map(),
+    threadCriteria: new Map(),
     revisionRequests: [],
     revisionSends: [],
     suggestions: [],

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12188);
+SELECT plan(12221);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -6289,6 +6289,33 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- A criterion on a comment thread and the two lists with it (OC-22,
+-- 20261231220000): the teacher of the work alone links; the two sides of the
+-- work read the comments, the teacher alone their drafts. The details are in 574.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.set_comment_thread_criterion('doc-ana-z1', {mjesta}::uuid, NULL, NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN ''
+    WHEN 'ana' THEN 'ZD403: forbidden' ELSE 'ZD404: not found' END,
+  format('F4S-PRISTUP: collaboration.set_comment_thread_criterion, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comments_v4('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_comments_v4, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comment_drafts_v2('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_comment_drafts_v2, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8f. 356-teacher-editor-server-state.sql (SRV-ED-1, 20261223420000): the
 -- comment template use count, the revision plans and the agreed task details.
 -- The cells here are the refusals and the reads; the writes that succeed
@@ -6771,7 +6798,7 @@ INSERT INTO rpc_elsewhere VALUES
             ('collaboration.confirm_studio_import(text,jsonb)'),
             ('collaboration.read_studio_import(text,text)'),
             ('collaboration.studio_receipt_matches(text,uuid,text,text[],timestamp with time zone,text[])'),
-  ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
+  ('collaboration.list_comment_templates()'),
   ('collaboration.list_consultation_tasks(text)'),
   ('collaboration.list_direct_edit_record(text)'), ('collaboration.list_revision_requests(text)'),
   ('collaboration.list_revision_requests_due(text)'),

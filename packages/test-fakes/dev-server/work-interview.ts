@@ -35,7 +35,11 @@ function entryOf(state: State, documentId: string): Entry {
 }
 
 /** The title of a criterion in the latest rubric of the assignment: the message key while the teacher set none. */
-function titleOf(state: State, assignmentId: string, criterionId: string): string | undefined {
+export function titleOf(
+  state: State,
+  assignmentId: string,
+  criterionId: string,
+): string | undefined {
   const rubric = latestRubricDefinition(state, assignmentId);
   if (rubric !== undefined) return rubric.criteria.find(({ id }) => id === criterionId)?.title;
   return latestRubricIds(state, assignmentId).ids.includes(criterionId)

@@ -6,6 +6,8 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { applySuggestion, type CanonicalDocument } from "../../../server/domain/index.ts";
 import type { Operations } from "../../contracts/index.ts";
+import { latestRubricIds } from "./assignment-rubric-routes.ts";
+import { draftThread } from "./comments-routes.ts";
 import { contentOf, requestKeyOf } from "./request-key.ts";
 import type { Context, Handlers } from "./server.ts";
 import {
@@ -17,6 +19,7 @@ import {
   type RevisionRequest,
   type State,
 } from "./state.ts";
+import { titleOf } from "./work-interview.ts";
 import { processSummary } from "./work.ts";
 
 type RevisionRow = Extract<
@@ -135,6 +138,21 @@ const REVISION_KEYS = {
   withdraw: ["expectedSeq", "requestId"],
   list: ["documentId"],
 } as const;
+
+/** The linked criterion of a thread as `reader` may read it (OC-22). */
+function criterionFor(
+  state: State,
+  threadId: string,
+  work: { readonly assignmentId: string },
+  reader: "teacher" | "owner",
+) {
+  const linked = state.threadCriteria.get(threadId);
+  if (linked === undefined) return null;
+  return reader === "teacher" ||
+    titleOf(state, work.assignmentId, linked.criterionId) === linked.title
+    ? linked
+    : null;
+}
 
 const hasKeys = (body: object, keys: readonly string[]): boolean =>
   Object.keys(body).sort().join() === [...keys].sort().join();
@@ -349,6 +367,12 @@ export const COLLABORATION_HANDLERS: Handlers = {
             place:
               own.find((o) => o.threadId === c.threadId) === c
                 ? (state.threadPlace.get(c.threadId) ?? null)
+                : null,
+            // OC-22: the linked criterion, on the opening comment; the student reads it
+            // only while the rubric in force has the same one.
+            criterion:
+              own.find((o) => o.threadId === c.threadId) === c
+                ? criterionFor(state, c.threadId, work!, reader!)
                 : null,
             // ED-D-PRIJEDLOG-SRV: the thread's suggestion, on the opening comment.
             suggestion: suggestionOf(state, c, own),
@@ -568,6 +592,33 @@ export const COLLABORATION_HANDLERS: Handlers = {
     )
       return { error: "conflict" };
     state.threadPlaces.set(first.threadId, [...places, input.anchor]);
+    return { status: 204 };
+  },
+  // OC-22: the teacher of the work links a thread a teacher opened, or their own
+  // draft, to a criterion of the rubric in force, or removes the link; the student
+  // owner 403, anybody else, another work and an unknown thread 404, a criterion
+  // out of the version in force 422, a resolved or a student's thread 409.
+  "collaboration.comment-criterion.post": ({ state, account, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const { criterion, documentId, threadId } = body;
+    const first = state.comments.find((c) => c.threadId === threadId);
+    const work = state.works.find((w) => w.documentId === documentId);
+    const reader = readerOf(state, work, account);
+    if (work === undefined || reader === null) return { error: "not_found" };
+    if (first === undefined ? !draftThread(state, account, body) : first.documentId !== documentId)
+      return { error: "not_found" };
+    if (reader !== "teacher") return { error: "forbidden" };
+    const title = criterion && titleOf(state, work.assignmentId, criterion.criterionId);
+    if (
+      title === undefined ||
+      (criterion !== null &&
+        criterion.rubricVersion !== latestRubricIds(state, work.assignmentId).version)
+    )
+      return { error: "invalid_input" };
+    if (state.threads.get(threadId) === "resolved" || first?.authorId === work.studentId)
+      return { error: "conflict" };
+    if (criterion === null || title === null) state.threadCriteria.delete(threadId);
+    else state.threadCriteria.set(threadId, { ...criterion, title });
     return { status: 204 };
   },
   // ED-OGL-18-MJESTO-SRV: the teacher of the work comments on its title or on a

@@ -469,6 +469,8 @@ const SUGGESTION = {
   text: "drugi odlomak",
   state: "accepted",
 } as const;
+// OC-22: and the criterion a teacher linked to a thread.
+const CRITERION = { rubricVersion: 3, criterionId: "sources", title: "Izvori" } as const;
 const THREADS = [
   {
     kind: "must",
@@ -478,6 +480,7 @@ const THREADS = [
     confirmed: true,
     also: [FURTHER_PLACE],
     place: null,
+    criterion: CRITERION,
     suggestion: SUGGESTION,
   },
   {
@@ -488,6 +491,7 @@ const THREADS = [
     confirmed: false,
     also: [],
     place: NAMED_PLACE,
+    criterion: null,
     suggestion: null,
   },
   {
@@ -498,6 +502,7 @@ const THREADS = [
     confirmed: false,
     also: [],
     place: null,
+    criterion: null,
     suggestion: null,
   },
   {
@@ -508,6 +513,7 @@ const THREADS = [
     confirmed: false,
     also: [],
     place: null,
+    criterion: null,
     suggestion: null,
   },
 ] as const;
@@ -576,7 +582,7 @@ it.each([
     expect(await result.json()).toEqual({ comments: expectedList(false) });
     expect(actor.mock.calls).toEqual([[token]]);
     expect(query.mock.calls).toEqual([
-      [expect.stringContaining("collaboration.list_comments_v3("), [INPUT.documentId]],
+      [expect.stringContaining("collaboration.list_comments_v4("), [INPUT.documentId]],
       ...calls.map(([rpc, args]) => [expect.stringContaining(rpc), args]),
     ]);
   },

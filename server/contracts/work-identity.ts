@@ -268,6 +268,7 @@ export const WORK_IDENTITY = {
   ],
   /** While the assignment hides the names it speaks the label, or an older version answers 503. */
   label: [
+    "collaboration.comment-criterion.post",
     "collaboration.comment-place.post",
     "collaboration.comments.post",
     "collaboration.placed-comment.post",

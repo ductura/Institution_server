@@ -2724,6 +2724,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7386231250",
   },
+  // OC-22 (ductura/.github docs/plan/PLAN.md): a teacher links a comment thread to a criterion of the rubric.
+  "app/api/comment-criteria/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   // ED-OGL-18-MJESTO-SRV (Ductus#2077): the teacher's comment on the title or on a whole node.
   "app/api/placed-comments/route.ts": {
     methods: ["POST"],

@@ -299,6 +299,23 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "collaboration.comment-criterion.post:body": (() => {
+  const local0 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+  const local1 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local2 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedCriterion = (typeof value === 'object' && value !== null ? value['criterion'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['criterion'] === 'object' && value['criterion'] !== null && !Array.isArray(value['criterion'])) && (typeof nestedCriterion['rubricVersion'] === 'number' && Number.isInteger(nestedCriterion['rubricVersion'])) && nestedCriterion['rubricVersion'] <= 2147483647 && nestedCriterion['rubricVersion'] >= 0 && (typeof nestedCriterion['criterionId'] === 'string') && local0.test(nestedCriterion['criterionId']) && Object.getOwnPropertyNames(value['criterion']).length === 2) || ((value['criterion'] === null))) &&
+      (typeof value['documentId'] === 'string') &&
+      local1.test(value['documentId']) &&
+      (typeof value['threadId'] === 'string') &&
+      local2.test(value['threadId']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
   "collaboration.comment-place.post:body": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
   const local1 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,500}(?![\s\S])/;
