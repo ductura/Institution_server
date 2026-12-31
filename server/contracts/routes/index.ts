@@ -532,6 +532,7 @@ export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";
 export { lateRuleRoutes } from "./late-rule.ts";
 export { submissionContentsRoutes } from "./submission-contents.ts";
+export { submissionReflectionRoutes } from "./submission-reflections.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
 export {

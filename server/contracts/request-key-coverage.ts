@@ -16,6 +16,7 @@ export type OtherContent = "409" | "422" | "first";
 export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["teacher.deadline-extension-some.post", "409"],
   ["student.extension-request.post", "409"],
+  ["student.submission-reflection.post", "409"],
   ["teacher.assignment-copy.post", "409"],
   ["teacher.course-assignments-copy.post", "409"],
   ["teacher.isvu-grades-confirm.post", "409"],

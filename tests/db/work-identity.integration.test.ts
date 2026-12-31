@@ -295,6 +295,7 @@ const ANSWER_THE_LABEL = [
   "teacher.submission-history-second.get",
   "teacher.submission-history-third.get",
   "teacher.submission-notes.get",
+  "teacher.submission-reflections.get",
   "teacher.submission-receipt-second.get",
   "teacher.text-notes.get",
   "teacher.two-mentors.get",

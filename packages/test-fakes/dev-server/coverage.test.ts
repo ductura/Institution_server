@@ -7360,6 +7360,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  // EF-14: the student submits, then writes what they revised.
+  "teacher.submission-reflections.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/submission-reflections`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.submission-reflections.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/submission-reflections`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.submission-reflection.post": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/submission-reflections`,
+      as: "student",
+      headers: ORIGIN,
+      body: { submissionId: PORTABLE_SUBMISSION, text: "Preradio sam uvod.", threadIds: [] },
+    },
+  },
   "teacher.assignment-late-submission.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/late-submission`,
@@ -7996,6 +8021,43 @@ describe("student submission on the dev fake server", () => {
     expect(added.status).toBe(201);
     expect(JSON.parse((await run(state, read)).body)).toEqual({ notes: [JSON.parse(added.body)] });
     expect((await run(state, { ...read, as: "student-2" })).status).toBe(404);
+  });
+
+  it("keeps one reflection of a submission, for one key, and the teacher reads it (EF-14)", async () => {
+    const state = createState();
+    const { request: write, prepare } = SCENARIOS["student.submission-reflection.post"];
+    const read = SCENARIOS["student.submission-reflections.get"].request;
+    const teacherRead = SCENARIOS["teacher.submission-reflections.get"].request;
+    const post = async (content: object, as: AccountKey = "student") => {
+      const answer = await run(state, {
+        ...write,
+        as,
+        body: { ...(write.body as object), ...content },
+      });
+      return { status: answer.status, body: JSON.parse(answer.body) as unknown };
+    };
+    expect((await post({})).status).toBe(404);
+    for (const step of SUBMIT_STEPS) await run(state, step);
+    prepare!(state);
+    expect((await post({}, "student-2")).status).toBe(404);
+    expect((await post({ threadIds: [randomUUID()] })).status).toBe(422);
+    expect(JSON.parse((await run(state, read)).body)).toEqual({ reflections: [] });
+
+    const requestKey = randomUUID();
+    const reflection = { attempt: 1, revision: 1, text: "Preradio sam uvod.", threadIds: [] };
+    for (const key of [requestKey, requestKey.toUpperCase()])
+      expect(await post({ requestKey: key })).toEqual({ status: 201, body: reflection });
+    expect((await post({ requestKey, text: "Nešto drugo." })).status).toBe(409);
+    expect((await post({})).status).toBe(409);
+    for (const reader of [read, teacherRead])
+      expect(JSON.parse((await run(state, reader)).body)).toEqual({ reflections: [reflection] });
+    expect((await run(state, { ...teacherRead, as: "student" })).status).toBe(404);
+
+    expect((await run(state, SCENARIOS["student.submission-withdrawal.post"].request)).status).toBe(
+      200,
+    );
+    expect(JSON.parse((await run(state, read)).body)).toEqual({ reflections: [reflection] });
+    expect(JSON.parse((await run(state, teacherRead)).body)).toEqual({ reflections: [] });
   });
 
   it("lets the teacher read a student's notes, and no one else (SRV-F4-NAS-R11)", async () => {
