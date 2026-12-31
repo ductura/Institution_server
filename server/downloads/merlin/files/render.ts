@@ -33,6 +33,7 @@ import {
 } from "../../../domain/index.ts";
 import {
   buildExportModel,
+  CHECKBOX_MARKERS,
   renderDocx,
   type ExportBlock,
   type ExportLabels,
@@ -116,7 +117,7 @@ function blockText(block: ExportBlock): BlockText {
       // One more step of indent per list level (v4 §2.3).
       return {
         size: BODY_SIZE,
-        lines: [[{ text: `${block.marker} ` }, ...piecesOf(block.runs)]],
+        lines: [[{ text: `${markerText(block)} ` }, ...piecesOf(block.runs)]],
         indent: 12 + 18 * block.level,
       };
     case "quote":
@@ -158,6 +159,14 @@ export type Piece = { readonly text: string; readonly raised?: true; readonly st
 
 /** One step of the indent of a paragraph (v5): 360 twips, as in the DOCX. */
 const INDENT_STEP = 18;
+
+/** The font of the PDF has no "☒"; a finished task prints as "☑", which it draws without colour. */
+const markerText = (block: Extract<ExportBlock, { kind: "bullet" | "ordered" }>): string =>
+  block.kind === "bullet" &&
+  block.ownMarker === "checkbox" &&
+  block.marker === CHECKBOX_MARKERS.checked
+    ? "☑"
+    : block.marker;
 
 const RAISED = 0.65;
 const RAISED_BY = 0.35;

@@ -25,6 +25,9 @@ import type {
   ListLevelV5,
   MarkV5,
   OrderedListStyle,
+  BlockLayout,
+  DocumentColor,
+  UnderlineStyleMark,
   PageSetup,
   PrintedCitation,
   TableCellFill,
@@ -54,7 +57,13 @@ export type ExportRun = {
   readonly text: string;
   readonly bold: boolean;
   readonly italic: boolean;
+  /** Also true with `underlineStyle`, for a writer that knows one line only. */
   readonly underline?: boolean;
+  readonly underlineStyle?: Pick<UnderlineStyleMark, "style" | "color">;
+  readonly color?: DocumentColor;
+  readonly smallCaps?: boolean;
+  /** In twips (v5 §3). */
+  readonly letterSpacing?: number;
   readonly strike?: boolean;
   readonly superscript: boolean;
   readonly subscript: boolean;
@@ -79,30 +88,35 @@ export type ExportRun = {
 /** v5: the bookmark a cross reference points to, and the counted number of a caption. */
 type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
 
-export type Layout = Pick<ParagraphNodeV5, "align" | "indent">;
+/** v5 §2.18: the `layout` of a text block, as the document has it. */
+type Formatted = { readonly format?: BlockLayout };
+
+export type Layout = Pick<ParagraphNodeV5, "align" | "indent" | "definition"> & Formatted;
 
 export type ExportBlock = BlockShape & Anchored;
 
 type BlockShape =
-  | {
+  | ({
       readonly kind: "heading";
       readonly level: HeadingLevel;
       /** Empty for the title of the list of literature, which has no number in any numbering. */
       readonly number: string;
       readonly unnumbered?: true;
       readonly runs: readonly ExportRun[];
-    }
+    } & Formatted)
   | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
-  | {
+  | ({
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
       readonly level: ListLevelV5;
       readonly style: BulletListStyle;
       /** "•", "◦" or "▪" by level, as Word's default bullet list, unless the item has its own. */
       readonly marker: string;
+      /** v5 §2.19, §2.20: `marker` is the student's own character or a check box, not that of `style`. */
+      readonly ownMarker?: "character" | "checkbox";
       readonly runs: readonly ExportRun[];
-    }
-  | {
+    } & Formatted)
+  | ({
       readonly kind: "ordered";
       readonly level: ListLevelV5;
       readonly style: OrderedListStyle;
@@ -113,7 +127,7 @@ type BlockShape =
       /** "1.", "a)" or "i." by level, as on the sheet of the editor, unless the item has its own. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
-    }
+    } & Formatted)
   | {
       readonly kind: "code";
       readonly lines: readonly string[];
@@ -175,6 +189,9 @@ function hasType(mark: MarkV5, type: string): boolean {
 }
 
 function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
+  const styled = marks.find((m) => typeof m !== "string" && m.type === "underlineStyle");
+  const color = marks.find((m) => typeof m !== "string" && m.type === "textColor");
+  const spacing = marks.find((m) => typeof m !== "string" && m.type === "letterSpacing");
   const highlight = marks.find((m) => typeof m !== "string" && m.type === "highlight");
   const lang = marks.find((m) => typeof m !== "string" && m.type === "lang");
   const link = marks.find((m) => typeof m !== "string" && m.type === "link");
@@ -182,7 +199,15 @@ function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
     text,
     bold: marks.some((m) => hasType(m, "bold")),
     italic: marks.some((m) => hasType(m, "italic")),
-    ...(marks.includes("underline") ? { underline: true } : {}),
+    ...(marks.includes("underline") || styled ? { underline: true } : {}),
+    ...(styled && "style" in styled
+      ? {
+          underlineStyle: { style: styled.style, ...(styled.color ? { color: styled.color } : {}) },
+        }
+      : {}),
+    ...(color && "color" in color ? { color: color.color as DocumentColor } : {}),
+    ...(marks.includes("smallCaps") ? { smallCaps: true } : {}),
+    ...(spacing && "twips" in spacing ? { letterSpacing: spacing.twips } : {}),
     ...(marks.includes("strike") ? { strike: true } : {}),
     superscript: marks.some((m) => hasType(m, "sup")),
     subscript: marks.some((m) => hasType(m, "sub")),
@@ -290,6 +315,9 @@ export const BULLET_MARKERS: Readonly<Record<BulletListStyle, string>> = {
   dash: "–",
 };
 
+/** The check box of a task (v5 §2.20): Word's own two characters. "☑" is an emoji in some fonts. */
+export const CHECKBOX_MARKERS = { checked: "☒", unchecked: "☐" } as const;
+
 /** The style an item shows: its own, or the one of its level (v4 §2.3), as the editor shows it. */
 export const bulletStyle = (level: number, own?: BulletListStyle): BulletListStyle =>
   own ?? LEVEL_LIST_STYLES.bulletItem[level % 3]!;
@@ -374,7 +402,26 @@ function layoutOf(node: ParagraphNodeV5): Layout {
   return {
     ...(node.align !== undefined ? { align: node.align } : {}),
     ...(node.indent !== undefined ? { indent: node.indent } : {}),
+    ...(node.definition !== undefined ? { definition: node.definition } : {}),
+    ...formatOf(node),
   };
+}
+
+const formatOf = (node: object & { readonly layout?: BlockLayout }): Formatted =>
+  node.layout === undefined ? {} : { format: node.layout };
+
+/** What stands before a bullet item: its check box, its own character, or the mark of its style. */
+function markerOf(
+  node: { readonly type: "bulletItem"; readonly marker?: string; readonly checked?: boolean },
+  style: BulletListStyle,
+): Pick<Extract<BlockShape, { kind: "bullet" }>, "marker" | "ownMarker"> {
+  if (node.checked !== undefined)
+    return {
+      marker: CHECKBOX_MARKERS[node.checked ? "checked" : "unchecked"],
+      ownMarker: "checkbox",
+    };
+  if (node.marker !== undefined) return { marker: node.marker, ownMarker: "character" };
+  return { marker: BULLET_MARKERS[style] };
 }
 
 /** One spelling of a heading, for a comparison without the case and the spaces. */
@@ -460,6 +507,7 @@ export function buildExportModel(
           level: node.level,
           number: counters.slice(0, node.level).join("."),
           runs,
+          ...formatOf(node),
           ...anchored(node.id),
         });
         break;
@@ -474,8 +522,9 @@ export function buildExportModel(
           kind: "bullet",
           level,
           style,
-          marker: BULLET_MARKERS[style],
+          ...markerOf(node, style),
           runs: runsOf(node.children, notes),
+          ...formatOf(node),
         });
         break;
       }
@@ -495,11 +544,12 @@ export function buildExportModel(
           style: orderedStyle(level, own),
           marker: orderedMarker(level, number, own),
           runs: runsOf(node.children, notes),
+          ...formatOf(node),
         });
         break;
       }
       case "quote":
-        blocks.push({ kind: "quote", runs: runsOf(node.children, notes) });
+        blocks.push({ kind: "quote", runs: runsOf(node.children, notes), ...formatOf(node) });
         break;
       case "codeBlock": {
         listings += 1;
