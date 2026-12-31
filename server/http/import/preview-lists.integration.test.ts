@@ -380,3 +380,32 @@ it.each([
     }
   },
 );
+
+it.each(["review-full", "preview-full"])(
+  "keeps the form of the text on %s, in the published shape",
+  async (route) => {
+    const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+    store.mockResolvedValue(STORED);
+    const response = await send(route, docx(EVERY_LAYOUT, NOTES));
+    const body = (await response.json()) as {
+      content: unknown;
+      formattingOmitted: { kind: string; count: number }[];
+    };
+    expect(response.status).toBe(200);
+    const shape = contract.responses[0]!.body!;
+    expect([...Value.Errors(shape, body)].map(({ path }) => path)).toEqual([]);
+    const text = JSON.stringify(body.content);
+    for (const form of ['"align":"justify"', '"indent":2', '"strike"', '"sup"', '"sub"'])
+      expect(text).toContain(form);
+    // Still left out: double strikethrough (v5 has one line), a table cell (plain text) and
+    // the alignment or indent of a heading and a quote. Single strikethrough is kept.
+    expect(body.formattingOmitted).toEqual([
+      { kind: "alignment", count: 2 },
+      { kind: "indent", count: 1 },
+      { kind: "strikethrough", count: 5 },
+      { kind: "subscript", count: 1 },
+      { kind: "superscript", count: 1 },
+      { kind: "underline", count: 1 },
+    ]);
+  },
+);

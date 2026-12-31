@@ -107,6 +107,8 @@ export const WORK_IDENTITY = {
     "work.imports.preview-lists.post",
     "work.imports.preview.post",
     "work.imports.review.post",
+    "work.imports.preview-full.post",
+    "work.imports.review-full.post",
     "work.imports.studio.get",
     "work.imports.studio.post",
     "work.input-rhythm.delete",
