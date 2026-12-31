@@ -610,6 +610,7 @@ describe("route inventory", () => {
       "work.export-pdf.get: app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/route.ts is not in the inventory",
       "work.export-pdf-with-uncited.get: app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/with-uncited/route.ts is not in the inventory",
       "work.export-pdf-choice.get: app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/choice/route.ts is not in the inventory",
+      "work.export-pdf-print.get: app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/print/route.ts is not in the inventory",
       "sources.lookup.post: app/api/sources/lookup/route.ts is not in the inventory",
       "sources.lookup-url.post: app/api/sources/lookup-url/route.ts is not in the inventory",
       "sources.search.post: app/api/sources/search/route.ts is not in the inventory",

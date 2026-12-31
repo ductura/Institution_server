@@ -1,0 +1,212 @@
+{
+  "route": "work.export-pdf-print.get",
+  "vectors": [
+    {
+      "name": "whole-draft",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "documentId": "demo-work"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=demo-pdf-export-test-0000000000000000000000"
+        },
+        "query": {
+          "mark": "draft"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "filename": "rad.pdf",
+          "pdfBase64": "JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgMyAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0hlbHZldGljYS03MDk4NDgwNzg5IDQgMCBSCi9IZWx2ZXRpY2EtOTc0MjY4MjU2OCA4IDAgUgo+PgovWE9iamVjdCA8PAo+PgovRXh0R1N0YXRlIDw8Cj4+Cj4+Ci9NZWRpYUJveCBbIDAgMCA1OTUuMjggODQxLjg5IF0KL0Fubm90cyBbIF0KL0NvbnRlbnRzIFsgOSAwIFIgNSAwIFIgMTAgMCBSIDExIDAgUiBdCj4+CmVuZG9iagoKNSAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovTGVuZ3RoIDExOAo+PgpzdHJlYW0KeJwlisEKAjEQQ+/5ijkL4rS2mRZEWHXFgxdhfkBkFUUPivj9bpWQ8ALviZVDpeV1wWw33D/D+3o6Tk1rSUWtVIlJ/Iy2e4SfGiSr2Fh/YJGqddyw2pxrdszsGaKacmvJaJHp/0fKjZuzFL/BJ+gdB3wBySoc6AplbmRzdHJlYW0KZW5kb2JqCgo5IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggMTAKPj4Kc3RyZWFtCnicK+QCAADuAHwKZW5kc3RyZWFtCmVuZG9iagoKMTAgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCAxMAo+PgpzdHJlYW0KeJwL5AIAAK4AXAplbmRzdHJlYW0KZW5kb2JqCgoxMSAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovTGVuZ3RoIDExOAo+PgpzdHJlYW0KeJxtzDsKwlAQheF+VjG1EJ25mVdALISAhY0wGxCJomihSNaf2wVCmlP88J0vHBNoG4rz/B6wOw3vcfg/b9emcykWRS2wI8w7FME8V+PkTObBHKbiVvEiKTYrbUWyErZU3z+wl15YWi0qB8wX5Ab6hAtMUXsj4wplbmRzdHJlYW0KZW5kb2JqCgoxMiAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvT2JqU3RtCi9OIDIKL0ZpcnN0IDkKL0xlbmd0aCA4OAo+PgpzdHJlYW0KeJwzUTBQsFCwMFKwseHSD6ksSFXQd8vPK+HSDy5NKgFzQYKGXPpOicWpIBkFfY/UnLLUkszkRC5917zk/JTMvHQF/fDMPMe84kyYAJedHRf1TQQAH+83IwplbmRzdHJlYW0KZW5kb2JqCgoxMyAwIG9iago8PAovU2l6ZSAxNAovUm9vdCAyIDAgUgovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvWFJlZgovTGVuZ3RoIDU0Ci9XIFsgMSAyIDIgXQovSW5kZXggWyAwIDYgOCA2IF0KPj4Kc3RyZWFtCnicY2Bg+P+fkUGAgYGRwQdE1DEwMDHwAFmM5RAWIyOTGZDL1AEibgMJ5tlAgiWCgQEAy8YGEAplbmRzdHJlYW0KZW5kb2JqCgpzdGFydHhyZWYKMTExMgolJUVPRg==",
+          "outputSha256": "b68227a08c9c45ade55e6e2d54ef05d3859edf250615b7708b30492e74bcf12e",
+          "format": "pdf",
+          "reportHash": null,
+          "mark": "draft",
+          "pageCount": 1
+        }
+      }
+    },
+    {
+      "name": "chosen-pages-of-a-submitted-version",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "documentId": "demo-work"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=demo-pdf-export-test-0000000000000000000000"
+        },
+        "query": {
+          "highlights": "none",
+          "uncited": "all",
+          "mark": "draft",
+          "pages": "1",
+          "pagesPerSheet": "2",
+          "comments": "true"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "filename": "rad.pdf",
+          "pdfBase64": "JVBERi0xLjcKJYGBgYEKCjUgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCAxMTgKPj4Kc3RyZWFtCnicJYrBCgIxEEPv+Yo5C+K0tpkWRFh1xYMXYX5AZBVFD4r4/W6VkPAC74mVQ6XldcFsN9w/w/t6Ok5Na0lFrVSJSfyMtnuEnxokq9hYf2CRqnXcsNqca3bM7BmimnJryWiR6f9Hyo2bsxS/wSfoHQd8AckqHOgKZW5kc3RyZWFtCmVuZG9iagoKNiAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvT2JqU3RtCi9OIDQKL0ZpcnN0IDIwCi9MZW5ndGggMjM4Cj4+CnN0cmVhbQp4nFWP3UoDMRCF7/MU8wI2yTbrZqEU2uIPiCitoCBepLvDEimJNFmpb+9MXCklN5lzzgzf0aCgAmNgDo0FA9X1HBYLIV9+vhDksxswCfng+wTvFFGwhQ8hN3EMGbRYLsU5u3HZHeIg/pZAc/gywQbbR+Tt4sstpjgeO1rg3G0khz/3ePjG7Dt31ajWGqsa2xLddFK+Pe0/sStRHm9O+W6XXcZJYO0Re+/W8UTcil7d1rPKgjV6RpeowyqEmLlV6RMyMfFUTx0vwBlLyN24z2VkUQu5dgkL8JmWUEIXex8GkK8+rELy/wJf/AUBOWQdCmVuZHN0cmVhbQplbmRvYmoKCjcgMCBvYmoKPDwKL1NpemUgOAovUm9vdCAyIDAgUgovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvWFJlZgovTGVuZ3RoIDM5Ci9XIFsgMSAyIDIgXQovSW5kZXggWyAwIDggXQo+PgpzdHJlYW0KeJwVxLENACAIALCCibM/+P8tnITSoehOmymmnFY4hPrl5QFUagMsCmVuZHN0cmVhbQplbmRvYmoKCnN0YXJ0eHJlZgo1NDcKJSVFT0Y=",
+          "outputSha256": "689fa9c1ff2c134be75500701725707d8a1ed2d6d82f163cc95a56cec5c5e546",
+          "format": "pdf",
+          "reportHash": null,
+          "mark": null,
+          "pageCount": 1
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "documentId": "demo-work"
+        },
+        "query": {
+          "pages": "1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000000000"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "documentId": "demo-work"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=demo-pdf-export-test-0000000000000000000000",
+          "sec-fetch-site": "cross-site"
+        },
+        "query": {
+          "pages": "1"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000000000"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "documentId": "demo-work"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=demo-pdf-export-test-0000000000000000000000"
+        },
+        "query": {
+          "pages": "1"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000000000"
+        }
+      }
+    },
+    {
+      "name": "page-past-the-end",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "documentId": "demo-work"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=demo-pdf-export-test-0000000000000000000000"
+        },
+        "query": {
+          "pages": "2-5"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000002002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "documentId": "demo-work"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=demo-pdf-export-test-0000000000000000000000"
+        },
+        "query": {
+          "pages": "1"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000000000"
+        }
+      }
+    }
+  ]
+}

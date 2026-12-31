@@ -4,7 +4,13 @@
 import "../guard/index.ts";
 
 import type { Operations } from "../../contracts/index.ts";
-import { hasListedSources, highlightsOf, uncitedOf } from "../../../server/downloads/index.ts";
+import {
+  hasListedSources,
+  hasPrintPages,
+  highlightsOf,
+  printOptionsOf,
+  uncitedOf,
+} from "../../../server/downloads/index.ts";
 import { ACCOUNT_HANDLERS } from "./account-routes.ts";
 import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
@@ -498,6 +504,40 @@ export const DEV_HANDLERS: Handlers = {
         "work.export-pdf-choice.get",
       ) as Operations["work.export-pdf-choice.get"]["success"]["body"],
     };
+  },
+  // ED-POB-161: an invented PDF of one page, whatever the work holds.
+  "work.export-pdf-print.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.assignmentId === params.assignmentId && item.documentId === params.documentId,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const mentorsWork =
+      account.roles.includes("teacher") &&
+      state.mentorships.some(
+        (item) =>
+          item.assignmentId === work.assignmentId &&
+          item.documentId === work.documentId &&
+          item.mentorId === account.id,
+      );
+    if (work.studentId !== account.id && !mentorsWork) return { error: "not_found" };
+    const asked = new URLSearchParams(query);
+    const uncited = asked.has("uncited") ? uncitedOf(asked) : undefined;
+    const print = printOptionsOf(asked);
+    const text = Buffer.from(work.document, "base64").toString("utf8");
+    if (
+      highlightsOf(asked) === "invalid" ||
+      uncited === "invalid" ||
+      print === "invalid" ||
+      !hasListedSources(text, uncited)
+    )
+      return { error: "invalid_input" };
+    const body = successBody(
+      "work.export-pdf-print.get",
+    ) as Operations["work.export-pdf-print.get"]["success"]["body"];
+    if (!hasPrintPages(print, body.pageCount)) return { error: "invalid_input" };
+    const submitted = work.submittedAt !== null;
+    return { status: 200, body: { ...body, mark: submitted ? null : print.mark } };
   },
   "sources.lookup.post": ({ account, body }) => {
     if (!account?.roles.includes("student")) return { error: "forbidden" };

@@ -537,6 +537,16 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Boje markera u izvozu (ED-POB-115).** Student za Word i PDF bira „s bojama” ili „bez boja”: `work.export-choice.get` i `work.export-pdf-choice.get` s `highlights=keep|none` (zadano `keep`) i neobaveznim `uncited`. `none` izostavlja samo oznaku `highlight`; tekst i ostalo oblikovanje ostaju, a izbor se ne sprema u rad.
 
+**PDF za ispis (ED-POB-161).** `work.export-pdf-print.get` daje PDF istim čitateljima kao `work.export-pdf.get`, uvijek običan (`format: "pdf"`, `reportHash: null`), nikad PDF/A. Ruta je zasad samo ugovor (`CONTRACT_ONLY`). Upit je neobavezan i ne sprema se u rad:
+
+- `highlights` i `uncited` kao u `work.export-pdf-choice.get`;
+- `mark=draft` stavlja oznaku nacrta na svaku stranicu, a njezin tekst daje poslužitelj. Predana verzija oznaku nikad ne dobiva, pa je `mark` u odgovoru tada `null`;
+- `pages`, npr. `2-5,8`, bira fizičke stranice od 1. Svaka se ispisuje jednom, redom kojim stoji u radu. Stranica iza kraja rada i raspon koji završava prije početka su 422;
+- `pagesPerSheet=1|2` (zadano `1`) slaže već odabrane stranice na list;
+- `comments=true|false` (zadano `false`) dodaje komentare koje čitatelj u radu ionako smije čitati, nikad tuđe privatne bilješke.
+
+`pageCount` je broj svih stranica rada, prije `pages` i `pagesPerSheet`. Upit čita `printOptionsOf`, a raspon prema broju stranica provjerava `hasPrintPages` (`server/downloads/export/print.ts`).
+
 ## 9. Format koraka `ductus-edit-steps-v5`
 
 Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:

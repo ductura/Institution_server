@@ -11269,6 +11269,36 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.export-pdf-print.get:params": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      (typeof value['documentId'] === 'string') &&
+      value['documentId'].length <= 512 &&
+      value['documentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.export-pdf-print.get:query": (() => {
+  const local0 = /^(?:all|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:,[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}){0,99})$/;
+  const local1 = /^[1-9][0-9]{0,3}(?:-[1-9][0-9]{0,3})?(?:,[1-9][0-9]{0,3}(?:-[1-9][0-9]{0,3})?){0,49}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['highlights'] !== undefined ? ((((value['highlights'] === 'keep')) || ((value['highlights'] === 'none')))) : true) &&
+      (value['uncited'] !== undefined ? ((typeof value['uncited'] === 'string') && value['uncited'].length <= 3699 && local0.test(value['uncited'])) : true) &&
+      (value['mark'] !== undefined ? ((value['mark'] === 'draft')) : true) &&
+      (value['pages'] !== undefined ? ((typeof value['pages'] === 'string') && value['pages'].length <= 499 && local1.test(value['pages'])) : true) &&
+      (value['pagesPerSheet'] !== undefined ? ((((value['pagesPerSheet'] === '1')) || ((value['pagesPerSheet'] === '2')))) : true) &&
+      (value['comments'] !== undefined ? ((((value['comments'] === 'true')) || ((value['comments'] === 'false')))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['highlights', 'uncited', 'mark', 'pages', 'pagesPerSheet', 'comments'].includes(key))
+    )
+  }
+  })(),
   "work.export-pdf-with-uncited.get:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

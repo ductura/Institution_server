@@ -298,6 +298,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-161: the PDF for printing; Ductus has no such route.
+  "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/print/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   "app/api/works/[documentId]/export/choice/route.ts": {
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
@@ -3523,6 +3528,8 @@ export const CONTRACT_ONLY: readonly string[] = [
   "work.sentence-roles.get",
   // HR-1: the handler follows with HR-4, switched off until the DPIA is done.
   "sources.hrcak-search.post",
+  // ED-POB-161-SRV: the contract alone; the handler follows with the export for printing.
+  "work.export-pdf-print.get",
 ];
 
 /**
