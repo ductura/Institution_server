@@ -17,6 +17,7 @@ import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 import { documentWordCount } from "./word-count.ts";
 import {
   DOCUMENT_COLOR_HEX,
+  HARD_BREAK_BLOCKS,
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
   LIST_STYLES,
@@ -1580,5 +1581,51 @@ describe("the section of a heading (§2.22)", () => {
     expect(read.ok && read.doc.nodes[0]).toMatchObject({
       section: { headers: { default: { left: [{ type: "chapter" }] } } },
     });
+  });
+});
+
+describe("the line break of v5 (§2.23)", () => {
+  const BREAK = { type: "hardBreak" };
+  const block = (type: string, ...children: unknown[]) => ({
+    type,
+    id: P,
+    ...(type === "heading" ? { level: 1 } : {}),
+    children,
+  });
+
+  it("is kept at any place and any number in its blocks and in a box", () => {
+    for (const type of HARD_BREAK_BLOCKS) {
+      accepts(doc(block(type, BREAK)));
+      accepts(doc(block(type, BREAK, text("a"), BREAK, BREAK, text("a"), BREAK)));
+    }
+    const inner = { ...block("paragraph", text("a"), BREAK), id: Q };
+    accepts(doc({ type: "box", id: P, kind: "definition", children: [inner] }));
+  });
+
+  it("is refused in code, in a footnote, with any other field and in v4", () => {
+    const at = "$.nodes[0].children[1]";
+    expect(errorsOf(doc(block("codeBlock", text("a"), BREAK)))).toEqual([
+      [at, "CODE_CONTENT_INVALID"],
+    ]);
+    const note = { type: "footnote", text: "a", content: [text("a"), BREAK] };
+    expect(errorsOf(doc(block("paragraph", note)))).not.toEqual([]);
+    for (const field of ["marks", "text", "attrs"]) {
+      const own = { ...BREAK, [field]: null };
+      expect(errorsOf(doc(block("paragraph", text("a"), own)))).toEqual([
+        [`${at}.${field}`, "UNKNOWN_FIELD"],
+      ]);
+    }
+    const old = { ...doc(block("paragraph", text("a"), BREAK)), schemaVersion: 4 };
+    expect(errorsOf(old, validateDocumentV4)).toEqual([[`${at}.type`, "INLINE_TYPE_INVALID"]]);
+  });
+
+  it("is a line feed of the body text, parts words and tells two documents apart", () => {
+    const broken = doc(block("paragraph", text("Prvi"), BREAK, text("drugi")));
+    const plain = doc(block("paragraph", text("Prvidrugi")));
+    const [a, b] = [broken, plain] as unknown as CanonicalDocumentV5[];
+    expect(textBlocksOf(broken as never)).toEqual([{ kind: "paragraph", text: "Prvi\ndrugi" }]);
+    expect([documentWordCount(a!), documentWordCount(b!)]).toEqual([2, 1]);
+    expect(normalizeDocument(a!)).toEqual(broken);
+    expect(contentEqual(a!, b!)).toBe(false);
   });
 });

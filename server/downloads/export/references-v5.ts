@@ -54,7 +54,7 @@ export function referencesOf(
     if (n.type === "heading") {
       if (printed) {
         const text = n.children
-          .map((r) => r.text)
+          .map((r) => (r.type === "text" ? r.text : " "))
           .join("")
           .trim();
         targets.set(n.id, printed(n.level, text).reference);
