@@ -15,6 +15,7 @@ import {
   LETTER_SPACING_BOUNDS,
   MARK_V4_ORDER,
   MARK_V5_ORDER,
+  MAX_INDEX_TERM_CODE_POINTS,
   MAX_LINK_HREF_LENGTH,
   UNDERLINE_STYLES,
   isDocumentColor,
@@ -47,6 +48,16 @@ const LANG = /^[a-z]{2,3}$/;
 const HREF = /^(?:https?:\/\/|mailto:)[\x21-\x7e]+$/;
 
 type Rule = (value: unknown) => boolean;
+
+/** One line of an index entry: not blank, no control character, at most 200 code points. */
+function isIndexText(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    value.trim() !== "" &&
+    !/\p{Cc}/u.test(value) &&
+    [...value].length <= MAX_INDEX_TERM_CODE_POINTS
+  );
+}
 /** The attributes of a mark, each with its rule. */
 type MarkRule = { required: Record<string, Rule>; optional: Record<string, Rule> };
 /** Each mark with attributes: its required and optional attributes (§3). */
@@ -88,6 +99,13 @@ const OBJECT_MARKS: ReadonlyMap<RichSchemaVersion, ReadonlyMap<string, MarkRule>
         },
       ],
       ["textColor", { required: { color: isDocumentColor }, optional: {} }],
+      [
+        "indexTerm",
+        {
+          required: {},
+          optional: { term: isIndexText, sub: isIndexText, see: isIndexText, seeAlso: isIndexText },
+        },
+      ],
       [
         "letterSpacing",
         {

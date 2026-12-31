@@ -216,7 +216,9 @@ export function editStepsV5Schema(): Schema {
 }
 
 /** The marks v5 adds, where `MARK_V5_ORDER` has them; `underline` and `underlineStyle` exclude each other (§3). */
-const MARKS_V5: Readonly<Record<"afterUnderline" | "afterSub", Record<string, MarkSpec>>> = {
+const MARKS_V5: Readonly<
+  Record<"afterUnderline" | "afterSub" | "afterLink", Record<string, MarkSpec>>
+> = {
   afterUnderline: {
     underlineStyle: {
       attrs: { style: {}, color: { default: null } },
@@ -228,6 +230,16 @@ const MARKS_V5: Readonly<Record<"afterUnderline" | "afterSub", Record<string, Ma
   afterSub: {
     textColor: { attrs: { color: {} } },
     letterSpacing: { attrs: { twips: {} } },
+  },
+  afterLink: {
+    indexTerm: {
+      attrs: {
+        term: { default: null },
+        sub: { default: null },
+        see: { default: null },
+        seeAlso: { default: null },
+      },
+    },
   },
 };
 
@@ -318,6 +330,7 @@ function richSchema(version: RichSchemaVersion): Schema {
       highlight: { attrs: { color: {} } },
       lang: { attrs: { lang: {} } },
       link: { attrs: { href: {} } },
+      ...(v5 ? MARKS_V5.afterLink : {}),
       paste: { attrs: { pasteId: {}, sourceId: { default: null } } },
       imported: {},
     },

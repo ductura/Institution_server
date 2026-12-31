@@ -1,6 +1,7 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
+import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
   hasCitations,
@@ -37,6 +38,8 @@ import type {
 /** Words printed by the export; the caller takes them from the message catalogue. */
 export type ExportLabels = {
   readonly listing: string;
+  /** The title and words of the index of terms. */
+  readonly index?: IndexWords;
   readonly boxes: Readonly<Record<BoxKind, string>>;
   readonly table: string;
   readonly image: string;
@@ -54,6 +57,8 @@ export type ExportLabels = {
 };
 
 export type ExportRun = {
+  /** The entry of the index this text is marked with (v5 §3.4). */
+  readonly index?: IndexEntry;
   readonly text: string;
   readonly bold: boolean;
   readonly italic: boolean;
@@ -125,7 +130,12 @@ type BlockShape =
       readonly unnumbered?: true;
       readonly runs: readonly ExportRun[];
     } & Formatted)
-  | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
+  | ({
+      readonly kind: "paragraph" | "quote";
+      readonly runs: readonly ExportRun[];
+      /** A line of the printed index, and where in it (v5 §3.4). */
+      readonly indexLine?: "first" | "middle" | "last" | "only";
+    } & Layout)
   | ({
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
@@ -205,10 +215,26 @@ export type ExportModel = {
   /** Text of the first level 1 heading, or "". */
   readonly title: string;
   readonly blocks: readonly ExportBlock[];
+  /** The words of the index, when the work has marked terms. */
+  readonly index?: IndexWords;
 };
 
 function hasType(mark: MarkV5, type: string): boolean {
   return typeof mark === "string" ? mark === type : mark.type === type;
+}
+
+function indexEntryOf(text: string, marks: readonly MarkV5[]): IndexEntry | undefined {
+  for (const mark of marks) {
+    if (typeof mark === "string" || mark.type !== "indexTerm") continue;
+    const { term = text.trim(), sub, see, seeAlso } = mark;
+    return {
+      term,
+      ...(sub === undefined ? {} : { sub }),
+      ...(see === undefined ? {} : { see }),
+      ...(seeAlso === undefined ? {} : { seeAlso }),
+    };
+  }
+  return undefined;
 }
 
 function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
@@ -218,8 +244,10 @@ function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
   const highlight = marks.find((m) => typeof m !== "string" && m.type === "highlight");
   const lang = marks.find((m) => typeof m !== "string" && m.type === "lang");
   const link = marks.find((m) => typeof m !== "string" && m.type === "link");
+  const index = indexEntryOf(text, marks);
   return {
     text,
+    ...(index ? { index } : {}),
     bold: marks.some((m) => hasType(m, "bold")),
     italic: marks.some((m) => hasType(m, "italic")),
     ...(marks.includes("underline") || styled ? { underline: true } : {}),
@@ -484,6 +512,26 @@ function literatureBlocks(
   ];
 }
 
+/** The index at the end of a work with marked terms; nothing for a work without. */
+function indexBlocks(blocks: readonly ExportBlock[], words: IndexWords | undefined): ExportBlock[] {
+  if (!words) return [];
+  const entries = blocks
+    .flatMap((block) => ("runs" in block ? block.runs : []))
+    .flatMap((run) => (run.index ? [run.index] : []));
+  const lines = indexLines(entries, words);
+  if (lines.length === 0) return [];
+  const last = lines.length - 1;
+  return [
+    { kind: "heading", level: 1, number: "", unnumbered: true, runs: [runOf(words.title, [])] },
+    ...lines.map((line, i): ExportBlock => ({
+      kind: "paragraph",
+      runs: [runOf(line.text, [])],
+      ...(line.below ? { indent: 1 } : {}),
+      indexLine: last === 0 ? "only" : i === 0 ? "first" : i === last ? "last" : "middle",
+    })),
+  ];
+}
+
 export function buildExportModel(
   doc: RichDocument,
   labels: ExportLabels,
@@ -692,5 +740,12 @@ export function buildExportModel(
     for (const entry of notes.references.entries())
       blocks.push({ kind: "paragraph", runs: [runOf(entry, [])] });
   }
-  return { title, blocks, ...(v5 ? { nativeLists: true } : {}) };
+  const index = indexBlocks(blocks, labels.index);
+  blocks.push(...index);
+  return {
+    title,
+    blocks,
+    ...(index.length > 0 ? { index: labels.index! } : {}),
+    ...(v5 ? { nativeLists: true } : {}),
+  };
 }

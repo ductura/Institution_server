@@ -459,20 +459,23 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 
 ## 3. Oznake teksta koje dodaje v5
 
-| Oznaka                 | Zapis                                                         | Pravilo atributa                                                                       |
-| ---------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| precrtano              | `"strike"`                                                    | nema                                                                                   |
-| podcrtano drugom crtom | `{"type": "underlineStyle", "style": "wavy", "color": "red"}` | `style`: `single`, `double`, `dotted`, `dashed`, `wavy`; `color`: ime boje, neobavezno |
-| mala velika slova      | `"smallCaps"`                                                 | nema                                                                                   |
-| boja teksta            | `{"type": "textColor", "color": "blue"}`                      | `color`: ime boje (2.18)                                                               |
-| razmak znakova         | `{"type": "letterSpacing", "twips": 20}`                      | `twips`: cijeli broj -40 do 200, osim 0, u dvadesetinama točke                         |
+| Oznaka                 | Zapis                                                         | Pravilo atributa                                                                                              |
+| ---------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| precrtano              | `"strike"`                                                    | nema                                                                                                          |
+| podcrtano drugom crtom | `{"type": "underlineStyle", "style": "wavy", "color": "red"}` | `style`: `single`, `double`, `dotted`, `dashed`, `wavy`; `color`: ime boje, neobavezno                        |
+| mala velika slova      | `"smallCaps"`                                                 | nema                                                                                                          |
+| boja teksta            | `{"type": "textColor", "color": "blue"}`                      | `color`: ime boje (2.18)                                                                                      |
+| razmak znakova         | `{"type": "letterSpacing", "twips": 20}`                      | `twips`: cijeli broj -40 do 200, osim 0, u dvadesetinama točke                                                |
+| pojam kazala           | `{"type": "indexTerm", "term": "Pojam", "sub": "uži pojam"}`  | `term`, `sub`, `see`, `seeAlso`: svi neobavezni, neprazan tekst do 200 kodnih točaka bez upravljačkih znakova |
 
-- Kanonski redoslijed v5 (`MARK_V5_ORDER`): `bold`, `italic`, `underline`, `underlineStyle`, `strike`, `smallCaps`, `sup`, `sub`, `textColor`, `letterSpacing`, `highlight`, `lang`, `link`, `paste`, `imported`. Međusobni redoslijed ranijih oznaka nije se promijenio. Krivi redoslijed daje `MARKS_UNSORTED`, dvaput `MARKS_DUPLICATE`, a `{"type": "strike"}` i `{"type": "smallCaps"}` `MARK_INVALID`, kao svaka oznaka bez atributa u v4.
+- Kanonski redoslijed v5 (`MARK_V5_ORDER`): `bold`, `italic`, `underline`, `underlineStyle`, `strike`, `smallCaps`, `sup`, `sub`, `textColor`, `letterSpacing`, `highlight`, `lang`, `link`, `indexTerm`, `paste`, `imported`. Međusobni redoslijed ranijih oznaka nije se promijenio. Krivi redoslijed daje `MARKS_UNSORTED`, dvaput `MARKS_DUPLICATE`, a `{"type": "strike"}` i `{"type": "smallCaps"}` `MARK_INVALID`, kao svaka oznaka bez atributa u v4.
 - **Jedan zapis podcrtanog.** Obična crta ostaje `"underline"`. `underlineStyle` nikad ne stoji uz `underline` (`MARKS_EXCLUSIVE`), a `style: "single"` je valjan samo uz `color`; bez nje daje `MARK_ATTRIBUTE_INVALID` na `style`.
 - Nevaljana vrijednost atributa daje `MARK_ATTRIBUTE_INVALID`, a višak atributa `UNKNOWN_FIELD`, kao u v4. `highlight` ostaje heksadecimalna boja iz v4.
 - `strike` i ostale oznake iz tablice smiju stajati gdje i oznake oblikovanja v4: na tekstu u `paragraph`, `heading`, `bulletItem`, `orderedItem` i `quote`. U `codeBlock` ne (`CODE_CONTENT_INVALID`), a ni u `content` fusnote (`FOOTNOTE_CONTENT_INVALID`): skup oznaka fusnote ostaje onaj iz ugovora v4, odjeljak 3.3.
 - `ADJACENT_TEXT_SAME_MARKS` razlikuje tekst s oznakom i bez nje, a i istu oznaku s drugim atributom.
 - U dokumentu v4 i ranije svaka oznaka iz tablice daje `MARK_INVALID`.
+
+- **Pojam kazala** (ED-POB-131). Bez `term` pojam je sam označeni tekst. `sub` je niža razina, `see` i `seeAlso` upućuju na drugi pojam. Izvoz u Word piše polje `XE` uz svako mjesto i polje `INDEX` na kraju rada, a ODT `text:alphabetical-index-mark` i `text:alphabetical-index`; rad bez oznake nema kazalo. Ispisano kazalo nema brojeve stranica dok ga program za obradu teksta ne osvježi. Ostali izvozi oznaku ne ispisuju.
 
 ## 4. do 7. Nepromijenjeno
 

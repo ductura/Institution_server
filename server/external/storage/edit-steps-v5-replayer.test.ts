@@ -258,6 +258,22 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
   });
 
+  it("the mark of an index term replays with its words and goes by removeMark (§3)", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost"))).state;
+    const marked = play(start, (tr) =>
+      tr.addMark(1, 8, schema.marks.indexTerm!.create({ term: "Kompost", seeAlso: "Tlo" })),
+    ).state;
+    expect(canonicalOf(marked).nodes[0]).toMatchObject({
+      children: [{ marks: [{ type: "indexTerm", term: "Kompost", seeAlso: "Tlo" }] }],
+    });
+    expect(validateDocumentV5(replayer.toCanonical(marked)).ok).toBe(true);
+    expect(replayer.toCanonical(replayer.load(replayer.toCanonical(marked)))).toEqual(
+      replayer.toCanonical(marked),
+    );
+    const plain = play(marked, (tr) => tr.removeMark(1, 8, schema.marks.indexTerm!)).state;
+    expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
+  });
+
   it("layout changes by replaceAround, and a schema without it signs its range (§2.18)", () => {
     const plain = withSecond("Odlomak.");
     const layout = {

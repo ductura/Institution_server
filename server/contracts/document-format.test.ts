@@ -114,6 +114,7 @@ describe("document/format-v5.json", () => {
         "highlight",
         "lang",
         "link",
+        "indexTerm",
         "paste",
         "imported",
       ],

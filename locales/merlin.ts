@@ -17,6 +17,7 @@ export const merlinHr = {
   no: "ne",
   exportLabels: {
     listing: "Ispis",
+    index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
     image: "Slika",
     source: "Izvor:",

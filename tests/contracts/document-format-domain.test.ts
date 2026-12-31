@@ -351,10 +351,17 @@ describe("document/format-v5.json and the domain", () => {
     };
     expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth)).toBe(true);
     expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth - 1)).toBe(false);
-    const withAttributes = ["underlineStyle", "textColor", "letterSpacing", "highlight"];
+    const withAttributes = [
+      "underlineStyle",
+      "textColor",
+      "letterSpacing",
+      "highlight",
+      "indexTerm",
+    ];
     const plain = DOCUMENT_FORMAT_V5.markOrder.filter(
       (mark) => !["sub", "lang", "link", "paste", ...withAttributes].includes(mark),
     );
     expect(validateDocumentV5(doc([], plain)).ok).toBe(true);
+    expect(validateDocumentV5(doc([], [{ type: "indexTerm" }])).ok).toBe(true);
   });
 });

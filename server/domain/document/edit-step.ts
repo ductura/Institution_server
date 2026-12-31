@@ -1379,6 +1379,7 @@ const MARK_ATTRS: ReadonlyMap<string, { required: string[]; optional: string[] }
   ["underlineStyle", { required: ["style"], optional: ["color"] }],
   ["textColor", { required: ["color"], optional: [] }],
   ["letterSpacing", { required: ["twips"], optional: [] }],
+  ["indexTerm", { required: [], optional: ["term", "sub", "see", "seeAlso"] }],
 ]);
 
 /** Marks that enter and leave only with their text (§3.1, ✓ B-7, §9 t. 6). */
