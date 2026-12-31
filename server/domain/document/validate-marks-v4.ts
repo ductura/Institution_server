@@ -8,6 +8,7 @@
  * mark is copied with sorted keys.
  */
 
+import { isAllowedText } from "./forbidden.ts";
 import { isPlainObject } from "../json/index.ts";
 import {
   DOCUMENT_SCHEMA_VERSION_V4,
@@ -49,13 +50,16 @@ const HREF = /^(?:https?:\/\/|mailto:)[\x21-\x7e]+$/;
 
 type Rule = (value: unknown) => boolean;
 
-/** One line of an index entry: not blank, no control character, at most 200 code points. */
+/**
+ * One line of an index entry: not blank, at most 200 code points, no FORBIDDEN
+ * code point (controls are among them) and none that breaks a line or that XML
+ * cannot carry.
+ */
 function isIndexText(value: unknown): boolean {
   return (
-    typeof value === "string" &&
+    isAllowedText(value, MAX_INDEX_TERM_CODE_POINTS) &&
     value.trim() !== "" &&
-    !/\p{Cc}/u.test(value) &&
-    [...value].length <= MAX_INDEX_TERM_CODE_POINTS
+    !/[\p{Zl}\p{Zp}\uFFFE\uFFFF]/u.test(value)
   );
 }
 /** The attributes of a mark, each with its rule. */
