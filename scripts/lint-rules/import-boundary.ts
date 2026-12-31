@@ -48,6 +48,8 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
   "server/domain/faculty-directory/directory.ts": "./directory.json",
   // DAN-1684: the place of every letter in a list of sources, the same as in the web.
   "server/domain/citation/order.ts": "./order.json",
+  // FAK-4-SRV: the words and field marks of the Lekta template language.
+  "server/domain/citation/lekta/render.ts": "./words.json",
   // DAN-1678: the citation styles, the same bytes as in the web (downloads/export/citation-examples.test.ts).
   "server/domain/citation/styles.ts": [
     "./fpzg/citation.json",

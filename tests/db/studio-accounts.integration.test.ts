@@ -270,7 +270,7 @@ async function request(path: string, who: Account | null, body?: unknown) {
   });
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
-async function open(who: Account, maxWorkSchemaVersion?: 5) {
+async function open(who: Account, maxWorkSchemaVersion?: 4 | 5) {
   const response = await request("/api/v1/evidence/open", who, {
     assignmentId: assignment,
     start: true,
@@ -338,7 +338,7 @@ function fixture(name: string, attachments: ReadonlyMap<string, string>): unknow
   });
 }
 it("accepts six Studio blocks once per work after login and restricts the resulting metadata to the owner", async () => {
-  const path = await open(owner);
+  const path = await open(owner, 4);
   const second = await open(other);
   expect(path).not.toBe(second);
   expect((await request(path, null, history)).status).toBe(401);
