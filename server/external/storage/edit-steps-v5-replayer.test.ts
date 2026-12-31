@@ -810,6 +810,26 @@ describe("an incomplete source (§2.12)", () => {
     const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
     expect(() => v4.apply(state, event([{ stepType: "sourceSet", source: first }]))).toThrow();
   });
+
+  it("of an added type is replayed beside the old ones, whose bytes stay (§2.12.1)", () => {
+    const S2 = "cccccccc-cccc-4ccc-8ccc-000000000009";
+    const added = {
+      id: S2,
+      type: "caseLaw",
+      title: "Odluka",
+      court: "Sud Primjer",
+      caseNumber: "Primjer-1/2020",
+      decisionDate: "2020-02-29",
+    };
+    const old = replayer.apply(zero(), event([{ stepType: "sourceSet", source: then }]));
+    const state = replayer.apply(old, event([{ stepType: "sourceSet", source: added }]));
+    expect(replayer.toCanonical(state)).toMatchObject({ sources: [then, added] });
+    const removed = replayer.apply(
+      state,
+      event([{ stepType: "sourceRemove", sourceId: S2, removedSha256: hash(added) }]),
+    );
+    expect(hash(replayer.toCanonical(removed))).toBe(hash(replayer.toCanonical(old)));
+  });
 });
 
 describe("a citation of several sources (§2.13)", () => {
