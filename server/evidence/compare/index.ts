@@ -2,11 +2,13 @@ export {
   compareStructuredSnapshots,
   compareStructuredWorkVersions,
   compareWorkVersions,
+  type ComparedRecord,
   type CompareDeps,
   type CompareResult,
   type CompareUnavailableReason,
   MAX_COMPARE_READ_BYTES,
   MAX_COMPARE_SEGMENTS,
+  readRecordTexts,
 } from "./compare.ts";
 export {
   blocksOf,

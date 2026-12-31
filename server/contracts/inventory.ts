@@ -1198,6 +1198,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055",
   },
+  // ED-NOV-05-SRV: the places where a work repeats the student's own earlier work, for the student alone.
+  "app/api/student/works/[documentId]/own-reuse/[earlierDocumentId]/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
+  },
+  // ED-NOV-16-SRV: the types of sources an assignment allows, only for a warning.
+  "app/api/teacher/assignments/[assignmentId]/source-rule/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
+  },
+  "app/api/student/assignments/[assignmentId]/source-rule/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
+  },
   // 5-M21-SRV: the rule about a late submission, with the teacher's text and since when it stands.
   "app/api/teacher/assignments/[assignmentId]/late-rule/route.ts": {
     methods: ["GET", "PUT"],
