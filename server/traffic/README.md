@@ -43,6 +43,12 @@ Ograničenje broja zahtjeva (`rate-limit.ts`, ugovor Ductus#1836 c.6908215789, p
 - Sat se ubrizgava; sat koji ide unatrag ne dodaje tokene. Najviše 50 000 bucketa ukupno; preko toga odlazi najdulje nekorišten (i odbijen zahtjev računa se kao korištenje).
 - Odluka nosi samo razred, vrstu bucketa i `retryAfter`, nikad IP, kolačić ni hash. 429 i zapis `traffic.rate_limited` piše `http` (DAN-814 b).
 
+Granice teškog posla po osobi (`person-limits.ts`, ED-NOV-05-SRV):
+
+- `createPersonLimits` broji koliko puta jedna osoba u prozoru i koliko puta istodobno smije tražiti jednu vrstu teškog posla, te koliko takvih poslova istodobno radi cijeli proces. Zovu ga rute diktata i usporedbe s vlastitim ranijim radom.
+- `enter(osoba)` daje mjesto ili `retryAfter` u sekundama; `start()` daje mjesto za sam posao ili `null`. Mjesto se vraća jednom, i nakon greške. Ključ osobe je neproziran niz koji daje pozivatelj; ne ide u zapis.
+- Brojači su u memoriji jednog procesa i nestaju kad prozor prođe i ništa ne radi.
+
 Zapis prometa (`traffic-record.ts`, ugovor Ductus#1836 c.6919128457, dodatak c.6925832235; DAN-831-2):
 
 - `createTrafficRecorder` daje `arm(request, response)`: jedan zapis `traffic.request` po odgovoru, kad se odgovor zatvori (`close`); ako je već zatvoren, odmah. Drugi `arm` za isti odgovor ne radi ništa, ni iz drugog snimača.
