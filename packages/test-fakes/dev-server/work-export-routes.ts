@@ -6,6 +6,8 @@
 // same version gives the same bytes and the same X-Export-Snapshot-Sha256. The
 // real source, its access log row and the submission cut are app.read_work_export.
 // The CSV of one sheet of a spreadsheet work (SRV-V14-SHEET-CSV) is served here too.
+import { createHash } from "node:crypto";
+
 import { merlinHr, messagesHr } from "../../../locales/index.ts";
 import {
   freezeExportSnapshot,
@@ -31,7 +33,7 @@ import {
   slidesBodyKind,
   XLSX_TYPE,
 } from "../../../server/downloads/index.ts";
-import type { Handlers } from "./server.ts";
+import type { Context, Handlers, Reply } from "./server.ts";
 import { readerOf } from "./state.ts";
 
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -84,6 +86,37 @@ function docxOf(
   };
 }
 
+function sheetWorkbook(
+  {
+    state,
+    account,
+    params,
+    query,
+  }: Context<"work.export-sheet-xlsx.get" | "work.export-sheet-xlsx-verified.get">,
+  verified: boolean,
+): Reply<"work.export-sheet-xlsx.get"> {
+  if (account === null) return { error: "unauthorized" };
+  const work = state.works.find((w) => w.documentId === params.documentId);
+  if (work === undefined || readerOf(state, work, account) === null) return { error: "not_found" };
+  const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
+  if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
+  const xlsx = renderSheetXlsx({ body: Buffer.from(work.document, "base64").toString("utf8") });
+  if (xlsx.status !== "rendered") return { error: "not_found" };
+  return {
+    status: 200,
+    headers: {
+      "cache-control": "private, no-store",
+      "x-export-sheet-sha256": xlsx.sheetSha256,
+      ...(verified
+        ? {
+            "content-digest": `sha-256=:${createHash("sha256").update(xlsx.bytes).digest("base64")}:`,
+          }
+        : {}),
+    },
+    body: new Blob([xlsx.bytes], { type: XLSX_TYPE }),
+  };
+}
+
 export const WORK_EXPORT_HANDLERS: Handlers = {
   "work.export.get": (asked) =>
     docxOf(asked, asked.query.versionId, asked.query.format === "docx" ? undefined : "invalid"),
@@ -126,24 +159,8 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
     };
   },
   // SRV-V14-SHEET-XLSX: the .xlsx of a spreadsheet work; a text work is the same 404 as another's.
-  "work.export-sheet-xlsx.get": ({ state, account, params, query }) => {
-    if (account === null) return { error: "unauthorized" };
-    const work = state.works.find((w) => w.documentId === params.documentId);
-    if (work === undefined || readerOf(state, work, account) === null)
-      return { error: "not_found" };
-    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
-    if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
-    const xlsx = renderSheetXlsx({ body: Buffer.from(work.document, "base64").toString("utf8") });
-    if (xlsx.status !== "rendered") return { error: "not_found" };
-    return {
-      status: 200,
-      headers: {
-        "cache-control": "private, no-store",
-        "x-export-sheet-sha256": xlsx.sheetSha256,
-      },
-      body: new Blob([xlsx.bytes], { type: XLSX_TYPE }),
-    };
-  },
+  "work.export-sheet-xlsx.get": (ctx) => sheetWorkbook(ctx, false),
+  "work.export-sheet-xlsx-verified.get": (ctx) => sheetWorkbook(ctx, true),
   // LEKTA-IZVOZ-VERZIJE: the fake keeps no submission without a record, so the rules are known.
   "work.export-rules.get": ({ state, account, params, query }) => {
     if (account === null) return { error: "unauthorized" };

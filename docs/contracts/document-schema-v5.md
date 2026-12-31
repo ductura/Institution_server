@@ -510,7 +510,7 @@ Odjeljak 2.13 samo dodaje neobavezna polja, pa svaki ranije valjan dokument v5 o
 Odjeljci 2.18 do 2.22 i 3 samo dodaju neobavezna polja i oznake, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima, hashem i potpisom. Zlatni vektori zapisani prije ovog dodatka nisu mijenjani i to dokazuju. Baza se ne mijenja. Redoslijed:
 
 1. ugovor, validator, čitač koraka i replay: prvo 2.18 i 3, zatim 2.19 do 2.22;
-2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1` (ugovor API-ja 1.522.0), pa `section`;
+2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1` (ugovor API-ja 1.523.0), pa `section`;
 3. uvoz iz Worda. Dok ne uđe, `(i)` se iz Worda čita kao i., a 1.1 kao 1.; odgovor pregleda uvoza ta dva oblika zato ne objavljuje.
 
 WEB polja i oznake prvo čita i čuva, a šalje ih tek kad je spojen izvoz tog polja iz koraka 2. Točka 7 odjeljka 11.1 (nepoznato polje) vrijedi i ovdje, i za nepoznatu oznaku.

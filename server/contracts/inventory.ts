@@ -1943,6 +1943,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173654855",
   },
+  // OS-3: the same export of one named revision with a separate digest of the workbook bytes.
+  "app/api/works/[documentId]/export/xlsx/verified/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2058:issuecomment-7173654855",
+  },
   // IZVOZ-ODT-SRV (Ductus#2074 c.7843751534): the ODT of a saved version of a work; Ductus has no such route.
   "app/api/works/[documentId]/export/odt/route.ts": {
     methods: ["GET"],
@@ -2706,6 +2711,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/suggestions/list/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7182025130",
+  },
+  "app/api/suggestions/list-with-reasons/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8256574764",
   },
   "app/api/suggestions/accept/route.ts": {
     methods: ["POST"],
