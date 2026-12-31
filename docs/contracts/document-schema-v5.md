@@ -7,6 +7,7 @@ Izvori:
 - vlasnikove odluke 19. 12. 2026. (Ductus#2074, c.7859409946 i c.7859574659): v5 = v4 uz oznaku precrtanog teksta, poravnanje i uvlaku odlomka te razinu stavke popisa od 0 do 8; radovi v4 ostaju v4, bez pretvorbe; glavna verzija ugovora 6.0.0 odobrena je za PR 2 (odjeljak 11);
 - ED-POB-64-SRV (Ductus#2077, 22. 12. 2026.; plan editora, ductura/.github#247): opis slike, širine stupaca, tekst oko slike i izvor grafikona kao neobavezna polja v5; rad v4 s njima se odbija;
 - ED-POB-26-SRV (26. 12. 2026.): nepotpun izvor ostaje u radu i nosi oznaku, a svaka vrsta izvora ima DOI, ISBN, izdanje, prevoditelja, niz, stranice i datum pristupa (odjeljak 2.12);
+- ED-FAK-04-SRV i ED-FAK-05-SRV (31. 12. 2026.): jedanaest dodanih vrsta izvora, od završnog rada i propisa do audiovizualne građe (odjeljak 2.12.1);
 - ED-POB-29-SRV (26. 12. 2026.): više izvora u jednom navodu, tekst prije i poslije izvora, navod bez autora i vrsta mjesta u izvoru (odjeljak 2.13);
 - ED-POB-120-SRV (27. 12. 2026.): oblik oznake i početni broj popisa (odjeljci 2.16 i 2.17);
 - ED-POB-113-SRV, 114, 116, 118-SRV i 119-SRV (vlasnikov popis alata editora): prored, razmaci, prvi redak, okvir i sjenčanje odlomka, prijelom stranice, vrste podcrtavanja, boja teksta, mala velika slova i razmak znakova (odjeljci 2.18 i 3);
@@ -25,7 +26,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 - `schemaVersion` je JSON broj `5`; ključevi, `cover` i granica od 2 MiB kao u v4, a `sources` kao u v4 osim odjeljka 2.12.
 - `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` s istim skupom blokova kao `4`. Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
-- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
+- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.12.1 `SOURCE_DATE_INVALID`, `SOURCE_INTERVIEWER_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
 
 ## 2. Nova polja
@@ -183,6 +184,52 @@ Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `
 - DOI i ISBN imaju isti zapis kao u biblioteci izvora. `url` ostaje polje mrežne stranice, a polje druge vrste je `UNKNOWN_FIELD`.
 - Izvor koji vrijedi u v4 vrijedi u v5 s istim bajtovima. Radovi, pravila i hashovi v2 do v4 se ne mijenjaju: ondje je nepotpun izvor i dalje `SOURCE_FIELD_MISSING`, a novo polje `UNKNOWN_FIELD`.
 - **Ispis (izbor ugovora).** Nepotpun izvor ostaje u tekstu i u popisu. Dio kojeg nema izostavlja se, ništa se ne izmišlja, a na kraju stavke stoji `[nepotpuno]`. Bez autora stavka počinje naslovom, a naslov stoji i u navodu. Bez godine u navodu stoji oznaka na mjestu godine, a slovo uz godinu (a, b) se ne dodjeljuje.
+
+#### 2.12.1 Dodane vrste izvora
+
+```json
+{
+  "caseNumber": "Primjer-1/2020",
+  "court": "Sud Primjer",
+  "decisionDate": "2020-02-29",
+  "id": "…",
+  "title": "Odluka",
+  "type": "caseLaw"
+}
+```
+
+Uz `book`, `article`, `chapter` i `web` izvor v5 smije imati još jedanaest vrsta. Obavezni su i dalje samo `id`, `type` i `title`. Izvor je nepotpun kad mu nedostaje polje iz stupca „Traži se”; vrsta s crticom nikad nije nepotpuna.
+
+| `type`        | Građa                     | Traži se                              | Ostala polja vrste                   |
+| ------------- | ------------------------- | ------------------------------------- | ------------------------------------ |
+| `thesis`      | završni ili doktorski rad | `authors`, `year`, `institution`      | `place`, `thesisKind`                |
+| `legislation` | propis                    | `gazette`                             | `gazetteIssue`, `celex`, `eli`       |
+| `caseLaw`     | sudska odluka             | `court`, `caseNumber`, `decisionDate` | `ecli`                               |
+| `archival`    | arhivsko gradivo          | –                                     | `archive`, `collection`, `signature` |
+| `standard`    | norma                     | –                                     | `standardNumber`, `publisher`        |
+| `patent`      | patent                    | –                                     | `patentNumber`, `office`             |
+| `dataset`     | skup podataka             | –                                     | `repository`, `version`              |
+| `software`    | računalni program         | –                                     | `publisher`, `version`               |
+| `interview`   | razgovor                  | –                                     | `interviewer`, `interviewDate`       |
+| `artwork`     | umjetničko djelo          | –                                     | `medium`, `holder`                   |
+| `audiovisual` | audiovizualna građa       | –                                     | `medium`, `publisher`, `duration`    |
+
+- Svaka dodana vrsta prima i `authors`, `year`, `url` te zajednička polja iz 2.12. Na `book`, `article` i `chapter` `url` je i dalje `UNKNOWN_FIELD`, kao i polje druge vrste.
+- Tekst je kao u v4 (bez praznog ruba, u kodnim točkama), inače `SOURCE_FIELD_INVALID`: do 300 `institution`, `gazette`, `court`, `archive`, `collection`, `office`, `repository`, `holder`; do 200 `medium`; do 100 `gazetteIssue`, `caseNumber`, `signature`, `standardNumber`, `patentNumber`, `version`, `duration`. `place` i `publisher` imaju granice iz v4.
+
+| Polje                           | Vrijednost                                                                                | Šifra                        |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------- |
+| `thesisKind`                    | `undergraduate`, `graduate`, `specialist`, `doctoral`                                     | `SOURCE_FIELD_INVALID`       |
+| `celex`                         | znamenka, `C` ili `E`, četiri znamenke, slovo ili `/`, pa do 30 znakova `0-9 A-Z ( ) / -` | `SOURCE_FIELD_INVALID`       |
+| `eli`                           | `/eli/…` ili `http(s)://…/eli/…`, ispisivi ASCII, do granice `url`                        | `SOURCE_FIELD_INVALID`       |
+| `ecli`                          | `ECLI:HR:SUD:GODINA:OZNAKA`, velika slova                                                 | `SOURCE_FIELD_INVALID`       |
+| `decisionDate`, `interviewDate` | postojeći datum `YYYY-MM-DD`                                                              | `SOURCE_DATE_INVALID`        |
+| `interviewer`                   | 1 do 20 osoba u obliku `editors`                                                          | `SOURCE_INTERVIEWER_INVALID` |
+
+- `caseNumber` je samo oznaka predmeta. Imena stranaka u izvor ne idu, a validator ih ne može prepoznati.
+- Četiri stare vrste, njihovi bajtovi, hash i replay ostaju isti. U v2 do v4 dodana vrsta je `SOURCE_TYPE_INVALID`.
+- **Upis je zatvoren.** Poslužitelj dodane vrste čita, provjerava, ponavlja i ispisuje, ali ih u rad ne prima dok ih WEB validator ne čita (`SOURCE_TYPES_NOT_WRITTEN`): `PUT /api/v1/live/{documentId}` vraća 422 `invalid_document`, a zapis evidencije ishod `invalid`, i kad vrsta postoji samo u nekom od koraka. Vrsta s popisa izlazi kad je WEB pročita i natrag se ne vraća.
+- **Ispis (izbor ugovora).** Nijedan stil u kodu nema pravilo za dodane vrste. Zato svi ispisuju iste dijelove istim redom, redom iz stupaca tablice, a `thesis` i `interview` počinju riječju vrste („diplomski rad”, „razgovor”). `SOURCE_TYPES_WITHOUT_STYLE_RULE` to javlja prikazu: ispis se ne smije nazvati ispisom po pravilu fakulteta ni stila. Vrsta koja godinu ne traži u navodu je nema i ne dobiva oznaku nepotpunog.
 
 ### 2.13 Navod više izvora
 
@@ -565,6 +612,11 @@ Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni ve
 | 110   | `marker` slovo, broj, interpunkcija, simbol; prazan, razmak, dva znaka, spojni i kontrolni znak, `null`; `checked` `true` i `false`; `null`, broj, tekst; na `orderedItem`             | prihvat; `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`; `UNKNOWN_FIELD`                                          |
 | 111   | `definition` obje vrijednosti, u okviru; druga riječ, `null`; na stavci popisa                                                                                                         | prihvat; `PARAGRAPH_DEFINITION_INVALID`; `UNKNOWN_FIELD`                                                         |
 | 112   | `section` cijel, sa svakim ključem i na svakoj granici, s praznim zaglavljem; prazan, `null`; preko granice; 9 dijelova, prazno mjesto, 201 znak, novi redak; višak ključa; na odlomku | prihvat; `SECTION_INVALID`; `SECTION_VALUE_INVALID`; `SECTION_RUNNING_INVALID`; `UNKNOWN_FIELD`                  |
+| 114   | svaka dodana vrsta samo s naslovom i sa svim poljima; bez traženih polja; ista u v2 do v4; nepoznata vrsta                                                                             | prihvat; `missingSourceFields`; `SOURCE_TYPE_INVALID`                                                            |
+| 115   | tekst svakog polja na granici i preko nje; prazan, `null`; polje druge vrste; `url` na knjizi                                                                                          | prihvat; `SOURCE_FIELD_INVALID`; `UNKNOWN_FIELD`                                                                 |
+| 116   | `thesisKind`, `celex`, `eli`, `ecli`, datumi i `interviewer` ispravni i neispravni                                                                                                     | prihvat; šifra iz 2.12.1                                                                                         |
+| 117   | korak `sourceSet` i `sourceRemove` s dodanom vrstom u replayu; ista vrsta u upisu rada i u koraku evidencije                                                                           | isti hash kao prije koraka; odbijanje prije pohrane                                                              |
+| 118   | ispis svih dodanih vrsta u svakom stilu, u Wordu i ODT-u, sa svim poljima i samo s naslovom                                                                                            | nijedan navod ni stavka kao izgubljen izvor; oznaka samo gdje nešto nedostaje                                    |
 | 113   | polja 2.19 do 2.22 u v4; u koraku v5 s vrijednosti i s `null`; raspon potpisan shemom bez njih, s vrijednosti i bez nje                                                                | `UNKNOWN_FIELD`; prihvat; prihvat bez vrijednosti, inače `removed_range_hash`                                    |
 
 Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument v5 s istim bajtovima; provjera je idempotentna; dokument v4 s poljem ili oznakom iz ovog ugovora v4 odbija točnom šifrom, a isti preimenovan u 5 prihvaća; nad pokvarenim dokumentom v4 obje verzije daju iste pogreške. Generatori i vektori koriste samo izmišljene podatke.
@@ -590,6 +642,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Samo jedna vrsta mjesta po izvoru: „čl. 5. st. 2.” piše se kao `article` s tekstom `5. st. 2.`.
 - Odsutno polje izvora znači „nedostaje”. Dokument ne razlikuje izvor koji stvarno nema autora ili godinu od nedovršenog zapisa.
 - DOI, ISBN, izdanje, prevoditelja i niz nijedan stil još ne ispisuje, kao ni datum pristupa i stranice izvan vrsta koje ih imaju u v4.
+- Dodane vrste (2.12.1) ispisuju samo dijelove iz tablice i `url`; stranice i ostala zajednička polja ne. Konstante za klijenta i rute izvora dodane vrste još ne nose; dolaze u sljedećim PR-ovima.
 - Granice (uvlaka 5, devet razina) su vlasnikova odluka i izbor ugovora; nisu izmjerene na stvarnim radovima.
 - Uvlaka je broj koraka, ne mjera: širinu koraka određuje prikaz i izvoz (PR 3).
 - Zapis s poljem i bez njega daje dva hasha za isti prikaz (odjeljak 2.2), kao `level: 0` u v4.
