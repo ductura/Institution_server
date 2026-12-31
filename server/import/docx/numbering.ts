@@ -82,7 +82,23 @@ function levelIndex(value: string | undefined): number | undefined {
   return Math.min(Number(value), LIST_LEVELS - 1);
 }
 
-function readLevel(lvl: XmlElement, index: number): Level {
+/** `%1.%2`, and the written-out `3.%2` the export uses where Word cannot count the levels above. */
+const MULTILEVEL = /^(?:(?:%[1-9]|[0-9]+)\.)*%[1-9]$/u;
+
+/**
+ * The marker of a numbered level. "(i)" and "1.1" came to document v5 later than the other
+ * styles, so the answers published without them (`full` false) keep the nearest one.
+ */
+function orderedStyle(format: string, text: string | undefined, full: boolean): OrderedListStyle {
+  if (full && text !== undefined) {
+    if (format === "lowerRoman" && /^\(%[1-9]\)$/u.test(text)) return "lowerRomanParens";
+    if (format === "decimal" && MULTILEVEL.test(text)) return "decimalMultilevel";
+  }
+  const decimal = text?.endsWith(")") === true ? "decimalParen" : "decimalDot";
+  return LETTERS_AND_ROMAN.get(format) ?? decimal;
+}
+
+function readLevel(lvl: XmlElement, index: number, full: boolean): Level {
   const format = valOf(childW(lvl, "numFmt")) ?? "decimal";
   const text = valOf(childW(lvl, "lvlText"))?.trim();
   const numbered = text === undefined || /%[1-9]/u.test(text);
@@ -92,8 +108,7 @@ function readLevel(lvl: XmlElement, index: number): Level {
     const point = text?.length === 1 ? text.codePointAt(0) : undefined;
     marker = { kind: "bulletItem", style: point === undefined ? point : BULLETS.get(point) };
   } else {
-    const decimal = text?.endsWith(")") === true ? "decimalParen" : "decimalDot";
-    marker = { kind: "orderedItem", style: LETTERS_AND_ROMAN.get(format) ?? decimal };
+    marker = { kind: "orderedItem", style: orderedStyle(format, text, full) };
   }
   const restart = valOf(childW(lvl, "lvlRestart"));
   return {
@@ -104,18 +119,18 @@ function readLevel(lvl: XmlElement, index: number): Level {
   };
 }
 
-function readLevels(parent: XmlElement): Map<number, Level> {
+function readLevels(parent: XmlElement, full: boolean): Map<number, Level> {
   const levels = new Map<number, Level>();
   for (const lvl of elementsOf(parent)) {
     if (!isW(lvl, "lvl")) continue;
     const index = levelIndex(attributeOf(lvl, W_NS, "ilvl"));
-    if (index !== undefined && !levels.has(index)) levels.set(index, readLevel(lvl, index));
+    if (index !== undefined && !levels.has(index)) levels.set(index, readLevel(lvl, index, full));
   }
   return levels;
 }
 
 /** The list instances by numId; each abstract list is read once and shared by its instances. */
-function readInstances(numbering: XmlElement | null): Map<string, Instance> {
+function readInstances(numbering: XmlElement | null, full: boolean): Map<string, Instance> {
   const instances = new Map<string, Instance>();
   if (numbering === null || !isW(numbering, "numbering")) return instances;
   const abstracts = new Map<string, Abstract>();
@@ -124,7 +139,7 @@ function readInstances(numbering: XmlElement | null): Map<string, Instance> {
   for (const element of elementsOf(numbering)) {
     const id = attributeOf(element, W_NS, "abstractNumId");
     if (!isW(element, "abstractNum") || id === undefined || abstracts.has(id)) continue;
-    const abstract = { levels: readLevels(element), counters: [] };
+    const abstract = { levels: readLevels(element, full), counters: [] };
     abstracts.set(id, abstract);
     const defines = valOf(childW(element, "styleLink"));
     if (defines !== undefined && !byStyle.has(defines)) byStyle.set(defines, abstract);
@@ -148,7 +163,7 @@ function readInstances(numbering: XmlElement | null): Map<string, Instance> {
       const start = childW(override, "startOverride");
       if (start !== undefined) startOverrides.set(index, startOf(start));
       const lvl = childW(override, "lvl");
-      if (lvl !== undefined) own.set(index, readLevel(lvl, index));
+      if (lvl !== undefined) own.set(index, readLevel(lvl, index, full));
     }
     instances.set(id, { abstract, own, startOverrides, begun: new Set() });
   }
@@ -204,8 +219,8 @@ function count(instance: Instance, index: number): number {
  * The kind of a paragraph with its list. A numbered heading or quote keeps its kind, but is
  * counted. Each paragraph is counted once: a table that does not fit is read a second time.
  */
-export function createLists(numbering: XmlElement | null) {
-  const instances = readInstances(numbering);
+export function createLists(numbering: XmlElement | null, full = false) {
+  const instances = readInstances(numbering, full);
   const known = new WeakMap<XmlElement, BlockKind | ListKind>();
   // The list a style names and the style a level names are looked up once.
   const ofStyle = new Map<StyleInfo, Instance | undefined>();
