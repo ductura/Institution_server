@@ -187,6 +187,7 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       student: "Demo Student",
       faculty: null,
       citationStyle: "fpzg",
+      printVersion: 1,
     };
   });
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -301,6 +302,7 @@ it("gives the teacher the stored version, without a name", async () => {
     student: "",
     faculty: null,
     citationStyle: "apa",
+    printVersion: 1,
   });
 });
 
@@ -416,6 +418,7 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
           student: "Demo Student",
           faculty: null,
           citationStyle: "apa",
+          printVersion: 1,
         },
   );
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -476,6 +479,7 @@ it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB
     student: "Demo Student",
     faculty: null,
     citationStyle: "apa",
+    printVersion: 1,
   }));
   const convert = vi.fn(async (_docx: Buffer) => PDF);
   const running = await startServer({

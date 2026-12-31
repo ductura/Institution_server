@@ -1181,6 +1181,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055",
   },
+  // 5-M21-SRV: the rule about a late submission, with the teacher's text and since when it stands.
+  "app/api/teacher/assignments/[assignmentId]/late-rule/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
+  },
+  "app/api/student/assignments/[assignmentId]/late-rule/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
+  },
   // SRV-IZJAVA-PITANJE (Ductus#2055 c.7114546002, owner decision of 23. 11. 2026): the
   // teacher's optional question with the declaration.
   "app/api/teacher/assignments/[assignmentId]/declaration-question/route.ts": {
