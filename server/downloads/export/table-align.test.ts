@@ -46,7 +46,7 @@ const odtCells = (more: object) => {
     new RegExp(`<style:style style:name="${name}".*?</style:style>`, "u").exec(xml)?.[0] ?? "";
   return [...xml.matchAll(/<table:table-cell .*?<\/table:table-cell>/gu)].map(([cell]) =>
     [
-      cell.replace(/<[^>]*>/gu, "") || "-",
+      />([^<]+)</u.exec(cell)?.[1] ?? "-",
       /fo:text-align="(\w+)"/u.exec(
         styleOf(/<text:p text:style-name="([^"]+)"/u.exec(cell)?.[1]),
       )?.[1] ?? "-",
