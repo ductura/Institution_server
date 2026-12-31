@@ -531,6 +531,7 @@ export { declarationQuestionRoutes } from "./declaration-question.ts";
 export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";
 export { lateRuleRoutes } from "./late-rule.ts";
+export { ASSIGNMENT_SOURCE_TYPES, sourceRuleRoutes } from "./source-rule.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
 export {

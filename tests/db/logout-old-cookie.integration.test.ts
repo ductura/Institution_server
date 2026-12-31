@@ -305,6 +305,7 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createSourceRuleRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -3619,6 +3620,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ED-NOV-16-SRV: the types of sources an assignment allows, the same.
+  "teacher.assignment-source-rule.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/source-rule`,
+    body: () => ({ allowedTypes: ["book"], note: "Izmišljena napomena." }),
+    live: 404,
+  },
+  "teacher.assignment-source-rule.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/source-rule`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-source-rule.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/source-rule`,
+    body: () => undefined,
+    live: 404,
+  },
   // 5-M21-SRV: the rule about a late submission, the same.
   "teacher.assignment-late-rule.put": {
     method: "PUT",
@@ -6865,6 +6885,7 @@ const FACTORIES = [
   "createDeclarationQuestionRoutesFor",
   "createLateSubmissionRoutesFor",
   "createLateRuleRoutesFor",
+  "createSourceRuleRoutesFor",
   "createSubmissionReconstructionRoutesFor",
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
@@ -7244,6 +7265,7 @@ const MOUNTED = [
   ...createDeclarationQuestionRoutesFor(databases.main),
   ...createLateSubmissionRoutesFor(databases.main),
   ...createLateRuleRoutesFor(databases.main),
+  ...createSourceRuleRoutesFor(databases.main),
   ...createSubmissionReconstructionRoutesFor(databases.main),
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),

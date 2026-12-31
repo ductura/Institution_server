@@ -2808,6 +2808,13 @@ export type Operations = {
     success: { status: 200; body: { "version": number; "criteria": ({ "id": string; "title": string; "levels": ({ "label": string; "descriptor": string })[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.assignment-source-rule.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "allowedTypes": (string)[]; "note": string | null; "setAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.assignment-submission-citation-styles.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -4053,6 +4060,20 @@ export type Operations = {
     body: { "own": boolean; "categories": ("correctly-cited" | "cited-without-quotes" | "uncited" | "own-earlier")[]; "minWords": 8 | 10 | 15 | 20 | 30; "minSource": 0 | 0.5 | 1 | 2 | 5; "without": "paper" | "web" | null };
     success: { status: 200; body: { "enabled": boolean; "settings": { "categories": ("correctly-cited" | "cited-without-quotes" | "uncited" | "own-earlier")[]; "minWords": 8 | 10 | 15 | 20 | 30; "minSource": 0 | 0.5 | 1 | 2 | 5; "without": "paper" | "web" | null; "setAt": string } | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "teacher.assignment-source-rule.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "allowedTypes": (string)[]; "note": string | null; "setAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.assignment-source-rule.put": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "allowedTypes": (string)[]; "note": string | null };
+    success: { status: 200; body: { "allowedTypes": (string)[]; "note": string | null; "setAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.assignment-status-export.get": {
     params: { "assignmentId": string };

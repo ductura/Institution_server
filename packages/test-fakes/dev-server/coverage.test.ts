@@ -7310,6 +7310,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.assignment-source-rule.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { allowedTypes: ["web", "book"], note: "Izmišljena napomena." },
+    },
+  },
+  "teacher.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/source-rule`,
+      as: "student",
+      method: "GET",
+    },
+  },
   "teacher.assignment-late-rule.put": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/late-rule`,

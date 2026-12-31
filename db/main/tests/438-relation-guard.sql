@@ -227,7 +227,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.publish_assignment_version*2 institution.publish_faculty_rule_version institution.declaration_question_setting
     institution.declaration_required_setting institution.profile_tools_setting institution.submission_withdrawal_setting
     institution.set_assignment_work_language institution.set_declaration_question institution.set_declaration_required
-    institution.set_late_submission_allowed institution.set_assignment_late_rule app.teacher_assignment_late_rule institution.set_profile_tools institution.set_submission_withdrawal
+    institution.set_late_submission_allowed institution.set_assignment_late_rule app.teacher_assignment_late_rule institution.set_assignment_source_rule app.teacher_assignment_source_rule institution.set_profile_tools institution.set_submission_withdrawal
     institution.request_merlin_package $$),
   ('the roster, groups and teams of a course, no work', $$
     app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team app.teacher_create_team_with_key
