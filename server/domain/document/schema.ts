@@ -1120,7 +1120,17 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  * its `{header, rows}` when the chart was drawn, and the kind of chart. A
  * reference like a cross reference: the table may be gone or changed since.
  */
-export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
+export type ChartSource = {
+  kind: ChartKind;
+  tableId: NodeId;
+  tableSha256: string;
+  /** Table columns holding the errors, in series order; bar, line and scatter only. */
+  errorColumns?: number[];
+  /** A regression line; scatter only. */
+  regression?: ChartRegression;
+};
+export const CHART_REGRESSIONS = ["linear"] as const;
+export type ChartRegression = (typeof CHART_REGRESSIONS)[number];
 
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;

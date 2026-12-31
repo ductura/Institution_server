@@ -41,6 +41,7 @@ describe("document/format-v5.json", () => {
       columnAlignments: ["left", "center", "right"],
       cellVerticalAlignments: ["top", "center", "bottom"],
       chartKinds: ["bar", "line", "scatter", "pie"],
+      chartRegressions: ["linear"],
       sourceRequired: ["id", "type", "title"],
       sourceOptional: ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
       sourceTypeFields: {
