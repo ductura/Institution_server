@@ -2,7 +2,8 @@
 // submitted under version 1 keeps its files byte for byte, for every profile. Each hash below names
 // the releases of the rules it covers and was taken from the exports before version 2 existed, so a
 // new release never moves it. A change of one changes files of submitted works: that needs a new
-// version, not a new hash.
+// version, not a new hash. Changed by #2214 (heading numbers of a v5 work are marked in the DOCX),
+// by the owner's decision of 2026-12-31 (no old works, ductura/.github#383).
 import { createHash } from "node:crypto";
 
 import { expect, it } from "vitest";
@@ -74,12 +75,12 @@ it.each([
   {
     packages: "1.0.0 and 2.2.95",
     releases: [LEKTA_FIRST_RELEASE, "dc6ed2be5f5e"],
-    hash: "f801c5f9294874a63d5f9e912d7e502fd177e0bf5f3e6904856b7c34d4176742",
+    hash: "d829c5397857f9afb3e613d290345a100da8e65792286b5cb05b748b7aae0aa1",
   },
   {
     packages: "2.2.96",
     releases: ["3baea761eca2"],
-    hash: "36cbf43dbd488e6a48e2ecd2ad21427ddf47f55640707e9b8a5d14f351171a8c",
+    hash: "3aedc50419363219d5fe333cb4268247be6ee4842bdc74e835c10268f73b3a3e",
   },
 ])("keeps the page and the file of every profile of $packages under version 1", (pinned) => {
   const formats = formatsOf(pinned.releases);
