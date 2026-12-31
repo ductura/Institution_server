@@ -126,7 +126,7 @@ Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boj
 
 ## Komentari iz Worda: `comments` i `commentsUnread` (ED-POB-36-SRV)
 
-Od ugovora API-ja 1.533.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima triju ruta: `work.imports.post`, `work.imports.review.post` i `work.imports.preview-lists.post`. Druge rute ih nemaju, a sve tri otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
+Od ugovora API-ja 1.534.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima triju ruta: `work.imports.post`, `work.imports.review.post` i `work.imports.preview-lists.post`. Druge rute ih nemaju, a sve tri otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
 
 - `comments: [{ nodeId, quote, text, shortened }]`: najviše 200, redom kojim stoje u tekstu; oni bez mjesta su na kraju.
   - `nodeId` je id bloka iz `content` **istog** odgovora u kojem komentar počinje (za ćeliju tablice id tablice; u dokumentu v2, gdje tablica postaje odlomke, id odlomka). `null` je za komentar koji ne stoji ni u jednom bloku, npr. u zaglavlju ili fusnoti. Komentar u praznom odlomku pripada sljedećem bloku.
