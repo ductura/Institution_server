@@ -1,5 +1,5 @@
 // R-169: the segments of one replay record whose commit carried the UTC offset
-// of the device (app.read_replay_device_offsets, 20261231050000). The database
+// of the device (app.read_replay_device_offsets, 20261231130000). The database
 // decides access with the same viewers and the same submission cut as
 // app.read_replay_source (C-23); a refused or missing record has no rows, so
 // refusal looks like absence. Rows become camelCase only here, and every row

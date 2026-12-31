@@ -1,11 +1,11 @@
 # Pomak sata uređaja v1
 
-**Status: ugovor zadatka R-169** (`Risk: critical`, evidencija). Uz događaj u reprodukciji stoje dva vremena: minuta na satu uređaja i minuta primitka na poslužitelju. Prva je u segmentu zapisana u UTC-u, pa se bez pomaka ne zna što je sat uređaja pokazivao. Ovaj ugovor dodaje samo taj pomak. Aditivan je: jedno neobavezno polje u zahtjevu i jedno u odgovoru (API 1.529.0). Nijedan bajt segmenta, potvrda, potpis ni format evidencije se ne mijenja.
+**Status: ugovor zadatka R-169** (`Risk: critical`, evidencija). Uz događaj u reprodukciji stoje dva vremena: minuta na satu uređaja i minuta primitka na poslužitelju. Prva je u segmentu zapisana u UTC-u, pa se bez pomaka ne zna što je sat uređaja pokazivao. Ovaj ugovor dodaje samo taj pomak. Aditivan je: jedno neobavezno polje u zahtjevu i jedno u odgovoru (API 1.538.0). Nijedan bajt segmenta, potvrda, potpis ni format evidencije se ne mijenja.
 
 Kod:
 
-- migracija `db/main/migrations/20261231050000_device_utc_offset.sql` (tablica `evidence.device_utc_offset`, `app.commit_evidence_segment` s 13 argumenata, `app.read_replay_device_offsets`);
-- pgTAP `db/main/tests/557-evidence-device-utc-offset.sql`, `db/main/tests/558-replay-device-offsets.sql` i redci u `030-institution-access-matrix.sql`;
+- migracija `db/main/migrations/20261231130000_device_utc_offset.sql` (tablica `evidence.device_utc_offset`, `app.commit_evidence_segment` s 13 argumenata, `app.read_replay_device_offsets`);
+- pgTAP `db/main/tests/563-evidence-device-utc-offset.sql`, `db/main/tests/564-replay-device-offsets.sql` i redci u `030-institution-access-matrix.sql`;
 - upis: `server/http/evidence-commit.ts`, `server/evidence/service.ts`, `server/database/commit-evidence.ts`; vektori `committed-device-utc-offset` i `invalid-device-utc-offset`;
 - čitanje: `server/database/replay-device-offsets/`, `server/evidence/replay.ts` (`readReplayPage`), `server/http/evidence-replay.ts`; vektor `first-page-device-utc-offset`.
 

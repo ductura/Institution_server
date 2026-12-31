@@ -9,7 +9,7 @@ import {
   runFormat,
   underlineOf,
 } from "./docx-format.ts";
-import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
+import { justifiedBlocks, type ExportBlock, type ExportModel, type ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { imageXml, tableXml, type ImageCache, type ImagePart } from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
@@ -18,6 +18,7 @@ import { MATH_NS, texToOmml } from "./omml.ts";
 import { workBudget, type WorkBudget } from "./tex-limit.ts";
 import {
   bookmark,
+  headingNumber,
   numberedText,
   refField,
   seqField,
@@ -49,7 +50,13 @@ const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 
 type Links = string[];
 /** The notes of `word/footnotes.xml` and the targets of their links (own part, own relationships). */
-type Notes = { xml: string[]; links: Links; styled: boolean; formulas: WorkBudget };
+type Notes = {
+  xml: string[];
+  links: Links;
+  styled: boolean;
+  formulas: WorkBudget;
+  headingNumbers?: number;
+};
 
 /** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
 function textParts(text: string): string {
@@ -134,11 +141,15 @@ function block(
       const numbered = !b.number;
       const plainRun = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
-      const number = numbered
+      const typed = numbered
         ? ""
         : b.anchor
           ? bookmark(b.anchor, plainRun(b.number)) + plainRun(" ")
           : plainRun(`${b.number} `);
+      const number =
+        typed === "" || notes.headingNumbers === undefined
+          ? typed
+          : headingNumber(++notes.headingNumbers, typed);
       return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
     case "paragraph":
@@ -309,9 +320,17 @@ export function renderDocx(
   images?: ExportImages,
   formulas: WorkBudget = workBudget(),
 ): Uint8Array {
+  const blocks = justifiedBlocks(model.blocks, page.justified);
   const links: Links = [];
   const styled = model.nativeLists === true;
-  const notes: Notes = { xml: [], links: [], styled, formulas };
+  // Only a v5 work (native lists) marks its heading numbers: older exports keep their bytes.
+  const notes: Notes = {
+    xml: [],
+    links: [],
+    styled,
+    formulas,
+    ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+  };
   const parts: ImagePart[] = [];
   const cache: ImageCache = new Map();
   let drawing = 0;
@@ -330,7 +349,7 @@ export function renderDocx(
       page,
       { ...page.layout, margins: sidesOf(page) },
       cover0,
-      model.blocks,
+      blocks,
       render,
     );
     mainBody = result.xml;
@@ -339,14 +358,14 @@ export function renderDocx(
     // The historical version endpoint keeps its page flow: no counters and no print sections.
     let landscape = false;
     const body: string[] = [];
-    for (const b of model.blocks) {
+    for (const b of blocks) {
       if (isLandscape(b) !== landscape) {
         body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
         landscape = !landscape;
       }
       body.push(render(b, textWidthOf(page, landscape)));
     }
-    const first = model.blocks[0];
+    const first = blocks[0];
     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
     mainBody = cover0 + body.join("") + sectionOf(page, landscape);
   }

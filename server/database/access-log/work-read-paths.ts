@@ -182,7 +182,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     fn: "app.read_replay_device_offsets",
     returns: "content",
     surfaces: ["replay"],
-    proof: "db/main/tests/558-replay-device-offsets.sql",
+    proof: "db/main/tests/564-replay-device-offsets.sql",
     callers: ["server/database/replay-device-offsets/index.ts"],
   },
   {

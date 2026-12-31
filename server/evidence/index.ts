@@ -128,6 +128,7 @@ export {
 export { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "./compare/index.ts";
 export {
   verifyCanonicalEvidencePayloadV2,
+  holdsOnlyWrittenSources,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
 export { verifyWorkSnapshot, workKindFields } from "./work-snapshot.ts";

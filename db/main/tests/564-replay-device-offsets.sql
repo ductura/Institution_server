@@ -1,5 +1,5 @@
 -- R-169: the UTC offset of the student's device in a replay record
--- (20261231050000). Acceptance: (1) app.read_replay_device_offsets answers
+-- (20261231130000). Acceptance: (1) app.read_replay_device_offsets answers
 -- exactly the segments of the record up to its cut whose commit stated an
 -- offset, with its minutes, and nothing for the others; (2) the order is that
 -- of the sequence numbers whatever the offsets say; (3) the owner and the

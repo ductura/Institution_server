@@ -906,7 +906,7 @@ export const replay = defineRoute({
                 "labels the device minutes of the segment, names no zone or place, and never " +
                 "orders the record, which is ordered by its chain. A segment without it was " +
                 "sent without one. Present only when a segment of the page has it; the same " +
-                "for owner and teacher. Since 1.529.0.",
+                "for owner and teacher. Since 1.538.0.",
             },
           ),
         ),

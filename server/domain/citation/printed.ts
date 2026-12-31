@@ -11,6 +11,7 @@ import {
   type DocumentSourceV5,
   type RichDocument,
 } from "../document/index.ts";
+import { kindWordOf } from "./added-types.ts";
 import { footnoteNotes, type CitationWords, type Cited } from "./footnote-notes.ts";
 import {
   assignYearSuffixes,
@@ -84,8 +85,12 @@ function formatted(format: () => string): string | null {
   }
 }
 
-function sourceWithoutId({ id: _id, ...source }: DocumentSourceV5): IncompleteSource {
-  return source;
+function printedSource(
+  { id: _id, ...source }: DocumentSourceV5,
+  words: CitationWords,
+): IncompleteSource {
+  const kindWord = kindWordOf(source, words.sourceKinds);
+  return kindWord === undefined ? source : { ...source, kindWord };
 }
 
 /** "(Bell, 1973, cit. prema Autor, 2020)": the brackets of the style stay outside. */
@@ -189,6 +194,7 @@ function citedSources(
   document: CitingDocument,
   places: readonly Place[],
   uncited: readonly string[],
+  words: CitationWords,
 ): Map<string, IncompleteSource> {
   const byId = new Map(document.sources.map((source) => [String(source.id), source]));
   const cited = new Map<string, IncompleteSource>();
@@ -197,12 +203,12 @@ function citedSources(
     for (const { sourceId } of citedSourcesOf(place.node)) {
       const source = byId.get(sourceId);
       if (source !== undefined && !cited.has(source.id))
-        cited.set(source.id, sourceWithoutId(source));
+        cited.set(source.id, printedSource(source, words));
     }
   }
   for (const source of document.sources)
     if (uncited.includes(source.id) && !cited.has(source.id))
-      cited.set(source.id, sourceWithoutId(source));
+      cited.set(source.id, printedSource(source, words));
   return cited;
 }
 
@@ -261,7 +267,7 @@ export function printedReferences(
 ): PrintedReferences {
   const style = PRINTED_STYLES[styleId];
   const places = placesOf(document);
-  const cited = citedSources(document, places, uncited);
+  const cited = citedSources(document, places, uncited, words);
   if (styleId === "fusnote") {
     const { entries } = byAuthor(cited, style, false, words);
     return { citations: inFootnotes(places, cited, style, words), entries };

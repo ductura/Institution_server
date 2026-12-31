@@ -111,9 +111,12 @@ export * from "./faculty-profiles/index.ts";
 
 // DAN-1678: what the exports print for the citations of a work, in every style of a faculty.
 export {
+  addedDetails,
   hasCitations,
+  kindWordOf,
   uncitedSourceIds,
   isKnownPrintVersion,
+  JUSTIFIED_SINCE,
   KNOWN_PRINT_VERSIONS,
   PRINTED_STYLE_IDS,
   RECORDED_PRINT_VERSION,

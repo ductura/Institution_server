@@ -193,6 +193,66 @@ describe("the DOCX and the ODT with the faculty's page", () => {
   });
 });
 
+// IZVOZ-PORAVNANJE-SRV: justified text by the faculty's rules.
+describe("justified text by the faculty's rules", () => {
+  const byRules = (...rules: FacultyRule[]) => pageSetupOf(format({ rules }), "word", 2);
+  const runs = [
+    { text: "Odlomak.", bold: false, italic: false, superscript: false, subscript: false },
+  ];
+  const own = (align?: "left" | "center") =>
+    ({ kind: "paragraph", runs, ...(align === undefined ? {} : { align }) }) as const;
+  const heading = { kind: "heading", level: 1, number: "1", runs } as const;
+  const model: ExportModel = {
+    title: "Naslov",
+    blocks: [heading, own(), own("left"), own("center")],
+  };
+  const count = (text: string | undefined, part: string) => (text ?? "").split(part).length - 1;
+
+  it("is read only from verified rules that agree", () => {
+    expect(byRules(rule("justify", true)).justified).toBe(true);
+    expect(byRules(rule("justify-2026", true)).justified).toBe(true);
+    expect(byRules()).not.toHaveProperty("justified");
+    expect(byRules(rule("justify", true, "unverified"))).not.toHaveProperty("justified");
+    expect(byRules(rule("justify", false))).not.toHaveProperty("justified");
+    expect(byRules(rule("justify", true), rule("justify-2026", false))).not.toHaveProperty(
+      "justified",
+    );
+    expect(byRules(rule("justifying", true))).not.toHaveProperty("justified");
+  });
+
+  it("is read only from version 2 of our printing", () => {
+    const profile = format({ rules: [rule("justify", true)] });
+    for (const target of ["general", "word", "preview"] as const) {
+      const first = pageSetupOf(profile, target, 1);
+      expect(first).toEqual(pageSetupOf(format({ rules: [] }), target, 1));
+      expect(first).toEqual(pageSetupOf(profile, target));
+      expect(pageSetupOf(profile, target, 2)).toEqual({ ...first, justified: true });
+    }
+    expect(pageSetupOf(null, "word", 2)).toBe(A4_PAGE);
+  });
+
+  it("justifies a paragraph in the DOCX and leaves the alignment the student set", () => {
+    const xml = entries(renderDocx(model, COVER, byRules(rule("justify", true)))).get(
+      "word/document.xml",
+    );
+    expect(count(xml, '<w:jc w:val="both"/>')).toBe(1);
+    expect(xml).toContain('<w:p><w:pPr><w:jc w:val="left"/></w:pPr>');
+    expect(xml).toContain('<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>');
+  });
+
+  it("does the same in the ODT", () => {
+    const xml = entries(renderOdt(model, COVER, byRules(rule("justify", true)))).get("content.xml");
+    expect(count(xml, 'fo:text-align="justify"')).toBe(1);
+    expect(xml).toContain('fo:text-align="start"');
+  });
+
+  it("changes nothing without the rule", () => {
+    const page = byRules(rule("justify", true, "unverified"));
+    expect(renderDocx(model, COVER, page)).toEqual(renderDocx(model, COVER, byRules()));
+    expect(renderOdt(model, COVER, page)).toEqual(renderOdt(model, COVER, byRules()));
+  });
+});
+
 // NATPIS-SRV: the place of the captions of tables and pictures.
 describe("captions by the faculty's rules", () => {
   const at = (captionPosition: Record<string, string>) => ({ captionPosition });

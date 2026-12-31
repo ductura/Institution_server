@@ -3478,7 +3478,7 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_ev
 -- R-169: the UTC offset of the device beside a revision
 -- (evidence.device_utc_offset) is written only through the 13-argument
 -- app.commit_evidence_segment; the table has forced RLS and no right for a
--- runtime role (557-evidence-device-utc-offset.sql).
+-- runtime role (563-evidence-device-utc-offset.sql).
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
     AND ARRAY(SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
                                          'ductus_identity', 'public']) r
@@ -3667,7 +3667,7 @@ FROM (VALUES
 -- (evidence.device_utc_offset) is read only through
 -- app.read_replay_device_offsets; no table and no right on one changes.
 -- This fixture has no work, so every signed-in actor reads no row; the owner,
--- the teacher, a stranger and the cut are in 558-replay-device-offsets.sql.
+-- the teacher, a stranger and the cut are in 564-replay-device-offsets.sql.
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
@@ -6615,6 +6615,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- 5-M21-SRV: every actor and case is in 556-assignment-late-rule.sql.
   ('institution.set_assignment_late_rule(uuid,boolean,text)'),
   ('app.my_assignment_late_rule(uuid)'), ('app.teacher_assignment_late_rule(uuid)'),
+  -- 5-M21-SRV: every actor and case is in 557-late-submissions.sql.
+  ('app.my_late_submissions(uuid)'), ('app.teacher_late_submissions(uuid,uuid)'),
   -- PODUDARNOST-POSTAVKE-SRV: every actor and case is in 534-assignment-similarity-settings.sql.
   ('app.assignment_similarity_settings(uuid)'), ('app.work_similarity_settings(text)'),
   ('app.set_assignment_similarity_settings(uuid,text[],integer,numeric,text)'),

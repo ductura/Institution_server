@@ -25,7 +25,9 @@ import {
   type EvidenceSegmentDescriptorV2,
   evidenceTransactionFormatOfWork,
   exceedsEvidenceSegmentLimit,
+  holdsOnlyWrittenSources,
   isEvidenceSegmentDescriptorV2,
+  isPlainObject,
   isReceiptClientTransactionId,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
   REVISION_ZERO_JCS,
@@ -35,6 +37,7 @@ import {
   REVISION_ZERO_V5_JCS,
   sheetRevisionZeroDocument,
   SLIDES_REVISION_ZERO_JCS,
+  SOURCE_TYPES_NOT_WRITTEN,
   verifyCanonicalEvidencePayloadV2,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
@@ -46,6 +49,19 @@ import { sheetStepReplayer, verifySheetCommit } from "./sheet/index.ts";
 import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
 import { studioLinksOf } from "./studio-links.ts";
+
+/** Whether a `sourceSet` step sets a source of a type not written yet; the steps are not parsed here. */
+function setsUnwrittenSource(events: EvidenceSegment["events"]): boolean {
+  return events.some(
+    ({ steps }) =>
+      Array.isArray(steps) &&
+      steps.some((step) => {
+        if (!isPlainObject(step) || step.stepType !== "sourceSet") return false;
+        const { source } = step;
+        return isPlainObject(source) && SOURCE_TYPES_NOT_WRITTEN.some((t) => t === source.type);
+      }),
+  );
+}
 
 export type EvidenceCommitRequest = {
   documentId: string;
@@ -384,6 +400,11 @@ async function prepareAndCommit(
       return { status: "invalid" };
     }
     if (snapshot.sha256 !== s.finalDocumentHash) return { status: "document_mismatch" };
+    // ED-FAK-04-SRV: a source type the web does not read yet stays out of the work, and out of
+    // its record too: a step that sets such a source and a later one that removes it.
+    if (!holdsOnlyWrittenSources(snapshot.document) || setsUnwrittenSource(s.events)) {
+      return { status: "invalid" };
+    }
     snapshotText = snapshot.text;
   }
 

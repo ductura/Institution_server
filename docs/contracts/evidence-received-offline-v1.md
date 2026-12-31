@@ -59,4 +59,4 @@ Pristup bilježi postojeća funkcija `app.read_replay_sessions` pozivom `audit.r
 
 Prije poslužitelja treba objaviti klijent koji prihvaća neobvezno polje `arrivals`. Stariji klijent koji odbija nepoznata polja ne može pročitati prošireni odgovor.
 
-Pomak sata uređaja od UTC-a stoji zasebno, u polju `deviceOffsets` (API 1.529.0, `device-utc-offset-v1.md`).
+Pomak sata uređaja od UTC-a stoji zasebno, u polju `deviceOffsets` (API 1.538.0, `device-utc-offset-v1.md`).

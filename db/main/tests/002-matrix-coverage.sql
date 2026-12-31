@@ -258,7 +258,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'segment_author', '348-team-document-evidence.sql'),
     ('evidence', 'signing_key', '047-evidence-acceptance-signature.sql'),
     ('evidence', 'steps_not_received', '533-evidence-steps-not-received.sql'),
-    ('evidence', 'device_utc_offset', '557-evidence-device-utc-offset.sql'),
+    ('evidence', 'device_utc_offset', '563-evidence-device-utc-offset.sql'),
     ('evidence', 'submission', '061-submission.sql'),
     ('evidence', 'submission_confirmation_code', '067-submission-receipt.sql'),
     ('evidence', 'submission_note', '147-submission-note.sql'),

@@ -1,5 +1,5 @@
 -- R-169: the UTC offset of the student's device beside a revision
--- (20261231050000). Acceptance: (1) the 13-argument app.commit_evidence_segment
+-- (20261231130000). Acceptance: (1) the 13-argument app.commit_evidence_segment
 -- stores the offset only with a reserved commit, never with a refused one, and
 -- takes only a quarter of an hour from -720 to 840; (2) a retry must send the
 -- same offset, absence included; (3) it changes no answer of the 12-argument
