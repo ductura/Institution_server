@@ -39,6 +39,7 @@ const CITATION: Group = [
 ];
 const PURPOSE: Group = [["citation"], ["purpose"]];
 const CELLS: Group = [["table"], ["cellAligns", "verticalAlign"]];
+const DECIMAL: Group = [["table"], ["decimalColumns"]];
 const BULLET: Group = [["bulletItem"], ["listStyle"]];
 const ORDERED: Group = [["orderedItem"], ["listStyle", "start"]];
 const LIST = [BULLET, ORDERED];
@@ -52,36 +53,61 @@ const NEWEST: Group[] = [
 const LACKED: Record<4 | 5, Group[][]> = {
   4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
   5: [
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
-    [CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE],
-    [CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
-    [CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CELLS, LAYOUT, ...NEWEST, PURPOSE],
-    [CELLS, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
-    [CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CITATION, LAYOUT, ...NEWEST, PURPOSE],
-    [CITATION, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, ...LIST, LAYOUT, ...NEWEST, PURPOSE],
-    [...LIST, LAYOUT, ...NEWEST, PURPOSE],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CITATION, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CITATION, CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CELLS, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CELLS, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CITATION, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, CITATION, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CITATION, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, ...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [...LIST, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [
+      FOOTNOTE,
+      CITATION,
+      CELLS,
+      ...LIST,
+      LOOK,
+      WIDTHS,
+      SIDE,
+      ALT,
+      LAYOUT,
+      ...NEWEST,
+      PURPOSE,
+      DECIMAL,
+    ],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, ...NEWEST, PURPOSE, DECIMAL],
+    [...NEWEST, PURPOSE, DECIMAL],
+    [FOOTNOTE, PURPOSE, DECIMAL],
+    [PURPOSE, DECIMAL],
+    [FOOTNOTE, LAYOUT, ...NEWEST, DECIMAL],
+    [LAYOUT, ...NEWEST, DECIMAL],
+    [FOOTNOTE, ...NEWEST, DECIMAL],
+    [...NEWEST, DECIMAL],
+    [FOOTNOTE, DECIMAL],
+    [DECIMAL],
     [FOOTNOTE, LAYOUT, ...NEWEST, PURPOSE],
     [LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE],
-    [CITATION, CELLS, ...LIST, LOOK, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT, ...NEWEST, PURPOSE],
-    [FOOTNOTE, ...NEWEST, PURPOSE],
-    [...NEWEST, PURPOSE],
-    [FOOTNOTE, PURPOSE],
-    [PURPOSE],
     [FOOTNOTE, LAYOUT, ...NEWEST],
     [LAYOUT, ...NEWEST],
+    [FOOTNOTE, ...NEWEST, PURPOSE],
+    [...NEWEST, PURPOSE],
     [FOOTNOTE, ...NEWEST],
     [...NEWEST],
+    [FOOTNOTE, PURPOSE],
+    [PURPOSE],
     [FOOTNOTE],
   ],
 };
@@ -89,8 +115,8 @@ const absent = (...fields: string[]): Attrs =>
   Object.fromEntries(fields.map((field) => [field, null]));
 const fieldsOf = (type: string) =>
   absent(
-    ...[FOOTNOTE, CITATION, PURPOSE, CELLS, LOOK, WIDTHS, SIDE, ALT].flatMap(([types, fields]) =>
-      types.includes(type) ? fields : [],
+    ...[FOOTNOTE, CITATION, PURPOSE, CELLS, DECIMAL, LOOK, WIDTHS, SIDE, ALT].flatMap(
+      ([types, fields]) => (types.includes(type) ? fields : []),
     ),
   );
 
@@ -153,12 +179,12 @@ function byDefinition(version: 4 | 5, range: string): string[] {
 const RANGES: [string, 4 | 5, string, number][] = [
   ["text alone", 5, canonical(paragraph(text("a"))), 0],
   ["an empty range", 5, canonical(), 0],
-  ["a table", 5, canonical(table(), table({ nodeId: "u" })), 3],
+  ["a table", 5, canonical(table(), table({ nodeId: "u" })), 4],
   [
     "every group",
     5,
     canonical(paragraph(text("č\u0000"), footnote(), citation()), image(), table()),
-    15,
+    19,
   ],
   [
     "nodes in a box",
@@ -170,13 +196,13 @@ const RANGES: [string, 4 | 5, string, number][] = [
     "a newest value on one of two tables",
     5,
     canonical(table({ align: "center", verticalAlign: "center" }), table()),
-    0,
+    1,
   ],
   [
     "an older value on one of two tables",
     5,
     canonical(table({ columnWidths: [50, 150] }), table()),
-    2,
+    3,
   ],
   [
     "a value on one of two citations",
@@ -255,7 +281,7 @@ const RANGES: [string, 4 | 5, string, number][] = [
       image(),
       table(),
     ),
-    19,
+    27,
   ],
   [
     "v4",
@@ -282,7 +308,7 @@ describe("the forms of a removed range signed by an older schema", () => {
       ]).flat(),
     );
     written.length = 0;
-    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(15);
+    expect([...olderRemovedRangeForms(5, range)]).toHaveLength(19);
     expect(written.length).toBeLessThan(2 * range.length);
   });
 });

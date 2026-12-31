@@ -20,10 +20,37 @@ const cellPara = (
   bold: boolean,
   keep: string,
   align?: "left" | "center" | "right",
+  decimalAt?: number,
 ): string => {
-  const props = keep + (align && align !== "left" ? `<w:jc w:val="${align}"/>` : "");
+  const props =
+    keep +
+    (decimalAt !== undefined
+      ? `<w:tabs><w:tab w:val="decimal" w:pos="${decimalAt}"/></w:tabs>`
+      : align && align !== "left"
+        ? `<w:jc w:val="${align}"/>`
+        : "");
   return `<w:p>${props && `<w:pPr>${props}</w:pPr>`}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 };
+
+/** Word's cell margins on both sides, and about the width of a digit at 12 pt, in twips. */
+const CELL_MARGINS = 216;
+const DIGIT = 120;
+
+/**
+ * Where the decimal tab of a column stands: far enough from the right edge for the longest part
+ * after the separator (with it). In a table cell Word applies it without a tab character.
+ */
+function decimalTab(
+  rows: TableBlock["rows"],
+  column: number,
+  width: number,
+  header: boolean,
+): number {
+  const tails = rows.slice(header ? 1 : 0).map((row) => /[.,][^.,]*$/.exec(row[column] ?? ""));
+  const tail = Math.max(0, ...tails.map((found) => found?.[0].length ?? 0));
+  const inner = Math.max(DIGIT, width - CELL_MARGINS);
+  return Math.max(Math.round(inner / 3), inner - tail * DIGIT);
+}
 
 /** `keepNext`: something of the same block follows the caption, on the same page. */
 const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
@@ -121,8 +148,13 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
           (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
+        // The heading is not a number: it keeps the alignment of the column.
+        const decimalAt =
+          !isHeader && b.decimalColumns?.includes(c)
+            ? decimalTab(b.rows, c, grid[c]!, b.header)
+            : undefined;
         cells.push(
-          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep, b.columnAligns?.[c])}</w:tc>`,
+          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep, b.columnAligns?.[c], decimalAt)}</w:tc>`,
         );
       }
       const minHeight = b.rowHeights?.[r] ?? 0;

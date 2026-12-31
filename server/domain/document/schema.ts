@@ -1005,6 +1005,8 @@ export const TABLE_LOOK_FIELDS = ["align", "columnAligns", "rowHeights", "widthP
 export const CELL_VERTICAL_ALIGNS = ["top", "center", "bottom"] as const;
 export const TABLE_VERTICAL_ALIGNS = ["center", "bottom"] as const;
 export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
+/** Columns whose numbers stand on their decimal separator (§2.23). */
+export const TABLE_DECIMAL_FIELDS = ["decimalColumns"] as const;
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1019,6 +1021,7 @@ export type TableLook = {
   columnAligns?: (typeof COLUMN_ALIGNS)[number][];
   verticalAlign?: (typeof TABLE_VERTICAL_ALIGNS)[number];
   cellAligns?: TableCellAlign[];
+  decimalColumns?: number[];
 };
 
 /** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */

@@ -173,6 +173,7 @@ export const VALIDATION_ERROR_CODES = [
   "SECTION_RUNNING_INVALID",
   // What a source is cited for (§2.13), appended likewise.
   "CITATION_PURPOSE_INVALID",
+  "TABLE_DECIMAL_COLUMNS_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

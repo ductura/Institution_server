@@ -92,7 +92,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-33)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-34)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -126,6 +126,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "SECTION_VALUE_INVALID",
       "SECTION_RUNNING_INVALID",
       "CITATION_PURPOSE_INVALID",
+      "TABLE_DECIMAL_COLUMNS_INVALID",
     ]);
   });
 });
@@ -496,6 +497,10 @@ describe("the look of a table (§2.8 to §2.11)", () => {
     accepts(doc(table(3, { widthPercent: 20 })));
     accepts(doc(table(3, { widthPercent: 99, align: "right" })));
     accepts(doc(table(1, { ...two, rowHeights: [0, 400] })));
+    accepts(doc(table(3, { decimalColumns: [0, 2] })));
+    for (const decimalColumns of [[], [2, 0], [1, 1], [3], [-1], [0.5], ["0"], null]) {
+      refuses(table(3, { decimalColumns }), "decimalColumns", "TABLE_DECIMAL_COLUMNS_INVALID");
+    }
     accepts(doc(table(3, { columnAligns: ["left", "center", "right"] })));
   });
 

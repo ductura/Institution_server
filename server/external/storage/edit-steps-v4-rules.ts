@@ -38,6 +38,7 @@ import {
   type RichSchemaVersion,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
+  TABLE_DECIMAL_FIELDS,
 } from "../../domain/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
@@ -130,7 +131,12 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
   image: ["alt", "chartSource", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  table: [
+    "columnWidths",
+    ...TABLE_LOOK_FIELDS,
+    ...TABLE_CELL_ALIGN_FIELDS,
+    ...TABLE_DECIMAL_FIELDS,
+  ],
 };
 
 /** Fields that came into a client's schema together, all or none. */
@@ -142,6 +148,7 @@ const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
+const TABLE_DECIMAL: FieldGroup = [["table"], TABLE_DECIMAL_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
@@ -166,11 +173,19 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * together) with it or after it: a schema that has them lacks nothing but
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
- * fields of lists and sections. A field added to v5 gets its own entries here, not a choice with
+ * fields of lists and sections. The decimal columns of a table come after all
+ * of these, or before any of `layout`, the fields of lists and sections and
+ * `purpose`. A field added to v5 gets its own entries here, not a choice with
  * every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
+/** What a schema that has every earlier field may still lack beside `purpose`. */
+const WITHOUT_PURPOSE: readonly FieldGroup[][] = [
+  [LAYOUT, ...LISTS_AND_SECTIONS],
+  [...LISTS_AND_SECTIONS],
+  [],
+];
 const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
@@ -185,7 +200,9 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .map((lacked) => [...lacked, LAYOUT, ...LISTS_AND_SECTIONS])
     .concat([[...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, CITATION_PURPOSE])
-    .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
+    .concat(WITHOUT_PURPOSE)
+    .map((lacked) => [...lacked, TABLE_DECIMAL])
+    .concat(WITHOUT_PURPOSE.flatMap((lacked) => [[...lacked, CITATION_PURPOSE], lacked]))
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
