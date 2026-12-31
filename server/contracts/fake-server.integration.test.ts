@@ -384,7 +384,7 @@ describe("fake server over HTTP", () => {
     // FAK-4-SRV: work.citation-style.put five.
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2223);
+    expect(VECTORS.length - overHttp.length).toBe(2228);
     expect(
       VECTORS.filter(
         (v) =>
