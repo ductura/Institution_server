@@ -137,6 +137,8 @@ SELECT bag_eq(
             -- SRV-BILJESKE-RAD (365): a note on a paragraph or a comment.
             ('collaboration.create_teacher_note_v2(text,text,jsonb,uuid,uuid)'),
             ('collaboration.list_teacher_notes_v2(text)'),
+            ('collaboration.create_teacher_step_note(text,text,text)'),
+            ('collaboration.list_teacher_notes_v3(text)'),
             ('collaboration.create_defence_question(text,text,jsonb)'),
             ('collaboration.list_defence_questions(text)'),
             ('collaboration.create_comment_template(text,text)'),
