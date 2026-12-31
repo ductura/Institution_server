@@ -183,6 +183,8 @@ export const ImportContentV5 = closed({
             "upperLetterDot",
             "lowerRomanDot",
             "upperRomanDot",
+            "lowerRomanParens",
+            "decimalMultilevel",
           ]),
         ),
         start: Type.Optional(integer(1, 32_767)),

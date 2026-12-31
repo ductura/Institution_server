@@ -263,7 +263,8 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 ```
 
 - Neobavezno polje na `orderedItem` i `bulletItem`, na svakoj razini. Odsutno znači oznaku po razini, kao dosad.
-- Na `orderedItem` (`ORDERED_LIST_STYLES`): `decimalDot` (1.), `decimalParen` (`1)`), `lowerLetterParen` (`a)`), `upperLetterDot` (A.), `lowerRomanDot` (i.), `upperRomanDot` (I.).
+- Na `orderedItem` (`ORDERED_LIST_STYLES`): `decimalDot` (1.), `decimalParen` (`1)`), `lowerLetterParen` (`a)`), `upperLetterDot` (A.), `lowerRomanDot` (i.), `upperRomanDot` (I.), `lowerRomanParens` (`(i)`), `decimalMultilevel` (1.1).
+- `decimalMultilevel` ispisuje brojeve svih viših razina i svoj, uvijek arapske, odvojene točkom i bez točke na kraju: 1, 1.1, 1.1.1. Brojevi viših razina su oni koje te stavke imaju, i kad je njihov oblik drugi (ispod C. stoji 3.1). Preskočena razina broji se kao 1.
 - Na `bulletItem` (`BULLET_LIST_STYLES`): `disc` (•), `circle` (◦), `square` (▪), `dash` (–).
 - Sve drugo daje `LIST_STYLE_INVALID`: oblik druge vrste stavke, nepoznata riječ, `""`, `null`, broj. Na drugom bloku i u v1 do v4 je `UNKNOWN_FIELD`.
 - Oblik vrijedi samo za oznaku svoje stavke. Ne mijenja brojenje i ne započinje novi popis: stavke 1., 2) i C. zaredom su jedan popis. Zato klijent oblik cijelog popisa zapisuje na svaku njegovu stavku te razine.
@@ -509,8 +510,8 @@ Odjeljak 2.13 samo dodaje neobavezna polja, pa svaki ranije valjan dokument v5 o
 Odjeljci 2.18 do 2.22 i 3 samo dodaju neobavezna polja i oznake, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima, hashem i potpisom. Zlatni vektori zapisani prije ovog dodatka nisu mijenjani i to dokazuju. Baza se ne mijenja. Redoslijed:
 
 1. ugovor, validator, čitač koraka i replay: prvo 2.18 i 3, zatim 2.19 do 2.22;
-2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1`, pa `section`;
-3. uvoz iz Worda.
+2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1` (ugovor API-ja 1.523.0), pa `section`;
+3. uvoz iz Worda. Dok ne uđe, `(i)` se iz Worda čita kao i., a 1.1 kao 1.; odgovor pregleda uvoza ta dva oblika zato ne objavljuje.
 
 WEB polja i oznake prvo čita i čuva, a šalje ih tek kad je spojen izvoz tog polja iz koraka 2. Točka 7 odjeljka 11.1 (nepoznato polje) vrijedi i ovdje, i za nepoznatu oznaku.
 
@@ -595,7 +596,8 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Zapis s poljem i bez njega daje dva hasha za isti prikaz (odjeljak 2.2), kao `level: 0` u v4.
 - Slika bez `alt` ne kaže je li ukrasna ili joj opis samo nedostaje.
 - Brisanje ili kopiranje tablice pod novim `id` ostavlja `chartSource` bez cilja; to je valjan dokument.
-- Rimska oznaka iznad 19 000 može imati više od 31 znaka (najviše 44), koliko Word navodi kao granicu; takav popis u Wordu nije provjeren.
+- Rimska oznaka iznad 19 000 može imati više od 31 znaka (najviše 45), koliko Word navodi kao granicu; takav popis u Wordu nije provjeren.
+- Oznaka 1.1 čije više razine u Wordu treba ispisati doslovno (viša razina ima drugi oblik), a s njima je dulja od 31 znaka, u Wordu prikazuje brojeve koje Word sam broji. Za to trebaju vrlo veliki brojevi na više razina. Word sam nije isproban ni za jedan oblik 1.1; provjeren je LibreOffice.
 - `layout`, polja iz 2.19 do 2.22 i nove oznake iz odjeljka 3 usporedba verzija još ne prikazuje, a uvoz ih još ne čita; izvoz još ne nosi `section` (odjeljak 11.4).
 - Vlastiti znak jednak ugrađenom, npr. `marker: "•"`, u Wordu se ne razlikuje od oblika iz `listStyle`.
 - PDF u paketu za Merlin ima ugrađeno pismo s ograničenim skupom znakova, pa `marker` kojeg nema ispisuje kao „?”. DOCX u istom paketu nosi pravi znak.

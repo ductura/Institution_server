@@ -459,6 +459,8 @@ describe("stored DOCX v5", () => {
       upperLetterDot: 31,
       lowerRomanDot: 44,
       upperRomanDot: 44,
+      lowerRomanParens: 45,
+      decimalMultilevel: 5,
     });
   });
   it("keeps forward references, missing targets and citations in text and footnotes", () => {

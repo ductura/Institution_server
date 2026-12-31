@@ -252472,7 +252472,9 @@
                                       { "const": "lowerLetterParen", "type": "string" },
                                       { "const": "upperLetterDot", "type": "string" },
                                       { "const": "lowerRomanDot", "type": "string" },
-                                      { "const": "upperRomanDot", "type": "string" }
+                                      { "const": "upperRomanDot", "type": "string" },
+                                      { "const": "lowerRomanParens", "type": "string" },
+                                      { "const": "decimalMultilevel", "type": "string" }
                                     ]
                                   },
                                   "start": { "minimum": 1, "maximum": 32767, "type": "integer" }
@@ -257242,7 +257244,9 @@
                                       { "const": "lowerLetterParen", "type": "string" },
                                       { "const": "upperLetterDot", "type": "string" },
                                       { "const": "lowerRomanDot", "type": "string" },
-                                      { "const": "upperRomanDot", "type": "string" }
+                                      { "const": "upperRomanDot", "type": "string" },
+                                      { "const": "lowerRomanParens", "type": "string" },
+                                      { "const": "decimalMultilevel", "type": "string" }
                                     ]
                                   },
                                   "start": { "minimum": 1, "maximum": 32767, "type": "integer" }
