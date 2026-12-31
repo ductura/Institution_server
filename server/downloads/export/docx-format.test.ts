@@ -61,11 +61,12 @@ function entries(bytes: Uint8Array): Map<string, string> {
   return out;
 }
 
-function modelOf(nodes: readonly object[]) {
+function modelOf(nodes: readonly object[], fields: object = {}) {
   const document = {
     schemaVersion: 5,
     nodes,
     sources: [],
+    ...fields,
   } as unknown as RichDocument;
   // Only what the server would store is exported here.
   const outcome = validateVersionedDocument(document);
@@ -398,6 +399,155 @@ describe("the formatting of document v5 in OpenDocument", () => {
     ]).get("content.xml")!;
     expect(content).toContain("✓ ");
     expect(content).toContain("☐ ");
+  });
+});
+
+describe("the paragraph styles of the student (§2.24)", () => {
+  const styleId = (n: number) => `77777777-7777-4777-8777-${String(n).padStart(12, "0")}`;
+  const STYLES = [
+    {
+      id: styleId(1),
+      name: "Moj <isticak>",
+      align: "center",
+      indent: 1,
+      layout: { ...LAYOUT, keepWithNext: true },
+      marks: ["bold", "italic", "underline", "smallCaps", { type: "textColor", color: "red" }],
+    },
+    { id: styleId(2), name: "Samo ime" },
+  ];
+  const files = (nodes: readonly object[], paragraphStyles: readonly object[] = STYLES) => {
+    const model = modelOf(nodes, { paragraphStyles });
+    const word = entries(renderDocx(model, COVER));
+    const open = entries(renderOdt(model, COVER));
+    return {
+      body: word.get("word/document.xml")!,
+      styles: word.get("word/styles.xml")!,
+      content: open.get("content.xml")!,
+      odtStyles: open.get("styles.xml")!,
+    };
+  };
+
+  it("are styles of Word under the student's names, and the paragraph only names its own", () => {
+    const { body: xml, styles } = files([paragraph("a", { style: styleId(1) })]);
+    expect(xml).toContain(
+      '<w:p><w:pPr><w:pStyle w:val="OwnStyle1"/></w:pPr><w:r><w:t xml:space="preserve">a</w:t></w:r></w:p>',
+    );
+    expect(styles).toContain(
+      '<w:style w:type="paragraph" w:customStyle="1" w:styleId="OwnStyle1"><w:name w:val="Moj &lt;isticak&gt;"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr>' +
+        '<w:keepNext/><w:keepLines/><w:pageBreakBefore/><w:widowControl w:val="0"/>' +
+        `${REST}<w:ind w:left="360" w:firstLine="709"/><w:jc w:val="center"/></w:pPr>` +
+        `<w:rPr><w:b/><w:i/><w:smallCaps/><w:color w:val="${RED.slice(1)}"/><w:u w:val="single"/></w:rPr></w:style>`,
+    );
+    // Also a style no paragraph uses.
+    expect(styles).toContain(
+      'w:styleId="OwnStyle2"><w:name w:val="Samo ime"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>',
+    );
+  });
+
+  it("are named styles of OpenDocument, the parent of what the paragraph adds", () => {
+    const { content, odtStyles } = files([
+      // The first paragraph also starts the page after the cover.
+      paragraph("x", { id: id(9) }),
+      paragraph("a", { style: styleId(1) }),
+      paragraph("b", { id: id(2), style: styleId(1), align: "right" }),
+    ]);
+    expect(content).toContain('<text:p text:style-name="OwnStyle1">a</text:p>');
+    expect(content).toMatch(
+      /style:parent-style-name="OwnStyle1"><style:paragraph-properties fo:text-align="end"\/>/u,
+    );
+    const at = odtStyles.indexOf('style:name="OwnStyle1"');
+    const own = odtStyles.slice(at, odtStyles.indexOf("</style:style>", at));
+    expect(own).toContain('style:display-name="Moj &lt;isticak&gt;"');
+    for (const property of [
+      'fo:break-before="page"',
+      'fo:text-align="center"',
+      'fo:margin-left="0.2500in"',
+      'fo:font-weight="bold"',
+      'fo:font-style="italic"',
+      'fo:font-variant="small-caps"',
+      `fo:color="${RED}"`,
+    ]) {
+      expect(own).toContain(property);
+    }
+    expect(odtStyles).toContain('style:display-name="Samo ime"');
+  });
+
+  it("give way to what the paragraph says itself, also when it takes something away", () => {
+    const border = { sides: ["right"], style: "single", width: 4 };
+    const own = (n: number) =>
+      paragraph("a", {
+        id: id(n),
+        style: styleId(1),
+        align: "left",
+        indent: 0,
+        layout: { pageBreakBefore: false, border },
+      });
+    const { body: xml, content } = files([own(1), own(2)]);
+    expect(xml).toContain(
+      '<w:pPr><w:pStyle w:val="OwnStyle1"/><w:pageBreakBefore w:val="0"/><w:pBdr><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="single"',
+    );
+    expect(xml).toContain('<w:ind w:left="0"/><w:jc w:val="left"/>');
+    // The first one starts the page after the cover, so it keeps that break, once.
+    const [first, second] = content.split('style:parent-style-name="OwnStyle1"').slice(1);
+    expect(first!.split("</style:style>")[0]!.match(/fo:break-before="[^"]*"/gu)).toEqual([
+      'fo:break-before="page"',
+    ]);
+    const odt = second!.split("</style:style>")[0];
+    for (const property of [
+      'fo:break-before="auto"',
+      'fo:text-align="start"',
+      'fo:border-top="none"',
+      'fo:border-left="none"',
+      'fo:border-bottom="none"',
+    ]) {
+      expect(odt).toContain(property);
+    }
+    expect(odt).not.toContain('fo:border-right="none"');
+  });
+
+  it("reach a paragraph in a box, and a style that is gone changes nothing", () => {
+    const box = (style?: string) => ({
+      type: "box",
+      id: id(3),
+      kind: "remark",
+      children: [paragraph("b", { id: id(4), ...(style ? { style } : {}) })],
+    });
+    expect(files([box(styleId(1))]).body).toContain('<w:pStyle w:val="OwnStyle1"/>');
+    expect(files([box(styleId(1))]).content).toContain('"OwnStyle1"');
+    const gone = files([paragraph("a", { style: styleId(9) }), box(styleId(9))]);
+    const plain = files([paragraph("a"), box()]);
+    expect(gone).toEqual(plain);
+  });
+
+  it("take the first free number where the file has a style of that name", () => {
+    const { styles, odtStyles } = files(
+      [paragraph("a")],
+      [
+        { id: styleId(1), name: "Naslov" },
+        { id: styleId(2), name: "TITLE" },
+        { id: styleId(3), name: "Title 2" },
+        { id: styleId(4), name: "normal" },
+      ],
+    );
+    for (const name of ["Naslov", "TITLE 3", "Title 2", "normal 2"]) {
+      expect(styles).toContain(`<w:name w:val="${name}"/>`);
+      expect(odtStyles).toContain(`style:display-name="${name}"`);
+    }
+    // No two styles of the file share a name, whatever the letters.
+    for (const [xml, pattern] of [
+      [styles, /<w:name w:val="([^"]*)"/gu],
+      [odtStyles, /style:(?:display-)?name="([^"]*)" style:family/gu],
+    ] as const) {
+      const names = [...xml.matchAll(pattern)].map((match) => match[1]!.toLowerCase());
+      expect(new Set(names).size).toBe(names.length);
+    }
+  });
+
+  it("leave the files of a work without them as they were", () => {
+    const model = modelOf([paragraph("a")]);
+    expect(model).not.toHaveProperty("styles");
+    expect(entries(renderDocx(model, COVER)).get("word/styles.xml")).not.toContain("OwnStyle");
+    expect(entries(renderOdt(model, COVER)).get("styles.xml")).not.toContain("OwnStyle");
   });
 });
 

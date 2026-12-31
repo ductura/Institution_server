@@ -525,7 +525,7 @@ const open = (version: Version, start: boolean, who: Student = "ana") =>
     {
       assignmentId: assignments[version],
       start,
-      ...(version === 5 ? { maxWorkSchemaVersion: 5 } : {}),
+      ...(version >= 4 ? { maxWorkSchemaVersion: version } : {}),
     },
     who,
   );

@@ -2690,6 +2690,18 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.assignment-rubric-scale.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/scale`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-rubric-scale.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/rubric/scale`,
+    body: () => undefined,
+    live: 404,
+  },
   // RUBRIKA-STATISTIKA-SRV: an unknown assignment is 404 for a live session.
   "teacher.assignment-rubric-stats.get": {
     method: "GET",
