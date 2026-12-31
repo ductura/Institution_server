@@ -11,7 +11,9 @@
     "lowerLetterParen",
     "upperLetterDot",
     "lowerRomanDot",
-    "upperRomanDot"
+    "upperRomanDot",
+    "lowerRomanParens",
+    "decimalMultilevel"
   ],
   "bulletListStyles": ["disc", "circle", "square", "dash"],
   "maxListStart": 32767,

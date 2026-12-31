@@ -26,6 +26,8 @@ describe("document/format-v5.json", () => {
         "upperLetterDot",
         "lowerRomanDot",
         "upperRomanDot",
+        "lowerRomanParens",
+        "decimalMultilevel",
       ],
       bulletListStyles: ["disc", "circle", "square", "dash"],
       maxListStart: 32767,
