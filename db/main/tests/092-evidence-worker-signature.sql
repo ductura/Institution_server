@@ -111,6 +111,7 @@ SELECT bag_eq(
             ('app.worker_student_data_export_submissions(uuid)'), ('app.worker_student_data_export_notes(uuid)'),
             ('app.worker_student_data_export_access_log(uuid)'),
             ('app.worker_student_data_export_confirmation_codes(uuid)'),
+            ('app.worker_student_data_export_submission_contents(uuid)'),
             ('app.worker_own_student_data_exports_to_prepare()'), ('app.worker_mark_own_student_data_export_ready(uuid)'),
             ('app.worker_own_student_data_export_works(uuid)'),
             ('app.worker_own_student_data_export_submission_documents(uuid)'),

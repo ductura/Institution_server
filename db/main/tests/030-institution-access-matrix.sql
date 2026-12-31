@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12188);
+SELECT plan(12192);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2930,7 +2930,12 @@ FROM (VALUES
   ('ductus_app', 'worker_student_data_export_confirmation_codes', '42501: permission denied for function worker_student_data_export_confirmation_codes'),
   ('ductus_retention', 'worker_student_data_export_confirmation_codes', '42501: permission denied for function worker_student_data_export_confirmation_codes'),
   ('ductus_auth', 'worker_student_data_export_confirmation_codes', '42501: permission denied for schema app'),
-  ('ductus_worker', 'worker_student_data_export_confirmation_codes', '0')
+  ('ductus_worker', 'worker_student_data_export_confirmation_codes', '0'),
+  -- TEH-54: the contents of the submissions of the package (567-submission-contents.sql).
+  ('ductus_app', 'worker_student_data_export_submission_contents', '42501: permission denied for function worker_student_data_export_submission_contents'),
+  ('ductus_retention', 'worker_student_data_export_submission_contents', '42501: permission denied for function worker_student_data_export_submission_contents'),
+  ('ductus_auth', 'worker_student_data_export_submission_contents', '42501: permission denied for schema app'),
+  ('ductus_worker', 'worker_student_data_export_submission_contents', '0')
 ) AS c (role, fn, result);
 -- SRV-DNEVNIK-WORKER-PRAVA: the two reads of the nightly chain check of the
 -- writing record. Only the worker runs them; the fixture has no segment in the
@@ -6572,6 +6577,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_assignment_late_rule(uuid)'), ('app.teacher_assignment_late_rule(uuid)'),
   -- 5-M21-SRV: every actor and case is in 557-late-submissions.sql.
   ('app.my_late_submissions(uuid)'), ('app.teacher_late_submissions(uuid,uuid)'),
+  -- TEH-54: every actor and case is in 567-submission-contents.sql.
+  ('app.my_submission_contents(uuid)'), ('app.teacher_submission_contents(uuid,uuid)'),
   -- PODUDARNOST-POSTAVKE-SRV: every actor and case is in 534-assignment-similarity-settings.sql.
   ('app.assignment_similarity_settings(uuid)'), ('app.work_similarity_settings(text)'),
   ('app.set_assignment_similarity_settings(uuid,text[],integer,numeric,text)'),

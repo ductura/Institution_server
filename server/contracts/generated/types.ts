@@ -3480,6 +3480,13 @@ export type Operations = {
     success: { status: 200; body: { "code": string | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.submission-contents.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "submissions": ({ "attempt": number; "revision": number; "contents": { "elements": ({ "kind": "picture" | "drawing" | "dataset" | "questionnaire" | "code"; "name": string | null; "version": number; "sha256": string })[]; "listSha256": string } | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.submission-history.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -4921,6 +4928,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "code": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable" | "not_found";
+  };
+  "teacher.submission-contents.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "submissions": ({ "attempt": number; "revision": number; "contents": { "elements": ({ "kind": "picture" | "drawing" | "dataset" | "questionnaire" | "code"; "name": string | null; "version": number; "sha256": string })[]; "listSha256": string } | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.submission-detail-second.get": {
     params: { "assignmentId": string; "studentId": string };

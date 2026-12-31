@@ -7346,6 +7346,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.submission-contents.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/submission-contents`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.submission-contents.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/submission-contents`,
+      as: "student",
+      method: "GET",
+    },
+  },
   "teacher.assignment-late-submission.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/late-submission`,

@@ -70,6 +70,12 @@ const shape = (row: Row) => ({
   citation: citation(row),
 });
 
+/** The attachments that go with a submission of a work, as its elements (TEH-54). */
+export const submittedAttachmentsOf = (state: State, documentId: string) =>
+  rowsOf(state)
+    .filter((r) => r.documentId === documentId && r.description.includeInSubmission)
+    .map(({ kind, fileName, version, sha256 }) => ({ kind, name: fileName, version, sha256 }));
+
 function listOf(state: State, work: Work) {
   const rows = rowsOf(state).filter((r) => r.documentId === work.documentId);
   const submitted = work.state === "submitted" && work.submittedAt !== null;

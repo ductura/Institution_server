@@ -93,6 +93,7 @@ import { ASSIGNMENT_TITLE_PAGE_HANDLERS } from "./assignment-title-page-routes.t
 import { ANONYMOUS_GRADING_HANDLERS } from "./anonymous-grading-routes.ts";
 import { FORMAT_RULES_HANDLERS } from "./format-rules-routes.ts";
 import { RETURN_FOR_REVISION_HANDLERS } from "./return-for-revision-routes.ts";
+import { SUBMISSION_CONTENTS_HANDLERS } from "./submission-contents-routes.ts";
 import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.ts";
 import { DECLARATION_REQUIRED_HANDLERS } from "./declaration-required-routes.ts";
 import { PROFILE_TOOLS_HANDLERS } from "./profile-tools-routes.ts";
@@ -360,6 +361,7 @@ export const DEV_HANDLERS: Handlers = {
   ...DECLARATION_QUESTION_HANDLERS,
   ...LATE_SUBMISSION_HANDLERS,
   ...LATE_RULE_HANDLERS,
+  ...SUBMISSION_CONTENTS_HANDLERS,
   // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission.
   ...DEADLINE_REQUEST_HANDLERS,
   // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.

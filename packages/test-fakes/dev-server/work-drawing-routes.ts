@@ -90,6 +90,15 @@ const shape = (d: Drawing) => ({
   versions: [...d.versions].reverse().map(shapeVersion),
 });
 
+/** The newest version of each drawing of a work, as the elements of its submission (TEH-54). */
+export const newestDrawingsOf = (state: State, documentId: string) =>
+  storeOf(state)
+    .drawings.filter((d) => d.documentId === documentId)
+    .map((d) => {
+      const { fileName, version, bytes } = d.versions.at(-1)!;
+      return { kind: "drawing" as const, name: fileName, version, sha256: sha(bytes) };
+    });
+
 const answer = (body: object) => ({
   status: 200 as const,
   headers: { "cache-control": "no-store" },

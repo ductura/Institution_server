@@ -101,6 +101,7 @@ describe("server/domain imports nothing outside itself", () => {
       "slides",
       "source-annotations",
       "sources",
+      "submission-contents",
       "support",
       "sync",
       "task-plan",

@@ -1189,6 +1189,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/.github@main:docs/plan/MASTER-5-OPERATIVNI-RED-ZADATAKA.md",
   },
+  // TEH-54: what each submission was made of, with the version and the hash of each element.
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-contents/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
+  "app/api/student/assignments/[assignmentId]/submission-contents/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   // SRV-IZJAVA-PITANJE (Ductus#2055 c.7114546002, owner decision of 23. 11. 2026): the
   // teacher's optional question with the declaration.
   "app/api/teacher/assignments/[assignmentId]/declaration-question/route.ts": {

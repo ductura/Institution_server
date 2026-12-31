@@ -305,6 +305,7 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createSubmissionContentsRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -3638,6 +3639,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // TEH-54: what a submission was made of, the same.
+  "teacher.submission-contents.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/submission-contents`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.submission-contents.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/submission-contents`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.late-submissions.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/late-submissions`,
@@ -6865,6 +6879,7 @@ const FACTORIES = [
   "createDeclarationQuestionRoutesFor",
   "createLateSubmissionRoutesFor",
   "createLateRuleRoutesFor",
+  "createSubmissionContentsRoutesFor",
   "createSubmissionReconstructionRoutesFor",
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
@@ -7244,6 +7259,7 @@ const MOUNTED = [
   ...createDeclarationQuestionRoutesFor(databases.main),
   ...createLateSubmissionRoutesFor(databases.main),
   ...createLateRuleRoutesFor(databases.main),
+  ...createSubmissionContentsRoutesFor(databases.main),
   ...createSubmissionReconstructionRoutesFor(databases.main),
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),

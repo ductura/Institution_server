@@ -917,6 +917,8 @@ describe("route inventory", () => {
       "student.assignment-late-rule.get: app/api/student/assignments/[assignmentId]/late-rule/route.ts is not in the inventory",
       "teacher.late-submissions.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/late-submissions/route.ts is not in the inventory",
       "student.late-submissions.get: app/api/student/assignments/[assignmentId]/late-submissions/route.ts is not in the inventory",
+      "teacher.submission-contents.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-contents/route.ts is not in the inventory",
+      "student.submission-contents.get: app/api/student/assignments/[assignmentId]/submission-contents/route.ts is not in the inventory",
       "student.assignment-submission-reconstruction.get: app/api/student/assignments/[assignmentId]/submission-reconstruction/route.ts is not in the inventory",
       "teacher.course-assistant.get: app/api/teacher/courses/[courseId]/assistant/route.ts is not in the inventory",
       "teacher.course-assistant.put: app/api/teacher/courses/[courseId]/assistant/route.ts is not in the inventory",
