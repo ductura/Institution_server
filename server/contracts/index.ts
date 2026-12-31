@@ -157,6 +157,8 @@ import {
   workAccommodationRoutes,
   lateSubmissionRoutes,
   lateRuleRoutes,
+  sourceRuleRoutes,
+  ownReuseRoutes,
   submissionReconstructionRoutes,
   courseAssistantRoutes,
   practiceFeedbackRoutes,
@@ -1115,6 +1117,16 @@ export {
 } from "./routes/index.ts";
 export { SIGN_IN_FAILURE, type SignInFailureCode } from "./routes/index.ts";
 export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
+export { ASSIGNMENT_SOURCE_TYPES } from "./routes/index.ts";
+export {
+  OWN_REUSE_AT_ONCE,
+  OWN_REUSE_MAX_PLACES,
+  OWN_REUSE_MAX_WORDS,
+  OWN_REUSE_MIN_WORDS,
+  OWN_REUSE_PER_WINDOW,
+  OWN_REUSE_WINDOW_MINUTES,
+  studentWorkOwnReuseGet,
+} from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export { adminCourseUnitPut, adminCourseUnitsGet, CourseUnitInput } from "./routes/index.ts";
@@ -1519,6 +1531,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...opsRoutes,
   ...lateSubmissionRoutes,
   ...lateRuleRoutes,
+  ...sourceRuleRoutes,
+  ...ownReuseRoutes,
   ...submissionReconstructionRoutes,
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,

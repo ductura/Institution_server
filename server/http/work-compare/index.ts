@@ -83,6 +83,17 @@ export function createWorkCompareRoute(compare: Compare): Route {
   };
 }
 
+/** The replayers of every text document a record may hold. */
+export function createTextReplayers() {
+  return {
+    v1: createEditStepsV1Replayer(),
+    v2: createEditStepsV1OnV2Replayer(),
+    v3: createEditStepsV3Replayer(),
+    v4: createEditStepsV4Replayer(),
+    v5: createEditStepsV5Replayer(),
+  };
+}
+
 /** The route over main's session (withActor) and the storage of every institution. */
 export function createWorkCompareRouteFor(
   main: { readonly withActor: WithActor },
@@ -93,13 +104,7 @@ export function createWorkCompareRouteFor(
       {
         source: createReplaySource(main.withActor, token),
         payloads: deps.payloads,
-        replayers: {
-          v1: createEditStepsV1Replayer(),
-          v2: createEditStepsV1OnV2Replayer(),
-          v3: createEditStepsV3Replayer(),
-          v4: createEditStepsV4Replayer(),
-          v5: createEditStepsV5Replayer(),
-        },
+        replayers: createTextReplayers(),
       },
       documentId,
       from,
