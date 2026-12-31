@@ -144,7 +144,12 @@ const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
-const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
+const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
+/** The five fields a citation had before `purpose`. */
+const CITATION_SOURCES: FieldGroup = [
+  ["citation"],
+  CITATION_ADDED_FIELDS_V5.filter((field) => field !== "purpose"),
+];
 const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
 const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].map(
   ([block, fields]) => [[block], fields],
@@ -159,7 +164,9 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * a list item (all together) before, between or after them. `layout` comes
  * after all of these, and the fields of `LIST_AND_SECTION_FIELDS` (all
  * together) with it or after it: a schema that has them lacks nothing but
- * `content` of a footnote. A field added to v5 gets its own entries here, not a choice with
+ * `content` of a footnote. `purpose` of a citation comes after its other fields
+ * and those of cells and lists, and before, between or after `layout` and the
+ * fields of lists and sections. A field added to v5 gets its own entries here, not a choice with
  * every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
@@ -177,6 +184,8 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
   ]
     .map((lacked) => [...lacked, LAYOUT, ...LISTS_AND_SECTIONS])
     .concat([[...LISTS_AND_SECTIONS], []])
+    .map((lacked) => [...lacked, CITATION_PURPOSE])
+    .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
