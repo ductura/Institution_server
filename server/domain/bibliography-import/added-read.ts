@@ -66,24 +66,39 @@ function typeOf(format: Format, { type, named }: EntryReader): AddedSourceType |
   return found?.[0] ?? ALSO[format].get(type);
 }
 
-/** By the start of the words, which an accent or a capital letter does not change. */
-const KIND_WORDS: readonly (readonly [RegExp, ThesisKind])[] = [
-  [/specijalist|specialist/u, "specialist"],
-  [/^(?:doctoral|doktor|phd)/u, "doctoral"],
-  [/^(?:undergraduate|bachelor|preddiplomski|zavrsni)/u, "undergraduate"],
-  [/^(?:graduate|master|mathesis|diplomski)/u, "graduate"],
+/**
+ * By the start of a word anywhere in the text, first match wins. A postgraduate or a magister's
+ * thesis is none of ours, so its words must not fall through to "diplomski" or "završni".
+ */
+const KIND_WORDS: readonly (readonly [RegExp, ThesisKind | undefined])[] = [
+  [/ (?:specijalist|specialist)/u, "specialist"],
+  [/ (?:doctoral|doktor|phd)/u, "doctoral"],
+  [/ (?:poslijediplomsk|postdiplomsk|postgraduate|post |magist)/u, undefined],
+  // An integrated study joins both levels and ends with the thesis of the higher one.
+  [/ (?:integriran|integrated)/u, "graduate"],
+  [/ (?:undergraduate|bachelor|bsc|bathesis|ba |prijediplomsk|preddiplomsk)/u, "undergraduate"],
+  [/ (?:graduate|master|msc|mathesis|ma |diplomsk)/u, "graduate"],
+  [/ zavrsn/u, "undergraduate"],
 ];
 
-/** The kind of a thesis; words that name none of the four leave it out, as they do for a book. */
-function thesisKindOf(words: string | undefined, type: string): ThesisKind | undefined {
-  const known = THESIS_KINDS.find((kind) => kind === words);
+/**
+ * The kind of a thesis. The type of the entry counts only where the file states no kind; stated
+ * words that name none of the four leave the field out, as they do for a book.
+ */
+function thesisKindOf(stated: string | undefined, type: string): ThesisKind | undefined {
+  const known = THESIS_KINDS.find((kind) => kind === stated);
   if (known !== undefined) return known;
-  for (const text of [words ?? "", type]) {
-    const key = titleKey(text.slice(0, 200));
-    const match = KIND_WORDS.find(([pattern]) => pattern.test(key));
-    if (match !== undefined) return match[1];
-  }
-  return undefined;
+  // A dot joins what it abbreviates, so "B. Sc." and "Ph.D." are each one word.
+  const words = (text: string) =>
+    text
+      .slice(0, 200)
+      .replace(/\.\s*/gu, "")
+      .split(/[^\p{L}\p{M}\p{N}'’]+/u)
+      .map(titleKey)
+      .filter((word) => word !== "");
+  const own = words(stated ?? "");
+  const text = ` ${(own.length > 0 ? own : words(type)).join(" ")} `;
+  return KIND_WORDS.find(([pattern]) => pattern.test(text))?.[1];
 }
 
 /** The entry as one of the added types, or undefined when it is none of them. */

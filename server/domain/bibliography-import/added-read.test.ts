@@ -124,6 +124,46 @@ describe("a file of another program", () => {
     expect(drafts(format, text)).toEqual([{ type: "thesis", title: "R", ...own }]);
   });
 
+  it.each([
+    ["Prijediplomski završni rad", "undergraduate"],
+    ["Sveučilišni preddiplomski završni rad", "undergraduate"],
+    ["Završni rad prijediplomskog studija", "undergraduate"],
+    ["B.Sc. thesis", "undergraduate"],
+    ["B. Sc. thesis", "undergraduate"],
+    ["BA thesis", "undergraduate"],
+    ["bathesis", "undergraduate"],
+    ["Undergraduate thesis", "undergraduate"],
+    ["Sveučilišni diplomski rad", "graduate"],
+    ["Završni rad diplomskog studija", "graduate"],
+    ["Integrirani prijediplomski i diplomski studij", "graduate"],
+    ["Master's thesis", "graduate"],
+    ["M.Sc. thesis", "graduate"],
+    ["MA thesis", "graduate"],
+    ["Poslijediplomski specijalistički rad", "specialist"],
+    ["Poslijediplomski doktorski rad", "doctoral"],
+    ["Ph. D. thesis", "doctoral"],
+    // None of ours: the type of the entry must not stand in for what the file states.
+    ["Magistarski rad", undefined],
+    ["Seminarski rad", undefined],
+    ["Poslijediplomski završni rad", undefined],
+    ["Postgraduate thesis", undefined],
+    ["Post-graduate thesis", undefined],
+    // Nothing stated: the type of the entry is the only word on it.
+    ["", "of the entry"],
+    ["--", "of the entry"],
+  ] as const)("the stated kind %j goes before the type of the entry", (stated, expected) => {
+    for (const [type, ofEntry] of [
+      ["phdthesis", "doctoral"],
+      ["mastersthesis", "graduate"],
+      ["thesis", undefined],
+    ] as const) {
+      const thesisKind = expected === "of the entry" ? ofEntry : expected;
+      expect(drafts("bibtex", `@${type}{a, title={R}, type={${stated}}}`)).toEqual([
+        { type: "thesis", title: "R", ...(thesisKind === undefined ? {} : { thesisKind }) },
+      ]);
+    }
+  });
+
   it("a film", () => {
     const film = [{ type: "audiovisual", title: "F" }];
     expect(drafts("bibtex", "@movie{a, title={F}}")).toEqual(film);
