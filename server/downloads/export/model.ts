@@ -1,6 +1,7 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
+import { appendixNumberer } from "./appendix.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
   hasCitations,
@@ -37,6 +38,8 @@ import type {
 /** Words printed by the export; the caller takes them from the message catalogue. */
 export type ExportLabels = {
   readonly listing: string;
+  /** "Prilog", before the letter of an appendix. */
+  readonly appendix?: string;
   readonly boxes: Readonly<Record<BoxKind, string>>;
   readonly table: string;
   readonly image: string;
@@ -102,6 +105,8 @@ type BlockShape =
       /** Empty for the title of the list of literature, which has no number in any numbering. */
       readonly number: string;
       readonly unnumbered?: true;
+      /** The number of an appendix or of a heading in one; no numbering replaces it. */
+      readonly appendix?: true;
       readonly runs: readonly ExportRun[];
     } & Formatted)
   | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
@@ -475,6 +480,7 @@ export function buildExportModel(
       ? printedReferences(doc, citations.style, labels.citations, uncited)
       : undefined;
   const counters = [0, 0, 0];
+  const appendixOf = appendixNumberer(labels.appendix ?? "");
   const boxCounts = new Map<BoxKind, number>();
   let formulas = 0;
   let listings = 0;
@@ -506,8 +512,11 @@ export function buildExportModel(
     else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
-        counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
-        for (let i = node.level; i < 3; i += 1) counters[i] = 0;
+        const appendix = appendixOf(node.level, "appendix" in node && node.appendix === true);
+        if (appendix === undefined) {
+          counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
+          for (let i = node.level; i < 3; i += 1) counters[i] = 0;
+        }
         const runs = runsOf(node.children, notes);
         if (node.level === 1 && !titleSeen) {
           titleSeen = true;
@@ -516,7 +525,8 @@ export function buildExportModel(
         blocks.push({
           kind: "heading",
           level: node.level,
-          number: counters.slice(0, node.level).join("."),
+          number: appendix ?? counters.slice(0, node.level).join("."),
+          ...(appendix === undefined ? {} : { appendix: true as const }),
           runs,
           ...formatOf(node),
           ...anchored(node.id),
@@ -664,11 +674,17 @@ export function buildExportModel(
         break;
     }
   }
+  // The literature ends the work, before the appendices.
+  const first = blocks.findIndex((block) => block.kind === "heading" && block.appendix);
+  const end = first < 0 ? blocks.length : first;
   if (literature) {
-    blocks.push(...literatureBlocks(literature.entries, blocks, labels.literature));
+    const list = literatureBlocks(literature.entries, blocks.slice(0, end), labels.literature);
+    blocks.splice(end, 0, ...list);
   } else if (notes.references) {
-    for (const entry of notes.references.entries())
-      blocks.push({ kind: "paragraph", runs: [runOf(entry, [])] });
+    const list = notes.references
+      .entries()
+      .map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] }));
+    blocks.splice(end, 0, ...list);
   }
   return { title, blocks, ...(v5 ? { nativeLists: true } : {}) };
 }

@@ -1098,6 +1098,8 @@ export type HeadingNodeV5 = {
   level: HeadingLevel;
   layout?: BlockLayout;
   section?: DocumentSection;
+  /** The chapter is an appendix (v5 §2.23); only on level 1. */
+  appendix?: true;
   children: TextNodeV5[];
 };
 export type BulletItemNodeV5 = {
