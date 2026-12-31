@@ -8,7 +8,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // R-152: what is not shown in a procedure is itself on record. While a legal
 // hold stands, an administrator of the institution records that an item is
 // withheld: its kind, its date and the basis (app.record_withheld_item,
-// app.withheld_items; migration 20261231200000). The item, its text and any
+// app.withheld_items; migration 20261231220000). The item, its text and any
 // description have no field here, so nothing of a work can be sent or read.
 
 /** Lowercase UUID, as PostgreSQL writes uuid. */

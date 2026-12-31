@@ -163,9 +163,9 @@ describe("B. the closed body", () => {
     ["an assignment in capitals", `{"assignmentId":"${A1.toUpperCase()}"}`, false],
   ])("%s reaches the opener with the session's token", async (_name, body, start) => {
     await post(body);
-    // A client from before the field: its new work is v4.
+    // Without the field a new work is v5 too.
     expect(calls).toEqual([
-      { token: TOKEN, assignmentId: JSON.parse(body).assignmentId, start, maxVersion: 4 },
+      { token: TOKEN, assignmentId: JSON.parse(body).assignmentId, start, maxVersion: 5 },
     ]);
   });
 
@@ -372,7 +372,7 @@ describe("Ductus open-route: the route over the real opener", () => {
     });
     expect(answer.body).not.toMatch(/package|institution/i);
     expect(seen.map((q) => q.values)).toEqual([
-      [A1, false, 4],
+      [A1, false, 5],
       [A1],
       ["dokument-izmisljeni-1"],
       ["dokument-izmisljeni-1"],
@@ -467,7 +467,7 @@ describe("Ductus open-route: the route over the real opener", () => {
       const answer = await post(`{"assignmentId":"${A1}","start":true}`);
       expect(answer.status).toBe(200);
       expect(JSON.parse(answer.body).submitted).toBe(value);
-      expect(seen[0]?.values).toEqual([A1, true, 4]);
+      expect(seen[0]?.values).toEqual([A1, true, 5]);
     },
   );
 

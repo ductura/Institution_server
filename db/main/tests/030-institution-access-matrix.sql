@@ -1293,6 +1293,7 @@ SELECT bag_eq(
     'is_rubric_text(p_value jsonb, p_min integer, p_max integer, p_lines boolean)',
     'is_rubric_criteria(p_list jsonb)',
     'assignment_rubric_role(p_assignment_id uuid) definer',
+    'is_rubric_scale(p_scale jsonb, p_criteria jsonb)',
     'reject_work_template_change()',
     'reject_assignment_template_pin_update()',
     'reject_assignment_template_pin_change()',
@@ -2853,7 +2854,7 @@ FROM (VALUES
 ) AS c (role, result);
 -- R-152: the withheld items of a legal hold. The table has forced RLS and only
 -- its owner reaches it; the web role runs the two administrator RPCs. The rest
--- is in 566-withheld-item.sql.
+-- is in 573-withheld-item.sql.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
     AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),
   'R-152: withheld_item has forced RLS and no privilege outside its owner')
@@ -5082,6 +5083,7 @@ SELECT is_empty(
        'app.apply_milestone_template_to_work(text)',
        'app.read_assignment_milestones(uuid)', 'app.replace_assignment_milestones(uuid,jsonb)',
        'app.read_assignment_rubric_teacher(uuid)', 'app.read_assignment_rubric_student(uuid)',
+       'app.publish_scaled_assignment_rubric(uuid,integer,jsonb,jsonb)', 'app.read_assignment_rubric_scale(uuid,text)',
        'app.publish_assignment_rubric(uuid,integer,jsonb)', 'app.assignment_rubric_stats(uuid)', 'app.list_assignment_rubric_changes(uuid,text)',
        'app.read_work_template(text)', 'app.publish_work_template(text,integer,jsonb,jsonb,text)',
        'app.read_styled_work_template(text)', 'app.publish_styled_work_template(text,integer,jsonb,jsonb,text)',
@@ -6619,6 +6621,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.place_legal_hold(text,text,text)'), ('app.practice_entries(uuid)'), ('app.practice_placements()'),
   ('app.practice_signoffs(uuid)'), ('app.prepare_submission_receipt(uuid,text,text)'),
   ('app.public_receipt_verification(uuid,text)'), ('app.publish_assignment_rubric(uuid,integer,jsonb)'),
+  ('app.publish_scaled_assignment_rubric(uuid,integer,jsonb,jsonb)'), ('app.read_assignment_rubric_scale(uuid,text)'),
   ('app.assignment_rubric_stats(uuid)'), ('app.list_assignment_rubric_changes(uuid,text)'),
   ('app.publish_institution_config(integer,jsonb)'), ('app.publish_milestone_template(integer,boolean,jsonb)'),
   ('app.publish_thesis_form(text,text,text[],boolean)'),
