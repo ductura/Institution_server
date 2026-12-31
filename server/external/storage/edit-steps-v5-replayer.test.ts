@@ -552,6 +552,7 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
+  ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
 ];
 
 /** The canonical document v5 of a paragraph and these atoms. */
