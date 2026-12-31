@@ -274,3 +274,55 @@ describe("parseCommitEnvelope with the mark of steps not received (OPORAVAK-SLAN
     expect(parseCommitEnvelope(raw(tail))).toBeNull();
   });
 });
+
+describe("parseCommitEnvelope with the UTC offset of the device (R-169)", () => {
+  const envelope = {
+    documentId: "rad-izmisljeni-4",
+    clientTransactionId: "tx-izmisljena-4",
+    baseRevision: 7,
+    segments: [Buffer.from("{}").toString("base64")],
+    document: Buffer.from("{}").toString("base64"),
+  };
+  const resolution = { kind: "keep_local", conflictBaseRevision: 2 };
+  const text = (body: unknown) => new TextEncoder().encode(JSON.stringify(body));
+  const raw = (tail: string) =>
+    new TextEncoder().encode(JSON.stringify(envelope).replace(/}$/, `,${tail}}`));
+
+  it("reads the offset alone and beside the other two, and no key without it", () => {
+    for (const deviceUtcOffsetMinutes of [0, 120, -210, 345, 840, -720]) {
+      const alone = parseCommitEnvelope(text({ ...envelope, deviceUtcOffsetMinutes }));
+      expect(alone).toMatchObject({ documentId: "rad-izmisljeni-4", deviceUtcOffsetMinutes });
+      expect(alone).not.toHaveProperty("resolution");
+      expect(alone).not.toHaveProperty("stepsNotReceived");
+    }
+    expect(
+      parseCommitEnvelope(
+        text({ ...envelope, resolution, stepsNotReceived: true, deviceUtcOffsetMinutes: 60 }),
+      ),
+    ).toMatchObject({ resolution, stepsNotReceived: true, deviceUtcOffsetMinutes: 60 });
+    expect(
+      parseCommitEnvelope(text({ ...envelope, resolution, deviceUtcOffsetMinutes: 60 })),
+    ).toMatchObject({ resolution, deviceUtcOffsetMinutes: 60 });
+    expect(parseCommitEnvelope(text({ ...envelope, stepsNotReceived: true }))).not.toHaveProperty(
+      "deviceUtcOffsetMinutes",
+    );
+  });
+
+  it.each([
+    ["null", `"deviceUtcOffsetMinutes":null`],
+    ["a text", `"deviceUtcOffsetMinutes":"120"`],
+    ["the name of a zone", `"deviceUtcOffsetMinutes":"Europe/Zagreb"`],
+    ["no whole quarter of an hour", `"deviceUtcOffsetMinutes":61`],
+    ["a fraction", `"deviceUtcOffsetMinutes":7.5`],
+    ["more than +14:00", `"deviceUtcOffsetMinutes":855`],
+    ["less than -12:00", `"deviceUtcOffsetMinutes":-735`],
+    ["the offset written twice", `"deviceUtcOffsetMinutes":60,"deviceUtcOffsetMinutes":120`],
+    ["a zone beside it", `"deviceUtcOffsetMinutes":60,"timeZone":"Europe/Zagreb"`],
+    [
+      "a resolution whose base is written twice",
+      `"resolution":{"kind":"keep_local","conflictBaseRevision":9,"conflictBaseRevision":2},"deviceUtcOffsetMinutes":60`,
+    ],
+  ])("is no envelope with %s (422 invalid)", (_, tail) => {
+    expect(parseCommitEnvelope(raw(tail))).toBeNull();
+  });
+});

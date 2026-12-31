@@ -34,13 +34,14 @@ CREATE FUNCTION pg_temp.team(p_actor text, p_action text, p_team uuid DEFAULT NU
 $$;
 CREATE FUNCTION pg_temp.commit(p_actor text, p_request text, p_segment text, p_seq bigint, p_initial text, p_final text,
                                p_payload text, p_predecessor text, p_resolution jsonb DEFAULT NULL,
-                               p_not_received boolean DEFAULT false) RETURNS text
+                               p_not_received boolean DEFAULT false,
+                               p_offset integer DEFAULT NULL) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
-    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, %L::jsonb, %L::boolean)',
+    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, %L::jsonb, %L::boolean, %L::integer)',
     'pkg-a', p_request, p_seq - 1, pg_temp.sha(p_initial), pg_temp.sha(p_final),
     pg_temp.descriptor('pkg-a', 'doc-a', p_segment, p_seq, p_seq, 1, p_payload, p_predecessor, 123, 'session-' || p_actor)::text,
-    p_payload, 'synthetic://pkg-a/' || p_request, p_final, p_resolution::text, p_not_received))
+    p_payload, 'synthetic://pkg-a/' || p_request, p_final, p_resolution::text, p_not_received, p_offset))
 $$;
 
 -- The shared reads, each asked for all its rows as one text.
@@ -78,7 +79,7 @@ SELECT is(pg_temp.ask('ana', 'SELECT outcome FROM app.open_student_work({z1}, tr
 SELECT is(pg_temp.commit('ana', 'r-1', 'seg-1', 1, repeat('a', 64), 'prvi', repeat('1', 64), NULL), 'reserved', 'Ana writes revision 1');
 SELECT is(pg_temp.commit('dora', 'r-2', 'seg-2', 2, 'prvi', 'prvi drugi', repeat('2', 64), repeat('1', 64),
   '{"kind": "keep_local", "conflictBaseRevision": 0}'), 'reserved', 'Dora writes revision 2 over a conflict');
-SELECT is(pg_temp.commit('ana', 'r-3', 'seg-3', 3, 'prvi drugi', 'prvi treći', repeat('3', 64), repeat('2', 64), NULL, true), 'reserved', 'Ana writes revision 3');
+SELECT is(pg_temp.commit('ana', 'r-3', 'seg-3', 3, 'prvi drugi', 'prvi treći', repeat('3', 64), repeat('2', 64), NULL, true, 120), 'reserved', 'Ana writes revision 3');
 SELECT is(pg_temp.commit('ana', 'r-4', 'seg-4', 4, 'prvi treći', 'prvi', repeat('4', 64), repeat('3', 64)), 'reserved', 'Ana goes back to the text of revision 1');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.record_revision_restore('doc-a', 1) $$), 'recorded', 'and it is recorded as a restore');
 SELECT is(pg_temp.ask('ana', $$ SELECT 'ok' FROM collaboration.publish_live_state('doc-a', NULL, 'prvi') $$), 'ok', 'live');

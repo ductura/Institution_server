@@ -317,6 +317,20 @@ const COMMIT_REQUEST = {
           "retry sends the same mark, or none if the first had none (409 txid_reused otherwise).",
       }),
     ),
+    // R-169: the device minute in the segment is UTC; this says what the clock of the device showed.
+    deviceUtcOffsetMinutes: Type.Optional(
+      Type.Integer({
+        minimum: -720,
+        maximum: 840,
+        multipleOf: 15,
+        description:
+          "The UTC offset of the device's clock when it sealed the segment, in minutes east of " +
+          "UTC, never the name of a zone or a place. The record keeps it beside the new revision " +
+          "as the client's statement; it is not in the segment or the receipt and orders " +
+          "nothing. A retry sends the same value, or none if the first had none (409 " +
+          "txid_reused otherwise).",
+      }),
+    ),
   }),
 };
 
@@ -872,6 +886,27 @@ export const replay = defineRoute({
                 "client's own statement and names no cause, no number of steps and nothing of " +
                 "the writer. Present only when a segment of the page has it; the same for owner " +
                 "and teacher. Since 1.505.0.",
+            },
+          ),
+        ),
+        // R-169: per segment on this page whose commit carried the UTC offset of the device.
+        // Absent when no segment of the page has one.
+        deviceOffsets: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({
+              utcOffsetMinutes: Type.Integer({ minimum: -720, maximum: 840, multipleOf: 15 }),
+              statedBy: Type.Literal("client"),
+            }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose commit carried `deviceUtcOffsetMinutes`: " +
+                "what the client said the UTC offset of the device's clock was, in minutes. It " +
+                "labels the device minutes of the segment, names no zone or place, and never " +
+                "orders the record, which is ordered by its chain. A segment without it was " +
+                "sent without one. Present only when a segment of the page has it; the same " +
+                "for owner and teacher. Since 1.529.0.",
             },
           ),
         ),

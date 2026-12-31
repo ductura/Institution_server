@@ -66,6 +66,11 @@ export type EvidenceCommitRequest = {
    * absent when it states nothing.
    */
   stepsNotReceived?: true;
+  /**
+   * R-169: the UTC offset of the device's clock when it sealed the segment, in
+   * minutes (docs/contracts/device-utc-offset-v1.md); absent when it states none.
+   */
+  deviceUtcOffsetMinutes?: number;
 };
 
 export type EvidenceCommitRequestOutcome =
@@ -214,6 +219,20 @@ function revisionZeroOf(kind: "text" | "slides" | "spreadsheet", version: number
 }
 
 /**
+ * R-169: an offset a device can have, in minutes east of UTC: whole quarters of
+ * an hour from -12:00 to +14:00, as evidence.device_utc_offset takes it.
+ */
+export function isDeviceUtcOffsetMinutes(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= -720 &&
+    value <= 840 &&
+    value % 15 === 0
+  );
+}
+
+/**
  * F4-EDI-R05-SRV (B3): null, or exactly {kind: "keep_local",
  * conflictBaseRevision: M} with M an integer, 0 <= M < baseRevision. M equal
  * to baseRevision would be the revision the commit is written on, so no
@@ -291,7 +310,9 @@ async function prepareAndCommit(
     !(segment instanceof Uint8Array) ||
     !(document instanceof Uint8Array) ||
     !isRevisionResolution(resolution, baseRevision) ||
-    (request.stepsNotReceived !== undefined && request.stepsNotReceived !== true)
+    (request.stepsNotReceived !== undefined && request.stepsNotReceived !== true) ||
+    (request.deviceUtcOffsetMinutes !== undefined &&
+      !isDeviceUtcOffsetMinutes(request.deviceUtcOffsetMinutes))
   ) {
     return { status: "invalid" };
   }
@@ -548,6 +569,7 @@ async function prepareAndCommit(
           ? null
           : { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },
       stepsNotReceived,
+      deviceUtcOffsetMinutes: request.deviceUtcOffsetMinutes ?? null,
     },
     signing,
   );

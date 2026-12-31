@@ -106,6 +106,19 @@ describe("P4 parseCommitEnvelope fuzz", () => {
     },
   );
 
+  test.prop([envelope, fc.oneof(fc.integer({ min: -60, max: 60 }), fc.jsonValue())])(
+    "R-169: the UTC offset of the device is read only as a quarter of an hour in range",
+    (e, value) => {
+      const minutes = typeof value === "number" ? value * 15 : value;
+      const parsed = parse({ ...body(e), deviceUtcOffsetMinutes: minutes });
+      // JSON has no negative zero, so the sent text decides.
+      const sent = JSON.parse(JSON.stringify(minutes)) as unknown;
+      const valid = typeof sent === "number" && sent % 15 === 0 && sent >= -720 && sent <= 840;
+      if (valid) expect(parsed?.deviceUtcOffsetMinutes).toBe(sent);
+      else expect(parsed).toBeNull();
+    },
+  );
+
   test.prop([envelope, fc.constantFrom(...KEYS)])(
     "N-19: a key written twice is refused, whatever its two values",
     (e, key) => {

@@ -252,6 +252,8 @@ describe("createEvidenceService().commit", () => {
       null,
       // OPORAVAK-SLANJA: the client stated nothing about steps not received.
       false,
+      // No device offset in the commit (R-169).
+      null,
     ]);
   });
 
@@ -309,6 +311,16 @@ describe("createEvidenceService().commit", () => {
         expect(payloads.putImmutable).not.toHaveBeenCalled();
       }
     });
+  });
+
+  it("passes the UTC offset of the device to the commit, and null without one (R-169)", async () => {
+    const { run, queries } = setup();
+    for (const offset of [120, -210, 0, 840, -720]) await run({ deviceUtcOffsetMinutes: offset });
+    await run({});
+    const commits = queries.filter((q) => q.kind === "commit").map((q) => q.values);
+    expect(commits.map((values) => values[12])).toEqual([120, -210, 0, 840, -720, null]);
+    // It is beside the segment: every commit carries the same descriptor.
+    expect(new Set(commits.map((values) => values[5])).size).toBe(1);
   });
 
   it("writes nothing for a known idempotency key and names the object it stored before", async () => {
@@ -485,6 +497,12 @@ describe("createEvidenceService().commit", () => {
       `a mark of steps not received that is ${JSON.stringify(mark)}`,
       { stepsNotReceived: mark as unknown as true },
     ]),
+    ...[855, -735, 61, 7.5, Number.NaN, null, "120", true].map(
+      (offset): [string, Partial<EvidenceCommitRequest>] => [
+        `a UTC offset of the device that is ${String(offset)} (${typeof offset})`,
+        { deviceUtcOffsetMinutes: offset as unknown as number },
+      ],
+    ),
   ] as [string, Partial<EvidenceCommitRequest>][])(
     "refuses %s as invalid before reading any state",
     async (_, change) => {

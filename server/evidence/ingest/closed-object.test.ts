@@ -43,6 +43,23 @@ describe("parseClosedJsonObject", () => {
     expect(parse(text)).toBeNull();
   });
 
+  it("R-169: takes any of the optional keys, each once, and still no unknown key", () => {
+    const read = (text: string) =>
+      parseClosedJsonObject(new TextEncoder().encode(text), KEYS, ["x", "y"]);
+    const base = `"documentId":"${A}","from":1`;
+    expect(read(`{${base}}`)).toEqual({ documentId: A, from: 1 });
+    expect(read(`{"y":2,${base}}`)).toEqual({ documentId: A, from: 1, y: 2 });
+    expect(read(`{${base},"y":2,"x":null}`)).toEqual({ documentId: A, from: 1, x: null, y: 2 });
+    for (const text of [
+      `{${base},"x":1,"x":2}`,
+      `{${base},"x":1,"z":2}`,
+      `{"from":1,"x":1}`,
+      `{"documentId":"${A}","x":1,"y":2}`,
+    ]) {
+      expect(read(text)).toBeNull();
+    }
+  });
+
   it("B4: a byte order mark and invalid UTF-8 are null, never skipped or replaced", () => {
     const body = new TextEncoder().encode(`{"documentId":"${A}","from":1}`);
     expect(parseClosedJsonObject(new Uint8Array([0xef, 0xbb, 0xbf, ...body]), KEYS)).toBeNull();

@@ -68,6 +68,7 @@ describe("server/evidence public interface", () => {
       "diffBlocks",
       "handleSubmissionRequest",
       "isCheckpointOrigin",
+      "isDeviceUtcOffsetMinutes",
       "isReplayDocumentId",
       "isRevisionResolution",
       "nightlyChainCheckJob",

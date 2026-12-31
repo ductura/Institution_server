@@ -59,7 +59,12 @@
 // carried it, the client's statement that earlier steps were not received
 // (`stepsNotReceived`), read as the resolutions. A page without one has no
 // such key.
+//
+// R-169: the same way, `deviceOffsets` names the UTC offset of the device for
+// each segment whose commit carried one. It only labels the device minute that
+// is in the segment; the order stays that of the chain.
 import type {
+  ReplayDeviceOffsetReader,
   ReplayHead,
   ReplayResolutionReader,
   ReplayRestoreReader,
@@ -141,6 +146,8 @@ export type ReplayReaderDeps = {
   readonly suggestions: ReplaySuggestionReader;
   /** Bound to the same session as `source`; the segments with the client's statement. */
   readonly stepsNotReceived: ReplayStepsNotReceivedReader;
+  /** Bound to the same session as `source`; the segments with the UTC offset of the device. */
+  readonly deviceOffsets: ReplayDeviceOffsetReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
@@ -215,6 +222,11 @@ export type ReplayPage = {
    * earlier steps were not received; absent when no segment of the page has it.
    */
   stepsNotReceived?: Record<string, { statedBy: "client" }>;
+  /**
+   * Per segment on this page whose commit carried the UTC offset of the device,
+   * in minutes; absent when no segment of the page has it.
+   */
+  deviceOffsets?: Record<string, { utcOffsetMinutes: number; statedBy: "client" }>;
 };
 
 export type ReplayUnavailableReason =
@@ -230,6 +242,7 @@ export type ReplayUnavailableReason =
   | "sessions_unavailable"
   | "suggestions_unavailable"
   | "steps_not_received_unavailable"
+  | "device_offsets_unavailable"
   | "start_missing";
 
 export type ReplayReadResult =
@@ -351,7 +364,9 @@ export type ReplayPageRead =
 export async function readPage(
   deps:
     | ReplayReaderDeps
-    | (Omit<ReplayReaderDeps, "sessions" | "stepsNotReceived"> & { readonly sessions: null }),
+    | (Omit<ReplayReaderDeps, "sessions" | "stepsNotReceived" | "deviceOffsets"> & {
+        readonly sessions: null;
+      }),
   documentId: string,
   from: number,
   pin: ReplayHead | null,
@@ -592,6 +607,25 @@ export async function readPage(
     if (notReceived.length > 0) {
       page.stepsNotReceived = Object.fromEntries(
         notReceived.map((mark) => [mark.segmentHash, { statedBy: mark.statedBy }]),
+      );
+    }
+
+    // R-169: as the statements above, and before the sessions for the same reason.
+    let clocks;
+    try {
+      clocks = await deps.deviceOffsets.readDeviceOffsets(documentId);
+    } catch {
+      return unavailable("device_offsets_unavailable");
+    }
+    if (clocks.status === "unauthenticated") return { status: "unauthenticated" };
+    if (clocks.status !== "found") return unavailable("device_offsets_unavailable");
+    const offsets = clocks.marks.filter((mark) => onPage.has(mark.segmentHash));
+    if (offsets.length > 0) {
+      page.deviceOffsets = Object.fromEntries(
+        offsets.map(({ segmentHash, utcOffsetMinutes, statedBy }) => [
+          segmentHash,
+          { utcOffsetMinutes, statedBy },
+        ]),
       );
     }
   }

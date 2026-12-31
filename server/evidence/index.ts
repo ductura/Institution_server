@@ -5,6 +5,7 @@ export {
   type EvidenceCommitRequest,
   type EvidenceCommitRequestOutcome,
   type EvidenceService,
+  isDeviceUtcOffsetMinutes,
   isRevisionResolution,
 } from "./service.ts";
 // The closed JSON object of an evidence body, a repeated key refused (M3.1, N-19).

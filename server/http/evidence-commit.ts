@@ -14,6 +14,7 @@ import {
   type EvidenceCommitRequest,
   type EvidenceCommitRequestOutcome,
   type EvidenceService,
+  isDeviceUtcOffsetMinutes,
   isRevisionResolution,
   MAX_COMMIT_REQUEST_BYTES,
   objectKeysWritten,
@@ -45,16 +46,12 @@ export const COMMIT_TIMEOUT_MS = 60_000;
 /** Seconds until a client asks again for a receipt the worker has not signed yet. */
 const PENDING_RETRY_AFTER = "2";
 const KEYS = ["documentId", "clientTransactionId", "baseRevision", "segments", "document"];
-/** F4-EDI-R05-SRV (B3): the same envelope with the resolution of a conflict. */
-const RESOLVED_KEYS = [...KEYS, "resolution"];
-/** OPORAVAK-SLANJA: either envelope with the mark that earlier steps were not received. */
-const MARK_KEY = "stepsNotReceived";
-const ENVELOPES = [
-  { keys: KEYS, resolved: false, marked: false },
-  { keys: RESOLVED_KEYS, resolved: true, marked: false },
-  { keys: [...KEYS, MARK_KEY], resolved: false, marked: true },
-  { keys: [...RESOLVED_KEYS, MARK_KEY], resolved: true, marked: true },
-] as const;
+/**
+ * What a client may add, each alone or beside the others: the resolution of a
+ * conflict (F4-EDI-R05-SRV B3), the mark that earlier steps were not received
+ * (OPORAVAK-SLANJA) and the UTC offset of the device (R-169).
+ */
+const OPTIONAL_KEYS = ["resolution", "stepsNotReceived", "deviceUtcOffsetMinutes"];
 // Linear on purpose: the grouped pattern of Ductus backtracks in V8 and throws
 // on a string of some 4.5 M characters, which the body limit still admits (a
 // 500 instead of a closed answer). The encode-back check below still fixes
@@ -93,14 +90,10 @@ function strictBase64(value: unknown): Uint8Array | null {
  * `resolution` (F4-EDI-R05-SRV B3) it is exactly {kind: "keep_local",
  * conflictBaseRevision: M}, 0 <= M < baseRevision, each key written once. With
  * `stepsNotReceived` (OPORAVAK-SLANJA) it is exactly true; no mark is no key.
+ * `deviceUtcOffsetMinutes` (R-169) is an offset a device can have; none is no key.
  */
 export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | null {
-  let body: Record<string, unknown> | null = null;
-  let form: (typeof ENVELOPES)[number] = ENVELOPES[0];
-  for (form of ENVELOPES) {
-    body = parseClosedObject(bytes, form.keys);
-    if (body !== null) break;
-  }
+  const body = parseClosedObject(bytes, KEYS, OPTIONAL_KEYS);
   if (body === null) return null;
   const { documentId, clientTransactionId, baseRevision, segments, document } = body;
   if (
@@ -116,21 +109,25 @@ export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | 
   const segment = strictBase64(segments[0]);
   const snapshot = strictBase64(document);
   if (segment === null || snapshot === null) return null;
-  if (form.marked && body[MARK_KEY] !== true) return null;
+  const marked = "stepsNotReceived" in body;
+  if (marked && body.stepsNotReceived !== true) return null;
+  const offset = body.deviceUtcOffsetMinutes;
+  if ("deviceUtcOffsetMinutes" in body && !isDeviceUtcOffsetMinutes(offset)) return null;
   const request = {
     documentId,
     clientTransactionId,
     baseRevision,
     segment,
     document: snapshot,
-    ...(form.marked ? { stepsNotReceived: true as const } : {}),
+    ...(marked ? { stepsNotReceived: true as const } : {}),
+    ...(isDeviceUtcOffsetMinutes(offset) ? { deviceUtcOffsetMinutes: offset } : {}),
   };
-  if (!form.resolved) return request;
+  if (!("resolution" in body)) return request;
   const resolution = body.resolution;
   if (resolution === null || !isRevisionResolution(resolution, baseRevision)) return null;
   // The keys of the envelope and two of the resolution, and no other object:
   // a key written twice inside the resolution, which JSON.parse drops, is refused.
-  if (objectKeysWritten(bytes) !== form.keys.length + 2) return null;
+  if (objectKeysWritten(bytes) !== Object.keys(body).length + 2) return null;
   return {
     ...request,
     resolution: { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },

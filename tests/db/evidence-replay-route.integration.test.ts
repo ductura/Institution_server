@@ -786,6 +786,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     const old = await replay({ documentId, from: 0 }, tokens.ana);
     expect(old.status).toBe(200);
     expect("stepsNotReceived" in old.body).toBe(false);
+    expect("deviceOffsets" in old.body).toBe(false);
     const { segmentHash, segmentCount } = old.body.head as {
       segmentHash: string;
       segmentCount: number;
@@ -825,6 +826,8 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
         segments: [Buffer.from(marked, "utf8").toString("base64")],
         document: Buffer.from(after, "utf8").toString("base64"),
         stepsNotReceived: true,
+        // R-169: the same commit from a device whose clock stands at -3:30.
+        deviceUtcOffsetMinutes: -210,
       },
       tokens.ana,
     );
@@ -834,19 +837,26 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     const owner = await replay({ documentId, from: 0 }, tokens.ana);
     const teacher = await replay({ documentId, from: 0 }, tokens.vesna);
     expect(owner.body.stepsNotReceived).toEqual(statement);
+    const offsets = { [sha256(marked)]: { statedBy: "client", utcOffsetMinutes: -210 } };
+    expect(owner.body.deviceOffsets).toEqual(offsets);
     expect(owner.body.segments).toEqual([...(old.body.segments as string[]), marked]);
     expect(teacher.text).toBe(owner.text);
     expect(owner.text).toBe(canonicalizeJcs(owner.body));
     // The page that starts at the segment has it for both; a page pinned before it has no key.
     const tail = { documentId, from: segmentCount, head: owner.body.head };
     const later = await replay(tail, tokens.vesna);
-    expect(later.body).toMatchObject({ segments: [marked], stepsNotReceived: statement });
+    expect(later.body).toMatchObject({
+      segments: [marked],
+      stepsNotReceived: statement,
+      deviceOffsets: offsets,
+    });
     expect((await replay(tail, tokens.ana)).text).toBe(later.text);
     if (segmentCount > 1) {
       const pinned = { documentId, from: 1, head: old.body.head };
       const earlier = await replay(pinned, tokens.vesna);
       expect(earlier.status).toBe(200);
       expect("stepsNotReceived" in earlier.body).toBe(false);
+      expect("deviceOffsets" in earlier.body).toBe(false);
     }
     // Whoever may not see the work gets the answer of a missing one, without the statement.
     const missing = await replay({ documentId: `missing-${suffix}`, from: 0 }, tokens.ana);

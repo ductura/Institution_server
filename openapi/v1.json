@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.528.0",
+    "version": "1.529.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -13530,7 +13530,14 @@
                       "conflictBaseRevision": { "minimum": 0, "maximum": 9007199254740989, "type": "integer" }
                     }
                   },
-                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" }
+                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" },
+                  "deviceUtcOffsetMinutes": {
+                    "minimum": -720,
+                    "maximum": 840,
+                    "multipleOf": 15,
+                    "description": "The UTC offset of the device's clock when it sealed the segment, in minutes east of UTC, never the name of a zone or a place. The record keeps it beside the new revision as the client's statement; it is not in the segment or the receipt and orders nothing. A retry sends the same value, or none if the first had none (409 txid_reused otherwise).",
+                    "type": "integer"
+                  }
                 }
               }
             }
@@ -14076,7 +14083,14 @@
                       "conflictBaseRevision": { "minimum": 0, "maximum": 9007199254740989, "type": "integer" }
                     }
                   },
-                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" }
+                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" },
+                  "deviceUtcOffsetMinutes": {
+                    "minimum": -720,
+                    "maximum": 840,
+                    "multipleOf": 15,
+                    "description": "The UTC offset of the device's clock when it sealed the segment, in minutes east of UTC, never the name of a zone or a place. The record keeps it beside the new revision as the client's statement; it is not in the segment or the receipt and orders nothing. A retry sends the same value, or none if the first had none (409 txid_reused otherwise).",
+                    "type": "integer"
+                  }
                 }
               }
             }
@@ -14622,7 +14636,14 @@
                       "conflictBaseRevision": { "minimum": 0, "maximum": 9007199254740989, "type": "integer" }
                     }
                   },
-                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" }
+                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" },
+                  "deviceUtcOffsetMinutes": {
+                    "minimum": -720,
+                    "maximum": 840,
+                    "multipleOf": 15,
+                    "description": "The UTC offset of the device's clock when it sealed the segment, in minutes east of UTC, never the name of a zone or a place. The record keeps it beside the new revision as the client's statement; it is not in the segment or the receipt and orders nothing. A retry sends the same value, or none if the first had none (409 txid_reused otherwise).",
+                    "type": "integer"
+                  }
                 }
               }
             }
@@ -16692,6 +16713,22 @@
                           "type": "object",
                           "required": ["statedBy"],
                           "properties": {
+                            "statedBy": { "const": "client", "type": "string" }
+                          }
+                        }
+                      }
+                    },
+                    "deviceOffsets": {
+                      "additionalProperties": false,
+                      "description": "Per segment hash on this page whose commit carried `deviceUtcOffsetMinutes`: what the client said the UTC offset of the device's clock was, in minutes. It labels the device minutes of the segment, names no zone or place, and never orders the record, which is ordered by its chain. A segment without it was sent without one. Present only when a segment of the page has it; the same for owner and teacher. Since 1.529.0.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9a-f]{64}$": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["utcOffsetMinutes", "statedBy"],
+                          "properties": {
+                            "utcOffsetMinutes": { "minimum": -720, "maximum": 840, "multipleOf": 15, "type": "integer" },
                             "statedBy": { "const": "client", "type": "string" }
                           }
                         }

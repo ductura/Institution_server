@@ -42,13 +42,15 @@ function topLevelKeys(text: string): string[] {
 }
 
 /**
- * A JSON object with exactly the given keys, each written once, from strict
+ * A JSON object with exactly the given keys, and of the optional ones any or
+ * none, each written once, from strict
  * UTF-8: a byte order mark stays a character and fails the parse. Anything
  * else is null; the caller answers it with a closed code and never echoes it.
  */
 export function parseClosedJsonObject(
   bytes: Uint8Array,
   keys: readonly string[],
+  optional: readonly string[] = [],
 ): Record<string, unknown> | null {
   let text: string;
   let value: unknown;
@@ -60,7 +62,8 @@ export function parseClosedJsonObject(
   }
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   const own = Object.keys(value);
-  if (own.length !== keys.length || !keys.every((key) => own.includes(key))) return null;
+  if (!keys.every((key) => own.includes(key))) return null;
+  if (!own.every((key) => keys.includes(key) || optional.includes(key))) return null;
   // Equal counts: the text names no key twice, so no value was dropped.
   if (topLevelKeys(text).length !== own.length) return null;
   return value as Record<string, unknown>;

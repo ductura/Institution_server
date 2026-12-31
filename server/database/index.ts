@@ -564,6 +564,15 @@ export {
   createReplaySuggestionReader,
 } from "./replay-source.ts";
 export { sessionTeamDocumentChanges, teamDocumentChangesResult } from "./team-document-changes.ts";
+export type {
+  ReplayDeviceOffsetMark,
+  ReplayDeviceOffsetReader,
+  ReplayDeviceOffsetsResult,
+} from "./replay-device-offsets/index.ts";
+export {
+  createReplayDeviceOffsetReader,
+  deviceOffsetsResult,
+} from "./replay-device-offsets/index.ts";
 export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
 export type {
   ReplayStepsNotReceivedMark,

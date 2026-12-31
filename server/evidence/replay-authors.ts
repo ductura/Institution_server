@@ -44,7 +44,7 @@ export type ReplayPersonSession = ReplaySession & { person: string };
 
 export type ReplayAuthorsPage = Omit<
   ReplayPage,
-  "replayFormat" | "sessions" | "arrivals" | "stepsNotReceived"
+  "replayFormat" | "sessions" | "arrivals" | "stepsNotReceived" | "deviceOffsets"
 > & {
   replayFormat: typeof REPLAY_AUTHORS_FORMAT;
   notice: "not_authorship_evidence";
@@ -128,7 +128,10 @@ export async function attributeRecord(
   return { persons: [...people.values()].sort(byName), authors, sessions };
 }
 
-export type ReplayAuthorsReaderDeps = Omit<ReplayReaderDeps, "sessions" | "stepsNotReceived"> & {
+export type ReplayAuthorsReaderDeps = Omit<
+  ReplayReaderDeps,
+  "sessions" | "stepsNotReceived" | "deviceOffsets"
+> & {
   readonly authors: ReplayAuthorReader;
 };
 

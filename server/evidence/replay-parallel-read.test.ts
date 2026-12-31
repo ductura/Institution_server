@@ -227,6 +227,7 @@ function read(
       stepsNotReceived: {
         readStepsNotReceived: async () => ({ status: "found", marks: [] }),
       },
+      deviceOffsets: { readDeviceOffsets: async () => ({ status: "found", marks: [] }) },
     },
     DOCUMENT,
     from,

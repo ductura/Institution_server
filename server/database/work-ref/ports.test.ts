@@ -32,6 +32,7 @@ import {
   createReplayStepsNotReceivedReader,
   createSummaryStepsNotReceivedReader,
 } from "../replay-steps-not-received/index.ts";
+import { createReplayDeviceOffsetReader } from "../replay-device-offsets/index.ts";
 import { createReportExclusions } from "../report-exclusions/index.ts";
 import { createSimilarityExclusions } from "../work-similarity/index.ts";
 import { createReviewFlagsReader } from "../review-flags/index.ts";
@@ -179,6 +180,9 @@ const ACTS: readonly Act[] = [
   }),
   ...port("replay steps not received", (w) => createReplayStepsNotReceivedReader(w, "t"), {
     read: (s) => s.readStepsNotReceived(LABEL),
+  }),
+  ...port("replay device offsets", (w) => createReplayDeviceOffsetReader(w, "t"), {
+    read: (s) => s.readDeviceOffsets(LABEL),
   }),
   ...port(
     "summary steps not received",

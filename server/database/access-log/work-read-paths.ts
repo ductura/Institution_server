@@ -178,6 +178,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-steps-not-received/index.ts"],
   },
   {
+    // R-169: each segment of the record with the UTC offset the client stated.
+    fn: "app.read_replay_device_offsets",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/558-replay-device-offsets.sql",
+    callers: ["server/database/replay-device-offsets/index.ts"],
+  },
+  {
     // R-13-SRV: where the comments and the declarations stand in the replay, never their text.
     fn: "app.read_replay_moments",
     returns: "content",

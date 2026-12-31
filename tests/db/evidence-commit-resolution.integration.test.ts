@@ -222,6 +222,8 @@ type Step = {
   snapshot?: string;
   /** The client states that earlier steps from its device were not received (OPORAVAK-SLANJA). */
   stepsNotReceived?: boolean;
+  /** The UTC offset of the device's clock, in minutes (R-169). */
+  deviceUtcOffsetMinutes?: number;
 };
 
 /** The input the route builds after it verified the bytes; the segment hash is invented. */
@@ -258,6 +260,9 @@ function inputOf(context: EvidenceCommitContext, work: Work, step: Step): Eviden
     aiTransferLinks: null,
     resolution: null,
     ...(step.stepsNotReceived === undefined ? {} : { stepsNotReceived: step.stepsNotReceived }),
+    ...(step.deviceUtcOffsetMinutes === undefined
+      ? {}
+      : { deviceUtcOffsetMinutes: step.deviceUtcOffsetMinutes }),
   };
 }
 
@@ -713,5 +718,44 @@ describe("the mark that earlier steps were not received (OPORAVAK-SLANJA)", () =
       expect(other.outcome).toEqual({ status: "txid_reused" });
     }
     expect(await marksOf(work)).toEqual([{ revision: 2, statedBy: "client" }]);
+  });
+});
+
+// R-169: the clock of the device is only labelled; the revision takes its place
+// by the chain, whatever the offsets say.
+describe("the UTC offset of the device (R-169)", () => {
+  const offsetsOf = (work: Work) =>
+    rows<{ revision: number; minutes: number; statedBy: string }>(
+      `SELECT revision::int AS "revision", utc_offset_minutes AS "minutes", stated_by AS "statedBy"
+         FROM evidence.device_utc_offset WHERE document_id = $1 ORDER BY revision`,
+      [work.documentId],
+    );
+
+  it("stores the offset with the accepted revision, and a retry must send the same", async () => {
+    const work = await openWork("zora", id.z2);
+    const first = onHead(start(work), `tx-${suffix}-zora-pomak-1`, "Izmišljeni tekst u zoni +14");
+    const east = await commit("zora", work, { ...first, deviceUtcOffsetMinutes: 840 });
+    expect(committed(east.outcome).revision).toBe(1);
+    const second = onHead(
+      headAfter(east),
+      `tx-${suffix}-zora-pomak-2`,
+      "Izmišljeni tekst u zoni -3:30",
+    );
+    const west = await commit("zora", work, { ...second, deviceUtcOffsetMinutes: -210 });
+    expect(committed(west.outcome).revision).toBe(2);
+    const stored = [
+      { revision: 1, minutes: 840, statedBy: "client" },
+      { revision: 2, minutes: -210, statedBy: "client" },
+    ];
+    expect(await offsetsOf(work)).toEqual(stored);
+    expectUnbrokenFromZero(await chainOf(work), 2);
+
+    const again = await commit("zora", work, { ...second, deviceUtcOffsetMinutes: -210 });
+    expect(again.outcome).toMatchObject({ status: "duplicate", revision: 2 });
+    for (const change of [{}, { deviceUtcOffsetMinutes: 0 }]) {
+      const other = await commit("zora", work, { ...second, ...change });
+      expect(other.outcome).toEqual({ status: "txid_reused" });
+    }
+    expect(await offsetsOf(work)).toEqual(stored);
   });
 });

@@ -58,3 +58,5 @@ Migracija `20261228090000_replay_arrivals` dodaje `app.read_replay_sessions_with
 Pristup bilježi postojeća funkcija `app.read_replay_sessions` pozivom `audit.record_work_opening`. Kad nastavnik čita primitke, u `audit.access_log` nastaje jedan redak vrste `replay` za istu ustanovu, dokument, čitatelja i petominutni interval. Ponovljeno čitanje u tom intervalu ne dodaje redak. Vlasnikovo čitanje i odbijen pristup ne ostavljaju takav zapis. To provjerava `db/main/tests/327-replay-sessions.sql` prije ostalih čitanja reprodukcije.
 
 Prije poslužitelja treba objaviti klijent koji prihvaća neobvezno polje `arrivals`. Stariji klijent koji odbija nepoznata polja ne može pročitati prošireni odgovor.
+
+Pomak sata uređaja od UTC-a stoji zasebno, u polju `deviceOffsets` (API 1.529.0, `device-utc-offset-v1.md`).

@@ -12,6 +12,7 @@ import { type RouteContract, ROUTES } from "../contracts/index.ts";
 import {
   type ActorReader,
   createReplayAuthorReader,
+  createReplayDeviceOffsetReader,
   createReplayResolutionReader,
   createReplayRestoreReader,
   createReplaySessionReader,
@@ -181,8 +182,9 @@ export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route
   return replayRoute(REPLAY, options, (token, { documentId, from, pin }) => {
     const sessions = createReplaySessionReader(options.withActor, token);
     const stepsNotReceived = createReplayStepsNotReceivedReader(options.withActor, token);
+    const deviceOffsets = createReplayDeviceOffsetReader(options.withActor, token);
     return readReplayPage(
-      { ...pageDeps(options, token), sessions, stepsNotReceived },
+      { ...pageDeps(options, token), sessions, stepsNotReceived, deviceOffsets },
       documentId,
       from,
       pin,

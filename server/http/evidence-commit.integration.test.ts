@@ -514,3 +514,23 @@ describe("C12. the mark of steps not received (OPORAVAK-SLANJA)", () => {
     },
   );
 });
+
+describe("C13. the UTC offset of the device (R-169)", () => {
+  it("hands the offset to the service, and none for a body without one", async () => {
+    next = async () => ({ status: "committed", revision: 5, signedReceipt: {} as never });
+    expect((await post(envelope({ deviceUtcOffsetMinutes: -210 }))).status).toBe(200);
+    await post(JSON.stringify(GOOD_BODY));
+    expect(calls.map((call) => call.request.deviceUtcOffsetMinutes)).toEqual([-210, undefined]);
+    expect("deviceUtcOffsetMinutes" in calls[1]!.request).toBe(false);
+  });
+
+  it.each([[null], ["120"], [61], [900]])(
+    "%s is 422 invalid and never reaches the service",
+    async (value) => {
+      const answer = await post(envelope({ deviceUtcOffsetMinutes: value }));
+      expect(answer.status).toBe(422);
+      expect(JSON.parse(answer.body)).toEqual({ status: "invalid" });
+      expect(calls).toEqual([]);
+    },
+  );
+});

@@ -17,6 +17,8 @@ import type {
   ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
+  ReplayDeviceOffsetReader,
+  ReplayDeviceOffsetsResult,
   ReplayStepsNotReceivedReader,
   ReplayStepsNotReceivedResult,
   ReplaySuggestionEvent,
@@ -245,6 +247,18 @@ function stepsNotReceivedOf(answer: ReplayStepsNotReceivedResult) {
   } satisfies ReplayStepsNotReceivedReader;
 }
 const NONE_STATED = stepsNotReceivedOf({ status: "found", marks: [] });
+
+/** R-169: a reader of the UTC offsets of the device that answers `answer`, for DOCUMENT only. */
+function deviceOffsetsOf(answer: ReplayDeviceOffsetsResult) {
+  return {
+    readDeviceOffsets: vi.fn(async (documentId: string) =>
+      documentId === DOCUMENT
+        ? structuredClone(answer)
+        : ({ status: "found", marks: [] } as ReplayDeviceOffsetsResult),
+    ),
+  } satisfies ReplayDeviceOffsetReader;
+}
+const NO_OFFSETS = deviceOffsetsOf({ status: "found", marks: [] });
 /** The one session of a first page of `count` built segments. */
 const oneSession = (count: number) => [
   { number: 1, firstIndex: 0, lastIndex: count - 1, startedAt: MINUTE, endedAt: MINUTE },
@@ -267,9 +281,19 @@ async function page(
   suggestions: ReplaySuggestionReader = NO_SUGGESTIONS,
   restores: ReplayRestoreReader = NO_RESTORES,
   stepsNotReceived: ReplayStepsNotReceivedReader = NONE_STATED,
+  deviceOffsets: ReplayDeviceOffsetReader = NO_OFFSETS,
 ) {
   const result = await readReplayPage(
-    { source, payloads, resolutions, sessions, suggestions, restores, stepsNotReceived },
+    {
+      source,
+      payloads,
+      resolutions,
+      sessions,
+      suggestions,
+      restores,
+      stepsNotReceived,
+      deviceOffsets,
+    },
     DOCUMENT,
     from,
     pin,
@@ -329,6 +353,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
         suggestions: NO_SUGGESTIONS,
         restores: NO_RESTORES,
         stepsNotReceived: NONE_STATED,
+        deviceOffsets: NO_OFFSETS,
       },
       DOCUMENT,
       0,
@@ -343,6 +368,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
         suggestions: NO_SUGGESTIONS,
         restores: NO_RESTORES,
         stepsNotReceived: NONE_STATED,
+        deviceOffsets: NO_OFFSETS,
       },
       DOCUMENT,
       0,
@@ -436,6 +462,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
           suggestions: NO_SUGGESTIONS,
           restores: NO_RESTORES,
           stepsNotReceived: NONE_STATED,
+          deviceOffsets: NO_OFFSETS,
         },
         " doc",
         0,
@@ -839,6 +866,7 @@ describe("isReplayDocumentId (DAN-818)", () => {
             suggestions: NO_SUGGESTIONS,
             restores: NO_RESTORES,
             stepsNotReceived: NONE_STATED,
+            deviceOffsets: NO_OFFSETS,
           },
           documentId,
           0,
@@ -2071,19 +2099,36 @@ describe("readReplayPage with the client's statement of a segment (OPORAVAK-SLAN
             };
           }),
         },
+        {
+          readDeviceOffsets: vi.fn(async (): Promise<ReplayDeviceOffsetsResult> => {
+            const marked = record.hashes[1] as string;
+            return {
+              status: "found",
+              marks: visible("offsets").includes(marked)
+                ? [{ segmentHash: marked, utcOffsetMinutes: 120, statedBy: "client" }]
+                : [],
+            };
+          }),
+        },
       );
       return { order, result };
     };
 
-    const uncut = await readWithCut(4);
-    expect(uncut.order).toStrictEqual(["source", "statements", "suggestions", "sessions"]);
+    const uncut = await readWithCut(5);
+    expect(uncut.order).toStrictEqual([
+      "source",
+      "statements",
+      "offsets",
+      "suggestions",
+      "sessions",
+    ]);
     expect(uncut.result.status === "ok" && uncut.result.page.stepsNotReceived).toStrictEqual({
       [record.hashes[1] as string]: { statedBy: "client" },
     });
     expect(
       uncut.result.status === "ok" && Object.keys(uncut.result.page.suggestions),
     ).toStrictEqual([record.hashes[1]]);
-    for (const cutAt of [1, 2, 3]) {
+    for (const cutAt of [1, 2, 3, 4]) {
       expect((await readWithCut(cutAt)).result).toStrictEqual({ status: "record_changed" });
     }
   });
@@ -2105,6 +2150,116 @@ describe("readReplayPage with the client's statement of a segment (OPORAVAK-SLAN
     expect(
       await read(record, store, {
         readStepsNotReceived: vi.fn(async () => {
+          throw new Error("connection lost");
+        }),
+      }),
+    ).toStrictEqual(failed);
+  });
+});
+
+describe("readReplayPage with the UTC offset of the device (R-169)", () => {
+  const offsetsOf = (...marks: [string | undefined, number][]) =>
+    deviceOffsetsOf({
+      status: "found",
+      marks: marks.map(([hash, utcOffsetMinutes]) => ({
+        segmentHash: hash as string,
+        utcOffsetMinutes,
+        statedBy: "client",
+      })),
+    });
+  const read = (
+    record: Stored,
+    store: InstitutionEvidencePayloadReader,
+    reader: ReplayDeviceOffsetReader,
+    from = 0,
+    pin: EvidenceChainHeadV2 | null = null,
+    source: ReplaySource = sourceOf(found(record.hashes)),
+  ) =>
+    page(
+      source,
+      store,
+      from,
+      pin,
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      NO_RESTORES,
+      NONE_STATED,
+      reader,
+    );
+
+  it("labels the segments that have one, zero included, and never orders the record by it", async () => {
+    const record = await buildRecord([{}, {}, {}, {}]);
+    const store = await storeOf(record);
+    // The later the segment, the earlier its device clock stands; the chain decides all the same.
+    const reader = offsetsOf(
+      [record.hashes[3], -210],
+      [record.hashes[1], 0],
+      [record.hashes[0], 840],
+    );
+    const result = await read(record, store, reader);
+    expect(result.status === "ok" && result.page.deviceOffsets).toStrictEqual({
+      [record.hashes[0] as string]: { utcOffsetMinutes: 840, statedBy: "client" },
+      [record.hashes[1] as string]: { utcOffsetMinutes: 0, statedBy: "client" },
+      [record.hashes[3] as string]: { utcOffsetMinutes: -210, statedBy: "client" },
+    });
+    expect(result.status === "ok" && result.page.segments).toStrictEqual(record.payloads);
+    const plain = await read(record, store, offsetsOf());
+    expect(plain.status === "ok" && "deviceOffsets" in plain.page).toBe(false);
+    expect(plain.status === "ok" && plain.body).not.toContain("deviceOffsets");
+    expect(plain.status === "ok" && plain.page.sessions).toStrictEqual(
+      result.status === "ok" && result.page.sessions,
+    );
+  });
+
+  it("names an offset only on the page of its segment", async () => {
+    const count = MAX_REPLAY_PAGE_SEGMENTS + 2;
+    const record = await buildRecord(Array.from({ length: count }, () => ({})));
+    const store = await storeOf(record);
+    const reader = offsetsOf([record.hashes[3], 60], [record.hashes[count - 1], 120]);
+    const first = await read(record, store, reader);
+    expect(first.status === "ok" && Object.keys(first.page.deviceOffsets ?? {})).toStrictEqual([
+      record.hashes[3],
+    ]);
+    const second = await read(
+      record,
+      store,
+      reader,
+      MAX_REPLAY_PAGE_SEGMENTS,
+      headOf(record.hashes),
+    );
+    expect(second.status === "ok" && Object.keys(second.page.deviceOffsets ?? {})).toStrictEqual([
+      record.hashes[count - 1],
+    ]);
+  });
+
+  it("does not read the offsets when access is refused", async () => {
+    const record = await buildRecord([{}]);
+    const store = await storeOf(record);
+    for (const refused of [{ status: "not_found" }, { status: "unauthenticated" }] as const) {
+      const reader = offsetsOf();
+      expect(await read(record, store, reader, 0, null, sourceOf(refused))).toStrictEqual(refused);
+      expect(reader.readDeviceOffsets).not.toHaveBeenCalled();
+    }
+  });
+
+  it("fails the whole page, never a page without its offsets, when they cannot be read", async () => {
+    const record = await buildRecord([{}]);
+    const store = await storeOf(record);
+    const failed = { status: "unavailable", reason: "device_offsets_unavailable" };
+    expect(await read(record, store, deviceOffsetsOf({ status: "unauthenticated" }))).toStrictEqual(
+      { status: "unauthenticated" },
+    );
+    expect(
+      await read(
+        record,
+        store,
+        deviceOffsetsOf({ status: "unavailable", reason: "device_offsets_malformed" }),
+      ),
+    ).toStrictEqual(failed);
+    expect(
+      await read(record, store, {
+        readDeviceOffsets: vi.fn(async () => {
           throw new Error("connection lost");
         }),
       }),

@@ -589,7 +589,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
       (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
+      (value['deviceUtcOffsetMinutes'] !== undefined ? ((typeof value['deviceUtcOffsetMinutes'] === 'number' && Number.isInteger(value['deviceUtcOffsetMinutes'])) && value['deviceUtcOffsetMinutes'] <= 840 && value['deviceUtcOffsetMinutes'] >= -720 && (value['deviceUtcOffsetMinutes'] % 15) === 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived', 'deviceUtcOffsetMinutes'].includes(key))
     )
   }
   })(),
@@ -617,7 +618,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
       (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
+      (value['deviceUtcOffsetMinutes'] !== undefined ? ((typeof value['deviceUtcOffsetMinutes'] === 'number' && Number.isInteger(value['deviceUtcOffsetMinutes'])) && value['deviceUtcOffsetMinutes'] <= 840 && value['deviceUtcOffsetMinutes'] >= -720 && (value['deviceUtcOffsetMinutes'] % 15) === 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived', 'deviceUtcOffsetMinutes'].includes(key))
     )
   }
   })(),
@@ -645,7 +647,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local2.test(value['document']) &&
       (value['resolution'] !== undefined ? ((typeof value['resolution'] === 'object' && value['resolution'] !== null && !Array.isArray(value['resolution'])) && (nestedResolution['kind'] === 'keep_local') && (typeof nestedResolution['conflictBaseRevision'] === 'number' && Number.isInteger(nestedResolution['conflictBaseRevision'])) && nestedResolution['conflictBaseRevision'] <= 9007199254740989 && nestedResolution['conflictBaseRevision'] >= 0 && Object.getOwnPropertyNames(value['resolution']).length === 2) : true) &&
       (value['stepsNotReceived'] !== undefined ? ((value['stepsNotReceived'] === true)) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived'].includes(key))
+      (value['deviceUtcOffsetMinutes'] !== undefined ? ((typeof value['deviceUtcOffsetMinutes'] === 'number' && Number.isInteger(value['deviceUtcOffsetMinutes'])) && value['deviceUtcOffsetMinutes'] <= 840 && value['deviceUtcOffsetMinutes'] >= -720 && (value['deviceUtcOffsetMinutes'] % 15) === 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'clientTransactionId', 'baseRevision', 'segments', 'document', 'resolution', 'stepsNotReceived', 'deviceUtcOffsetMinutes'].includes(key))
     )
   }
   })(),
