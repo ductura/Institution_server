@@ -27,8 +27,9 @@ import {
 
 // ED-POB-120-SRV: the import review with the whole form of the text in document v5
 // (document-schema-v5.md §2 and §3). The preview-lists and review routes keep their answer, so
-// these two publish every field at once: a later widening of an answer is breaking. The lists of
-// values are those of server/domain (contracts import nothing; a test holds them together).
+// these two publish every field of a text block at once: a later widening of an answer is breaking.
+// Tables, pictures and footnotes keep their v4 shape, as the reader makes no more of them. The
+// lists of values are those of server/domain (contracts import nothing; a test holds them together).
 
 const flag = Type.Optional(Type.Boolean());
 const integer = (minimum: number, maximum: number) => Type.Integer({ minimum, maximum });
