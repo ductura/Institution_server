@@ -41,31 +41,34 @@ const CELLS: Group = [["table"], ["cellAligns", "verticalAlign"]];
 const BULLET: Group = [["bulletItem"], ["listStyle"]];
 const ORDERED: Group = [["orderedItem"], ["listStyle", "start"]];
 const LIST = [BULLET, ORDERED];
+const LAYOUT: Group = [["paragraph", "heading", "bulletItem", "orderedItem", "quote"], ["layout"]];
 /** What each client's schema lacked, in the order the forms are tried. */
 const LACKED: Record<4 | 5, Group[][]> = {
   4: [[FOOTNOTE, LEVEL], [FOOTNOTE], [LEVEL]],
   5: [
-    [FOOTNOTE, CITATION, CELLS, ...LIST],
-    [CITATION, CELLS, ...LIST],
-    [FOOTNOTE, CITATION, CELLS],
-    [CITATION, CELLS],
-    [FOOTNOTE, CELLS, ...LIST],
-    [CELLS, ...LIST],
-    [FOOTNOTE, CELLS],
-    [CELLS],
-    [FOOTNOTE, CITATION, ...LIST],
-    [CITATION, ...LIST],
-    [FOOTNOTE, CITATION],
-    [CITATION],
-    [FOOTNOTE, ...LIST],
-    [...LIST],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LAYOUT],
+    [CITATION, CELLS, ...LIST, LAYOUT],
+    [FOOTNOTE, CITATION, CELLS, LAYOUT],
+    [CITATION, CELLS, LAYOUT],
+    [FOOTNOTE, CELLS, ...LIST, LAYOUT],
+    [CELLS, ...LIST, LAYOUT],
+    [FOOTNOTE, CELLS, LAYOUT],
+    [CELLS, LAYOUT],
+    [FOOTNOTE, CITATION, ...LIST, LAYOUT],
+    [CITATION, ...LIST, LAYOUT],
+    [FOOTNOTE, CITATION, LAYOUT],
+    [CITATION, LAYOUT],
+    [FOOTNOTE, ...LIST, LAYOUT],
+    [...LIST, LAYOUT],
+    [FOOTNOTE, LAYOUT],
+    [LAYOUT],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, LAYOUT],
+    [CITATION, CELLS, ...LIST, LOOK, LAYOUT],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, LAYOUT],
+    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT],
+    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT, LAYOUT],
     [FOOTNOTE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK],
-    [CITATION, CELLS, ...LIST, LOOK],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE],
-    [FOOTNOTE, CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT],
-    [CITATION, CELLS, ...LIST, LOOK, WIDTHS, SIDE, ALT],
   ],
 };
 const absent = (...fields: string[]): Attrs =>
@@ -184,6 +187,36 @@ const RANGES: [string, 4 | 5, string, number][] = [
       { type: "orderedItem", attrs: { nodeId: "o", level: 1, listStyle: null, start: 3 } },
     ),
     0,
+  ],
+  [
+    "layout on every block that has it, and on none other",
+    5,
+    canonical(
+      ...["paragraph", "heading", "bulletItem", "orderedItem", "quote", "codeBlock"].map(
+        (type) => ({ type, attrs: { nodeId: null, layout: null } }),
+      ),
+    ),
+    1,
+  ],
+  [
+    "a layout on one of two paragraphs",
+    5,
+    canonical(
+      { type: "paragraph", attrs: { nodeId: null, layout: { spaceAfter: 120 } } },
+      { type: "paragraph", attrs: { nodeId: null, layout: null } },
+    ),
+    0,
+  ],
+  [
+    "every group and layout",
+    5,
+    canonical(
+      { type: "heading", attrs: { nodeId: "h", level: 1, layout: null } },
+      paragraph(footnote(), citation()),
+      image(),
+      table(),
+    ),
+    15,
   ],
   [
     "v4",

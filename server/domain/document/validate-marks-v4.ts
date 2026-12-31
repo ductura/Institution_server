@@ -3,7 +3,8 @@
  * (document-schema-v5.md §3): a mark without attributes is a string, one with
  * attributes an object with a closed set of keys. Each type appears once, in
  * the canonical order of the version, and `sup` never with `sub`. v5 adds
- * `strike`, which v4 refuses with MARK_INVALID. Nothing is repaired; a valid
+ * `strike`, `smallCaps`, `underlineStyle` (never with `underline`),
+ * `textColor` and `letterSpacing`, which v4 refuses with MARK_INVALID. Nothing is repaired; a valid
  * mark is copied with sorted keys.
  */
 
@@ -11,9 +12,13 @@ import { isPlainObject } from "../json/index.ts";
 import {
   DOCUMENT_SCHEMA_VERSION_V4,
   DOCUMENT_SCHEMA_VERSION_V5,
+  LETTER_SPACING_BOUNDS,
   MARK_V4_ORDER,
   MARK_V5_ORDER,
   MAX_LINK_HREF_LENGTH,
+  UNDERLINE_STYLES,
+  isDocumentColor,
+  isIntegerWithin,
   isSourceId,
   markV5Type,
   type MarkV5,
@@ -28,7 +33,7 @@ const STRING_MARKS_V4 = ["bold", "italic", "underline", "sup", "sub", "imported"
 /** The marks without attributes of each version. */
 const STRING_MARKS: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [DOCUMENT_SCHEMA_VERSION_V4, new Set(STRING_MARKS_V4)],
-  [DOCUMENT_SCHEMA_VERSION_V5, new Set([...STRING_MARKS_V4, "strike"])],
+  [DOCUMENT_SCHEMA_VERSION_V5, new Set([...STRING_MARKS_V4, "strike", "smallCaps"])],
 ]);
 const MARK_ORDER: ReadonlyMap<RichSchemaVersion, readonly string[]> = new Map<
   RichSchemaVersion,
@@ -37,29 +42,69 @@ const MARK_ORDER: ReadonlyMap<RichSchemaVersion, readonly string[]> = new Map<
   [DOCUMENT_SCHEMA_VERSION_V4, MARK_V4_ORDER],
   [DOCUMENT_SCHEMA_VERSION_V5, MARK_V5_ORDER],
 ]);
-/** Each mark with attributes: its required and optional attributes (§3). */
-const OBJECT_MARKS: ReadonlyMap<string, { required: string[]; optional: string[] }> = new Map([
-  ["highlight", { required: ["color"], optional: [] }],
-  ["lang", { required: ["lang"], optional: [] }],
-  ["link", { required: ["href"], optional: [] }],
-  ["paste", { required: ["pasteId"], optional: ["sourceId"] }],
-]);
 const COLOR = /^#[0-9a-f]{6}$/;
 const LANG = /^[a-z]{2,3}$/;
 const HREF = /^(?:https?:\/\/|mailto:)[\x21-\x7e]+$/;
 
-const ATTRIBUTE_RULES: Readonly<Record<string, (value: unknown) => boolean>> = {
-  color: (value) => typeof value === "string" && COLOR.test(value),
-  lang: (value) => typeof value === "string" && LANG.test(value),
-  href: (value) =>
-    typeof value === "string" && value.length <= MAX_LINK_HREF_LENGTH && HREF.test(value),
-  pasteId: isSourceId,
-  sourceId: isSourceId,
-};
+type Rule = (value: unknown) => boolean;
+/** The attributes of a mark, each with its rule. */
+type MarkRule = { required: Record<string, Rule>; optional: Record<string, Rule> };
+/** Each mark with attributes: its required and optional attributes (§3). */
+const OBJECT_MARKS_V4: readonly (readonly [string, MarkRule])[] = [
+  [
+    "highlight",
+    {
+      required: { color: (value) => typeof value === "string" && COLOR.test(value) },
+      optional: {},
+    },
+  ],
+  [
+    "lang",
+    { required: { lang: (value) => typeof value === "string" && LANG.test(value) }, optional: {} },
+  ],
+  [
+    "link",
+    {
+      required: {
+        href: (value) =>
+          typeof value === "string" && value.length <= MAX_LINK_HREF_LENGTH && HREF.test(value),
+      },
+      optional: {},
+    },
+  ],
+  ["paste", { required: { pasteId: isSourceId }, optional: { sourceId: isSourceId } }],
+];
+const OBJECT_MARKS: ReadonlyMap<RichSchemaVersion, ReadonlyMap<string, MarkRule>> = new Map([
+  [DOCUMENT_SCHEMA_VERSION_V4, new Map(OBJECT_MARKS_V4)],
+  [
+    DOCUMENT_SCHEMA_VERSION_V5,
+    new Map([
+      ...OBJECT_MARKS_V4,
+      [
+        "underlineStyle",
+        {
+          required: { style: (value) => (UNDERLINE_STYLES as readonly unknown[]).includes(value) },
+          optional: { color: isDocumentColor },
+        },
+      ],
+      ["textColor", { required: { color: isDocumentColor }, optional: {} }],
+      [
+        "letterSpacing",
+        {
+          required: {
+            twips: (value) => value !== 0 && isIntegerWithin(value, LETTER_SPACING_BOUNDS),
+          },
+          optional: {},
+        },
+      ],
+    ]),
+  ],
+]);
 
 /**
  * §3: each type once, in the order of `version` (`MARK_V4_ORDER`,
- * `MARK_V5_ORDER`), and never `sup` with `sub`. The version is the reader's.
+ * `MARK_V5_ORDER`), never `sup` with `sub` and never `underline` with
+ * `underlineStyle`. The version is the reader's.
  */
 export function validateMarksV4(
   rawMarks: unknown[],
@@ -90,7 +135,10 @@ export function validateMarksV4(
     errors.push({ path, code: "MARKS_UNSORTED" });
     return null;
   }
-  if (marks.includes("sup") && marks.includes("sub")) {
+  if (
+    (marks.includes("sup") && marks.includes("sub")) ||
+    (marks.includes("underline") && marks.some((mark) => markV5Type(mark) === "underlineStyle"))
+  ) {
     errors.push({ path, code: "MARKS_EXCLUSIVE" });
     return null;
   }
@@ -109,12 +157,15 @@ function validateMark(
     return null;
   }
   const rule =
-    isPlainObject(raw) && typeof raw.type === "string" ? OBJECT_MARKS.get(raw.type) : undefined;
+    isPlainObject(raw) && typeof raw.type === "string"
+      ? OBJECT_MARKS.get(version)!.get(raw.type)
+      : undefined;
   if (!isPlainObject(raw) || rule === undefined) {
     errors.push({ path, code: "MARK_INVALID" });
     return null;
   }
-  const allowed = ["type", ...rule.required, ...rule.optional];
+  const rules = { ...rule.required, ...rule.optional };
+  const allowed = ["type", ...Object.keys(rules)];
   checkUnknownFields(raw, new Set(allowed), path, errors);
   let ok = Object.keys(raw).every((key) => allowed.includes(key));
   // Keys in sorted order, so equal marks serialise equally (marksKey, JCS).
@@ -122,13 +173,18 @@ function validateMark(
   for (const key of [...allowed].sort()) {
     if (key === "type") {
       mark.type = raw.type;
-    } else if (Object.hasOwn(raw, key) || rule.required.includes(key)) {
-      if (!ATTRIBUTE_RULES[key]!(raw[key])) {
+    } else if (Object.hasOwn(raw, key) || Object.hasOwn(rule.required, key)) {
+      if (!rules[key]!(raw[key])) {
         errors.push({ path: `${path}.${key}`, code: "MARK_ATTRIBUTE_INVALID" });
         ok = false;
       }
       mark[key] = raw[key];
     }
+  }
+  // A single line without a colour is written one way only, as `underline`.
+  if (ok && mark.type === "underlineStyle" && mark.style === "single" && !("color" in mark)) {
+    errors.push({ path: `${path}.style`, code: "MARK_ATTRIBUTE_INVALID" });
+    ok = false;
   }
   return ok ? (mark as MarkV5) : null;
 }

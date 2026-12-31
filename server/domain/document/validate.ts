@@ -159,6 +159,10 @@ export const VALIDATION_ERROR_CODES = [
   // The marker and the start of a list (§2.16, §2.17), appended likewise.
   "LIST_STYLE_INVALID",
   "LIST_START_INVALID",
+  // The spacing, border, shading and page flow of a block (§2.18), appended likewise.
+  "LAYOUT_INVALID",
+  "LAYOUT_VALUE_INVALID",
+  "LAYOUT_BORDER_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

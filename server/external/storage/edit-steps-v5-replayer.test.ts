@@ -186,6 +186,8 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
       for (const { attrs } of range.content) {
         Reflect.deleteProperty(attrs, "listStyle");
         Reflect.deleteProperty(attrs, "start");
+        // Every schema without these two came before `layout` as well.
+        Reflect.deleteProperty(attrs, "layout");
       }
       const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
       return event([{ stepType: "replace", from, to, removedSha256 }]);
@@ -218,6 +220,79 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
       tr.removeMark(1, 8, schema.marks.highlight!);
     }).state;
     expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
+  });
+
+  it("the marks of §3 come and go, and one line under the text replaces the other", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost"))).state;
+    const mark = (name: string, attrs?: Record<string, unknown>) =>
+      schema.marks[name]!.create(attrs);
+    const marked = play(start, (tr) => {
+      tr.addMark(1, 8, mark("letterSpacing", { twips: 20 }));
+      tr.addMark(1, 8, mark("textColor", { color: "blue" }));
+      tr.addMark(1, 8, mark("smallCaps"));
+      tr.addMark(1, 8, mark("underline"));
+      tr.addMark(1, 8, mark("underlineStyle", { style: "wavy", color: "red" }));
+    }).state;
+    const marksOf = (state: EditStepsV4Document) =>
+      (canonicalOf(state).nodes[0] as { children: { marks: unknown }[] }).children[0]!.marks;
+    expect(marksOf(marked)).toEqual([
+      { type: "underlineStyle", style: "wavy", color: "red" },
+      "smallCaps",
+      { type: "textColor", color: "blue" },
+      { type: "letterSpacing", twips: 20 },
+    ]);
+    expect(validateDocumentV5(replayer.toCanonical(marked)).ok).toBe(true);
+    // A line without a colour is written without the key, and reads back the same.
+    const dotted = play(marked, (tr) =>
+      tr.addMark(1, 8, mark("underlineStyle", { style: "dotted" })),
+    ).state;
+    expect((marksOf(dotted) as unknown[])[0]).toEqual({ type: "underlineStyle", style: "dotted" });
+    expect(replayer.toCanonical(replayer.load(replayer.toCanonical(dotted)))).toEqual(
+      replayer.toCanonical(dotted),
+    );
+    const single = play(dotted, (tr) => tr.addMark(1, 8, mark("underline"))).state;
+    expect((marksOf(single) as unknown[])[0]).toBe("underline");
+    const plain = play(single, (tr) => tr.removeMark(1, 8)).state;
+    expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
+  });
+
+  it("layout changes by replaceAround, and a schema without it signs its range (§2.18)", () => {
+    const plain = withSecond("Odlomak.");
+    const layout = {
+      border: { sides: ["top"], style: "single", width: 4, color: "blue" },
+      firstLineIndent: 709,
+      keepWithNext: true,
+      lineSpacing: 150,
+    };
+    const changed = play(plain, (tr) => markup(tr, P1, { layout }));
+    expect(changed.steps).toHaveLength(1);
+    expect(changed.steps[0]).toMatchObject({ stepType: "replaceAround", structure: true });
+    expect(canonicalOf(changed.state).nodes[1]).toMatchObject({ layout });
+    const saved = replayer.toCanonical(changed.state);
+    expect(validateDocumentV5(saved).ok).toBe(true);
+    expect(replayer.toCanonical(replayer.load(saved))).toEqual(saved);
+    const back = play(changed.state, (tr) => markup(tr, P1, { layout: null })).state;
+    expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(plain));
+
+    const removal = (state: EditStepsV4Document, without: boolean) => {
+      const from = at(state.doc, P1);
+      const to = from + state.doc.nodeAt(from)!.nodeSize;
+      const range = structuredClone(state.doc.slice(from, to).toJSON()) as {
+        content: { attrs: object }[];
+      };
+      if (without) {
+        for (const { attrs } of range.content) Reflect.deleteProperty(attrs, "layout");
+      }
+      const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
+      return event([{ stepType: "replace", from, to, removedSha256 }]);
+    };
+    // Today's client has no layout and signs no key for it; a later one signs null or the value.
+    expect(canonicalOf(replayer.apply(plain, removal(plain, true))).nodes).toHaveLength(1);
+    expect(canonicalOf(replayer.apply(plain, removal(plain, false))).nodes).toHaveLength(1);
+    const styled = changed.state;
+    expect(canonicalOf(replayer.apply(styled, removal(styled, false))).nodes).toHaveLength(1);
+    // A value is never left out.
+    expect(() => replayer.apply(styled, removal(styled, true))).toThrow(/removed_range_hash/);
   });
 
   it("class 71: list levels 0 to 8 replay; 9 is refused before anything is applied", () => {

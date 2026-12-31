@@ -764,8 +764,9 @@ export type DocumentCover = { study?: string; place?: string; date?: string };
 
 // ---------------------------------------------------------------------------
 // Document v5 (docs/contracts/document-schema-v5.md): the types of v4 with the
-// `strike` mark, paragraph `align` and `indent`, the list level 0..8, and the
-// optional fields of a table and an image (§2.4 to §2.7).
+// marks of §3, paragraph `align` and `indent`, the list level 0..8, `layout`
+// of a text block (§2.18), and the optional fields of a table and an image
+// (§2.4 to §2.7).
 
 /** Paragraph alignment (v5 §2.1); absent is `left`, and `left` written is kept. */
 export const PARAGRAPH_ALIGNMENTS = ["left", "center", "right", "justify"] as const;
@@ -833,14 +834,105 @@ export function isListStart(value: unknown): value is number {
 }
 
 function isSmallInteger(value: unknown, max: number): boolean {
+  return isIntegerWithin(value, { min: 0, max });
+}
+
+/** A JSON integer within `bounds`; `-0` is refused as everywhere in v4. */
+export function isIntegerWithin(value: unknown, bounds: { min: number; max: number }): boolean {
   return (
     typeof value === "number" &&
     Number.isInteger(value) &&
     !Object.is(value, -0) &&
-    value >= 0 &&
-    value <= max
+    value >= bounds.min &&
+    value <= bounds.max
   );
 }
+
+/**
+ * The named colours of v5 (§2.18, §3): a closed list, never a hex value. The
+ * reader's theme picks the shade on the screen; `DOCUMENT_COLOR_HEX` is the
+ * shade of Word, PDF and print. Each text shade has a contrast of at least
+ * 4.5 : 1 on white and on every fill of the list.
+ */
+export const DOCUMENT_COLORS = [
+  "yellow",
+  "orange",
+  "red",
+  "pink",
+  "purple",
+  "blue",
+  "lightBlue",
+  "teal",
+  "green",
+  "lime",
+  "brown",
+  "gold",
+  "grey",
+] as const;
+export type DocumentColor = (typeof DOCUMENT_COLORS)[number];
+export const DOCUMENT_COLOR_HEX: Readonly<Record<DocumentColor, { text: string; fill: string }>> = {
+  yellow: { text: "#655c0b", fill: "#fcf6c5" },
+  orange: { text: "#854e0f", fill: "#fce2c5" },
+  red: { text: "#b31e14", fill: "#fcc9c5" },
+  pink: { text: "#ae1354", fill: "#fcc5dc" },
+  purple: { text: "#9215bc", fill: "#eec5fc" },
+  blue: { text: "#1849dc", fill: "#c5d3fc" },
+  lightBlue: { text: "#0e607c", fill: "#c5eefc" },
+  teal: { text: "#0b6559", fill: "#c5fcf5" },
+  green: { text: "#0c6a23", fill: "#c5fcd3" },
+  lime: { text: "#35650b", fill: "#dffcc5" },
+  brown: { text: "#7e4f30", fill: "#fcdbc5" },
+  gold: { text: "#6e540c", fill: "#fcedc5" },
+  grey: { text: "#595959", fill: "#ebebeb" },
+};
+
+export function isDocumentColor(value: unknown): value is DocumentColor {
+  return (DOCUMENT_COLORS as readonly unknown[]).includes(value);
+}
+
+/**
+ * The `layout` of a text block (v5 §2.18): lengths are whole twips (1 pt is
+ * 20, 1 cm is 567), `lineSpacing` a whole percent of single spacing and the
+ * width of a border whole eighths of a point, all as Word counts them. An
+ * absent key is the value of the faculty's profile, never a default of ours.
+ */
+export const LAYOUT_BOUNDS = {
+  lineSpacing: { min: 50, max: 500 },
+  spaceBefore: { min: 0, max: 2880 },
+  spaceAfter: { min: 0, max: 2880 },
+  firstLineIndent: { min: -2835, max: 2835 },
+} as const;
+export const LAYOUT_FLAGS = [
+  "keepTogether",
+  "keepWithNext",
+  "pageBreakBefore",
+  "widowControl",
+] as const;
+export const BORDER_SIDES = ["top", "right", "bottom", "left"] as const;
+export const BORDER_STYLES = ["single", "double", "dotted", "dashed"] as const;
+export const BORDER_WIDTH_BOUNDS = { min: 2, max: 48 } as const;
+
+/** `sides` is not empty and follows `BORDER_SIDES`; without `color` the border has that of the text. */
+export type BlockBorder = {
+  sides: (typeof BORDER_SIDES)[number][];
+  style: (typeof BORDER_STYLES)[number];
+  width: number;
+  color?: DocumentColor;
+};
+/** At least one key; the blocks that may hold it are `LAYOUT_BLOCKS`. */
+export type BlockLayout = {
+  [Key in keyof typeof LAYOUT_BOUNDS]?: number;
+} & { [Key in (typeof LAYOUT_FLAGS)[number]]?: boolean } & {
+  border?: BlockBorder;
+  shading?: DocumentColor;
+};
+export const LAYOUT_BLOCKS = [
+  "paragraph",
+  "heading",
+  "bulletItem",
+  "orderedItem",
+  "quote",
+] as const;
 
 /** Longest alternative text of an image (v5 §2.4), in code points, as a figure's other texts. */
 export const MAX_IMAGE_ALT_CODE_POINTS = 500;
@@ -897,17 +989,35 @@ export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
 /** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
 export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
 
-/** The marks of v5: those of v4 and `strike`, a mark without attributes. */
-export type MarkV5 = MarkV4 | "strike";
+/** The lines of `underlineStyle` (v5 §3); a plain single line without a colour is `underline`. */
+export const UNDERLINE_STYLES = ["single", "double", "dotted", "dashed", "wavy"] as const;
+/** The spacing between letters in whole twips (v5 §3); 0 is no mark. */
+export const LETTER_SPACING_BOUNDS = { min: -40, max: 200 } as const;
 
-/** Canonical order of mark types in v5 (§3): `strike` after `underline`. */
+export type UnderlineStyleMark = {
+  type: "underlineStyle";
+  style: (typeof UNDERLINE_STYLES)[number];
+  color?: DocumentColor;
+};
+export type TextColorMark = { type: "textColor"; color: DocumentColor };
+export type LetterSpacingMark = { type: "letterSpacing"; twips: number };
+
+/** The marks of v5: those of v4, `strike`, `smallCaps` and three marks with attributes. */
+export type MarkV5 =
+  MarkV4 | "strike" | "smallCaps" | UnderlineStyleMark | TextColorMark | LetterSpacingMark;
+
+/** Canonical order of mark types in v5 (§3). */
 export const MARK_V5_ORDER = [
   "bold",
   "italic",
   "underline",
+  "underlineStyle",
   "strike",
+  "smallCaps",
   "sup",
   "sub",
+  "textColor",
+  "letterSpacing",
   "highlight",
   "lang",
   "link",
@@ -931,11 +1041,13 @@ export type ParagraphNodeV5 = {
   variantGroup?: string;
   align?: ParagraphAlignment;
   indent?: ParagraphIndent;
+  layout?: BlockLayout;
 };
 export type HeadingNodeV5 = {
   type: "heading";
   id: NodeId;
   level: HeadingLevel;
+  layout?: BlockLayout;
   children: TextNodeV5[];
 };
 export type BulletItemNodeV5 = {
@@ -943,6 +1055,7 @@ export type BulletItemNodeV5 = {
   id: NodeId;
   level?: ListLevelV5;
   listStyle?: BulletListStyle;
+  layout?: BlockLayout;
   children: InlineNodeV5[];
 };
 export type OrderedItemNodeV5 = {
@@ -952,9 +1065,15 @@ export type OrderedItemNodeV5 = {
   listStyle?: OrderedListStyle;
   /** A new list begins at this item, with this number (§2.17). */
   start?: number;
+  layout?: BlockLayout;
   children: InlineNodeV5[];
 };
-export type QuoteNodeV5 = { type: "quote"; id: NodeId; children: InlineNodeV5[] };
+export type QuoteNodeV5 = {
+  type: "quote";
+  id: NodeId;
+  layout?: BlockLayout;
+  children: InlineNodeV5[];
+};
 /** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
 export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
 
