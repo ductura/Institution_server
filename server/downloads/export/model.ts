@@ -114,6 +114,21 @@ export type ExportStyle = {
   readonly run: ExportRun;
 };
 
+/**
+ * IZVOZ-PORAVNANJE-SRV: the blocks where the faculty wants justified text. Only a paragraph with
+ * no alignment of its own takes it: what the student set stays, and headings, lists, quotes,
+ * captions and tables keep their look.
+ */
+export const justifiedBlocks = (
+  blocks: readonly ExportBlock[],
+  justified: true | undefined,
+): readonly ExportBlock[] =>
+  justified === undefined
+    ? blocks
+    : blocks.map((b) =>
+        b.kind === "paragraph" && b.align === undefined ? { ...b, align: "justify" } : b,
+      );
+
 export type ExportBlock = BlockShape & Anchored;
 
 type BlockShape =

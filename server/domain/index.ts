@@ -116,6 +116,7 @@ export {
   kindWordOf,
   uncitedSourceIds,
   isKnownPrintVersion,
+  JUSTIFIED_SINCE,
   KNOWN_PRINT_VERSIONS,
   PRINTED_STYLE_IDS,
   RECORDED_PRINT_VERSION,

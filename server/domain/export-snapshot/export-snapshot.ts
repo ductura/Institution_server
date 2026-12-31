@@ -40,6 +40,8 @@ export type PageSetup = {
   readonly tableLines?: "three";
   /** TABLICA-CIJELA: only where the faculty wants a table that fits a page whole on it. */
   readonly tableWhole?: true;
+  /** IZVOZ-PORAVNANJE-SRV: only where the faculty wants the text justified on both sides. */
+  readonly justified?: true;
 };
 
 export type ExportCover = {

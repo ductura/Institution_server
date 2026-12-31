@@ -10,7 +10,7 @@ import {
   runFormat,
   underlineOf,
 } from "./docx-format.ts";
-import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
+import { justifiedBlocks, type ExportBlock, type ExportModel, type ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { imageXml, tableXml, type ImageCache, type ImagePart } from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
@@ -310,6 +310,7 @@ export function renderDocx(
   images?: ExportImages,
   formulas: WorkBudget = workBudget(),
 ): Uint8Array {
+  const blocks = justifiedBlocks(model.blocks, page.justified);
   const links: Links = [];
   const styled = model.nativeLists === true;
   const notes: Notes = { xml: [], links: [], styled, formulas };
@@ -331,7 +332,7 @@ export function renderDocx(
       page,
       { ...page.layout, margins: sidesOf(page) },
       cover0,
-      model.blocks,
+      blocks,
       render,
     );
     mainBody = result.xml;
@@ -340,14 +341,14 @@ export function renderDocx(
     // The historical version endpoint keeps its page flow: no counters and no print sections.
     let landscape = false;
     const body: string[] = [];
-    for (const b of model.blocks) {
+    for (const b of blocks) {
       if (isLandscape(b) !== landscape) {
         body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
         landscape = !landscape;
       }
       body.push(render(b, textWidthOf(page, landscape)));
     }
-    const first = model.blocks[0];
+    const first = blocks[0];
     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
     mainBody = cover0 + body.join("") + sectionOf(page, landscape);
   }

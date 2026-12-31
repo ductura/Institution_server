@@ -34,6 +34,7 @@ export {
 } from "./printed.ts";
 export {
   isKnownPrintVersion,
+  JUSTIFIED_SINCE,
   KNOWN_PRINT_VERSIONS,
   RECORDED_PRINT_VERSION,
 } from "./print-version.ts";
