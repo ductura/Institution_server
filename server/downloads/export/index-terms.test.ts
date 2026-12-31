@@ -14,28 +14,25 @@ const cover = {
   mentor: "",
 };
 
-function work(marks: (object | string)[], extra: object[] = []) {
+function buildOf(children: object[], nodes: object[] = []) {
   const outcome = validateRichDocument(
     {
       schemaVersion: 5,
       sources: [],
-      nodes: [
-        {
-          type: "paragraph",
-          id: id(1),
-          children: [
-            { type: "text", text: "Šuma ", marks },
-            { type: "text", text: "raste", marks: [] },
-            ...extra,
-          ],
-        },
-      ],
+      nodes: [{ type: "paragraph", id: id(1), children }, ...nodes],
     },
     5,
   );
   if (!outcome.ok || outcome.doc.schemaVersion !== 5) throw new Error(JSON.stringify(outcome));
   return buildExportModel(outcome.doc, merlinHr.exportLabels, { kind: "legacy" });
 }
+
+const work = (marks: (object | string)[], extra: object[] = []) =>
+  buildOf([
+    { type: "text", text: "Šuma ", marks },
+    { type: "text", text: "raste", marks: [] },
+    ...extra,
+  ]);
 
 /** The stored parts of an uncompressed look into the package: every writer stores XML as text. */
 const xmlOf = async (bytes: Uint8Array, name: string) => {
@@ -78,6 +75,52 @@ describe("index of terms", () => {
     const odt = await xmlOf(renderOdt(model, cover), "content.xml");
     expect(odt).toContain('<text:alphabetical-index-mark text:string-value="Šuma"/>');
     expect(odt).toContain("<text:index-body>");
+  });
+
+  it("reads a term split by formatting as one occurrence", async () => {
+    const joined = buildOf([
+      { type: "text", text: "hrvatska ", marks: [{ type: "indexTerm" }] },
+      { type: "text", text: "šuma", marks: ["bold", { type: "indexTerm" }] },
+    ]);
+    const xml = await xmlOf(renderDocx(joined, cover), "word/document.xml");
+    expect(xml.match(/ XE &quot;[^&]*&quot;/g)).toEqual([" XE &quot;hrvatska šuma&quot;"]);
+    const odt = await xmlOf(renderOdt(joined, cover), "content.xml");
+    expect(odt.match(/text:string-value="[^"]*"/g)).toEqual(['text:string-value="hrvatska šuma"']);
+  });
+
+  it("lists a term marked inside a box", async () => {
+    const boxed = buildOf(
+      [{ type: "text", text: "uvod", marks: [] }],
+      [
+        {
+          type: "box",
+          id: id(2),
+          kind: "example",
+          children: [
+            {
+              type: "paragraph",
+              id: id(3),
+              children: [{ type: "text", text: "lug", marks: [{ type: "indexTerm" }] }],
+            },
+          ],
+        },
+      ],
+    );
+    expect(boxed.index).toBeDefined();
+    const docx = await xmlOf(renderDocx(boxed, cover), "word/document.xml");
+    expect(docx).toContain(" XE &quot;lug&quot; ");
+    expect(docx).toContain(' INDEX \\c "1" ');
+  });
+
+  it("keeps the page of a term with see also, and skips a mark on space", async () => {
+    expect(xeField({ term: "a", seeAlso: "b" }, words, (t) => t).match(/ XE "a"/g)).toHaveLength(2);
+    expect(xeField({ term: "a", see: "b" }, words, (t) => t).match(/ XE "a"/g)).toHaveLength(1);
+    const blank = buildOf([
+      { type: "text", text: " ", marks: [{ type: "indexTerm" }] },
+      { type: "text", text: "x", marks: [] },
+    ]);
+    expect(blank.index).toBeUndefined();
+    expect(await xmlOf(renderDocx(blank, cover), "word/document.xml")).not.toContain(" XE ");
   });
 
   it("writes no index for a work without marked terms", async () => {

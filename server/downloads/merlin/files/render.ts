@@ -33,6 +33,7 @@ import {
 } from "../../../domain/index.ts";
 import {
   buildExportModel,
+  withoutIndex,
   CHECKBOX_MARKERS,
   renderDocx,
   type ExportBlock,
@@ -500,5 +501,7 @@ export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles>
     student: input.student,
     mentor: "",
   });
-  return { pdf: await renderWorkPdf(model, input.student, input.labels.notes), docx };
+  // The index of terms is Word's: the PDF is laid out without it.
+  const printed = exportModelOf(input.document, withoutIndex(input.labels), input.citationStyle);
+  return { pdf: await renderWorkPdf(printed, input.student, input.labels.notes), docx };
 }

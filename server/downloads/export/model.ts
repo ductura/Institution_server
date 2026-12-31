@@ -227,6 +227,8 @@ function indexEntryOf(text: string, marks: readonly MarkV5[]): IndexEntry | unde
   for (const mark of marks) {
     if (typeof mark === "string" || mark.type !== "indexTerm") continue;
     const { term = text.trim(), sub, see, seeAlso } = mark;
+    // A mark on nothing but space names no term.
+    if (term === "") return undefined;
     return {
       term,
       ...(sub === undefined ? {} : { sub }),
@@ -237,14 +239,37 @@ function indexEntryOf(text: string, marks: readonly MarkV5[]): IndexEntry | unde
   return undefined;
 }
 
-function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
+/**
+ * An occurrence without a term of its own is the whole marked stretch, however formatting splits
+ * it: the text each such child belongs to.
+ */
+function markedStretches(children: readonly InlineNodeV5[]): Map<InlineNodeV5, string> {
+  const stretches: { mark: string; parts: InlineNodeV5[]; text: string }[] = [];
+  let open: (typeof stretches)[number] | undefined;
+  for (const child of children) {
+    const mark =
+      child.type === "text" &&
+      child.marks.find((m) => typeof m !== "string" && m.type === "indexTerm");
+    if (child.type !== "text" || !mark) {
+      open = undefined;
+      continue;
+    }
+    const key = JSON.stringify(mark);
+    if (open?.mark !== key) stretches.push((open = { mark: key, parts: [], text: "" }));
+    open.parts.push(child);
+    open.text += child.text;
+  }
+  return new Map(stretches.flatMap(({ parts, text }) => parts.map((part) => [part, text])));
+}
+
+function runOf(text: string, marks: readonly MarkV5[], stretch = text): ExportRun {
   const styled = marks.find((m) => typeof m !== "string" && m.type === "underlineStyle");
   const color = marks.find((m) => typeof m !== "string" && m.type === "textColor");
   const spacing = marks.find((m) => typeof m !== "string" && m.type === "letterSpacing");
   const highlight = marks.find((m) => typeof m !== "string" && m.type === "highlight");
   const lang = marks.find((m) => typeof m !== "string" && m.type === "lang");
   const link = marks.find((m) => typeof m !== "string" && m.type === "link");
-  const index = indexEntryOf(text, marks);
+  const index = indexEntryOf(stretch, marks);
   return {
     text,
     ...(index ? { index } : {}),
@@ -328,8 +353,10 @@ function noteRuns(footnote: FootnoteNodeV4, { references, printed }: Notes): Exp
 /** Only v5 resolves cross references. A legacy export up to v4 leaves its citations out. */
 function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
+  const stretches = markedStretches(children);
   for (const child of children) {
-    if (child.type === "text") runs.push(runOf(child.text, child.marks));
+    if (child.type === "text")
+      runs.push(runOf(child.text, child.marks, stretches.get(child) ?? child.text));
     else if (child.type === "hardBreak") runs.push({ ...runOf("\n", []), lineBreak: true });
     else if (child.type === "citation" && notes.printed) {
       const { text, footnote } = nextCitation(notes.printed);
@@ -516,7 +543,9 @@ function literatureBlocks(
 function indexBlocks(blocks: readonly ExportBlock[], words: IndexWords | undefined): ExportBlock[] {
   if (!words) return [];
   const entries = blocks
-    .flatMap((block) => ("runs" in block ? block.runs : []))
+    .flatMap((block) =>
+      block.kind === "box" ? block.paragraphs.flat() : "runs" in block ? block.runs : [],
+    )
     .flatMap((run) => (run.index ? [run.index] : []));
   const lines = indexLines(entries, words);
   if (lines.length === 0) return [];

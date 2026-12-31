@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 
 import { validateVersionedDocument, type CanonicalDocumentV5 } from "../../domain/index.ts";
+import { withoutIndex } from "./index-terms.ts";
 import { buildExportModel, type ExportBlock, type ExportLabels, type ExportRun } from "./model.ts";
 import { writeZip } from "./zip.ts";
 
@@ -43,7 +44,7 @@ function documentOf(body: string): CanonicalDocumentV5 | null {
 
 function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: SavedTextLabels) {
   // No rule of the faculty is read here, so no style either: a citation is the number of its source.
-  const { blocks } = buildExportModel(document, labels, { kind: "legacy" });
+  const { blocks } = buildExportModel(document, withoutIndex(labels), { kind: "legacy" });
   const notes: string[] = [];
   const textOf = (runs: readonly ExportRun[]): string =>
     runs

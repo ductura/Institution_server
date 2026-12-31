@@ -14,6 +14,13 @@ export type IndexWords = {
   readonly seeAlso: string;
 };
 
+/** The labels of an export that prints no index: only Word and ODT do. */
+export function withoutIndex<T extends { readonly index?: IndexWords }>(labels: T): T {
+  const plain: { index?: IndexWords } = { ...labels };
+  delete plain.index;
+  return plain as T;
+}
+
 /** What an entry points to, or an empty string. */
 export function pointerOf({ see, seeAlso }: IndexEntry, words: IndexWords): string {
   return [see && `${words.see} ${see}`, seeAlso && `${words.seeAlso} ${seeAlso}`]
@@ -60,9 +67,13 @@ export function xeField(entry: IndexEntry, words: IndexWords, escape: (t: string
   const name = [entry.term, ...(entry.sub === undefined ? [] : [entry.sub])]
     .map(fieldText)
     .join(":");
+  const field = (tail: string) =>
+    fieldChar("begin") + instruction(escape(` XE "${name}"${tail} `)) + fieldChar("end");
   const pointer = pointerOf(entry, words);
-  const see = pointer ? ` \\t "${fieldText(pointer)}"` : "";
-  return fieldChar("begin") + instruction(escape(` XE "${name}"${see} `)) + fieldChar("end");
+  if (!pointer) return field("");
+  // `\\t` prints its text instead of the page: "see also" keeps the page in a field of its own.
+  const pointed = field(` \\t "${fieldText(pointer)}"`);
+  return entry.see === undefined ? field("") + pointed : pointed;
 }
 
 /** The paragraphs of the printed list, wrapped in one INDEX field so Word can fill in pages. */

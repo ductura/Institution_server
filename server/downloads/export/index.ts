@@ -45,3 +45,4 @@ export {
   type SlidesExportSlide,
 } from "./slides-model.ts";
 export { renderSlidesPptx, type SlidesPptx, type SlidesPptxInput } from "./pptx.ts";
+export { withoutIndex } from "./index-terms.ts";
