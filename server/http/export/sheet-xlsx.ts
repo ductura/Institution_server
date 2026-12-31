@@ -11,6 +11,7 @@
 // X-Export-Sheet-Sha256. A work that is not a spreadsheet is the same 404; a
 // spreadsheet the export cannot read is a 503 with one line naming a closed
 // reason, and a throw is a 503 and reported.
+import { createHash } from "node:crypto";
 import type { ServerResponse } from "node:http";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
@@ -26,11 +27,12 @@ import {
   type Route,
 } from "../index.ts";
 
-const CONTRACT = (() => {
-  const found = ROUTES.find((route) => route.id === "work.export-sheet-xlsx.get");
-  if (found === undefined) throw new Error("no contract work.export-sheet-xlsx.get");
+function contractFor(verified: boolean) {
+  const id = verified ? "work.export-sheet-xlsx-verified.get" : "work.export-sheet-xlsx.get";
+  const found = ROUTES.find((route) => route.id === id);
+  if (found === undefined) throw new Error(`no contract ${id}`);
   return found;
-})();
+}
 
 const REVISION = /^[1-9][0-9]{0,15}$/;
 
@@ -63,9 +65,10 @@ function askedOf(url: string | undefined): Asked {
     : "invalid";
 }
 
-export function createSheetXlsxRoute(read: WorkExportReader): Route {
+export function createSheetXlsxRoute(read: WorkExportReader, verified = false): Route {
+  const contract = contractFor(verified);
   return {
-    contract: CONTRACT,
+    contract,
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
@@ -74,7 +77,8 @@ export function createSheetXlsxRoute(read: WorkExportReader): Route {
         return sendProblem(response, 404, "not_found");
       }
       const asked = askedOf(request.url);
-      if (asked === "invalid") return sendProblem(response, 422, "invalid_input");
+      if (asked === "invalid" || (verified && asked.revision === null))
+        return sendProblem(response, 422, "invalid_input");
       try {
         const source = await read(token, documentId, asked.revision);
         if (source.status !== "found") {
@@ -99,10 +103,15 @@ export function createSheetXlsxRoute(read: WorkExportReader): Route {
           "cache-control": "private, no-store",
           "x-content-type-options": "nosniff",
           "x-export-sheet-sha256": xlsx.sheetSha256,
+          ...(verified
+            ? {
+                "content-digest": `sha-256=:${createHash("sha256").update(bytes).digest("base64")}:`,
+              }
+            : {}),
         });
         response.end(Buffer.from(bytes));
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), CONTRACT.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
       }
     },
@@ -112,4 +121,8 @@ export function createSheetXlsxRoute(read: WorkExportReader): Route {
 /** The route over main's application withActor. */
 export function createSheetXlsxRouteFor(main: Pick<Databases["main"], "withActor">): Route {
   return createSheetXlsxRoute(createWorkExportReader(main.withActor));
+}
+
+export function createVerifiedSheetXlsxRouteFor(main: Pick<Databases["main"], "withActor">): Route {
+  return createSheetXlsxRoute(createWorkExportReader(main.withActor), true);
 }

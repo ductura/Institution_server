@@ -327,6 +327,8 @@ export type DevSuggestion = {
   state: "pending" | "accepted" | "rejected";
   readonly createdWindow: string;
   decidedWindow: string | null;
+  /** E27: why the student owner rejected it, only when it was given. */
+  rejectReason?: string;
   /** ED-D-PRIJEDLOG-SRV: the comment thread it was written with, if any. */
   readonly threadId?: string;
 };

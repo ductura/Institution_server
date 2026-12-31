@@ -377,6 +377,7 @@ export {
   createSheetCsvRouteFor,
   createSubmissionPackageRoutesFor,
   createSheetXlsxRouteFor,
+  createVerifiedSheetXlsxRouteFor,
   createWorkPdfRouteFor,
   createWorkPdfWithUncitedRouteFor,
   type SubmissionPackageRouteDeps,

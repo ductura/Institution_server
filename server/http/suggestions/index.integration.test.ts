@@ -95,7 +95,7 @@ const codeOf = async (response: Response) =>
   [response.status, ((await response.json()) as { code: string }).code] as const;
 
 const LIVE = [{ outcome: "state", content_hash: HASH, body: snapshot(TEXT) }];
-const ROW = {
+const OPEN = {
   suggestionId: ID,
   anchor: ANCHOR,
   text: "četiri trga",
@@ -105,6 +105,8 @@ const ROW = {
   createdWindow: new Date("2026-11-26T10:05:00.000Z"),
   decidedWindow: null,
 };
+/** The same as the database answers it: the reason is null when there is none. */
+const ROW = { ...OPEN, rejectReason: null };
 
 describe("the edge before the database", () => {
   it("refuses no session, another media type, bad JSON and a body outside the contract", async () => {
@@ -155,22 +157,43 @@ describe("the edge before the database", () => {
   });
 });
 
-describe("collaboration.suggestions-list.post", () => {
+describe("collaboration.suggestions-list.post and suggestions-list-reasons.post", () => {
   it("answers the rows of the database in the contract's shape", async () => {
-    answers = { listSuggestions: [ROW] };
-    const response = await post("/list", { documentId: WORK });
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
-      suggestions: [{ ...ROW, createdWindow: "2026-11-26T10:05:00.000Z" }],
-    });
+    const rejected = {
+      ...ROW,
+      state: "rejected",
+      decidedWindow: new Date("2026-11-26T11:00:00.000Z"),
+    };
+    const reason = "Izraz je naziv iz izvora.";
+    answers = { listSuggestionsV2: [ROW, rejected, { ...rejected, rejectReason: reason }] };
+    const pending = { ...OPEN, createdWindow: "2026-11-26T10:05:00.000Z" };
+    const decided = { ...pending, state: "rejected", decidedWindow: "2026-11-26T11:00:00.000Z" };
+    // E27: the reason only where there is one, never null; the older route never carries it.
+    for (const [path, last] of [
+      ["/list", decided],
+      ["/list-with-reasons", { ...decided, rejectReason: reason }],
+    ] as const) {
+      const response = await post(path, { documentId: WORK });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ suggestions: [pending, decided, last] });
+    }
   });
 
-  it("another's work is 404, a malformed row 503", async () => {
-    answers = { listSuggestions: refusal("ZD404") };
-    expect(await codeOf(await post("/list", { documentId: WORK }))).toEqual([404, "not_found"]);
-    answers = { listSuggestions: [{ ...ROW, state: "accepted" }] };
-    expect(await codeOf(await post("/list", { documentId: WORK }))).toEqual([503, "unavailable"]);
-  });
+  it.each(["/list", "/list-with-reasons"])(
+    "%s: another's work is 404, a malformed row 503",
+    async (path) => {
+      answers = { listSuggestionsV2: refusal("ZD404") };
+      expect(await codeOf(await post(path, { documentId: WORK }))).toEqual([404, "not_found"]);
+      for (const row of [
+        { ...ROW, state: "accepted" },
+        { ...ROW, rejectReason: "Razlog." },
+        { ...ROW, rejectReason: 1 },
+      ]) {
+        answers = { listSuggestionsV2: [row] };
+        expect(await codeOf(await post(path, { documentId: WORK }))).toEqual([503, "unavailable"]);
+      }
+    },
+  );
 });
 
 describe("collaboration.suggestions.post", () => {
@@ -460,15 +483,39 @@ describe("versioned suggestions through their HTTP routes", () => {
 });
 
 describe("collaboration.suggestion-reject.post", () => {
-  it("answers 204 and passes the decision", async () => {
-    answers = {
-      decideSuggestion: [
-        { documentId: WORK, anchor: ANCHOR, text: "x", liveHash: null, liveBody: null },
-      ],
-    };
-    const response = await post("/reject", { suggestionId: ID });
-    expect(response.status).toBe(204);
-    expect(query.mock.calls[0]?.[1]).toEqual([ID, "reject"]);
+  it("answers 204 and passes the decision, without a reason and with one", async () => {
+    answers = { rejectSuggestion: [{}] };
+    const longest = "„".repeat(300);
+    for (const [body, reason] of [
+      [{ suggestionId: ID }, null],
+      [{ suggestionId: ID, reason: "Izraz je naziv iz izvora." }, "Izraz je naziv iz izvora."],
+      [{ suggestionId: ID, reason: longest }, longest],
+    ] as const) {
+      query.mockClear();
+      expect((await post("/reject", body)).status).toBe(204);
+      expect(query.mock.calls.map((call) => call[1])).toEqual([[ID, reason]]);
+    }
+  });
+
+  it("refuses a blank, too long or badly formed reason before the database", async () => {
+    for (const reason of [
+      "",
+      "   ",
+      "a".repeat(301),
+      "a\nb",
+      "a\u0007b",
+      "a\u202eb",
+      "e\u0301",
+      "\ud800",
+      null,
+      1,
+    ]) {
+      expect(await codeOf(await post("/reject", { suggestionId: ID, reason }))).toEqual([
+        422,
+        "invalid_input",
+      ]);
+    }
+    expect(calls).toEqual([]);
   });
 
   it("the teacher is 403, another's 404, a second decision 409", async () => {
@@ -476,8 +523,9 @@ describe("collaboration.suggestion-reject.post", () => {
       ["ZD403", [403, "forbidden"]],
       ["ZD404", [404, "not_found"]],
       ["ZD409", [409, "conflict"]],
+      ["ZD422", [422, "invalid_input"]],
     ] as const) {
-      answers = { decideSuggestion: refusal(code) };
+      answers = { rejectSuggestion: refusal(code) };
       expect(await codeOf(await post("/reject", { suggestionId: ID }))).toEqual(expected);
     }
   });

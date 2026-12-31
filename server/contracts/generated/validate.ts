@@ -468,11 +468,24 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "collaboration.suggestion-reject.post:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,300}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['suggestionId'] === 'string') &&
       local0.test(value['suggestionId']) &&
+      (value['reason'] !== undefined ? ((typeof value['reason'] === 'string') && local1.test(value['reason'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['suggestionId', 'reason'].includes(key))
+    )
+  }
+  })(),
+  "collaboration.suggestions-list-reasons.post:body": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
       Object.getOwnPropertyNames(value).length === 1
     )
   }
@@ -11155,6 +11168,28 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['sheet'] !== undefined ? ((typeof value['sheet'] === 'string') && local0.test(value['sheet'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['sheet'].includes(key))
+    )
+  }
+  })(),
+  "work.export-sheet-xlsx-verified.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.export-sheet-xlsx-verified.get:query": (() => {
+  const local0 = /^[1-9][0-9]{0,15}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['versionId'] === 'string') &&
+      local0.test(value['versionId']) &&
+      Object.getOwnPropertyNames(value).length === 1
     )
   }
   })(),
