@@ -15,7 +15,13 @@ import {
 } from "./validate.ts";
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 import { documentWordCount } from "./word-count.ts";
-import { LIST_STYLES, type CanonicalDocumentV5 } from "./schema.ts";
+import {
+  DOCUMENT_COLOR_HEX,
+  LAYOUT_BOUNDS,
+  LAYOUT_FLAGS,
+  LIST_STYLES,
+  type CanonicalDocumentV5,
+} from "./schema.ts";
 
 // Document v5 (docs/contracts/document-schema-v5.md, ED-OGL-POPISI-SRV): v4
 // with the strike mark, paragraph align and indent and the list level 0 to 8.
@@ -86,7 +92,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-23)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-26)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -110,6 +116,9 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "TABLE_CELL_ALIGNS_INVALID",
       "LIST_STYLE_INVALID",
       "LIST_START_INVALID",
+      "LAYOUT_INVALID",
+      "LAYOUT_VALUE_INVALID",
+      "LAYOUT_BORDER_INVALID",
     ]);
   });
 });
@@ -1115,5 +1124,251 @@ describe("a citation of several sources (§2.13)", () => {
     expect(documentsEqual(whole, plain)).toBe(false);
     expect(contentEqual(whole, plain)).toBe(false);
     expect(documentWordCount(whole)).toBe(documentWordCount(plain));
+  });
+});
+
+// ED-POB-113-SRV, ED-POB-114, ED-POB-116, ED-POB-118-SRV, ED-POB-119-SRV.
+const LAYOUT_TYPES: [string, object][] = [
+  ["paragraph", { type: "paragraph" }],
+  ["heading", { type: "heading", level: 1 }],
+  ["bulletItem", { type: "bulletItem" }],
+  ["orderedItem", { type: "orderedItem" }],
+  ["quote", { type: "quote" }],
+];
+const BORDER = { sides: ["top", "bottom"], style: "single", width: 4 };
+const EVERY_LAYOUT = {
+  border: { ...BORDER, color: "blue" },
+  firstLineIndent: 709,
+  keepTogether: true,
+  keepWithNext: false,
+  lineSpacing: 150,
+  pageBreakBefore: true,
+  shading: "grey",
+  spaceAfter: 120,
+  spaceBefore: 0,
+  widowControl: false,
+};
+
+describe("the marks of colour, line, capitals and spacing (§3)", () => {
+  const marked = (...marks: unknown[]) => doc(paragraph({}, text("Primjer", marks)));
+  const M = "$.nodes[0].children[0].marks";
+
+  it("accepts each colour, line, small capitals and spacing at its bounds", () => {
+    for (const color of Object.keys(DOCUMENT_COLOR_HEX)) {
+      accepts(marked({ type: "textColor", color }));
+      accepts(marked({ type: "underlineStyle", style: "single", color }));
+    }
+    for (const style of ["double", "dotted", "dashed", "wavy"]) {
+      accepts(marked({ type: "underlineStyle", style }));
+      accepts(marked({ type: "underlineStyle", style, color: "red" }));
+    }
+    accepts(marked("smallCaps"));
+    for (const twips of [-40, -1, 1, 200]) accepts(marked({ type: "letterSpacing", twips }));
+  });
+
+  it("accepts them with every other mark in the order of v5, and refuses another order", () => {
+    const every = [
+      "bold",
+      "italic",
+      { type: "underlineStyle", style: "wavy", color: "red" },
+      "strike",
+      "smallCaps",
+      "sup",
+      { type: "textColor", color: "blue" },
+      { type: "letterSpacing", twips: 20 },
+      { type: "highlight", color: "#f2d24b" },
+    ];
+    for (const [, block] of LAYOUT_TYPES) {
+      accepts(doc({ ...block, id: P, children: [text("Primjer", every)] }));
+    }
+    expect(errorsOf(marked("smallCaps", "strike"))).toEqual([[M, "MARKS_UNSORTED"]]);
+    expect(
+      errorsOf(marked({ type: "letterSpacing", twips: 1 }, { type: "textColor", color: "red" })),
+    ).toEqual([[M, "MARKS_UNSORTED"]]);
+    expect(
+      errorsOf(marked({ type: "textColor", color: "red" }, { type: "textColor", color: "blue" })),
+    ).toEqual([[`${M}[1]`, "MARKS_DUPLICATE"]]);
+  });
+
+  it("keeps one line under the text, and one way to write the plain one", () => {
+    expect(errorsOf(marked("underline", { type: "underlineStyle", style: "double" }))).toEqual([
+      [M, "MARKS_EXCLUSIVE"],
+    ]);
+    expect(errorsOf(marked({ type: "underlineStyle", style: "single" }))).toEqual([
+      [`${M}[0].style`, "MARK_ATTRIBUTE_INVALID"],
+    ]);
+  });
+
+  it.each<[string, unknown, [string, string][]]>([
+    ["a colour by its code", { type: "textColor", color: "#b31e14" }, [[".color", "A"]]],
+    ["an unknown colour", { type: "textColor", color: "Red" }, [[".color", "A"]]],
+    ["a name every object has", { type: "textColor", color: "toString" }, [[".color", "A"]]],
+    ["no colour", { type: "textColor" }, [[".color", "A"]]],
+    ["an unknown line", { type: "underlineStyle", style: "thick" }, [[".style", "A"]]],
+    ["a line without a style", { type: "underlineStyle", color: "red" }, [[".style", "A"]]],
+    [
+      "a null line colour",
+      { type: "underlineStyle", style: "double", color: null },
+      [[".color", "A"]],
+    ],
+    ["spacing 0", { type: "letterSpacing", twips: 0 }, [[".twips", "A"]]],
+    ["spacing -0", { type: "letterSpacing", twips: -0 }, [[".twips", "A"]]],
+    ["spacing under the least", { type: "letterSpacing", twips: -41 }, [[".twips", "A"]]],
+    ["spacing over the most", { type: "letterSpacing", twips: 201 }, [[".twips", "A"]]],
+    ["spacing not whole", { type: "letterSpacing", twips: 1.5 }, [[".twips", "A"]]],
+    ["spacing as text", { type: "letterSpacing", twips: "20" }, [[".twips", "A"]]],
+    [
+      "a stray attribute",
+      { type: "letterSpacing", twips: 20, unit: "pt" },
+      [[".unit", "UNKNOWN_FIELD"]],
+    ],
+    ["small capitals as an object", { type: "smallCaps" }, [["", "MARK_INVALID"]]],
+    ["a colour as a word", "textColor", [["", "MARK_INVALID"]]],
+  ])("refuses %s", (_name, mark, errors) => {
+    expect(errorsOf(marked(mark))).toEqual(
+      errors.map(([at, code]) => [`${M}[0]${at}`, code === "A" ? "MARK_ATTRIBUTE_INVALID" : code]),
+    );
+  });
+
+  it("keeps them out of code and of a note, and unknown to v1 to v4", () => {
+    const marks = ["smallCaps", { type: "textColor", color: "red" }];
+    const code = { type: "codeBlock", id: P, children: [text("x", ["smallCaps"])] };
+    expect(errorsOf(doc(code)).map(([, error]) => error)).toEqual(["CODE_CONTENT_INVALID"]);
+    const note = {
+      type: "footnote",
+      text: "Izmišljeno.",
+      content: [text("Izmišljeno.", ["smallCaps"])],
+    };
+    expect(errorsOf(doc(paragraph({}, note))).map(([, error]) => error)).toEqual([
+      "FOOTNOTE_CONTENT_INVALID",
+    ]);
+    expect(errorsOf({ ...marked(...marks), schemaVersion: 4 }, validateDocumentV4)).toEqual([
+      [`${M}[0]`, "MARK_INVALID"],
+      [`${M}[1]`, "MARK_INVALID"],
+    ]);
+    const v1: Record<string, unknown> = { ...marked("smallCaps"), schemaVersion: 1 };
+    delete v1.sources;
+    expect(errorsOf(v1, validateDocument)).toEqual([[`${M}[0]`, "MARK_INVALID"]]);
+  });
+});
+
+describe("the layout of a text block (§2.18)", () => {
+  const L = "$.nodes[0].layout";
+  const withLayout = (layout: unknown) => doc(paragraph({ layout }));
+
+  it.each(LAYOUT_TYPES)("is accepted on %s, whole and by each key, in a box too", (type, block) => {
+    const own = (layout: object) => ({ ...block, id: P, layout, children: [text("Primjer")] });
+    accepts(doc(own(EVERY_LAYOUT)));
+    for (const [key, value] of Object.entries(EVERY_LAYOUT)) accepts(doc(own({ [key]: value })));
+    // A box holds paragraphs only.
+    if (type === "paragraph") {
+      accepts(doc({ type: "box", id: Q, kind: "theorem", children: [own(EVERY_LAYOUT)] }));
+    }
+  });
+
+  it("takes each number at its bounds and not past them", () => {
+    for (const [key, { min, max }] of Object.entries(LAYOUT_BOUNDS)) {
+      for (const value of [min, max]) accepts(withLayout({ [key]: value }));
+      for (const value of [min - 1, max + 1, min + 0.5, -0, String(min), null, true]) {
+        expect(errorsOf(withLayout({ [key]: value })), `${key} ${String(value)}`).toEqual([
+          [`${L}.${key}`, "LAYOUT_VALUE_INVALID"],
+        ]);
+      }
+    }
+  });
+
+  it("takes true and false for the page flow, and a named shading, nothing else", () => {
+    for (const key of LAYOUT_FLAGS) {
+      for (const value of [true, false]) accepts(withLayout({ [key]: value }));
+      for (const value of [null, 1, "true"]) {
+        expect(errorsOf(withLayout({ [key]: value }))).toEqual([
+          [`${L}.${key}`, "LAYOUT_VALUE_INVALID"],
+        ]);
+      }
+    }
+    for (const value of ["#ebebeb", "white", "", null, "constructor"]) {
+      expect(errorsOf(withLayout({ shading: value }))).toEqual([
+        [`${L}.shading`, "LAYOUT_VALUE_INVALID"],
+      ]);
+    }
+  });
+
+  it("refuses a layout that is no object, is empty or has a stray key", () => {
+    for (const layout of [null, {}, [], "single", 1]) {
+      expect(errorsOf(withLayout(layout))).toEqual([[L, "LAYOUT_INVALID"]]);
+    }
+    expect(errorsOf(withLayout({ lineHeight: 150 }))).toEqual([
+      [`${L}.lineHeight`, "UNKNOWN_FIELD"],
+    ]);
+    expect(errorsOf(withLayout({ spaceAfter: -1, shading: "white" }))).toEqual([
+      [`${L}.shading`, "LAYOUT_VALUE_INVALID"],
+      [`${L}.spaceAfter`, "LAYOUT_VALUE_INVALID"],
+    ]);
+  });
+
+  it("takes a border by its sides in order, line, width and named colour", () => {
+    for (const style of ["single", "double", "dotted", "dashed"]) {
+      for (const width of [2, 48]) {
+        accepts(withLayout({ border: { sides: ["left"], style, width } }));
+      }
+    }
+    accepts(withLayout({ border: { ...BORDER, sides: ["top", "right", "bottom", "left"] } }));
+  });
+
+  it.each<[string, unknown, [string, string][]]>([
+    ["null", null, [["", "B"]]],
+    ["no key", {}, ["sides", "style", "width"].map((key): [string, string] => [`.${key}`, "B"])],
+    ["no side", { ...BORDER, sides: [] }, [[".sides", "B"]]],
+    ["a side twice", { ...BORDER, sides: ["top", "top"] }, [[".sides", "B"]]],
+    ["sides out of order", { ...BORDER, sides: ["bottom", "top"] }, [[".sides", "B"]]],
+    ["an unknown side", { ...BORDER, sides: ["top", "inside"] }, [[".sides", "B"]]],
+    ["a side that is no list", { ...BORDER, sides: "top" }, [[".sides", "B"]]],
+    ["a line of text only", { ...BORDER, style: "wavy" }, [[".style", "B"]]],
+    ["a line too thin", { ...BORDER, width: 1 }, [[".width", "B"]]],
+    ["a line too thick", { ...BORDER, width: 49 }, [[".width", "B"]]],
+    ["a colour by its code", { ...BORDER, color: "#000000" }, [[".color", "B"]]],
+    ["a stray key", { ...BORDER, space: 1 }, [[".space", "UNKNOWN_FIELD"]]],
+  ])("refuses a border with %s", (_name, border, errors) => {
+    expect(errorsOf(withLayout({ border }))).toEqual(
+      errors.map(([at, code]) => [
+        `${L}.border${at}`,
+        code === "B" ? "LAYOUT_BORDER_INVALID" : code,
+      ]),
+    );
+  });
+
+  it("is a field of the five text blocks only, and unknown in v1 to v4", () => {
+    const code = { type: "codeBlock", id: P, children: [text("x")], layout: { spaceAfter: 1 } };
+    expect(errorsOf(doc(code))).toEqual([[L, "UNKNOWN_FIELD"]]);
+    expect(errorsOf(doc({ type: "pageBreak", id: P, layout: { spaceAfter: 1 } }))).toEqual([
+      [L, "UNKNOWN_FIELD"],
+    ]);
+    const v4 = { ...withLayout({ spaceAfter: 120 }), schemaVersion: 4 };
+    expect(errorsOf(v4, validateDocumentV4)).toEqual([[L, "UNKNOWN_FIELD"]]);
+    const v1: Record<string, unknown> = { ...v4, schemaVersion: 1 };
+    delete v1.sources;
+    expect(errorsOf(v1, validateDocument)).toEqual([[L, "UNKNOWN_FIELD"]]);
+  });
+
+  it("stays as written through normalization, adds no text and is never filled in", () => {
+    const styled = withLayout(EVERY_LAYOUT) as unknown as CanonicalDocumentV5;
+    const plain = doc(paragraph()) as unknown as CanonicalDocumentV5;
+    expect(normalizeDocument(styled)).toEqual(styled);
+    expect(documentWordCount(styled)).toBe(documentWordCount(plain));
+    expect(textBlocksOf(styled as never)).toEqual(textBlocksOf(plain as never));
+    expect(documentsEqual(styled, plain)).toBe(false);
+    // What the page flow would do anyway is still not the absent field.
+    const written = withLayout({ widowControl: true }) as unknown as CanonicalDocumentV5;
+    expect(contentEqual(written, plain)).toBe(false);
+  });
+
+  it("is copied, never shared with the input", () => {
+    const layout = { border: { ...BORDER, sides: ["top"] } };
+    const read = validateDocumentV5(withLayout(layout));
+    layout.border.sides.push("bottom");
+    layout.border.width = 48;
+    expect(read.ok && read.doc.nodes[0]).toMatchObject({
+      layout: { border: { sides: ["top"], width: 4 } },
+    });
   });
 });

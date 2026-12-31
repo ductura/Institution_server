@@ -10,6 +10,8 @@ import { Step } from "@tiptap/pm/transform";
 import {
   BLOCK_ATOM_TYPES_V4,
   CITATION_ADDED_FIELDS_V5,
+  LAYOUT_BLOCKS,
+  LAYOUT_BLOCK_TYPES,
   LIST_ITEM_TYPES,
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
@@ -54,8 +56,8 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  * document-schema-v5.md §9), which is v4 with the schema of v5: a paragraph
  * also has `align` and `indent`, a table `columnWidths` and its look, an image `alt`,
  * `wrap` and `chartSource` (ED-POB-64-SRV-2), a citation the fields of §2.13,
- * and `strike` is a mark. Each
- * version reads only its own format and its own documents. Shared by
+ * every text block but code a `layout` (§2.18), and the marks are those of
+ * its §3. Each version reads only its own format and its own documents. Shared by
  * any driver like the v1 to v3 rules: no Node module is imported here; the
  * driver checks each claim's hash (`edit-steps-v4-replayer.ts`).
  *
@@ -142,6 +144,7 @@ const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
+const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
 
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
@@ -149,8 +152,10 @@ const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
  * nor, in v4, `level` of a list item. In v5 its fields came in this order:
  * `alt`; the image's other two with the column widths; the look of a table.
  * The fields of a citation and of cells may come in either order, and those of
- * a list item (all together) before, between or after them. A field added to
- * v5 gets its own entries here, not a choice with every other one.
+ * a list item (all together) before, between or after them. `layout` comes
+ * after all of these: a schema that has it lacks nothing but `content` of a
+ * footnote. A field added to v5 gets its own entries here, not a choice with
+ * every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
@@ -164,7 +169,10 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK],
     [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE],
     [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE, IMAGE_ALT],
-  ].flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
+  ]
+    .map((lacked) => [...lacked, LAYOUT])
+    .concat([[]])
+    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
 const schemas = new Map<RichSchemaVersion, Schema>();
@@ -183,14 +191,30 @@ export function editStepsV4Schema(): Schema {
  * The ProseMirror schema of document v5 (v5 §9 t. 1 and 4): that of v4, a
  * paragraph also with `align` and `indent` (default `null`, an absent field),
  * a table, an image and a citation also with their added fields (the same
- * default; §9 t. 5 and 8),
- * and `strike` after `underline`, in the order of `MARK_V5_ORDER`. The level
+ * default; §9 t. 5 and 8), a text block but code also with `layout` (§2.18),
+ * and the marks of v5 in the order of `MARK_V5_ORDER`. The level
  * of a list item is an attribute as in v4, beside `listStyle` and `start`; their
  * values are the reader's to check.
  */
 export function editStepsV5Schema(): Schema {
   return richSchema(5);
 }
+
+/** The marks v5 adds, where `MARK_V5_ORDER` has them; `underline` and `underlineStyle` exclude each other (§3). */
+const MARKS_V5: Readonly<Record<"afterUnderline" | "afterSub", Record<string, MarkSpec>>> = {
+  afterUnderline: {
+    underlineStyle: {
+      attrs: { style: {}, color: { default: null } },
+      excludes: "underline underlineStyle",
+    },
+    strike: {},
+    smallCaps: {},
+  },
+  afterSub: {
+    textColor: { attrs: { color: {} } },
+    letterSpacing: { attrs: { twips: {} } },
+  },
+};
 
 function richSchema(version: RichSchemaVersion): Schema {
   const cached = schemas.get(version);
@@ -207,6 +231,7 @@ function richSchema(version: RichSchemaVersion): Schema {
       ...optional(name === "citation" ? added(name) : []),
     ]),
   });
+  const layout = v5 ? ["layout"] : [];
   const textBlock = (content: string, opt: readonly string[] = []) => ({
     group: "block",
     content,
@@ -221,11 +246,17 @@ function richSchema(version: RichSchemaVersion): Schema {
     topNode: "doc",
     nodes: {
       doc: { content: "block+" },
-      paragraph: textBlock("inline*", v5 ? ["align", "indent", "variantGroup"] : ["variantGroup"]),
-      heading: { group: "block", content: "text*", attrs: attrsOf(["level"], []) },
-      bulletItem: textBlock("inline*", v5 ? ["level", "listStyle"] : ["level"]),
-      orderedItem: textBlock("inline*", v5 ? ["level", "listStyle", "start"] : ["level"]),
-      quote: textBlock("inline*"),
+      paragraph: textBlock(
+        "inline*",
+        v5 ? ["align", "indent", "variantGroup", ...layout] : ["variantGroup"],
+      ),
+      heading: { group: "block", content: "text*", attrs: attrsOf(["level"], layout) },
+      bulletItem: textBlock("inline*", v5 ? ["level", "listStyle", ...layout] : ["level"]),
+      orderedItem: textBlock(
+        "inline*",
+        v5 ? ["level", "listStyle", "start", ...layout] : ["level"],
+      ),
+      quote: textBlock("inline*", layout),
       codeBlock: {
         ...textBlock("text*", ["caption", "language"]),
         code: true,
@@ -251,10 +282,11 @@ function richSchema(version: RichSchemaVersion): Schema {
     marks: {
       bold: {},
       italic: {},
-      underline: {},
-      ...(v5 ? ({ strike: {} } as Record<string, MarkSpec>) : {}),
+      underline: v5 ? { excludes: "underline underlineStyle" } : {},
+      ...(v5 ? MARKS_V5.afterUnderline : {}),
       sup: { excludes: "sup sub" },
       sub: { excludes: "sup sub" },
+      ...(v5 ? MARKS_V5.afterSub : {}),
       highlight: { attrs: { color: {} } },
       lang: { attrs: { lang: {} } },
       link: { attrs: { href: {} } },
@@ -711,7 +743,7 @@ function normalizeSliceParagraphVariant(
   node: EditStepBlockV5 | EditStepInlineV5,
 ): EditStepBlockV5 | EditStepInlineV5 {
   if (!("attrs" in node)) return node;
-  const { variantGroup, level, listStyle, start, align, indent, ...attrs } = node.attrs;
+  const { variantGroup, level, listStyle, start, align, indent, layout, ...attrs } = node.attrs;
   const paragraph = node.type === "paragraph";
   const dropVariant = paragraph && variantGroup === null;
   // The optional list level (§2.3) comes back the same way.
@@ -721,6 +753,8 @@ function normalizeSliceParagraphVariant(
   // And so do a v5 paragraph's alignment and indent (v5 §9 t. 1).
   const dropAlign = paragraph && align === null;
   const dropIndent = paragraph && indent === null;
+  // And the `layout` of a text block (v5 §2.18).
+  const dropLayout = LAYOUT_BLOCK_TYPES.has(node.type) && layout === null;
   return {
     ...node,
     attrs: {
@@ -731,6 +765,7 @@ function normalizeSliceParagraphVariant(
       ...(dropStart || start === undefined ? {} : { start }),
       ...(dropAlign || align === undefined ? {} : { align }),
       ...(dropIndent || indent === undefined ? {} : { indent }),
+      ...(dropLayout || layout === undefined ? {} : { layout }),
     },
     ...(node.content && { content: node.content.map(normalizeSliceParagraphVariant) }),
   };
@@ -828,7 +863,7 @@ const BLOCK_AND_ATOM_TYPES = [
   ...Object.keys(INLINE_ATOMS),
 ];
 
-/** The node and mark types each version knows; `strike` is a later type to v4. */
+/** The node and mark types each version knows; a mark of v5 is a later type to v4. */
 const KNOWN_TYPES: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [4, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V4_ORDER])],
   [5, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V5_ORDER])],
@@ -919,7 +954,7 @@ function* runRichEditSteps(
 function documentMarkToPm(schema: Schema, mark: MarkV5): Record<string, unknown> {
   if (typeof mark === "string") return { type: mark };
   const { type, ...attrs } = mark;
-  return markToPm(schema, { type, attrs: attrs as Record<string, string> });
+  return markToPm(schema, { type, attrs: attrs as Record<string, string | number> });
 }
 
 function documentInlineToPm(schema: Schema, child: InlineNodeV5): Record<string, unknown> {

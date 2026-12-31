@@ -6,12 +6,21 @@ import { describe, expect, it } from "vitest";
 
 import { DOCUMENT_FORMAT_V5 } from "../../server/contracts/index.ts";
 import {
+  BORDER_SIDES,
+  BORDER_STYLES,
+  BORDER_WIDTH_BOUNDS,
   CHART_KINDS,
   CITATION_ADDED_FIELDS_V5,
   CITATION_LOCATOR_KINDS,
   COLUMN_WIDTH_UNIT,
+  DOCUMENT_COLORS,
+  DOCUMENT_COLOR_HEX,
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
+  LAYOUT_BLOCKS,
+  LAYOUT_BOUNDS,
+  LAYOUT_FLAGS,
+  LETTER_SPACING_BOUNDS,
   LIST_LEVELS,
   MARK_V5_ORDER,
   MAX_CITATION_AFFIX_CODE_POINTS,
@@ -29,6 +38,7 @@ import {
   MIN_TABLE_WIDTH_PERCENT,
   TABLE_ALIGNS,
   TABLE_VERTICAL_ALIGNS,
+  UNDERLINE_STYLES,
   PARAGRAPH_ALIGNMENTS,
   MAX_SOURCE_DOI_LENGTH,
   MAX_SOURCE_EDITORS,
@@ -137,6 +147,68 @@ describe("document/format-v5.json and the domain", () => {
     }
   });
 
+  it("holds the colours, marks and layout, and the validator takes exactly those (§2.18, §3)", () => {
+    const format = DOCUMENT_FORMAT_V5;
+    expect(Object.keys(format.colors)).toEqual([...DOCUMENT_COLORS]);
+    expect(format.colors).toEqual(DOCUMENT_COLOR_HEX);
+    expect(format.underlineStyles).toEqual(UNDERLINE_STYLES);
+    expect(format.letterSpacingTwips).toEqual(LETTER_SPACING_BOUNDS);
+    expect(format.layoutBlocks).toEqual(LAYOUT_BLOCKS);
+    expect(format.layoutNumbers).toEqual(LAYOUT_BOUNDS);
+    expect(format.layoutFlags).toEqual(LAYOUT_FLAGS);
+    expect(format.borderSides).toEqual(BORDER_SIDES);
+    expect(format.borderStyles).toEqual(BORDER_STYLES);
+    expect(format.borderWidthEighths).toEqual(BORDER_WIDTH_BOUNDS);
+
+    const takes = (type: string, layout: object | null, marks: unknown[] = []) =>
+      validateDocumentV5({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [
+          {
+            type,
+            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            ...(type === "heading" ? { level: 1 } : {}),
+            ...(layout && { layout }),
+            children: [{ type: "text", text: "Primjer", marks }],
+          },
+        ],
+      }).ok;
+    const border = { sides: format.borderSides, style: format.borderStyles[0], width: 4 };
+    for (const type of [...format.layoutBlocks, "codeBlock"]) {
+      const known = format.layoutBlocks.includes(type);
+      expect(takes(type, { shading: "red" }), type).toBe(known);
+    }
+    for (const [key, { min, max }] of Object.entries(format.layoutNumbers)) {
+      for (const [value, ok] of [
+        [min - 1, false],
+        [min, true],
+        [max, true],
+        [max + 1, false],
+      ] as const) {
+        expect(takes("paragraph", { [key]: value }), `${key} ${value}`).toBe(ok);
+      }
+    }
+    for (const flag of format.layoutFlags) {
+      expect(takes("paragraph", { [flag]: true }), flag).toBe(true);
+    }
+    for (const style of format.borderStyles) {
+      expect(takes("paragraph", { border: { ...border, style } }), style).toBe(true);
+    }
+    const width = format.borderWidthEighths;
+    expect(takes("paragraph", { border: { ...border, width: width.max } })).toBe(true);
+    expect(takes("paragraph", { border: { ...border, width: width.max + 1 } })).toBe(false);
+    for (const color of Object.keys(format.colors)) {
+      expect(takes("paragraph", { shading: color }, [{ type: "textColor", color }])).toBe(true);
+    }
+    for (const style of format.underlineStyles) {
+      expect(takes("quote", null, [{ type: "underlineStyle", style, color: "red" }])).toBe(true);
+    }
+    const spaced = (twips: number) => takes("quote", null, [{ type: "letterSpacing", twips }]);
+    const { min, max } = format.letterSpacingTwips;
+    expect([min - 1, min, 0, max, max + 1].map(spaced)).toEqual([false, true, false, true, false]);
+  });
+
   it("describes what the validator accepts at each bound", () => {
     const doc = (nodes: unknown[], marks: unknown[] = []) => ({
       schemaVersion: DOCUMENT_FORMAT_V5.schemaVersion,
@@ -191,8 +263,9 @@ describe("document/format-v5.json and the domain", () => {
     };
     expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth)).toBe(true);
     expect(widths(DOCUMENT_FORMAT_V5.minColumnWidth - 1)).toBe(false);
+    const withAttributes = ["underlineStyle", "textColor", "letterSpacing", "highlight"];
     const plain = DOCUMENT_FORMAT_V5.markOrder.filter(
-      (mark) => !["sub", "highlight", "lang", "link", "paste"].includes(mark),
+      (mark) => !["sub", "lang", "link", "paste", ...withAttributes].includes(mark),
     );
     expect(validateDocumentV5(doc([], plain)).ok).toBe(true);
   });

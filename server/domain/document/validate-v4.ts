@@ -5,11 +5,11 @@
  * The rules of `validate.ts` hold unchanged: nothing is trusted, unknown
  * fields are refused, nothing is repaired, every error is collected and the
  * result is a fresh copy built from known fields only. One reader serves both
- * versions, parameterised by the version it reads by: v5 adds the `strike`
- * mark, paragraph `align` and `indent`, the list level 0 to 8, the
- * optional table and image fields of §2.4 to §2.7 and the marker and start of
- * a list (§2.16, §2.17); under v4 each of them is
- * refused exactly as before v5 existed.
+ * versions, parameterised by the version it reads by: v5 adds the marks of
+ * its §3, paragraph `align` and `indent`, the list level 0 to 8, the
+ * optional table and image fields of §2.4 to §2.7, the marker and start of
+ * a list (§2.16, §2.17) and the `layout` of a text block (§2.18); under v4
+ * each of them is refused exactly as before v5 existed.
  */
 
 import { isPlainObject } from "../json/index.ts";
@@ -64,6 +64,7 @@ import {
   validateImage,
 } from "./validate-image-v4.ts";
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
+import { validateLayout } from "./validate-layout-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
   validateCitation,
@@ -96,7 +97,7 @@ const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["table", TABLE_FIELDS],
   ["image", IMAGE_FIELDS],
 ]);
-/** v5 (§2): the blocks of v4, a paragraph, a list item, a table and an image with more optional fields. */
+/** v5 (§2): the blocks of v4, those with text but code, a table and an image with more optional fields. */
 const BLOCK_FIELDS: ReadonlyMap<
   RichSchemaVersion,
   ReadonlyMap<string, ReadonlySet<string>>
@@ -106,9 +107,14 @@ const BLOCK_FIELDS: ReadonlyMap<
     DOCUMENT_SCHEMA_VERSION_V5,
     new Map([
       ...BLOCK_FIELDS_V4,
-      ["paragraph", new Set(["type", "id", "children", "variantGroup", "align", "indent"])],
-      ["bulletItem", new Set(["type", "id", "level", "listStyle", "children"])],
-      ["orderedItem", new Set(["type", "id", "level", "listStyle", "start", "children"])],
+      [
+        "paragraph",
+        new Set(["type", "id", "children", "variantGroup", "align", "indent", "layout"]),
+      ],
+      ["heading", new Set(["type", "id", "level", "layout", "children"])],
+      ["bulletItem", new Set(["type", "id", "level", "listStyle", "layout", "children"])],
+      ["orderedItem", new Set(["type", "id", "level", "listStyle", "start", "layout", "children"])],
+      ["quote", new Set(["type", "id", "layout", "children"])],
       ["table", TABLE_FIELDS_V5],
       ["image", IMAGE_FIELDS_V5],
     ]),
@@ -275,13 +281,25 @@ function validateBlock(
   if (hasIndent && !isParagraphIndent(raw.indent)) {
     errors.push({ path: `${path}.indent`, code: "PARAGRAPH_INDENT_INVALID" });
   }
+  // v5 §2.18: on a block without it, and in v4, the field is UNKNOWN_FIELD above.
+  const layout =
+    fields.has("layout") && Object.hasOwn(raw, "layout")
+      ? validateLayout(raw.layout, `${path}.layout`, errors)
+      : undefined;
+  const withLayout = layout === undefined ? {} : { layout };
   if (id === null || errors.length > before) {
     return null;
   }
 
   switch (type) {
     case "heading":
-      return { type, id, level: raw.level as 1 | 2 | 3, children: children as TextNodeV5[] };
+      return {
+        type,
+        id,
+        level: raw.level as 1 | 2 | 3,
+        ...withLayout,
+        children: children as TextNodeV5[],
+      };
     case "codeBlock":
       return {
         type,
@@ -298,6 +316,7 @@ function validateBlock(
         ...(Object.hasOwn(raw, "variantGroup") ? { variantGroup: variantGroup as string } : {}),
         ...(hasAlign ? { align: raw.align as ParagraphAlignment } : {}),
         ...(hasIndent ? { indent: raw.indent as ParagraphIndent } : {}),
+        ...withLayout,
       };
     case "bulletItem":
     case "orderedItem":
@@ -307,10 +326,11 @@ function validateBlock(
         ...(Object.hasOwn(raw, "level") ? { level: raw.level as ListLevelV5 } : {}),
         ...(hasListStyle ? { listStyle: raw.listStyle } : {}),
         ...(hasStart ? { start: raw.start } : {}),
+        ...withLayout,
         children,
       } as BulletItemNodeV5 | OrderedItemNodeV5;
     default:
-      return { type: type as "quote", id, children };
+      return { type: type as "quote", id, ...withLayout, children };
   }
 }
 
