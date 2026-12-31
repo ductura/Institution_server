@@ -322,6 +322,7 @@ export const WORK_IDENTITY = {
     "teacher.exercise-rubric-definition.get",
     "teacher.exercise-rubric-publication.put",
     "teacher.fast-path.post",
+    "teacher.late-submissions.get",
     "teacher.literature-seen.put",
     "teacher.merlin-package-download.get",
     "teacher.merlin-package.get",

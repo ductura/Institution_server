@@ -117,7 +117,7 @@ it("prints the package of a defended thesis in the style it was submitted in", a
     citationStyle: "vancouver",
   });
   // DAN-1684: a version this code cannot print is refused, never printed as another one.
-  for (const version of [0, 2]) {
+  for (const version of [0, 3]) {
     await printedUnder(version);
     await expect(read(await tokenOf("ana"), work)).rejects.toThrow("print version: not known");
   }

@@ -310,13 +310,13 @@ export function createGdocsRoutes(deps: GdocsDeps): Route[] {
         if (source.status === "not_found") return sendProblem(response, 404, "not_found");
         if (source.status === "invalid_input") return sendProblem(response, 422, "invalid_input");
         if (source.status !== "found") return sendProblem(response, 503, "unavailable");
-        const { faculty, citationStyle } = await formatOf(source.kind);
+        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
         const docx = renderWorkDocx({
           body: source.body,
           revision: source.revision,
           savedAt: source.savedAt,
           labels: MERLIN_LABELS.exportLabels,
-          pageSetup: pageSetupOf(faculty, "word"),
+          pageSetup: pageSetupOf(faculty, "word", printVersion),
           citations: { kind: "styled", style: citationStyle },
         });
         if (docx.status === "unreadable") return sendProblem(response, 503, "unavailable");

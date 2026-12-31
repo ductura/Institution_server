@@ -3638,6 +3638,18 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.late-submissions.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/late-submissions`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.late-submissions.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/late-submissions`,
+    body: () => undefined,
+    live: 404,
+  },
   // F4-PM2-R01: a live session without a submission of its own reads 404.
   "student.assignment-submission-reconstruction.get": {
     method: "GET",

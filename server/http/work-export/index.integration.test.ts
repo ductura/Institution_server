@@ -63,6 +63,7 @@ async function serve(answer: object[] | Error) {
       create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
         faculty: null,
         citationStyle: "fpzg",
+        printVersion: 1,
       })),
     ),
   });
