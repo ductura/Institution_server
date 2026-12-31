@@ -34,6 +34,15 @@ describe("the entry of a source by the faculty's citation spec", () => {
     );
   });
 
+  it("prints what the student typed as it stands", () => {
+    const typed = { ...book, title: "Čekajući...", publisher: "Probna  a ,, b ( )" };
+    expect(specEntry(fpzg, typed)).toBe(
+      "Probni, Ana Marija (2021) Čekajući... Zagreb: Probna  a ,, b ( ).",
+    );
+    const web = { ...sources["web"]!, url: "https://x.example.invalid/a..b,,c" };
+    expect(specEntry(fpzg, web)).toContain("https://x.example.invalid/a..b,,c");
+  });
+
   it("keeps the letter of a work of the same author and year", () => {
     expect(specEntry(fpzg, { ...book, yearSuffix: "b" })).toContain("(2021b)");
   });
