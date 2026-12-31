@@ -76,14 +76,13 @@ BEGIN
   END LOOP;
 END
 $$;
--- p_save of p_count help requests on day d report a save problem.
-CREATE FUNCTION pg_temp.report(p_day int, p_count int, p_save int) RETURNS void
+-- p_save of p_count help requests at p_at report a save problem.
+CREATE FUNCTION pg_temp.report(p_at timestamptz, p_count int, p_save int) RETURNS void
 LANGUAGE sql AS $$
   INSERT INTO identity.problem_report (reference, institution_id, user_id, category, description, app_version,
     browser_family, sync_state, created_at)
   SELECT 'PR-' || upper(substr(md5(random()::text), 1, 10)), pg_temp.id('fak_a'), pg_temp.id('ana'), 'technical',
-         'Izmišljeni opis', '1.0.0', 'other', CASE WHEN n <= p_save THEN 'ERROR' END,
-         timestamptz '2026-01-01 09:00:00+00' + (p_day - 1) * interval '1 day'
+         'Izmišljeni opis', '1.0.0', 'other', CASE WHEN n <= p_save THEN 'ERROR' END, p_at
     FROM generate_series(1, p_count) n
 $$;
 
@@ -97,7 +96,7 @@ $$;
 SELECT is(pg_temp.at(0), '0 0 0 0 0 0', 'P-D6: no data: zeros, no durations');
 
 SELECT pg_temp.seed(1, 6, 0, 5, 1);
-SELECT pg_temp.report(1, 6, 2);
+SELECT pg_temp.report('2026-01-01 09:00:00+00', 6, 2);
 -- Six recorded (shown as 5); five receipts against one pending hide both,
 -- and the durations with them: a shown duration would prove five receipts
 -- and so the one pending. Two save reports against four others are hidden.
@@ -108,13 +107,13 @@ SELECT is(
   '(,,,,)', 'P-D6: day 1: a hidden receipt partition hides the durations too');
 
 SELECT pg_temp.seed(2, 4, 5, 0, 0);
-SELECT pg_temp.report(2, 3, 3);
+SELECT pg_temp.report('2026-01-02 09:00:00+00', 3, 3);
 -- Ten recorded, five open; five receipts 1..5 s after the request, five
 -- pending; nine help requests (shown as 5), five about saving, four others.
 SELECT is(pg_temp.at(2), '10 5 5 5 5 3000 4800', 'P-D6: day 2: receipts and durations from five up');
 SELECT is(pg_temp.at(1), '5 0 5', 'P-D6: the cutoff leaves out the later day');
 
-SELECT pg_temp.report(3, 1, 0);
+SELECT pg_temp.report('2026-01-03 09:00:00+00', 1, 0);
 -- One more help request: ten, so five about saving against five others.
 SELECT is(pg_temp.at(3), '10 5 5 5 10 5 3000 4800', 'P-D6: day 3: five save reports against five others');
 SELECT ok(
@@ -135,6 +134,17 @@ SELECT is(
     submissions_recorded, submissions_not_recorded, receipts_issued, receipts_pending, help_requests,
     save_problem_reports, receipt_p50_ms, receipt_p95_ms) FROM app.pilot_metrics() $$),
   't 15 5 10 5 10 5 1500002500 2147483647', 'P-D6: pilot_metrics() ends at the start of the day in Zagreb');
+
+-- Keep the five reports before the January fixtures to isolate the cutoff.
+SELECT pg_temp.report('2025-07-01 00:00:00 Europe/Zagreb', 5, 5);
+SELECT results_eq(
+  $$ SELECT metrics.help_requests, metrics.save_problem_reports
+       FROM (VALUES (interval '0'), (interval '1 microsecond')) AS snapshot(after_midnight)
+       CROSS JOIN LATERAL app.pilot_metrics_at(
+         timestamptz '2025-07-01 00:00:00 Europe/Zagreb' + snapshot.after_midnight) AS metrics
+      ORDER BY snapshot.after_midnight $$,
+  'VALUES (0, 0), (5, 5)',
+  'P-D6: reports exactly at Zagreb midnight first count in the next snapshot');
 
 SELECT * FROM finish();
 ROLLBACK;

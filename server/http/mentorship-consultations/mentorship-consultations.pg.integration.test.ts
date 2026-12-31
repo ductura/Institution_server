@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { createTestDatabase } from "../../../test-support/database/index.ts";
+import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 import { createConsultationRecordRoutesFor } from "../consultation-records/index.ts";
@@ -17,7 +17,14 @@ import { createMentorshipConsultationRoutesFor } from "./index.ts";
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const ORIGIN = "https://ductura.example.invalid";
 
-it("opens a mentorship, moves its slots and keeps its agreed tasks only along relations", async () => {
+type Call = (
+  actor: string,
+  method: string,
+  path: string,
+  body?: unknown,
+) => Promise<{ status: number; body: Record<string, unknown> }>;
+
+async function withConsultations(scenario: (db: TestDatabase, call: Call) => Promise<void>) {
   const db = await createTestDatabase("main", { authority: true });
   try {
     for (const fixture of ["institution.inc", "mentorship.inc"]) {
@@ -32,9 +39,6 @@ it("opens a mentorship, moves its slots and keeps its agreed tasks only along re
       INSERT INTO evidence.domain (id, institution_id, region)
       VALUES (gen_random_uuid(), pg_temp.id('fak_a'), 'eu-central-1');
       RESET ROLE;`);
-    const dora = (await db.query<{ id: string }>("SELECT pg_temp.id('dora')::text AS id")).rows[0]!
-      .id;
-
     // One connection: calls, the routes' fire-and-forget activity write included, run one at a time.
     let queue: Promise<unknown> = Promise.resolve();
     const withActor: WithActor = (token, run) => {
@@ -68,7 +72,7 @@ it("opens a mentorship, moves its slots and keeps its agreed tasks only along re
       ],
     });
     try {
-      const call = async (actor: string, method: string, path: string, body?: unknown) => {
+      const call: Call = async (actor, method, path, body) => {
         const response = await fetch(`http://127.0.0.1:${server.port}/api/v1/${path}`, {
           method,
           headers: {
@@ -83,12 +87,29 @@ it("opens a mentorship, moves its slots and keeps its agreed tasks only along re
           },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         });
+        // Let the activity write release the connection before the next fixture query.
+        await queue;
         return {
           status: response.status,
           body: (await response.json()) as Record<string, unknown>,
         };
       };
 
+      await scenario(db, call);
+    } finally {
+      await server.close();
+      await queue;
+    }
+  } finally {
+    await db.close();
+  }
+}
+
+describe("mentorship consultations", () => {
+  it("opens a mentorship, moves its slots and keeps its agreed tasks only along relations", async () => {
+    await withConsultations(async (db, call) => {
+      const dora = (await db.query<{ id: string }>("SELECT pg_temp.id('dora')::text AS id"))
+        .rows[0]!.id;
       // (a) MK-7: only a confirmed teacher opens; Dora is told and sees it.
       const opening = {
         studentId: dora.toUpperCase(),
@@ -269,11 +290,43 @@ it("opens a mentorship, moves its slots and keeps its agreed tasks only along re
       expect(listed.body.tasks).toEqual([marked.body]);
       expect((await call("D", "GET", `${work}/consultation-tasks`)).status).toBe(404);
       expect((await call("X", "GET", `${work}/consultation-tasks`)).status).toBe(401);
-    } finally {
-      await server.close();
-      await queue;
-    }
-  } finally {
-    await db.close();
-  }
+    });
+  });
+
+  it("denies a former mentor the same consultation link after role revocation", async () => {
+    await withConsultations(async (db, call) => {
+      // SP13 / 5-M47: Marko mentors Ana's thesis (ms1) in fak-a, administered by Iva.
+      const started = await db.query<{ id: string }>(
+        `SELECT pg_temp.ask('ana', $$ SELECT document_id FROM app.open_student_work({zm1}, true) $$) AS id`,
+      );
+      const documentId = started.rows[0]!.id;
+      expect(documentId).toMatch(/^[0-9a-f-]{36}$/u);
+      const work = `works/${encodeURIComponent(documentId)}`;
+      const requested = await call("D", "POST", `${work}/consultation-slot-requests`, {
+        startsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+        topic: "Izmišljena tema konzultacija",
+      });
+      expect(requested.status).toBe(201);
+      const link = `${work}/consultation-slot-details`;
+      const details = { status: 200, body: { slots: [requested.body] } };
+      expect(await call("B", "GET", link)).toEqual(details);
+
+      const revoked = await db.query<{ result: string }>(
+        `SELECT pg_temp.ask('iva', $$ SELECT institution.revoke_teacher_role({marko})::text $$) AS result`,
+      );
+      expect(revoked.rows[0]!.result).toBe("true");
+
+      expect(await call("B", "GET", link)).toEqual({
+        status: 403,
+        body: {
+          error: "forbidden",
+          code: "forbidden",
+          messageKey: "errors.forbidden",
+          status: 403,
+          requestId: expect.any(String),
+        },
+      });
+      expect(await call("D", "GET", link)).toEqual(details);
+    });
+  });
 });
