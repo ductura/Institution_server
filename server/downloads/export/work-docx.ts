@@ -6,6 +6,7 @@
 import {
   freezeExportSnapshot,
   validateVersionedDocument,
+  withoutHighlights,
   type ExportCitations,
   type ExportSnapshot,
   type RichDocument,
@@ -28,6 +29,8 @@ export type WorkDocxInput = {
   readonly pageSetup?: PageSetup;
   /** How the citations of the work are printed; there is no default (DAN-1678). */
   readonly citations: ExportCitations;
+  /** ED-POB-115: "none" leaves out the colors of the marker. */
+  readonly highlights?: "none";
 };
 
 export type WorkDocx =
@@ -75,6 +78,7 @@ export function freezeWorkSnapshot(
     },
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
     citations: input.citations,
+    ...(input.highlights === undefined ? {} : { highlights: input.highlights }),
   });
   return { status: "frozen", snapshot };
 }
@@ -131,7 +135,8 @@ function renderFrozen(
   labels: ExportLabels,
   images?: ExportImages,
 ): Extract<WorkDocx, { status: "rendered" }> {
-  const document = snapshot.document as RichDocument;
+  const stored = snapshot.document as RichDocument;
+  const document = snapshot.highlights === "none" ? withoutHighlights(stored) : stored;
   const model = buildExportModel(
     document,
     labels,
