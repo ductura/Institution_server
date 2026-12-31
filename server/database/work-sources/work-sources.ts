@@ -14,6 +14,7 @@ import {
   isPlainObject,
   isSourceDoi as isWorkSourceDoi,
   isSourceIsbn as isWorkSourceIsbn,
+  isSourceType,
   judgeCandidate,
   missingSourceFields,
   validateSources,
@@ -135,7 +136,9 @@ function recordV5Of(value: unknown): DocumentSourceV5 | undefined {
   if (!isPlainObject(value)) return undefined;
   const errors: ValidationError[] = [];
   const [source] = validateSources([value], errors, 5);
-  return errors.length === 0 ? source : undefined;
+  // The routes of today's client hold the four types it reads; the added ones (v5 §2.12.1) are
+  // neither saved nor listed here, and the database refuses them on this path too (ZD422).
+  return errors.length === 0 && isSourceType(source?.type) ? source : undefined;
 }
 
 type Checked = {

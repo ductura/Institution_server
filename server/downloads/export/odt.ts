@@ -8,7 +8,13 @@ import type { TableLines } from "../../domain/index.ts";
 import { gridOf } from "./docx-table.ts";
 import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
 import { seqName, type Sequence } from "./docx-fields.ts";
-import type { ExportBlock, ExportModel, ExportRun, Layout } from "./model.ts";
+import {
+  justifiedBlocks,
+  type ExportBlock,
+  type ExportModel,
+  type ExportRun,
+  type Layout,
+} from "./model.ts";
 import {
   DEFINITION_PARENTS,
   definitionStylesXml,
@@ -645,12 +651,17 @@ export function renderOdt(
   for (const list of lists) {
     const own = ownHeading(model.blocks, list);
     if (own) under.set(own, odtList(list, false));
-    else together += odtList(list, true);
+    // The lists start a page of their own, after the cover.
+    else
+      together += odtList(
+        list,
+        (together === "" && paragraphStyle(ctx, { breakBefore: true })) || true,
+      );
   }
   body.push(together);
   let landscape = false;
   let first = true;
-  for (const b of model.blocks) {
+  for (const b of justifiedBlocks(model.blocks, page.justified)) {
     // A change of orientation starts a page in the page style of the new orientation;
     // otherwise the first block after the cover starts on its own page.
     const lead: Lead =

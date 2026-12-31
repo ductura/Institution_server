@@ -14,6 +14,14 @@ type Expander = {
 
 /** The tokens all commands of one formula may write together. */
 export const MAX_EXPANDED_TOKENS = 50_000;
+/** The tokens the commands of all formulas of one work may write together. */
+export const MAX_WORK_TOKENS = 500_000;
+
+/** What the formulas of one work may still write; every formula takes from it. */
+export type WorkBudget = { left: number };
+export const workBudget = (): WorkBudget => ({ left: MAX_WORK_TOKENS });
+/** `limit` holds for one formula, `work` for all that share it. */
+export type TexLimits = { readonly limit?: number | undefined; readonly work?: WorkBudget };
 
 /** The tokens an expansion writes: its own, with every placeholder replaced by its argument. */
 function writtenBy(tokens: readonly Token[], args: readonly (readonly Token[])[]): number {
@@ -27,7 +35,7 @@ function writtenBy(tokens: readonly Token[], args: readonly (readonly Token[])[]
 }
 
 /** Puts the bound on the expander of one formula; past it the conversion throws. */
-function bound(expander: Expander, limit: number): void {
+function bound(expander: Expander, limit: number, work: WorkBudget): void {
   const getExpansion = expander[GET_EXPANSION].bind(expander);
   const consumeArgs = expander.consumeArgs.bind(expander);
   let left = limit;
@@ -44,8 +52,11 @@ function bound(expander: Expander, limit: number): void {
     current = undefined;
     const args = consumeArgs(count, delimiters);
     if (expansion) {
-      left -= writtenBy(expansion.tokens, args);
-      if (left < 0) throw new Error("the commands of the formula write too much");
+      const written = writtenBy(expansion.tokens, args);
+      if (written > Math.min(left, work.left))
+        throw new Error("the commands of the formula write too much");
+      left -= written;
+      work.left -= written;
     }
     return args;
   };
@@ -54,12 +65,13 @@ function bound(expander: Expander, limit: number): void {
 /** The command that carries the bound into Temml; it writes nothing. */
 const LIMIT_COMMAND = "\\ductura@limit";
 
-/** The source and the macros that make Temml expand `tex` within `limit`. */
-export function limited(tex: string, limit = MAX_EXPANDED_TOKENS) {
+/** The source and the macros that make Temml expand `tex` within its limits. */
+export function limited(tex: string, limits: TexLimits = {}) {
+  const { limit = MAX_EXPANDED_TOKENS, work = workBudget() } = limits;
   let placed = false;
   const place = (expander: Expander) => {
     if (!placed) {
-      bound(expander, limit);
+      bound(expander, limit, work);
       expander.expansionCount -= 1; // So `maxExpand` still counts the commands of the formula only.
     }
     placed = true;

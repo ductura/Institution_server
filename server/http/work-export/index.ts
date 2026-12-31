@@ -85,8 +85,7 @@ const queryOf = (url: string | undefined): URLSearchParams =>
 function askedOf(url: string | undefined): Asked {
   const query = queryOf(url);
   const keys = [...query.keys()];
-  if (keys.some((key) => key !== "format" && key !== "versionId" && key !== "lists"))
-    return "invalid";
+  if (keys.some((key) => key !== "format" && key !== "versionId")) return "invalid";
   if (query.getAll("format").length !== 1) return "invalid";
   if (query.get("format") !== "docx") return "invalid";
   return revisionOf(query);
@@ -96,8 +95,7 @@ function askedOf(url: string | undefined): Asked {
 function withUncitedOf(url: string | undefined): Asked {
   const query = queryOf(url);
   const keys = [...query.keys()];
-  if (keys.some((key) => key !== "uncited" && key !== "versionId" && key !== "lists"))
-    return "invalid";
+  if (keys.some((key) => key !== "uncited" && key !== "versionId")) return "invalid";
   const uncited = uncitedOf(query);
   const asked = revisionOf(query);
   return uncited === "invalid" || asked === "invalid" ? "invalid" : { ...asked, uncited };
@@ -184,8 +182,8 @@ function exportRoute(
         if (!hasListedSources(source.body, asked.uncited))
           return sendProblem(response, 422, "invalid_input");
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const { faculty, citationStyle } = await formatOf(source.kind);
-        const pageSetup = pageSetupOf(faculty, "word");
+        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
+        const pageSetup = pageSetupOf(faculty, "word", printVersion);
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,

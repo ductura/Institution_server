@@ -10,14 +10,16 @@ import {
   runFormat,
   underlineOf,
 } from "./docx-format.ts";
-import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
+import { justifiedBlocks, type ExportBlock, type ExportModel, type ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { imageXml, tableXml, type ImageCache, type ImagePart } from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
 import { MATH_NS, texToOmml } from "./omml.ts";
+import { workBudget, type WorkBudget } from "./tex-limit.ts";
 import {
   bookmark,
+  headingNumber,
   numberedText,
   refField,
   seqField,
@@ -49,7 +51,13 @@ const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 
 type Links = string[];
 /** The notes of `word/footnotes.xml` and the targets of their links (own part, own relationships). */
-type Notes = { xml: string[]; links: Links; styled: boolean };
+type Notes = {
+  xml: string[];
+  links: Links;
+  styled: boolean;
+  formulas: WorkBudget;
+  headingNumbers?: number;
+};
 
 /** Word represents discretionary and non-breaking hyphens as run children, like breaks and tabs. */
 function textParts(text: string): string {
@@ -88,16 +96,18 @@ function run(r: ExportRun): string {
   return `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ""}${textParts(r.text)}</w:r>`;
 }
 
-function runs(items: readonly ExportRun[], links: Links, notes?: Notes, prefix = "rIdL"): string {
+function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = false): string {
   return items
     .map((r) => {
-      if (r.footnote !== undefined && notes !== undefined) return noteReference(r.footnote, notes);
+      if (r.footnote !== undefined && !inNote) return noteReference(r.footnote, notes);
       // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
-      if (r.formula !== undefined) return texToOmml(r.formula, false) ?? run(r);
+      if (r.formula !== undefined) {
+        return texToOmml(r.formula, false, { work: notes.formulas }) ?? run(r);
+      }
       if (r.ref !== undefined) return refField(r.ref, run(r));
       if (r.href === undefined) return run(r);
       links.push(r.href);
-      return `<w:hyperlink r:id="${prefix}${links.length}">${run(r)}</w:hyperlink>`;
+      return `<w:hyperlink r:id="${inNote ? "rIdF" : "rIdL"}${links.length}">${run(r)}</w:hyperlink>`;
     })
     .join("");
 }
@@ -112,7 +122,7 @@ function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): 
     ? '<w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr>'
     : '<w:rPr><w:vertAlign w:val="superscript"/></w:rPr>';
   notes.xml.push(
-    `<w:footnote w:id="${note.number}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r>${sup}<w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>${runs(note.runs, notes.links, undefined, "rIdF")}</w:p></w:footnote>`,
+    `<w:footnote w:id="${note.number}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r>${sup}<w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>${runs(note.runs, notes.links, notes, true)}</w:p></w:footnote>`,
   );
   return `<w:r>${sup}<w:footnoteReference w:id="${note.number}"/></w:r>`;
 }
@@ -132,11 +142,15 @@ function block(
       const numbered = !b.number;
       const plainRun = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
-      const number = numbered
+      const typed = numbered
         ? ""
         : b.anchor
           ? bookmark(b.anchor, plainRun(b.number)) + plainRun(" ")
           : plainRun(`${b.number} `);
+      const number =
+        typed === "" || notes.headingNumbers === undefined
+          ? typed
+          : headingNumber(++notes.headingNumbers, typed);
       return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
     case "paragraph":
@@ -173,7 +187,7 @@ function block(
           .join("")
       );
     case "formula": {
-      const omml = texToOmml(b.tex, false);
+      const omml = texToOmml(b.tex, false, { work: notes.formulas });
       const label = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
       const number = b.seq
@@ -305,11 +319,20 @@ export function renderDocx(
   cover: ExportCover,
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
+  formulas: WorkBudget = workBudget(),
   lists: readonly CaptionList[] = [],
 ): Uint8Array {
+  const blocks = justifiedBlocks(model.blocks, page.justified);
   const links: Links = [];
   const styled = model.nativeLists === true;
-  const notes: Notes = { xml: [], links: [], styled };
+  // Only a v5 work (native lists) marks its heading numbers: older exports keep their bytes.
+  const notes: Notes = {
+    xml: [],
+    links: [],
+    styled,
+    formulas,
+    ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+  };
   const parts: ImagePart[] = [];
   const cache: ImageCache = new Map();
   let drawing = 0;
@@ -336,7 +359,7 @@ export function renderDocx(
       page,
       { ...page.layout, margins: sidesOf(page) },
       cover0,
-      model.blocks,
+      blocks,
       render,
       { together, under },
     );
@@ -346,14 +369,14 @@ export function renderDocx(
     // The historical version endpoint keeps its page flow: no counters and no print sections.
     let landscape = false;
     const body: string[] = [];
-    for (const b of model.blocks) {
+    for (const b of blocks) {
       if (isLandscape(b) !== landscape) {
         body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
         landscape = !landscape;
       }
       body.push(render(b, textWidthOf(page, landscape)) + (under.get(b) ?? ""));
     }
-    const first = model.blocks[0];
+    const first = blocks[0];
     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
     const front = together && together + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     mainBody = cover0 + front + body.join("") + sectionOf(page, landscape);

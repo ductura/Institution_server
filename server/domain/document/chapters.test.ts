@@ -96,6 +96,17 @@ describe("deriveChapters: input classes", () => {
     expect(deriveChapters(doc(heading)).chapters[0]!.title).toBe("Uvod i cilj");
   });
 
+  it("title has a line break of v5 as a space", () => {
+    const heading = {
+      type: "heading" as const,
+      id: id(1),
+      level: 1 as const,
+      children: [textNode("Dva"), { type: "hardBreak" as const }, textNode("retka")],
+    };
+    const { chapters } = deriveChapters({ schemaVersion: 5, sources: [], nodes: [heading] });
+    expect(chapters[0]!.title).toBe("Dva retka");
+  });
+
   it("every body block type belongs to the chapter above it, up to the next heading", () => {
     const d = doc(
       p(1),

@@ -79,12 +79,19 @@ export function wordList(list: CaptionList, width: number, titled: boolean): str
   );
 }
 
-export function odtList(list: CaptionList, titled: boolean): string {
+/** `titled` carries the style of the title paragraph, or true for the default one. */
+export function odtList(list: CaptionList, titled: string | boolean): string {
   const tag = list.kind === "tables" ? "table-index" : "illustration-index";
-  const title = titled ? `<text:p>${xmlEscape(list.title)}</text:p>` : "";
+  const style = typeof titled === "string" ? ` text:style-name="${titled}"` : "";
+  const title = titled ? `<text:p${style}>${xmlEscape(list.title)}</text:p>` : "";
+  // Without it Writer writes its own title when it updates the index.
+  const template = titled
+    ? `<text:index-title-template>${xmlEscape(list.title)}</text:index-title-template>`
+    : "<text:index-title-template/>";
   return (
     `<text:${tag} text:name="${list.sequence}" text:protected="true">` +
     `<text:${tag}-source text:index-scope="document" text:use-caption="true" text:caption-sequence-name="${list.sequence}" text:caption-sequence-format="text">` +
+    template +
     `<text:${tag}-entry-template><text:index-entry-text/><text:index-entry-tab-stop style:type="right" style:leader-char="."/><text:index-entry-page-number/></text:${tag}-entry-template>` +
     `</text:${tag}-source>` +
     `<text:index-body>${titled ? `<text:index-title text:name="${list.sequence}_Head">${title}</text:index-title>` : ""}` +

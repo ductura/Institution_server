@@ -25,6 +25,15 @@ export function bookmark(anchor: string | undefined, inner: string): string {
   return `<w:bookmarkStart w:id="${id}" w:name="${anchor}"/>${inner}<w:bookmarkEnd w:id="${id}"/>`;
 }
 
+/**
+ * The number the export adds before a heading, under a hidden bookmark, so that an import of the
+ * file takes it for what it is and does not type it into the title a second time.
+ */
+export function headingNumber(n: number, inner: string): string {
+  const id = 200000 + n;
+  return `<w:bookmarkStart w:id="${id}" w:name="_DucturaNum${n}"/>${inner}<w:bookmarkEnd w:id="${id}"/>`;
+}
+
 /** "Label n" (bookmarked, with its SEQ field) followed by the rest of `text`. */
 export function numberedText(
   text: string,

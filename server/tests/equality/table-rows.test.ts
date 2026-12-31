@@ -32,6 +32,13 @@ const LABELS: ExportLabels = {
     pages: "str.",
     locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
     incomplete: "[nepotpuno]",
+    sourceKinds: {
+      undergraduate: "završni rad",
+      graduate: "diplomski rad",
+      specialist: "specijalistički rad",
+      doctoral: "doktorski rad",
+      interview: "razgovor",
+    },
   },
   literature: {
     heading: "Literatura",

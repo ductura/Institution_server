@@ -1,5 +1,5 @@
 import type { PageSetup } from "../../domain/index.ts";
-import type { ExportBlock } from "./model.ts";
+import { lineOf, type ExportBlock } from "./model.ts";
 import { xmlEscape } from "./xml.ts";
 
 type Layout = NonNullable<PageSetup["layout"]> & { margins: NonNullable<PageSetup["margins"]> };
@@ -64,11 +64,7 @@ export function isIntroduction(text: string): boolean {
 }
 
 type Heading = Extract<ExportBlock, { kind: "heading" }>;
-const headingText = (b: Heading) =>
-  b.runs
-    .map((r) => r.text)
-    .join("")
-    .trim();
+const headingText = (b: Heading) => lineOf(b.runs).trim();
 /** Longer than any contents heading, accents typed apart included. */
 const LONGEST_CONTENTS_HEADING = 1000;
 const isContents = (text: string) =>
@@ -187,10 +183,7 @@ export function pagedBody(
       continue;
     }
     const intro =
-      beforeIntro &&
-      b.kind === "heading" &&
-      b.level <= 2 &&
-      isIntroduction(b.runs.map((r) => r.text).join(""));
+      beforeIntro && b.kind === "heading" && b.level <= 2 && isIntroduction(lineOf(b.runs));
     if (intro) beforeIntro = false;
     const landscape = (b.kind === "table" || b.kind === "image") && b.landscape;
     const counter = beforeIntro ? (layout.romanFront ? "upperRoman" : null) : "decimal";

@@ -7317,6 +7317,42 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.assignment-late-rule.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/late-rule`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { lateSubmissionAllowed: true, consequence: "Izmišljena posljedica." },
+    },
+  },
+  "teacher.assignment-late-rule.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/late-rule`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-late-rule.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/late-rule`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.late-submissions.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/late-submissions`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.late-submissions.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/late-submissions`,
+      as: "student",
+      method: "GET",
+    },
+  },
   "teacher.assignment-late-submission.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/late-submission`,

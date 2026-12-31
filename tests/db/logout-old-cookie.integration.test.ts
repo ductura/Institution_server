@@ -305,6 +305,7 @@ import {
   createProfileToolsRoutesFor,
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
+  createLateRuleRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -3626,6 +3627,37 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // 5-M21-SRV: the rule about a late submission, the same.
+  "teacher.assignment-late-rule.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/late-rule`,
+    body: () => ({ lateSubmissionAllowed: true, consequence: "Izmišljena posljedica." }),
+    live: 404,
+  },
+  "teacher.assignment-late-rule.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/late-rule`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-late-rule.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/late-rule`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.late-submissions.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/late-submissions`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.late-submissions.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/late-submissions`,
+    body: () => undefined,
+    live: 404,
+  },
   // F4-PM2-R01: a live session without a submission of its own reads 404.
   "student.assignment-submission-reconstruction.get": {
     method: "GET",
@@ -6841,6 +6873,7 @@ const FACTORIES = [
   "createProfileToolsRoutesFor",
   "createDeclarationQuestionRoutesFor",
   "createLateSubmissionRoutesFor",
+  "createLateRuleRoutesFor",
   "createSubmissionReconstructionRoutesFor",
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
@@ -7220,6 +7253,7 @@ const MOUNTED = [
   ...createProfileToolsRoutesFor(databases.main),
   ...createDeclarationQuestionRoutesFor(databases.main),
   ...createLateSubmissionRoutesFor(databases.main),
+  ...createLateRuleRoutesFor(databases.main),
   ...createSubmissionReconstructionRoutesFor(databases.main),
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),

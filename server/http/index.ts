@@ -501,6 +501,7 @@ export {
   createWorkAccommodationRoutesFor,
   type WorkAccommodationPort,
 } from "./work-accommodation.ts";
+export { createLateRuleRoutes, createLateRuleRoutesFor } from "./late-rule/index.ts";
 export { createLateSubmissionRoutes, createLateSubmissionRoutesFor } from "./late-submission.ts";
 export {
   createSubmissionReconstructionRoutes,

@@ -150,6 +150,7 @@ function renderFrozen(
       snapshot.cover,
       snapshot.pageSetup,
       images,
+      undefined,
       captionLists(model.blocks, asked, labels.lists),
     ),
     snapshotSha256: snapshot.sha256,

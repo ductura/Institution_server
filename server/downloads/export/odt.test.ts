@@ -416,6 +416,17 @@ describe("document v5", () => {
     expect(xml).toContain("<text:p>p6</text:p>");
   });
 
+  it("writes a line break of the document as an ODF line break", () => {
+    const children = [
+      t("Prvi", ["bold"]),
+      { type: "hardBreak" },
+      { type: "hardBreak" },
+      t("treći"),
+    ];
+    const xml = contentOf(v5({ type: "paragraph", id: id(1), children }));
+    expect(xml).toMatch(/Prvi<\/text:span><text:line-break\/><text:line-break\/>treći<\/text:p>/);
+  });
+
   it("strikes text through, together with its other marks", () => {
     const xml = contentOf(
       v5({ type: "paragraph", id: id(1), children: [t("staro", ["bold", "strike"]), t("novo")] }),

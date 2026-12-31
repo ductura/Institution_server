@@ -15,6 +15,7 @@ import {
   isKnownPrintVersion,
   lektaRulesOf,
   PRINTED_STYLE_IDS,
+  RECORDED_PRINT_VERSION,
   type FacultyFormat,
   type LektaRulesOf,
   type PrintedStyleId,
@@ -28,10 +29,14 @@ import {
 } from "../settings/index.ts";
 import { withWork, type ResolvedWorkId } from "../work-ref/index.ts";
 
-/** What an export takes from the faculty: the rules of the page, null without any, and the style. */
+/**
+ * What an export takes from the faculty: the rules of the page, null without any, and the style; and
+ * the version of our printing: the one of the submission it follows, or the recorded one without any.
+ */
 export type WorkExportFormat = {
   readonly faculty: FacultyFormat | null;
   readonly citationStyle: PrintedStyleId;
+  readonly printVersion: number;
 };
 
 /**
@@ -120,11 +125,20 @@ async function readStyle(tx: Transaction, id: ResolvedWorkId, followed: Followed
   }
 }
 
-/** Refuses a submission printed under a version this code does not know (0: none was recorded). */
-export async function requireKnownPrintVersion(tx: Transaction, id: string, followed: Followed) {
+/**
+ * The version of our printing the submission was made under; throws for one this code does not know
+ * (0: none was recorded).
+ */
+export async function requireKnownPrintVersion(
+  tx: Transaction,
+  id: string,
+  followed: Followed,
+): Promise<number> {
   const { rows } = await tx.query<Row>(PRINT_VERSION_SQL, [id, followed.submissionId]);
-  if (rows.length !== 1 || !isKnownPrintVersion(printVersionOf(rows[0]?.printVersion)))
+  const version = printVersionOf(rows[0]?.printVersion);
+  if (rows.length !== 1 || !isKnownPrintVersion(version))
     throw new Error("work export print version: not known");
+  return version;
 }
 
 export function createWorkExportFormatReader(
@@ -144,14 +158,18 @@ export function createWorkExportFormatReader(
       throw error;
     }
     return async (text) => {
-      const { after, now, citationStyle } = await withWork(
+      const { after, now, citationStyle, printVersion } = await withWork(
         withActor,
         token,
         documentId,
         async (tx, { id }) => {
           const followed = await readFollowed(tx, id, revision);
-          if (followed !== null) await requireKnownPrintVersion(tx, id, followed);
+          const printVersion =
+            followed === null
+              ? RECORDED_PRINT_VERSION
+              : await requireKnownPrintVersion(tx, id, followed);
           return {
+            printVersion,
             after: followed,
             now: await readProfileNow(tx, id),
             citationStyle: await readStyle(tx, id, followed),
@@ -164,7 +182,7 @@ export function createWorkExportFormatReader(
         throw new Error("work export rules: not recorded");
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
       const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
-      return { faculty, citationStyle };
+      return { faculty, citationStyle, printVersion };
     };
   };
 }
