@@ -185,12 +185,20 @@ describe("suggestions over PostgreSQL", () => {
     // The owner rejects a pending suggestion; the work does not change.
     const created = await store.create(VESNA, "doc-a", ANCHOR, "pet trgova");
     if (created.status !== "ok") throw new Error("create failed");
-    expect(await store.reject(ANA, created.suggestionId)).toEqual({ status: "ok" });
+    const reason = "Izraz je naziv iz izvora.";
+    expect(await store.reject(ANA, created.suggestionId, " ")).toEqual({ status: "invalid" });
+    expect(await store.reject(ANA, created.suggestionId, reason)).toEqual({ status: "ok" });
     expect(await store.accept(ANA, created.suggestionId, applySuggestionToLive)).toEqual({
       status: "conflict",
     });
     const after = await store.list(VESNA, "doc-a");
-    expect(after.status === "ok" && after.suggestions.at(-1)?.state).toBe("rejected");
+    const own = await store.list(ANA, "doc-a");
+    // E27: both sides read the state and the reason; a suggestion without one has no field.
+    for (const read of [after, own]) {
+      if (read.status !== "ok") throw new Error("list failed");
+      expect(read.suggestions.at(-1)).toMatchObject({ state: "rejected", rejectReason: reason });
+      expect(read.suggestions.filter((row) => "rejectReason" in row)).toHaveLength(1);
+    }
     // A live state that moved on no longer takes the anchor of the old one.
     const current = (
       await db.query<{ write_token: string }>(

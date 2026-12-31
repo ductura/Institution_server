@@ -48,4 +48,29 @@ export const workExportSheetXlsxGet = defineRoute({
   ],
 });
 
-export const workExportSheetXlsxRoutes = [workExportSheetXlsxGet] as const;
+// OS-3. The original download keeps its published response. This route binds the file to one explicit revision.
+export const workExportSheetXlsxVerifiedGet = defineRoute({
+  ...workExportSheetXlsxGet,
+  id: "work.export-sheet-xlsx-verified.get",
+  path: "/api/v1/works/{documentId}/export/xlsx/verified",
+  inventory: "app/api/works/[documentId]/export/xlsx/verified/route.ts",
+  summary:
+    "Download one saved spreadsheet revision as .xlsx. versionId is the required positive revision from work.versions.get. X-Export-Sheet-Sha256 carries the SHA-256 of its canonical sheet document (lowercase hex). Content-Digest carries the SHA-256 of the .xlsx bytes (RFC 9530). Access and logging are the same as for work.export-sheet-xlsx.get.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    query: closed({ versionId: Type.String({ pattern: "^[1-9][0-9]{0,15}$" }) }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the .xlsx bytes of the requested version with both digests",
+      contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      headers: ["x-export-sheet-sha256", "content-digest"],
+    },
+  ],
+});
+
+export const workExportSheetXlsxRoutes = [
+  workExportSheetXlsxGet,
+  workExportSheetXlsxVerifiedGet,
+] as const;

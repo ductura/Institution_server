@@ -133,6 +133,10 @@ Ništa od ovoga nije u repou i ništa nije postavljeno iz agenta:
 
 `tests/db/backup-restore.integration.test.ts` (`pnpm test:database`, CI „Testovi migracija”) klonira svaku od triju baza lokalnog stoga (`CREATE DATABASE … TEMPLATE`), radi kopiju klonova stvarnim `pg_dump`, vraća svaku stvarnim `pg_restore` u svježu bazu i uspoređuje broj redaka i kontrolni zbroj (`md5` uređenih redaka) svake tablice. Drugi testovi u stogu ostavljaju retke koji krše provjereni strani ključ (upisane uz `session_replication_role = replica`). Vjerna kopija takve baze ne može se vratiti, i to je ispravno, pa test te retke briše samo iz klona i ispisuje njihov broj. Sam stog test ne dira. Izmjerena trajanja ispisuje kao JSON redak `measured: backup-restore`. Provjerava i da se udaljena meta bez potvrde odbija prije pokretanja ijednog procesa. CI nema `age`, pa test koristi ubačeni testni šifrator (AES-256-CTR sa slučajnim ključem); adapter `age` pokriva `server/backup/age-encryptor.test.ts` s lažnim pokretačem procesa, a PR prilaže lokalni prolaz sa stvarnim `age`.
 
+**Povrat na drugi poslužitelj (M5-19).** Isti test vraća i kopiju baze `main` na drugi poslužitelj (lokalni klaster zapisnika, 54330), na kojem nema uloga iz baze `main`. Dok uloge ne postoje, vraćanje staje s `restore_failed` i u ciljnoj bazi ne ostaje nijedna tablica. Kad se naprave, sve tablice imaju isti broj redaka i isti kontrolni zbroj, a nastavnik i student čitaju istu ocjenu. Lokalno izmjereno 31. 12. 2026. na izmišljenim podacima (420 tablica, 1579 redaka, PostgreSQL 16): 1,8 s zajedno s izradom devet uloga. To nije procjena za produkciju, jer trajanje raste s količinom podataka.
+
+Kopija ne nosi uloge, njihova članstva ni lozinke. Test radi samo uloge bez prijave; prijave web procesa i radnika na novom poslužitelju dodjeljuje vlasnik prije puštanja u rad.
+
 ## Što je vlasnikovo
 
 - Par ključeva `age` (`age-keygen`) i čuvanje privatnog ključa izvan servera i izvan repoa.

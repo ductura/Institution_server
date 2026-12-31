@@ -3,6 +3,7 @@
 // numbered by first use). The package is plain ODF XML written here; LibreOffice, Word and
 // Google Docs read it, and no library is added.
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
+import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { gridOf } from "./docx-table.ts";
 import {
@@ -12,6 +13,14 @@ import {
   type ExportRun,
   type Layout,
 } from "./model.ts";
+import {
+  DEFINITION_PARENTS,
+  definitionStylesXml,
+  formatProps,
+  inches,
+  runFormatProps,
+  underlineProps,
+} from "./odt-format.ts";
 import { tableFitOf } from "./table-fit.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
@@ -27,11 +36,7 @@ const NS =
   'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.2"';
 const HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
 const STRIPE_FILL = "#f2f2f2";
-const TWIPS_PER_INCH = 1440;
 const PIXELS_PER_INCH = 96;
-
-/** Twips as an ODF length in inches, four decimals so the same twips give the same text. */
-const inches = (twips: number): string => `${(twips / TWIPS_PER_INCH).toFixed(4)}in`;
 
 /** Characters outside the ODF text model: a run of spaces, a tab and a line feed have elements. */
 function textParts(text: string): string {
@@ -97,9 +102,8 @@ function runStyle(ctx: Context, r: ExportRun): string | undefined {
     (lang[0]
       ? ` fo:language="${xmlEscape(lang[0])}"${lang[1] ? ` fo:country="${xmlEscape(lang[1])}"` : ""}`
       : "") +
-    (r.underline || r.href !== undefined
-      ? ' style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"'
-      : "");
+    runFormatProps(r) +
+    underlineProps(r);
   if (props === "") return undefined;
   return ctx.text.get(
     props,
@@ -179,13 +183,25 @@ function paragraphStyle(ctx: Context, o: ParagraphOptions): string | undefined {
 
 const TEXT_ALIGN = { left: "start", center: "center", right: "end", justify: "justify" } as const;
 
-/** v5: the indent (one step is 360 twips, as in the DOCX) and the alignment of a paragraph. */
-function layoutProps(layout: Layout | undefined): { props?: string } {
+/** v5: the indent (one step is 360 twips), the alignment and the format, as in the DOCX. */
+function layoutProps(layout: Layout = {}): ParagraphOptions {
+  const { align, definition, format, indent } = layout;
+  const left =
+    indent === undefined
+      ? undefined
+      : 360 * indent + (definition === "description" ? DESCRIPTION_LEFT : 0);
   const props =
-    (layout?.indent !== undefined ? ` fo:margin-left="${inches(360 * layout.indent)}"` : "") +
-    (layout?.align !== undefined ? ` fo:text-align="${TEXT_ALIGN[layout.align]}"` : "");
-  return props === "" ? {} : { props };
+    formatProps(format, left === undefined ? {} : { left }) +
+    (align !== undefined ? ` fo:text-align="${TEXT_ALIGN[align]}"` : "");
+  return {
+    ...(props === "" ? {} : { props }),
+    ...(definition ? { parent: DEFINITION_PARENTS[definition] } : {}),
+    ...pageBreak(format),
+  };
 }
+
+const pageBreak = (format: Layout["format"]): Pick<ParagraphOptions, "breakBefore"> =>
+  format?.pageBreakBefore ? { breakBefore: true } : {};
 
 function para(ctx: Context, inner: string, o: ParagraphOptions = {}): string {
   const style = paragraphStyle(ctx, o);
@@ -193,7 +209,7 @@ function para(ctx: Context, inner: string, o: ParagraphOptions = {}): string {
 }
 
 /** A heading is a `text:h` with its outline level, so readers and tables of contents find it. */
-function heading(ctx: Context, inner: string, level: number, lead: Lead): string {
+function heading(ctx: Context, inner: string, level: number, lead: ParagraphOptions): string {
   const style = paragraphStyle(ctx, { ...lead, parent: `Heading_20_${level}` });
   return `<text:h text:style-name="${style}" text:outline-level="${level}">${inner}</text:h>`;
 }
@@ -432,7 +448,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
             ? span(ctx, plainRun(`${b.number} `))
             : `${bookmark(b.anchor, span(ctx, plainRun(b.number)))} `) + runs(ctx, b.runs),
         b.level,
-        lead,
+        { ...lead, ...layoutProps(formatOnly(b)) },
       );
     case "paragraph":
       return para(ctx, runs(ctx, b.runs), { ...lead, ...layoutProps(b) });
@@ -441,12 +457,14 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       // Each level (v4 §2.3) indents one more step of 360 twips, as Word's lists.
       return para(ctx, span(ctx, plainRun(`${b.marker} `)) + runs(ctx, b.runs), {
         ...lead,
-        props: ` fo:margin-left="${inches(567 + 360 * b.level)}" fo:text-indent="-${inches(283)}"`,
+        ...pageBreak(b.format),
+        props: formatProps(b.format, { left: 567 + 360 * b.level, first: -283 }),
       });
     case "quote":
       return para(ctx, runs(ctx, b.runs), {
         ...lead,
-        props: ` fo:margin-left="${inches(709)}" fo:margin-right="${inches(709)}"`,
+        ...pageBreak(b.format),
+        props: ` fo:margin-left="${inches(709)}" fo:margin-right="${inches(709)}"${formatProps(b.format)}`,
       });
     case "code":
       return (
@@ -543,7 +561,7 @@ function textDefaults(page: PageSetup): { face: string; style: string } {
   return { face, style };
 }
 
-function stylesXml(page: PageSetup): string {
+function stylesXml(page: PageSetup, definitions: string): string {
   const defaults = textDefaults(page);
   const heading = (n: number) =>
     `<style:style style:name="Heading_20_${n}" style:display-name="Heading ${n}" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:keep-with-next="always"/><style:text-properties fo:font-size="${(36 - n * 4) / 2}pt" fo:font-weight="bold"/></style:style>`;
@@ -558,6 +576,7 @@ function stylesXml(page: PageSetup): string {
     '<style:style style:name="Caption" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt" fo:font-style="italic"/></style:style>' +
     '<style:style style:name="Footnote" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt"/></style:style>' +
     '<style:style style:name="Preformatted_20_Text" style:display-name="Preformatted Text" style:family="paragraph" style:parent-style-name="Standard" style:class="html"><style:paragraph-properties fo:background-color="#f2f2f2"/><style:text-properties style:font-name="Courier New" fo:font-family="&apos;Courier New&apos;"/></style:style>' +
+    definitions +
     "</office:styles>" +
     `<office:automatic-styles>${pageLayout("pmPortrait", page, false)}${pageLayout("pmLandscape", page, true)}</office:automatic-styles>` +
     '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmPortrait"/><style:master-page style:name="Landscape" style:page-layout-name="pmLandscape"/></office:master-styles>' +
@@ -648,7 +667,7 @@ export function renderOdt(
     ["mimetype", enc.encode(ODT_TYPE)],
     ["META-INF/manifest.xml", enc.encode(manifest)],
     ["meta.xml", enc.encode(meta)],
-    ["styles.xml", enc.encode(stylesXml(page))],
+    ["styles.xml", enc.encode(stylesXml(page, definitionStylesXml(model.blocks)))],
     ["content.xml", enc.encode(content)],
     ...media.map((m): [string, Uint8Array] => [`Pictures/${m.name}`, m.bytes]),
   ];

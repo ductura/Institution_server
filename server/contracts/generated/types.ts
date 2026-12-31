@@ -263,9 +263,16 @@ export type Operations = {
   "collaboration.suggestion-reject.post": {
     params: undefined;
     query: undefined;
-    body: { "suggestionId": string };
+    body: { "suggestionId": string; "reason"?: string };
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden" | "conflict";
+  };
+  "collaboration.suggestions-list-reasons.post": {
+    params: undefined;
+    query: undefined;
+    body: { "documentId": string };
+    success: { status: 200; body: { "suggestions": ({ "suggestionId": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "text": string; "state": "pending" | "accepted" | "rejected"; "isOwn": boolean; "baseHash": string; "createdWindow": string; "decidedWindow": string | null; "rejectReason"?: string })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
   };
   "collaboration.suggestions-list.post": {
     params: undefined;
@@ -5676,6 +5683,13 @@ export type Operations = {
     query: { "sheet"?: string };
     body: undefined;
     success: { status: 200; body: Blob; headers: { "content-disposition"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "work.export-sheet-xlsx-verified.get": {
+    params: { "documentId": string };
+    query: { "versionId": string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-sheet-sha256"?: string; "content-digest"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "work.export-sheet-xlsx.get": {

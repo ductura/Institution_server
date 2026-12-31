@@ -21,6 +21,9 @@ import {
   DOCUMENT_SCHEMA_VERSION_V5,
   FOOTNOTE_CONTENT_MARKS,
   LIST_STYLES,
+  PARAGRAPH_DEFINITIONS,
+  isListMarker,
+  type ParagraphDefinition,
   MAX_CODE_CAPTION_CODE_POINTS,
   MAX_FOOTNOTE_CONTENT_NODES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
@@ -65,6 +68,7 @@ import {
 } from "./validate-image-v4.ts";
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
 import { validateLayout } from "./validate-layout-v5.ts";
+import { validateSection } from "./validate-section-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
   validateCitation,
@@ -109,10 +113,22 @@ const BLOCK_FIELDS: ReadonlyMap<
       ...BLOCK_FIELDS_V4,
       [
         "paragraph",
-        new Set(["type", "id", "children", "variantGroup", "align", "indent", "layout"]),
+        new Set([
+          "type",
+          "id",
+          "children",
+          "variantGroup",
+          "align",
+          "indent",
+          "layout",
+          "definition",
+        ]),
       ],
-      ["heading", new Set(["type", "id", "level", "layout", "children"])],
-      ["bulletItem", new Set(["type", "id", "level", "listStyle", "layout", "children"])],
+      ["heading", new Set(["type", "id", "level", "layout", "section", "children"])],
+      [
+        "bulletItem",
+        new Set(["type", "id", "level", "listStyle", "marker", "checked", "layout", "children"]),
+      ],
       ["orderedItem", new Set(["type", "id", "level", "listStyle", "start", "layout", "children"])],
       ["quote", new Set(["type", "id", "layout", "children"])],
       ["table", TABLE_FIELDS_V5],
@@ -287,6 +303,23 @@ function validateBlock(
       ? validateLayout(raw.layout, `${path}.layout`, errors)
       : undefined;
   const withLayout = layout === undefined ? {} : { layout };
+  // v5 §2.19 to §2.22, likewise.
+  const has = (key: string) => fields.has(key) && Object.hasOwn(raw, key);
+  if (has("marker") && !isListMarker(raw.marker)) {
+    errors.push({ path: `${path}.marker`, code: "LIST_MARKER_INVALID" });
+  }
+  if (has("checked") && typeof raw.checked !== "boolean") {
+    errors.push({ path: `${path}.checked`, code: "LIST_CHECKED_INVALID" });
+  }
+  if (
+    has("definition") &&
+    !(PARAGRAPH_DEFINITIONS as readonly unknown[]).includes(raw.definition)
+  ) {
+    errors.push({ path: `${path}.definition`, code: "PARAGRAPH_DEFINITION_INVALID" });
+  }
+  const section = has("section")
+    ? validateSection(raw.section, `${path}.section`, errors)
+    : undefined;
   if (id === null || errors.length > before) {
     return null;
   }
@@ -298,6 +331,7 @@ function validateBlock(
         id,
         level: raw.level as 1 | 2 | 3,
         ...withLayout,
+        ...(section === undefined ? {} : { section }),
         children: children as TextNodeV5[],
       };
     case "codeBlock":
@@ -317,6 +351,7 @@ function validateBlock(
         ...(hasAlign ? { align: raw.align as ParagraphAlignment } : {}),
         ...(hasIndent ? { indent: raw.indent as ParagraphIndent } : {}),
         ...withLayout,
+        ...(has("definition") ? { definition: raw.definition as ParagraphDefinition } : {}),
       };
     case "bulletItem":
     case "orderedItem":
@@ -326,6 +361,8 @@ function validateBlock(
         ...(Object.hasOwn(raw, "level") ? { level: raw.level as ListLevelV5 } : {}),
         ...(hasListStyle ? { listStyle: raw.listStyle } : {}),
         ...(hasStart ? { start: raw.start } : {}),
+        ...(has("marker") ? { marker: raw.marker } : {}),
+        ...(has("checked") ? { checked: raw.checked } : {}),
         ...withLayout,
         children,
       } as BulletItemNodeV5 | OrderedItemNodeV5;

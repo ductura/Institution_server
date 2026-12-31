@@ -48,6 +48,7 @@ import {
   createLayers,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
+  createVerifiedSheetXlsxRouteFor,
   createStudentSubmissionRoutesFor,
   createSubmissionRouteFor,
   createTeacherSubmissionVersionRoutesFor,
@@ -236,6 +237,7 @@ beforeAll(async () => {
       createSubmissionRouteFor(main, { signer, payloads }),
       ...createStudentSubmissionRoutesFor(main),
       createSheetXlsxRouteFor(main),
+      createVerifiedSheetXlsxRouteFor(main),
       createSheetCsvRouteFor(main),
       createWorkVersionRouteFor(main, { payloads }),
       ...createTeacherSubmittedVersionRoutesFor(main),
@@ -857,6 +859,17 @@ describe("a spreadsheet work, from the first open to the export (F4-V13-R04-SRV)
     expect(exported.bytes.subarray(0, 4).toString("hex")).toBe("504b0304");
     // A1 was replaced by 4, so the sum is 4 + 3.
     expect(exported.bytes.toString("latin1")).toContain("<f>SUM(A1:A2)</f><v>7</v>");
+    const path = `/api/v1/works/${work.documentId}/export/xlsx/verified?versionId=${work.revisions.at(-1)!}`;
+    const verified = await get(path, "bruno");
+    expect(verified.status).toBe(200);
+    expect(verified.bytes.equals(exported.bytes)).toBe(true);
+    expect(verified.headers["x-export-sheet-sha256"]).toBe(
+      exported.headers["x-export-sheet-sha256"],
+    );
+    expect(verified.headers["content-digest"]).toBe(
+      `sha-256=:${createHash("sha256").update(verified.bytes).digest("base64")}:`,
+    );
+    expect((await get(path, "cvita")).status).toBe(404);
   });
 
   it("exports the CSV of the first sheet with the same computed values", async () => {

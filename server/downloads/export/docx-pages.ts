@@ -46,13 +46,14 @@ function closeSection(xml: string, sect: string): string {
 
 function breakBefore(xml: string): string {
   // The first paragraph, also when it is a cell of a table whose caption is below. The order in
-  // w:pPr is fixed: style, keepNext, keepLines, pageBreakBefore.
+  // w:pPr is fixed: style, keepNext, keepLines, pageBreakBefore. The break of the document takes the
+  // place of what the paragraph says about its own.
   return xml.replace(
-    /<w:p>(?:<w:pPr>((?:<w:pStyle [^>]+\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?)|)/u,
-    (all, before?: string) =>
+    /<w:p>(?:<w:pPr>((?:<w:pStyle [^>]+\/>)?(?:<w:keepNext[^>]*\/>)?(?:<w:keepLines[^>]*\/>)?)(?:<w:pageBreakBefore[^>]*\/>)?|)/u,
+    (_all, before?: string) =>
       before === undefined
         ? "<w:p><w:pPr><w:pageBreakBefore/></w:pPr>"
-        : `${all}<w:pageBreakBefore/>`,
+        : `<w:p><w:pPr>${before}<w:pageBreakBefore/>`,
   );
 }
 

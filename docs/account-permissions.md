@@ -79,6 +79,7 @@ Matrica vrsta računa × radnja (S-1J-d, DAN-825) je `db/main/tests/135-account-
 
 - **C-23:** nijedna vrsta računa sama ne dobiva sadržaj rada. Radnje sa sadržajem (`read_own_work`, `read_students_work`) primaju samo `none`, `own` ili `relation`; tip `CellFor` ne dopušta drugo, a test to ponavlja.
 - **Brisanje:** `app_admin` i `network_engineer` imaju `none` na svakoj radnji brisanja (D-299).
+- **Promjena nositelja kolegija (M5-16):** predaja kolegija mijenja samo pristup, nikad radove. Novi nositelj odmah dobiva sve započete radove kolegija, a prethodni gubi pristup koji je imao kroz kolegij. Zadržava samo ono što ima iz drugog odnosa, primjerice odobreni pristup jednom radu. Tekstovi, zapis, komentari i predaje ostaju nepromijenjeni, a komentare prethodnog nositelja i dalje čitaju student i novi nositelj. Nitko ne dobiva svoj rad u ulozi nastavnika. Pristup drže `db/main/tests/123-course-handover.sql` i `428-course-handover-outside-team.sql`, a nepromijenjenost redaka `553-course-handover-keeps-work.sql`.
 - **Razred radnje:** svaka radnja je u točno jednom popisu (`CONTENT_ACTIONS`, `DELETION_ACTIONS`, `OTHER_ACTIONS`), a popis svih radnji s razredom je zakucan u testu. Nova radnja zato mijenja i test, pa review vidi njezin razred. Imena su samo mala slova ASCII i podvlaka.
 - **Bez praznine:** svaka ćelija ima točno jednu vrijednost iz popisa opsega.
 
