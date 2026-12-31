@@ -433,9 +433,9 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Oblik i početak popisa (2.16 i 2.17).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju oba polja; tekst, broj riječi i podjela na blokove ih ne čitaju. U zapisu nastanka njihova je promjena korak nad stavkom i nema napisanog ni obrisanog teksta. Usporedba verzija stavku ostavlja `unchanged`, a u `moves` je daje kao `changed` s `formatting: true` (neobavezno polje, ugovor API-ja 1.507.0) kad su se promijenili samo oblik ili početni broj. Izvoz u Word (pravo numeriranje), ODT i PDF, datoteke za Merlin i tekstni izvoz pišu oblik i broj. Uvoz iz Worda čita ih samo kroz preglede `work.imports.preview-lists.post` (ugovor API-ja 1.508.0) i `work.imports.review.post` (1.510.0; [izvadak](import-preview-v4.md)).
 
-**Oblikovanje odlomka i teksta (2.18 i 3).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju `layout` i nove oznake; tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 ih zna. Usporedba verzija promjenu samo `layout` ili nove oznake još ne javlja kao promjenu oblikovanja (kao ni poravnanje). Izvoz u Word, ODT i PDF i datoteke za Merlin ih još ne pišu, a uvoz iz Worda ih ne čita; to su sljedeća dva PR-a (odjeljak 11.4), i dok izvoz nije spojen klijent ih ne šalje.
+**Oblikovanje odlomka i teksta (2.18 i 3).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju `layout` i nove oznake; tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 ih zna. Usporedba verzija promjenu samo `layout` ili nove oznake još ne javlja kao promjenu oblikovanja (kao ni poravnanje). Izvoz u Word, ODT i PDF piše svaki ključ i svaku oznaku; polje kojeg nema ne mijenja nijedan bajt izvoza. Datoteke za Merlin ih ne nose, a uvoz iz Worda ih još ne čita (odjeljak 11.4).
 
-**Popisi i odjeljci (2.19 do 2.22).** Isto kao u prethodnom odlomku: polja su u hashu, ne mijenjaju tekst ni broj riječi, replay ih zna, a usporedba, izvoz i uvoz još ne.
+**Popisi i odjeljci (2.19 do 2.22).** Isto kao u prethodnom odlomku: polja su u hashu, ne mijenjaju tekst ni broj riječi, replay ih zna, a usporedba i uvoz još ne. Izvoz piše `marker`, `checked` (☒ i ☐) i `definition`; `section` još ne. U izvozu `checked` ima prednost pred `marker`, a `marker` pred `listStyle`.
 
 **Izvori (2.12).** Ispis svih šest stilova, izvoz u Word, ODT i PDF, datoteke za Merlin i tekstni izvoz pišu nepotpun izvor s oznakom. Replay v5 čita i piše zapis izvora doslovno. Biblioteka izvora nije dio dokumenta. Zapis iz ovog odjeljka prima i vraća kroz `student.work-source-records.get` i `.put` (ugovor API-ja 1.486.0), a stare rute popisa i nastavnikova pregleda (`teacher.source-guidance.get`) vraćaju samo zapise koje i v2 može držati. Od ugovora 1.490.0 nastavnik sve izvore rada, s popisom polja koja nedostaju, čita kroz `teacher.source-guidance-records.get`. Uvoz datoteke kroz `student.work-source-records.import.post` prima i nepotpun unos i nova polja, a dovoljni su naslov i poznata vrsta: ništa se ne dopunjuje, pa web izvor bez datuma pristupa ostaje bez njega. Stari uvoz (`student.work-sources.import.post`) i dalje odbija nepotpun unos. Izvoz literature sadrži sve izvore, a polje kojeg nema izostavlja.
 
@@ -509,10 +509,10 @@ Odjeljak 2.13 samo dodaje neobavezna polja, pa svaki ranije valjan dokument v5 o
 Odjeljci 2.18 do 2.22 i 3 samo dodaju neobavezna polja i oznake, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima, hashem i potpisom. Zlatni vektori zapisani prije ovog dodatka nisu mijenjani i to dokazuju. Baza se ne mijenja. Redoslijed:
 
 1. ugovor, validator, čitač koraka i replay: prvo 2.18 i 3, zatim 2.19 do 2.22;
-2. izvoz u Word i PDF, a s njim i dva nova oblika numeriranog popisa, `(i)` i `1.1`;
+2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1`, pa `section`;
 3. uvoz iz Worda.
 
-WEB polja i oznake prvo čita i čuva, a šalje ih tek kad je spojen korak 2. Točka 7 odjeljka 11.1 (nepoznato polje) vrijedi i ovdje, i za nepoznatu oznaku.
+WEB polja i oznake prvo čita i čuva, a šalje ih tek kad je spojen izvoz tog polja iz koraka 2. Točka 7 odjeljka 11.1 (nepoznato polje) vrijedi i ovdje, i za nepoznatu oznaku.
 
 ## 12. Klase ulaza i obavezni testovi
 
@@ -596,7 +596,8 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Slika bez `alt` ne kaže je li ukrasna ili joj opis samo nedostaje.
 - Brisanje ili kopiranje tablice pod novim `id` ostavlja `chartSource` bez cilja; to je valjan dokument.
 - Rimska oznaka iznad 19 000 može imati više od 31 znaka (najviše 44), koliko Word navodi kao granicu; takav popis u Wordu nije provjeren.
-- `layout`, polja iz 2.19 do 2.22 i nove oznake iz odjeljka 3 usporedba verzija još ne prikazuje, a izvoz i uvoz ih još ne nose (odjeljak 11.4).
+- `layout`, polja iz 2.19 do 2.22 i nove oznake iz odjeljka 3 usporedba verzija još ne prikazuje, a uvoz ih još ne čita; izvoz još ne nosi `section` (odjeljak 11.4).
+- Vlastiti znak jednak ugrađenom, npr. `marker: "•"`, u Wordu se ne razlikuje od oblika iz `listStyle`.
 - Znak iz više kodnih točaka, npr. simbol s bojom kože, ne može biti `marker`.
 - Usporedba verzija promjenu između numerirane i nenumerirane stavke i promjenu razine ne javlja, kao ni prije.
 - Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku, ni precrtano. Oblik i početni broj popisa čitaju samo pregledi `work.imports.preview-lists.post` i `work.imports.review.post` (DOCX); ostali putovi daju blokove v2 ili v4 (odjeljak 8), i u radu v5.
