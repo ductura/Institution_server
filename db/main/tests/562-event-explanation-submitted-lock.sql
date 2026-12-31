@@ -1,4 +1,4 @@
--- R-4 (NF-STUDENT-OBJASNJENJE; 20261231100000): while a submission of the work
+-- R-4 (NF-STUDENT-OBJASNJENJE; 20261231120000): while a submission of the work
 -- stands, its student adds no explanation and replaces none (ZD409
 -- "submitted"), whatever the event; once the submission is withdrawn or
 -- returned for revision they may again, until the next submission. Nobody else

@@ -678,7 +678,7 @@ describe("a grade against a new rubric version, over two real connections", () =
   });
 });
 
-// R-4 (20261231100000): what a student explained is locked with the submission.
+// R-4 (20261231120000): what a student explained is locked with the submission.
 describe("an explanation of an event against the submission of the work", () => {
   const explained = async (student: Student) =>
     (
