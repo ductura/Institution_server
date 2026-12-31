@@ -326,3 +326,57 @@ it("counts the requests of an account on both previews by the same limit", async
   expect(existing).toContain(429);
   expect(await statuses("review")).toEqual(existing);
 });
+
+// The answers have a closed shape that the server does not check when it sends them: every
+// formatting the import reads or counts is here, so a form the contract lacks cannot slip in.
+const formed = (pPr: string, run: string) => `<w:p><w:pPr>${pPr}</w:pPr>${run}</w:p>`;
+const EVERY_FORM = [
+  text("Precrtano", "<w:strike/>"),
+  text("Dvostruko", "<w:dstrike/>"),
+  text("Eksponent", '<w:vertAlign w:val="superscript"/>'),
+  text("Indeks", '<w:vertAlign w:val="subscript"/>'),
+  text("Crta", '<w:u w:val="single"/>'),
+].join("");
+const EVERY_LAYOUT = [
+  formed('<w:jc w:val="center"/>', EVERY_FORM),
+  formed('<w:jc w:val="right"/><w:ind w:left="720"/>', text("Desno")),
+  formed('<w:jc w:val="both"/>', text("Obostrano")),
+  formed('<w:pStyle w:val="Heading1"/><w:jc w:val="center"/>', EVERY_FORM),
+  formed('<w:pStyle w:val="Quote"/><w:ind w:left="720"/>', EVERY_FORM),
+  formed('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>', EVERY_FORM),
+  `<w:tbl><w:tr><w:tc>${formed('<w:jc w:val="center"/>', EVERY_FORM)}</w:tc></w:tr></w:tbl>`,
+].join("");
+
+it.each([
+  ["preview-lists", CONTRACT],
+  ["review", REVIEW],
+] as const)(
+  "answers %s of a document with every form in the published shape",
+  async (route, of) => {
+    store.mockResolvedValue(STORED);
+    const response = await send(route, docx(EVERY_LAYOUT, NOTES));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as Preview & {
+      formattingOmitted?: { kind: string; count: number }[];
+    };
+    expect(Value.Check(of.responses[0]!.body!, body)).toBe(true);
+    const content = JSON.stringify(body.content);
+    expect(content).not.toMatch(/"(strike|sup|sub)"|"indent"/u);
+    // A picture has an `align` of its own in the contract.
+    expect(
+      body.content.nodes.filter((node) => node["type"] !== "image" && "align" in node),
+    ).toEqual([]);
+    expect(content).toContain('"underline"');
+    if (route === "review") {
+      expect(body.formattingOmitted!.map(({ kind }) => kind)).toEqual(
+        expect.arrayContaining([
+          "alignment",
+          "indent",
+          "strikethrough",
+          "subscript",
+          "superscript",
+        ]),
+      );
+    }
+  },
+);
