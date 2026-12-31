@@ -134,6 +134,7 @@ function previewOf(
   }: Pick<Context<"work.imports.preview.post">, "state" | "account" | "params" | "body">,
   withLists: boolean,
   review = false,
+  full = false,
 ): ReviewReply {
   if (account === null) return { error: "unauthorized" };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -154,6 +155,7 @@ function previewOf(
     importId: ids.importId,
     uuid: ids.uuid,
     withLists,
+    full,
   });
   if (!prepared.ok) {
     return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
@@ -343,6 +345,10 @@ export const IMPORT_HANDLERS: Handlers = {
     previewOf(context, true) as Reply<"work.imports.preview-lists.post">,
 
   "work.imports.review.post": (context) => previewOf(context, true, true),
+  "work.imports.review-full.post": (context) =>
+    previewOf(context, true, true, true) as Reply<"work.imports.review-full.post">,
+  "work.imports.preview-full.post": (context) =>
+    previewOf(context, true, true, true) as Reply<"work.imports.preview-full.post">,
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

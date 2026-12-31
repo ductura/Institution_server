@@ -402,6 +402,8 @@ describe("the comments of the DOCX", () => {
     for (const [route, contract] of [
       ["review", REVIEW],
       ["preview-lists", CONTRACT],
+      ["review-full", ROUTES.find(({ id }) => id === "work.imports.review-full.post")!],
+      ["preview-full", ROUTES.find(({ id }) => id === "work.imports.preview-full.post")!],
     ] as const) {
       query.mockClear();
       const body = (await (await send(route, COMMENTED)).json()) as Commented;
@@ -424,12 +426,13 @@ describe("the comments of the DOCX", () => {
       vi.spyOn(console, "error").mockImplementation(() => {}),
       vi.spyOn(console, "log").mockImplementation(() => {}),
     ];
-    for (const route of ["review", "preview-lists", "preview", "preview-images"]) {
+    const carrying = ["review", "preview-lists", "review-full", "preview-full"];
+    for (const route of [...carrying, "preview", "preview-images"]) {
       const response = await send(route, COMMENTED);
       expect(response.status).toBe(200);
       const answer = await response.text();
       for (const personal of [AUTHOR, "IOX", "2026-03-04"]) expect(answer).not.toContain(personal);
-      expect(answer.includes("Pojasni ovo.")).toBe(route === "review" || route === "preview-lists");
+      expect(answer.includes("Pojasni ovo.")).toBe(carrying.includes(route));
     }
     store.mockRejectedValue(new Error("izmišljena greška pohrane"));
     expect((await send("preview-lists", COMMENTED)).status).toBe(503);
@@ -440,13 +443,13 @@ describe("the comments of the DOCX", () => {
   });
 
   it("reach nobody the gate refuses, as a teacher or a mentor of the work", async () => {
-    for (const route of ["review", "preview-lists"]) {
+    for (const route of ["review", "preview-lists", "review-full", "preview-full"]) {
       query.mockReset().mockResolvedValue({ rows: [{ outcome: "not_allowed" }], rowCount: 1 });
       const response = await send(route, COMMENTED);
       expect(response.status).toBe(403);
       expect(await response.text()).not.toContain("Pojasni");
     }
-    // The three answers for the student who owns the work are the only ones with the field.
+    // These answers for the student who owns the work are the only ones with the field.
     const carrying = ROUTES.filter((route) =>
       route.responses.some((answer) =>
         JSON.stringify(answer.body ?? {}).includes("commentsUnread"),
@@ -456,6 +459,37 @@ describe("the comments of the DOCX", () => {
       ["work.imports.post", "student_owner"],
       ["work.imports.preview-lists.post", "student_owner"],
       ["work.imports.review.post", "student_owner"],
+      ["work.imports.review-full.post", "student_owner"],
+      ["work.imports.preview-full.post", "student_owner"],
     ]);
   });
 });
+
+it.each(["review-full", "preview-full"])(
+  "keeps the form of the text on %s, in the published shape",
+  async (route) => {
+    const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+    store.mockResolvedValue(STORED);
+    const response = await send(route, docx(EVERY_LAYOUT, NOTES));
+    const body = (await response.json()) as {
+      content: unknown;
+      formattingOmitted: { kind: string; count: number }[];
+    };
+    expect(response.status).toBe(200);
+    const shape = contract.responses[0]!.body!;
+    expect([...Value.Errors(shape, body)].map(({ path }) => path)).toEqual([]);
+    const text = JSON.stringify(body.content);
+    for (const form of ['"align":"justify"', '"indent":2', '"strike"', '"sup"', '"sub"'])
+      expect(text).toContain(form);
+    // Still left out: double strikethrough (v5 has one line), a table cell (plain text) and
+    // the alignment or indent of a heading and a quote. Single strikethrough is kept.
+    expect(body.formattingOmitted).toEqual([
+      { kind: "alignment", count: 2 },
+      { kind: "indent", count: 1 },
+      { kind: "strikethrough", count: 5 },
+      { kind: "subscript", count: 1 },
+      { kind: "superscript", count: 1 },
+      { kind: "underline", count: 1 },
+    ]);
+  },
+);

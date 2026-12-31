@@ -41,8 +41,8 @@ const END = "(?![\\s\\S])";
 const WorkId = Type.String({
   pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)${END}`,
 });
-const ImportId = Type.String({ pattern: UUID_V4_PATTERN });
-const Sha256 = Type.String({ pattern: SHA256_HEX_PATTERN });
+export const ImportId = Type.String({ pattern: UUID_V4_PATTERN });
+export const Sha256 = Type.String({ pattern: SHA256_HEX_PATTERN });
 const Instant = Type.String({
   pattern: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z${END}`,
 });
@@ -59,7 +59,7 @@ const MAX_RAW_FILE_NAME_LENGTH = 1024;
 
 // Document v2 as an import builds it: paragraphs, headings 1 to 3, list items
 // and quotes of text with bold and italic; no citation and no source.
-const NodeId = Type.String({
+export const NodeId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
 });
 const Text = closed({
@@ -99,7 +99,7 @@ const fileFields = {
   fileName: Type.Union([Type.String({ maxLength: MAX_RAW_FILE_NAME_LENGTH }), Type.Null()]),
 };
 const FILE_BODY_BYTES = MAX_BASE64_LENGTH + MAX_RAW_FILE_NAME_LENGTH * 6 + 64;
-const previewRequest = {
+export const previewRequest = {
   params,
   contentType: "application/json",
   maxBodyBytes: FILE_BODY_BYTES,
@@ -108,10 +108,10 @@ const previewRequest = {
 
 /**
  * ED-POB-36-SRV: the comments of the DOCX for the student who sent it, in the answers to
- * the file alone: the import, the review and the preview with lists. No other route carries them and
+ * the file alone: the import, the reviews and the previews with lists. No other route carries them and
  * nothing stores them. No author, initials or date (K8).
  */
-const importComments = {
+export const importComments = {
   comments: Type.Optional(
     Type.Array(
       closed({
@@ -133,7 +133,7 @@ const importComments = {
       {
         maxItems: MAX_IMPORT_COMMENTS,
         description:
-          "Since API 1.550.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
+          "Since API 1.591.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
       },
     ),
   ),
@@ -146,7 +146,7 @@ const importComments = {
       {
         maxItems: IMPORT_COMMENT_UNREAD.length,
         description:
-          "Since API 1.550.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
+          "Since API 1.591.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
       },
     ),
   ),
@@ -251,7 +251,7 @@ const TextV4 = closed({
   ),
 });
 /** Plain text of the footnote, 1 to 2000 code points, no white space at either end. */
-const FootnoteV4 = closed({
+export const FootnoteV4 = closed({
   type: Type.Literal("footnote"),
   text: Type.String({ minLength: 1, maxLength: 4000 }),
 });
@@ -296,7 +296,7 @@ const ContentV4 = closed({
  * UVOZ-SLIKA: a picture of the DOCX stored as an attachment of the work (PNG or JPEG), as the
  * v4 image block; the alt text of the DOCX is not carried (document v4 has no alt field). No crop, title or source.
  */
-const ImageV4 = closed({
+export const ImageV4 = closed({
   type: Type.Literal("image"),
   id: NodeId,
   attachmentId: NodeId,
@@ -317,7 +317,7 @@ const ContentV4Images = closed({
  * underline and the equations as formula atoms and blocks. The styles and the largest start are
  * those of server/domain (contracts import nothing; the test of this route holds them together).
  */
-const literalsOf = <T extends string>(values: readonly T[]) =>
+export const literalsOf = <T extends string>(values: readonly T[]) =>
   Type.Union(values.map((value) => Type.Literal(value)));
 const TextV5 = closed({
   type: Type.Literal("text"),
@@ -329,7 +329,7 @@ const TextV5 = closed({
     uniqueItems: true,
   }),
 });
-const InlineFormulaV5 = closed({
+export const InlineFormulaV5 = closed({
   type: Type.Literal("inlineFormula"),
   tex: Type.String({ minLength: 1 }),
 });
@@ -339,7 +339,7 @@ const listItem = {
   level: Type.Optional(Type.Integer({ minimum: 0, maximum: 8 })),
   children: inlineV5,
 };
-const TableV4 = BlockV4.anyOf[4];
+export const TableV4 = BlockV4.anyOf[4];
 const ContentV5Lists = closed({
   schemaVersion: Type.Literal(5),
   nodes: Type.Array(
@@ -513,7 +513,7 @@ export const MAX_FORMATTING_OMITTED = 32;
  * closed list, so the server can name a new kind without a change of the contract; a client shows
  * one it does not know under a general name. The kinds are in docs/contracts/import-preview-v4.md.
  */
-const FormattingOmitted = closed({
+export const FormattingOmitted = closed({
   kind: Type.String({ pattern: "^[a-z][A-Za-z0-9]{0,63}$" }),
   count: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
 });
