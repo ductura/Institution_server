@@ -4869,12 +4869,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },
   },
+  // ED-POB-115: the same invented work, without marker colors.
+  "work.export-choice.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/choice?highlights=none`,
+      as: "nastavnik",
+    },
+  },
   // ED-POB-106: the same invented work with every source listed.
   "work.export-with-uncited.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {
       path: `/api/v1/works/${IDS.document}/export/with-uncited?uncited=all`,
       as: "nastavnik",
+    },
+  },
+  "work.export-pdf-choice.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/assignments/${IDS.assignment}/works/${IDS.document}/export/pdf/choice?highlights=none`,
+      as: "student",
     },
   },
   "work.export-pdf-with-uncited.get": {

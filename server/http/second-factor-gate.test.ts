@@ -456,6 +456,7 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "support.problem-report-status.post",
       "support.problem-reports.get",
       "teacher.course-action-log.get",
+      "work.export-pdf-choice.get",
       "work.export-pdf-with-uncited.get",
       "work.export-pdf.get",
       "work.retention.get",
@@ -613,6 +614,7 @@ describe("the gated routes", () => {
     for (const id of [
       "work.export-pdf.get",
       "work.export-pdf-with-uncited.get",
+      "work.export-pdf-choice.get",
       "teacher.course-action-log.get",
       "practice.placements.get",
       "practice.entries.get",
