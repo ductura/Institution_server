@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "aspira",
@@ -83,8 +83,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
-      "sha256": "cfda1be75091c18aed69322d2902ddf0943d48faacbe6073bc5b8dfaa0850f11",
+      "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
+      "sha256": "bffd5c43e48f625046074e7922d1d85d46869cda06ec845808dcbf804e45fe14",
       "sourceId": "aspira-pravilnik-izgled-2023"
     }
   ],

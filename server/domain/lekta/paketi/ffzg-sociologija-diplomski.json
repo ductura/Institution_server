@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-sociologija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
-      "sha256": "59f3b59efebfface20a08fa63c380afc52834d0946c982d018720f96db614eb2",
+      "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
+      "sha256": "2fa551d50b347850f32014e69342caaf279f6ac7cad82d80ec93342193901f37",
       "sourceId": "ffzg-socio-diplomski-2014"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--margins",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--page-numbers",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak GRAFICKO FORMATIRANJE RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--justify",
@@ -159,7 +159,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak OPSEG RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--word-count",
@@ -177,7 +177,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak POPIS LITERATURE"
       },
       "ruleId": "ffzg-sociologija-diplomski--citation-style",
@@ -205,7 +205,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak STRUKTURA RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--required-sections",
@@ -223,7 +223,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "odjeljak STRUKTURA RADA (Sadrzaj)"
       },
       "ruleId": "ffzg-sociologija-diplomski--toc",
@@ -253,7 +253,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "str. 4, odjeljak STRUKTURA RADA"
       },
       "ruleId": "ffzg-sociologija-diplomski--required-section-rules",
@@ -279,7 +279,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "str. 7-8, odjeljak UPUTE ZA IZRADU TABLIČNIH I GRAFIČKIH PRIKAZA"
       },
       "ruleId": "ffzg-sociologija-diplomski--table-figure-rescue-rules",
@@ -303,7 +303,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-socio-diplomski-2014.txt",
         "lokator": "str. 7 (Tablice) i str. 8 (Grafički prikazi), odjeljak UPUTE ZA IZRADU TABLIČNIH I GRAFIČKIH PRIKAZA"
       },
       "ruleId": "ffzg-sociologija-diplomski--element-caption-rules",

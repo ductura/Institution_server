@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "grf",
   "profil": "grf-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
-      "sha256": "fb5934de22d9f912d0c57fbc3de5fb589a4514eba2bec3bdbd46e70e2186d551",
+      "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
+      "sha256": "564f6de524abc745395353f5d7d3088216e49386d7aa2b974a455034c8eb4627",
       "sourceId": "grf-upute-zavrsni"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
       },
       "ruleId": "grf-zavrsni--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (prijelom teksta)"
       },
       "ruleId": "grf-zavrsni--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
       },
       "ruleId": "grf-zavrsni--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
       },
       "ruleId": "grf-zavrsni--margins",
@@ -117,7 +117,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 1. Oblikovanje zavrsnog rada"
       },
       "ruleId": "grf-zavrsni--paper-size",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (numeriranje stranica)"
       },
       "ruleId": "grf-zavrsni--page-numbers",
@@ -157,7 +157,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (prijelom teksta)"
       },
       "ruleId": "grf-zavrsni--justify",
@@ -177,7 +177,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (Sadrzaj)"
       },
       "ruleId": "grf-zavrsni--toc",
@@ -205,7 +205,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (SADRZAJ)"
       },
       "ruleId": "grf-zavrsni--required-sections",
@@ -223,7 +223,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "odjeljak 2. Sastavljanje zavrsnog rada (6. Literatura)"
       },
       "ruleId": "grf-zavrsni--citation-style",
@@ -241,7 +241,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
         "lokator": "6. Literatura, za web stranice"
       },
       "ruleId": "grf-zavrsni--access-date",

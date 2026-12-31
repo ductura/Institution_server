@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-zavrsni-sestrinstvo",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
-      "sha256": "8a7313e1f4aada0b0c5d567c6408187fb4c2c117f71e037a344fc80deb9ff559",
+      "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
+      "sha256": "74ede796dd09644df6166f1e0320668baaee89c5fdeef1cc6053caec04650051",
       "sourceId": "vub-sestrinstvo-upute-zavrsni"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--justify",
@@ -114,7 +114,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--line-spacing",
@@ -139,7 +139,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--margins",
@@ -159,7 +159,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--citation-style",
@@ -179,7 +179,7 @@
       "vrijednost": 20,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Upute, opce + Cl.11"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--reference-count",
@@ -201,7 +201,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "1. Struktura završnog rada, točka 13. Sažetak"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--abstract-length",
@@ -224,7 +224,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "1. Struktura završnog rada, točka 13. Sažetak"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--keywords",
@@ -244,7 +244,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Poglavlje 1., točka 14."
       },
       "ruleId": "vub-zavrsni-sestrinstvo--keyword-languages",
@@ -269,7 +269,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "3.3. Tablice i slike"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--element-caption-rules",
@@ -289,7 +289,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.doc",
+        "datoteka": "data/sources/vub/vub-sestrinstvo-upute-zavrsni.txt",
         "lokator": "3.4. Citiranje i navođenje literature"
       },
       "ruleId": "vub-zavrsni-sestrinstvo--access-date",

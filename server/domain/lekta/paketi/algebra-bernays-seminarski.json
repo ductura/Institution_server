@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "algebra",
   "profil": "algebra-bernays-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
-      "sha256": "0783562022f7ac7fca02cc35dd6fdf47adf939f871e3b02bed2f6237dd6e2d3f",
+      "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
+      "sha256": "19c1bdf3d3b1a293179590bf623b021e12c3f1e7c607e79057f993de171b7f15",
       "sourceId": "algebra-bernays-upute-seminarski-2015"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--font-size",
@@ -52,7 +52,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--line-spacing",
@@ -72,7 +72,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--footnote-spacing",
@@ -94,7 +94,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "font"
       },
       "ruleId": "algebra-bernays-seminarski--font",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--justify",
@@ -139,7 +139,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--margins",
@@ -159,7 +159,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--page-numbers",
@@ -179,7 +179,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--paper-size",
@@ -202,7 +202,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "algebra-bernays-seminarski--page-count",
@@ -222,7 +222,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "algebra-bernays-seminarski--citation-style",
@@ -249,7 +249,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "Sadržaj i struktura seminarskoga rada"
       },
       "ruleId": "algebra-bernays-seminarski--required-sections",
@@ -269,7 +269,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.txt",
         "lokator": "Citiranje i fusnote"
       },
       "ruleId": "algebra-bernays-seminarski--quote-locator",

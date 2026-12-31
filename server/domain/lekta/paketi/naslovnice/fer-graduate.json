@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fer-graduate",
@@ -81,8 +81,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
-      "sha256": "853f096a6496ccb2a838f46bbf26a78bd57c0ca841cc7702261f2e4acfa4a188",
+      "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
+      "sha256": "d053c6069378434e37d6c5b86cab419b7ecc9cd2d65ff6d4e4afd713d2eb07a7",
       "sourceId": "fer-upute-diplomski-zemris"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ffrz-graduate",
@@ -104,8 +104,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.pdf",
-      "sha256": "224b21163df97c8c9c5a11f9c39a3131f6809ffac2104c9014200bd6aa70d00d",
+      "datoteka": "data/sources/ffrz/ffrz-oblikovanje-diplomski-2021.txt",
+      "sha256": "3e67653fefccf5467f46f956c442367f04e92bae7064479f67e076716afc6707",
       "sourceId": "ffrz-oblikovanje-diplomski-2021"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-geografija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
-      "sha256": "8435a47e0f77ff754c1c9c64b92414e00c29e62d80f751288753d30fd0861226",
+      "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
+      "sha256": "4331523fb5d2cab978f717d4102bf6aae642c163a2d5c99e15b8d3bbaf58a9ae",
       "sourceId": "unizd-geografija-upute-2015"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
       },
       "ruleId": "unizd-geografija-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
       },
       "ruleId": "unizd-geografija-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
       },
       "ruleId": "unizd-geografija-diplomski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\""
       },
       "ruleId": "unizd-geografija-diplomski--paper-size",
@@ -118,7 +118,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak A, Temeljna dokumentacijska kartica"
       },
       "ruleId": "unizd-geografija-diplomski--abstract-length",
@@ -142,7 +142,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak B, 2. Grafički prilozi"
       },
       "ruleId": "unizd-geografija-diplomski--element-caption-rules-figure",
@@ -166,7 +166,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak B, 3. Tablice"
       },
       "ruleId": "unizd-geografija-diplomski--element-caption-rules-table",
@@ -186,7 +186,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju"
       },
       "ruleId": "unizd-geografija-diplomski--element-sources",
@@ -206,7 +206,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak A, 7. Literatura, primjer f)"
       },
       "ruleId": "unizd-geografija-diplomski--access-date",
@@ -226,7 +226,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju"
       },
       "ruleId": "unizd-geografija-diplomski--quote-locator",
@@ -246,7 +246,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju"
       },
       "ruleId": "unizd-geografija-diplomski--citation-style",
@@ -282,7 +282,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.txt",
         "lokator": "Odjeljak A, Struktura rada"
       },
       "ruleId": "unizd-geografija-diplomski--required-sections",

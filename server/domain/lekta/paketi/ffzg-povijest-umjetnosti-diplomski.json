@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-povijest-umjetnosti-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
-      "sha256": "aa59df02973b7a79000ab2c19f0720ab26dbc463990b57cd54c0d7cdc52c2382",
+      "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
+      "sha256": "e237f05ab9a232761ba973652163f811bb2244229bbd71fa10c587a4cb8afdf9",
       "sourceId": "ffzg-povum-diplomski-2016"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--margins",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--justify",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--page-numbers",
@@ -157,7 +157,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--paper-size",
@@ -180,7 +180,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.2. Opseg i graficko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--page-count",
@@ -198,7 +198,7 @@
       "vrijednost": "chicago-notes",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.3. Navoenje i citiranje literature"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--citation-style",
@@ -228,7 +228,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.1. Struktura rada"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--required-sections",
@@ -246,7 +246,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "odjeljak 7.1. Struktura rada"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--toc",
@@ -267,7 +267,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "str. 6 (Popis arhivskih izvora i literature) i str. 9-10 (7.3.2. Citiranje/navođenje autora, godine izdanja i stranice)"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--bibliography-rules",
@@ -306,7 +306,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "str. 6-7, odjeljak 7.1. Struktura rada"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--required-section-rules",
@@ -334,7 +334,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "str. 6, odjeljak 7.1. Struktura rada"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--section-surgery-rules",
@@ -360,7 +360,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-povum-diplomski-2016.txt",
         "lokator": "str. 8, odjeljak 7.2. Opseg i grafičko oblikovanje"
       },
       "ruleId": "ffzg-povijest-umjetnosti-diplomski--table-figure-rescue-rules",

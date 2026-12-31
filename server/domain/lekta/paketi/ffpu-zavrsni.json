@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffpu",
   "profil": "ffpu-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
-      "sha256": "196ba803ff4e8cd9c0f95e7265c2a056b0ac1f52a51c7044df0ca49a48468da3",
+      "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
+      "sha256": "12b4473439594e225adecea890a38dcc9e2fd421963e833d54d347e03972b416",
       "sourceId": "unipu-zavrsni-izmjene-2021"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--line-spacing",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--margins",
@@ -139,7 +139,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--footnote-size",
@@ -159,7 +159,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--footnote-spacing",
@@ -179,7 +179,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--toc",
@@ -251,7 +251,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.pdf",
+        "datoteka": "data/sources/unipu/unipu-zavrsni-izmjene-2021.txt",
         "lokator": "Članak 5. stavak 1. (izmjene 23.07.2021., točka II.), str. 1 PDF-a"
       },
       "ruleId": "ffpu-zavrsni--required-sections",

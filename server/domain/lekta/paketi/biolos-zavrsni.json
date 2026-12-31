@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "biolos",
   "profil": "biolos-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
-      "sha256": "eeb93c1ed214c9f2c7c5e4eeedb7918ec501a503777ebe21327b886a93664fd8",
+      "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
+      "sha256": "e0ff900efdeb4832383b5bae81ba29f881637f13863189f7118d08f6c574be75",
       "sourceId": "biolos-pravilnik-zavrsni-2023"
     }
   ],
@@ -33,7 +33,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
       },
       "ruleId": "biolos-zavrsni--font",
@@ -55,7 +55,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
       },
       "ruleId": "biolos-zavrsni--font-size",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
       },
       "ruleId": "biolos-zavrsni--line-spacing",
@@ -100,7 +100,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
       },
       "ruleId": "biolos-zavrsni--margins",
@@ -120,7 +120,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog \"Upute za izradu zavrsnog rada\", str. 4"
       },
       "ruleId": "biolos-zavrsni--paper-size",
@@ -140,7 +140,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog \"Upute za izradu zavrsnog rada\", odjeljak 6. Sadrzaj rada (str. 6 PDF-a)"
       },
       "ruleId": "biolos-zavrsni--page-numbers",
@@ -160,7 +160,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "justify"
       },
       "ruleId": "biolos-zavrsni--justify",
@@ -182,7 +182,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Upute: Temeljna dokumentacijska kartica"
       },
       "ruleId": "biolos-zavrsni--abstract-length",
@@ -204,7 +204,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Upute: Temeljna dokumentacijska kartica"
       },
       "ruleId": "biolos-zavrsni--keywords",
@@ -224,7 +224,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "PDF str. 6"
       },
       "ruleId": "biolos-zavrsni--keyword-languages",
@@ -249,7 +249,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Upute: Rezultati"
       },
       "ruleId": "biolos-zavrsni--element-caption-rules",
@@ -269,7 +269,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.txt",
         "lokator": "Upute: Rezultati"
       },
       "ruleId": "biolos-zavrsni--element-sources",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-seminarski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
-      "sha256": "a9144962b6935e040a6138550d51e606917884f8f1b3c216bef6fc212e3f5eda",
+      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
+      "sha256": "7c466de0bf8300c3f96a268d6b206f7e79f5fa65f33e7d888539e3b43563765a",
       "sourceId": "efzg-upute-diplomski-seminarski"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
-      "sha256": "87142ff678165e2b9e42dbc36b7dceed0025f91d0da242859e11d5397f2ae044",
+      "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
+      "sha256": "195543cb35254f487bc5af888b3443c8e8205305892a5cd54644d279b235d603",
       "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011"
     }
   ],
@@ -35,7 +35,7 @@
       "vrijednost": 12,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "Metodologija izrade rada, Izgled rada"
       },
       "ruleId": "efzg-seminarski--font-size",
@@ -53,7 +53,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "Metodologija izrade rada, Izgled rada"
       },
       "ruleId": "efzg-seminarski--line-spacing",
@@ -76,7 +76,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "Metodologija izrade rada, Izgled rada"
       },
       "ruleId": "efzg-seminarski--margins",
@@ -97,7 +97,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "Metodologija izrade rada, Izgled rada"
       },
       "ruleId": "efzg-seminarski--footnote-size",
@@ -118,7 +118,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "str. 2, Svrha seminarskoga rada"
       },
       "ruleId": "efzg-seminarski--page-count",
@@ -137,7 +137,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "efzg-seminarski--paper-size-pravilnik-2011",
@@ -159,7 +159,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "efzg-seminarski--font-size-pravilnik-2011",
@@ -179,7 +179,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "efzg-seminarski--line-spacing-pravilnik-2011",
@@ -204,7 +204,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "efzg-seminarski--margins-pravilnik-2011",
@@ -224,7 +224,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "PDF str. 9"
       },
       "ruleId": "efzg-seminarski--toc-pravilnik-2011",
@@ -244,7 +244,7 @@
       "vrijednost": 7,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "PDF str. 9"
       },
       "ruleId": "efzg-seminarski--reference-count-pravilnik-2011",
@@ -274,7 +274,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "čl. 30. st. 2"
       },
       "ruleId": "efzg-seminarski--required-sections",
@@ -294,7 +294,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "odjeljak 6.2. Tablice, grafikoni, crteži i slike"
       },
       "ruleId": "efzg-seminarski--element-sources",
@@ -314,7 +314,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "odjeljak 6.1. Oznake izvora podataka"
       },
       "ruleId": "efzg-seminarski--quote-locator",
@@ -334,7 +334,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "odjeljak 6.1. Oznake izvora podataka"
       },
       "ruleId": "efzg-seminarski--access-date",

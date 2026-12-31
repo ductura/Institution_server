@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "efos-doctoral",
@@ -100,8 +100,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
-      "sha256": "1f107aa41b7ada99964f2163c486a0e455d15c3059ce4fbeb6b8392a5b2f4493",
+      "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
+      "sha256": "b1ad2ba4c9c8aa0f768e054f894073ed809f8f9ceacf9f921dc25545de0094dd",
       "sourceId": "efos-upute-studentski-2023"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-socijalne-djelatnosti-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
-      "sha256": "8ba1b9167a5b0e03ad0cfcc3542a2657e2f7c731fb34b042a6ef5ec0fcde3c09",
+      "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
+      "sha256": "c1b0aeca391e5ee3d67f72db9017678b03d69232b67c9305ccfeeffb326823a1",
       "sourceId": "pravo-scsr-upute-poslijediplomski"
     }
   ],
@@ -33,7 +33,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 7, Format teksta"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 7, Format teksta"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--font-size",
@@ -73,7 +73,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 7, Format teksta"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 7, Format teksta"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--margins",
@@ -116,7 +116,7 @@
       "vrijednost": "pravo-social-author",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 18, Citiranje i navodjenje autora u tekstu"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--citation-style",
@@ -186,7 +186,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 6-7, Okvirna struktura disertacije / Format teksta"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--required-sections",
@@ -205,7 +205,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 12, Sadrzaj"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--toc",
@@ -224,7 +224,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 7, Format teksta"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--page-numbers",
@@ -246,7 +246,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "str. 5, Doktorska disertacija"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--word-count",
@@ -269,7 +269,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "Doktorska disertacija"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--abstract-length",
@@ -293,7 +293,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "Upute za oblikovanje tablica i slika"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--element-caption-rules",
@@ -312,7 +312,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "Upute za oblikovanje tablica i slika"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--element-sources",
@@ -331,7 +331,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.txt",
         "lokator": "Navođenje literature, mrežni izvori"
       },
       "ruleId": "pravo-socijalne-djelatnosti-doktorski--access-date",

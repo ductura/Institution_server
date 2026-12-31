@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "mathos",
@@ -88,8 +88,8 @@
       "sourceId": "mathos-predlozak-diplomski"
     },
     {
-      "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski.pdf",
-      "sha256": "ac7fb707920ca89d618e4ff8ac19ea698f76adb3b75ea79947f36ca2a8c3ff57",
+      "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski.txt",
+      "sha256": "eb343911ff28490211f0c2bdfefbd15199b5b352cf33f585cb2b0153d33bd436",
       "sourceId": "mathos-pravilnik-diplomski"
     }
   ],

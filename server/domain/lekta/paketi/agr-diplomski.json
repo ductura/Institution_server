@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizg-agr",
   "profil": "agr-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
-      "sha256": "1d09e18e819b157f83479f5a035c1c3868fecc04a0144aa36c4dec091600c778",
+      "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
+      "sha256": "66d2ac73d4394cd7dbe9d152cdb6ccd898d24cc790781913310bcfa6ef33f6a3",
       "sourceId": "agr-upute-diplomski-2019"
     },
     {
-      "datoteka": "data/sources/agr/agr-predlozak-diplomski-2026.docx",
-      "sha256": "063ac1590d83a26cc5330392bd822dae0833596401a4c3ca548b8537f6c4c7a9",
+      "datoteka": "data/sources/agr/agr-predlozak-diplomski-2026.txt",
+      "sha256": "01d04bf3b94cc4083b625104e57149b931e3081ffe352a92f64b97821f228099",
       "sourceId": "agr-predlozak-diplomski-2026"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
       },
       "ruleId": "agr-diplomski--font-size",
@@ -55,7 +55,7 @@
       "vrijednost": 1.15,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
       },
       "ruleId": "agr-diplomski--line-spacing",
@@ -78,7 +78,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
       },
       "ruleId": "agr-diplomski--margins",
@@ -96,7 +96,7 @@
       "vrijednost": "A4",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 1. Diplomski rad"
       },
       "ruleId": "agr-diplomski--paper-size",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 6. Tehnicko oblikovanje rada"
       },
       "ruleId": "agr-diplomski--page-numbers",
@@ -134,7 +134,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 2. Struktura i sadrzaj diplomskog rada"
       },
       "ruleId": "agr-diplomski--toc",
@@ -157,7 +157,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 1. Diplomski rad"
       },
       "ruleId": "agr-diplomski--page-count",
@@ -175,7 +175,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 5. Pravila citiranja, a) Citiranje izvora u tekstu"
       },
       "ruleId": "agr-diplomski--citation-style",
@@ -200,7 +200,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/agr/agr-upute-diplomski-2019.txt",
         "lokator": "odjeljak 2. Struktura i sadrzaj diplomskog rada (str. 4)"
       },
       "ruleId": "agr-diplomski--required-sections",
@@ -218,7 +218,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/agr/agr-predlozak-diplomski-2026.docx",
+        "datoteka": "data/sources/agr/agr-predlozak-diplomski-2026.txt",
         "lokator": "poglavlje Uvod predloska (docx bez stranica)"
       },
       "ruleId": "agr-diplomski--justify-predlozak-2026",

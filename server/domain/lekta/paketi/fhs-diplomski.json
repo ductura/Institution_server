@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fhs",
   "profil": "fhs-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
-      "sha256": "8807628d8863819448f91e61efff4d58e41747bc3d2d5db98e0a5521b748e2a6",
+      "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
+      "sha256": "60dd807ddb73ce6502785f2864d9f03b49d06f6544704221e26f686975a35baa",
       "sourceId": "fhs-upute-diplomski-2026"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--margins",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--page-numbers",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--justify",
@@ -157,7 +157,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--toc",
@@ -185,7 +185,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--required-sections",
@@ -208,7 +208,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-diplomski--word-count",
@@ -226,7 +226,7 @@
       "vrijednost": "apa7",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE (APA standardi)"
       },
       "ruleId": "fhs-diplomski--citation-style",
@@ -247,7 +247,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "predložak stranice Sažetak"
       },
       "ruleId": "fhs-diplomski--abstract-length",
@@ -270,7 +270,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "predložak stranice Sažetak"
       },
       "ruleId": "fhs-diplomski--keywords",
@@ -294,7 +294,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "Upute za tablično i grafičko prikazivanje, Tablice"
       },
       "ruleId": "fhs-diplomski--element-caption-rules-table",
@@ -318,7 +318,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "Upute za tablično i grafičko prikazivanje, Grafički prikazi"
       },
       "ruleId": "fhs-diplomski--element-caption-rules-figure",
@@ -338,7 +338,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
         "lokator": "Upute o citiranju, doslovni citat"
       },
       "ruleId": "fhs-diplomski--quote-locator",

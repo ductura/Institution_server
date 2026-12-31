@@ -1,0 +1,295 @@
+{
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
+  "jezik": "hr",
+  "fakultet": "efst",
+  "profil": "efst-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "efst",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/efst/drafts/efst-doktorski.json",
+      "sha256": "fce09db8182c685feacf956dbfeb5b09d89b33312cbc86951eed3a6c66b5ae19"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
+    },
+    {
+      "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+      "sha256": "a798a2d3c6a2a3f50e408fdd80c3f4b8d1ec5683cea94d1952673de1efc87a3f",
+      "sourceId": "efst-uputa-doktorski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "efst-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 2, čl. 4 st. 2"
+      },
+      "ruleId": "efst-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Doktorski rad treba biti ispisan na papiru formata A4 (210 x 297).",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 2, čl. 4 st. 2",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 2, čl. 4, Postavke teksta"
+      },
+      "ruleId": "efst-doktorski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova – Times New Roman",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 2, čl. 4, Postavke teksta",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [
+        12
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 2, čl. 4, Postavke teksta"
+      },
+      "ruleId": "efst-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 2, čl. 4, Postavke teksta",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 3, čl. 4, Postavke teksta"
+      },
+      "ruleId": "efst-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 3, čl. 4, Postavke teksta",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 3, čl. 4, Postavke teksta"
+      },
+      "ruleId": "efst-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm.",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 3, čl. 4, Postavke teksta",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 2, čl. 4 st. 4"
+      },
+      "ruleId": "efst-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane.",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 2, čl. 4 st. 4",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje počinje od Uvoda",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 2, čl. 4 st. 4"
+      },
+      "ruleId": "efst-doktorski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje počinje od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broje se sve stranice od Uvoda do kraja doktorskog rada",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 2, čl. 4 st. 4",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablica",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 3, čl. 4, Ilustracije"
+      },
+      "ruleId": "efst-doktorski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 3, čl. 4, Ilustracije",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slika",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 3, čl. 4, Ilustracije"
+      },
+      "ruleId": "efst-doktorski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi slika nalaze se uvijek ispod slika",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 3, čl. 4, Ilustracije",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzete ilustracije",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 3, čl. 4, Ilustracije"
+      },
+      "ruleId": "efst-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzete ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora obvezno je navođenje izvora",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 3, čl. 4, Ilustracije",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi)",
+      "vrijednost": {
+        "hrMaxChars": 1800
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 3, čl. 4, Oprema doktorskog rada"
+      },
+      "ruleId": "efst-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora biti napisan na jednoj kartici teksta (na hrvatskom i engleskom jeziku)",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 3, čl. 4, Oprema doktorskog rada",
+      "scored": false
+    },
+    {
+      "id": "efst-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi doktorskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sažetak",
+        "ključne riječi",
+        "sadržaj",
+        "uvod",
+        "zaključak",
+        "popis literature",
+        "životopis"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-uputa-doktorski-2024.txt",
+        "lokator": "PDF str. 3, čl. 4, Oprema doktorskog rada"
+      },
+      "ruleId": "efst-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi doktorskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Doktorski rad treba opremiti na sljedeći način:",
+      "sourceId": "efst-uputa-doktorski-2024",
+      "sourcePage": "PDF str. 3, čl. 4, Oprema doktorskog rada",
+      "scored": false
+    }
+  ]
+}

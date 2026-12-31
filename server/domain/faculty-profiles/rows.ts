@@ -1,7 +1,8 @@
-// Written by scripts/lekta-fakulteti.ts from Lekta's list of profiles, copied on 2026-12-26.
+// Written by scripts/lekta-fakulteti.ts from Lekta's list of profiles, copied on 2026-12-31.
 // One row: profile, faculty (unit), kinds of work ("-" for none), status in Lekta and the first 8
-// digits of the SHA-256 of its programmes. Profiles without a rule package here are listed too:
-// without them the only package of a faculty would look like its only guidelines.
+// digits of the SHA-256 of its programmes. Faculties outside Croatia are left
+// out. Profiles without a rule package here are listed too: without them the only package of a
+// faculty would look like its only guidelines.
 export const PROFILE_ROWS: readonly string[] =
   `adu-dramaturgija-diplomski adu graduate partial 34f38f23
 adu-ftv-rezija-diplomski adu graduate partial 79f1b966
@@ -64,6 +65,7 @@ efri-doktorski efri doctoral partial 99eab68e
 efri-specijalisticki efri specialist partial d89d926a
 efri-zavrsni efri final partial f9d533b8
 efst-diplomski efst graduate partial 9b68e3e8
+efst-doktorski efst doctoral partial 2e934c59
 efst-opci-akademski-rad efst seminar,project,article partial 026bb6eb
 efst-seminarski efst seminar partial 496c1f12
 efst-specijalisticki efst specialist partial 641ac7b0

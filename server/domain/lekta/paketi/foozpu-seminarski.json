@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "foozpu",
   "profil": "foozpu-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
-      "sha256": "a1e273dbb25df236c81fba2fec3def3626acc9403a7532b94aac0d3fa31da920",
+      "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
+      "sha256": "d7441ce4e6dc1d5b2306428680985d6787cc0c3e5ef8bdc94cafb6b667493d87",
       "sourceId": "fooz-upute-seminarski-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--footnote-size",
@@ -92,7 +92,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--line-spacing",
@@ -112,7 +112,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--footnote-spacing",
@@ -132,7 +132,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--justify",
@@ -157,7 +157,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--margins",
@@ -177,7 +177,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--page-numbers",
@@ -200,7 +200,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--page-count",
@@ -220,7 +220,7 @@
       "vrijednost": 3,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "foozpu-seminarski--reference-count",
@@ -240,7 +240,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 6"
       },
       "ruleId": "foozpu-seminarski--toc",
@@ -268,7 +268,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 6"
       },
       "ruleId": "foozpu-seminarski--required-sections-intro",
@@ -297,7 +297,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 6"
       },
       "ruleId": "foozpu-seminarski--required-sections-conclusion",
@@ -326,7 +326,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PDF str. 6"
       },
       "ruleId": "foozpu-seminarski--required-sections-references",
@@ -346,7 +346,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "IZVORI S INTERNETA"
       },
       "ruleId": "foozpu-seminarski--access-date",
@@ -366,7 +366,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "CITIRANJE I REFERENCIRANJE KNJIGA"
       },
       "ruleId": "foozpu-seminarski--quote-locator",
@@ -386,7 +386,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)"
       },
       "ruleId": "foozpu-seminarski--element-sources",
@@ -410,7 +410,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)"
       },
       "ruleId": "foozpu-seminarski--element-caption-rules",
@@ -433,7 +433,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.txt",
         "lokator": "PISANI DIO SEMINARSKOG RADA"
       },
       "ruleId": "foozpu-seminarski--char-count",

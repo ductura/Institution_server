@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "efst",
@@ -101,8 +101,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
-      "sha256": "04a74df6eab084c41f547b6a46ed5b8e26dcac5df4aceb296e82610fed983fbe",
+      "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.txt",
+      "sha256": "26ab8aee33ceb53a8913e960989c96f022380b80ff05c6280c7854130e0b18d1",
       "sourceId": "efst-upute-studentski-radovi-2013"
     }
   ],

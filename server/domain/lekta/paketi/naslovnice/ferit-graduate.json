@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ferit-graduate",
@@ -107,8 +107,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
-      "sha256": "d596eb1f8605be080f3e722738852da5c059a780f2eaa1632242521894202dfb",
+      "datoteka": "data/sources/ferit/ferit-upute-diplomski.txt",
+      "sha256": "a9ffb5bf7a7f0ea1bd79325e61905641a7444581213c22e6272ad4640df141e6",
       "sourceId": "ferit-upute-diplomski"
     }
   ],

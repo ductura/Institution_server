@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-psihologija-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
-      "sha256": "fc45188507ab560bdbc829fea9ffb7d0d050be698ee97ca700af01e1534b5715",
+      "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
+      "sha256": "dd18d45f1aebae099e393fef5def58806b49152d6f43a81f65b23de18752b80b",
       "sourceId": "ffos-psihologija-diplomski-2015"
     },
     {
-      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
-      "sha256": "eeb985fe742f0ffff2e2e9a3421515737c09f79a63bcccf31206b097a56b327a",
+      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
+      "sha256": "42388bd585a728972a524fb160a361491f53c70b8ffa17f3db23eb860582af6b",
       "sourceId": "ffos-pravilnik-radovi-2025"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "ffos-psihologija-diplomski--font",
@@ -59,7 +59,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "ffos-psihologija-diplomski--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "ffos-psihologija-diplomski--line-spacing",
@@ -104,7 +104,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "ffos-psihologija-diplomski--margins",
@@ -124,7 +124,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "ffos-psihologija-diplomski--paper-size",
@@ -144,7 +144,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "ffos-psihologija-diplomski--justify",
@@ -168,7 +168,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
       },
       "ruleId": "ffos-psihologija-diplomski--font-pravilnik-2025",
@@ -193,7 +193,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
       },
       "ruleId": "ffos-psihologija-diplomski--margins-pravilnik-2025",
@@ -218,7 +218,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
       },
       "ruleId": "ffos-psihologija-diplomski--element-caption-rules",
@@ -238,7 +238,7 @@
       "vrijednost": "apa7",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.txt",
         "lokator": "PDF str. 1, uvodni dio uputa"
       },
       "ruleId": "ffos-psihologija-diplomski--citation-style",
@@ -269,7 +269,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 12, Prilog 3, I. Osnovne cjeline diplomskog rada"
       },
       "ruleId": "ffos-psihologija-diplomski--required-sections",

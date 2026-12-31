@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vsig",
   "profil": "vsig-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
-      "sha256": "153d6b271e89d4959e39cfda51852fcbcdf221dbfa8e84c4fba0676a49e73c0b",
+      "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
+      "sha256": "ea62ed13e63e47ead5f231a9a3d87baa5514f56dab0ce44dcacb3b120c77e5da",
       "sourceId": "vsig-pravilnik-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
       },
       "ruleId": "vsig-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
       },
       "ruleId": "vsig-diplomski--font-size",
@@ -79,7 +79,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
       },
       "ruleId": "vsig-diplomski--margins",
@@ -99,7 +99,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
       },
       "ruleId": "vsig-diplomski--line-spacing",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute za izradu Rada, str. 24/41 (PDF str. 24)"
       },
       "ruleId": "vsig-diplomski--page-numbers",
@@ -139,7 +139,7 @@
       "vrijednost": "custom",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute za izradu Rada, odjeljak 'NAVOĐENJE IZVORA', str. 26/41 (PDF str. 26)"
       },
       "ruleId": "vsig-diplomski--citation-style",
@@ -197,7 +197,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute za izradu Rada, odjeljak 'STRUKTURA RADA', str. 21-24/41 (PDF str. 21-24)"
       },
       "ruleId": "vsig-diplomski--required-sections",
@@ -218,7 +218,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "članak 3"
       },
       "ruleId": "vsig-diplomski--word-count",
@@ -242,7 +242,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute: oblikovanje"
       },
       "ruleId": "vsig-diplomski--abstract-length",
@@ -266,7 +266,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.txt",
         "lokator": "Prilog Upute: Kako navoditi slike?"
       },
       "ruleId": "vsig-diplomski--element-caption-rules",

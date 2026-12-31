@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-komunikologija-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
-      "sha256": "5284e454859979194608f2c0f16aff072356e4db2d29a40ab8b64fda4d541cc4",
+      "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
+      "sha256": "9b970681008d7bb49cca50bac2155e57a8e646acd8527ba29bc5bc53ea637a72",
       "sourceId": "unidu-komunikologija-upute-zavrsni"
     }
   ],
@@ -33,7 +33,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 2-5"
       },
       "ruleId": "unidu-komunikologija-zavrsni--font",
@@ -55,7 +55,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 2-5"
       },
       "ruleId": "unidu-komunikologija-zavrsni--font-size",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 2-5"
       },
       "ruleId": "unidu-komunikologija-zavrsni--line-spacing",
@@ -95,7 +95,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 2-5"
       },
       "ruleId": "unidu-komunikologija-zavrsni--justify",
@@ -120,7 +120,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 2-5"
       },
       "ruleId": "unidu-komunikologija-zavrsni--margins",
@@ -140,7 +140,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 2-5"
       },
       "ruleId": "unidu-komunikologija-zavrsni--paper-size",
@@ -160,7 +160,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 2-5"
       },
       "ruleId": "unidu-komunikologija-zavrsni--citation-style",
@@ -183,7 +183,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 3, Opseg rada"
       },
       "ruleId": "unidu-komunikologija-zavrsni--page-count",
@@ -234,7 +234,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.txt",
         "lokator": "str. 3, Sadrzaj i struktura rada"
       },
       "ruleId": "unidu-komunikologija-zavrsni--required-sections",

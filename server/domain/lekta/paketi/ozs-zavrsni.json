@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ozs",
   "profil": "ozs-zavrsni",
@@ -14,7 +14,7 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
       "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
@@ -22,8 +22,8 @@
       "sourceId": "ozs-tpl-zavrsni-istrazivacki"
     },
     {
-      "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-esejski.docx",
-      "sha256": "9cbed0c2ea91d8518f3a435482ecf91b35fb8a5d215460f9a006feb57c2543b9",
+      "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-esejski.txt",
+      "sha256": "38a867ac7260735c9d9205b02517d3e624d1469cd579d2a52d4eaae5594f2d89",
       "sourceId": "ozs-tpl-zavrsni-esejski"
     }
   ],
@@ -206,7 +206,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-esejski.docx",
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-esejski.txt",
         "lokator": "word/document.xml: odlomci w:pStyle=\"Heading1\" (zajednički skup dvaju predložaka za završni rad)"
       },
       "ruleId": "ozs-zavrsni--required-sections",

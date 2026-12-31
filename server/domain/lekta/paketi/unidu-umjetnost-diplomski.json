@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-umjetnost-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
-      "sha256": "b32d0ccdbeee0feee481322968511f37442c5a1caec3df968cb568ffbf1ef138",
+      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
+      "sha256": "167987cf8b26543af5b11d33465cec103b215269f3ef356b147a582ef3505cc8",
       "sourceId": "unidu-umjetnost-naputak"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II"
       },
       "ruleId": "unidu-umjetnost-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II"
       },
       "ruleId": "unidu-umjetnost-diplomski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II"
       },
       "ruleId": "unidu-umjetnost-diplomski--line-spacing",
@@ -98,7 +98,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II"
       },
       "ruleId": "unidu-umjetnost-diplomski--font",
@@ -118,7 +118,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II"
       },
       "ruleId": "unidu-umjetnost-diplomski--font-size",
@@ -138,7 +138,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II"
       },
       "ruleId": "unidu-umjetnost-diplomski--justify",
@@ -158,7 +158,7 @@
       "vrijednost": "chicago-notes",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §III Upute za navodjenje bibliografskih i drugih izvora (str. 6)"
       },
       "ruleId": "unidu-umjetnost-diplomski--citation-style",
@@ -182,7 +182,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II Tehnicko uredjivanje (str. 6)"
       },
       "ruleId": "unidu-umjetnost-diplomski--element-caption-figure",
@@ -206,7 +206,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.II Tehnicko uredjivanje (str. 6)"
       },
       "ruleId": "unidu-umjetnost-diplomski--element-caption-table",
@@ -271,7 +271,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
         "lokator": "Naputak, §II.I Elementi rada (str. 4)"
       },
       "ruleId": "unidu-umjetnost-diplomski--required-sections",

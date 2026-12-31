@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vnt",
   "profil": "vnt-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
-      "sha256": "44fe57b26c687306a2c9572a305d8be40749c9cf4ed022f2f3161aa64e9b72f2",
+      "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
+      "sha256": "c464f78b4dde699a329964c0093092d9801b3c13b3d60c71960619bac37ceab9",
       "sourceId": "vnt-pravilnik-zavrsni-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
       },
       "ruleId": "vnt-zavrsni--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
       },
       "ruleId": "vnt-zavrsni--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
       },
       "ruleId": "vnt-zavrsni--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
       },
       "ruleId": "vnt-zavrsni--line-spacing",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 30. (PDF str. 8), odjeljak '4.1. Način pisanja završnog rada/diplomskog rada'"
       },
       "ruleId": "vnt-zavrsni--margins",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 33. (PDF str. 9), odjeljak '4.4. Numeriranje stranica'"
       },
       "ruleId": "vnt-zavrsni--page-numbers",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 10. (PDF str. 3), odjeljak '2.6. Opseg završnog rada/diplomskog rada'"
       },
       "ruleId": "vnt-zavrsni--page-count",
@@ -234,7 +234,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 14. (PDF str. 4-5), odjeljak '3.1. Sastavni dijelovi završnog rada/diplomskog rada'"
       },
       "ruleId": "vnt-zavrsni--required-sections",
@@ -257,7 +257,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 19."
       },
       "ruleId": "vnt-zavrsni--abstract-length",
@@ -280,7 +280,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 19."
       },
       "ruleId": "vnt-zavrsni--keywords",
@@ -305,7 +305,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 31."
       },
       "ruleId": "vnt-zavrsni--element-caption-rules",
@@ -325,7 +325,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 31."
       },
       "ruleId": "vnt-zavrsni--element-sources",
@@ -347,7 +347,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 30."
       },
       "ruleId": "vnt-zavrsni--heading-rules",

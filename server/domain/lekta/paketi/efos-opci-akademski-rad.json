@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "efos",
   "profil": "efos-opci-akademski-rad",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
-      "sha256": "1f107aa41b7ada99964f2163c486a0e455d15c3059ce4fbeb6b8392a5b2f4493",
+      "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
+      "sha256": "b1ad2ba4c9c8aa0f768e054f894073ed809f8f9ceacf9f921dc25545de0094dd",
       "sourceId": "efos-upute-studentski-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Upute, travanj 2023"
       },
       "ruleId": "efos-opci-akademski-rad--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Upute, travanj 2023"
       },
       "ruleId": "efos-opci-akademski-rad--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Upute, travanj 2023"
       },
       "ruleId": "efos-opci-akademski-rad--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Upute, travanj 2023"
       },
       "ruleId": "efos-opci-akademski-rad--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Upute, travanj 2023"
       },
       "ruleId": "efos-opci-akademski-rad--paper-size",
@@ -139,7 +139,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Upute, travanj 2023"
       },
       "ruleId": "efos-opci-akademski-rad--citation-style",
@@ -162,7 +162,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Opće upute za oblikovanje rada"
       },
       "ruleId": "efos-opci-akademski-rad--element-caption-rules",
@@ -182,7 +182,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.txt",
         "lokator": "Stil citiranja, parafraziranja, interpretiranja i navođenja literature"
       },
       "ruleId": "efos-opci-akademski-rad--quote-locator",

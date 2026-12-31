@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fazos-graduate",
@@ -91,8 +91,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
-      "sha256": "1cbdae23100b323e1ced2ce71724d3d26c276ad4d2a7a1bb558ab550686b668d",
+      "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.txt",
+      "sha256": "cb7b316fd1f22992c43b0f84621425617d075f6edd996b592f9a1e50f81c7cbb",
       "sourceId": "fazos-upute-diplomski-2024"
     }
   ],

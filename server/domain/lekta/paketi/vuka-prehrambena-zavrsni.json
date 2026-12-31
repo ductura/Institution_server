@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-prehrambena-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
-      "sha256": "e34ef7c2c471f8ad43c0d3ce25d249fe8c3a28e5491dc2ca452c002ffadd4310",
+      "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
+      "sha256": "34337c0c5bf73ca56f8136193e6e803b57a41954f2c96045afbcc15221a67ee4",
       "sourceId": "vuka-prehrambena-upute-2025"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "\"Kod pisanja zavrsnog rada mora se udovoljiti slijedecim zahtjevima\""
       },
       "ruleId": "vuka-prehrambena-zavrsni--font-size",
@@ -52,7 +52,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "\"Kod pisanja zavrsnog rada mora se udovoljiti slijedecim zahtjevima\""
       },
       "ruleId": "vuka-prehrambena-zavrsni--line-spacing",
@@ -75,7 +75,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "\"Kod pisanja zavrsnog rada mora se udovoljiti slijedecim zahtjevima\""
       },
       "ruleId": "vuka-prehrambena-zavrsni--font",
@@ -95,7 +95,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "poglavlje Struktura završnog rada"
       },
       "ruleId": "vuka-prehrambena-zavrsni--abstract-length",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "poglavlje Struktura završnog rada"
       },
       "ruleId": "vuka-prehrambena-zavrsni--page-count",
@@ -141,7 +141,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "poglavlje Rezultati"
       },
       "ruleId": "vuka-prehrambena-zavrsni--element-caption-rules-table",
@@ -165,7 +165,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "poglavlje Rezultati"
       },
       "ruleId": "vuka-prehrambena-zavrsni--element-caption-rules-figure",
@@ -185,7 +185,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "poglavlje Rezultati"
       },
       "ruleId": "vuka-prehrambena-zavrsni--element-sources",
@@ -205,7 +205,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.txt",
         "lokator": "poglavlje Literatura"
       },
       "ruleId": "vuka-prehrambena-zavrsni--citation-style",

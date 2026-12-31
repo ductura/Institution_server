@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "libertas",
   "profil": "libertas-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
-      "sha256": "21db8e08439680e7ad51dd69676f166f104e243344680a10df5e44c73555803e",
+      "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
+      "sha256": "f5503eaeefe8f882b85bf64cd82ed7367b5458b6d178568bb3e9dde1cff0107d",
       "sourceId": "libertas-pravilnik-seminarski-2016"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "libertas-seminarski--line-spacing",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "libertas-seminarski--font-size",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "libertas-seminarski--font",
@@ -96,7 +96,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "libertas-seminarski--page-count",
@@ -124,7 +124,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
         "lokator": "Članak 4."
       },
       "ruleId": "libertas-seminarski--required-sections",
@@ -144,7 +144,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
         "lokator": "Članak 4."
       },
       "ruleId": "libertas-seminarski--quote-locator",
@@ -164,7 +164,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.txt",
         "lokator": "Članak 4."
       },
       "ruleId": "libertas-seminarski--citation-style",

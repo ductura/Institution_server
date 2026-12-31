@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "veleri-graduate",
@@ -57,8 +57,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/veleri/veleri.pdf",
-      "sha256": "bcd508baf14574b8955a1d06dc4179f79bfa509903b543e30ccad6894a0959fb",
+      "datoteka": "data/sources/veleri/veleri.txt",
+      "sha256": "2f3e10b786f3aea8c858f75760d23487064023ac828689bb8e625d1b570e68d7",
       "sourceId": "veleri-upute-formalni-izgled"
     }
   ],

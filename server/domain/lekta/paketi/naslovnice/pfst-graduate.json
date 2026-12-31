@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pfst-graduate",
@@ -92,8 +92,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
-      "sha256": "a0cff8bd6cc0b1c4e29ec151e56f61f4bc18841b69dc67698c8774421eeb4afd",
+      "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.txt",
+      "sha256": "de502340d2ec628f5777d9b7c683bad8174702f1dc4b6c59f21473b2aa834431",
       "sourceId": "pfst-upute-ocjenski-2022"
     }
   ],

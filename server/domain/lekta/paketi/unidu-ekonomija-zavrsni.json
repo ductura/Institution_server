@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-ekonomija-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
-      "sha256": "42164f5e762c1c0a5a404fe30cbd9c02e2fd763d5755fb3b1cae7da0bb2f93fb",
+      "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
+      "sha256": "46efd8727fc3871a80dea69d0a64b5febcb80b03fe8cf652ab6407785be45c33",
       "sourceId": "unidu-ekonomija-prirucnik-2024"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--margins",
@@ -77,7 +77,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--font",
@@ -97,7 +97,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--font-size",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--justify",
@@ -140,7 +140,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, Kako treba izgledati napisani rad? (str. 13)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--page-count",
@@ -160,7 +160,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, Kako citirati koristene izvore i napraviti popis literature? (str. 12)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--citation-style",
@@ -180,7 +180,7 @@
       "vrijednost": 20,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, Pisanje rada u skladu s propisanom strukturom, odjeljak Literatura (str. 10)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--reference-count",
@@ -260,7 +260,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.txt",
         "lokator": "Prirucnik, Pisanje rada u skladu s propisanom strukturom (str. 9)"
       },
       "ruleId": "unidu-ekonomija-zavrsni--required-sections",

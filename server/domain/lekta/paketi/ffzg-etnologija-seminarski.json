@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-etnologija-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
-      "sha256": "241a79fcb1c0b27a1f291a37cdfb94348cc46e096010e9302767f3edade42683",
+      "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.txt",
+      "sha256": "49bb87b5ef68bd9a9eef78c19e172f9dac3db9bd6663d71e166e239512df83df",
       "sourceId": "ffzg-etnologija-upute-seminarski"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "ffzg-etnologija-seminarski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "ffzg-etnologija-seminarski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "ffzg-etnologija-seminarski--line-spacing",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "ffzg-etnologija-seminarski--justify",
@@ -112,7 +112,7 @@
       "vrijednost": "chicago-author",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "ffzg-etnologija-seminarski--citation-style",
@@ -142,7 +142,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "ffzg-etnologija-seminarski--required-sections",

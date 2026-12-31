@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "sumfak",
   "profil": "sumfak-zavrsni",
@@ -10,20 +10,20 @@
   "izvori": [
     {
       "datoteka": "data/profiles/sumfak/drafts/sumfak.json",
-      "sha256": "091a072814d9c20bb4737e79466a627bd31f1b8220c0e9192287e4c456aeaa91"
+      "sha256": "d120f558ae047da4d9d01069872582613e8f34a5301b561ec8196864eae542a8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
-      "sha256": "16c870fde070cb045db02d4a961605251ce89608ae994c58c23f1a90147c36de",
+      "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
+      "sha256": "bb491122147c58b7a0d8fbbe19a956ee67b2e698268bfc4571df122e21a395e3",
       "sourceId": "sumfak-upute-zavrsni-diplomski-2024"
     },
     {
-      "datoteka": "data/sources/sumfak/sumfak-pravilnik-zavrsni-2024.pdf",
-      "sha256": "163ca7cd7173c9ad98f2c68e579212403ac3148817c58efe225f96b811c88996",
+      "datoteka": "data/sources/sumfak/sumfak-pravilnik-zavrsni-2024.txt",
+      "sha256": "a33a374c9f426732a5cd14bef0b4f95566f4c57aac36543d189168bfe5fed03f",
       "sourceId": "sumfak-pravilnik-zavrsni-2024"
     }
   ],
@@ -39,7 +39,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--font",
@@ -62,7 +62,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--font-size",
@@ -82,7 +82,7 @@
       "vrijednost": 1.15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--line-spacing",
@@ -107,7 +107,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--margins",
@@ -127,7 +127,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--justify",
@@ -147,7 +147,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Pravila citiranja i izrada popisa literature"
       },
       "ruleId": "sumfak-zavrsni--citation-style",
@@ -175,7 +175,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Struktura i sadrzaj zavrsnoga i diplomskoga rada"
       },
       "ruleId": "sumfak-zavrsni--required-sections",
@@ -193,7 +193,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Tehnicko oblikovanje rada"
       },
       "ruleId": "sumfak-zavrsni--page-numbers",
@@ -213,7 +213,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Struktura i sadrzaj zavrsnoga i diplomskoga rada"
       },
       "ruleId": "sumfak-zavrsni--toc",
@@ -235,7 +235,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-pravilnik-zavrsni-2024.pdf",
+        "datoteka": "data/sources/sumfak/sumfak-pravilnik-zavrsni-2024.txt",
         "lokator": "PDF str. 2, cl. 7"
       },
       "ruleId": "sumfak-zavrsni--page-count-pravilnik-2024",
@@ -258,7 +258,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--abstract-length",
@@ -281,7 +281,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--abstract-length-en",
@@ -304,7 +304,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--keywords",
@@ -328,7 +328,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--element-caption-rules-table",
@@ -352,7 +352,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--element-caption-rules-figure",
@@ -372,7 +372,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.txt",
         "lokator": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-zavrsni--element-sources",

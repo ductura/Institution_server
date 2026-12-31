@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "adu",
   "profil": "adu-snimanje-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
-      "sha256": "415041489cbdd15af8ba1ede8c25cc26753dc3c9b0f162bc6cfb96e144b381e0",
+      "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
+      "sha256": "f5955346bc7db0fffb1bf37831e1ede7abf0d13689b3b0615bda2bec8182e075",
       "sourceId": "adu-pravilnik-snimanje-2024"
     }
   ],
@@ -32,7 +32,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 1"
       },
       "ruleId": "adu-snimanje-diplomski--page-count",
@@ -52,7 +52,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--paper-size",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--font-size",
@@ -96,7 +96,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--footnote-size",
@@ -116,7 +116,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--line-spacing",
@@ -136,7 +136,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--footnote-spacing",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--margins",
@@ -181,7 +181,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--page-numbers",
@@ -201,7 +201,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--page-number-title-suppression",
@@ -223,7 +223,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--font",
@@ -243,7 +243,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 2"
       },
       "ruleId": "adu-snimanje-diplomski--justify",
@@ -263,7 +263,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 4, t. 4.1"
       },
       "ruleId": "adu-snimanje-diplomski--toc",
@@ -290,7 +290,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 4"
       },
       "ruleId": "adu-snimanje-diplomski--required-sections",
@@ -312,7 +312,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 1"
       },
       "ruleId": "adu-snimanje-diplomski--char-count",
@@ -332,7 +332,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 4.3"
       },
       "ruleId": "adu-snimanje-diplomski--element-sources",
@@ -352,7 +352,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.txt",
         "lokator": "Prilog 1, cl. 4.5"
       },
       "ruleId": "adu-snimanje-diplomski--citation-style",

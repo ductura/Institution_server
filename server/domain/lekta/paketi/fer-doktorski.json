@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fer",
   "profil": "fer-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
-      "sha256": "490c4db42fa5b93ffbdf6d9167e585de73f9f646aeef602d6209586bbba58a28",
+      "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
+      "sha256": "48b7cf17b5195017b10ccfed7a6665c6d3b5aaf55b45f4893dee0af18a94e684",
       "sourceId": "fer-formalno-oblikovanje-doktorski-2012"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Postavke stranice"
       },
       "ruleId": "fer-doktorski--font-size",
@@ -50,7 +50,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Postavke stranice"
       },
       "ruleId": "fer-doktorski--line-spacing",
@@ -75,7 +75,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Postavke stranice"
       },
       "ruleId": "fer-doktorski--margins",
@@ -95,7 +95,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Upute za oblikovanje doktorskoga rada"
       },
       "ruleId": "fer-doktorski--paper-size",
@@ -115,7 +115,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Upute za oblikovanje doktorskoga rada"
       },
       "ruleId": "fer-doktorski--page-numbers",
@@ -135,7 +135,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Rad mora sadržavati"
       },
       "ruleId": "fer-doktorski--toc",
@@ -157,7 +157,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Postavke stranice"
       },
       "ruleId": "fer-doktorski--font",
@@ -175,7 +175,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Ilustracije (tablice i slike)"
       },
       "ruleId": "fer-doktorski--citation-style",
@@ -203,7 +203,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.doc",
+        "datoteka": "data/sources/fer/fer-formalno-oblikovanje-doktorski-2012.txt",
         "lokator": "odjeljak Rad mora sadržavati"
       },
       "ruleId": "fer-doktorski--required-sections",

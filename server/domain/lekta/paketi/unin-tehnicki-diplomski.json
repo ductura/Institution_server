@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unin",
   "profil": "unin-tehnicki-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unin/unin-upute.docx",
-      "sha256": "53d0ff0b8b1859985329170db1eddc29d77a616a4ba5e63a86c987e920678c6d",
+      "datoteka": "data/sources/unin/unin-upute.txt",
+      "sha256": "b973e52c8ac9277942920c92a970287481a827501ac42a7056a716616f970cc7",
       "sourceId": "unin-upute-radovi-2026"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute, tehnicko oblikovanje"
       },
       "ruleId": "unin-tehnicki-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute, tehnicko oblikovanje"
       },
       "ruleId": "unin-tehnicki-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute, tehnicko oblikovanje"
       },
       "ruleId": "unin-tehnicki-diplomski--line-spacing",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute, tehnicko oblikovanje"
       },
       "ruleId": "unin-tehnicki-diplomski--justify",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute, tehnicko oblikovanje"
       },
       "ruleId": "unin-tehnicki-diplomski--margins",
@@ -155,7 +155,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute, naslovi i podnaslovi"
       },
       "ruleId": "unin-tehnicki-diplomski--heading-rules",
@@ -175,7 +175,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute, stilovi citiranja"
       },
       "ruleId": "unin-tehnicki-diplomski--citation-style",
@@ -199,7 +199,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Struktura rada, Sažetak"
       },
       "ruleId": "unin-tehnicki-diplomski--abstract-length",
@@ -222,7 +222,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Struktura rada, Sažetak"
       },
       "ruleId": "unin-tehnicki-diplomski--keywords",
@@ -247,7 +247,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Struktura rada, Rezultati"
       },
       "ruleId": "unin-tehnicki-diplomski--element-caption-rules",
@@ -267,7 +267,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute za tehničko oblikovanje, točka 8"
       },
       "ruleId": "unin-tehnicki-diplomski--element-sources",
@@ -287,7 +287,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Struktura rada, Stilovi citiranja"
       },
       "ruleId": "unin-tehnicki-diplomski--quote-locator",
@@ -322,7 +322,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unin/unin-upute.docx",
+        "datoteka": "data/sources/unin/unin-upute.txt",
         "lokator": "Upute za tehničko oblikovanje, popis dijelova"
       },
       "ruleId": "unin-tehnicki-diplomski--required-sections",

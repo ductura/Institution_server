@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fmtu",
   "profil": "fmtu-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
-      "sha256": "6d4e6bae73986a31b758e0c5e71a907228fddc2eedca77f74b369f9d9169cc2c",
+      "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
+      "sha256": "5ffefac8efa48ca9b256adcec6ca8c6f010a33ac2437bf0480573052e414ae24",
       "sourceId": "fmtu-upute-diplomski-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "odjeljak 7.1 Format, tekst, naslovi"
       },
       "ruleId": "fmtu-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "odjeljak 7.1 Format, tekst, naslovi"
       },
       "ruleId": "fmtu-diplomski--margins",
@@ -77,7 +77,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "odjeljak 7.1 Format, tekst, naslovi"
       },
       "ruleId": "fmtu-diplomski--font",
@@ -97,7 +97,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "odjeljak 7.1 Format, tekst, naslovi"
       },
       "ruleId": "fmtu-diplomski--font-size",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "odjeljak 7.1 Format, tekst, naslovi"
       },
       "ruleId": "fmtu-diplomski--justify",
@@ -137,7 +137,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "odjeljak 7.1 Format, tekst, naslovi"
       },
       "ruleId": "fmtu-diplomski--line-spacing",
@@ -159,7 +159,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "8.3. Sažetak (i ključne riječi)"
       },
       "ruleId": "fmtu-diplomski--abstract-length",
@@ -182,7 +182,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "8.3. Sažetak (i ključne riječi)"
       },
       "ruleId": "fmtu-diplomski--keywords",
@@ -202,7 +202,7 @@
       "vrijednost": "work",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "PDF str. 10"
       },
       "ruleId": "fmtu-diplomski--keyword-languages",
@@ -232,7 +232,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "Opće upute o izradi rada (točka \"Rad mora sadržavati\")"
       },
       "ruleId": "fmtu-diplomski--required-sections",
@@ -256,7 +256,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "Ilustracije (tablice)"
       },
       "ruleId": "fmtu-diplomski--element-caption-rules-table",
@@ -280,7 +280,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "Ilustracije (slike)"
       },
       "ruleId": "fmtu-diplomski--element-caption-rules-figure",
@@ -300,7 +300,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/fmtu/fmtu-upute-diplomski-2025.txt",
         "lokator": "Ilustracije"
       },
       "ruleId": "fmtu-diplomski--element-sources",

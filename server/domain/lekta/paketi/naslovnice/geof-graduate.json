@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "geof-graduate",
@@ -86,8 +86,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
-      "sha256": "c68ba17ed2595d7b6686e66d9be59d4c576d01c9012f41bf1316df398c4f0be6",
+      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.txt",
+      "sha256": "510079a4a203b387562c11ec30730871d86f2957623cda995b1c10ada5ae9fd4",
       "sourceId": "geof-naputak-ocjenski-2000"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "foozos",
   "profil": "foozos-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
-      "sha256": "3fa6c5a79be1337500fe42e07c95bb3bc831f56852ef888155339d51cc0f5994",
+      "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
+      "sha256": "09f8b6f0e05ca088589339f19aebea335b335f5417cd47348f8c3efff9d499bd",
       "sourceId": "foozos-upute-doktorski-2026"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "foozos-doktorski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "foozos-doktorski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "foozos-doktorski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "foozos-doktorski--margins",
@@ -119,7 +119,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "foozos-doktorski--paper-size",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "foozos-doktorski--page-numbers",
@@ -159,7 +159,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "foozos-doktorski--toc",
@@ -179,7 +179,7 @@
       "vrijednost": "apa7",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "foozos-doktorski--citation-style",
@@ -201,7 +201,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "Upute za pisanje doktorskog rada, uvod"
       },
       "ruleId": "foozos-doktorski--page-count",
@@ -226,7 +226,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "Doktorski rad mora sadržavati, stavka 7"
       },
       "ruleId": "foozos-doktorski--abstract-length",
@@ -260,7 +260,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "Upute za pisanje doktorskog rada, popis elemenata"
       },
       "ruleId": "foozos-doktorski--required-sections",
@@ -285,7 +285,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "17. Popis ilustracija"
       },
       "ruleId": "foozos-doktorski--element-caption-rules",
@@ -305,7 +305,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.txt",
         "lokator": "17. Popis ilustracija"
       },
       "ruleId": "foozos-doktorski--element-sources",

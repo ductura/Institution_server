@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "kbfst",
   "profil": "kbfst-zavrsni",
@@ -10,20 +10,20 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbfst/drafts/kbfst-zavrsni.json",
-      "sha256": "2e96196b7f30d190f7b964f931e6e8f8edbf9d12da5e3690b3020a7c4c391757"
+      "sha256": "b2926242ae5e81377ec340132470b8f6b14a4e4d03bc1634a8adcfe3fbec0368"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
-      "sha256": "fd73c5e3abcb1ab5cbff426e3f997742eefe42d90709be88b23259efc542eb5b",
+      "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
+      "sha256": "f8e9ebdf2caa0caeaa6e3031f262a833166a7d00cdc8f8155eef98f11d99e412",
       "sourceId": "kbfst-pravila-citiranja-2026"
     },
     {
-      "datoteka": "data/sources/kbfst/kbfst-trz-prijediplomski-elaborat-2026.pdf",
-      "sha256": "e679c71103dff785ec02ec812b7c6f14f4c0a229d696fd0d81fcd289c48ef8cf",
+      "datoteka": "data/sources/kbfst/kbfst-trz-prijediplomski-elaborat-2026.txt",
+      "sha256": "43e96607cc8cdb28b6ed890473b9efb9c5b942fa05a0883d14071dcf22b6df6a",
       "sourceId": "kbfst-trz-prijediplomski-elaborat-2026"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-zavrsni--font",
@@ -59,7 +59,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-zavrsni--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-zavrsni--line-spacing",
@@ -101,7 +101,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-zavrsni--footnote-font",
@@ -123,7 +123,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-zavrsni--footnote-size",
@@ -143,7 +143,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-zavrsni--justify",
@@ -163,7 +163,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-zavrsni--footnote-spacing",
@@ -193,7 +193,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3.1"
       },
       "ruleId": "kbfst-zavrsni--heading-rules",
@@ -213,7 +213,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 2"
       },
       "ruleId": "kbfst-zavrsni--toc",
@@ -237,7 +237,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 2"
       },
       "ruleId": "kbfst-zavrsni--required-sections",
@@ -259,7 +259,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-trz-prijediplomski-elaborat-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-trz-prijediplomski-elaborat-2026.txt",
         "lokator": "odjeljak 2.11."
       },
       "ruleId": "kbfst-zavrsni--char-count",

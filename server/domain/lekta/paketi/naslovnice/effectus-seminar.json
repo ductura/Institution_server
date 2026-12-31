@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "effectus-seminar",
@@ -77,8 +77,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
-      "sha256": "52db197d9244f792219b5e46dc1eb9a35e98d92302a72b74c7d8020dcc3dfd6b",
+      "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
+      "sha256": "2b5be3d2fc6a132ace96998466a3fae2c5f6cd2d9f949c6e7ea1ae36fe25a9a0",
       "sourceId": "effectus-pravilnik-2023"
     }
   ],

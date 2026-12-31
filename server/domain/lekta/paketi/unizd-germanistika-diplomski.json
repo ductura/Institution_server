@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-germanistika-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
-      "sha256": "8cfdb80c95223bd8b974014d1e3c528b0e74acec6c3c77c23606087d74ef1fc5",
+      "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
+      "sha256": "eccc81983601c43b48fed3501ee16252b97684588e27e4522fd321dda3d14dfc",
       "sourceId": "unizd-germanistika-pravilnik-diplomski-2017"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2, \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-germanistika-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2, \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-germanistika-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2, \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-germanistika-diplomski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2, \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-germanistika-diplomski--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2, \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-germanistika-diplomski--paper-size",
@@ -141,7 +141,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2, \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-germanistika-diplomski--footnote-size",
@@ -163,7 +163,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Članak 5., st. 3"
       },
       "ruleId": "unizd-germanistika-diplomski--char-count",
@@ -183,7 +183,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2, Internetski izvori"
       },
       "ruleId": "unizd-germanistika-diplomski--access-date",
@@ -215,7 +215,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.txt",
         "lokator": "Prilog 2"
       },
       "ruleId": "unizd-germanistika-diplomski--required-sections",

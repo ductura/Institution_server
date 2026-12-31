@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vuv",
   "profil": "vuv-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
-      "sha256": "45c25ab80cef759e43a0d9c90329565a6c4b39443b82f921d151fa509ecd8cd7",
+      "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
+      "sha256": "06c95d29f5fa033264be5651b41bc282643ab443b0ba0e0dd04ea8e54bdbbfa5",
       "sourceId": "vuv-upute-seminarski-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--line-spacing",
@@ -95,7 +95,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--footnote-spacing",
@@ -117,7 +117,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--font",
@@ -139,7 +139,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--font-size",
@@ -161,7 +161,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--footnote-size",
@@ -181,7 +181,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--justify",
@@ -201,7 +201,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "vuv-seminarski--page-numbers",
@@ -224,7 +224,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "vuv-seminarski--page-count",
@@ -246,7 +246,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "2.4. Razrada teme"
       },
       "ruleId": "vuv-seminarski--heading-rules",
@@ -266,7 +266,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "2.5.1. Tablice, grafikoni i slike"
       },
       "ruleId": "vuv-seminarski--element-sources",
@@ -286,7 +286,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "2.5.1. Tablice, grafikoni i slike"
       },
       "ruleId": "vuv-seminarski--access-date",
@@ -306,7 +306,7 @@
       "vrijednost": "apa7",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.txt",
         "lokator": "2.7. Popis literature"
       },
       "ruleId": "vuv-seminarski--citation-style",

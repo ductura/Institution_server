@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "mathos",
   "profil": "mathos-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
-      "sha256": "587634d10fc5e9e54b5f1135297bf3a6f4a67d43373a159317d14d4f4fac8d7d",
+      "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.txt",
+      "sha256": "1a6b8e5fa24ac8a4eb97b97aaedd26c9c4aa970684431257c67aef2d0db69621",
       "sourceId": "mathos-pravilnik-zavrsni-2026"
     },
     {
@@ -35,7 +35,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.txt",
         "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
       },
       "ruleId": "mathos-zavrsni--toc",
@@ -105,7 +105,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.txt",
         "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
       },
       "ruleId": "mathos-zavrsni--required-sections",
@@ -197,7 +197,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.txt",
         "lokator": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada"
       },
       "ruleId": "mathos-zavrsni--element-caption-rules",
@@ -217,7 +217,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.txt",
         "lokator": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada"
       },
       "ruleId": "mathos-zavrsni--element-sources",
@@ -237,7 +237,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-zavrsni-2026.txt",
         "lokator": "Prilog 1 (Upute za izradu završnog rada), II. Izgled završnog rada"
       },
       "ruleId": "mathos-zavrsni--quote-locator",

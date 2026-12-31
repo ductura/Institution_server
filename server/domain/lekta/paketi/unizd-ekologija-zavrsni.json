@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-ekologija-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
-      "sha256": "fd76f1f3416ffefa085dc206b72206ade3c15ca79698b58dd05f3aaa59ae71f0",
+      "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
+      "sha256": "ce635a45930a82b3fbe8111b27aa0d8ceca262e4ec5ea49325f371b48a8d6a48",
       "sourceId": "unizd-ekologija-upute"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-zavrsni--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-zavrsni--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-zavrsni--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-zavrsni--paper-size",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-zavrsni--justify",
@@ -136,7 +136,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "str. 3 (odjeljak Izgled zavrsnog rada) i str. 6 (odjeljak Popis literature)"
       },
       "ruleId": "unizd-ekologija-zavrsni--bibliography-rules",
@@ -157,7 +157,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "str. 7 (odjeljak Citiranje i referiranje literature)"
       },
       "ruleId": "unizd-ekologija-zavrsni--citation-sync-rules",
@@ -187,7 +187,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "str. 3 (Okvirna struktura zavrsnog rada) i str. 3 (Izgled zavrsnog rada)"
       },
       "ruleId": "unizd-ekologija-zavrsni--required-section-rules",
@@ -214,7 +214,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "str. 3 (odjeljak Izgled zavrsnog rada)"
       },
       "ruleId": "unizd-ekologija-zavrsni--section-surgery-rules",
@@ -245,7 +245,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "str. 9 (odjeljak Tablice, crtezi, slike i grafikoni)"
       },
       "ruleId": "unizd-ekologija-zavrsni--element-caption-rules",
@@ -267,7 +267,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "Prilog 2, Pisanje završnog rada, Sažetak"
       },
       "ruleId": "unizd-ekologija-zavrsni--keywords",
@@ -291,7 +291,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "Prilog 2, Pisanje završnog rada, Sažetak"
       },
       "ruleId": "unizd-ekologija-zavrsni--abstract-length",
@@ -311,7 +311,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "Prilog 2, Popis literature, Rad objavljen na web stranicama"
       },
       "ruleId": "unizd-ekologija-zavrsni--access-date",
@@ -331,7 +331,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "Prilog 2, Tablice, crteži, slike i grafikoni"
       },
       "ruleId": "unizd-ekologija-zavrsni--element-sources",
@@ -351,7 +351,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.txt",
         "lokator": "Prilog 2, Izgled završnog rada"
       },
       "ruleId": "unizd-ekologija-zavrsni--citation-style",

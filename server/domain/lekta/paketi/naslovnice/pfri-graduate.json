@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pfri-graduate",
@@ -123,8 +123,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
-      "sha256": "0af17e66e8e94799e830ab2583936afb4a5fa88da1fd4db51479616c2f2b8a1c",
+      "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
+      "sha256": "4470494e3b447b9fa60d692ae9b5084a52d1e604f6c8ae0f903d3cf2f9f5d3c4",
       "sourceId": "pfri-upute-diplomski-2025"
     }
   ],

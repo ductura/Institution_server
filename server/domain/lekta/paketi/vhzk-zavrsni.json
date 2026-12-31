@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vhzk",
   "profil": "vhzk-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vhzk/vhzk.pdf",
-      "sha256": "2c3b183451b75d6f1e977ca4ed78b4605821c4ca83e6cf4afc314e0110442d7e",
+      "datoteka": "data/sources/vhzk/vhzk.txt",
+      "sha256": "e72478d28c6e603fd70030f608d299cf3cbb673537b0c5b6897a5a4fa831486b",
       "sourceId": "vhzk-pravilnik-zavrsni-2022"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, tehnicko oblikovanje"
       },
       "ruleId": "vhzk-zavrsni--font-size",
@@ -50,7 +50,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, tehnicko oblikovanje"
       },
       "ruleId": "vhzk-zavrsni--line-spacing",
@@ -75,7 +75,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, tehnicko oblikovanje"
       },
       "ruleId": "vhzk-zavrsni--margins",
@@ -95,7 +95,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, tehnicko oblikovanje"
       },
       "ruleId": "vhzk-zavrsni--justify",
@@ -115,7 +115,7 @@
       "vrijednost": 15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7 / 3. Citiranje"
       },
       "ruleId": "vhzk-zavrsni--reference-count",
@@ -135,7 +135,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Upute, 3.2 Citiranje"
       },
       "ruleId": "vhzk-zavrsni--citation-style",
@@ -158,7 +158,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Članak 10. stavak (2)"
       },
       "ruleId": "vhzk-zavrsni--char-count",
@@ -191,7 +191,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Članak 10. stavak (4)"
       },
       "ruleId": "vhzk-zavrsni--required-sections",
@@ -213,7 +213,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, upute za tehničko oblikovanje, sažetak"
       },
       "ruleId": "vhzk-zavrsni--keywords",
@@ -235,7 +235,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, sadržaj"
       },
       "ruleId": "vhzk-zavrsni--heading-rules",
@@ -259,7 +259,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, tehničko oblikovanje"
       },
       "ruleId": "vhzk-zavrsni--element-caption-rules",
@@ -279,7 +279,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "datoteka": "data/sources/vhzk/vhzk.txt",
         "lokator": "Prilog 7, tehničko oblikovanje"
       },
       "ruleId": "vhzk-zavrsni--element-sources",

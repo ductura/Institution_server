@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-sestrinstvo-diplomski-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
-      "sha256": "433158752390621de450b0526f1de65f1d7bf4441edd61a9c13e31116efc6bd3",
+      "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
+      "sha256": "4864e21628c572b56e21dae9b120cca9bc25184cdc9e46088d885603fd5340fe",
       "sourceId": "vub-sestrinstvo-diplomski-upute-seminarski-2024"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--justify",
@@ -114,7 +114,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--line-spacing",
@@ -134,7 +134,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--page-numbers",
@@ -157,7 +157,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "2. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--word-count",
@@ -177,7 +177,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Citiranje i navodjenje literature"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--citation-style",
@@ -197,7 +197,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "3. Struktura seminarskog rada, točka 8. Literatura"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--reference-count",
@@ -219,7 +219,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "3. Struktura seminarskog rada, točka 10. Sažetak"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--abstract-length",
@@ -242,7 +242,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "3. Struktura seminarskog rada, točka 10. Sažetak"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--keywords",
@@ -262,7 +262,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "Točka 11."
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--keyword-languages",
@@ -287,7 +287,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, Tablice i slike"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--element-caption-rules",
@@ -307,7 +307,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, Citiranje i navođenje literature"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--access-date",
@@ -327,7 +327,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-diplomski-sestrinstvo-2024.txt",
         "lokator": "4. Obrada teksta, Tablice i slike"
       },
       "ruleId": "vub-sestrinstvo-diplomski-seminarski--element-sources",

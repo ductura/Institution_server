@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fizos-final",
@@ -86,8 +86,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.pdf",
-      "sha256": "b60f7265a7e959ab049cff4e37b40f02a19b29a32e3469c68d26b65633ba5288",
+      "datoteka": "data/sources/fizos/fizos-upute-zavrsni-2024.txt",
+      "sha256": "697e96bfb5a11f7a6ef329057bbfeb50d023003fe8fa2db670de05bdb85941ba",
       "sourceId": "fizos-upute-zavrsni-2024"
     }
   ],

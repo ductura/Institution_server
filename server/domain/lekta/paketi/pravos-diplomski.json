@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravos",
   "profil": "pravos-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
-      "sha256": "dd87604c56a2b15c0565167bd0213b7d383d44f6ebda3afe431915b514029f89",
+      "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
+      "sha256": "d7843b9aa7b69234659d7d0208566ece4a83856b1d66328a0d89f3dac32ed196",
       "sourceId": "pravos-upute-radovi"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "dio II Tekst rada"
       },
       "ruleId": "pravos-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "dio II Tekst rada"
       },
       "ruleId": "pravos-diplomski--margins",
@@ -77,7 +77,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "dio II Tekst rada"
       },
       "ruleId": "pravos-diplomski--font",
@@ -97,7 +97,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "dio II Tekst rada"
       },
       "ruleId": "pravos-diplomski--font-size",
@@ -117,7 +117,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "dio II Tekst rada"
       },
       "ruleId": "pravos-diplomski--line-spacing",
@@ -139,7 +139,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "dio II Tekst rada"
       },
       "ruleId": "pravos-diplomski--page-count",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "I. Struktura rada, točka 4 (Sažetak i ključne riječi na hrvatskom)"
       },
       "ruleId": "pravos-diplomski--abstract-length",
@@ -183,7 +183,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "I. Struktura rada, točka 4 (Sažetak i ključne riječi na hrvatskom)"
       },
       "ruleId": "pravos-diplomski--keywords",
@@ -215,7 +215,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
         "lokator": "I. Struktura završnog/diplomskog rada"
       },
       "ruleId": "pravos-diplomski--required-sections",
