@@ -39,7 +39,7 @@ function taught(state: State, account: Account | null, assignmentId: string) {
 }
 
 /** The deadline in force for a student: the version's, or the latest extension of theirs or of all. */
-function dueAtOf(
+export function dueAtOf(
   state: State,
   assignmentId: string,
   studentId: string,
@@ -53,7 +53,7 @@ function dueAtOf(
 }
 
 /** The history of a student whom the teacher sees, or null. */
-function teacherHistoryOf({
+export function teacherHistoryOf({
   state,
   account,
   params,
@@ -80,7 +80,7 @@ export const submissionIdsOf = (state: State, assignmentId: string, studentId: s
   );
 
 /** Withdrawn rounds, then the live submission, oldest first. */
-function historyOf(state: State, assignmentId: string, studentId: string): Event[] {
+export function historyOf(state: State, assignmentId: string, studentId: string): Event[] {
   const events: Event[] = [];
   const rounds = state.submissionWithdrawals.filter(
     (round) => round.assignmentId === assignmentId && round.studentId === studentId,
