@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-povijest-umj-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
-      "sha256": "084bbd032bd8cba8394dae06bc4e15be28e6ec79c8db997276e8bb55059a40c4",
+      "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
+      "sha256": "a5a5e52cb8c7889b5b0a2eedd50e3dff5c94bd5cca452a1ac4e07e27ae61dd87",
       "sourceId": "unizd-povijest-umj-upute-diplomski-2019"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
       },
       "ruleId": "unizd-povijest-umj-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
       },
       "ruleId": "unizd-povijest-umj-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
       },
       "ruleId": "unizd-povijest-umj-diplomski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
       },
       "ruleId": "unizd-povijest-umj-diplomski--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
       },
       "ruleId": "unizd-povijest-umj-diplomski--paper-size",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
       },
       "ruleId": "unizd-povijest-umj-diplomski--justify",
@@ -162,7 +162,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "str. 7 (odjeljak Naputci o navodjenju literature i citiranju)"
       },
       "ruleId": "unizd-povijest-umj-diplomski--bibliography-rules",
@@ -189,7 +189,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "str. 4-5 (odjeljak 6. Upute za pisanje diplomskoga rada, Propisana struktura rada)"
       },
       "ruleId": "unizd-povijest-umj-diplomski--section-surgery-rules",
@@ -210,7 +210,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "6. Upute za pisanje diplomskoga rada"
       },
       "ruleId": "unizd-povijest-umj-diplomski--abstract-length",
@@ -233,7 +233,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "6. Upute za pisanje diplomskoga rada"
       },
       "ruleId": "unizd-povijest-umj-diplomski--keywords",
@@ -257,7 +257,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Oblikovanje likovnih priloga, tablica i sl."
       },
       "ruleId": "unizd-povijest-umj-diplomski--element-caption-rules",
@@ -277,7 +277,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Oblikovanje likovnih priloga, tablica i sl."
       },
       "ruleId": "unizd-povijest-umj-diplomski--element-sources",
@@ -297,7 +297,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Naputci o navođenju literature i citiranju"
       },
       "ruleId": "unizd-povijest-umj-diplomski--access-date",
@@ -317,7 +317,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "Naputci o navođenju literature i citiranju"
       },
       "ruleId": "unizd-povijest-umj-diplomski--citation-style",
@@ -350,7 +350,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.txt",
         "lokator": "6. Upute za pisanje diplomskoga rada"
       },
       "ruleId": "unizd-povijest-umj-diplomski--required-sections",

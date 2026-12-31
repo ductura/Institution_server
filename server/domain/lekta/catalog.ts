@@ -66,6 +66,7 @@ import efriDoktorski from "./paketi/efri-doktorski.json" with { type: "json" };
 import efriSpecijalisticki from "./paketi/efri-specijalisticki.json" with { type: "json" };
 import efriZavrsni from "./paketi/efri-zavrsni.json" with { type: "json" };
 import efstDiplomski from "./paketi/efst-diplomski.json" with { type: "json" };
+import efstDoktorski from "./paketi/efst-doktorski.json" with { type: "json" };
 import efstOpciAkademskiRad from "./paketi/efst-opci-akademski-rad.json" with { type: "json" };
 import efstSeminarski from "./paketi/efst-seminarski.json" with { type: "json" };
 import efstSpecijalisticki from "./paketi/efst-specijalisticki.json" with { type: "json" };
@@ -563,6 +564,7 @@ export const LEKTA_PACKAGE_DATA: Readonly<Record<string, unknown>> = Object.free
   "efri-specijalisticki": efriSpecijalisticki,
   "efri-zavrsni": efriZavrsni,
   "efst-diplomski": efstDiplomski,
+  "efst-doktorski": efstDoktorski,
   "efst-opci-akademski-rad": efstOpciAkademskiRad,
   "efst-seminarski": efstSeminarski,
   "efst-specijalisticki": efstSpecijalisticki,

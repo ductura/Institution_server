@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pvzg",
   "profil": "pvzg-specijalisticki",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
-      "sha256": "c91b7f2873513a6bbdc1c53433fc72d1cb48ceedae154fd9409d10ac970b54e8",
+      "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
+      "sha256": "da944a9940bf6f42e4c68c60a42bc257a32b345f4b1b421c43e872f5ff53803c",
       "sourceId": "pvzg-pravilnik-zavrsni-2018"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
       },
       "ruleId": "pvzg-specijalisticki--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
       },
       "ruleId": "pvzg-specijalisticki--font",
@@ -72,7 +72,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
       },
       "ruleId": "pvzg-specijalisticki--font-size",
@@ -92,7 +92,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
       },
       "ruleId": "pvzg-specijalisticki--line-spacing",
@@ -112,7 +112,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
       },
       "ruleId": "pvzg-specijalisticki--justify",
@@ -137,7 +137,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Članak 18. (Tehnicko uredivanje teksta)"
       },
       "ruleId": "pvzg-specijalisticki--margins",
@@ -159,7 +159,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Članak 10. (Opseg)"
       },
       "ruleId": "pvzg-specijalisticki--page-count",
@@ -182,7 +182,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Čl. 13., str. 6 (OCR snimka)"
       },
       "ruleId": "pvzg-specijalisticki--abstract-length",
@@ -204,7 +204,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Čl. 13., str. 6 (OCR snimka)"
       },
       "ruleId": "pvzg-specijalisticki--keywords",
@@ -228,7 +228,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Čl. 19., str. 8 (OCR snimka)"
       },
       "ruleId": "pvzg-specijalisticki--element-caption-rules-table",
@@ -252,7 +252,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Čl. 19., str. 8 (OCR snimka)"
       },
       "ruleId": "pvzg-specijalisticki--element-caption-rules-figure",
@@ -272,7 +272,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Čl. 19., str. 8 (OCR snimka)"
       },
       "ruleId": "pvzg-specijalisticki--element-sources",
@@ -303,7 +303,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.txt",
         "lokator": "Čl. 12., str. 6 (OCR snimka)"
       },
       "ruleId": "pvzg-specijalisticki--required-sections",

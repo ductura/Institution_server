@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "rrif",
   "profil": "rrif-specijalisticki-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
-      "sha256": "990e4558ec13237a4cc9fe2fc55879834725351498fa56b69b730403bcdee611",
+      "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
+      "sha256": "a19815920a294858ba1101d5b67f0843f1bedd148e3de70d1463b000a939b61f",
       "sourceId": "rrif-upute-seminarski-2017-09"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "rrif-specijalisticki-seminarski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "rrif-specijalisticki-seminarski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "rrif-specijalisticki-seminarski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "rrif-specijalisticki-seminarski--justify",
@@ -116,7 +116,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "rrif-specijalisticki-seminarski--footnote-size",
@@ -141,7 +141,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "rrif-specijalisticki-seminarski--margins",
@@ -161,7 +161,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "rrif-specijalisticki-seminarski--page-numbers",
@@ -181,7 +181,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "rrif-specijalisticki-seminarski--toc",
@@ -201,7 +201,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "odjeljak 2.1. O citiranju"
       },
       "ruleId": "rrif-specijalisticki-seminarski--citation-style",
@@ -220,7 +220,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "odjeljak 2.2. Citiranje u tekstu (fusnote)"
       },
       "ruleId": "rrif-specijalisticki-seminarski--quote-locator",
@@ -242,7 +242,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "odjeljak 1.2. b) Sadržaj"
       },
       "ruleId": "rrif-specijalisticki-seminarski--heading-rules",
@@ -267,7 +267,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "odjeljak 1.5.6. Tablice, slike, grafikoni"
       },
       "ruleId": "rrif-specijalisticki-seminarski--element-caption-rules",
@@ -287,7 +287,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "odjeljak 1.5.6. Tablice, slike, grafikoni"
       },
       "ruleId": "rrif-specijalisticki-seminarski--element-sources",
@@ -307,7 +307,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-seminarski-2017-09.txt",
         "lokator": "odjeljak 2.3.8. Citiranje izvora s interneta"
       },
       "ruleId": "rrif-specijalisticki-seminarski--access-date",

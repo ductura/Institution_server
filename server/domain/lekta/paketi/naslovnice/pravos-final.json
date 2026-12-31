@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pravos-final",
@@ -97,8 +97,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
-      "sha256": "dd87604c56a2b15c0565167bd0213b7d383d44f6ebda3afe431915b514029f89",
+      "datoteka": "data/sources/pravos/pravos-upute-radovi.txt",
+      "sha256": "d7843b9aa7b69234659d7d0208566ece4a83856b1d66328a0d89f3dac32ed196",
       "sourceId": "pravos-upute-radovi"
     }
   ],

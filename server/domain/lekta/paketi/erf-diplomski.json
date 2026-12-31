@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "erf",
   "profil": "erf-diplomski",
@@ -10,20 +10,20 @@
   "izvori": [
     {
       "datoteka": "data/profiles/erf/drafts/erf.json",
-      "sha256": "f694bdc9eb86d36939f74940a061bb9eb9bbec9444ae3f0fc09207d0a2cee2ed"
+      "sha256": "f7042072e32526e3ab05216639da3495bab454a26d0bd963b6b631a35204c894"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
-      "sha256": "ba5b786114e83db3df96ae9994c4a00bce4ff2197f6ac43e1a68821d64402896",
+      "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
+      "sha256": "25fe87e30a59692e512738d5c35ebeab290a5397e2a8c7a3fdc37cb9c2b3fe3c",
       "sourceId": "erf-upute-diplomski"
     },
     {
-      "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.pdf",
-      "sha256": "83ef61bce799cbe94074f4b5555908c28571106045a66e63b9edede1a0556290",
+      "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.txt",
+      "sha256": "c351cc930edba2d0e708dfbc2fef2c97edf8fe573a2ee1aa78d704068b931b3a",
       "sourceId": "erf-upute-sazetak-diplomski"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'"
       },
       "ruleId": "erf-diplomski--font",
@@ -57,7 +57,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'"
       },
       "ruleId": "erf-diplomski--font-size",
@@ -77,7 +77,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 3, redak 'Font: 12 pt, Times New Roman, prored 1.5'"
       },
       "ruleId": "erf-diplomski--line-spacing",
@@ -97,7 +97,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 1-2, A) Istrazivacki rad / B) Pregledni rad (poglavlje Sadrzaj)"
       },
       "ruleId": "erf-diplomski--toc",
@@ -124,7 +124,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 1-2, A) Istrazivacki rad / B) Pregledni rad"
       },
       "ruleId": "erf-diplomski--required-sections",
@@ -147,7 +147,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 3, redak 'Preporucen broj stranica: 40-50'"
       },
       "ruleId": "erf-diplomski--page-count",
@@ -165,7 +165,7 @@
       "vrijednost": "apa7",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 3, redak 'Citiranje literature'"
       },
       "ruleId": "erf-diplomski--citation-style",
@@ -185,7 +185,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "erf-diplomski--keywords",
@@ -208,7 +208,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-sazetak-diplomski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "erf-diplomski--abstract-length",
@@ -230,7 +230,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 1, A) Istraživački rad, i str. 2, B) Pregledni rad"
       },
       "ruleId": "erf-diplomski--abstract-bilingual",
@@ -250,7 +250,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/erf/erf-upute-diplomski.pdf",
+        "datoteka": "data/sources/erf/erf-upute-diplomski.txt",
         "lokator": "str. 1, A) Istraživački rad, i str. 2, B) Pregledni rad"
       },
       "ruleId": "erf-diplomski--keyword-languages",

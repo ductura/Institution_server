@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "arca",
   "profil": "arca-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
-      "sha256": "1e17ff9505c307ef0244f1a73ffe489af5983b7fb8e2c72ef6806c51b8dffa55",
+      "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.txt",
+      "sha256": "3e31a112a36110cec9ffa3068572a08567d36c821ab90096afeb0dfb9806fa3c",
       "sourceId": "arca-pravilnik-zavrsni-2023"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog 3 (naslovnica), str. 9 PDF-a"
       },
       "ruleId": "arca-zavrsni--paper-size",
@@ -50,7 +50,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog 3 (Napomene za daljnje stranice), str. 11 PDF-a"
       },
       "ruleId": "arca-zavrsni--page-numbers",
@@ -116,7 +116,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog 3 (Napomene za daljnje stranice), str. 10-11 PDF-a"
       },
       "ruleId": "arca-zavrsni--required-sections",
@@ -138,7 +138,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
+        "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.txt",
         "lokator": "Prilog 3 (naslovnica), str. 9-10 PDF-a"
       },
       "ruleId": "arca-zavrsni--font",

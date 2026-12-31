@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-svedski-zavrsni",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
-      "sha256": "6f559e2705b7ea57b410f99641355a68b68137f0bbe8e19e4dd95106974e6a58",
+      "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
+      "sha256": "37c07046da3586fe641bdd242f07e008f73ce52f07b4e0388ac7a302b93608ab",
       "sourceId": "ffzg-skandi-general-writing-2023"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-skandi-final-work-2025-26.pdf",
-      "sha256": "edcf94bf223c36e253b3d7588d58c10e0eb8c41e7bcb03d590056e01cfab1c18",
+      "datoteka": "data/sources/ffzg/ffzg-skandi-final-work-2025-26.txt",
+      "sha256": "2a2636a0627a4bfca63ed929fd9c08f17fbf68abc75471d937f0d95a41b87df8",
       "sourceId": "ffzg-skandi-final-work-2025-26"
     }
   ],
@@ -39,7 +39,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18, Formatiranje rada"
       },
       "ruleId": "ffzg-svedski-zavrsni--font",
@@ -61,7 +61,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18, Formatiranje rada"
       },
       "ruleId": "ffzg-svedski-zavrsni--font-size",
@@ -81,7 +81,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18, Formatiranje rada"
       },
       "ruleId": "ffzg-svedski-zavrsni--line-spacing",
@@ -106,7 +106,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18, Formatiranje rada"
       },
       "ruleId": "ffzg-svedski-zavrsni--margins",
@@ -129,7 +129,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-final-work-2025-26.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-final-work-2025-26.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "ffzg-svedski-zavrsni--required-abstracts",

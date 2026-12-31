@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-filozofija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
-      "sha256": "ba222ed21e3a1a4685dbd507e47c822583826cac6a0f6ce53cae669ec149a80f",
+      "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
+      "sha256": "89e53d262802fdda735d77e3c046e493b639046f822e272b07bd4c18573bab56",
       "sourceId": "ffzg-filoz-diplomski-2019"
     }
   ],
@@ -38,7 +38,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "uvodni popis: Diplomski rad mora sadrzavati"
       },
       "ruleId": "ffzg-filozofija-diplomski--required-sections",
@@ -58,7 +58,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "uvodni popis: Diplomski rad mora sadrzavati"
       },
       "ruleId": "ffzg-filozofija-diplomski--toc",
@@ -80,7 +80,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-filozofija-diplomski--font",
@@ -100,7 +100,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-filozofija-diplomski--font-size",
@@ -120,7 +120,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-filozofija-diplomski--line-spacing",
@@ -145,7 +145,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-filozofija-diplomski--margins",
@@ -165,7 +165,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-filozofija-diplomski--page-numbers",
@@ -185,7 +185,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Tekst treba oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-filozofija-diplomski--justify",
@@ -205,7 +205,7 @@
       "vrijednost": "chicago-notes",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Upute o navoenju literature i citiranju"
       },
       "ruleId": "ffzg-filozofija-diplomski--citation-style",
@@ -225,7 +225,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
         "lokator": "odjeljak Tekst treba oblikovati na sljedeci nacin"
       },
       "ruleId": "ffzg-filozofija-diplomski--page-number-title-suppression",

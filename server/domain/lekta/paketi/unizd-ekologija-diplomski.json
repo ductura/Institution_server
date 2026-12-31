@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-ekologija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
-      "sha256": "25b8f2fd0c8dfb3da6b603654d567318aacae9feb3fb1f4664c51f1b78bd539b",
+      "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
+      "sha256": "3aa20429caefc33073c5b6ba64e9274a825322130d1badd282244422d9d256d9",
       "sourceId": "unizd-ekologija-upute-diplomski"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-diplomski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-diplomski--paper-size",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "cijeli dokument"
       },
       "ruleId": "unizd-ekologija-diplomski--justify",
@@ -137,7 +137,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "Prilog 2, Pisanje diplomskog rada, Sažetak"
       },
       "ruleId": "unizd-ekologija-diplomski--keywords",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "Prilog 2, Pisanje diplomskog rada, Sažetak"
       },
       "ruleId": "unizd-ekologija-diplomski--abstract-length",
@@ -186,7 +186,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "Prilog 2, Tablice, crteži, slike i grafikoni"
       },
       "ruleId": "unizd-ekologija-diplomski--element-caption-rules",
@@ -206,7 +206,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "Prilog 2, Popis literature, Rad objavljen na web stranicama"
       },
       "ruleId": "unizd-ekologija-diplomski--access-date",
@@ -226,7 +226,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "Prilog 2, Tablice, crteži, slike i grafikoni"
       },
       "ruleId": "unizd-ekologija-diplomski--element-sources",
@@ -246,7 +246,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.txt",
         "lokator": "Prilog 2, Izgled diplomskog rada"
       },
       "ruleId": "unizd-ekologija-diplomski--citation-style",

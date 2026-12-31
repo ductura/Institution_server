@@ -5,7 +5,14 @@ import { describe, expect, it } from "vitest";
 
 import { jcsUtf8Bytes } from "../forensics/index.ts";
 import { REVISION_ZERO_V5_JCS, REVISION_ZERO_V5_SHA256 } from "./revision-zero.ts";
-import { TABLE_CELL_ALIGN_FIELDS, TABLE_LOOK_FIELDS } from "./schema.ts";
+import {
+  DOCUMENT_COLORS,
+  LAYOUT_BOUNDS,
+  LAYOUT_FLAGS,
+  MARK_V5_ORDER,
+  TABLE_CELL_ALIGN_FIELDS,
+  TABLE_LOOK_FIELDS,
+} from "./schema.ts";
 import { validateVersionedDocument, type ValidationError } from "./validate.ts";
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 
@@ -110,6 +117,12 @@ describe("golden vectors of document v5", () => {
       ...TABLE_CELL_ALIGN_FIELDS,
     ]) {
       expect(text).toContain(`"${field}":`);
+    }
+    // The marks and the layout (§3, §2.18).
+    for (const mark of MARK_V5_ORDER) expect(text).toContain(`"${mark}"`);
+    for (const color of DOCUMENT_COLORS) expect(text).toContain(`"color":"${color}"`);
+    for (const key of [...Object.keys(LAYOUT_BOUNDS), ...LAYOUT_FLAGS, "border", "shading"]) {
+      expect(text).toContain(`"${key}":`);
     }
   });
 });

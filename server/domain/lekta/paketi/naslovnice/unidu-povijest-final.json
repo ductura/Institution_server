@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "unidu-povijest-final",
@@ -102,8 +102,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
-      "sha256": "be4bc778e16ba824881220957514f48b3566b7b90c9f9a2c0adc149b5c786a5a",
+      "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
+      "sha256": "be14994e4b3b48a9a703f6de429bb50a134b213d8df35339a8805ebf947bff63",
       "sourceId": "unidu-povijest-upute"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-geologija-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
-      "sha256": "cc43ac08aa0d46a195af63c1dfaeb7faa1ac7c64d63508fa8e973a920e9527a1",
+      "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
+      "sha256": "a6513838aa9a9e921dbabccf7967b07120561d6bbb8b653ac1edd5fcde99db89",
       "sourceId": "pmf-geol-seminar-iii-2024"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "pmf-geologija-seminarski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "pmf-geologija-seminarski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "pmf-geologija-seminarski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "pmf-geologija-seminarski--page-number-start-at-intro",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "pmf-geologija-seminarski--page-numbers",
@@ -136,7 +136,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "Temeljna dokumentacijska kartica, Sažetak"
       },
       "ruleId": "pmf-geologija-seminarski--abstract-length",
@@ -158,7 +158,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "Temeljna dokumentacijska kartica, Ključne riječi"
       },
       "ruleId": "pmf-geologija-seminarski--keywords",
@@ -178,7 +178,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.pdf",
+        "datoteka": "data/sources/pmf/pmf-geol-zavrsni-2023.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "pmf-geologija-seminarski--keyword-languages",

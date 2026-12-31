@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "medri-final",
@@ -95,8 +95,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.pdf",
-      "sha256": "e3b71218b4508c630df6066191f46d3dcd039351bc49391e7dad74603368cbbf",
+      "datoteka": "data/sources/medri/medri-mld-upute-zavrsni-2024.txt",
+      "sha256": "77a4eb2ea14f29f1bf24167de492281cd45a4daf36564efaab8936801e19c70c",
       "sourceId": "medri-mld-upute-zavrsni-2024"
     }
   ],

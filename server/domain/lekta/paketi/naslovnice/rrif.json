@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "rrif",
@@ -73,8 +73,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
-      "sha256": "c09e329fb42dcac3f135c625e472a6ded506c62fa5b73f85a3d46abeb1e5088f",
+      "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
+      "sha256": "99752ca86ee49aab7bd5ed72b6f2ff754403eb17ab23f0d8d31b313740dbe4c5",
       "sourceId": "rrif-upute-zavrsni"
     }
   ],

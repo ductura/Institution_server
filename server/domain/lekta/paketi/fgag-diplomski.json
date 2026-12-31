@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fgag",
   "profil": "fgag-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
-      "sha256": "848e2c85abc382be29a2da19f1af0a796acc75ee84a3781e11007fcdda9155a7",
+      "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.txt",
+      "sha256": "409792891d80ffe3a8b2009b6b8cab356afe806118c91ff27dc624904fbfec71",
       "sourceId": "fgag-predlozak-diplomski-2026"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-diplomski--justify",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-diplomski--font",
@@ -72,7 +72,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-diplomski--font-size",
@@ -92,7 +92,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-diplomski--line-spacing",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.txt",
         "lokator": "Predložak, odjeljak Označavanje grafičkih priloga i tablica"
       },
       "ruleId": "fgag-diplomski--element-caption-rules",

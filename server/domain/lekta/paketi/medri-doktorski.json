@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "medri",
   "profil": "medri-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
-      "sha256": "37246a840c52538f7a39e0da500ea0160f8d72023a4928e4b4d4d57542874cd7",
+      "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
+      "sha256": "bcdb6fd030db92f530ed01c24f34ec96c7f77c541aadee2df25a67270609bee4",
       "sourceId": "medri-doktorski-2026"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "PDF str. 1, A. Oblikovanje doktorskog rada"
       },
       "ruleId": "medri-doktorski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "PDF str. 1, A. Oblikovanje doktorskog rada"
       },
       "ruleId": "medri-doktorski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "PDF str. 1, A. Oblikovanje doktorskog rada"
       },
       "ruleId": "medri-doktorski--line-spacing",
@@ -98,7 +98,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "PDF str. 1, A. Oblikovanje doktorskog rada"
       },
       "ruleId": "medri-doktorski--font",
@@ -121,7 +121,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "PDF str. 1, A. Oblikovanje doktorskog rada"
       },
       "ruleId": "medri-doktorski--font-size",
@@ -141,7 +141,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "PDF str. 1, A. Oblikovanje doktorskog rada"
       },
       "ruleId": "medri-doktorski--page-numbers",
@@ -164,7 +164,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "A. Oblikovanje doktorskog rada, 3. Sažetak"
       },
       "ruleId": "medri-doktorski--keywords",
@@ -188,7 +188,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "A. Oblikovanje doktorskog rada, 5. Prilozi"
       },
       "ruleId": "medri-doktorski--element-caption-rules",
@@ -207,7 +207,7 @@
       "vrijednost": "vancouver",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "A. Oblikovanje doktorskog rada, 4. Dijelovi doktorskog rada"
       },
       "ruleId": "medri-doktorski--citation-style",
@@ -234,7 +234,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.txt",
         "lokator": "A. Oblikovanje doktorskog rada, 4. Dijelovi doktorskog rada"
       },
       "ruleId": "medri-doktorski--required-sections",

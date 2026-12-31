@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravos",
   "profil": "pravos-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
-      "sha256": "2bc08b0376c7fdefadd10f1f291f192a21b74b34fd007df65331864259b87113",
+      "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
+      "sha256": "b21af45f79dad7b9646aee57b1ffa3e1c082242b69491d4ecd06c4e7794c6a51",
       "sourceId": "pravos-upute-doktorski"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "pravos-doktorski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "pravos-doktorski--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "pravos-doktorski--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "pravos-doktorski--line-spacing",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "pravos-doktorski--margins",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "pravos-doktorski--page-numbers",
@@ -169,7 +169,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.txt",
         "lokator": "Obvezni sadržaj rada"
       },
       "ruleId": "pravos-doktorski--required-sections",

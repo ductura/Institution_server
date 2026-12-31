@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "medri",
   "profil": "medri-medicina-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/medri/medri-medicina.pdf",
-      "sha256": "418832f0b0e6e2d976a5f6b13f667654e2a920617acd77cb21af92ad4f097590",
+      "datoteka": "data/sources/medri/medri-medicina.txt",
+      "sha256": "a6c55aa267865eb6103d929bdbbe222d9cee1c74ba9527f1b42ef600d4b13988",
       "sourceId": "medri-naputak-diplomski-2026"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Naputak, oprema rada"
       },
       "ruleId": "medri-medicina-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Naputak, oprema rada"
       },
       "ruleId": "medri-medicina-diplomski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 2,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Naputak, oprema rada"
       },
       "ruleId": "medri-medicina-diplomski--line-spacing",
@@ -95,7 +95,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Naputak, oprema rada"
       },
       "ruleId": "medri-medicina-diplomski--font-size",
@@ -118,7 +118,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Naputak, opseg"
       },
       "ruleId": "medri-medicina-diplomski--page-count",
@@ -140,7 +140,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Sadržaj diplomskog rada, Prikaz sastavnica"
       },
       "ruleId": "medri-medicina-diplomski--abstract-length",
@@ -165,7 +165,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Sadržaj diplomskog rada, Privici"
       },
       "ruleId": "medri-medicina-diplomski--element-caption-rules",
@@ -185,7 +185,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Sadržaj diplomskog rada, Privici"
       },
       "ruleId": "medri-medicina-diplomski--element-sources",
@@ -205,7 +205,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-medicina.pdf",
+        "datoteka": "data/sources/medri/medri-medicina.txt",
         "lokator": "Sadržaj diplomskog rada, Literatura"
       },
       "ruleId": "medri-medicina-diplomski--citation-style",

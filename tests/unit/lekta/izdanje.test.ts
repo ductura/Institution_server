@@ -148,6 +148,18 @@ describe("verifyRelease", () => {
     });
   });
 
+  it("checks the profiles outside Croatia but leaves them out, and counts them", () => {
+    const abroad = pkg("at-izmisljeno-zavrsni", [], { fakultet: "svijet-at" });
+    const all = { ...VALID, "at-izmisljeno-zavrsni.json": abroad };
+    const { files, manifest, profileIds } = verifyRelease(release(all));
+    expect([...files.keys()]).toEqual(Object.keys(VALID));
+    expect(manifest.datoteke.map((f) => f.datoteka)).toEqual(Object.keys(VALID));
+    expect(manifest).toMatchObject({ datoteka: 2, profila: 1, izostavljeno: 1 });
+    expect(profileIds).not.toContain("at-izmisljeno-zavrsni");
+    const changed = { ...all, "at-izmisljeno-zavrsni.json": pkg("at-izmisljeno-zavrsni") };
+    expect(() => verifyRelease(release(all, {}, changed))).toThrow(/differs from the manifest/);
+  });
+
   it("refuses an archive that is not the published one", () => {
     const good = release();
     const other = release({ "zzz-zavrsni.json": pkg("zzz-zavrsni") });
@@ -210,6 +222,23 @@ describe("readTar", () => {
     const one = tarOf({ "paketi/a.json": "{}" }).subarray(0, 1024);
     expect(() => readTar(Buffer.concat([one, one]))).toThrow(/twice/);
     expect(() => readTar(one.subarray(0, 512))).toThrow(/cut short/);
+  });
+
+  it("reads a name over 100 bytes from its GNU record, for the next file only", () => {
+    const name = `paketi/${"a".repeat(120)}.json`;
+    const record = tarOf({ "././@LongLink": `${name}\0` }, "L").subarray(0, 1024);
+    const short = tarOf({ [name.slice(0, 100)]: "{}" }).subarray(0, 1024);
+    const files = readTar(Buffer.concat([record, short, tarOf({ "paketi/b.json": "[]" })]));
+    expect([...files].map(([n, body]) => [n, body.toString()])).toEqual([
+      [name, "{}"],
+      ["paketi/b.json", "[]"],
+    ]);
+    expect(() => readTar(record)).toThrow(/has no file/);
+    expect(() => readTar(Buffer.concat([record, record, short]))).toThrow(/type L/);
+    const link = tarOf({ "paketi/c.json": "" }, "2").subarray(0, 512);
+    expect(() => readTar(Buffer.concat([record, link]))).toThrow(/type 2/);
+    const empty = tarOf({ "././@LongLink": "\0" }, "L").subarray(0, 1024);
+    expect(() => readTar(Buffer.concat([empty, short]))).toThrow(/empty long name/);
   });
 });
 

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "riteh-graduate",
@@ -98,8 +98,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/riteh/riteh.pdf",
-      "sha256": "017dda8a9896c3a7e61d4d44b00c9a209640e79eb5716742590b3a6167f8f2db",
+      "datoteka": "data/sources/riteh/riteh.txt",
+      "sha256": "268517cfb9e3720db18f20fcff61993bf1e9e03f9d10b80add5ff750e78ba9a5",
       "sourceId": "riteh-upute-radovi-2025"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pfri-final",
@@ -123,8 +123,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
-      "sha256": "2b6ab8d65a527cce5338a9bdc26ab6b7c104027d74ffb86dedafafccdef25859",
+      "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.txt",
+      "sha256": "8e4deff6f6ddfb8ccb893ce8c994192bacdc65b1fcebb5210f3035f02df87746",
       "sourceId": "pfri-upute-zavrsni-2025"
     }
   ],

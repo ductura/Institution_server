@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fzsri-final",
@@ -92,8 +92,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fzsri/fzsri.pdf",
-      "sha256": "2bd0bf7a29cecd9496e461f0b8f4fcd08190d82fae90bdbc787bf8cfc9a20f1d",
+      "datoteka": "data/sources/fzsri/fzsri.txt",
+      "sha256": "5f5b4452f3ff767f75f765c9a65ca2bddcccc57a6ac8acca89fa225313b9c92e",
       "sourceId": "fzsri-upute-radovi-2022"
     }
   ],

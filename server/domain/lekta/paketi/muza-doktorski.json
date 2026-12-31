@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "muza",
   "profil": "muza-doktorski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizg/unizg-drsc08-doktorski-oblikovanje.doc",
-      "sha256": "a38f06f9e72255ade0010197674965fae0715f1f476044ba29a53886151f069c",
+      "datoteka": "data/sources/unizg/unizg-drsc08-doktorski-oblikovanje.txt",
+      "sha256": "a4932140e1d6dfeb88a15ebaa25b6321fdf410de0d41cd3e0ba72a705a09588b",
       "sourceId": "unizg-drsc08-doktorski"
     },
     {
-      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
-      "sha256": "2bbd3be0b660b49e4dfd5ef35a2438b338c4708b395946a8934cff9c4f8344a0",
+      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
+      "sha256": "2053f332706fd4b7b05b96912009179953cf88d6998da9a72a940fd83a8e8abc",
       "sourceId": "unizg-dr08-doktorski-2025"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-drsc08-doktorski-oblikovanje.doc",
+        "datoteka": "data/sources/unizg/unizg-drsc08-doktorski-oblikovanje.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.SC.-08, Upute za oblikovanje doktorskog rada)"
       },
       "ruleId": "muza-doktorski--font",
@@ -59,7 +59,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "muza-doktorski--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "muza-doktorski--line-spacing",
@@ -104,7 +104,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "muza-doktorski--margins",
@@ -124,7 +124,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "muza-doktorski--paper-size",
@@ -144,7 +144,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "muza-doktorski--page-numbers",

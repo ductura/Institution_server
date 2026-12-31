@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-kroatistika-zavrsni",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
-      "sha256": "8b198fa9e6e2d43b2e8b2178abef7cfa2cd3acb03fae59da6cb4ccee2fa9b446",
+      "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
+      "sha256": "7254002bf89446781fb1a5e3ad65eb3f4c0370b7cc275cfd548dd696ed69745f",
       "sourceId": "ffri-hjk-upute-zavrsni"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
-      "sha256": "2d34e70f1497f6bd1e5b14a5291cf427a0b0f9bab1aed20e50b922bc7a3bcc80",
+      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.txt",
+      "sha256": "b912cd7eae8aff0bb58dc2cf413373f93ae5f9cb8ed75bd7a0e9c312892e1341",
       "sourceId": "ffri-pravilnik-zavrsni-2026"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--font",
@@ -59,7 +59,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--font-size",
@@ -78,7 +78,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--line-spacing",
@@ -98,7 +98,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--justify",
@@ -123,7 +123,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--margins",
@@ -145,7 +145,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--footnote-size",
@@ -165,7 +165,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "Postava stranice"
       },
       "ruleId": "ffri-kroatistika-zavrsni--page-numbers",
@@ -185,7 +185,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.txt",
         "lokator": "Clanak 8(2)"
       },
       "ruleId": "ffri-kroatistika-zavrsni--paper-size",
@@ -207,7 +207,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "2. Izgled zavrsnoga rada"
       },
       "ruleId": "ffri-kroatistika-zavrsni--char-count",
@@ -239,7 +239,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.txt",
         "lokator": "2. Izgled zavrsnoga rada"
       },
       "ruleId": "ffri-kroatistika-zavrsni--required-sections",

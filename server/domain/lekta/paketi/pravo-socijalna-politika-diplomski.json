@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-socijalna-politika-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
-      "sha256": "278bacc828637eec754614afa9bd51c66bdca22539ae1540d9f6a827dcb15c70",
+      "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
+      "sha256": "c2822783e48832c29238e32d672965ef437b1094fc8d2c845794a9bc07a0de26",
       "sourceId": "pravo-scsr-upute-diplomski-2021"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--font",
@@ -53,7 +53,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--line-spacing",
@@ -96,7 +96,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--margins",
@@ -116,7 +116,7 @@
       "vrijednost": "pravo-social-author",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 13 i 17, Upute za navodjenje literature / Navodjenje citata i referenci u tekstu"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--citation-style",
@@ -202,7 +202,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 3-10, struktura rada i naslovni listovi"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--required-sections",
@@ -221,7 +221,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 7-9, Drugi list (Sadrzaj)"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--toc",
@@ -240,7 +240,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--page-numbers",
@@ -298,7 +298,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, Upute za oblikovanje teksta rada, t.1"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--heading-rules",
@@ -335,7 +335,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--justify",
@@ -357,7 +357,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "str. 11, odjeljak 'Upute za oblikovanje teksta rada' (1. Osnovne upute)"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--footnote-size",
@@ -382,7 +382,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "Upute za oblikovanje tablica i slika"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--element-caption-rules",
@@ -401,7 +401,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "Upute za oblikovanje tablica i slika"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--element-sources",
@@ -420,7 +420,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-diplomski-2021.txt",
         "lokator": "Navođenje literature, mrežni izvori"
       },
       "ruleId": "pravo-socijalna-politika-diplomski--access-date",

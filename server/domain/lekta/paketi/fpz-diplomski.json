@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fpz",
   "profil": "fpz-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
-      "sha256": "b5040734e60a8238520b526c1511b288a92172718388bb5bfeda110c897a7c5b",
+      "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.txt",
+      "sha256": "25581925f194db2543f19e059739505f41de0565b7c099bd02edbedddb934696",
       "sourceId": "fpz-upute-zavrsni-diplomski-2018"
     },
     {
-      "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
-      "sha256": "3328794a2b9b7963f80af701a01b43ceb10002798f70da52bc5f77af55806880",
+      "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
+      "sha256": "1f17a6184277efb744dd0736435a1c004ce21390fc1f2b33a1a9d7cf0210d9f5",
       "sourceId": "fpz-upute-2026"
     }
   ],
@@ -47,7 +47,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.txt",
         "lokator": "odjeljak 3.2. Elementi diplomskog rada"
       },
       "ruleId": "fpz-diplomski--required-sections",
@@ -67,7 +67,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.txt",
         "lokator": "odjeljak 6.3. Sadrzaj"
       },
       "ruleId": "fpz-diplomski--toc",
@@ -87,7 +87,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.txt",
         "lokator": "odjeljak 6.4. Uvod"
       },
       "ruleId": "fpz-diplomski--page-numbers",
@@ -109,7 +109,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
       },
       "ruleId": "fpz-diplomski--font-size",
@@ -127,7 +127,7 @@
       "vrijednost": 1.15,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
       },
       "ruleId": "fpz-diplomski--line-spacing",
@@ -150,7 +150,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
       },
       "ruleId": "fpz-diplomski--margins",
@@ -168,7 +168,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.txt",
         "lokator": "odjeljak 6.5.2. Oznake izvora podataka"
       },
       "ruleId": "fpz-diplomski--citation-style",
@@ -188,7 +188,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
       },
       "ruleId": "fpz-diplomski--footnote-size",
@@ -208,7 +208,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "odjeljak 6.2."
       },
       "ruleId": "fpz-diplomski--abstract-length",
@@ -231,7 +231,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "odjeljak 6.2."
       },
       "ruleId": "fpz-diplomski--keywords",
@@ -256,7 +256,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "odjeljak 6.5.3."
       },
       "ruleId": "fpz-diplomski--element-caption-rules",
@@ -276,7 +276,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "odjeljak 6.5.2."
       },
       "ruleId": "fpz-diplomski--element-sources",
@@ -296,7 +296,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "datoteka": "data/sources/fpz/fpz-upute-2026.txt",
         "lokator": "Prilog 20 (objašnjenje)"
       },
       "ruleId": "fpz-diplomski--access-date",

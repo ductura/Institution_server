@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pfri",
   "profil": "pfri-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
-      "sha256": "9d80e93394020e8d8acc1c55c523d23ced66a4506f63a298b2ffd2c0f1daad2f",
+      "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.txt",
+      "sha256": "695335355f0564a1ba1998e3d454c97da5e793a37646bd3fefc80b8a3acca4d6",
       "sourceId": "pfri-upute-seminarski-2013"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.txt",
         "lokator": "font-size"
       },
       "ruleId": "pfri-seminarski--font-size",
@@ -54,7 +54,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.txt",
         "lokator": "page-count"
       },
       "ruleId": "pfri-seminarski--page-count",
@@ -74,7 +74,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.txt",
         "lokator": "page-number-start-at-intro"
       },
       "ruleId": "pfri-seminarski--page-number-start-at-intro",
@@ -102,7 +102,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.txt",
         "lokator": "required-sections"
       },
       "ruleId": "pfri-seminarski--required-sections",
@@ -127,7 +127,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.txt",
         "lokator": "element-caption-rules"
       },
       "ruleId": "pfri-seminarski--element-caption-rules",
@@ -147,7 +147,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.txt",
         "lokator": "element-sources"
       },
       "ruleId": "pfri-seminarski--element-sources",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-povum-zavrsni",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
-      "sha256": "c42c0df84deb6843eb201f5996eef7b79ddcc88182cf7113c64006217690ecf4",
+      "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.txt",
+      "sha256": "4edd296aa5f823644546b9dd01af5ad2e6d52cc93a51932c668b5681113c4337",
       "sourceId": "ffri-povum-upute"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
-      "sha256": "2d34e70f1497f6bd1e5b14a5291cf427a0b0f9bab1aed20e50b922bc7a3bcc80",
+      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.txt",
+      "sha256": "b912cd7eae8aff0bb58dc2cf413373f93ae5f9cb8ed75bd7a0e9c312892e1341",
       "sourceId": "ffri-pravilnik-zavrsni-2026"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-zavrsni--font",
@@ -59,7 +59,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-zavrsni--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-zavrsni--line-spacing",
@@ -99,7 +99,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.txt",
         "lokator": "Članak 8. (oblikovanje završnoga rada)"
       },
       "ruleId": "ffri-povum-zavrsni--paper-size",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-zavrsni--justify",
@@ -141,7 +141,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-zavrsni--footnote-size",
@@ -161,7 +161,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.txt",
         "lokator": "Članak 8., stavak 2."
       },
       "ruleId": "ffri-povum-zavrsni--page-numbers",

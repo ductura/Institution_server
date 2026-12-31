@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-jezikoslovlje-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
-      "sha256": "4110c85c5185dcfd885801439403a187e4cd7ae20539c96552c4624f6794ac1f",
+      "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
+      "sha256": "ddf88f582dd3b12d5ed514e0b6b4e833c3cf5a80b565810cd1c1def19ca312f7",
       "sourceId": "ffos-jezikoslovlje-upute-doktorski-2021"
     }
   ],
@@ -35,7 +35,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
+        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "ffos-jezikoslovlje-doktorski--margins",
@@ -57,7 +57,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
+        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "ffos-jezikoslovlje-doktorski--font",
@@ -79,7 +79,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
+        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "ffos-jezikoslovlje-doktorski--font-size",
@@ -99,7 +99,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
+        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "ffos-jezikoslovlje-doktorski--line-spacing",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
+        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "ffos-jezikoslovlje-doktorski--justify",
@@ -144,7 +144,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
+        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
         "lokator": "PDF str. 8, odjeljak \"Tablice i slikovni prikazi\""
       },
       "ruleId": "ffos-jezikoslovlje-doktorski--element-caption-rules",
@@ -178,7 +178,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.pdf",
+        "datoteka": "data/sources/ffos/ffos-jezikoslovlje-upute-doktorski-2021.txt",
         "lokator": "PDF str. 3, odjeljak 3. Struktura doktorskoga rada, sadržaj i oblikovanje dijelova rada"
       },
       "ruleId": "ffos-jezikoslovlje-doktorski--required-sections",

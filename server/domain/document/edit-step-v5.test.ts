@@ -405,3 +405,73 @@ describe("a citation of several sources in a step (§2.13)", () => {
     );
   });
 });
+
+describe("the marks and the layout of §3 and §2.18 in a step", () => {
+  const MARKS: { type: string; attrs?: object }[] = [
+    { type: "underlineStyle", attrs: { style: "wavy", color: "red" } },
+    { type: "underlineStyle", attrs: { style: "dotted" } },
+    { type: "smallCaps" },
+    { type: "textColor", attrs: { color: "blue" } },
+    { type: "letterSpacing", attrs: { twips: -20 } },
+  ];
+  const LAYOUT = {
+    border: { sides: ["top"], style: "single", width: 4 },
+    lineSpacing: 150,
+  };
+  const BLOCKS: [string, object][] = [
+    ["paragraph", {}],
+    ["heading", { level: 1 }],
+    ["bulletItem", {}],
+    ["orderedItem", {}],
+    ["quote", {}],
+  ];
+
+  it("reads each mark in a slice, in addMark and in removeMark, and v4 none of them", () => {
+    for (const mark of MARKS) {
+      expect(v5(insert([text([mark])])).ok).toBe(true);
+      expect(refused(v4(insert([text([mark])])))).toBe("invalid_mark");
+      for (const stepType of ["addMark", "removeMark"]) {
+        const step = { stepType, from: 1, to: 2, mark };
+        expect(v5(step)).toEqual({ ok: true, steps: [step] });
+        expect(refused(v4(step))).toBe("invalid_mark");
+      }
+    }
+  });
+
+  it("refuses a wrong value, two lines and a number that is not a spacing", () => {
+    const add = (mark: object) => refused(v5({ stepType: "addMark", from: 1, to: 2, mark }));
+    for (const mark of [
+      { type: "textColor", attrs: { color: "#b31e14" } },
+      { type: "textColor", attrs: { color: 1 } },
+      { type: "underlineStyle", attrs: { style: "single" } },
+      { type: "letterSpacing", attrs: { twips: 0 } },
+      { type: "letterSpacing", attrs: { twips: 201 } },
+      { type: "letterSpacing", attrs: { twips: "20" } },
+      { type: "highlight", attrs: { color: 7 } },
+    ]) {
+      expect(add(mark), JSON.stringify(mark)).not.toBe("accepted");
+    }
+    const lines = [{ type: "underline" }, { type: "underlineStyle", attrs: { style: "double" } }];
+    expect(refused(v5(insert([text(lines)])))).toBe("invalid_mark");
+  });
+
+  it.each(BLOCKS)("reads layout on %s, null as absent, and refuses a wrong one", (type, own) => {
+    for (const layout of [null, LAYOUT]) {
+      const step = markup(type, { ...own, layout });
+      expect(v5(step)).toEqual({ ok: true, steps: [step] });
+      expect(v5(split(type, { ...own, layout }), assignId).ok).toBe(true);
+      expect(refused(v4(step))).toBe("unknown_field");
+    }
+    for (const layout of [{}, [], "a", { lineSpacing: 501 }, { shading: "white" }]) {
+      expect(refused(v5(markup(type, { ...own, layout }))), JSON.stringify(layout)).toBe(
+        "invalid_value",
+      );
+    }
+    expect(refused(v5(markup(type, { ...own, layout: { lineHeight: 1 } })))).not.toBe("accepted");
+  });
+
+  it("knows no layout on a block of code or an atom", () => {
+    expect(refused(v5(markup("codeBlock", { layout: null })))).toBe("unknown_field");
+    expect(refused(v5(insert([table({ layout: LAYOUT })])))).toBe("unknown_field");
+  });
+});

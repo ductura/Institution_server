@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffst",
   "profil": "ffst-zavrsni",
@@ -14,7 +14,7 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
       "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
@@ -22,13 +22,13 @@
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga"
     },
     {
-      "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.pdf",
-      "sha256": "3667bb569d505cacc8bddfa99a4af3f3ea9a5d8c7d698431b2e950cb9611c510",
+      "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.txt",
+      "sha256": "12566977f3e7aa8c9f6245e7ec5e361b38e0716c21925033139fc88617ff61df",
       "sourceId": "ffst-pravilnik-zavrsni-diplomski-2024"
     },
     {
-      "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.docx",
-      "sha256": "9eb09fc8c958edf3cf808920b3484deb644442e55e2a4c7ae0561d95eaa44c0d",
+      "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.txt",
+      "sha256": "d1e16e7c47a608e15a51ed04e598c31d3d6dc0cf5238e6993617054269ba9083",
       "sourceId": "ffst-upute-pisanje-final-2025"
     }
   ],
@@ -195,7 +195,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.txt",
         "lokator": "Članak 8."
       },
       "ruleId": "ffst-zavrsni--required-sections",
@@ -218,7 +218,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.txt",
         "lokator": "Članak 8."
       },
       "ruleId": "ffst-zavrsni--keywords",
@@ -241,7 +241,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.docx",
+        "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.txt",
         "lokator": "3.4. Sažetci"
       },
       "ruleId": "ffst-zavrsni--abstract-length",
@@ -263,7 +263,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.docx",
+        "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.txt",
         "lokator": "3.1. Struktura prema modelu IMRAD"
       },
       "ruleId": "ffst-zavrsni--heading-rules",

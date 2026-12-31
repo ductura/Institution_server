@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pmfst-final",
@@ -93,8 +93,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
-      "sha256": "cb10791e4870d567ac32565c5ec4a0b2c600f538b34064ae1a3fcdc1e6d5a8a1",
+      "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.txt",
+      "sha256": "a427a78a9726f6af7d6ce2a77e48dfafce7a32cb039d56680885c8ed6436eb75",
       "sourceId": "pmfst-upute-zavrsni"
     }
   ],

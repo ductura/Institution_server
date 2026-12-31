@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-germanistika-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
-      "sha256": "bedb441d957c29a9b0293572fb6bad96bcf2d7c9473e86f7b583cb4ff830157a",
+      "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.txt",
+      "sha256": "dd805121be31e0c4dc66b63757d2d99182546dddb9f079eca122d201205a6394",
       "sourceId": "ffos-germanistika-upute-diplomski-2025"
     }
   ],
@@ -34,7 +34,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.txt",
         "lokator": "S2.2 \"Allgemeine Textformatierung\""
       },
       "ruleId": "ffos-germanistika-diplomski--font",
@@ -56,7 +56,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.txt",
         "lokator": "S2.2 \"Allgemeine Textformatierung\""
       },
       "ruleId": "ffos-germanistika-diplomski--font-size",
@@ -76,7 +76,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.txt",
         "lokator": "S2.2 \"Allgemeine Textformatierung\""
       },
       "ruleId": "ffos-germanistika-diplomski--line-spacing",
@@ -101,7 +101,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.txt",
         "lokator": "S2.2 \"Allgemeine Textformatierung\""
       },
       "ruleId": "ffos-germanistika-diplomski--margins",
@@ -126,7 +126,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.txt",
         "lokator": "PDF str. 11 (tiskana str. 10), S4.3 \"Abbildungen und Tabellen\""
       },
       "ruleId": "ffos-germanistika-diplomski--element-caption-rules",
@@ -158,7 +158,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.pdf",
+        "datoteka": "data/sources/ffos/ffos-germanistika-diplomski-2025.txt",
         "lokator": "PDF str. 2 (tiskana str. 1), S1 \"Allgemeine Hauptteile der Arbeit\""
       },
       "ruleId": "ffos-germanistika-diplomski--required-sections",

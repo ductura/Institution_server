@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "grad-graduate",
@@ -90,8 +90,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
-      "sha256": "6a9db283e1b68d00783f503268532ed98a05ec9ccae4fe9fe11fc3aec822127c",
+      "datoteka": "data/sources/grad/grad-predlozak-2024.txt",
+      "sha256": "35a9d979ee69ed4ed40ec59fc18d57f77f60f0581c5e1fa80fab78adf17f8eb1",
       "sourceId": "grad-predlozak-2024"
     }
   ],

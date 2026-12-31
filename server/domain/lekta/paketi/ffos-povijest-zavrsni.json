@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-povijest-zavrsni",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
-      "sha256": "a90110ee6f7882e7f0cd75b60fb40a85365eb53a5029c2f4a3fe11d34deeffc3",
+      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.txt",
+      "sha256": "2724f9f192b9f34070ac415f2d87555a39a85fd7e4d20ca82dcc634518881b13",
       "sourceId": "ffos-pravilnik-radovi"
     },
     {
-      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
-      "sha256": "eeb985fe742f0ffff2e2e9a3421515737c09f79a63bcccf31206b097a56b327a",
+      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
+      "sha256": "42388bd585a728972a524fb160a361491f53c70b8ffa17f3db23eb860582af6b",
       "sourceId": "ffos-pravilnik-radovi-2025"
     }
   ],
@@ -35,7 +35,7 @@
       "vrijednost": "A4",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.txt",
         "lokator": "Upute za zavrsni rad (dio II)"
       },
       "ruleId": "ffos-povijest-zavrsni--paper-size",
@@ -60,7 +60,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.txt",
         "lokator": "Upute za zavrsni rad (dio II)"
       },
       "ruleId": "ffos-povijest-zavrsni--margins",
@@ -82,7 +82,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.txt",
         "lokator": "Upute za zavrsni rad (dio II)"
       },
       "ruleId": "ffos-povijest-zavrsni--font",
@@ -102,7 +102,7 @@
       "vrijednost": 12,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.txt",
         "lokator": "Upute za zavrsni rad (dio II)"
       },
       "ruleId": "ffos-povijest-zavrsni--font-size",
@@ -122,7 +122,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.txt",
         "lokator": "Upute za zavrsni rad (dio II)"
       },
       "ruleId": "ffos-povijest-zavrsni--line-spacing",
@@ -142,7 +142,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
       },
       "ruleId": "ffos-povijest-zavrsni--paper-size-pravilnik-2025",
@@ -167,7 +167,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
       },
       "ruleId": "ffos-povijest-zavrsni--margins-pravilnik-2025",
@@ -191,7 +191,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
       },
       "ruleId": "ffos-povijest-zavrsni--font-pravilnik-2025",
@@ -211,7 +211,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
       },
       "ruleId": "ffos-povijest-zavrsni--font-size-pravilnik-2025",
@@ -231,7 +231,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
       },
       "ruleId": "ffos-povijest-zavrsni--line-spacing-pravilnik-2025",
@@ -256,7 +256,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
       },
       "ruleId": "ffos-povijest-zavrsni--element-caption-rules",
@@ -287,7 +287,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.txt",
         "lokator": "PDF str. 10, Prilog 1, I. Osnovne cjeline završnog rada"
       },
       "ruleId": "ffos-povijest-zavrsni--required-sections",

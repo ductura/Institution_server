@@ -117952,7 +117952,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.518.1",
+        "apiVersion": "1.520.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -117968,7 +117968,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.518.1",
+        "apiVersion": "1.520.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -130049,6 +130049,7 @@
               "efri-specijalisticki",
               "efri-zavrsni",
               "efst-diplomski",
+              "efst-doktorski",
               "efst-opci-akademski-rad",
               "efst-seminarski",
               "efst-specijalisticki",

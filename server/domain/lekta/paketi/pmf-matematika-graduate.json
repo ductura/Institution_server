@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-matematika-graduate",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
-      "sha256": "d3109c012d242807de80c829ce2242a4e99a4bbdb82d3c6ba1caf06c66f96f6a",
+      "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
+      "sha256": "2cf963ce6f5fb577576997489baebcdd851f30589fa2c74e02e062d41749194e",
       "sourceId": "pmf-math-upute-diplomski-2024"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--paper-size",
@@ -50,7 +50,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--font-size",
@@ -70,7 +70,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1: Upute za izradu diplomskog rada, I. Osnovne cjeline diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--toc",
@@ -90,7 +90,7 @@
       "vrijednost": 15,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--line-spacing",
@@ -113,7 +113,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--margins",
@@ -131,7 +131,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1: Upute za izradu diplomskog rada, II. Izgled diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--citation-style",
@@ -157,7 +157,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1: Upute za izradu diplomskog rada, I. Osnovne cjeline diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--required-sections",
@@ -180,7 +180,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1, II. Izgled diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--element-caption-rules",
@@ -200,7 +200,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.txt",
         "lokator": "Prilog 1, II. Izgled diplomskog rada"
       },
       "ruleId": "pmf-matematika-graduate--access-date",

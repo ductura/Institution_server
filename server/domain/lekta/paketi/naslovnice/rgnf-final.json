@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "rgnf-final",
@@ -100,8 +100,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
-      "sha256": "1773255a260cb9605b38b69acbc64296411f95d298b11cc1adb957b01984bd35",
+      "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
+      "sha256": "f40cc35e91cdda0fe4e6165b4e52a2410f926f72054754b4b3432fce579f282e",
       "sourceId": "rgnf-predlozak-2022"
     }
   ],

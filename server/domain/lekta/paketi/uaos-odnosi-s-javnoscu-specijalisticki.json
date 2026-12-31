@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "uaos",
   "profil": "uaos-odnosi-s-javnoscu-specijalisticki",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/uaos/uaos-izvadak-specijalisticki-opr-2024.doc",
-      "sha256": "d4b7f0dc5adbafb27c14a2068364f9d4df3b6d8718e4af861c6ea41172a7988d",
+      "datoteka": "data/sources/uaos/uaos-izvadak-specijalisticki-opr-2024.txt",
+      "sha256": "026f026827c760ed7f06be2b68a83eadcfbc6d37900a4b39d60907099e18dc52",
       "sourceId": "uaos-izvadak-specijalisticki-opr-2024"
     }
   ],
@@ -33,7 +33,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/uaos/uaos-izvadak-specijalisticki-opr-2024.doc",
+        "datoteka": "data/sources/uaos/uaos-izvadak-specijalisticki-opr-2024.txt",
         "lokator": "izvadak iz studijskog programa, odjeljak o zavrsnom specijalistickom radu (opseg pisanog dijela)"
       },
       "ruleId": "uaos-odnosi-s-javnoscu-specijalisticki--page-count",

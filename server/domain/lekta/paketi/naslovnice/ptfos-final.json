@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ptfos-final",
@@ -102,8 +102,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.pdf",
-      "sha256": "85f80e892c136ff52e2fe39a07a00989abd88e07520a736d4b3f5a07aa3beb78",
+      "datoteka": "data/sources/ptfos/ptfos-upute-zavrsni-diplomski-2024.txt",
+      "sha256": "d91701b42bf81547c055c344c5c3ff341107c2e6c18ee4c9fa38e3350c94854f",
       "sourceId": "ptfos-upute-zavrsni-diplomski-2024"
     }
   ],

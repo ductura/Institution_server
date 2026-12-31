@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fpzg-graduate",
@@ -92,8 +92,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
-      "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
+      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
+      "sha256": "53b915cffb200f5dca9370dd5a27a38d36d37489c80018e4c829bd2a4e7cebbe",
       "sourceId": "fpzg-upute-akademski-radovi"
     }
   ],

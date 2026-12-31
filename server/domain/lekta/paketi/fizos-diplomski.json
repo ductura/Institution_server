@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fizos",
   "profil": "fizos-diplomski",
@@ -10,20 +10,20 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fizos/drafts/fizos-diplomski.json",
-      "sha256": "f22188a3422dca404b0d070a690fa53932729911e41baacc5cb1ee2ae70c99eb"
+      "sha256": "89f8f183a1baacf920ca5d29af8c941b7dccb5a4b0befde945632f61be2cd283"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
-      "sha256": "d28861ec52fa0f83c4ba6e9716b07e0ff614aa37659cbb328aaa8c78378f424f",
+      "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
+      "sha256": "0194c2eaab8c4311e9b98a043d1cb90253d31f82958d870cf181fef3da2e7191",
       "sourceId": "fizos-opce-upute-diplomski"
     },
     {
-      "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
-      "sha256": "6eb31c5c251f87a492a6f3de1467900eac3005403973b7f63e5fc7ee778ebd24",
+      "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
+      "sha256": "ab671e335294c7640f63a968f792eac1388f5dedb204d52ad14fe89790d49e65",
       "sourceId": "fizos-upute-diplomski-2024"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
         "lokator": "str. 1"
       },
       "ruleId": "fizos-diplomski--font",
@@ -59,7 +59,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
         "lokator": "str. 1"
       },
       "ruleId": "fizos-diplomski--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
         "lokator": "str. 1"
       },
       "ruleId": "fizos-diplomski--line-spacing",
@@ -104,7 +104,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
         "lokator": "str. 1"
       },
       "ruleId": "fizos-diplomski--margins",
@@ -124,7 +124,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
         "lokator": "str. 1"
       },
       "ruleId": "fizos-diplomski--paper-size",
@@ -144,7 +144,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
         "lokator": "str. 1"
       },
       "ruleId": "fizos-diplomski--page-numbers",
@@ -164,7 +164,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.txt",
         "lokator": "Primjeri citiranja u popisu literature, Mrežna stranica"
       },
       "ruleId": "fizos-diplomski--access-date",
@@ -184,7 +184,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "fizos-diplomski--paper-size-2024",
@@ -209,7 +209,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "fizos-diplomski--margins-2024",
@@ -231,7 +231,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "fizos-diplomski--font-2024",
@@ -253,7 +253,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "fizos-diplomski--font-size-2024",
@@ -273,7 +273,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "fizos-diplomski--line-spacing-2024",
@@ -303,7 +303,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "fizos-diplomski--heading-rules-2024",
@@ -323,7 +323,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "fizos-diplomski--page-numbers-2024",
@@ -343,7 +343,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 8."
       },
       "ruleId": "fizos-diplomski--page-number-start-at-intro-2024",
@@ -363,7 +363,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 7. SADRŽAJ"
       },
       "ruleId": "fizos-diplomski--toc-2024",
@@ -385,7 +385,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 5. i 6."
       },
       "ruleId": "fizos-diplomski--abstract-length-2024",
@@ -410,7 +410,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 9., 13., 14. i 17."
       },
       "ruleId": "fizos-diplomski--required-sections-2024",
@@ -434,7 +434,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 10."
       },
       "ruleId": "fizos-diplomski--element-caption-rules-figure-2024",
@@ -458,7 +458,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 10."
       },
       "ruleId": "fizos-diplomski--element-caption-rules-table-2024",
@@ -478,7 +478,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 10."
       },
       "ruleId": "fizos-diplomski--element-sources-2024",
@@ -498,7 +498,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
+        "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
         "lokator": "t. 14., Mrežna stranica"
       },
       "ruleId": "fizos-diplomski--access-date-2024",

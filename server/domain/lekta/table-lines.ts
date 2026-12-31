@@ -6,16 +6,16 @@
 export type TableLines = "grid" | "three";
 
 export const THREE_LINES: Readonly<Record<string, string>> = {
-  "ffos-psihologija-diplomski": "ffos/ffos-psihologija-diplomski-2015.pdf",
+  "ffos-psihologija-diplomski": "ffos/ffos-psihologija-diplomski-2015.txt",
   "ffst-diplomski": "ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
   "ffst-zavrsni": "ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
-  "ffzg-psihologija-diplomski": "ffzg/ffzg-psihologija-diplomski-2024.docx",
-  "ffzg-sociologija-diplomski": "ffzg/ffzg-socio-diplomski-2014.pdf",
-  "kifos-diplomski": "kifos/kifos-upute-2024.pdf",
-  "kifos-zavrsni": "kifos/kifos-upute-2024.pdf",
-  "unizd-psihologija-diplomski": "unizd/unizd-psihologija-upute-diplomski.pdf",
-  "unizd-psihologija-zavrsni": "unizd/unizd-psihologija-upute.pdf",
-  "unizd-sociologija-diplomski": "unizd/unizd-sociologija-upute-dipr-2014.pdf",
+  "ffzg-psihologija-diplomski": "ffzg/ffzg-psihologija-diplomski-2024.txt",
+  "ffzg-sociologija-diplomski": "ffzg/ffzg-socio-diplomski-2014.txt",
+  "kifos-diplomski": "kifos/kifos-upute-2024.txt",
+  "kifos-zavrsni": "kifos/kifos-upute-2024.txt",
+  "unizd-psihologija-diplomski": "unizd/unizd-psihologija-upute-diplomski.txt",
+  "unizd-psihologija-zavrsni": "unizd/unizd-psihologija-upute.txt",
+  "unizd-sociologija-diplomski": "unizd/unizd-sociologija-upute-dipr-2014.txt",
 };
 
 export const tableLinesOf = (profileId: string): TableLines =>

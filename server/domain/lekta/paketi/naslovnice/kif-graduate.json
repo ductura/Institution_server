@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "kif-graduate",
@@ -93,8 +93,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
-      "sha256": "aa87190f7f1f28ff1aabcff1e92858edbe044e9bc2298f5cf7c90bf2c0383982",
+      "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.txt",
+      "sha256": "aed14bae827b2e98a521595bc2e7e12362708a8c5f0aa57837b7fdb6c2757479",
       "sourceId": "kif-upute-diplomski-2023"
     }
   ],

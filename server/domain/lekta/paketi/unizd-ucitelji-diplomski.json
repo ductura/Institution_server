@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-ucitelji-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
-      "sha256": "53c20be9378118e342e08a10e7fa8d319624421ddf9a341317f6500a0a856c20",
+      "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
+      "sha256": "fe6e50096a64f70cc3f136a27ae8b8bcc9ca757d87d6a2e2a7f7164b869401e5",
       "sourceId": "unizd-ucitelji-pravila-2018"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--paper-size",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--justify",
@@ -162,7 +162,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--page-count",
@@ -184,7 +184,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--char-count",
@@ -208,7 +208,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Popis tablica\""
       },
       "ruleId": "unizd-ucitelji-diplomski--element-caption-rules-table",
@@ -232,7 +232,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Popis ilustracija\""
       },
       "ruleId": "unizd-ucitelji-diplomski--element-caption-rules-figure",
@@ -252,7 +252,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--element-sources",
@@ -272,7 +272,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Literatura\""
       },
       "ruleId": "unizd-ucitelji-diplomski--quote-locator",
@@ -292,7 +292,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Literatura\", Elektronički izvori"
       },
       "ruleId": "unizd-ucitelji-diplomski--access-date",
@@ -323,7 +323,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.txt",
         "lokator": "Odjeljak \"Osnovne cjeline diplomskog rada\""
       },
       "ruleId": "unizd-ucitelji-diplomski--required-sections",

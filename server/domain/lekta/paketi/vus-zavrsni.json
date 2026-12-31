@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vus",
   "profil": "vus-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
-      "sha256": "4c7c9268c917b41f32be6043babf3bd82c142e3f5112083156e4063fd2d720e2",
+      "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
+      "sha256": "57d5885e7997e4843ad29a547e2b552e81b93680688f7ea6e39cd55f1287cd8f",
       "sourceId": "vus-pravilnik-zavrsni-diplomski-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Prilog I. (Upute za izradu zavrsnog i diplomskog rada), odjeljak '1. UVOD'"
       },
       "ruleId": "vus-zavrsni--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Prilog I. (Upute za izradu zavrsnog i diplomskog rada), odjeljak '1. UVOD'"
       },
       "ruleId": "vus-zavrsni--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Prilog I. (Upute za izradu zavrsnog i diplomskog rada), odjeljak '1. UVOD'"
       },
       "ruleId": "vus-zavrsni--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Prilog I. (Upute za izradu zavrsnog i diplomskog rada), odjeljak '1. UVOD'"
       },
       "ruleId": "vus-zavrsni--justify",
@@ -116,7 +116,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "2. Razrada teme/sadržaja (upute uz Pravilnik)"
       },
       "ruleId": "vus-zavrsni--page-count",
@@ -138,7 +138,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Prilog III. Temeljna dokumentacijska kartica"
       },
       "ruleId": "vus-zavrsni--abstract-length",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Prilog III. Temeljna dokumentacijska kartica"
       },
       "ruleId": "vus-zavrsni--keywords",
@@ -181,7 +181,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "PDF str. 14 i 28"
       },
       "ruleId": "vus-zavrsni--keyword-languages",
@@ -205,7 +205,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "3.2. Tablice (upute uz Pravilnik)"
       },
       "ruleId": "vus-zavrsni--element-caption-rules-table",
