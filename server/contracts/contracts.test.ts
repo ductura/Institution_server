@@ -156,6 +156,7 @@ describe("route inventory", () => {
       "student.work-sources.export.get: app/api/student/assignments/[assignmentId]/bibliography/route.ts is not in the inventory",
       "student.work-source-entries.get: app/api/student/assignments/[assignmentId]/source-entries/route.ts is not in the inventory",
       "student.work-source-entries.put: app/api/student/assignments/[assignmentId]/source-entries/[sourceId]/route.ts is not in the inventory",
+      "student.work-source-entries.import.post: app/api/student/assignments/[assignmentId]/bibliography-entries/route.ts is not in the inventory",
       "work.source-notes.get: app/api/works/[id]/sources/[sourceId]/notes/route.ts is not in the inventory",
       "work.source-notes.post: app/api/works/[id]/sources/[sourceId]/notes/route.ts is not in the inventory",
       "work.source-notes.patch: app/api/works/[id]/sources/[sourceId]/notes/route.ts is not in the inventory",

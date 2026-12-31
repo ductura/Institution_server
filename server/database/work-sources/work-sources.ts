@@ -97,6 +97,7 @@ type Import<Source> =
   | { readonly status: "invalid_input" };
 export type WorkSourceImport = Import<WorkSource>;
 export type WorkSourceRecordImport = Import<WorkSourceRecordV5>;
+export type WorkSourceEntryImport = Import<WorkSourceEntry>;
 
 const FIELDS =
   'id, record, doi, isbn, undated, requirement, created_at AS "createdAt", updated_at AS "updatedAt"';
@@ -450,6 +451,23 @@ export function createWorkSources(withActor: WithActor) {
         RECORD_SAVE_SQL,
         recordParams(input.assignmentId, record),
         sourceV5Of,
+      );
+    },
+    /** ED-FAK-04-SRV: the same for a candidate of any type v5 has; one not yet written is refused. */
+    async importEntry(
+      token: string,
+      input: { readonly assignmentId: string; readonly record: unknown },
+    ): Promise<WorkSourceEntryImport> {
+      const record = entryOf(input.record);
+      if (record === undefined || !isWrittenSourceType(record.type) || !isId(input.assignmentId))
+        return { status: "invalid_input" };
+      return importOne(
+        token,
+        input.assignmentId,
+        { id: record.id, doi: record.doi ?? null, title: record.title },
+        ENTRY_SAVE_SQL,
+        recordParams(input.assignmentId, record),
+        sourceEntryOf,
       );
     },
     /** The student of the work adds or changes an own source. */

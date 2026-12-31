@@ -114,7 +114,7 @@ async function fixture(
           rows = [...rows, row];
           return { rows: [row] as R[], rowCount: 1 };
         }
-        if (sql.includes("institution.save_work_source_record(")) {
+        if (/institution\.save_work_source_(?:record|entry)\(/u.test(sql)) {
           const record = JSON.parse(String(values?.[1])) as { id: string };
           const [doi, isbn, undated, extended] = values?.slice(2) ?? [];
           const row = stored({ id: record.id, record, doi, isbn, undated, extended });
@@ -133,7 +133,14 @@ async function fixture(
     routes: createWorkSourceBibliographyRoutesFor({ withActor }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/student/assignments/${ASSIGNMENT}/bibliography`;
-  return { upload: base, download: base, records: `${base}-records`, calls, transactions };
+  return {
+    upload: base,
+    download: base,
+    records: `${base}-records`,
+    entries: `${base}-entries`,
+    calls,
+    transactions,
+  };
 }
 
 const post = (url: string, body: unknown, headers: Record<string, string> = HEADERS) =>
@@ -228,8 +235,8 @@ it("keeps an incomplete entry with what the file has, and exports it again", asy
   expect(exported.text).not.toMatch(/undefined|null/u);
 });
 
-it("refuses the records import as the other one, without saving", async () => {
-  const { records, calls } = await fixture([]);
+it.each(["records", "entries"] as const)("refuses the %s import alike", async (which) => {
+  const { [which]: records, calls } = await fixture([]);
   const file = { format: "ris", text: INCOMPLETE_FILE };
   const anonymous = { origin: ORIGIN, "content-type": "application/json" };
   expect((await post(records, file, anonymous)).status).toBe(401);
@@ -238,6 +245,34 @@ it("refuses the records import as the other one, without saving", async () => {
   expect((await post(records, { format: "csl-json", text: "[]" })).status).toBe(422);
   expect((await post(records.replace(ASSIGNMENT, "%zz"), file)).status).toBe(404);
   expect(calls.mock.calls.filter(([sql]) => /save_work_source/u.test(String(sql)))).toEqual([]);
+});
+
+// ED-FAK-04-SRV: until a type is written, its entry is answered as on the records route
+// (bibliography-entries.integration.test.ts has the types taken).
+it("imports to the list of all types as the records route does, with hasStyleRule", async () => {
+  const thesis = ["TY  - THES", "TI  - Rad o kompostu", "ER  - "].join("\n");
+  const file = { format: "ris", text: `${INCOMPLETE_FILE}\n${thesis}\n${FILE}` };
+  const first = await fixture([stored()]);
+  const old = (await (await post(first.records, file)).json()) as Row & { imported: Row[] };
+  await running?.close();
+  const { entries, calls } = await fixture([stored()]);
+  const answer = await post(entries, file);
+  expect(answer.status).toBe(200);
+  const body = (await answer.json()) as Row & { imported: Row[] };
+  const plain = ({ imported, ...rest }: Row & { imported: Row[] }) => ({
+    ...rest,
+    imported: imported.map(({ id: _id, hasStyleRule: _rule, record, ...source }) => ({
+      ...source,
+      record: { ...(record as Row), id: undefined },
+    })),
+  });
+  expect(plain(body)).toEqual(plain(old));
+  expect(body.imported.length).toBeGreaterThan(1);
+  expect(body.imported.every(({ hasStyleRule }) => hasStyleRule === true)).toBe(true);
+  const saves = calls.mock.calls.filter(([sql]) => /save_work_source/u.test(String(sql)));
+  expect(saves.every(([sql]) => String(sql).includes("save_work_source_entry("))).toBe(true);
+  // The same file again adds nothing.
+  expect(await (await post(entries, file)).json()).toMatchObject({ imported: [] });
 });
 
 it("refuses a bad session, media type, JSON, shape or file without saving anything", async () => {

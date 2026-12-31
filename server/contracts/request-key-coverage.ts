@@ -371,6 +371,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "student.declaration-attachments.post",
       "student.research-attachments.post",
       "student.work-drawings.post",
+      "student.work-source-entries.import.post",
       "student.work-source-records.import.post",
       "student.work-sources.import.post",
       "work.attachments-svg.post",

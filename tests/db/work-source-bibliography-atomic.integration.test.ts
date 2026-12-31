@@ -61,9 +61,14 @@ const ris = (title: string, doi?: string) =>
 const bibtex = (title: string) =>
   `@book{synthetic, author={Izmišljeni, Autor}, title={${title}}, year={2020}, publisher={Naklada}, address={Grad}}`;
 
-async function importFile(session: number, format: string, text: string): Promise<Answer> {
+async function importFile(
+  session: number,
+  format: string,
+  text: string,
+  route: "bibliography" | "bibliography-entries" = "bibliography",
+): Promise<Answer> {
   const answer = await fetch(
-    `http://127.0.0.1:${running!.port}/api/v1/student/assignments/${assignment}/bibliography`,
+    `http://127.0.0.1:${running!.port}/api/v1/student/assignments/${assignment}/${route}`,
     {
       method: "POST",
       headers: {
@@ -262,6 +267,20 @@ describe("atomic bibliography import over real transactions", () => {
     expect(second.imported).toEqual([]);
     expect(second.duplicates).toEqual([{ index: 0, of: first.imported[0]?.id, by: "title" }]);
     expect(rows[0]).toMatchObject({ id: first.imported[0]?.id, title: TITLE });
+  });
+
+  // ED-FAK-04-SRV: the import to the list of all types keeps to the same lock and list.
+  it("two simultaneous uploads through the two routes converge on one persisted source", async () => {
+    const results = await Promise.all([
+      importFile(0, "ris", ris(TITLE, DOI)),
+      importFile(1, "ris", ris(TITLE, DOI), "bibliography-entries"),
+    ]);
+    const rows = await listed();
+    expect(rows).toHaveLength(1);
+    expect(results.flatMap((r) => r.imported).map((r) => r.id)).toEqual([rows[0]?.id]);
+    expect(results.flatMap((r) => r.duplicates)).toEqual([
+      { index: 0, of: rows[0]?.id, by: "doi" },
+    ]);
   });
 
   describe("capacity is authoritative at commit, with no phantom import", () => {

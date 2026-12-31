@@ -5,6 +5,9 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import {
   AccessedDate,
+  BIBLIOGRAPHY_TEXT_MAX,
+  BibliographyFormat,
+  importAnswer,
   People,
   READ_ERRORS,
   recordV5,
@@ -171,7 +174,41 @@ export const studentWorkSourceEntryPut = defineRoute({
   ],
 });
 
+export const studentWorkSourceEntriesImportPost = defineRoute({
+  id: "student.work-source-entries.import.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/bibliography-entries",
+  inventory: "app/api/student/assignments/[assignmentId]/bibliography-entries/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Adds the entries of a BibTeX, RIS or CSL JSON file as student.work-source-records.import.post does, and an entry of another type document v5 has (a thesis, a law, a judgment, a standard, a data set and the rest) becomes a source of that type with what the file has for it. An entry of a type under sourceTypesNotWritten of the document format is read as in that route until the type is taken. hasStyleRule is as in student.work-source-entries.get. Duplicates, rejected entries, the bound of 500 sources, a file that cannot be read (422), an inaccessible assignment (404) and a repeat after a 503 are as in that route.",
+  request: {
+    params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 6_000_000,
+    body: closed({
+      format: BibliographyFormat,
+      text: Type.String({ minLength: 1, maxLength: BIBLIOGRAPHY_TEXT_MAX }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "what was added, what was skipped as a duplicate and what was rejected",
+      body: importAnswer(WorkSourceEntry),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    ...READ_ERRORS,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+  ],
+});
+
 export const studentSourceEntriesRoutes = [
   studentWorkSourceEntriesGet,
   studentWorkSourceEntryPut,
+  studentWorkSourceEntriesImportPost,
 ] as const;

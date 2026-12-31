@@ -309,6 +309,23 @@ describe("listRecords and saveRecord", () => {
     expect(seen).toHaveLength(2);
   });
 
+  it("imports an entry through the list of all types, and refuses a type not written yet", async () => {
+    const { port, seen } = fake([], [], [HELD]);
+    expect(
+      await port.importEntry(TOKEN, { assignmentId: ASSIGNMENT, record: INCOMPLETE }),
+    ).toMatchObject({ status: "saved", source: { record: INCOMPLETE, hasStyleRule: true } });
+    expect(seen[1]?.sql).toContain("institution.work_source_entries(");
+    expect(seen[2]?.sql).toContain("institution.save_work_source_entry(");
+    for (const input of [
+      { assignmentId: ASSIGNMENT, record: { id: SOURCE, type: "thesis", title: "Rad" } },
+      { assignmentId: ASSIGNMENT, record: { id: SOURCE, type: "film", title: "Film" } },
+      { assignmentId: ASSIGNMENT, record: { id: SOURCE, type: "book" } },
+      { assignmentId: "zadatak", record: INCOMPLETE },
+    ])
+      expect(await port.importEntry(TOKEN, input)).toEqual({ status: "invalid_input" });
+    expect(seen).toHaveLength(3);
+  });
+
   it("rolls an import back when the saved row is not the candidate", async () => {
     const { port, rolledBack } = fake([], [], []);
     await expect(

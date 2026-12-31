@@ -4584,6 +4584,12 @@ const SESSION_ROUTES = {
     body: () => ({ format: "ris", text: "TY  - BOOK\nER  - " }),
     live: 404,
   },
+  "student.work-source-entries.import.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/bibliography-entries`,
+    body: () => ({ format: "ris", text: "TY  - BOOK\nER  - " }),
+    live: 404,
+  },
   "student.work-sources.export.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/bibliography?format=ris`,
