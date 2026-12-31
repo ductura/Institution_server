@@ -6547,6 +6547,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- 5-M21-SRV: every actor and case is in 556-assignment-late-rule.sql.
   ('institution.set_assignment_late_rule(uuid,boolean,text)'),
   ('app.my_assignment_late_rule(uuid)'), ('app.teacher_assignment_late_rule(uuid)'),
+  -- 5-M21-SRV: every actor and case is in 557-late-submissions.sql.
+  ('app.my_late_submissions(uuid)'), ('app.teacher_late_submissions(uuid,uuid)'),
   -- PODUDARNOST-POSTAVKE-SRV: every actor and case is in 534-assignment-similarity-settings.sql.
   ('app.assignment_similarity_settings(uuid)'), ('app.work_similarity_settings(text)'),
   ('app.set_assignment_similarity_settings(uuid,text[],integer,numeric,text)'),
