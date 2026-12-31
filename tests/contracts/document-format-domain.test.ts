@@ -19,6 +19,7 @@ import {
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
   GUTTER_BOUNDS,
+  HARD_BREAK_BLOCKS,
   LAYOUT_BLOCKS,
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
@@ -245,6 +246,22 @@ describe("document/format-v5.json and the domain", () => {
           },
         ],
       }).ok;
+    expect(format.hardBreakBlocks).toEqual(HARD_BREAK_BLOCKS);
+    for (const type of [...format.hardBreakBlocks, "codeBlock"]) {
+      const { ok } = validateDocumentV5({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [
+          {
+            type,
+            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            ...(type === "heading" ? { level: 1 } : {}),
+            children: [{ type: "hardBreak" }],
+          },
+        ],
+      });
+      expect(ok, type).toBe(format.hardBreakBlocks.includes(type));
+    }
     const border = { sides: format.borderSides, style: format.borderStyles[0], width: 4 };
     for (const type of [...format.layoutBlocks, "codeBlock"]) {
       const known = format.layoutBlocks.includes(type);

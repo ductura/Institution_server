@@ -138,6 +138,7 @@ const BLOCK_FIELDS: ReadonlyMap<
 ]);
 const TEXT_FIELDS = new Set(["type", "text", "marks"]);
 const INLINE_FORMULA_FIELDS = new Set(["type", "tex"]);
+const HARD_BREAK_FIELDS = new Set(["type"]);
 const FOOTNOTE_FIELDS = new Set(["type", "text", "content"]);
 
 /** The inline atoms of v4 and the code for one in a heading (§3.1 of v3, §4.1). */
@@ -447,8 +448,8 @@ function validateBox(
 }
 
 /**
- * The inline children of a text block. In a heading each atom gets its own
- * NOT_ALLOWED code; in a code block an atom, or a mark other than `paste` and
+ * The inline children of a text block. In a heading each atom but the line
+ * break of v5 gets its own NOT_ALLOWED code; in a code block an atom, or a mark other than `paste` and
  * `imported`, is CODE_CONTENT_INVALID.
  */
 function validateInlineChildren(
@@ -470,6 +471,13 @@ function validateInlineChildren(
       if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
       const atom = validateAtom(raw as Raw, childPath, version, errors);
       if (atom) children.push(atom);
+      return;
+    }
+    if (atomType === "hardBreak" && version === DOCUMENT_SCHEMA_VERSION_V5) {
+      previous = null;
+      if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
+      checkUnknownFields(raw as Raw, HARD_BREAK_FIELDS, childPath, errors);
+      children.push({ type: "hardBreak" });
       return;
     }
     const text = validateText(raw, childPath, version, errors);

@@ -209,6 +209,13 @@ const LABELS: ExportLabels = {
     pages: "str.",
     locators: { chapter: "pogl.", article: "čl.", paragraph: "st.", point: "t." },
     incomplete: "[nepotpuno]",
+    sourceKinds: {
+      undergraduate: "završni rad",
+      graduate: "diplomski rad",
+      specialist: "specijalistički rad",
+      doctoral: "doktorski rad",
+      interview: "razgovor",
+    },
   },
   literature: {
     heading: "Literatura",
@@ -628,7 +635,9 @@ function coverOf(snapshot: ExportSnapshot): Expected[] {
     (node) => node.type === "heading" && node.level === 1,
   );
   const title =
-    firstTitle?.type === "heading" ? firstTitle.children.map((child) => child.text).join("") : "";
+    firstTitle?.type === "heading"
+      ? firstTitle.children.map((child) => (child.type === "text" ? child.text : " ")).join("")
+      : "";
   const lines = [
     cover.institution,
     cover.unit,

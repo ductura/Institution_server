@@ -1,3 +1,5 @@
+import type { DocumentSourceV5 } from "../document/index.ts";
+
 export type Person = {
   kind: "person";
   family: string;
@@ -52,27 +54,24 @@ export type WebSource = SourceBase & {
 
 export type Source = BookSource | ArticleSource | ChapterSource | WebSource;
 
+/** The fields only the added types of v5 have (v5 §2.12.1), as the document holds them. */
+type AddedFields = Omit<
+  DocumentSourceV5,
+  "id" | "authors" | "editors" | "translator" | "interviewer" | "thesisKind"
+>;
+
 /**
  * A source that may lack fields its type asks for (document v5 §2.12). Every
  * `Source` is one. The formatters refuse a missing field unless they are given
  * the mark of an incomplete source; then they leave it out and add the mark.
  */
-export type IncompleteSource = {
-  type: Source["type"];
-  title: string;
+export type IncompleteSource = AddedFields & {
   authors?: readonly Author[];
-  year?: number;
   yearSuffix?: string;
-  place?: string;
-  publisher?: string;
-  journal?: string;
-  volume?: string;
-  issue?: string;
-  pages?: string;
   editors?: readonly Person[];
-  bookTitle?: string;
-  url?: string;
-  accessed?: string;
+  interviewer?: readonly Person[];
+  /** The word for the kind of thesis or for an interview, from locales/. */
+  kindWord?: string;
 };
 
 export class CitationInputError extends Error {

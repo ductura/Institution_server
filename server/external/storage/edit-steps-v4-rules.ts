@@ -3,6 +3,7 @@ import {
   Schema,
   type MarkSpec,
   type Node as PmNode,
+  type NodeSpec,
   type ResolvedPos,
 } from "@tiptap/pm/model";
 import { Step } from "@tiptap/pm/transform";
@@ -262,6 +263,10 @@ function richSchema(version: RichSchemaVersion): Schema {
       ...optional(name === "citation" ? added(name) : []),
     ]),
   });
+  // The line break has no attributes and no marks (v5 §2.23).
+  const lineBreak: Record<string, NodeSpec> = v5
+    ? { hardBreak: { group: "inline", inline: true, atom: true } }
+    : {};
   const layout = v5 ? ["layout"] : [];
   const own = (type: string) => (v5 ? (LIST_AND_SECTION_FIELDS.get(type) ?? []) : []);
   const textBlock = (content: string, opt: readonly string[] = []) => ({
@@ -284,7 +289,7 @@ function richSchema(version: RichSchemaVersion): Schema {
       ),
       heading: {
         group: "block",
-        content: "text*",
+        content: v5 ? "(text | hardBreak)*" : "text*",
         attrs: attrsOf(["level"], [...layout, ...own("heading")]),
       },
       bulletItem: textBlock(
@@ -317,6 +322,7 @@ function richSchema(version: RichSchemaVersion): Schema {
       footnote: inlineAtom("footnote"),
       crossReference: inlineAtom("crossReference"),
       inlineFormula: inlineAtom("inlineFormula"),
+      ...lineBreak,
     },
     marks: {
       bold: {},
@@ -909,7 +915,7 @@ const BLOCK_AND_ATOM_TYPES = [
 /** The node and mark types each version knows; a mark of v5 is a later type to v4. */
 const KNOWN_TYPES: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [4, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V4_ORDER])],
-  [5, new Set([...BLOCK_AND_ATOM_TYPES, ...MARK_V5_ORDER])],
+  [5, new Set([...BLOCK_AND_ATOM_TYPES, "hardBreak", ...MARK_V5_ORDER])],
 ]);
 
 const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;

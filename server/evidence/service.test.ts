@@ -905,6 +905,47 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
   const V4_STEPS = "ductus-edit-steps-v4";
   const V5_STEPS = "ductus-edit-steps-v5";
 
+  // ED-FAK-04-SRV (document v5 §2.12.1): valid, but not taken into a work until the web reads it.
+  const ADDED = {
+    id: "cccccccc-cccc-4ccc-8ccc-000000000001",
+    type: "dataset",
+    title: "Izmišljeni podaci",
+  };
+  const ADDED_TYPE_DOCUMENT = canonicalizeJcs({
+    ...(JSON.parse(V5_DOCUMENT) as Record<string, unknown>),
+    sources: [ADDED],
+  });
+
+  it("takes a source of the four types in a step, and refuses one of an added type", async () => {
+    const verified = await verifyVersionedDocumentSnapshot(
+      new TextEncoder().encode(ADDED_TYPE_DOCUMENT),
+    );
+    expect(verified.ok).toBe(true);
+    for (const [type, status] of [
+      ["book", "stale_base"],
+      ["dataset", "invalid"],
+    ] as const) {
+      const { document } = ending(V5_DOCUMENT, V5_STEPS);
+      const hash = createHash("sha256").update(document).digest("hex");
+      const last = golden.segment.events.length - 1;
+      const segment = segmentWith({
+        finalDocumentHash: hash,
+        events: golden.segment.events.map((event, i) =>
+          i === last
+            ? {
+                ...event,
+                steps: [{ stepType: "sourceSet", source: { ...ADDED, type } }],
+                afterDocumentHash: hash,
+              }
+            : event,
+        ),
+        captureContext: { editorModel: "prosemirror", transactionFormat: V5_STEPS },
+      });
+      const { run } = setup(CONTEXT_ROW, V1_ZERO, 5);
+      expect((await run({ segment, document })).status, type).toBe(status);
+    }
+  });
+
   it("has a v5 document the domain takes", async () => {
     const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(V5_DOCUMENT));
     expect(verified.ok && verified.document.schemaVersion).toBe(5);
@@ -934,6 +975,7 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
     ["v4 steps and a v5 snapshot on a v5 work", 5, V5_DOCUMENT, V4_STEPS],
     ["v5 steps and a v4 snapshot on a v5 work", 5, V4_DOCUMENT, V5_STEPS],
     ["v5 steps on a work of version 6", 6, V5_DOCUMENT, V5_STEPS],
+    ["a source of a type not written yet on a v5 work", 5, ADDED_TYPE_DOCUMENT, V5_STEPS],
   ])("refuses %s as invalid before anything is stored", async (_, version, text, format) => {
     const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, version);
     expect(await run(ending(text, format))).toEqual({ status: "invalid" });

@@ -11,6 +11,7 @@ import {
   shownLocator,
   type LocatorWords,
 } from "./format.ts";
+import type { SourceKindWords } from "./added-types.ts";
 import { join, shortWorkNames } from "./short-work-names.ts";
 import type { CitationStyle } from "./style.ts";
 import type { IncompleteSource } from "./types.ts";
@@ -29,6 +30,8 @@ export type CitationWords = {
   readonly locators: LocatorWords;
   /** After a source that lacks a field its type asks for (document v5 §2.12). */
   readonly incomplete: string;
+  /** In the entry of a thesis and an interview (document v5 §2.12.1). */
+  readonly sourceKinds: SourceKindWords;
 };
 
 export type Cited = Readonly<Omit<CitedSourceV5, "sourceId">> & {
