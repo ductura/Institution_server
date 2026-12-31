@@ -1,5 +1,5 @@
 // 5-M21-SRV: the rule about a late submission on a real server with the real
-// pipeline, over a fake port: the vectors of the three contracts, another's
+// pipeline, over a fake port: the vectors of the five contracts, another's
 // assignment read as 404 and 503 for an answer outside the contract. The framing
 // vectors belong to the shared layers and are covered by their own tests. All
 // values are invented.
@@ -50,9 +50,13 @@ const ROUTES = [
   { id: "teacher.assignment-late-rule.put", method: "PUT", scope: "teacher" },
   { id: "student.assignment-late-rule.get", method: "GET", scope: "student" },
   { id: "teacher.assignment-late-rule.get", method: "GET", scope: "teacher" },
+  { id: "student.late-submissions.get", method: "GET", scope: "student" },
+  { id: "teacher.late-submissions.get", method: "GET", scope: "teacher" },
 ] as const;
 const path = (scope: string, assignmentId: string) =>
   `/${scope}/assignments/${assignmentId}/late-rule`;
+const latePath = (scope: string, assignmentId: string, studentId?: string) =>
+  `/${scope}/assignments/${assignmentId}${studentId === undefined ? "" : `/students/${studentId}`}/late-submissions`;
 
 let running: Running | undefined;
 const recordTeaching = vi.fn<TeachingRecord>();
@@ -64,6 +68,8 @@ async function start(): Promise<string> {
   const port = {
     read: (...args: unknown[]) => (calls.push(["read", ...args]), reply()),
     readAsTeacher: (...args: unknown[]) => (calls.push(["readAsTeacher", ...args]), reply()),
+    late: (...args: unknown[]) => (calls.push(["late", ...args]), reply()),
+    lateAsTeacher: (...args: unknown[]) => (calls.push(["lateAsTeacher", ...args]), reply()),
     set: (...args: unknown[]) => (calls.push(["set", ...args]), reply()),
   } as unknown as LateRulePort;
   running = await startServer({
@@ -84,9 +90,13 @@ afterEach(async () => {
   running = undefined;
 });
 
-function portAnswer(v: Vector): unknown {
+function portAnswer(id: string, v: Vector): unknown {
   const { status, body } = v.response;
-  if (status === 200) return { status: "read", rule: body };
+  if (status === 200) {
+    return id.endsWith("late-submissions.get")
+      ? { status: "read", ...body }
+      : { status: "read", rule: body };
+  }
   if (status === 401) return { status: "unauthorized" };
   if (status === 404) return { status: "not_found" };
   if (status === 422) return { status: "invalid_input" };
@@ -96,9 +106,13 @@ function portAnswer(v: Vector): unknown {
 describe.each(ROUTES.map((r) => [r.id, r] as const))("%s", (id, route) => {
   const vectors = vectorsOf(id).filter((v) => !FRAMING.has(v.name));
   it.each(vectors.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
-    reply = async () => portAnswer(v);
+    reply = async () => portAnswer(id, v);
     const base = await start();
-    const got = await fetch(base + path(route.scope, v.request.params.assignmentId!), {
+    const { assignmentId, studentId } = v.request.params;
+    const at = id.endsWith("late-submissions.get")
+      ? latePath(route.scope, assignmentId!, studentId)
+      : path(route.scope, assignmentId!);
+    const got = await fetch(base + at, {
       method: route.method,
       headers: v.request.headers ?? {},
       ...(v.request.rawBody !== undefined || v.request.body !== undefined
@@ -231,5 +245,69 @@ describe.each([
       throw new Error("izmišljen kvar baze");
     };
     expect((await get(base, ID)).status).toBe(503);
+  });
+});
+
+describe("the late submissions", () => {
+  const S = "00000000-0000-4000-8000-0000000000b1";
+  const LATE = {
+    submissionId: "00000000-0000-4000-8000-0000000000e1",
+    attempt: 1,
+    requestedAt: "2026-11-02T10:30:00.500Z",
+    dueAt: "2026-11-01T22:59:00.000Z",
+    lateBySeconds: 41461,
+    rule: RULE,
+  };
+  const asStudent = (base: string, id: string, more: Record<string, string> = {}) =>
+    fetch(base + latePath("student", id), { headers: { ...STUDENT, ...more } });
+  const asTeacher = (base: string, id: string, student: string, more = {}) =>
+    fetch(base + latePath("teacher", id, student), {
+      headers: { cookie: TEACHER.cookie, ...more },
+    });
+
+  it("each reader asks only the own method, with the ids in lowercase", async () => {
+    reply = async () => ({ status: "read", withheld: false, submissions: [LATE] });
+    const base = await start();
+    const teacher = await asTeacher(base, ID.toUpperCase(), S.toUpperCase());
+    expect(await teacher.json()).toEqual({ withheld: false, submissions: [LATE] });
+    expect(teacher.headers.get("cache-control")).toBe("no-store");
+    const student = await asStudent(base, ID.toUpperCase());
+    expect(await student.json()).toEqual({ submissions: [LATE] });
+    expect(calls).toEqual([
+      ["lateAsTeacher", "izmisljeni-token-nastavnika-000000000000001", ID, S],
+      ["late", "izmisljeni-token-predaje-000000000000000000", ID],
+    ]);
+    expect(recordTeaching).not.toHaveBeenCalled();
+  });
+
+  it("with the names hidden an answer that still carries a submission is 503", async () => {
+    reply = async () => ({ status: "read", withheld: true, submissions: [LATE] });
+    const base = await start();
+    const got = await asTeacher(base, ID, S);
+    expect(got.status).toBe(503);
+    expect(await got.text()).not.toContain(LATE.requestedAt);
+  });
+
+  it("a malformed id is 404 and a cross-site read 403, both without the port", async () => {
+    const base = await start();
+    expect((await asTeacher(base, "nije-uuid", S)).status).toBe(404);
+    expect((await asTeacher(base, ID, "nije-uuid")).status).toBe(404);
+    expect((await asStudent(base, "nije-uuid")).status).toBe(404);
+    const crossSite = { "sec-fetch-site": "cross-site" };
+    expect((await asTeacher(base, ID, S, crossSite)).status).toBe(403);
+    expect((await asStudent(base, ID, crossSite)).status).toBe(403);
+    expect(calls).toEqual([]);
+  });
+
+  it("points, or a submission that is not late, are outside the contract: 503", async () => {
+    const base = await start();
+    for (const wrong of [
+      { ...LATE, points: -2 },
+      { ...LATE, lateBySeconds: 0 },
+    ]) {
+      reply = async () => ({ status: "read", withheld: false, submissions: [wrong] });
+      expect((await asTeacher(base, ID, S)).status).toBe(503);
+      expect((await asStudent(base, ID)).status).toBe(503);
+    }
   });
 });

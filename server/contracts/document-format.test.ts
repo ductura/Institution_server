@@ -79,6 +79,7 @@ describe("document/format-v5.json", () => {
       underlineStyles: ["single", "double", "dotted", "dashed", "wavy"],
       letterSpacingTwips: { min: -40, max: 200 },
       layoutBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
+      hardBreakBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
       layoutNumbers: {
         lineSpacing: { min: 50, max: 500 },
         spaceBefore: { min: 0, max: 2880 },
@@ -169,6 +170,7 @@ describe("document/format-v5.json", () => {
     ["no part in a header", (d) => (d.maxSectionParts = 0)],
     ["a first page number that is not bounds", (d) => (d.pageNumberStart = 1)],
     ["a layout block twice", (d) => (d.layoutBlocks = ["quote", "quote"])],
+    ["a line break block twice", (d) => (d.hardBreakBlocks = ["quote", "quote"])],
     ["a mark twice", (d) => (d.markOrder = ["bold", "bold"])],
     ["a mark that is not text", (d) => (d.markOrder = ["bold", 1])],
   ])("refuses %s", (_name, edit) => {

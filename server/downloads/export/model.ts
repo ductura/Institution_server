@@ -84,7 +84,13 @@ export type ExportRun = {
   readonly formula?: string;
   /** v5: the bookmark of the target of a cross reference; `text` is its printed number. */
   readonly ref?: string;
+  /** v5 §2.23: a line break the student put in; `text` is "\n" and nothing else. */
+  readonly lineBreak?: true;
 };
+
+/** The runs as text on one line, a line break as a space: a title, a heading to compare. */
+export const lineOf = (runs: readonly ExportRun[]): string =>
+  runs.map((run) => (run.lineBreak ? " " : run.text)).join("");
 
 /** v5: the bookmark a cross reference points to, and the counted number of a caption. */
 type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
@@ -93,6 +99,21 @@ type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
 type Formatted = { readonly format?: BlockLayout };
 
 export type Layout = Pick<ParagraphNodeV5, "align" | "indent" | "definition"> & Formatted;
+
+/**
+ * IZVOZ-PORAVNANJE-SRV: the blocks where the faculty wants justified text. Only a paragraph with
+ * no alignment of its own takes it: what the student set stays, and headings, lists, quotes,
+ * captions and tables keep their look.
+ */
+export const justifiedBlocks = (
+  blocks: readonly ExportBlock[],
+  justified: true | undefined,
+): readonly ExportBlock[] =>
+  justified === undefined
+    ? blocks
+    : blocks.map((b) =>
+        b.kind === "paragraph" && b.align === undefined ? { ...b, align: "justify" } : b,
+      );
 
 export type ExportBlock = BlockShape & Anchored;
 
@@ -285,6 +306,7 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
+    else if (child.type === "hardBreak") runs.push({ ...runOf("\n", []), lineBreak: true });
     else if (child.type === "citation" && notes.printed) {
       const { text, footnote } = nextCitation(notes.printed);
       if (footnote) {
@@ -515,7 +537,7 @@ export function buildExportModel(
         const runs = runsOf(node.children, notes);
         if (node.level === 1 && !titleSeen) {
           titleSeen = true;
-          title = runs.map((r) => r.text).join("");
+          title = lineOf(runs);
         }
         blocks.push({
           kind: "heading",
