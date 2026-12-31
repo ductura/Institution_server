@@ -1,0 +1,10 @@
+# late-rule
+
+Port za pravilo zadatka o kasnoj predaji (5-M21-SRV): je li dopuštena, što iz nje slijedi riječima nastavnika i otkad to vrijedi.
+
+- `set` piše nastavnik zadatka (`institution.set_assignment_late_rule`). Isto pravilo ponovno ne mijenja ništa i zadržava vrijeme.
+- `read` čita student zadatka (`app.my_assignment_late_rule`), `readAsTeacher` nastavnik zadatka (`app.teacher_assignment_late_rule`). Svi ostali dobivaju `not_found`, kao i za zadatak koji ne postoji (C-23).
+- Tekst posljedice samo se prikazuje. Ductura ne računa i ne oduzima bodove (PG-10).
+- Svaku promjenu bilježi okidač u `institution.assignment_late_rule_change`, pa i onu kroz stariji `institution.set_late_submission_allowed`.
+
+Pristup i povijest provjerava `db/main/tests/556-assignment-late-rule.sql`, a rute s portom `server/http/late-rule/late-rule.pg.integration.test.ts`.
