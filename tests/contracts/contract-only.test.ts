@@ -23,6 +23,7 @@ import {
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
   createWorkPdfWithUncitedRouteFor,
+  createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
@@ -571,6 +572,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ].join("\n"),
     ids: ["work.export-pdf-with-uncited.get"],
     routes: () => [createWorkPdfWithUncitedRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // ED-POB-115: the same PDF with or without the marker colors.
+    call: [
+      "createWorkPdfChoiceRouteFor(",
+      "          databases.main,",
+      "          process.env.DUCTURA_PDF_RENDERER_ORIGIN,",
+      "          imageStore,",
+      "        )",
+    ].join("\n"),
+    ids: ["work.export-pdf-choice.get"],
+    routes: () => [createWorkPdfChoiceRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
@@ -2071,6 +2084,7 @@ describe("routes the entry point mounts itself", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
       "work.export-pdf-with-uncited.get",
+      "work.export-pdf-choice.get",
       "work.repository-package.get",
       "student.assignment-work.get",
       "student.my-assignments.get",

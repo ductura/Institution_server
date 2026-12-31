@@ -1,6 +1,7 @@
 export {
   freezeExportSnapshot,
   listedUncited,
+  withoutHighlights,
   type ExportCapability,
   type ExportCitations,
   type ExportCover,
