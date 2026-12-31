@@ -27,6 +27,10 @@ pnpm add -D https://github.com/ductura/Institution_server/releases/download/test
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
 
+## Izdanje 10.0.0
+
+Glavno izdanje nakon `test-fakes-v9.2.1`, iz istog commita kao `contracts-v9.0.0`: lažni poslužitelj odgovara po ugovoru 1.530.0. Stari primjeri odgovora promijenjeni su, pa ga rabite uz ugovore 9.x. Izvozi paketa su isti.
+
 ## Izdanje 9.0.0
 
 Od oznake `test-fakes-v8.1.0` OpenAPI je prešao s 1.453.0 na 1.515.0. Za testove s ugovorima 8.x rabite ovu inačicu lažnog poslužitelja. Izmijenjeni su odgovori za izvore, verzije i rasprave o radu, a dodani su i primjeri za pregled uvoza iz Worda i spremanje izgleda po računu.

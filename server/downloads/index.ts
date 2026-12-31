@@ -20,6 +20,7 @@ export {
   XLSX_TYPE,
   renderWorkDocx,
   hasListedSources,
+  highlightsOf,
   styledCitations,
   uncitedOf,
   type UncitedSources,

@@ -23,6 +23,11 @@ const exports = [
     `/api/v1/assignments/${ID}/works/demo-rad/export/pdf/with-uncited?uncited=all`,
   ],
   [
+    "work.export-pdf-choice.get",
+    "GET",
+    `/api/v1/assignments/${ID}/works/demo-rad/export/pdf/choice?highlights=none`,
+  ],
+  [
     "teacher.submissions-bulk-link.post",
     "POST",
     `/api/v1/teacher/assignments/${ID}/submissions-bulk-link`,
