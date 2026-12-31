@@ -16,6 +16,8 @@ import { readOdt } from "../../server/import/odt/index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",

@@ -134,7 +134,7 @@ function blockText(block: ExportBlock): BlockText {
     case "quote":
       return { size: BODY_SIZE, lines: [piecesOf(block.runs)], indent: 24 };
     case "code":
-      return { size: BODY_SIZE - 1, lines: [...block.lines, block.caption].map(plain), indent: 12 };
+      return { size: BODY_SIZE - 1, lines: codeLines(block), indent: 12 };
     case "box":
       return {
         size: BODY_SIZE,
@@ -175,6 +175,15 @@ export type Piece = {
 
 /** One step of the indent of a paragraph (v5): 360 twips, as in the DOCX. */
 const INDENT_STEP = 18;
+
+/** In a block with highlighted lines each line has a margin mark: "> " on the highlighted ones. */
+function codeLines(block: Extract<ExportBlock, { kind: "code" }>): Piece[][] {
+  const { highlighted } = block;
+  const lines = highlighted
+    ? block.lines.map((line, i) => `${highlighted.has(i + 1) ? "> " : "  "}${line}`)
+    : block.lines;
+  return [...lines, block.caption].map(plain);
+}
 
 /** The font of the PDF has no "☒"; a finished task prints as "☑", which it draws without colour. */
 const markerText = (block: Extract<ExportBlock, { kind: "bullet" | "ordered" }>): string =>

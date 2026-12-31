@@ -156,6 +156,8 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
   ([block, fields]) => [[block], fields],
 );
 
+const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "role"]];
+
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
  * v5 §11.1 t. 8). The browser's editor has neither `content` of a footnote
@@ -167,7 +169,8 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * together) with it or after it: a schema that has them lacks nothing but
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
- * fields of lists and sections. A field added to v5 gets its own entries here, not a choice with
+ * fields of lists and sections. The further fields of a code block (§2.26)
+ * came last: every schema before them lacks them. A field added to v5 gets its own entries here, not a choice with
  * every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
@@ -187,7 +190,9 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .concat([[...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, CITATION_PURPOSE])
     .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
-    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
+    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked])
+    .map((lacked) => [...lacked, CODE_EXTRAS])
+    .concat([[FOOTNOTE_CONTENT], []]),
 };
 
 const schemas = new Map<RichSchemaVersion, Schema>();
@@ -285,7 +290,11 @@ function richSchema(version: RichSchemaVersion): Schema {
       ),
       quote: textBlock("inline*", layout),
       codeBlock: {
-        ...textBlock("text*", ["caption", "language"]),
+        ...textBlock("text*", [
+          "caption",
+          "language",
+          ...(v5 ? ["highlightLines", "origin", "role"] : []),
+        ]),
         code: true,
         marks: "paste imported",
       },

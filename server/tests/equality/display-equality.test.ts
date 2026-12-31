@@ -196,6 +196,8 @@ const SNAPSHOT_INPUT: ExportSnapshotInput = {
 /** Export words; in production they come from the message catalogue (locales/merlin.ts). */
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",

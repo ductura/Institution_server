@@ -1323,6 +1323,7 @@ const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
   ["bulletItem", withOptional("bulletItem", ["listStyle", "marker", "checked", "layout"])],
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
   ["quote", withOptional("quote", ["layout"])],
+  ["codeBlock", withOptional("codeBlock", ["highlightLines", "origin", "role"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
   ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
 ]);
@@ -1512,6 +1513,9 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
   if (type === "codeBlock") {
     if (nodeAttrs.caption === null) delete nodeAttrs.caption;
     if (nodeAttrs.language === null) delete nodeAttrs.language;
+    for (const field of ["highlightLines", "origin", "role"]) {
+      if (nodeAttrs[field] === null) delete nodeAttrs[field];
+    }
   }
   // Field values are counted here and judged by the validator below.
   spend(budget, JSON.stringify(nodeAttrs)?.length ?? 0, `${path}.attrs`);

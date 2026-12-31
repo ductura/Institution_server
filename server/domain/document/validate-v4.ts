@@ -14,6 +14,7 @@
 
 import { isPlainObject } from "../json/index.ts";
 import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
+import { validateCodeExtras } from "./validate-code-v5.ts";
 import {
   BOX_KINDS,
   CODE_LANGUAGES,
@@ -133,6 +134,10 @@ const BLOCK_FIELDS: ReadonlyMap<
       ["quote", new Set(["type", "id", "layout", "children"])],
       ["table", TABLE_FIELDS_V5],
       ["image", IMAGE_FIELDS_V5],
+      [
+        "codeBlock",
+        new Set([...BLOCK_FIELDS_V4.get("codeBlock")!, "highlightLines", "origin", "role"]),
+      ],
     ]),
   ],
 ]);
@@ -321,6 +326,19 @@ function validateBlock(
   const section = has("section")
     ? validateSection(raw.section, `${path}.section`, errors)
     : undefined;
+  // v5 §2.26, likewise: in v4 and on another block the fields are UNKNOWN_FIELD above.
+  const code =
+    type === "codeBlock" && fields.has("role")
+      ? validateCodeExtras(
+          raw,
+          path,
+          (children as TextNodeV4[])
+            .map((child) => child.text)
+            .join("")
+            .split("\n").length,
+          errors,
+        )
+      : {};
   if (id === null || errors.length > before) {
     return null;
   }
@@ -342,6 +360,7 @@ function validateBlock(
         children: children as TextNodeV4[],
         ...(Object.hasOwn(raw, "language") ? { language: language as CodeLanguage } : {}),
         ...(caption !== undefined ? { caption } : {}),
+        ...code,
       };
     case "paragraph":
       return {

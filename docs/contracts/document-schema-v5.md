@@ -29,7 +29,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 - `schemaVersion` je JSON broj `5`; ključevi, `cover` i granica od 2 MiB kao u v4, a `sources` kao u v4 osim odjeljka 2.12.
 - `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` s istim skupom blokova kao `4`. Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
-- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`, a za `purpose` iz 2.13 `CITATION_PURPOSE_INVALID`, a za 2.12.1 `SOURCE_DATE_INVALID`, `SOURCE_INTERVIEWER_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
+- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`, a za `purpose` iz 2.13 `CITATION_PURPOSE_INVALID`, a za 2.12.1 `SOURCE_DATE_INVALID`, `SOURCE_INTERVIEWER_INVALID`, a za 2.26 `CODE_HIGHLIGHT_INVALID`, `CODE_ORIGIN_INVALID`, `CODE_ROLE_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
 
 ## 2. Nova polja
@@ -456,6 +456,20 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 - U bloku koda daje `CODE_CONTENT_INVALID` (ondje je novi redak dio koda), a u `content` fusnote `FOOTNOTE_CONTENT_INVALID`.
 - Dva teksta s istim oznakama smiju stajati jedan do drugoga kad je između njih prijelom.
 - U dokumentu v4 i ranije daje `INLINE_TYPE_INVALID`.
+
+### 2.26 Blok koda: istaknuti retci, podrijetlo i uloga (`highlightLines`, `origin`, `role`)
+
+Tri izborna polja na `codeBlock`. Bez njih zapis i otisci ostaju isti; u v4 i na drugom bloku daju `UNKNOWN_FIELD`.
+
+| Polje            | Oblik                                                                                                                                                  | Šifra                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| `highlightLines` | 1 do 50 raspona `{ from, to }`; retci od 1, oba kraja uključena, `from` ≤ `to`, uzlazno bez preklapanja, unutar broja redaka bloka                     | `CODE_HIGHLIGHT_INVALID` |
+| `origin`         | `{ fileName?, fromLine, toLine }`; 1 ≤ `fromLine` ≤ `toLine` ≤ 1 000 000; `fileName` je uredan tekst do 255 znakova bez `/` i `\` (ime, nikad putanja) | `CODE_ORIGIN_INVALID`    |
+| `role`           | `"output"`, `"before"` ili `"after"`; izostavljeno znači običan kod                                                                                    | `CODE_ROLE_INVALID`      |
+
+- Raspon `origin` ne mora odgovarati broju redaka bloka.
+- Usporedba su susjedni blokovi `before` pa `after`. Dodani i uklonjeni retci računaju se iz teksta i ne spremaju se.
+- U izvozu natpis dobiva npr. „ (Poslije; zbroj.py, redci 10–12)”. Istaknuti redak u DOCX-u i ODT-u ima crtu slijeva i sivu podlogu, a u PDF-u oznaku `> ` na početku, pa se vidi i u crno-bijelom ispisu.
 
 ## 3. Oznake teksta koje dodaje v5
 

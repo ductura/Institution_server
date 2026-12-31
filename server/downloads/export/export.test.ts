@@ -21,6 +21,8 @@ import { orderedMarker } from "./model.ts";
 
 const LABELS: ExportLabels = {
   listing: "Listing",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Table",
   image: "Figure",
   source: "Source:",

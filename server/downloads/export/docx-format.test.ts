@@ -20,6 +20,8 @@ import {
 
 const LABELS: ExportLabels = {
   listing: "Ispis koda",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",

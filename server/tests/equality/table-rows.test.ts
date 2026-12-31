@@ -19,6 +19,8 @@ import { A4_PAGE, buildExportModel, renderDocx, type ExportLabels } from "../../
 const COVER = { institution: "", unit: "", workType: "", student: "Demo", mentor: "" };
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",

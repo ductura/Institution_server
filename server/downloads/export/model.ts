@@ -16,7 +16,9 @@ import type {
   CitationWords,
   ExportCitations,
   RichDocument,
+  CodeBlockNodeV5,
   CodeLanguage,
+  CodeRole,
   ParagraphNodeV5,
   HeadingLevel,
   ImageCrop,
@@ -37,6 +39,9 @@ import type {
 /** Words printed by the export; the caller takes them from the message catalogue. */
 export type ExportLabels = {
   readonly listing: string;
+  /** Printed for the `role` of a code block, and before the lines of its `origin`. */
+  readonly codeRoles: Readonly<Record<CodeRole, string>>;
+  readonly codeLines: string;
   readonly boxes: Readonly<Record<BoxKind, string>>;
   readonly table: string;
   readonly image: string;
@@ -156,6 +161,8 @@ type BlockShape =
       readonly lines: readonly string[];
       readonly language?: CodeLanguage;
       readonly caption: string;
+      /** Numbers of the highlighted lines, from 1 (v5 §2.26). */
+      readonly highlighted?: ReadonlySet<number>;
     }
   | {
       readonly kind: "box";
@@ -431,6 +438,26 @@ function sourceOf(label: string, source: string): string {
   return start === word ? source.trimStart() : `${label} ${source}`;
 }
 
+/** " (Prije; program.py, redci 3–10)", or nothing for a block without `role` and `origin`. */
+function codeAbout({ role, origin }: CodeBlockNodeV5, labels: ExportLabels): string {
+  const parts: string[] = [];
+  if (role) parts.push(labels.codeRoles[role]);
+  if (origin) {
+    const lines = `${labels.codeLines} ${origin.fromLine}–${origin.toLine}`;
+    parts.push(origin.fileName === undefined ? lines : `${origin.fileName}, ${lines}`);
+  }
+  return parts.length === 0 ? "" : ` (${parts.join("; ")})`;
+}
+
+function highlightedOf({ highlightLines }: CodeBlockNodeV5) {
+  if (!highlightLines) return {};
+  const highlighted = new Set<number>();
+  for (const { from, to } of highlightLines) {
+    for (let line = from; line <= to; line += 1) highlighted.add(line);
+  }
+  return { highlighted };
+}
+
 function layoutOf(node: ParagraphNodeV5): Layout {
   return {
     ...(node.align !== undefined ? { align: node.align } : {}),
@@ -592,7 +619,8 @@ export function buildExportModel(
         break;
       case "codeBlock": {
         listings += 1;
-        const caption = `${labels.listing} ${listings}.${node.caption ? ` ${node.caption}` : ""}`;
+        const about = codeAbout(node, labels);
+        const caption = `${labels.listing} ${listings}.${node.caption ? ` ${node.caption}` : ""}${about}`;
         const lines = node.children
           .map((c) => c.text)
           .join("")
@@ -601,6 +629,7 @@ export function buildExportModel(
           kind: "code",
           lines,
           ...(node.language ? { language: node.language } : {}),
+          ...highlightedOf(node),
           caption,
           ...anchored(node.id, labels.listing, listings),
         });

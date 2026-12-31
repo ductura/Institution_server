@@ -646,6 +646,17 @@ const StructuredChangeBlock = Type.Union([
     text: Type.String(),
     language: Type.Optional(Type.String()),
     caption: Type.Optional(Type.String()),
+    highlightLines: Type.Optional(Type.Array(closed({ from: Type.Integer(), to: Type.Integer() }))),
+    origin: Type.Optional(
+      closed({
+        fileName: Type.Optional(Type.String()),
+        fromLine: Type.Integer(),
+        toLine: Type.Integer(),
+      }),
+    ),
+    role: Type.Optional(
+      Type.Union([Type.Literal("output"), Type.Literal("before"), Type.Literal("after")]),
+    ),
     change: StructuredChange,
     blockId: BlockId,
   }),
