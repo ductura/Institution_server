@@ -1,4 +1,5 @@
 // RIS (Zotero "RIS", Mendeley "RIS"): reading and writing. Pure: no I/O.
+import { noteLines, readAdded } from "./added-read.ts";
 import { addedFormOf, ownFields } from "./added-types.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
 import { authorResult, cleanText, isoDateOf, pagesOf, yearOf } from "./text.ts";
@@ -103,6 +104,16 @@ function neutralOf(record: RisRecord): Neutral {
   const end = first("EP");
   const range = pages === undefined ? undefined : end === undefined ? pages : `${pages}-${end}`;
   const serial = first("SN");
+  const notes = noteLines(all("N1"));
+  const added = readAdded("ris", {
+    type,
+    named: notes.get("type"),
+    text: ({ ris, bibtex }) =>
+      (ris === null ? cleanText(notes.get(bibtex) ?? "") : first(ris)) || undefined,
+    // The interviewers stand where the editors do and were read, and judged, with them.
+    people: () => ({ persons: editors, lost: false }),
+    year: () => yearOf(first("PY", "Y1")),
+  });
   return {
     kind,
     lost,
@@ -127,6 +138,7 @@ function neutralOf(record: RisRecord): Neutral {
     edition: first("ET"),
     translators,
     translatorLost,
+    added,
   };
 }
 
