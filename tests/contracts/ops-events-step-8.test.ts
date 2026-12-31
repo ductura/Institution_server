@@ -315,6 +315,7 @@ import {
   createWorkExportWithUncitedRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
+  createVerifiedSheetXlsxRouteFor,
   createWorkExportSlidesRouteFor,
   createWorkInterviewPdfRouteFor,
   createWorkInterviewRoutesFor,
@@ -919,6 +920,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createWorkPageShapeRouteFor", () => [createWorkPageShapeRouteFor(STAND_IN)]],
   ["createSheetCsvRouteFor", () => [createSheetCsvRouteFor(STAND_IN)]],
   ["createSheetXlsxRouteFor", () => [createSheetXlsxRouteFor(STAND_IN)]],
+  ["createVerifiedSheetXlsxRouteFor", () => [createVerifiedSheetXlsxRouteFor(STAND_IN)]],
   [
     "createWorkExportSlidesRouteFor",
     () => [createWorkExportSlidesRouteFor(STAND_IN, {}, process.cwd())],

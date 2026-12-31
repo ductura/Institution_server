@@ -2,6 +2,8 @@
 // work id, the closed query, the one statement and its parameters, the same bytes
 // for the same version, a text work and another's work as the same 404, and every
 // failure as the contract's. Every value is invented.
+import { createHash } from "node:crypto";
+
 import { afterEach, expect, it, vi } from "vitest";
 
 import { withRefs } from "../../../test-support/work-ref/index.ts";
@@ -31,6 +33,8 @@ const SHEET = {
     },
   ],
 };
+// SHA-256 of the JCS of SHEET, independently of the workbook renderer.
+const SHEET_SHA256 = "dd5444c9af913ac127464e1d85de50e2c2ae7f5699092dd6001bf74bf3f6752e";
 const FOUND = {
   outcome: "found",
   revision: "3",
@@ -65,7 +69,10 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createSheetXlsxRoute(createWorkExportReader(withRefs(withActor)))],
+    routes: [
+      createSheetXlsxRoute(createWorkExportReader(withRefs(withActor))),
+      createSheetXlsxRoute(createWorkExportReader(withRefs(withActor)), true),
+    ],
   });
   const url = (path = DOCUMENT, search = "") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/export/xlsx${search}`;
@@ -85,13 +92,22 @@ it("answers the .xlsx with the computed formula and the same bytes twice", async
   expect(first.status).toBe(200);
   expect(first.headers.get("content-type")).toBe(XLSX);
   expect(first.headers.get("content-disposition")).toBe('attachment; filename="rad.xlsx"');
-  expect(first.headers.get("x-export-sheet-sha256")).toMatch(/^[0-9a-f]{64}$/);
+  expect(first.headers.get("x-export-sheet-sha256")).toBe(SHEET_SHA256);
   const bytes = Buffer.from(await first.arrayBuffer());
+  const contentDigest = `sha-256=:${createHash("sha256").update(bytes).digest("base64")}:`;
+  expect(first.headers.has("content-digest")).toBe(false);
   expect(bytes.subarray(0, 4).toString("hex")).toBe("504b0304");
   expect(bytes.toString("latin1")).toContain("<f>SUM(A1:A2)</f><v>5</v>");
   const second = await get(url());
+
   expect(Buffer.from(await second.arrayBuffer()).equals(bytes)).toBe(true);
   expect(spy.mock.calls[0]?.[1]).toEqual([DOCUMENT, null]);
+  const checked = await get(url(DOCUMENT, "/verified?versionId=3"));
+  expect(checked.status).toBe(200);
+  expect(checked.headers.get("content-digest")).toBe(contentDigest);
+  expect(checked.headers.get("x-export-sheet-sha256")).toBe(SHEET_SHA256);
+  expect(Buffer.from(await checked.arrayBuffer()).equals(bytes)).toBe(true);
+  expect(spy.mock.calls[2]?.[1]).toEqual([DOCUMENT, 3]);
 });
 
 it("passes versionId as the revision and refuses a row of another revision", async () => {
@@ -141,4 +157,15 @@ it("answers the database's failures and an unreadable spreadsheet as the contrac
     expect(await problem(await get(url()))).toEqual(expected);
   }
   quiet.mockRestore();
+});
+
+it("requires a session and one valid revision before reading the verified workbook", async () => {
+  const { url, spy } = await serve([FOUND]);
+  const path = url(DOCUMENT, "/verified");
+  expect(await problem(await get(path + "?versionId=3", null))).toEqual([401, "unauthorized"]);
+  for (const search of ["", "?versionId=0", "?versionId=3&versionId=4", "?versionId=3&other=1"]) {
+    expect(await problem(await get(path + search))).toEqual([422, "invalid_input"]);
+  }
+  expect(spy).not.toHaveBeenCalled();
+  expect(await problem(await get(path + "?versionId=4"))).toEqual([503, "unavailable"]);
 });

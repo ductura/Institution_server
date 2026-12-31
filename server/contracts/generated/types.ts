@@ -5678,6 +5678,13 @@ export type Operations = {
     success: { status: 200; body: Blob; headers: { "content-disposition"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
+  "work.export-sheet-xlsx-verified.get": {
+    params: { "documentId": string };
+    query: { "versionId": string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-sheet-sha256"?: string; "content-digest"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.export-sheet-xlsx.get": {
     params: { "documentId": string };
     query: { "versionId"?: string };
