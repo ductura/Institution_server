@@ -380,3 +380,82 @@ it.each([
     }
   },
 );
+
+// ED-POB-36-SRV: the comments go to the student who sent the file, in the answers to the file alone.
+describe("the comments of the DOCX", () => {
+  const AUTHOR = "Izmišljena Osoba";
+  const COMMENTED = docx(
+    `<w:p><w:commentRangeStart w:id="1"/>${text("Rečenica")}<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r></w:p>`,
+    {
+      "word/_rels/document.xml.rels": strToU8(
+        `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId5" Type="${REL}/comments" Target="comments.xml"/><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/></Relationships>`,
+      ),
+      "word/comments.xml": strToU8(
+        `${HEAD}<w:comments ${W}><w:comment w:id="1" w:author="${AUTHOR}" w:initials="IOX" w:date="2026-03-04T05:06:07Z"><w:p>${text("Pojasni ovo.")}</w:p></w:comment></w:comments>`,
+      ),
+    },
+  );
+  type Commented = Preview & { comments?: { nodeId: string }[]; commentsUnread?: unknown };
+
+  it("come with the id of their block in the same answer and are not stored", async () => {
+    store.mockResolvedValue(STORED);
+    for (const [route, contract] of [
+      ["review", REVIEW],
+      ["preview-lists", CONTRACT],
+    ] as const) {
+      query.mockClear();
+      const body = (await (await send(route, COMMENTED)).json()) as Commented;
+      expect(Value.Check(contract.responses[0]!.body!, body)).toBe(true);
+      const block = body.content.nodes.find((node) => JSON.stringify(node).includes("Rečenica"))!;
+      expect(body.comments).toEqual([
+        { nodeId: block.id, quote: "Rečenica", text: "Pojasni ovo.", shortened: false },
+      ]);
+      expect(body.commentsUnread).toEqual([]);
+      // Nothing of a comment reaches the database or the store.
+      const sent = JSON.stringify([query.mock.calls, store.mock.calls]);
+      expect(sent).not.toContain("Pojasni");
+      expect(sent).not.toContain(AUTHOR);
+    }
+  });
+
+  it("carry no author, initials or date, and no other preview has them", async () => {
+    store.mockResolvedValue(STORED);
+    const logged = [
+      vi.spyOn(console, "error").mockImplementation(() => {}),
+      vi.spyOn(console, "log").mockImplementation(() => {}),
+    ];
+    for (const route of ["review", "preview-lists", "preview", "preview-images"]) {
+      const response = await send(route, COMMENTED);
+      expect(response.status).toBe(200);
+      const answer = await response.text();
+      for (const personal of [AUTHOR, "IOX", "2026-03-04"]) expect(answer).not.toContain(personal);
+      expect(answer.includes("Pojasni ovo.")).toBe(route === "review" || route === "preview-lists");
+    }
+    store.mockRejectedValue(new Error("izmišljena greška pohrane"));
+    expect((await send("preview-lists", COMMENTED)).status).toBe(503);
+    const lines = JSON.stringify(logged.map((spy) => spy.mock.calls));
+    expect(lines).not.toContain(AUTHOR);
+    expect(lines).not.toContain("Pojasni");
+    logged.forEach((spy) => spy.mockRestore());
+  });
+
+  it("reach nobody the gate refuses, as a teacher or a mentor of the work", async () => {
+    for (const route of ["review", "preview-lists"]) {
+      query.mockReset().mockResolvedValue({ rows: [{ outcome: "not_allowed" }], rowCount: 1 });
+      const response = await send(route, COMMENTED);
+      expect(response.status).toBe(403);
+      expect(await response.text()).not.toContain("Pojasni");
+    }
+    // The three answers for the student who owns the work are the only ones with the field.
+    const carrying = ROUTES.filter((route) =>
+      route.responses.some((answer) =>
+        JSON.stringify(answer.body ?? {}).includes("commentsUnread"),
+      ),
+    );
+    expect(carrying.map(({ id, access }) => [id, access])).toEqual([
+      ["work.imports.post", "student_owner"],
+      ["work.imports.preview-lists.post", "student_owner"],
+      ["work.imports.review.post", "student_owner"],
+    ]);
+  });
+});

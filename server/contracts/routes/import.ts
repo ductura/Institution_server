@@ -6,8 +6,12 @@ import {
   ImportFileNameV1,
   ImportOmittedV2,
   ImportTraceV1,
+  IMPORT_COMMENT_UNREAD,
   IMPORT_OMITTED_KINDS_V2,
   IMPORT_TRACE_KINDS_V1,
+  MAX_IMPORT_COMMENT_QUOTE,
+  MAX_IMPORT_COMMENT_TEXT,
+  MAX_IMPORT_COMMENTS,
   MAX_IMPORT_RAW_BYTES,
   SHA256_HEX_PATTERN,
   UUID_V4_PATTERN,
@@ -102,6 +106,52 @@ const previewRequest = {
   body: closed(fileFields),
 } as const;
 
+/**
+ * ED-POB-36-SRV: the comments of the DOCX for the student who sent it, in the answers to
+ * the file alone: the import, the review and the preview with lists. No other route carries them and
+ * nothing stores them. No author, initials or date (K8).
+ */
+const importComments = {
+  comments: Type.Optional(
+    Type.Array(
+      closed({
+        nodeId: Type.Union([Type.String({ pattern: UUID_V4_PATTERN }), Type.Null()], {
+          description:
+            "the id of the block of content the comment starts in (the table for a comment in a cell); null when it stands in none, as in a header or a footnote",
+        }),
+        quote: Type.Union(
+          [Type.String({ minLength: 1, maxLength: MAX_IMPORT_COMMENT_QUOTE }), Type.Null()],
+          { description: "the commented text; null when the comment has none" },
+        ),
+        text: Type.String({
+          minLength: 1,
+          maxLength: MAX_IMPORT_COMMENT_TEXT,
+          description: "plain text, paragraphs joined by a line feed; never markup",
+        }),
+        shortened: Type.Boolean({ description: "whether text or quote was cut" }),
+      }),
+      {
+        maxItems: MAX_IMPORT_COMMENTS,
+        description:
+          "Since API 1.533.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
+      },
+    ),
+  ),
+  commentsUnread: Type.Optional(
+    Type.Array(
+      closed({
+        reason: Type.Union(IMPORT_COMMENT_UNREAD.map((reason) => Type.Literal(reason))),
+        count: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+      }),
+      {
+        maxItems: IMPORT_COMMENT_UNREAD.length,
+        description:
+          "Since API 1.533.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
+      },
+    ),
+  ),
+};
+
 export const workImportsPost = defineRoute({
   id: "work.imports.post",
   method: "POST",
@@ -130,6 +180,7 @@ export const workImportsPost = defineRoute({
         fileFormat: Type.Union([Type.Literal("docx"), Type.Literal("pdf")]),
         content: ImportContentV2,
         traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
+        ...importComments,
         rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
         fileName: ImportFileNameV1,
         baseRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
@@ -448,6 +499,7 @@ export const workImportsPreviewListsPost = defineRoute({
         omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
         rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
         fileName: ImportFileNameV1,
+        ...importComments,
       }),
     },
   ],

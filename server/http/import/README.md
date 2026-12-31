@@ -8,6 +8,8 @@
 
 `POST /api/v1/works/{documentId}/imports/review` (`work.imports.review.post`, UVOZ-PREGLED-BEZ-SLIKA-SRV): pregled s popisima prije odluke studenta. Ruta nema spremište slika, pa ne zapisuje ništa i svaku sliku broji u `omitted`; spremanje slika ostaje na `work.imports.preview-lists.post`. Jedina javlja i `formattingOmitted`, izostavljeno oblikovanje po vrsti (UVOZ-IZOSTAVLJENO-SRV).
 
+Komentari iz DOCX-a (ED-POB-36-SRV): `work.imports.post`, `work.imports.review.post` i `work.imports.preview-lists.post` vraćaju studentu `comments` i `commentsUnread`, tekst i mjesto bez autora, inicijala i datuma. Samo su u tom odgovoru: u bazu, manifest i log ne idu ([pregled uvoza](../../../docs/contracts/import-preview-v4.md), „Komentari iz Worda”).
+
 Granica veličine po fakultetu i vrsti rada (`size-limits.ts`, UVOZ-VECI-PROJEKTNI-SRV): nakon vrata (pa je tuđi rad i dalje 404 bez ikakvog čitanja granice) `work.imports.post` i `work.imports.preview.post` čitaju slug ustanove i vrstu rada (`server/database/import`) i datoteku fakulteta `config/faculties/<slug>/import-limits.json`. Datoteka veća od granice je 413 `body_too_large`, točno granica prolazi; neuspjelo čitanje je 503. Isto vrijedi za slike na `work.attachments.post` (`forImage`). Bez datoteke fakulteta vrijedi gornja granica ugovora i baze (2 MiB dokument, 5 MiB slika), pa se ponašanje ne mijenja. Granica nikad nije iznad gornje; viša vrijednost (npr. za projektni rad) ostaje zapisana i vrijedi kad se gornja granica podigne ugovorom i migracijom.
 
 ## Studio

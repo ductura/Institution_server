@@ -123,3 +123,16 @@ Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, co
 Dio teksta je neprekinut niz istog oblikovanja unutar odlomka, koliko god ga Word razlomio. Izgled se čita kao u Wordu: iz samog teksta, pa stila znaka, stila odlomka i zadanih postavki datoteke; veličina, uvlaka i prijelom broje se samo kad su zadani izravno. Izgled koji naslovu, citatu i poveznici daje njihov stil ne broji se, osim kad stil skriva tekst; u fusnoti se izgled citata broji, jer ondje citata nema. Fusnota ili tablica izostavljena u cijelosti ostaje u `omitted` i njezino se oblikovanje ne broji dvaput.
 
 Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boje, stil tablice) i oblik oznake popisa sveden na najbliži.
+
+## Komentari iz Worda: `comments` i `commentsUnread` (ED-POB-36-SRV)
+
+Od ugovora API-ja 1.533.0 student uz uvezeni DOCX dobiva i komentare iz njega, da ih WEB pokaže kao zadatke. Polja su u odgovorima triju ruta: `work.imports.post`, `work.imports.review.post` i `work.imports.preview-lists.post`. Druge rute ih nemaju, a sve tri otvara samo student vlasnik rada; nastavnik i mentor ih ne dobivaju.
+
+- `comments: [{ nodeId, quote, text, shortened }]`: najviše 200, redom kojim stoje u tekstu; oni bez mjesta su na kraju.
+  - `nodeId` je id bloka iz `content` **istog** odgovora u kojem komentar počinje (za ćeliju tablice id tablice; u dokumentu v2, gdje tablica postaje odlomke, id odlomka). `null` je za komentar koji ne stoji ni u jednom bloku, npr. u zaglavlju ili fusnoti. Komentar u praznom odlomku pripada sljedećem bloku.
+  - `quote` je komentirani tekst, do 300 znakova, ili `null`.
+  - `text` je tekst komentara, 1 do 2000 znakova, odlomci odvojeni znakom novog retka. Uvijek je običan tekst: WEB ga ne tumači kao oznake ni poveznice.
+  - `shortened` kaže da je `text` ili `quote` skraćen.
+- `commentsUnread: [{ reason, count }]`: komentari kojih u popisu nema, svaki razlog najviše jednom: `empty` (bez teksta), `limit` (preko granice broja ili nedopušten tekst), `reply` (odgovor na komentar), `resolved` (u Wordu označen kao riješen).
+
+Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, ni u logu. Poslužitelj komentare ne sprema: nisu u sadržaju rada, manifestu, hashevima, predaji, izvozu ni reprodukciji, a trag i `omitted` i dalje nose samo broj. Zato ih WEB nakon uvoza čuva na uređaju; ponovljen zahtjev s istom datotekom vraća iste komentare. Za PDF polja nema, a nema ih ni odgovor starijeg poslužitelja.

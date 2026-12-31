@@ -44,6 +44,7 @@ import {
   requestIds,
   seededUuid,
   type ImageAttachment,
+  type ImportComments,
 } from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { type ImportImageStore, withoutMetadata } from "../attachments/index.ts";
@@ -162,6 +163,12 @@ async function refusedBySize(
   return true;
 }
 
+/** ED-POB-36-SRV: the comments of the DOCX as the answers publish them. */
+const commentFields = ({ comments, unread }: ImportComments) => ({
+  comments,
+  commentsUnread: unread,
+});
+
 export function createImportPostRoute(
   imports: Imports,
   sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
@@ -198,6 +205,7 @@ export function createImportPostRoute(
             })
           : prepareDocxImport({
               ...input,
+              withComments: true,
               ...importId,
               ...(ids === undefined ? {} : { uuid: seededUuid(ids.idSeed) }),
             });
@@ -236,6 +244,9 @@ export function createImportPostRoute(
           fileFormat: preview.manifest.fileFormat,
           content: preview.content,
           traces: preview.manifest.fileFormat === "docx" ? preview.manifest.traces : [],
+          // ED-POB-36-SRV: for the student who sent the file, in this answer alone. The stored
+          // manifest has none; a PDF has none to read.
+          ...("comments" in preview ? commentFields(preview.comments) : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
           baseRevision: stored.baseRevision,
@@ -367,6 +378,8 @@ function previewRoute(
           omitted: preview.omitted,
           // Only the review publishes it: the other previews have a closed answer without it.
           ...(contract === REVIEW_CONTRACT ? { formattingOmitted: preview.formattingOmitted } : {}),
+          // Only the student who sent the file gets them, in this answer alone: nothing stores them.
+          ...(withLists ? commentFields(preview.comments) : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
         });
