@@ -158,6 +158,8 @@ describe("route inventory", () => {
       "work.source-notes.post: app/api/works/[id]/sources/[sourceId]/notes/route.ts is not in the inventory",
       "work.source-notes.patch: app/api/works/[id]/sources/[sourceId]/notes/route.ts is not in the inventory",
       "work.source-notes.delete: app/api/works/[id]/sources/[sourceId]/notes/route.ts is not in the inventory",
+      "work.source-checks.post: app/api/works/[documentId]/sources/[sourceId]/checks/route.ts is not in the inventory",
+      "work.source-checks.get: app/api/works/[documentId]/source-checks/route.ts is not in the inventory",
       "work.source-annotations.get: app/api/works/[id]/sources/[sourceId]/annotations/route.ts is not in the inventory",
       "work.source-annotations.post: app/api/works/[id]/sources/[sourceId]/annotations/route.ts is not in the inventory",
       "work.source-annotations.patch: app/api/works/[id]/sources/[sourceId]/annotations/route.ts is not in the inventory",

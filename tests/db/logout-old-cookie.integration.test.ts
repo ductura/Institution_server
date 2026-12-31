@@ -290,6 +290,7 @@ import {
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
+  createSourceCheckRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createTextCheckConfigRoute,
@@ -4619,6 +4620,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // R-8: a work that is not the caller's is 404 before any catalogue is asked.
+  "work.source-checks.post": {
+    method: "POST",
+    path: `/api/v1/works/doc-izmisljeni-rad/sources/${WORK_SOURCE.id}/checks`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.source-checks.get": {
+    method: "GET",
+    path: "/api/v1/works/doc-izmisljeni-rad/source-checks",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-PDF-CITAC: only the student of the work; a live session without the
   // work gets 404, the old cookie 401.
   "work.source-annotations.get": {
@@ -6746,6 +6760,7 @@ const FACTORIES = [
   "createWorkSourceCheckRouteFor",
   "createWorkSourceExistenceRouteFor",
   "createSourceNotebookRoutesFor",
+  "createSourceCheckRoutesFor",
   "createSourceAnnotationRoutesFor",
   "createSourceProofRoutesFor",
   "createTextCheckConfigRoute",
@@ -7103,6 +7118,7 @@ const MOUNTED = [
   createWorkSourceCheckRouteFor(databases.main, process.env),
   createWorkSourceExistenceRouteFor(databases.main, process.env),
   ...createSourceNotebookRoutesFor(databases.main),
+  ...createSourceCheckRoutesFor(databases.main, ENV),
   ...createSourceAnnotationRoutesFor(databases.main),
   ...createSourceProofRoutesFor(databases.main),
   createTextCheckConfigRoute(databases.main),

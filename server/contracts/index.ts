@@ -84,6 +84,9 @@ import {
   citationCheckRoutes,
   studentRoutes,
   studentSourcesRoutes,
+  sourceCheckRoutes,
+  workSourceCheckPost,
+  workSourceChecksGet,
   sourceNotebookRoutes,
   sourceAnnotationRoutes,
   sourceProofsRoutes,
@@ -1002,7 +1005,7 @@ export {
   evidenceLogInclusionGet,
   evidenceLogKeysGet,
 } from "./routes/index.ts";
-export { sourceNotebookRoutes };
+export { sourceNotebookRoutes, workSourceCheckPost, workSourceChecksGet };
 export { SourceAnnotation, SourceAnnotations, sourceAnnotationRoutes } from "./routes/index.ts";
 export { teachingTeamRoutes };
 export { workTeamRoutes };
@@ -1325,6 +1328,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentRoutes,
   ...studentSourcesRoutes,
   ...sourceNotebookRoutes,
+  ...sourceCheckRoutes,
   ...sourceAnnotationRoutes,
   ...attachmentRoutes,
   ...sourceProofsRoutes,

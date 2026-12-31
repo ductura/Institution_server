@@ -2402,3 +2402,10 @@ export {
   createUnknownPrintVersionsCount,
   type UnknownPrintVersionsCount,
 } from "./worker-print-versions/index.ts";
+export {
+  createSourceChecks,
+  type SourceCheckOutcome,
+  type SourceCheckRecord,
+  type SourceChecks,
+  type SourceRetraction,
+} from "./source-checks/index.ts";

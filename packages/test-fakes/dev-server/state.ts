@@ -517,6 +517,8 @@ export type State = {
   /** LM-POPRAVI-SRV: Lekta's repair in the editor of the one faculty; null while never switched. */
   lektaEditorRepair: { enabled: boolean; changedAt: string } | null;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
+  /** R-8: the recorded checks of the sources of a work by "assignmentId:studentId", oldest first. */
+  sourceChecks: Map<string, Operations["work.source-checks.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
   consultationSlots: {
@@ -910,6 +912,7 @@ export function createState(
     lektaFacultyRequestQuota: new Map(),
     lektaEditorRepair: null,
     sourceNotes: new Map(),
+    sourceChecks: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
     consultationSlots: [],

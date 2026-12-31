@@ -111,6 +111,7 @@ import {
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
+  createSourceCheckRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
@@ -709,6 +710,8 @@ async function main(): Promise<void> {
       // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
       createWorkSourceExistenceRouteFor(databases.main, process.env),
       ...createSourceNotebookRoutesFor(databases.main),
+      // R-8: the recorded checks of the sources of a work.
+      ...createSourceCheckRoutesFor(databases.main, process.env),
       // SRV-PDF-CITAC: the student's annotations on the PDF of an own source.
       ...createSourceAnnotationRoutesFor(databases.main),
       ...createSourceProofRoutesFor(databases.main),

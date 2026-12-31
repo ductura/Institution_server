@@ -100,6 +100,7 @@ export {
   WorkSourceRecordV5,
   WorkSourceV5,
 } from "./student-sources.ts";
+export { sourceCheckRoutes, workSourceCheckPost, workSourceChecksGet } from "./source-checks.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {
   SourceAnnotation,

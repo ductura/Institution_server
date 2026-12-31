@@ -483,6 +483,7 @@ ALTER TABLE collaboration.anonymous_grading_key DISABLE TRIGGER anonymous_gradin
 ALTER TABLE collaboration.anonymous_work_label DISABLE TRIGGER anonymous_work_label_no_truncate;
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
+ALTER TABLE institution.source_check DISABLE TRIGGER source_check_no_truncate;
 ALTER TABLE institution.assignment_late_rule_change DISABLE TRIGGER assignment_late_rule_change_no_truncate;
 ALTER TABLE institution.assignment_source_rule_change DISABLE TRIGGER assignment_source_rule_change_no_truncate;
 SELECT is(
