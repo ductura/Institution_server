@@ -12,6 +12,7 @@ const check = (chartSource: object) =>
         type: "image",
         id: "11111111-1111-4111-8111-111111111111",
         attachmentId: "22222222-2222-4222-8222-222222222222",
+        attachmentSha256: "b".repeat(64),
         widthPercent: 50,
         align: "center",
         landscape: false,
@@ -40,6 +41,9 @@ describe("chartSource error columns and regression (ED-POB-140)", () => {
     { kind: "line", regression: "linear" },
     { kind: "scatter", regression: "cubic" },
   ])("refuses %o", (extra) => {
-    expect(check(extra).ok).toBe(false);
+    expect(check(extra)).toMatchObject({
+      ok: false,
+      errors: [{ path: "$.nodes[0].chartSource", code: "IMAGE_CHART_SOURCE_INVALID" }],
+    });
   });
 });
