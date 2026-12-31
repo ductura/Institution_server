@@ -286,6 +286,21 @@ describe("column widths and image description (contract v5)", () => {
     expect(doc.match(/r:embed="rIdI1"/gu)).toHaveLength(4);
   });
 
+  it.each(["bar", "line", "scatter", "pie"])(
+    "exports the picture of a %s chart as any other picture (v5 §2.7)",
+    (kind) => {
+      const bytes = png(120, 80);
+      const bound = { attachmentId: ATT, attachmentSha256: sha(bytes), title: "Graf" };
+      const chartSource = { kind, tableId: id(2), tableSha256: "0".repeat(64) };
+      const build = (attrs: object) =>
+        buildExportModel(v5(image(1, { ...bound, ...attrs })), LABELS, { kind: "legacy" });
+      const model = build({ chartSource });
+      expect(model).toEqual(build({}));
+      const parts = entries(renderDocx(model, COVER, undefined, new Map([[ATT, { bytes }]])));
+      expect(parts.get("word/document.xml")).toContain('r:embed="rIdI1"');
+    },
+  );
+
   it("describes the image with its own description, escaped, otherwise with the caption", () => {
     const png1 = png(4, 2);
     const attachment = { attachmentId: ATT, attachmentSha256: sha(png1), title: "Graf" };
