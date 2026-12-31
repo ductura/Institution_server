@@ -1,4 +1,4 @@
--- ED-NOV-05-SRV (20261231070000): the two records a student's work and an own earlier submitted work are compared
+-- ED-NOV-05-SRV (20261231100000): the two records a student's work and an own earlier submitted work are compared
 -- from. Only the student both works belong to reads them: a teacher, an administrator and another student read what
 -- is read for a work that does not exist (C-23). Every person, document, text and hash is invented
 -- (fixtures/institution.inc); everything is rolled back.

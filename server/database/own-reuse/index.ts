@@ -1,6 +1,6 @@
 // ED-NOV-05-SRV: the records of a student's own work and of one own work
 // submitted earlier, both or neither (app.read_own_reuse_sources,
-// 20261231070000). The database decides who may read; a teacher, another
+// 20261231100000). The database decides who may read; a teacher, another
 // student and an unknown work are the same not_found (C-23).
 import { isInstitutionId, isSha256Hex } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";

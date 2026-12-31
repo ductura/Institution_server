@@ -1,4 +1,4 @@
--- ED-NOV-16-SRV (20261231060000): which types of sources the instructions of an assignment allow, with a short
+-- ED-NOV-16-SRV (20261231090000): which types of sources the instructions of an assignment allow, with a short
 -- note, every value in force recorded with its time; nothing set means every type. Only the teacher of the
 -- assignment sets it and reads it back; a student of the assignment reads the same; anyone else reads the same
 -- not_found as for an assignment that does not exist (C-23). Only shown: nothing else in the database reads it.

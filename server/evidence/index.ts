@@ -134,6 +134,7 @@ export {
 } from "./own-reuse/index.ts";
 export {
   verifyCanonicalEvidencePayloadV2,
+  holdsOnlyWrittenSources,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
 export { verifyWorkSnapshot, workKindFields } from "./work-snapshot.ts";

@@ -7,4 +7,4 @@ Port za usporedbu rada s vlastitim ranije predanim radom (ED-NOV-05-SRV): zapisi
 - `not_text` (slajdovi ili tablica) doznaje samo vlasnik obaju radova.
 - Neispravan redak je `unavailable`, nikad djelomičan odgovor.
 
-Pristup provjerava `db/main/tests/559-own-reuse-sources.sql`, a rutu s portom `server/http/own-reuse/own-reuse.pg.integration.test.ts`.
+Pristup provjerava `db/main/tests/564-own-reuse-sources.sql`, a rutu s portom `server/http/own-reuse/own-reuse.pg.integration.test.ts`.

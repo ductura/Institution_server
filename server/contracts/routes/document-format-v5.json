@@ -68,6 +68,7 @@
   "underlineStyles": ["single", "double", "dotted", "dashed", "wavy"],
   "letterSpacingTwips": { "min": -40, "max": 200 },
   "layoutBlocks": ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
+  "hardBreakBlocks": ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
   "layoutNumbers": {
     "lineSpacing": { "min": 50, "max": 500 },
     "spaceBefore": { "min": 0, "max": 2880 },

@@ -98,7 +98,7 @@ it("refuses another site, a missing session and a malformed work before the data
   currentActor.mockRejectedValue(new Error("baza"));
   expect(await outcome(get(base))).toEqual([503, "unavailable"]);
   currentActor.mockResolvedValue({ userId: "osoba", institutionId: "ustanova" });
-  for (const path of [PATH.replace("novi-rad", "%20"), PATH.replace("raniji-rad", "a%00b")]) {
+  for (const path of [PATH.replaceAll("novi-rad", "%20"), PATH.replaceAll("raniji-rad", "a%00b")]) {
     expect(await outcome(get(base, {}, path))).toEqual([404, "not_found"]);
   }
   expect(readSources).not.toHaveBeenCalled();

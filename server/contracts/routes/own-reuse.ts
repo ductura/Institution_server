@@ -9,7 +9,7 @@ import { WorkId } from "./versions.ts";
 // the editor adds, row 32: no grade of similarity, only the author sees it). The
 // answer holds places and nothing that counts or grades them, and no route gives
 // it to a teacher. It is apart from work.similarity.*, which compares a work with
-// others. Database: app.read_own_reuse_sources (20261231070000).
+// others. Database: app.read_own_reuse_sources (20261231100000).
 
 /** The fewest words in a row that make a place. */
 export const OWN_REUSE_MIN_WORDS = 12;
