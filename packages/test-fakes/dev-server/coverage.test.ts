@@ -625,6 +625,10 @@ const IMPORT_INCOMPLETE: Step = {
   headers: ORIGIN,
   body: { format: "bibtex", text: "@book{k, title={Knjiga bez podataka}, edition={2. izdanje}}" },
 };
+const SAVE_ENTRY: Step = {
+  ...SAVE_INCOMPLETE,
+  path: `${STUDENT_ASSIGNMENT}/source-entries/${WORK_SOURCE.id}`,
+};
 const SOURCE_NOTES = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/notes`;
 const NOTE_ID = randomUUID();
 const ADD_NOTE: Step = {
@@ -3291,6 +3295,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: SOURCE_RECORDS, as: "student" },
   },
   "student.work-source-records.put": { request: SAVE_INCOMPLETE },
+  "student.work-source-entries.get": {
+    before: [SAVE_ENTRY],
+    request: { path: `${STUDENT_ASSIGNMENT}/source-entries`, as: "student" },
+  },
+  "student.work-source-entries.put": { request: SAVE_ENTRY },
   "student.work-sources.check.post": {
     before: [SAVE_SOURCE],
     request: {
@@ -3347,6 +3356,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.source-guidance-records.get": {
     before: [SAVE_INCOMPLETE],
     request: { path: `${TEACHER_WORK}/source-guidance-records`, as: "nastavnik" },
+  },
+  "teacher.source-guidance-entries.get": {
+    before: [SAVE_ENTRY],
+    request: { path: `${TEACHER_WORK}/source-guidance-entries`, as: "nastavnik" },
   },
   "teacher.source-recommendation.put": { request: RECOMMEND },
   "teacher.source-recommendation.delete": {

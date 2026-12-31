@@ -590,6 +590,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-FAK-04-SRV, ED-FAK-05-SRV (document-schema-v5.md 2.12.1): the list with every type of v5; Ductus has no such routes.
+  "app/api/student/assignments/[assignmentId]/source-entries/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/student/assignments/[assignmentId]/source-entries/[sourceId]/route.ts": {
+    methods: ["PUT"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
+  "app/api/teacher/works/[documentId]/source-guidance-entries/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   // SRV-7C (Ductus#2028, wave 7): the work's source list; Ductus has no such routes.
   "app/api/student/assignments/[assignmentId]/sources/route.ts": {
     methods: ["GET"],

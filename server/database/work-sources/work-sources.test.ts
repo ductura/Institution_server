@@ -168,6 +168,52 @@ describe("listRecords and saveRecord", () => {
     ]);
   });
 
+  it("reads the sources of every type apart, and says which have a style rule", async () => {
+    const added = {
+      id: SOURCE,
+      type: "caseLaw",
+      title: "Izmišljena presuda",
+      caseNumber: "I-1/24",
+    };
+    const rows = [HELD, { ...HELD, record: added }];
+    const { port, seen } = fake(rows, rows);
+    expect(await port.listEntries(TOKEN, ASSIGNMENT)).toMatchObject({
+      status: "read",
+      sources: [
+        {
+          record: INCOMPLETE,
+          missing: ["authors", "year", "place", "publisher"],
+          hasStyleRule: true,
+        },
+        { record: added, missing: ["court", "decisionDate"], hasStyleRule: false },
+      ],
+    });
+    expect(seen).toEqual([
+      { sql: expect.stringContaining("institution.work_source_entries("), values: [ASSIGNMENT] },
+    ]);
+    // The older list never takes such a row, even if the database gave one.
+    await expect(port.listRecords(TOKEN, ASSIGNMENT)).rejects.toThrow("invalid work source row");
+  });
+
+  it("saves an entry of a type the web reads, and refuses the others before the database", async () => {
+    const { port, seen } = fake([HELD]);
+    expect(
+      await port.saveEntry(TOKEN, { assignmentId: ASSIGNMENT, record: INCOMPLETE }),
+    ).toMatchObject({ status: "saved", source: { record: INCOMPLETE, hasStyleRule: true } });
+    expect(seen[0]?.sql).toContain("institution.save_work_source_entry(");
+    expect(seen[0]?.values).toEqual([ASSIGNMENT, expect.any(String), null, null, true, true]);
+    for (const type of ["thesis", "caseLaw", "film"]) {
+      const record = { ...INCOMPLETE, type };
+      expect(await port.saveEntry(TOKEN, { assignmentId: ASSIGNMENT, record })).toEqual({
+        status: "invalid_input",
+      });
+      expect(await port.saveRecord(TOKEN, { assignmentId: ASSIGNMENT, record })).toEqual({
+        status: "invalid_input",
+      });
+    }
+    expect(seen).toHaveLength(1);
+  });
+
   it("refuses a bad id and maps the refusals; a row that is no v5 source throws", async () => {
     const { port, seen } = fake(coded("ZD401"), coded("ZD403"), [
       { ...HELD, record: { ...INCOMPLETE, note: "x" } },
@@ -239,7 +285,7 @@ describe("listRecords and saveRecord", () => {
       await port.importRecord(TOKEN, { assignmentId: ASSIGNMENT, record: INCOMPLETE }),
     ).toMatchObject({ status: "saved", source: { id: SOURCE, record: INCOMPLETE } });
     expect(seen).toHaveLength(3);
-    expect(seen[1]?.sql).toContain("institution.work_source_records(");
+    expect(seen[1]?.sql).toContain("institution.work_source_entries(");
     expect(seen[2]?.sql).toContain("institution.save_work_source_record(");
     expect(seen[2]?.values.at(-1)).toBe(true);
   });

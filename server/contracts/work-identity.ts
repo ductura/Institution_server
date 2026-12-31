@@ -337,6 +337,7 @@ export const WORK_IDENTITY = {
     "teacher.reading-progress.get",
     "teacher.reading-progress.put",
     "teacher.returns-for-revision.post",
+    "teacher.source-guidance-entries.get",
     "teacher.source-guidance-records.get",
     "teacher.source-guidance.get",
     "teacher.source-proof-image.get",

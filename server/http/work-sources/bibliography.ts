@@ -79,8 +79,8 @@ async function serialized<T>(key: string, run: () => Promise<T>): Promise<T> {
  * caller's own source list only: an assignment the caller cannot reach is 404, as for the list
  * itself. The file is read in memory and never stored; the sources go in through the same
  * RPC as a source typed by hand (createWorkSources.importSource and importRecord). The export
- * holds every source of the list, the incomplete ones and those with fields only v5 has too
- * (ED-POB-26-SRV).
+ * holds every source of the list, the incomplete ones (ED-POB-26-SRV) and those of the types only
+ * v5 has (ED-FAK-04-SRV) too.
  */
 export function createWorkSourceBibliographyRoutesFor({
   withActor,
@@ -227,7 +227,7 @@ export function createWorkSourceBibliographyRoutesFor({
         const format = formatOf(request.url);
         if (!isBibliographyFormat(format)) return sendProblem(response, 422, "invalid_input");
         try {
-          const list = await workSources.listRecords(token, assignmentId);
+          const list = await workSources.listEntries(token, assignmentId);
           if (list.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
           if (list.status !== "read") return sendProblem(response, 404, "not_found");
           const text = serializeBibliography(

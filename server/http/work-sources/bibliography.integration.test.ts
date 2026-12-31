@@ -89,12 +89,12 @@ async function fixture(
       async query<R>(sql: string, values?: readonly unknown[]) {
         calls(sql, values);
         statements.push(sql);
-        if (/institution\.work_source(?:s|_records)\(/u.test(sql)) {
+        if (/institution\.work_source(?:s|_records|_entries)\(/u.test(sql)) {
           lists += 1;
           const other = beforeList?.(lists);
           if (other !== undefined) rows = [...rows, other];
           // The list as it was when the read began, however long the read takes.
-          const seen = sql.includes("work_source_records(")
+          const seen = /work_source_(?:records|entries)\(/u.test(sql)
             ? rows
             : rows.filter((row) => row.extended !== true);
           if (listDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, listDelayMs));
@@ -345,6 +345,17 @@ it("writes the list as a file of the format, empty list included, and refuses a 
   });
 });
 
+// ED-FAK-04-SRV: the list of the export is the one with every type.
+it("writes a source of a type only v5 has too", async () => {
+  const record = { id: uuidOf(1), type: "standard", title: "Norma", standardNumber: "HRN 690" };
+  const { download } = await fixture([stored(), stored({ id: uuidOf(1), record, undated: true })]);
+  const answer = await fetch(`${download}?format=ris`, { headers: { cookie: COOKIE } });
+  expect(await answer.json()).toMatchObject({
+    count: 2,
+    text: expect.stringMatching(/TY {2}- STAND\nTI {2}- Norma\nM1 {2}- HRN 690\nER/u),
+  });
+});
+
 it("two uploads of the same file at the same time add each source once", async () => {
   // The read of the list is slow, so without the queue both uploads would read an empty list.
   const { upload, calls } = await fixture([], undefined, 30);
@@ -469,7 +480,7 @@ it("re-reads the list under the work's lock for each entry: another session's sa
     expect(statements[0]).toContain(
       "pg_advisory_xact_lock(pg_catalog.hashtextextended('work_source:' || $1::uuid || ':' || app.current_user_id(), 0))",
     );
-    expect(statements[1]).toContain("institution.work_source_records(");
+    expect(statements[1]).toContain("institution.work_source_entries(");
     expect(statements.slice(2).every((sql) => sql.includes("save_work_source("))).toBe(true);
   }
 });

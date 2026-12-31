@@ -701,7 +701,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Samo jedna vrsta mjesta po izvoru: „čl. 5. st. 2.” piše se kao `article` s tekstom `5. st. 2.`.
 - Odsutno polje izvora znači „nedostaje”. Dokument ne razlikuje izvor koji stvarno nema autora ili godinu od nedovršenog zapisa.
 - DOI, ISBN, izdanje, prevoditelja i niz nijedan stil još ne ispisuje, kao ni datum pristupa i stranice izvan vrsta koje ih imaju u v4.
-- Dodane vrste (2.12.1) ispisuju samo dijelove iz tablice i `url`; stranice i ostala zajednička polja ne. Rute izvora dodane vrste još ne nose; dolaze u sljedećim PR-ovima.
+- Dodane vrste (2.12.1) ispisuju samo dijelove iz tablice i `url`; stranice i ostala zajednička polja ne. Rute `source-records`, `sources` i `source-guidance-records` dodane vrste izostavljaju i ne prepisuju; svih petnaest vrsta nose `source-entries` i `source-guidance-entries`. `hasStyleRule: false` u odgovoru znači da stil za vrstu nema pravilo, pa ispis ne slijedi pravilo stila ni fakulteta. Provjera izvora u katalogu, izvoz i uvoz literature dodane vrste još ne nose; dolaze u sljedećem PR-u.
 - Granice (uvlaka 5, devet razina) su vlasnikova odluka i izbor ugovora; nisu izmjerene na stvarnim radovima.
 - Uvlaka je broj koraka, ne mjera: širinu koraka određuje prikaz i izvoz (PR 3).
 - Zapis s poljem i bez njega daje dva hasha za isti prikaz (odjeljak 2.2), kao `level: 0` u v4.
