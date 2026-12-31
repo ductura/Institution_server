@@ -256,6 +256,8 @@ SELECT bag_eq(
             ('collaboration.create_suggestion(text,jsonb,text,text)'),
             ('collaboration.list_suggestions(text)'),
             ('collaboration.decide_suggestion(uuid,text)'),
+            ('collaboration.list_suggestions_v2(text)'),
+            ('collaboration.reject_suggestion(uuid,text)'),
             ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'),
             ('collaboration.bind_suggestion_application(text,bigint)'),
             ('collaboration.suggestion_origin_ranges(text,bigint)'),

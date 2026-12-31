@@ -191,6 +191,34 @@ describe("the PDF of a v5 work", () => {
     expect(justified.pdf.length).toBeLessThan(plain.pdf.length * 1.6);
   });
 
+  it("prints a finished and an open task, and the marker of the student", async () => {
+    const item = (n: number, more: object) => ({
+      type: "bulletItem",
+      id: uuid(n),
+      children: [text(`stavka ${n}`)],
+      ...more,
+    });
+    const { pdf, docx } = await files(
+      work([
+        item(1, { checked: true }),
+        item(2, { checked: false }),
+        item(3, { marker: "✓" }),
+        // A known limit of the contract: the font has no such character.
+        item(4, { marker: "☒" }),
+        item(5, {}),
+      ]),
+    );
+    expect((await page(pdf)).lines.map((line) => line.text)).toEqual([
+      "☑ stavka 1",
+      "☐ stavka 2",
+      "✓ stavka 3",
+      "? stavka 4",
+      "• stavka 5",
+    ]);
+    // Word has both boxes.
+    expect(Buffer.from(docx).toString("utf8")).toContain('w:lvlText w:val="☒"');
+  });
+
   it("gives the same bytes for the same work", async () => {
     const document = work([paragraph(1, [text(LONG, ["strike"])], { align: "justify" })]);
     const [a, b] = [await files(document), await files(document)];
