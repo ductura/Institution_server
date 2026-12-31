@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import pg from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   createActorReader,
@@ -66,6 +66,7 @@ const id = {
   petra: randomUUID(),
   ana: randomUUID(),
   ivo: randomUUID(),
+  lea: randomUUID(),
   marko: randomUUID(),
   k1: randomUUID(),
   z1: randomUUID(),
@@ -74,10 +75,13 @@ const id = {
 const tokens = {
   ana: randomBytes(32).toString("base64url"),
   ivo: randomBytes(32).toString("base64url"),
+  lea: randomBytes(32).toString("base64url"),
   vesna: randomBytes(32).toString("base64url"),
   petra: randomBytes(32).toString("base64url"),
   marko: randomBytes(32).toString("base64url"),
 };
+const students = ["ana", "ivo", "lea"] as const;
+type Student = (typeof students)[number];
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
 // The seed lives outside the repository, as the signer demands.
@@ -167,7 +171,7 @@ async function fixture(): Promise<void> {
      VALUES ($1, 'Fakultet A (test)', 5, '15 minutes')`,
     [id.a],
   );
-  const accounts: [string, string][] = (["adminA", "vesna", "petra", "ana", "ivo"] as const).map(
+  const accounts: [string, string][] = (["adminA", "vesna", "petra", ...students] as const).map(
     (name) => [id[name], name] as [string, string],
   );
   for (const [user, name] of accounts) {
@@ -177,7 +181,7 @@ async function fixture(): Promise<void> {
       [user, id.a, `sub-${name}-${suffix}`, `${name}-${suffix}@fak.invalid`],
     );
   }
-  for (const name of ["ana", "ivo", "vesna", "petra"] as const) {
+  for (const name of [...students, "vesna", "petra"] as const) {
     await q(
       `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
        VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
@@ -201,6 +205,7 @@ async function fixture(): Promise<void> {
      VALUES ($1, $2, 'Kolegij (test)', '2026/2027', 'partially_allowed', $3)`,
     [id.k1, id.a, id.vesna],
   );
+  const studentIds = students.map((name) => id[name]);
   await q(
     `WITH m AS (INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
      SELECT $1::uuid, $2::uuid, $3::uuid, 'teacher' UNION ALL SELECT $1::uuid, $2::uuid, unnest($4::uuid[]), 'student'
@@ -208,7 +213,7 @@ async function fixture(): Promise<void> {
        -- F4S-V4-STUDENT: every student's last login released the student affiliation.
        INSERT INTO identity.student_affiliation (user_id, institution_id)
        SELECT user_id, institution_id FROM m WHERE role = 'student' ON CONFLICT (user_id) DO NOTHING`,
-    [id.k1, id.a, id.vesna, [id.ana, id.ivo]],
+    [id.k1, id.a, id.vesna, studentIds],
   );
   await q(
     `INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
@@ -225,7 +230,7 @@ async function fixture(): Promise<void> {
   await q(
     `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
      SELECT $1::uuid, 1, unnest($2::uuid[]), $3::uuid`,
-    [id.z1, [id.ana, id.ivo], id.a],
+    [id.z1, studentIds, id.a],
   );
   await q(
     "INSERT INTO evidence.domain (id, institution_id, region) VALUES ($1, $2, 'eu-central-1')",
@@ -340,7 +345,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
   let segment = "";
   let start = "";
 
-  async function firstCommit(owner: "ana" | "ivo") {
+  async function firstCommit(owner: Student) {
     const opened = await post(
       "/api/v1/evidence/open",
       { assignmentId: id.z1, start: true },
@@ -529,7 +534,7 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     }
   });
 
-  async function secondCommit(owner: "ana" | "ivo", documentId: string, segment: string) {
+  async function secondCommit(owner: Student, documentId: string, segment: string) {
     const template = asV4(chain.segments[0]!.segment);
     const before = states[0]!;
     const after = states[1]!;
@@ -567,6 +572,44 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
     expect(committed.status).toBe(200);
     return second;
   }
+
+  it("M5-17: rejects a pinned replay continuation when its stored segment fails validation", async () => {
+    const work = await firstCommit("lea");
+    const second = await secondCommit("lea", work.documentId, work.segment);
+    const secondHash = sha256(second);
+    const opened = await replay({ documentId: work.documentId, from: 0 }, tokens.lea);
+    expect(opened).toMatchObject({
+      status: 200,
+      body: {
+        head: { segmentHash: secondHash, segmentCount: 2 },
+        segments: [work.segment, second],
+      },
+    });
+    const tail = { documentId: work.documentId, from: 1, head: opened.body.head };
+
+    // The continuation also reads its predecessor. Truncate only the requested segment.
+    const read = payloads.readImmutable.bind(payloads);
+    let truncated = false;
+    const store = vi.spyOn(payloads, "readImmutable").mockImplementation(async (input) => {
+      const result = await read(input);
+      if (input.segmentHash !== secondHash || result.status !== "found") return result;
+      truncated = true;
+      return { ...result, bytes: result.bytes.subarray(0, -1) };
+    });
+    try {
+      const failed = await replay(tail, tokens.lea);
+      expect(truncated).toBe(true);
+      expect(failed.status).toBe(503);
+      expect(failed.body).toEqual({ status: "unavailable", stage: "storage" });
+    } finally {
+      store.mockRestore();
+    }
+
+    expect(await replay(tail, tokens.lea)).toMatchObject({
+      status: 200,
+      body: { head: tail.head, from: 1, segments: [second], next: null },
+    });
+  });
 
   it("R-153: the same session and replay head give no access after the teacher role expires", async () => {
     // Use a separate work so this also runs alone, without the record growth test.
