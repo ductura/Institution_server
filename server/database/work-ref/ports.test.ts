@@ -46,6 +46,7 @@ import { createVoiceComments } from "../voice-comments/index.ts";
 import {
   createWorkExportFormatReader,
   createWorkExportReader,
+  createWorkCitationStyleWriter,
   createWorkFacultyStyleReader,
 } from "../work-export/index.ts";
 import { createWorkInterviewStore } from "../work-interview/index.ts";
@@ -119,6 +120,10 @@ const ACTS: readonly Act[] = [
   [
     "work export: faculty style",
     (withActor) => createWorkFacultyStyleReader(withActor)("t", LABEL),
+  ],
+  [
+    "work export: the student's citation style",
+    (withActor) => createWorkCitationStyleWriter(withActor)("t", LABEL, "apa"),
   ],
   ["work export: format", (withActor) => createWorkExportFormatReader(withActor)("t", LABEL, null)],
   ...port("faculty thresholds", createFacultyThresholds, {

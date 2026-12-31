@@ -53,14 +53,14 @@ const TEACHER: Record<string, Row[]> = {
     { assignmentId: "a1", submissionId: "s2", style: "ieee", printVersion: 1 },
   ],
   "app.work_citation_style": [{ style: "vancouver" }],
-  "app.work_chosen_citation_style": [{ outcome: "found", style: "vancouver" }],
+  "app.work_chosen_citation_style": [{ outcome: "found", style: "vancouver", own: null }],
 };
 const STUDENT: Record<string, Row[]> = {
   "app.work_submission_citation_styles": [],
   "evidence.document": [{ assignmentId: "a1" }],
   "app.my_submission_citation_styles": TEACHER["app.work_submission_citation_styles"]!,
   "app.my_citation_style": [{ style: "vancouver" }],
-  "app.work_chosen_citation_style": [{ outcome: "found", style: null }],
+  "app.work_chosen_citation_style": [{ outcome: "found", style: null, own: null }],
 };
 const styleOf = (styles: Record<string, Row[]>, sql: string): Row[] | undefined =>
   Object.entries(styles).find(([name]) => new RegExp(`${name}\\b`, "u").test(sql))?.[1];
@@ -258,14 +258,16 @@ describe("the citation style of an export", () => {
       { id: null, family: null, confirmed: false },
     ],
   ])("names %s as the style of the work, for the submission it follows", async (_, style, work) => {
-    const chosen = { "app.work_chosen_citation_style": [{ outcome: "found", style }] };
+    const chosen = { "app.work_chosen_citation_style": [{ outcome: "found", style, own: null }] };
     const r = reader(now, "demo-profil", [[held()]], { ...TEACHER, ...chosen });
     expect(await r.read()).toMatchObject({ citationStyle: "apa", workCitationStyle: work });
     expect(r.query.mock.calls.at(-1)?.[1]).toEqual(["doc-a", "s1"]);
   });
 
   it("makes no file when the chosen style is refused", async () => {
-    const refused = { "app.work_chosen_citation_style": [{ outcome: "not_found", style: null }] };
+    const refused = {
+      "app.work_chosen_citation_style": [{ outcome: "not_found", style: null, own: null }],
+    };
     await expect(styleWith(NONE, { ...TEACHER, ...refused })).rejects.toThrow("chosen style");
   });
 

@@ -138,14 +138,16 @@ export function lektaCitationStyleOf(
 
 /**
  * The style of a work: `chosen` by the template or the setting, otherwise the one from Lekta. A
- * chosen style this server does not know is no style, never the one of the faculty.
+ * chosen style this server does not know is no style, never the one of the faculty. `own`: what the
+ * student chose, which holds only while no confirmed source names a style, and is never confirmed.
  */
 export function workCitationStyleOf(
   chosen: PrintedStyleId | "unknown" | null,
   inForce: Parameters<typeof lektaCitationStyleOf>[0],
+  own: PrintedStyleId | null,
 ): WorkCitationStyle {
   if (chosen === "unknown") return NONE;
-  return chosen === null
-    ? lektaCitationStyleOf(inForce)
-    : { id: null, family: chosen, confirmed: true };
+  if (chosen !== null) return { id: null, family: chosen, confirmed: true };
+  const known = lektaCitationStyleOf(inForce);
+  return known.confirmed || own === null ? known : { id: null, family: own, confirmed: false };
 }

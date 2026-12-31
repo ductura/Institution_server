@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { LEKTA_FIRST_RELEASE } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
-import { createWorkFacultyStyleReader } from "./citation-style.ts";
+import { createWorkCitationStyleWriter, createWorkFacultyStyleReader } from "./citation-style.ts";
 
 type Row = Record<string, unknown>;
 const NOTHING: Row = {
@@ -26,10 +26,17 @@ const submitted = (over: Row = {}): Row => ({
 });
 const FPZG = "fpzg-nacionalna-sigurnost-diplomski";
 const now = (profileId: string | null): Row => ({ outcome: "found", mode: "unit", profileId });
-const chose = (style: unknown): Row => ({ outcome: "found", style });
+const chose = (style: unknown, own: unknown = null): Row => ({ outcome: "found", style, own });
 const NONE = { id: null, family: null, confirmed: false };
 
-function reader(chosen: Row[], profile: Row = now(FPZG), followed: Row = NOTHING) {
+const ADU = "adu-dramaturgija-diplomski";
+
+function reader(
+  chosen: Row[],
+  profile: Row = now(FPZG),
+  followed: Row = NOTHING,
+  stored: Row[] = [{ outcome: "saved" }],
+) {
   const query = vi.fn(async (sql: string, _values?: readonly unknown[]) => {
     const rows = sql.includes("app.work_export_rules(")
       ? [followed]
@@ -37,14 +44,29 @@ function reader(chosen: Row[], profile: Row = now(FPZG), followed: Row = NOTHING
         ? chosen
         : sql.includes("app.work_export_format(")
           ? [profile]
-          : undefined;
+          : sql.includes("app.set_work_citation_style(")
+            ? stored
+            : undefined;
     if (rows === undefined) throw new Error(`not expected: ${sql}`);
     return { rows, rowCount: rows.length };
   });
-  const withActor = (async (_token: string, run: (tx: { query: typeof query }) => unknown) =>
-    run({ query })) as unknown as WithActor;
+  let rolledBack = false;
+  const withActor = (async (_token: string, run: (tx: { query: typeof query }) => unknown) => {
+    try {
+      return await run({ query });
+    } catch (error) {
+      rolledBack = true;
+      throw error;
+    }
+  }) as unknown as WithActor;
   const read = createWorkFacultyStyleReader(withRefs(withActor));
-  return { read: () => read("t", "doc-a"), query };
+  const write = createWorkCitationStyleWriter(withRefs(withActor));
+  return {
+    read: () => read("t", "doc-a"),
+    write: (style: Parameters<typeof write>[2]) => write("t", "doc-a", style),
+    query,
+    rolledBack: () => rolledBack,
+  };
 }
 
 it("takes the style of the faculty of now when nobody chose one", async () => {
@@ -84,15 +106,18 @@ it("does not give a submission without a record of its rules the style of now", 
 });
 
 it("answers one not_found for a refusal", async () => {
-  expect(await reader([{ outcome: "not_found", style: null }]).read()).toBe("not_found");
+  expect(await reader([{ outcome: "not_found", style: null, own: null }]).read()).toBe("not_found");
 });
 
 it.each([
   ["no row", []],
   ["two rows", [chose(null), chose(null)]],
-  ["an unknown outcome", [{ outcome: "maybe", style: null }]],
-  ["a refusal with a style", [{ outcome: "not_found", style: "apa" }]],
+  ["an unknown outcome", [{ outcome: "maybe", style: null, own: null }]],
+  ["a refusal with a style", [{ outcome: "not_found", style: "apa", own: null }]],
+  ["a refusal with a choice", [{ outcome: "not_found", style: null, own: "apa" }]],
   ["a style that is not text", [chose(7)]],
+  ["a choice that is not text", [chose(null, 7)]],
+  ["a row without the choice", [{ outcome: "found", style: null }]],
 ])("throws for %s", async (_, rows) => {
   await expect(reader(rows).read()).rejects.toThrow("work chosen style");
 });
@@ -104,4 +129,60 @@ it("tells a missing session from every other failure", async () => {
     }) as unknown as WithActor)("t", "doc-a");
   expect(await failing("ZD401")).toBe("unauthenticated");
   await expect(failing("57P01")).rejects.toMatchObject({ code: "57P01" });
+});
+
+const OF_STUDENT = { id: null, family: "chicago", confirmed: false };
+
+it("takes the student's choice where the faculty has no style, and only there", async () => {
+  expect(await reader([chose(null, "chicago")], now(ADU)).read()).toEqual(OF_STUDENT);
+  expect(await reader([chose(null, "chicago")]).read()).toMatchObject({ id: "hr:fpzg" });
+  expect(await reader([chose("apa", "chicago")], now(ADU)).read()).toMatchObject({ family: "apa" });
+  expect(await reader([chose(null, "novi-stil")], now(ADU)).read()).toEqual(NONE);
+});
+
+it("stores the choice before anything is read, and answers the style the work has then", async () => {
+  const { write, query, rolledBack } = reader([chose(null, "chicago")], now(ADU));
+  expect(await write("chicago")).toEqual(OF_STUDENT);
+  expect(query.mock.calls[0]?.[0]).toContain("app.set_work_citation_style(");
+  expect(query.mock.calls[0]?.[1]).toEqual(["doc-a", "chicago"]);
+  expect(rolledBack()).toBe(false);
+  const back = reader([chose(null)], now(ADU));
+  expect(await back.write(null)).toEqual(NONE);
+  expect(back.query.mock.calls[0]?.[1]).toEqual(["doc-a", null]);
+});
+
+it("rolls a choice against a confirmed style of the faculty back", async () => {
+  const { write, rolledBack } = reader([chose(null, "chicago")], now(FPZG));
+  expect(await write("chicago")).toBe("conflict");
+  expect(rolledBack()).toBe(true);
+});
+
+it.each(["not_found", "conflict"] as const)("hands on %s and asks nothing more", async (said) => {
+  const { write, query } = reader([chose(null)], now(ADU), NOTHING, [{ outcome: said }]);
+  expect(await write("apa")).toBe(said);
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  ["no row", [], [chose(null)]],
+  ["two rows", [{ outcome: "saved" }, { outcome: "saved" }], [chose(null)]],
+  ["an unknown outcome", [{ outcome: "maybe" }], [chose(null)]],
+  [
+    "a refusal after the choice",
+    [{ outcome: "saved" }],
+    [{ outcome: "not_found", style: null, own: null }],
+  ],
+])("a choice throws for %s", async (_, stored, chosen) => {
+  const { write, rolledBack } = reader(chosen, now(ADU), NOTHING, stored);
+  await expect(write("apa")).rejects.toThrow("work citation style");
+  expect(rolledBack()).toBe(true);
+});
+
+it("a choice tells a missing session from every other failure", async () => {
+  const failing = (code: string) =>
+    createWorkCitationStyleWriter((async () => {
+      throw Object.assign(new Error("db"), { code });
+    }) as unknown as WithActor)("t", "doc-a", "apa");
+  expect(await failing("ZD401")).toBe("unauthenticated");
+  await expect(failing("ZD422")).rejects.toMatchObject({ code: "ZD422" });
 });

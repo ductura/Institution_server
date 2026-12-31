@@ -190,7 +190,7 @@ export function createWorkExportFormatReader(
       if (chosen === "not_found") throw new Error("work export format: chosen style refused");
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
       const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
-      const workCitationStyle = workCitationStyleOf(chosen.style, inForce);
+      const workCitationStyle = workCitationStyleOf(chosen.style, inForce, chosen.own);
       return { faculty, citationStyle, workCitationStyle, printVersion };
     };
   };

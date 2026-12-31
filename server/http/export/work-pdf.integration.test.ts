@@ -79,7 +79,7 @@ function sourceReader(
         return [{ printVersion: 1 }];
       }
       if (sql.includes("app.work_chosen_citation_style("))
-        return [{ outcome: "found", style: "ieee" }];
+        return [{ outcome: "found", style: "ieee", own: null }];
       expect(args).toEqual(["demo-work"]);
       // The style of the citations, as a teacher reads it; the student's is in format.test.ts.
       if (sql.includes("app.work_submission_citation_styles("))
@@ -277,7 +277,8 @@ function teacherReader(
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
     if (sql.includes("app.work_citation_style(")) return [{ style }];
-    if (sql.includes("app.work_chosen_citation_style(")) return [{ outcome: "found", style: null }];
+    if (sql.includes("app.work_chosen_citation_style("))
+      return [{ outcome: "found", style: null, own: null }];
     expect(sql).toContain("app.work_export_format(");
     return [{ outcome: "found", mode: "free", profileId: null }];
   }

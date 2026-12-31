@@ -897,12 +897,14 @@ export {
 } from "./work-versions/index.ts";
 export {
   createWorkExportFormatReader,
+  createWorkCitationStyleWriter,
   createWorkFacultyStyleReader,
   createWorkExportRulesStateReader,
   createWorkExportReader,
   readWorkExport,
   type WorkExportFormat,
   type WorkExportFormatReader,
+  type WorkCitationStyleWriter,
   type WorkFacultyStyleReader,
   type WorkExportReader,
   type WorkExportRulesState,

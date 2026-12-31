@@ -232,5 +232,9 @@ export const PACKAGE_NOT_PRINTED_NOTICE = merlinHr.packageNotPrinted;
 export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";
 export { createWorkExportRulesRoute, createWorkExportRulesRouteFor } from "./rules.ts";
 export { createWorkPageShapeRoute, createWorkPageShapeRouteFor } from "./page-shape.ts";
-export { createWorkCitationStyleRoute, createWorkCitationStyleRouteFor } from "./citation-style.ts";
+export {
+  createWorkCitationStylePutRoute,
+  createWorkCitationStyleRoute,
+  createWorkCitationStyleRoutesFor,
+} from "./citation-style.ts";
 export { createWorkExportTextRoute, createWorkExportTextRouteFor } from "./text.ts";

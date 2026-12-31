@@ -91,6 +91,7 @@ export const WORK_IDENTITY = {
     "work.assistant-match-explanation.post",
     "work.assistant-match.post",
     "work.checkpoints.post",
+    "work.citation-style.put",
     "work.cloud-imports.connect.post",
     "work.cloud-imports.milestone-versions.post",
     "work.cloud-imports.versions.get",

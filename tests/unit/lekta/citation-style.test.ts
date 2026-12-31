@@ -145,11 +145,22 @@ describe("workCitationStyleOf", () => {
   const rules = lektaRulesOf("ffzg-filozofija-diplomski")!;
   const inForce = { profileId: "ffzg-filozofija-diplomski", rules };
   it("puts what the template or the setting names before the style of the faculty", () => {
-    expect(workCitationStyleOf("ieee", inForce)).toEqual({
+    expect(workCitationStyleOf("ieee", inForce, null)).toEqual({
       id: null,
       family: "ieee",
       confirmed: true,
     });
-    expect(workCitationStyleOf(null, inForce).id).toBe("hr:ffzg-filoz-fusnote");
+    expect(workCitationStyleOf(null, inForce, null).id).toBe("hr:ffzg-filoz-fusnote");
+  });
+
+  const ofStudent = { id: null, family: "chicago", confirmed: false };
+  const profile = (profileId: string) => ({ profileId, rules: lektaRulesOf(profileId)! });
+  it("takes the student's choice only where no confirmed source names a style", () => {
+    expect(workCitationStyleOf(null, null, "chicago")).toEqual(ofStudent);
+    for (const open of ["adu-dramaturgija-diplomski", "ffzg-pedagogija-graduate", "mef-doktorski"])
+      expect(workCitationStyleOf(null, profile(open), "chicago"), open).toEqual(ofStudent);
+    expect(workCitationStyleOf(null, inForce, "chicago").id).toBe("hr:ffzg-filoz-fusnote");
+    expect(workCitationStyleOf("ieee", null, "chicago")).toMatchObject({ family: "ieee" });
+    expect(workCitationStyleOf("unknown", null, "chicago")).toEqual(NONE);
   });
 });

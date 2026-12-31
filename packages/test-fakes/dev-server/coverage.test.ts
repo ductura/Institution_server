@@ -4898,6 +4898,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.citation-style.get": {
     request: { path: `/api/v1/works/${IDS.document}/citation-style`, as: "nastavnik" },
   },
+  "work.citation-style.put": {
+    request: {
+      method: "PUT",
+      path: `/api/v1/works/${IDS.document}/citation-style`,
+      as: "student",
+      headers: ORIGIN,
+      body: { style: "apa" },
+    },
+  },
   // SRV-V14-SHEET-CSV: the work holds an invented spreadsheet, so the CSV is an answer, not a 404.
   "work.export-sheet-csv.get": {
     prepare: (state) => {

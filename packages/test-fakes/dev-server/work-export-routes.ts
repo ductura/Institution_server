@@ -42,6 +42,22 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** The fake has no setting of a faculty, so every work has the style of one without a setting. */
 const CITATIONS = { kind: "styled", style: "fpzg" } as const;
 
+type State = Asked["state"];
+type Work = State["works"][number];
+type Style = NonNullable<ReturnType<ReturnType<typeof pinsOf>["get"]>>["citationStyle"];
+const CHOICES = new WeakMap<State, Map<string, Style>>();
+/** The citation style each student chose for the own work. */
+function choicesOf(state: State): Map<string, Style> {
+  let all = CHOICES.get(state);
+  if (all === undefined) CHOICES.set(state, (all = new Map()));
+  return all;
+}
+function styleOf(state: State, work: Work) {
+  const pinned = pinsOf(state).get(work.assignmentId.toLowerCase())?.citationStyle ?? null;
+  const family = pinned ?? choicesOf(state).get(work.documentId) ?? null;
+  return { id: null, family, confirmed: pinned !== null };
+}
+
 type Asked = Parameters<NonNullable<Handlers["work.export-with-uncited.get"]>>[0];
 
 /** The DOCX of the current revision, with these uncited sources in its literature. */
@@ -185,14 +201,22 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
     return { status: 200, body: { page: null } };
   },
   // FAK-4-SRV: the invented faculty has no style of its own, so only the template of the assignment
-  // names one.
+  // names one, and without it the student of the work chooses.
   "work.citation-style.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (work === undefined || readerOf(state, work, account) === null)
       return { error: "not_found" };
-    const family = pinsOf(state).get(work.assignmentId.toLowerCase())?.citationStyle ?? null;
-    return { status: 200, body: { id: null, family, confirmed: family !== null } };
+    return { status: 200, body: styleOf(state, work) };
+  },
+  "work.citation-style.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner")
+      return { error: "not_found" };
+    if (work.state === "submitted" || styleOf(state, work).confirmed) return { error: "conflict" };
+    choicesOf(state).set(work.documentId, body.style);
+    return { status: 200, body: styleOf(state, work) };
   },
   // LEKTA-IZVOZ-VERZIJE: the exact text of the current revision, without the faculty's formatting.
   // As the other ZIP files, the fake answers the headers without the bytes.
