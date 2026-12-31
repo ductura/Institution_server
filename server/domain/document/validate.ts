@@ -176,6 +176,7 @@ export const VALIDATION_ERROR_CODES = [
   // ED-FAK-04-SRV: the source types only v5 has (v5 §2.12.1).
   "SOURCE_DATE_INVALID",
   "SOURCE_INTERVIEWER_INVALID",
+  "IMAGE_GROUP_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

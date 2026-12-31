@@ -1,4 +1,5 @@
 // DOCX writer for an export model: cover page, then the blocks of the work.
+import type { ExportImageBlock } from "./model.ts";
 import type { PageSetup } from "../../domain/index.ts";
 import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
@@ -12,7 +13,13 @@ import {
 } from "./docx-format.ts";
 import { justifiedBlocks, type ExportBlock, type ExportModel, type ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
-import { imageXml, tableXml, type ImageCache, type ImagePart } from "./docx-table.ts";
+import {
+  imageGroupXml,
+  imageXml,
+  tableXml,
+  type ImageCache,
+  type ImagePart,
+} from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
 import { MATH_NS, texToOmml } from "./omml.ts";
@@ -206,6 +213,7 @@ function block(
       return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     case "table":
     case "image":
+    case "imageGroup":
       // Written by renderDocx, which knows the text width and the attachments.
       return "";
   }
@@ -308,7 +316,7 @@ function docDefaults(page: PageSetup): string {
 }
 
 const isLandscape = (b: ExportBlock): boolean =>
-  (b.kind === "table" || b.kind === "image") && b.landscape;
+  (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
 
 /**
  * `images` holds the stored bytes of the attachments of this work. An image is printed only
@@ -337,12 +345,17 @@ export function renderDocx(
   const cache: ImageCache = new Map();
   let drawing = 0;
   const numbering = model.nativeLists ? createNumbering() : undefined;
-  const render = (b: ExportBlock, width: number) =>
-    b.kind === "table"
-      ? tableXml(b, width, page)
-      : b.kind === "image"
-        ? imageXml(b, images, width, parts, cache, ++drawing, page.captions?.figure === "above")
-        : block(b, links, notes, width, numbering);
+  const captionAbove = page.captions?.figure === "above";
+  const picture = (b: ExportImageBlock, width: number, above: boolean) =>
+    imageXml(b, images, width, parts, cache, ++drawing, above);
+  const render = (b: ExportBlock, width: number): string =>
+    b.kind === "imageGroup"
+      ? imageGroupXml(b, width, (item, cell) => picture(item, cell, false), captionAbove)
+      : b.kind === "table"
+        ? tableXml(b, width, page)
+        : b.kind === "image"
+          ? picture(b, width, captionAbove)
+          : block(b, links, notes, width, numbering);
   const under = new Map<ExportBlock, string>();
   let together = "";
   for (const list of lists) {

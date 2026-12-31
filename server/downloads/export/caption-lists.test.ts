@@ -97,6 +97,43 @@ describe("ED-POB-129-SRV: lists of captions", () => {
     }
   });
 
+  it("starts the lists on a page after the cover", () => {
+    const xml = odt(input(NODES, ["tables", "listings"]));
+    const style = xml.match(/<text:p text:style-name="([^"]+)">Popis tablica</)?.[1];
+    expect(style).toBeDefined();
+    expect(xml).toMatch(
+      new RegExp(
+        `<style:style style:name="${style}"[^>]*>(?:(?!</style:style>).)*fo:break-before="page"`,
+      ),
+    );
+  });
+
+  it("keeps our title, or none, when Writer updates an index", () => {
+    const template = "<text:index-title-template";
+    expect(odt(input(NODES, ["tables"]))).toContain(`${template}>Popis tablica<`);
+    const own = [...NODES, heading(5, "Popis ispisa")];
+    expect(odt(input(own, ["listings"]))).toContain(`${template}/>`);
+  });
+
+  it("lists a group of pictures once, by its own caption", () => {
+    const picture = (n: number) => ({
+      type: "image",
+      id: id(n),
+      widthPercent: 100,
+      align: "center",
+      landscape: false,
+      title: `Pogled ${n}`,
+      group: { id: id(30), columns: 2, title: "Izmisljeni pogledi" },
+    });
+    const of = input([heading(1, "Uvod"), picture(31), picture(32)], ["figures"]);
+    for (const xml of [word(of), odt(of)]) {
+      const list = xml.slice(xml.indexOf("Popis slika"));
+      expect(list).toContain("Izmisljeni pogledi");
+      expect(xml).toContain("Popis slika");
+    }
+    expect(word(of).match(/PAGEREF _Ref\d+ /g)).toHaveLength(1);
+  });
+
   it("keeps the bytes and the snapshot of an export without lists", () => {
     for (const render of [renderWorkDocx, renderWorkOdt]) {
       const plain = rendered(render(input(NODES)));

@@ -3,6 +3,7 @@
 import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
+  continuesImageGroup,
   hasCitations,
   LIST_LEVELS,
   listedUncited,
@@ -200,7 +201,17 @@ type BlockShape =
       readonly unavailable: string;
       readonly source?: string;
     }
+  | {
+      /** v5 §2.24: images that are one figure, in a grid. */
+      readonly kind: "imageGroup";
+      readonly columns: 2 | 3;
+      readonly caption: string;
+      readonly items: ExportImageBlock[];
+      readonly landscape: boolean;
+    }
   | { readonly kind: "pageBreak" };
+
+export type ExportImageBlock = Extract<ExportBlock, { kind: "image" }>;
 
 export type ExportModel = {
   readonly nativeLists?: boolean;
@@ -423,6 +434,16 @@ export function orderedMarker(
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
+/** "(a) title": the letter of an image in its group, by its place in it. */
+const subCaption = (index: number, title: string | undefined): string => {
+  const letter = LETTERS.charAt(index % LETTERS.length).repeat(
+    Math.floor(index / LETTERS.length) + 1,
+  );
+  return `(${letter})${title ? ` ${title}` : ""}`;
+};
+
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
@@ -524,7 +545,8 @@ export function buildExportModel(
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
-  for (const node of doc.nodes) {
+  for (const [index, node] of doc.nodes.entries()) {
+    const previous = doc.nodes[index - 1];
     // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
     if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
     else if (node.type !== "orderedItem") orderedRun.fill(0);
@@ -662,10 +684,15 @@ export function buildExportModel(
         break;
       }
       case "image": {
-        images += 1;
-        blocks.push({
+        const group = v5 && "group" in node ? node.group : undefined;
+        const last = blocks.at(-1);
+        const joins = continuesImageGroup(previous, node) && last?.kind === "imageGroup";
+        if (!joins) images += 1;
+        const item: ExportImageBlock = {
           kind: "image",
-          caption: captionOf(labels.image, images, node.title),
+          caption: group
+            ? subCaption(joins ? last.items.length : 0, node.title)
+            : captionOf(labels.image, images, node.title),
           ...(node.attachmentId ? { attachmentId: node.attachmentId } : {}),
           ...(node.attachmentSha256 ? { attachmentSha256: node.attachmentSha256 } : {}),
           ...(node.crop ? { crop: node.crop } : {}),
@@ -678,9 +705,21 @@ export function buildExportModel(
             : {}),
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
-          ...anchored(node.id, labels.image, images),
+          // A group is numbered once, by its own caption.
+          ...(group ? {} : anchored(node.id, labels.image, images)),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
-        });
+        };
+        if (!group) blocks.push(item);
+        else if (joins) last.items.push(item);
+        else
+          blocks.push({
+            kind: "imageGroup",
+            columns: group.columns,
+            caption: captionOf(labels.image, images, group.title),
+            items: [item],
+            landscape: node.landscape,
+            ...anchored(node.id, labels.image, images),
+          });
         break;
       }
       case "pageBreak":

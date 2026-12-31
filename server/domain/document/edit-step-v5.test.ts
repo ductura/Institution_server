@@ -214,6 +214,7 @@ const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
+  ["group", image({ group: { id: "22222222-2222-4222-8222-000000000001", columns: 2 } })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
   ["columnWidths", table({ columnWidths: [60, 140] })],

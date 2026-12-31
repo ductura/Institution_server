@@ -146,7 +146,6 @@ function odtOf(
           snapshot.cover,
           snapshot.pageSetup,
           undefined,
-          undefined,
           captionLists(model.blocks, lists, merlinHr.exportLabels.lists),
         ),
       ],

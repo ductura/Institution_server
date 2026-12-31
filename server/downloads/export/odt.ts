@@ -32,6 +32,7 @@ export const ODT_TYPE = "application/vnd.oasis.opendocument.text";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
+type GroupBlock = Extract<ExportBlock, { kind: "imageGroup" }>;
 type Numbered = Pick<ExportBlock, "anchor" | "seq">;
 
 const NS =
@@ -303,7 +304,12 @@ function tableCell(
 }
 
 /** The caption of a table or a picture; `keep`: something of the same block follows it. */
-const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lead: Lead = {}) =>
+const captionXml = (
+  ctx: Context,
+  b: TableBlock | ImageBlock | GroupBlock,
+  keep: boolean,
+  lead: Lead = {},
+) =>
   para(ctx, numbered(ctx, b, b.caption), {
     ...lead,
     parent: "Caption",
@@ -463,6 +469,52 @@ function imageXml(
   );
 }
 
+/** A group of images: a table without lines, one image and its own caption in a cell. */
+function imageGroupXml(
+  ctx: Context,
+  b: GroupBlock,
+  images: ExportImages | undefined,
+  widthTwips: number,
+  lead: Lead,
+  captionAbove: boolean,
+): string {
+  const column = Math.floor(widthTwips / b.columns);
+  const columnStyle = ctx.columns.get(
+    String(column),
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-column"><style:table-column-properties style:column-width="${inches(column)}"/></style:style>`,
+  );
+  const tableStyle = ctx.tables.get(
+    `group ${column * b.columns}`,
+    (name) =>
+      `<style:style style:name="${name}" style:family="table"><style:table-properties style:width="${inches(column * b.columns)}" table:align="left"/></style:style>`,
+  );
+  ctx.tableCount += 1;
+  const table = `Table${ctx.tableCount}`;
+  const rows: string[] = [];
+  for (let at = 0; at < b.items.length; at += b.columns) {
+    const cells = Array.from({ length: b.columns }, (_, i) => {
+      const item = b.items[at + i];
+      const content = item
+        ? imageXml(ctx, item, images, column - 216, {}, false)
+        : para(ctx, "", {});
+      return `<table:table-cell office:value-type="string">${content}</table:table-cell>`;
+    });
+    rows.push(`<table:table-row>${cells.join("")}</table:table-row>`);
+  }
+  // The page break or master page of a group stands before the table.
+  const before = captionAbove
+    ? captionXml(ctx, b, true, lead)
+    : lead.breakBefore || lead.master
+      ? para(ctx, "", lead)
+      : "";
+  return (
+    before +
+    `<table:table table:name="${table}" table:style-name="${tableStyle}"><table:table-column table:style-name="${columnStyle}" table:number-columns-repeated="${b.columns}"/>${rows.join("")}</table:table>` +
+    (captionAbove ? "" : captionXml(ctx, b, false))
+  );
+}
+
 function block(ctx: Context, b: ExportBlock, lead: Lead): string {
   switch (b.kind) {
     case "heading":
@@ -525,6 +577,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       return para(ctx, "", { breakBefore: true });
     case "table":
     case "image":
+    case "imageGroup":
       // Written by renderOdt, which knows the text width and the attachments.
       return "";
   }
@@ -555,7 +608,7 @@ function coverXml(ctx: Context, cover: ExportCover, title: string): string {
 }
 
 const isLandscape = (b: ExportBlock): boolean =>
-  (b.kind === "table" || b.kind === "image") && b.landscape;
+  (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
 
 function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
   const [w, h] = landscape
@@ -674,11 +727,13 @@ export function renderOdt(
     first = false;
     const width = textWidthOf(page, landscape);
     body.push(
-      b.kind === "table"
-        ? tableXml(ctx, b, width, lead, page)
-        : b.kind === "image"
-          ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
-          : block(ctx, b, lead),
+      b.kind === "imageGroup"
+        ? imageGroupXml(ctx, b, images, width, lead, page.captions?.figure === "above")
+        : b.kind === "table"
+          ? tableXml(ctx, b, width, lead, page)
+          : b.kind === "image"
+            ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
+            : block(ctx, b, lead),
     );
     body.push(under.get(b) ?? "");
   }

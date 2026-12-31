@@ -9,7 +9,13 @@ import { xmlEscape } from "./xml.ts";
 export const CAPTION_LISTS = ["tables", "figures", "listings", "formulas"] as const;
 export type CaptionListKind = (typeof CAPTION_LISTS)[number];
 
-const KINDS = { tables: "table", figures: "image", listings: "code", formulas: "formula" } as const;
+// A group of pictures is one figure: its own caption is the entry.
+const KINDS: Record<CaptionListKind, readonly ExportBlock["kind"][]> = {
+  tables: ["table"],
+  figures: ["image", "imageGroup"],
+  listings: ["code"],
+  formulas: ["formula"],
+};
 
 export type CaptionList = {
   readonly kind: CaptionListKind;
@@ -29,7 +35,7 @@ export function captionLists(
   return CAPTION_LISTS.filter((kind) => asked.includes(kind)).flatMap((kind) => {
     let sequence = "";
     const entries = blocks.flatMap((b) => {
-      if (b.kind !== KINDS[kind] || !b.seq || b.anchor === undefined) return [];
+      if (!KINDS[kind].includes(b.kind) || !b.seq || b.anchor === undefined) return [];
       sequence = seqName(b.seq.label);
       const text = b.kind === "formula" ? `(${b.number})` : "caption" in b ? b.caption : "";
       return [{ text, anchor: b.anchor }];
