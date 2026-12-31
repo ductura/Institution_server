@@ -48,6 +48,10 @@ pnpm add https://github.com/ductura/Institution_server/releases/download/contrac
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
 
+## Izdanje 9.0.0
+
+Glavno izdanje nakon `contracts-v8.4.0` (OpenAPI 1.521.0 → 1.530.0). API ostaje v1 i nijedna operacija nije uklonjena. `collaboration.suggestion-reject.post` prima i razlog odbijanja, pa se postojeći tip mijenja. Nove su operacije za pravilo kašnjenja i zakašnjele predaje, razloge odbijenih prijedloga i provjereni izvoz tablice. Klijent i generirane provjere odgovora nadogradite zajedno.
+
 ## Izdanje 8.0.0
 
 Od oznake `contracts-v7.1.0` OpenAPI je prešao s 1.453.0 na 1.515.0. Nadogradite klijent i generirane provjere odgovora zajedno. Promijenjene su sheme izvora, mjesta komentara i imenovanih verzija rada. Dodani su i pregled uvoza iz Worda, čitanje pravila predaje i spremanje izgleda po računu. Stari klijenti sa zatvorenim shemama mogu odbiti nove odgovore.

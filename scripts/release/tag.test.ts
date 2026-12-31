@@ -184,7 +184,9 @@ describe("the repo's own versions", () => {
   // 6.0.0 was the floor. 5.0.0 was never tagged.
   // 24. 12.: offByFaculty in six rhythm answers (D-338) and the rubric versions
   // of a grade (OC-7) are a major by the #92 rule; the owner approved it, so 7.0.0 was the floor.
-  it("keeps contracts tags on the 8.x line", () => {
+  // 31. 12.: collaboration.suggestion-reject.post takes a reason, so types.d.ts changes an
+  // existing member; the owner approved the major, so 9.0.0 is the floor.
+  it("keeps contracts tags on the 9.x line", () => {
     expect(() => checkTag(input("contracts-v4.1.0", real))).toThrow(/version/);
     expect(() => checkTag(input("contracts-v5.0.0", real))).toThrow(/version/);
     expect(() => checkTag(input("contracts-v5.1.0", real))).toThrow(/version/);
@@ -192,15 +194,21 @@ describe("the repo's own versions", () => {
     expect(() => checkTag(input("contracts-v6.99.0", real))).toThrow(/version/);
     expect(() => checkTag(input("contracts-v7.0.0", real))).toThrow(/version/);
     expect(() => checkTag(input("contracts-v7.1.0", real))).toThrow(/version/);
-    expect(checkTag(input("contracts-v8.0.0", real))).toBe("contracts");
-    expect(checkTag(input("contracts-v8.1.0", real))).toBe("contracts");
-    expect(() => checkTag(input("contracts-v9.0.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v8.0.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v8.4.0", real))).toThrow(/version/);
+    expect(checkTag(input("contracts-v9.0.0", real))).toBe("contracts");
+    expect(checkTag(input("contracts-v9.1.0", real))).toBe("contracts");
+    expect(() => checkTag(input("contracts-v10.0.0", real))).toThrow(/version/);
   });
 
   // 24. 12.: old routes answer otherwise (D-338, D-343, D-345), so 8.0.0 was the
   // floor by D-348; the owner approved the major.
-  it("takes test-fakes-v9.0.0 and refuses the 8.x and older lines", () => {
+  // 31. 12.: old vectors changed again; the owner approved the major, so 10.0.0 is the floor.
+  it("takes test-fakes-v10.0.0 and refuses the 9.x and older lines", () => {
     for (const name of [
+      "test-fakes-v9.0.0",
+      "test-fakes-v9.0.1",
+      "test-fakes-v9.2.1",
       "test-fakes-v8.0.0",
       "test-fakes-v8.0.1",
       "test-fakes-v8.1.0",
@@ -223,10 +231,10 @@ describe("the repo's own versions", () => {
       "test-fakes-v0.2.1",
     ])
       expect(() => checkTag(input(name, real))).toThrow(/version/);
-    expect(() => checkTag(input("test-fakes-v10.0.0", real))).toThrow(/version 10\.0\.0/);
-    expect(checkTag(input("test-fakes-v9.0.0", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v9.0.1", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v9.1.0", real))).toBe("test-fakes");
+    expect(() => checkTag(input("test-fakes-v11.0.0", real))).toThrow(/version 11\.0\.0/);
+    expect(checkTag(input("test-fakes-v10.0.0", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v10.0.1", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v10.1.0", real))).toBe("test-fakes");
   });
 });
 
