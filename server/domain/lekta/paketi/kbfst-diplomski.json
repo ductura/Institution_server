@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "kbfst",
   "profil": "kbfst-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbfst/drafts/kbfst-diplomski.json",
-      "sha256": "764bff59611865dcaff1d07e94b7189fadd178dfc9f942e2000f8f557fb6892d"
+      "sha256": "e24cda35333e1f725b789da48a4a411b13e1c84c16fdd257416156ed2ce7ddd1"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
       "datoteka": "data/sources/kbfst/kbfst.pdf",
@@ -22,8 +22,8 @@
       "sourceId": "kbfst-tehnicke-postavke"
     },
     {
-      "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
-      "sha256": "fd73c5e3abcb1ab5cbff426e3f997742eefe42d90709be88b23259efc542eb5b",
+      "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
+      "sha256": "f8e9ebdf2caa0caeaa6e3031f262a833166a7d00cdc8f8155eef98f11d99e412",
       "sourceId": "kbfst-pravila-citiranja-2026"
     }
   ],
@@ -144,7 +144,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-diplomski--justify-2026",
@@ -164,7 +164,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3, tablica"
       },
       "ruleId": "kbfst-diplomski--footnote-spacing-2026",
@@ -194,7 +194,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravila-citiranja-2026.txt",
         "lokator": "pogl. 3.1"
       },
       "ruleId": "kbfst-diplomski--heading-rules-2026",

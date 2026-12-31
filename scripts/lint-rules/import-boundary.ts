@@ -113,6 +113,7 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
     "./paketi/efri-specijalisticki.json",
     "./paketi/efri-zavrsni.json",
     "./paketi/efst-diplomski.json",
+    "./paketi/efst-doktorski.json",
     "./paketi/efst-opci-akademski-rad.json",
     "./paketi/efst-seminarski.json",
     "./paketi/efst-specijalisticki.json",

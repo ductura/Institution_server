@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "vevu-final",
@@ -103,8 +103,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/vevu/vevu.pdf",
-      "sha256": "66d1e460151a2f32399d0019e0393ed8d78232bfed1cfb8718907307c70f6c0c",
+      "datoteka": "data/sources/vevu/vevu.txt",
+      "sha256": "60ed2eb116d73f54a8f368f706fbd0f574cf9b6d860acac5c7fe0d745e70601d",
       "sourceId": "vevu-upute-zavrsni"
     }
   ],

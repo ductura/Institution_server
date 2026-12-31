@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ufzg",
   "profil": "ufzg-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
-      "sha256": "83f5b025467e448db1ec530edb224a29cfed924f4241a5c2f5fd79b28d69e26d",
+      "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
+      "sha256": "4933c1ed60ec9b231d06bcec903d2cd6fa8fccacf12820163ac770cf95ebd545",
       "sourceId": "ufzg-upute-zavrsni-diplomski-2026"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--margins",
@@ -117,7 +117,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--paper-size",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--justify",
@@ -157,7 +157,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--page-numbers",
@@ -177,7 +177,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 1.1. Struktura strucnog rada"
       },
       "ruleId": "ufzg-zavrsni--toc",
@@ -245,7 +245,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 1.1. Struktura strucnog rada"
       },
       "ruleId": "ufzg-zavrsni--required-sections",
@@ -268,7 +268,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--page-count",
@@ -288,7 +288,7 @@
       "vrijednost": "apa7",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 2. Opseg i oblikovanje zavrsnog odnosno diplomskog rada"
       },
       "ruleId": "ufzg-zavrsni--citation-style",
@@ -308,7 +308,7 @@
       "vrijednost": 20,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 1.1. Struktura strucnog rada"
       },
       "ruleId": "ufzg-zavrsni--reference-count",
@@ -330,7 +330,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 1.1. Struktura stručnog rada; odjeljak 1.2. Struktura empirijskog rada"
       },
       "ruleId": "ufzg-zavrsni--abstract-length",
@@ -353,7 +353,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.txt",
         "lokator": "odjeljak 1.1. Struktura stručnog rada; odjeljak 1.2. Struktura empirijskog rada"
       },
       "ruleId": "ufzg-zavrsni--keywords",

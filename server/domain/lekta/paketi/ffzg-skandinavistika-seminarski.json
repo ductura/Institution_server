@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-skandinavistika-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
-      "sha256": "6f559e2705b7ea57b410f99641355a68b68137f0bbe8e19e4dd95106974e6a58",
+      "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
+      "sha256": "37c07046da3586fe641bdd242f07e008f73ce52f07b4e0388ac7a302b93608ab",
       "sourceId": "ffzg-skandi-general-writing-2023"
     }
   ],
@@ -34,7 +34,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18"
       },
       "ruleId": "ffzg-skandinavistika-seminarski--font",
@@ -54,7 +54,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18"
       },
       "ruleId": "ffzg-skandinavistika-seminarski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18"
       },
       "ruleId": "ffzg-skandinavistika-seminarski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.txt",
         "lokator": "PDF str. 18"
       },
       "ruleId": "ffzg-skandinavistika-seminarski--margins",

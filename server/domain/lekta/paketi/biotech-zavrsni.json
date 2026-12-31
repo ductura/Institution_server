@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "biotech",
   "profil": "biotech-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/biotech/biotech.pdf",
-      "sha256": "e5182e75a4ad34c462456a25dac9548348a75793ca2feeb7d7202736c7d23dd1",
+      "datoteka": "data/sources/biotech/biotech.txt",
+      "sha256": "7bfa9a79f45d1da1b123362405f404607785110a7d1fd6562626efc22dd4bfc8",
       "sourceId": "biotech-upute-radovi"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biotech/biotech.pdf",
+        "datoteka": "data/sources/biotech/biotech.txt",
         "lokator": "Postupak, 3.4 Jezik i graficki elementi"
       },
       "ruleId": "biotech-zavrsni--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biotech/biotech.pdf",
+        "datoteka": "data/sources/biotech/biotech.txt",
         "lokator": "Postupak, 3.4 Jezik i graficki elementi"
       },
       "ruleId": "biotech-zavrsni--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biotech/biotech.pdf",
+        "datoteka": "data/sources/biotech/biotech.txt",
         "lokator": "Postupak, 3.4 Jezik i graficki elementi"
       },
       "ruleId": "biotech-zavrsni--line-spacing",
@@ -94,7 +94,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biotech/biotech.pdf",
+        "datoteka": "data/sources/biotech/biotech.txt",
         "lokator": "PDF str. 9, 3.3. Broj riječi i stil pisanja po poglavljima"
       },
       "ruleId": "biotech-zavrsni--abstract-length",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biotech/biotech.pdf",
+        "datoteka": "data/sources/biotech/biotech.txt",
         "lokator": "PDF str. 8, 3.2. Sadržaj rada i redoslijed poglavlja"
       },
       "ruleId": "biotech-zavrsni--keywords",
@@ -137,7 +137,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biotech/biotech.pdf",
+        "datoteka": "data/sources/biotech/biotech.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "biotech-zavrsni--keyword-languages",
@@ -157,7 +157,7 @@
       "vrijednost": "vancouver",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biotech/biotech.pdf",
+        "datoteka": "data/sources/biotech/biotech.txt",
         "lokator": "PDF str. 12, 3.3. poglavlje 7. Literatura"
       },
       "ruleId": "biotech-zavrsni--citation-style",

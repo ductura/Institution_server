@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fdmz",
   "profil": "fdmz-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
-      "sha256": "e6d87da6fc9ce038d24dec223a7ec9d94ed75dfe99e17e633144c5f1721d93ee",
+      "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
+      "sha256": "4cdce35af6544b8f45f5fb3ae736c29f05c0cf5687f4ebb48718416265ad3877",
       "sourceId": "fdmz-upute-2025"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "Odjeljak 3 \"Tehnicko oblikovanje rada\", str. 12"
       },
       "ruleId": "fdmz-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "Odjeljak 3 \"Tehnicko oblikovanje rada\", str. 12"
       },
       "ruleId": "fdmz-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "Odjeljak 3 \"Tehnicko oblikovanje rada\", str. 12"
       },
       "ruleId": "fdmz-diplomski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "Odjeljak 3 \"Tehnicko oblikovanje rada\", str. 12"
       },
       "ruleId": "fdmz-diplomski--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "Odjeljak 3 \"Tehnicko oblikovanje rada\", str. 12"
       },
       "ruleId": "fdmz-diplomski--paper-size",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "Odjeljak 3 \"Tehnicko oblikovanje rada\", str. 12"
       },
       "ruleId": "fdmz-diplomski--justify",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "Oblikovanje rada (pismo i tekst)"
       },
       "ruleId": "fdmz-diplomski--page-count",
@@ -185,7 +185,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "2.7. Sažetak (Summary)"
       },
       "ruleId": "fdmz-diplomski--abstract-length",
@@ -208,7 +208,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "2.7. Sažetak (Summary)"
       },
       "ruleId": "fdmz-diplomski--keywords",
@@ -228,7 +228,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "PDF str. 10"
       },
       "ruleId": "fdmz-diplomski--keyword-languages",
@@ -260,7 +260,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "1. Opće upute (obvezni dijelovi rada)"
       },
       "ruleId": "fdmz-diplomski--required-sections",
@@ -285,7 +285,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "2.11. Tablice, grafikoni, slike"
       },
       "ruleId": "fdmz-diplomski--element-caption-rules",
@@ -305,7 +305,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "2.11. Tablice, grafikoni, slike"
       },
       "ruleId": "fdmz-diplomski--element-sources",
@@ -325,7 +325,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fdmz/fdmz-upute-2025.pdf",
+        "datoteka": "data/sources/fdmz/fdmz-upute-2025.txt",
         "lokator": "2.8. Literatura (reference)"
       },
       "ruleId": "fdmz-diplomski--citation-style",

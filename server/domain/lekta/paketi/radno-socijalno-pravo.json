@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "radno-socijalno-pravo",
@@ -10,8 +10,8 @@
       "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
-      "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
-      "sha256": "c37e637935f230e0e47c213fe7147a32b845352ef3a22beb63f0e1a4036971c1",
+      "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
+      "sha256": "cc9935df94f7a43e775b5b75acc2c16b9c4a3e7034abcd2e17554c8fc677a45b",
       "sourceId": "pravo-katedra-radno-socijalno-upute-2021"
     }
   ],
@@ -23,7 +23,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
         "lokator": "str. 2, odjeljak 1 (Opce napomene)"
       },
       "ruleId": "radno-socijalno-pravo--toc",
@@ -42,7 +42,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
         "lokator": "str. 3, odjeljak 2"
       },
       "ruleId": "radno-socijalno-pravo--page-numbers",
@@ -63,7 +63,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
         "lokator": "str. 3, odjeljak 2 (font fusnota implicitno)"
       },
       "ruleId": "radno-socijalno-pravo--footnote-font",
@@ -84,7 +84,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
         "lokator": "str. 3, odjeljak 2"
       },
       "ruleId": "radno-socijalno-pravo--footnote-size",
@@ -103,7 +103,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
         "lokator": "str. 3, odjeljak 2 (bez proreda = jednostruki)"
       },
       "ruleId": "radno-socijalno-pravo--footnote-spacing",
@@ -134,7 +134,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
         "lokator": "str. 3, odjeljak 5 (Oznacavanje cjelina i sadrzaj)"
       },
       "ruleId": "radno-socijalno-pravo--heading-rules",
@@ -154,7 +154,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.txt",
         "lokator": "7.1.10. Citiranje s Interneta i članaka u elektronskom obliku"
       },
       "ruleId": "radno-socijalno-pravo--access-date",

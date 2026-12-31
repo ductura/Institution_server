@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "hks-graduate",
@@ -94,8 +94,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
-      "sha256": "c3a0193ffb9b03ce3d04e79ff0a6f7827e50121326d3050b90a51783b3858f88",
+      "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.txt",
+      "sha256": "c808b3fbb2c9bf319bafa5bdb8e8b280828bb3aca776b7e1e617ec40305e1823",
       "sourceId": "hks-opce-upute-diplomski-2023"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fpzpu",
   "profil": "fpzpu-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
-      "sha256": "0f01443e7fd2262428cf643c3192e692a1979734c5c629d754d1f9abd1f0714d",
+      "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
+      "sha256": "c0b532c9295a3290a7700266b38b0d23c02bbf0daa038fb57b877e9206741683",
       "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Clanak 5, stavak 1"
       },
       "ruleId": "fpzpu-zavrsni--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Clanak 5, stavak 1"
       },
       "ruleId": "fpzpu-zavrsni--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Clanak 5, stavak 1"
       },
       "ruleId": "fpzpu-zavrsni--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Clanak 5, stavak 1"
       },
       "ruleId": "fpzpu-zavrsni--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Clanak 5, stavak 1"
       },
       "ruleId": "fpzpu-zavrsni--paper-size",
@@ -141,7 +141,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Clanak 5, stavak 1"
       },
       "ruleId": "fpzpu-zavrsni--footnote-size",
@@ -161,7 +161,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Clanak 5, stavak 1"
       },
       "ruleId": "fpzpu-zavrsni--footnote-spacing",
@@ -194,7 +194,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.txt",
         "lokator": "Pravilnik, članak o obliku i sastavu završnog rada, stavak (1)"
       },
       "ruleId": "fpzpu-zavrsni--required-sections",

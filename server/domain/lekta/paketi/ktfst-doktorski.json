@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ktfst",
   "profil": "ktfst-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
-      "sha256": "e62f0db1dd7fb80294aa3dd55514b5e3541aecf3c7fa7a6b7d3ec7b173d5c11b",
+      "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
+      "sha256": "f42816a6241e2813c3feee6b64f615a9fdcb98d2f4df1aa13fc09f978b6429c7",
       "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)"
       },
       "ruleId": "ktfst-doktorski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
       },
       "ruleId": "ktfst-doktorski--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
       },
       "ruleId": "ktfst-doktorski--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
       },
       "ruleId": "ktfst-doktorski--line-spacing",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
       },
       "ruleId": "ktfst-doktorski--margins",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)"
       },
       "ruleId": "ktfst-doktorski--page-numbers",
@@ -159,7 +159,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)"
       },
       "ruleId": "ktfst-doktorski--page-number-start-at-intro",
@@ -186,7 +186,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "odjeljak 'Rad mora sadrzavati'"
       },
       "ruleId": "ktfst-doktorski--required-sections",
@@ -210,7 +210,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "Ilustracije (Tablice i slike)"
       },
       "ruleId": "ktfst-doktorski--element-caption-rules-table",
@@ -234,7 +234,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "Ilustracije (Tablice i slike)"
       },
       "ruleId": "ktfst-doktorski--element-caption-rules-figure",
@@ -254,7 +254,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.txt",
         "lokator": "Ilustracije (Tablice i slike)"
       },
       "ruleId": "ktfst-doktorski--element-sources",

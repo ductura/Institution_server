@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "sois-ft",
   "profil": "sois-ft-vojno-inzenjerstvo-zavrsni",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
-      "sha256": "613fad0e40a69395108cc1934c92707e6472543146e0abe132ff1ce1aaf8937d",
+      "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.txt",
+      "sha256": "18ffff8d1ce3c2f9ef589fb54f5ec8c1e9fd446aa4b1fd443be517e1402974a5",
       "sourceId": "sois-ft-upute-zavrsni-diplomski-2025"
     },
     {
-      "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
-      "sha256": "04f0516d78c27cd15f2952e85bff8add691bcc3213ccec2b756f414b34a8da24",
+      "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.txt",
+      "sha256": "6485bcf372a84a8acf5bcd272e065d4035efac66a3e258cfd83372a6ee74d56f",
       "sourceId": "sois-ft-pravilnik-zavrsni-diplomski-2025"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.txt",
         "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--font",
@@ -59,7 +59,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.txt",
         "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.txt",
         "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--line-spacing",
@@ -99,7 +99,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.txt",
         "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--justify",
@@ -124,7 +124,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.txt",
         "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--margins",
@@ -144,7 +144,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.txt",
         "lokator": "Odjeljak 2.2 Tehnicke upute za pisanje zavrsnog/diplomskog rada, str. 5"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--paper-size",
@@ -166,7 +166,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.txt",
         "lokator": "Clanak 10(3)"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--page-count",
@@ -189,7 +189,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.txt",
         "lokator": "Clanak 10(2)"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--keywords",
@@ -211,7 +211,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.txt",
         "lokator": "Clanak 10(2)"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--abstract-length",
@@ -285,7 +285,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.txt",
         "lokator": "Clanak 10(2)"
       },
       "ruleId": "sois-ft-vojno-inzenjerstvo-zavrsni--required-sections",

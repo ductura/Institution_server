@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fhs-graduate",
@@ -118,8 +118,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.pdf",
-      "sha256": "8807628d8863819448f91e61efff4d58e41747bc3d2d5db98e0a5521b748e2a6",
+      "datoteka": "data/sources/fhs/fhs-upute-diplomski-2026.txt",
+      "sha256": "60dd807ddb73ce6502785f2864d9f03b49d06f6544704221e26f686975a35baa",
       "sourceId": "fhs-upute-diplomski-2026"
     }
   ],

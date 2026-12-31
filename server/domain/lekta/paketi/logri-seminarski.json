@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "logri",
   "profil": "logri-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
-      "sha256": "bc87c88089a2b3c0a1f687ef9f6c56e9685a3c1225a82f44d29c730547f099a0",
+      "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
+      "sha256": "4ee77228a4a38a98521fe566e208db2936c74b2f12260605f019ebec1d5058d7",
       "sourceId": "logri-smjernice-radovi"
     }
   ],
@@ -34,7 +34,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "font"
       },
       "ruleId": "logri-seminarski--font",
@@ -56,7 +56,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "logri-seminarski--font-size",
@@ -76,7 +76,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "logri-seminarski--line-spacing",
@@ -101,7 +101,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "logri-seminarski--margins",
@@ -121,7 +121,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "logri-seminarski--justify",
@@ -141,7 +141,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "logri-seminarski--page-numbers",
@@ -192,7 +192,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "logri-seminarski--required-sections",
@@ -212,7 +212,7 @@
       "vrijednost": "apa7",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "PDF str. 3"
       },
       "ruleId": "logri-seminarski--citation-style",
@@ -237,7 +237,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "odjeljak 2. Naslovi, podnaslovi, tablice, slike, grafikoni"
       },
       "ruleId": "logri-seminarski--element-caption-rules",
@@ -257,7 +257,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.pdf",
+        "datoteka": "data/sources/logri/logri-smjernice-studentski-radovi.txt",
         "lokator": "odjeljak 4. Citiranje i parafraziranje izvora literature u tekstu"
       },
       "ruleId": "logri-seminarski--quote-locator",

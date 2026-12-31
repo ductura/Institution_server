@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "kbf-final",
@@ -144,8 +144,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
-      "sha256": "be1213970cdbb242734dce46e9402e90c4ca24218a60730db004ce23201e5173",
+      "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
+      "sha256": "4335941ed2b8525f0ff30714eb47597d882b6fe84df19427d698215e0dab1f88",
       "sourceId": "kbf-upute-zavrsni-diplomski-2017"
     }
   ],

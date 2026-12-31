@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-sestrinstvo-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
-      "sha256": "50853e52e68b8e3d18129054f2b4c376b925b64e91576f0c3e1f76a6377b6c2c",
+      "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
+      "sha256": "69ccdb9af81e2a03f1d4421b653de7cfb4699fa314d890058609aa7c81663a07",
       "sourceId": "unidu-sestrinstvo-preporuke"
     }
   ],
@@ -33,7 +33,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--font",
@@ -53,7 +53,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--font-size",
@@ -71,7 +71,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--line-spacing",
@@ -94,7 +94,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--margins",
@@ -112,7 +112,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Tablica \"Preporuke za tehnicko oblikovanje rada\""
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--justify",
@@ -133,7 +133,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "page-count"
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--page-count",
@@ -155,7 +155,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Struktura i sadržaj, pregledni rad, 3. sažetak"
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--abstract-length",
@@ -180,7 +180,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Struktura i sadržaj, rad s istraživanjem, 6. rezultati"
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--element-caption-rules",
@@ -200,7 +200,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.docx",
+        "datoteka": "data/sources/unidu/unidu-sestrinstvo-upute-zavrsni.txt",
         "lokator": "Prilog 3, navođenje literature s internetskih stranica"
       },
       "ruleId": "unidu-sestrinstvo-zavrsni--access-date",

@@ -7,8 +7,8 @@
 // catalog.ts and history.json with Prettier.
 // Before anything is written: the archive's SHA-256 is the published one, the manifest names the tag's
 // version and commit, the archive holds exactly the manifest's files with their SHA-256, every profile
-// package parses, and the release is not older than the one here. The manifest is stored beside the
-// packages, so tests/unit/lekta/izdanje.test.ts finds any later change by hand. What the replaced
+// package parses, and the release is not older than the one here. The manifest, without the profiles
+// outside Croatia, is stored beside the packages, so tests/unit/lekta/izdanje.test.ts finds any later change by hand. What the replaced
 // release said is kept in history.json (scripts/lekta-povijest.ts), for the works submitted under it.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -28,6 +28,9 @@ const CATALOG = join(LEKTA, "catalog.ts");
 const SETTINGS = join(ROOT, "server/domain/settings/lekta-profiles.ts");
 // These Law course packages have no faculty profile in Lekta's index.
 const COURSE_PACKAGES = new Set(["radno-socijalno-pravo", "sociologija", "trgovacko-pravo"]);
+// Students sign in with AAI@EduHr only, so the profiles of institutions outside Croatia, which Lekta
+// files under svijet-<country>, are checked with the rest of the release but not served or stored.
+const ABROAD = /^svijet-[a-z]{2}$/;
 const HISTORY = join(LEKTA, "history.json");
 const BOUNDARY = join(ROOT, "scripts/lint-rules/import-boundary.ts");
 const FILE_NAME = /^(?:(?:naslovnice|izjave|citati)\/)?[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
@@ -45,6 +48,8 @@ export type ReleaseManifest = {
   citatnihStilova: number;
   datoteke: { datoteka: string; sha256: string }[];
   preskoceno: { profil: string; razlog: string }[];
+  /** Written here, not by Lekta: how many profiles outside Croatia were left out of paketi/. */
+  izostavljeno?: number;
 };
 export type ReleaseAssets = {
   tag: string;
@@ -58,7 +63,10 @@ type Rule = { id: string; checkId?: string; opis: string } & Record<string, unkn
 
 const sha256 = (data: Buffer | string): string => createHash("sha256").update(data).digest("hex");
 
-/** The regular files of a tar archive (ustar). A link, a long-name record or any other type is an error. */
+/**
+ * The regular files of a tar archive (ustar). GNU tar writes a name over 100 bytes as a record of type L
+ * before its file, and that name is read; a link, a record without its file or any other type is an error.
+ */
 export function readTar(tar: Buffer): Map<string, Buffer> {
   const files = new Map<string, Buffer>();
   const field = (block: Buffer, from: number, length: number): string =>
@@ -68,21 +76,26 @@ export function readTar(tar: Buffer): Map<string, Buffer> {
         .toString("utf8")
         .split("\0")[0] ?? ""
     ).trim();
+  let longName: string | undefined;
   for (let at = 0; at + 512 <= tar.length && tar[at] !== 0;) {
     const block = tar.subarray(at, at + 512);
     const prefix = field(block, 257, 6) === "ustar" ? field(block, 345, 155) : "";
-    const name = (prefix === "" ? "" : `${prefix}/`) + field(block, 0, 100);
+    const name = longName ?? (prefix === "" ? "" : `${prefix}/`) + field(block, 0, 100);
     const size = Number.parseInt(field(block, 124, 12) || "0", 8);
     const type = field(block, 156, 1) || "0";
-    if (type !== "0" && type !== "5") throw new Error(`archive: ${name} has type ${type}`);
+    if (type !== "0" && type !== "5" && (type !== "L" || longName !== undefined))
+      throw new Error(`archive: ${name} has type ${type}`);
     if (!Number.isInteger(size) || at + 512 + size > tar.length)
       throw new Error(`archive: ${name} is cut short`);
     if (type === "0") {
       if (files.has(name)) throw new Error(`archive: ${name} twice`);
       files.set(name, tar.subarray(at + 512, at + 512 + size));
     }
+    longName = type === "L" ? field(tar, at + 512, size) : undefined;
+    if (longName === "") throw new Error("archive: an empty long name");
     at += 512 + Math.ceil(size / 512) * 512;
   }
+  if (longName !== undefined) throw new Error(`archive: ${longName} has no file`);
   return files;
 }
 
@@ -106,6 +119,7 @@ export function verifyRelease(assets: ReleaseAssets): {
   const packed = readTar(gunzipSync(assets.archive, { maxOutputLength: MAX_UNPACKED }));
   const files = new Map<string, Buffer>();
   const profilesToServe = new Set(LEKTA_PROFILE_IDS);
+  const abroad = new Set<string>();
   for (const { datoteka, sha256: expected } of manifest.datoteke) {
     if (!FILE_NAME.test(datoteka)) throw new Error(`manifest: file name ${datoteka}`);
     if (files.has(datoteka)) throw new Error(`manifest: ${datoteka} twice`);
@@ -122,7 +136,8 @@ export function verifyRelease(assets: ReleaseAssets): {
       const parsed = parseLektaPackage(pkg);
       if (!parsed.ok || parsed.value.profil !== datoteka.slice(0, -".json".length))
         throw new Error(`${datoteka} is not a valid package of its profile`);
-      if (!COURSE_PACKAGES.has(parsed.value.profil)) profilesToServe.add(parsed.value.profil);
+      if (ABROAD.test(String(pkg.fakultet))) abroad.add(datoteka);
+      else if (!COURSE_PACKAGES.has(parsed.value.profil)) profilesToServe.add(parsed.value.profil);
     }
     files.set(datoteka, body);
   }
@@ -138,7 +153,15 @@ export function verifyRelease(assets: ReleaseAssets): {
     profiles === 0
   )
     throw new Error("the manifest's counts differ from its files");
-  return { manifest, files, profileIds: [...profilesToServe].sort() };
+  for (const name of abroad) files.delete(name);
+  const kept: ReleaseManifest = {
+    ...manifest,
+    datoteka: files.size,
+    profila: profiles - abroad.size,
+    datoteke: manifest.datoteke.filter((f) => !abroad.has(f.datoteka)),
+    izostavljeno: abroad.size,
+  };
+  return { manifest: kept, files, profileIds: [...profilesToServe].sort() };
 }
 
 /** Throws for a release older than the current one; the same release may be taken again. */
@@ -293,7 +316,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     mkdirSync(dirname(join(LEKTA, "paketi", name)), { recursive: true });
     writeFileSync(join(LEKTA, "paketi", name), body);
   }
-  writeFileSync(join(LEKTA, "izdanje.json"), assets.manifest);
+  writeFileSync(join(LEKTA, "izdanje.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   const history = JSON.parse(readFileSync(HISTORY, "utf8")) as unknown[];
   writeFileSync(HISTORY, `${JSON.stringify([...history, ...past], null, 2)}\n`);
   const ids = [...files.keys()].filter((f) => !f.includes("/")).map((f) => f.slice(0, -5));
@@ -304,7 +327,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (report !== undefined) writeFileSync(report, ruleReport(before, files));
   console.log(
     `Lekta ${here.packageVersion} -> ${manifest.packageVersion} (${manifest.lektaCommit}): ` +
-      `${manifest.profila} profiles, ${files.size} files, ${manifest.preskoceno.length} skipped by Lekta`,
+      `${manifest.profila} profiles, ${files.size} files, ${manifest.preskoceno.length} skipped by Lekta, ` +
+      `${manifest.izostavljeno ?? 0} outside Croatia left out`,
   );
   const added = profileIds.filter((id) => !LEKTA_PROFILE_IDS.includes(id));
   if (added.length > 0)

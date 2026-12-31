@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ffzg-graduate",
@@ -116,8 +116,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.pdf",
-      "sha256": "ba222ed21e3a1a4685dbd507e47c822583826cac6a0f6ce53cae669ec149a80f",
+      "datoteka": "data/sources/ffzg/ffzg-filoz-diplomski-2019.txt",
+      "sha256": "89e53d262802fdda735d77e3c046e493b639046f822e272b07bd4c18573bab56",
       "sourceId": "ffzg-filoz-diplomski-2019"
     }
   ],

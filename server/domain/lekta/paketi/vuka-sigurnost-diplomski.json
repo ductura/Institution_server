@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-sigurnost-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
-      "sha256": "53f81d674eab02246a2fdca11e8c440fe55b3713de085b3a4910793a96608245",
+      "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
+      "sha256": "fbe2def4667908b2e72eafbd5670b5fa3c7b761fb66af675583daced1239df62",
       "sourceId": "vuka-sigurnost-upute-2026"
     }
   ],
@@ -33,7 +33,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "Upute SIZ 2026"
       },
       "ruleId": "vuka-sigurnost-diplomski--font",
@@ -53,7 +53,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "Upute SIZ 2026"
       },
       "ruleId": "vuka-sigurnost-diplomski--font-size",
@@ -71,7 +71,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "Upute SIZ 2026"
       },
       "ruleId": "vuka-sigurnost-diplomski--line-spacing",
@@ -89,7 +89,7 @@
       "vrijednost": "custom",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "Upute SIZ 2026"
       },
       "ruleId": "vuka-sigurnost-diplomski--citation-style",
@@ -111,7 +111,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "PDF str. 10"
       },
       "ruleId": "vuka-sigurnost-diplomski--required-sections",
@@ -138,7 +138,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "margins"
       },
       "ruleId": "vuka-sigurnost-diplomski--margins",
@@ -160,7 +160,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "heading-rules"
       },
       "ruleId": "vuka-sigurnost-diplomski--heading-rules-maxlevel",
@@ -184,7 +184,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "element-caption-rules"
       },
       "ruleId": "vuka-sigurnost-diplomski--element-caption-rules-table",
@@ -208,7 +208,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "element-caption-rules"
       },
       "ruleId": "vuka-sigurnost-diplomski--element-caption-rules-figure",
@@ -228,7 +228,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "element-sources"
       },
       "ruleId": "vuka-sigurnost-diplomski--element-sources",
@@ -248,7 +248,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "access-date"
       },
       "ruleId": "vuka-sigurnost-diplomski--access-date",
@@ -270,7 +270,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.docx",
+        "datoteka": "data/sources/vuka/vuka-sigurnost-upute-2026.txt",
         "lokator": "abstract-length"
       },
       "ruleId": "vuka-sigurnost-diplomski--abstract-length",

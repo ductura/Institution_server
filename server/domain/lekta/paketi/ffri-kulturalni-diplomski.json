@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-kulturalni-diplomski",
@@ -10,20 +10,20 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-kulturalni-diplomski.json",
-      "sha256": "b7a63d9e255d6b71752ca71f7e2dcf659002fc356f76f85fc30e00b00be42806"
+      "sha256": "ae0161a2391bbdaf5db1a76afd799ae7ba5e659ce512ffb82474aa43328b9ddf"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
-      "sha256": "20ccaeab2d6a40bbca621483bad9b1947fd2cd5103ba089e86956e8b23495357",
+      "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
+      "sha256": "8844b907c9dfe9a908bd31c2d912c161af44e1258ee059bb69dd4d4641df48f7",
       "sourceId": "ffri-kulturalni-upute-2026"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
-      "sha256": "5497e20bc8b063fce733ab100671956ea835898eaa8dd38ca43c2f1e9a9ca4dd",
+      "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.txt",
+      "sha256": "29883edd629b2623b18a41a4d9654636ca59507e8a4499178658b02b45d9dfe8",
       "sourceId": "ffri-kulturalni-upute-2021"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--font",
@@ -59,7 +59,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--line-spacing",
@@ -104,7 +104,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--margins",
@@ -124,7 +124,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--paper-size",
@@ -144,7 +144,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--justify",
@@ -166,7 +166,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--footnote-size",
@@ -197,7 +197,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4 do 5, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--required-section-rules",
@@ -225,7 +225,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--section-surgery-rules",
@@ -247,7 +247,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 8 (Treći dio, Citiranje)"
       },
       "ruleId": "ffri-kulturalni-diplomski--citation-sync-rules",
@@ -269,7 +269,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 9 do 10 (Treći dio, Sastavljanje popisa literature)"
       },
       "ruleId": "ffri-kulturalni-diplomski--bibliography-rules",
@@ -288,7 +288,7 @@
       "vrijednost": 40,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.txt",
         "lokator": "str. 3, odjeljak 2. Diplomski rad"
       },
       "ruleId": "ffri-kulturalni-diplomski--reference-count",
@@ -318,7 +318,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.pdf",
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2026.txt",
         "lokator": "str. 4, odjeljak 3. Diplomski rad (popis dijelova nastavlja se na str. 5)"
       },
       "ruleId": "ffri-kulturalni-diplomski--required-sections",

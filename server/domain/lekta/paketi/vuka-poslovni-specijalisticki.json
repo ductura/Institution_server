@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-poslovni-specijalisticki",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
-      "sha256": "cdd389a04f661585bb47dd26b7d36bb2c4ff3fce7a00ddf87091a9a485fbd64f",
+      "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
+      "sha256": "fe8775ff406b8add59de484c889edd92d789ca621d1b763bd69f0ad6459a8778",
       "sourceId": "vuka-poslovni-upute"
     }
   ],
@@ -32,7 +32,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "str. 27"
       },
       "ruleId": "vuka-poslovni-specijalisticki--page-count",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "str. 27"
       },
       "ruleId": "vuka-poslovni-specijalisticki--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "str. 27"
       },
       "ruleId": "vuka-poslovni-specijalisticki--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "str. 27"
       },
       "ruleId": "vuka-poslovni-specijalisticki--paper-size",
@@ -116,7 +116,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "str. 27"
       },
       "ruleId": "vuka-poslovni-specijalisticki--footnote-size",
@@ -154,7 +154,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "str. 27"
       },
       "ruleId": "vuka-poslovni-specijalisticki--heading-rules",
@@ -178,7 +178,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "PDF str. 15, odjeljak 3.3.1 Tablice"
       },
       "ruleId": "vuka-poslovni-specijalisticki--element-caption-rules-table",
@@ -202,7 +202,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "PDF str. 16, odjeljak 3.3.2 Grafikoni"
       },
       "ruleId": "vuka-poslovni-specijalisticki--element-caption-rules-figure",
@@ -222,7 +222,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "PDF str. 15, odjeljak 3.3.1 Tablice"
       },
       "ruleId": "vuka-poslovni-specijalisticki--element-sources",
@@ -242,7 +242,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.txt",
         "lokator": "PDF str. 40, odjeljak 3.5.7 Literatura"
       },
       "ruleId": "vuka-poslovni-specijalisticki--access-date",

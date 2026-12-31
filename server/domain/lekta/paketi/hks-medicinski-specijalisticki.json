@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "hks",
   "profil": "hks-medicinski-specijalisticki",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
-      "sha256": "22fdb1fa4a4373a5f35a5937b98a1c77217d4134496a663b13d57d995efc8e7a",
+      "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
+      "sha256": "429dad3284ff06da5bb8f70c844726530fb048a648ccfe7e15fbf4d9147a6044",
       "sourceId": "hks-upute-oblikovanje-specijalisticki-2025"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "str. 4"
       },
       "ruleId": "hks-medicinski-specijalisticki--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "str. 4"
       },
       "ruleId": "hks-medicinski-specijalisticki--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "str. 4"
       },
       "ruleId": "hks-medicinski-specijalisticki--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "str. 4"
       },
       "ruleId": "hks-medicinski-specijalisticki--justify",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "str. 4"
       },
       "ruleId": "hks-medicinski-specijalisticki--margins",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "str. 4"
       },
       "ruleId": "hks-medicinski-specijalisticki--page-numbers",
@@ -159,7 +159,7 @@
       "vrijednost": "vancouver",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "Citiranje i literatura"
       },
       "ruleId": "hks-medicinski-specijalisticki--citation-style",
@@ -181,7 +181,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "Uvodne stranice, 4. stranica Sažetak i ključne riječi"
       },
       "ruleId": "hks-medicinski-specijalisticki--abstract-length",
@@ -204,7 +204,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "Uvodne stranice, 4. stranica Sažetak i ključne riječi"
       },
       "ruleId": "hks-medicinski-specijalisticki--keywords",
@@ -229,7 +229,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "Ilustracije"
       },
       "ruleId": "hks-medicinski-specijalisticki--element-caption-rules",
@@ -249,7 +249,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.txt",
         "lokator": "Ilustracije"
       },
       "ruleId": "hks-medicinski-specijalisticki--element-sources",

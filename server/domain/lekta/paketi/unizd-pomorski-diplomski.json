@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-pomorski-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
-      "sha256": "565b7562713a2be746c20ad556cc95e8106eb7c5cab8bf7407013b46d3e7e420",
+      "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
+      "sha256": "64f40c8c124b292c268527e1610d0bbb3a5ae768a60183f9a368d069ac794149",
       "sourceId": "unizd-pomorski-pravilnik-upute"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Upute diplomski"
       },
       "ruleId": "unizd-pomorski-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Upute diplomski"
       },
       "ruleId": "unizd-pomorski-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Upute diplomski"
       },
       "ruleId": "unizd-pomorski-diplomski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Upute diplomski"
       },
       "ruleId": "unizd-pomorski-diplomski--paper-size",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Upute diplomski"
       },
       "ruleId": "unizd-pomorski-diplomski--justify",
@@ -138,7 +138,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Pisanje diplomskog rada, Sažetak"
       },
       "ruleId": "unizd-pomorski-diplomski--abstract-length",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Pisanje diplomskog rada, Sažetak"
       },
       "ruleId": "unizd-pomorski-diplomski--keywords",
@@ -186,7 +186,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Tablice, crteži, slike i grafikoni"
       },
       "ruleId": "unizd-pomorski-diplomski--element-caption-rules",
@@ -206,7 +206,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Tablice, crteži, slike i grafikoni"
       },
       "ruleId": "unizd-pomorski-diplomski--element-sources",
@@ -226,7 +226,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Popis literature, 4. Rad objavljen na web stranicama"
       },
       "ruleId": "unizd-pomorski-diplomski--access-date",
@@ -246,7 +246,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.txt",
         "lokator": "Izgled diplomskog rada"
       },
       "ruleId": "unizd-pomorski-diplomski--citation-style",

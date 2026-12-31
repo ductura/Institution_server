@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "kbf",
   "profil": "kbf-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
-      "sha256": "be1213970cdbb242734dce46e9402e90c4ca24218a60730db004ce23201e5173",
+      "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
+      "sha256": "4335941ed2b8525f0ff30714eb47597d882b6fe84df19427d698215e0dab1f88",
       "sourceId": "kbf-upute-zavrsni-diplomski-2017"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
       },
       "ruleId": "kbf-zavrsni--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
       },
       "ruleId": "kbf-zavrsni--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
       },
       "ruleId": "kbf-zavrsni--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
       },
       "ruleId": "kbf-zavrsni--margins",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
       },
       "ruleId": "kbf-zavrsni--page-numbers",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta"
       },
       "ruleId": "kbf-zavrsni--justify",
@@ -157,7 +157,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.4. Formalni izgled zavrsnoga/diplomskoga rada"
       },
       "ruleId": "kbf-zavrsni--toc",
@@ -185,7 +185,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.3. Struktura rada"
       },
       "ruleId": "kbf-zavrsni--required-sections",
@@ -205,7 +205,7 @@
       "vrijednost": "chicago-notes",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 4.5. Tehnicke upute za oblikovanje teksta, 3. Upute za navoenje literature"
       },
       "ruleId": "kbf-zavrsni--citation-style",
@@ -228,7 +228,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "odjeljak 3.1. Prijava, predaja i obrana zavrsnoga rada"
       },
       "ruleId": "kbf-zavrsni--word-count",
@@ -250,7 +250,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "Struktura završnog/diplomskog rada, 1. Sažetak"
       },
       "ruleId": "kbf-zavrsni--abstract-length",
@@ -273,7 +273,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "Struktura završnog/diplomskog rada, 1. Sažetak"
       },
       "ruleId": "kbf-zavrsni--keywords",
@@ -293,7 +293,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.txt",
         "lokator": "2. Upute za oblikovanje tablica i slika"
       },
       "ruleId": "kbf-zavrsni--element-sources",

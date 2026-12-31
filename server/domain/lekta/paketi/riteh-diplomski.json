@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "riteh",
   "profil": "riteh-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/riteh/riteh.pdf",
-      "sha256": "017dda8a9896c3a7e61d4d44b00c9a209640e79eb5716742590b3a6167f8f2db",
+      "datoteka": "data/sources/riteh/riteh.txt",
+      "sha256": "268517cfb9e3720db18f20fcff61993bf1e9e03f9d10b80add5ff750e78ba9a5",
       "sourceId": "riteh-upute-radovi-2025"
     },
     {
-      "datoteka": "data/sources/riteh/riteh-pravilnik-diplomski-2025.pdf",
-      "sha256": "1d9e0dc6f257eb78430439bd9382cdf5ce7beb3a8250460a75c00edd3ee8eb12",
+      "datoteka": "data/sources/riteh/riteh-pravilnik-diplomski-2025.txt",
+      "sha256": "32f6ddc0fd8eb8136a491ebe08536688dc52889df7841f57459b2a6666288f43",
       "sourceId": "riteh-pravilnik-diplomski-2025"
     }
   ],
@@ -44,7 +44,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 3 (tiskani broj 2), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
       },
       "ruleId": "riteh-diplomski--heading-rules",
@@ -64,7 +64,7 @@
       "vrijednost": "custom",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 6 (tiskani broj 5), odjeljak LITERATURA"
       },
       "ruleId": "riteh-diplomski--citation-style",
@@ -86,7 +86,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
       },
       "ruleId": "riteh-diplomski--font",
@@ -108,7 +108,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
       },
       "ruleId": "riteh-diplomski--font-size",
@@ -128,7 +128,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
       },
       "ruleId": "riteh-diplomski--line-spacing",
@@ -153,7 +153,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
       },
       "ruleId": "riteh-diplomski--margins",
@@ -173,7 +173,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 4 (tiskani broj 3), pogl. 2. Tehnicke upute za izradu pisanog dijela rada"
       },
       "ruleId": "riteh-diplomski--justify",
@@ -196,7 +196,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh-pravilnik-diplomski-2025.pdf",
+        "datoteka": "data/sources/riteh/riteh-pravilnik-diplomski-2025.txt",
         "lokator": "PDF str. 4, cl. 9(3)"
       },
       "ruleId": "riteh-diplomski--page-count-pravilnik-2025",
@@ -220,7 +220,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "riteh-diplomski--element-caption-rules-table",
@@ -244,7 +244,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "riteh-diplomski--element-caption-rules-figure",
@@ -264,7 +264,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "riteh-diplomski--element-sources",
@@ -290,7 +290,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/riteh/riteh.pdf",
+        "datoteka": "data/sources/riteh/riteh.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "riteh-diplomski--required-sections",

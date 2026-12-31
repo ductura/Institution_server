@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "mefst",
   "profil": "mefst-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
-      "sha256": "930d1e86e82a924fcbaeb3fb9971f6757da8b161d544379688bc69623adf59dc",
+      "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.txt",
+      "sha256": "b14447b078d52d24d8a4bb6dc77292737b6ea2c53fc27a0b720c3f254ec9c39e",
       "sourceId": "mefst-naputak-doktorski"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.txt",
         "lokator": "PDF str. 1, prva natuknica pod naslovom Naputak za izradu doktorskog rada"
       },
       "ruleId": "mefst-doktorski--paper-size",
@@ -50,7 +50,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.txt",
         "lokator": "PDF str. 1, natuknica o stranicama"
       },
       "ruleId": "mefst-doktorski--page-numbers",
@@ -72,7 +72,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.txt",
         "lokator": "PDF str. 1, završne natuknice"
       },
       "ruleId": "mefst-doktorski--font",
@@ -94,7 +94,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.txt",
         "lokator": "PDF str. 1, završne natuknice"
       },
       "ruleId": "mefst-doktorski--font-size",
@@ -114,7 +114,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.txt",
         "lokator": "PDF str. 1, završne natuknice"
       },
       "ruleId": "mefst-doktorski--line-spacing",
@@ -136,7 +136,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.pdf",
+        "datoteka": "data/sources/mefst/mefst-naputak-za-izradu-doktorskog-rada.txt",
         "lokator": "abstract-length"
       },
       "ruleId": "mefst-doktorski--abstract-length",

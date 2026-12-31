@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "mvi",
   "profil": "mvi-prijediplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
-      "sha256": "9a00bf590aa0e183368391942bf51d6433f9cf57a0a58387ad1d72af17b1a61e",
+      "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
+      "sha256": "3464cf2aaa2cbc4e0b51087deaa5e51852155b2170ca68c0cfa0e51a458652a9",
       "sourceId": "mvi-upute-pismeni-radovi-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "odjeljak Format"
       },
       "ruleId": "mvi-prijediplomski--paper-size",
@@ -50,7 +50,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "odjeljak Format"
       },
       "ruleId": "mvi-prijediplomski--justify",
@@ -76,7 +76,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "odjeljak Format"
       },
       "ruleId": "mvi-prijediplomski--font",
@@ -98,7 +98,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "odjeljak Format"
       },
       "ruleId": "mvi-prijediplomski--font-size",
@@ -118,7 +118,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "odjeljak Format"
       },
       "ruleId": "mvi-prijediplomski--footnote-size",
@@ -145,7 +145,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "odjeljak Format"
       },
       "ruleId": "mvi-prijediplomski--margins",
@@ -165,7 +165,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "odjeljak Numeriranje"
       },
       "ruleId": "mvi-prijediplomski--page-numbers",
@@ -185,7 +185,7 @@
       "vrijednost": "chicago-notes",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "uvodni odlomak"
       },
       "ruleId": "mvi-prijediplomski--citation-style",
@@ -205,7 +205,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.txt",
         "lokator": "Bibliografija, odjeljak o internetskim izvorima"
       },
       "ruleId": "mvi-prijediplomski--access-date",

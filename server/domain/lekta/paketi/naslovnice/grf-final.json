@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "grf-final",
@@ -107,8 +107,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
-      "sha256": "fb5934de22d9f912d0c57fbc3de5fb589a4514eba2bec3bdbd46e70e2186d551",
+      "datoteka": "data/sources/grf/grf-upute-zavrsni.txt",
+      "sha256": "564f6de524abc745395353f5d7d3088216e49386d7aa2b974a455034c8eb4627",
       "sourceId": "grf-upute-zavrsni"
     }
   ],

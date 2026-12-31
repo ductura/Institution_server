@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ffri-graduate",
@@ -103,8 +103,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
-      "sha256": "14a2c4b3bb48541e9573ca87532bfee262cf46ebb567891f39d9f4b9dc77bd24",
+      "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.txt",
+      "sha256": "0f14b2d6f99e44fe86d08da97db3f6227583cdab61ae2b3949127a2f2fc9bf45",
       "sourceId": "ffri-pravilnik-diplomski-2023"
     }
   ],

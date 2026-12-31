@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
-      "sha256": "36fc3fbd25ce0f3c8a7abac5460eebeb47f7ed848cf07773459ef47c7b618509",
+      "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
+      "sha256": "4f4cfdb9dfb55305f96c698ad0a58e043c56b9c91426b1b7c5c4cb4852dc2513",
       "sourceId": "efzg-pravilnik-diplomski-2012"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
-      "sha256": "a9144962b6935e040a6138550d51e606917884f8f1b3c216bef6fc212e3f5eda",
+      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
+      "sha256": "7c466de0bf8300c3f96a268d6b206f7e79f5fa65f33e7d888539e3b43563765a",
       "sourceId": "efzg-upute-diplomski-seminarski"
     }
   ],
@@ -40,7 +40,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
       },
       "ruleId": "efzg-diplomski--margins",
@@ -63,7 +63,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
       },
       "ruleId": "efzg-diplomski--font",
@@ -83,7 +83,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
       },
       "ruleId": "efzg-diplomski--font-size",
@@ -103,7 +103,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
       },
       "ruleId": "efzg-diplomski--line-spacing",
@@ -123,7 +123,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "tehnicke upute za oblikovanje (margine, prored, tipografija, velicina)"
       },
       "ruleId": "efzg-diplomski--justify",
@@ -154,7 +154,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada"
       },
       "ruleId": "efzg-diplomski--required-sections",
@@ -174,7 +174,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada"
       },
       "ruleId": "efzg-diplomski--toc",
@@ -197,7 +197,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada"
       },
       "ruleId": "efzg-diplomski--page-count",
@@ -215,7 +215,7 @@
       "vrijednost": "A4",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada"
       },
       "ruleId": "efzg-diplomski--paper-size",
@@ -233,7 +233,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak o navodjenju izvora"
       },
       "ruleId": "efzg-diplomski--citation-style",
@@ -251,7 +251,7 @@
       "vrijednost": 15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Središnji dio rada"
       },
       "ruleId": "efzg-diplomski--reference-count",
@@ -273,7 +273,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sažetak i ključne riječi"
       },
       "ruleId": "efzg-diplomski--keywords",
@@ -295,7 +295,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sažetak i ključne riječi"
       },
       "ruleId": "efzg-diplomski--abstract-length",
@@ -317,7 +317,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.txt",
         "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sadržaj"
       },
       "ruleId": "efzg-diplomski--heading-rules",
@@ -337,7 +337,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
         "lokator": "odjeljak 6.2. Tablice, grafikoni, crteži i slike"
       },
       "ruleId": "efzg-diplomski--element-sources",

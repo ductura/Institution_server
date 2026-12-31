@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "mefos",
   "profil": "mefos-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
-      "sha256": "4bfabfddce8312bf8619e3fa42f1a31523f0ec65c9b9906f1845423a156673c5",
+      "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
+      "sha256": "04dda19368f2ea395296135ae8e0c3e6ec58fa52f08bd3b4e3989e7c1718c252",
       "sourceId": "mefos-upute-radovi-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "Upute, izgled stranice"
       },
       "ruleId": "mefos-zavrsni--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "Upute, izgled stranice"
       },
       "ruleId": "mefos-zavrsni--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "Upute, izgled stranice"
       },
       "ruleId": "mefos-zavrsni--line-spacing",
@@ -97,7 +97,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "Upute, vrsta pisma"
       },
       "ruleId": "mefos-zavrsni--font",
@@ -117,7 +117,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "Upute, vrsta pisma"
       },
       "ruleId": "mefos-zavrsni--font-size",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "Upute, vrsta pisma"
       },
       "ruleId": "mefos-zavrsni--justify",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "odjeljak 4.8. Sažetak (Summary)"
       },
       "ruleId": "mefos-zavrsni--abstract-length",
@@ -184,7 +184,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "odjeljak 4.8. Sažetak (Summary)"
       },
       "ruleId": "mefos-zavrsni--keywords",
@@ -204,7 +204,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "PDF str. 9"
       },
       "ruleId": "mefos-zavrsni--keyword-languages",
@@ -224,7 +224,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "odjeljak 4.9. Literatura (referencije)"
       },
       "ruleId": "mefos-zavrsni--citation-style",
@@ -249,7 +249,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "odjeljak 4.12. Tablice, grafikoni, slike"
       },
       "ruleId": "mefos-zavrsni--element-caption-rules",
@@ -269,7 +269,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "odjeljak 4.12. Tablice, grafikoni, slike"
       },
       "ruleId": "mefos-zavrsni--element-sources",
@@ -364,7 +364,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
         "lokator": "odjeljak 4. (obvezni dijelovi)"
       },
       "ruleId": "mefos-zavrsni--required-sections",

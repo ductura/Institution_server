@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "kif-doctoral",
@@ -84,8 +84,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
-      "sha256": "fceee5de0245a45ee633e7fa918cbef6c968a83f5458fd78c45026d9b877694b",
+      "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.txt",
+      "sha256": "48b7cf17b5195017b10ccfed7a6665c6d3b5aaf55b45f4893dee0af18a94e684",
       "sourceId": "kif-drsc08-oblikovanje-doktorski-2025"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "zsem",
   "profil": "zsem-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
-      "sha256": "14cbc4cdbbffae19d900bb8cc806a69bb20c8615b005b9e29ec040554108e7f0",
+      "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
+      "sha256": "ba10a52ed04f7f4d80c8d7ddcd1b12e08d861a340b3a7601a998d3b08858744d",
       "sourceId": "zsem-pravilnik-diplomski-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Clanak 28. (Tehnicko uredenje rada)"
       },
       "ruleId": "zsem-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Clanak 28. (Tehnicko uredenje rada)"
       },
       "ruleId": "zsem-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Clanak 28. (Tehnicko uredenje rada)"
       },
       "ruleId": "zsem-diplomski--line-spacing",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Clanak 28. (Tehnicko uredenje rada)"
       },
       "ruleId": "zsem-diplomski--justify",
@@ -126,7 +126,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Clanak 28. (Tehnicko uredenje rada)"
       },
       "ruleId": "zsem-diplomski--heading-rules",
@@ -148,7 +148,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 26., Opseg rada"
       },
       "ruleId": "zsem-diplomski--page-count",
@@ -172,7 +172,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 30., Organizacija teksta"
       },
       "ruleId": "zsem-diplomski--abstract-length",
@@ -197,7 +197,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 28."
       },
       "ruleId": "zsem-diplomski--element-caption-rules",
@@ -217,7 +217,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 28."
       },
       "ruleId": "zsem-diplomski--element-sources",
@@ -249,7 +249,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 29., Struktura rada"
       },
       "ruleId": "zsem-diplomski--required-sections",
@@ -269,7 +269,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 31., Način citiranja i navođenja"
       },
       "ruleId": "zsem-diplomski--citation-style",
@@ -288,7 +288,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 31., Način citiranja i navođenja"
       },
       "ruleId": "zsem-diplomski--quote-locator",
@@ -308,7 +308,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 31., Popis literature"
       },
       "ruleId": "zsem-diplomski--access-date",

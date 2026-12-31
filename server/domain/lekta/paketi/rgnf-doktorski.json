@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-doktorski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
-      "sha256": "2bbd3be0b660b49e4dfd5ef35a2438b338c4708b395946a8934cff9c4f8344a0",
+      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
+      "sha256": "2053f332706fd4b7b05b96912009179953cf88d6998da9a72a940fd83a8e8abc",
       "sourceId": "unizg-dr08-doktorski-2025"
     },
     {
-      "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
-      "sha256": "175818dcf2a0f362f24c9dead643e962ec563ed8c2328e762ff881297196c194",
+      "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.txt",
+      "sha256": "af17ecb9bcc4577e55c0d3d717e0120c749d437042a0d5eae88e9b95c2706776",
       "sourceId": "rgnf-upute-doktorski-2025"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "rgnf-doktorski--font-size",
@@ -57,7 +57,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "rgnf-doktorski--line-spacing",
@@ -82,7 +82,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "rgnf-doktorski--margins",
@@ -102,7 +102,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "rgnf-doktorski--paper-size",
@@ -122,7 +122,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "rgnf-doktorski--page-numbers",
@@ -142,7 +142,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "rgnf-doktorski--page-number-start-at-intro",
@@ -164,7 +164,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "font"
       },
       "ruleId": "rgnf-doktorski--font",
@@ -184,7 +184,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.txt",
         "lokator": "str. 5"
       },
       "ruleId": "rgnf-doktorski--toc",
@@ -215,7 +215,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.txt",
         "lokator": "str. 5"
       },
       "ruleId": "rgnf-doktorski--required-sections",
@@ -237,7 +237,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.txt",
         "lokator": "odjeljak 2.5. Opseg doktorskoga rada"
       },
       "ruleId": "rgnf-doktorski--char-count",
@@ -262,7 +262,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.txt",
         "lokator": "odjeljak 2.3., Ilustracije"
       },
       "ruleId": "rgnf-doktorski--element-caption-rules",
@@ -282,7 +282,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.txt",
         "lokator": "odjeljak 2.3., Ilustracije"
       },
       "ruleId": "rgnf-doktorski--element-sources",
@@ -307,7 +307,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.txt",
         "lokator": "odjeljak 2.3., Sažetak i ključne riječi"
       },
       "ruleId": "rgnf-doktorski--abstract-length",

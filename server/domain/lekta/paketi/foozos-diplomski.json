@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "foozos",
   "profil": "foozos-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
-      "sha256": "4807bc1444338745744004dc0411fd34e9010c0e1333e7d4ba24fe5f7ac343a3",
+      "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
+      "sha256": "008d9f177b3069845cd104558d506d1d7290ed389ee9c9da9a6bc607f9276d0e",
       "sourceId": "foozos-smjernice-s-empirijskim"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
       },
       "ruleId": "foozos-diplomski--font",
@@ -52,7 +52,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
       },
       "ruleId": "foozos-diplomski--font-size",
@@ -70,7 +70,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
       },
       "ruleId": "foozos-diplomski--line-spacing",
@@ -88,7 +88,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Smjernice, odjeljak \"Tehnicka obrada teksta\""
       },
       "ruleId": "foozos-diplomski--justify",
@@ -106,7 +106,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "PDF str. 9"
       },
       "ruleId": "foozos-diplomski--paper-size",
@@ -126,7 +126,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "PDF str. 9"
       },
       "ruleId": "foozos-diplomski--page-numbers",
@@ -149,7 +149,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Ključne riječi"
       },
       "ruleId": "foozos-diplomski--keywords",
@@ -169,7 +169,7 @@
       "vrijednost": "apa7",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Popis literature"
       },
       "ruleId": "foozos-diplomski--citation-style",
@@ -189,7 +189,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Popis literature"
       },
       "ruleId": "foozos-diplomski--access-date",
@@ -213,7 +213,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Rezultati istraživanja i interpretacija"
       },
       "ruleId": "foozos-diplomski--element-caption-rules-table",
@@ -237,7 +237,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.txt",
         "lokator": "Rezultati istraživanja i interpretacija"
       },
       "ruleId": "foozos-diplomski--element-caption-rules-figure",

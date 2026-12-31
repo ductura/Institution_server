@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-socijalni-rad-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
-      "sha256": "f23d811384c5e80415aaf498c023488527d8d93eb6b9b13dc9bc07323535706e",
+      "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
+      "sha256": "1b3debd271b03a69812aa0d5a71c4f3972ad84bb3181251e992a070e39fa2006",
       "sourceId": "pravo-scsr-upute-zavrsni-2024"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--font",
@@ -53,7 +53,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 8, Upute za oblikovanje teksta, t.1 Osnovne upute"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--line-spacing",
@@ -96,7 +96,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--margins",
@@ -115,7 +115,7 @@
       "vrijednost": "pravo-social-author",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 13, Navodjenje autora u tekstu"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--citation-style",
@@ -201,7 +201,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 2-4 i 7, Struktura zavrsnog rada / Formativni izgled"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--required-sections",
@@ -220,7 +220,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 4 i 6, Formativni izgled / Drugi list (Sadrzaj)"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--toc",
@@ -239,7 +239,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--page-numbers",
@@ -297,7 +297,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 8, Upute za oblikovanje teksta, t.1"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--heading-rules",
@@ -319,7 +319,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "str. 2, Opce napomene"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--page-count",
@@ -341,7 +341,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "Treća stranica rada (naslov, sažetak, ključne riječi)"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--abstract-length",
@@ -365,7 +365,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "Upute za oblikovanje tablica i slika"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--element-caption-rules",
@@ -384,7 +384,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "Upute za oblikovanje tablica i slika"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--element-sources",
@@ -403,7 +403,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-zavrsni-2024.txt",
         "lokator": "Navođenje literature, mrežni izvori"
       },
       "ruleId": "pravo-socijalni-rad-zavrsni--access-date",

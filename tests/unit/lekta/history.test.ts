@@ -129,6 +129,40 @@ describe("releases one after another", () => {
     ]);
   });
 
+  it("writes a document kept in another format once, and reads its old path back", () => {
+    const from = (path: string, id: string, vrijednost: unknown = 1): LektaRule => ({
+      ...rule(id, vrijednost),
+      izvor: { datoteka: `data/sources/demo/${path}`, lokator: "str. 1" },
+    });
+    const before: LektaCatalog = {
+      stalan: pkg(A, [from("upute.pdf", "font"), from("upute.pdf", "prored")]),
+      mijena: pkg(A, [from("upute.pdf", "font"), from("predlozak.docx", "rub", 2)]),
+      // Two documents became one path, and one rule moved to another document: neither is a new format.
+      dvojak: pkg(A, [
+        from("oba.pdf", "font"),
+        from("oba.docx", "prored"),
+        from("stari.pdf", "rub"),
+      ]),
+    };
+    const after: LektaCatalog = {
+      stalan: pkg(B, [from("upute.txt", "font"), from("upute.txt", "prored")]),
+      mijena: pkg(B, [from("upute.txt", "font"), from("predlozak.txt", "rub", 3)]),
+      dvojak: pkg(B, [from("oba.txt", "font"), from("oba.txt", "prored"), from("novi.txt", "rub")]),
+    };
+    const entry = pastRelease(before, after);
+    expect(entry.documents).toEqual({
+      "data/sources/demo/predlozak.txt": "data/sources/demo/predlozak.docx",
+      "data/sources/demo/upute.txt": "data/sources/demo/upute.pdf",
+    });
+    expect(Object.keys(entry.profiles).sort()).toEqual(["dvojak", "mijena"]);
+    expect(entry.profiles.mijena?.old).toEqual([from("predlozak.docx", "rub", 2)]);
+    const read = lektaRulesFrom(after, [entry]).rulesOf;
+    for (const id of Object.keys(before)) {
+      expect(read(id, A)?.pravila, id).toEqual(before[id]?.pravila);
+      expect(read(id, B)?.pravila, id).toEqual(after[id]?.pravila);
+    }
+  });
+
   it("writes no profile for a release that changed no rule", () => {
     const again = Object.fromEntries(
       Object.entries(third).map(([id, p]) => [

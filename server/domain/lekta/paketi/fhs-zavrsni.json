@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fhs",
   "profil": "fhs-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
-      "sha256": "91726744ca26a6363a89cb6c18057a63fb3677ccbc4ca1d95d3ace4bea0cf5bc",
+      "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
+      "sha256": "dee3fbc0131186900025e7cd5244a5320287bb5a54fb150595e92aba385a5235",
       "sourceId": "fhs-upute-zavrsni-diplomski-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--margins",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--page-numbers",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--justify",
@@ -157,7 +157,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--toc",
@@ -185,7 +185,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak OPE TEHNICKE UPUTE"
       },
       "ruleId": "fhs-zavrsni--required-sections",
@@ -208,7 +208,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak 7. Mentor i tema zavrsnoga rada"
       },
       "ruleId": "fhs-zavrsni--word-count",
@@ -226,7 +226,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/fhs/fhs-upute-zavrsni-diplomski-2023.txt",
         "lokator": "odjeljak Literatura (OPE TEHNICKE UPUTE)"
       },
       "ruleId": "fhs-zavrsni--citation-style",

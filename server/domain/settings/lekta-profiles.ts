@@ -60,6 +60,7 @@ efri-doktorski
 efri-specijalisticki
 efri-zavrsni
 efst-diplomski
+efst-doktorski
 efst-opci-akademski-rad
 efst-seminarski
 efst-specijalisticki

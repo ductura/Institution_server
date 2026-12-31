@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "mef-graduate",
@@ -93,8 +93,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
-      "sha256": "2f1e177187c7871d78abba9d73b7827f92641587702269f83b44fea0d4792ec0",
+      "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.txt",
+      "sha256": "84186edb6cd0060661b7fb8cf8247f9d1a096ce0a2db60a1956fd9a068cbeb8f",
       "sourceId": "mef-pravilnik-diplomski-2023"
     }
   ],

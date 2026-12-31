@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-diplomski",
@@ -10,15 +10,15 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rgnf/drafts/rgnf-diplomski.json",
-      "sha256": "021c37f6a65185c8235e0e252009e21d0dfded3cdbe073bd2ae85ae821d445cd"
+      "sha256": "2efe161af1b77ebc6a73087853caa360bf7f4f60a66a51d1413b1b94e937c6b7"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
-      "sha256": "1773255a260cb9605b38b69acbc64296411f95d298b11cc1adb957b01984bd35",
+      "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
+      "sha256": "f40cc35e91cdda0fe4e6165b4e52a2410f926f72054754b4b3432fce579f282e",
       "sourceId": "rgnf-predlozak-2022"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
       },
       "ruleId": "rgnf-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
       },
       "ruleId": "rgnf-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
       },
       "ruleId": "rgnf-diplomski--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
       },
       "ruleId": "rgnf-diplomski--margins",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
       },
       "ruleId": "rgnf-diplomski--toc",
@@ -137,7 +137,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
       },
       "ruleId": "rgnf-diplomski--citation-style",
@@ -164,7 +164,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "odjeljak 2.1 Tekst rada i postavke stranica (Predlozak)"
       },
       "ruleId": "rgnf-diplomski--required-sections",
@@ -185,7 +185,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "Predložak, Kartica sažetka"
       },
       "ruleId": "rgnf-diplomski--abstract-length",
@@ -208,7 +208,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "Predložak, kartica sažetka na engleskom jeziku (3. stranica)"
       },
       "ruleId": "rgnf-diplomski--abstract-length-en",
@@ -232,7 +232,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "Predložak, 2.2. Umetanje slika u tekst"
       },
       "ruleId": "rgnf-diplomski--element-caption-rules-figure",
@@ -252,7 +252,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "Predložak, 4.1. Citiranje u tekstu"
       },
       "ruleId": "rgnf-diplomski--quote-locator",
@@ -272,7 +272,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "Predložak, 4.2. Popis literature"
       },
       "ruleId": "rgnf-diplomski--access-date",
@@ -296,7 +296,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",
+        "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.txt",
         "lokator": "Predložak, 2.3. Umetanje tablica u tekst"
       },
       "ruleId": "rgnf-diplomski--element-caption-rules-table",

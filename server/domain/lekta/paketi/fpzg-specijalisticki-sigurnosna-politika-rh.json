@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-specijalisticki-sigurnosna-politika-rh",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
-      "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
+      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
+      "sha256": "53b915cffb200f5dca9370dd5a27a38d36d37489c80018e4c829bd2a4e7cebbe",
       "sourceId": "fpzg-upute-akademski-radovi"
     },
     {
-      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
-      "sha256": "56df35ca9ab16a3650f6599ca481928dfdc7a2d081321529ba3219a34fe9be9b",
+      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.txt",
+      "sha256": "025c17ab7b1eea65ca51f45768b962deffe8cf132ebad37e2ffb7e3800c07d4a",
       "sourceId": "fpzg-pravila-navodenja-citiranja"
     }
   ],
@@ -35,7 +35,7 @@
       "vrijednost": 15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "Popis literature"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--reference-count",
@@ -55,7 +55,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "Popis ilustracija"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--element-sources",
@@ -77,7 +77,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--font",
@@ -98,7 +98,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--font-size",
@@ -117,7 +117,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--line-spacing",
@@ -136,7 +136,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--paper-size",
@@ -155,7 +155,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--page-numbers",
@@ -174,7 +174,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "odjeljak 'STRUKTURA RADA' (str. 9) i 'FORMAT I OPREMA RADA' (izjava o autorstvu, str. 16)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--toc",
@@ -255,7 +255,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "odjeljak 'STRUKTURA RADA' (str. 9) i 'FORMAT I OPREMA RADA' (izjava o autorstvu, str. 16)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--required-sections",
@@ -277,7 +277,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--word-count",
@@ -296,7 +296,7 @@
       "vrijednost": "fpzg",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.txt",
         "lokator": "str. 1, naslov i primjeri unutartekstnih citatnica"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--citation-style",
@@ -315,7 +315,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--justify",
@@ -338,7 +338,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 18, odjeljak 'Popis literature'"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--bibliography-rules",
@@ -359,7 +359,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 21, odjeljak 'Citatnice'"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--citation-sync-rules",
@@ -387,7 +387,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 15, odjeljak 'Format rada'"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--section-surgery-rules",
@@ -423,7 +423,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
       },
       "ruleId": "fpzg-specijalisticki-sigurnosna-politika-rh--required-section-rules",
