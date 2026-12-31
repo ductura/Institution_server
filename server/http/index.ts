@@ -380,6 +380,7 @@ export {
   createVerifiedSheetXlsxRouteFor,
   createWorkPdfRouteFor,
   createWorkPdfWithUncitedRouteFor,
+  createWorkPdfChoiceRouteFor,
   type SubmissionPackageRouteDeps,
 } from "./export/index.ts";
 export {
@@ -827,6 +828,7 @@ export {
   createWorkExportRoute,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
+  createWorkExportChoiceRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

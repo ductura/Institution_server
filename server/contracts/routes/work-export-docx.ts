@@ -84,4 +84,35 @@ export const workExportWithUncitedGet = defineRoute({
   errors: workExportGet.errors,
 });
 
-export const workExportDocxRoutes = [workExportGet, workExportWithUncitedGet] as const;
+/** ED-POB-115: with the marker colors of the text ("keep", also when absent) or without ("none"). */
+export const ExportHighlights = Type.Union([Type.Literal("keep"), Type.Literal("none")]);
+
+/**
+ * ED-POB-115: the DOCX with the student's choices. A route of its own, since a new query parameter
+ * on a published route breaks its clients.
+ */
+export const workExportChoiceGet = defineRoute({
+  id: "work.export-choice.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/choice",
+  inventory: "app/api/works/[documentId]/export/choice/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX of work.export.get, for the same readers and versions, with the choices of the student. highlights=none leaves out the colors of the marker and nothing else; uncited is as in work.export-with-uncited.get. When the choices change nothing, the bytes and X-Export-Snapshot-Sha256 are those of work.export.get.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      highlights: Type.Optional(ExportHighlights),
+      uncited: Type.Optional(UncitedInLiterature),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: workExportGet.responses,
+  errors: workExportGet.errors,
+});
+
+export const workExportDocxRoutes = [
+  workExportGet,
+  workExportWithUncitedGet,
+  workExportChoiceGet,
+] as const;

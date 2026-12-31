@@ -1,7 +1,7 @@
 import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
-import { UncitedInLiterature } from "./work-export-docx.ts";
+import { ExportHighlights, UncitedInLiterature } from "./work-export-docx.ts";
 
 const Hash = Type.String({ pattern: "^[0-9a-f]{64}$" });
 const output = {
@@ -75,4 +75,28 @@ const workExportPdfWithUncitedGet = defineRoute({
   ],
 });
 
-export const workExportRoutes = [workExportPdfGet, workExportPdfWithUncitedGet] as const;
+/** ED-POB-115: the same PDF with the student's choices, as work.export-choice.get has the DOCX. */
+const workExportPdfChoiceGet = defineRoute({
+  id: "work.export-pdf-choice.get",
+  method: "GET",
+  path: "/api/v1/assignments/{assignmentId}/works/{documentId}/export/pdf/choice",
+  inventory: "app/api/assignments/[assignmentId]/works/[documentId]/export/pdf/choice/route.ts",
+  access: "signed_in",
+  summary:
+    "The answer of work.export-pdf.get, for the same readers, with the choices of the student. highlights=none leaves out the colors of the marker and nothing else; uncited is as in work.export-pdf-with-uncited.get.",
+  request: {
+    params: workExportPdfGet.request.params,
+    query: closed({
+      highlights: Type.Optional(ExportHighlights),
+      uncited: Type.Optional(UncitedInLiterature),
+    }),
+  },
+  responses: workExportPdfGet.responses,
+  errors: workExportPdfWithUncitedGet.errors,
+});
+
+export const workExportRoutes = [
+  workExportPdfGet,
+  workExportPdfWithUncitedGet,
+  workExportPdfChoiceGet,
+] as const;

@@ -5,7 +5,11 @@ import { expect, it, vi } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
-import { createWorkPdfRoute, createWorkPdfWithUncitedRoute } from "./index.ts";
+import {
+  createWorkPdfChoiceRoute,
+  createWorkPdfRoute,
+  createWorkPdfWithUncitedRoute,
+} from "./index.ts";
 import { readPdfSource, type PdfSource } from "./read-source.ts";
 
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
@@ -451,6 +455,70 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
     expect((await get(unknown)).status).toBe(422);
     expect((await get(unknown, NO_ACCESS)).status).toBe(404);
     expect(convert).toHaveBeenCalledTimes(3);
+  } finally {
+    await running.close();
+  }
+});
+
+it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB-115)", async () => {
+  const body = JSON.stringify({
+    schemaVersion: 5,
+    sources: [],
+    nodes: [
+      {
+        type: "paragraph",
+        id: "00000000-0000-4000-8000-000000000001",
+        children: [
+          {
+            type: "text",
+            text: "Izmišljeni tekst.",
+            marks: [{ type: "highlight", color: "#ffee00" }],
+          },
+        ],
+      },
+    ],
+  });
+  const read = vi.fn(async (): Promise<PdfSource> => ({
+    status: "found",
+    kind: "saved",
+    body,
+    title: "Demo",
+    institution: "demo",
+    student: "Demo Student",
+    faculty: null,
+    citationStyle: "apa",
+    printVersion: 1,
+    workCitationStyle: { id: null, family: null, confirmed: false },
+  }));
+  const convert = vi.fn(async (_docx: Buffer) => PDF);
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://demo.invalid" }),
+    routes: [createWorkPdfRoute(read, convert), createWorkPdfChoiceRoute(read, convert)],
+  });
+  const path = `http://127.0.0.1:${running.port}/api/v1/assignments/${ASSIGNMENT}/works/demo-work/export/pdf`;
+  const marked = async (rest: string) => {
+    const answer = await fetch(`${path}${rest}`, {
+      headers: { cookie: `__Host-ductus_session=${OWNER}` },
+    });
+    expect(answer.status, rest).toBe(200);
+    return convert.mock.lastCall![0].includes('w:fill="ffee00"');
+  };
+  try {
+    expect(await marked("")).toBe(true);
+    expect(await marked("/choice")).toBe(true);
+    expect(await marked("/choice?highlights=keep")).toBe(true);
+    expect(await marked("/choice?highlights=none")).toBe(false);
+    const calls = read.mock.calls.length;
+    for (const rest of ["?highlights=no", "?format=pdf"]) {
+      const answer = await fetch(`${path}/choice${rest}`, {
+        headers: { cookie: `__Host-ductus_session=${OWNER}` },
+      });
+      expect(answer.status, rest).toBe(422);
+    }
+    expect(read).toHaveBeenCalledTimes(calls);
   } finally {
     await running.close();
   }
