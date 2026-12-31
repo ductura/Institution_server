@@ -274,6 +274,13 @@ describe("the formatting of document v5 in OpenDocument", () => {
     expect(parts.get("styles.xml")).not.toContain("Definition_20_Term");
   });
 
+  it("adds the indent of a description to the one its style has", () => {
+    const content = (indent: number, definition?: string) =>
+      odt([paragraph("a", { indent, ...(definition ? { definition } : {}) })]).get("content.xml")!;
+    expect(content(1)).toContain('fo:margin-left="0.2500in"');
+    expect(content(1, "description")).toContain('fo:margin-left="0.7500in"');
+  });
+
   it("prints the character and the check box of an item", () => {
     const content = odt([
       { type: "bulletItem", id: id(1), marker: "✓", children: [text("a")] },
