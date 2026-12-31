@@ -1404,6 +1404,9 @@ export {
   type LateRulePort,
   type LateRuleResult,
   type LateRuleValue,
+  type LateSubmissionView,
+  type StudentLateSubmissions,
+  type TeacherLateSubmissions,
 } from "./late-rule/index.ts";
 export {
   createLateSubmissionPort,
