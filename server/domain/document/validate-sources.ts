@@ -23,6 +23,9 @@ import {
   MAX_SOURCE_URL_LENGTH,
   SOURCE_TEXT_FIELD_MAX_V5,
   SOURCE_TYPES,
+  SOURCE_TYPES_NOT_WRITTEN,
+  SOURCE_TYPES_V5,
+  THESIS_KINDS,
   isSourceId,
   type DocumentSource,
   type DocumentSourceV5,
@@ -30,6 +33,7 @@ import {
   type SourceId,
   type SourcePerson,
   type SourceType,
+  type SourceTypeV5,
 } from "./schema.ts";
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 import { isPlainObject } from "../json/index.ts";
@@ -61,6 +65,29 @@ const TYPE_FIELDS: Readonly<
   web: { required: ["url", "accessed"], optional: [] },
 };
 
+/**
+ * The types only v5 has (v5 §2.12.1): `complete` are the fields a complete source has besides
+ * `title`, authors and year among them only where the type asks for them.
+ */
+const ADDED_TYPE_FIELDS: Readonly<
+  Record<
+    Exclude<SourceTypeV5, SourceType>,
+    { complete: readonly string[]; optional: readonly string[] }
+  >
+> = {
+  thesis: { complete: ["authors", "year", "institution"], optional: ["place", "thesisKind"] },
+  legislation: { complete: ["gazette"], optional: ["gazetteIssue", "celex", "eli"] },
+  caseLaw: { complete: ["court", "caseNumber", "decisionDate"], optional: ["ecli"] },
+  archival: { complete: [], optional: ["archive", "collection", "signature"] },
+  standard: { complete: [], optional: ["standardNumber", "publisher"] },
+  patent: { complete: [], optional: ["patentNumber", "office"] },
+  dataset: { complete: [], optional: ["repository", "version"] },
+  software: { complete: [], optional: ["publisher", "version"] },
+  interview: { complete: [], optional: ["interviewer", "interviewDate"] },
+  artwork: { complete: [], optional: ["medium", "holder"] },
+  audiovisual: { complete: [], optional: ["medium", "publisher", "duration"] },
+};
+
 const SOURCE_FIELDS: ReadonlyMap<SourceType, ReadonlySet<string>> = new Map(
   SOURCE_TYPES.map((type) => [
     type,
@@ -81,9 +108,27 @@ export const SOURCE_COMMON_OPTIONAL_V5 = [
   "translator",
 ] as const;
 
-const SOURCE_FIELDS_V5: ReadonlyMap<SourceType, ReadonlySet<string>> = new Map(
-  [...SOURCE_FIELDS].map(([type, own]) => [type, new Set([...own, ...SOURCE_COMMON_OPTIONAL_V5])]),
+const SOURCE_FIELDS_V5: ReadonlyMap<SourceTypeV5, ReadonlySet<string>> = new Map(
+  SOURCE_TYPES_V5.map((type) => {
+    const own = isSourceType(type)
+      ? SOURCE_FIELDS.get(type)!
+      : [
+          ...COMMON_REQUIRED,
+          ...ADDED_TYPE_FIELDS[type].complete,
+          ...ADDED_TYPE_FIELDS[type].optional,
+          "url",
+        ];
+    return [type, new Set([...own, ...SOURCE_COMMON_OPTIONAL_V5])];
+  }),
 );
+
+/** The fields a complete source of the type has, in the order of the contract. */
+export function completeSourceFields(type: SourceTypeV5): readonly string[] {
+  if (isSourceType(type)) return ["authors", "year", "title", ...TYPE_FIELDS[type].required];
+  const { complete } = ADDED_TYPE_FIELDS[type];
+  const named = complete.filter((field) => field === "authors" || field === "year");
+  return [...named, "title", ...complete.slice(named.length)];
+}
 
 /**
  * The fields a complete source of its type has and this one lacks, in the
@@ -91,12 +136,23 @@ const SOURCE_FIELDS_V5: ReadonlyMap<SourceType, ReadonlySet<string>> = new Map(
  * v2 to v4. The mark "incomplete" is always derived from this, never stored.
  */
 export function missingSourceFields(source: {
-  readonly type: SourceType;
+  readonly type: SourceTypeV5;
   readonly [field: string]: unknown;
 }): string[] {
-  return ["authors", "year", "title", ...TYPE_FIELDS[source.type].required].filter(
-    (field) => source[field] === undefined,
-  );
+  return completeSourceFields(source.type).filter((field) => source[field] === undefined);
+}
+
+/** Whether a new state of a work may hold the source (`SOURCE_TYPES_NOT_WRITTEN`). */
+export function isWrittenSourceType(type: SourceTypeV5): boolean {
+  return !SOURCE_TYPES_NOT_WRITTEN.includes(type);
+}
+
+/** Whether every source of a valid document may be in a new state of a work. */
+export function holdsOnlyWrittenSources(document: {
+  readonly schemaVersion: number;
+  readonly sources?: readonly { readonly type: SourceTypeV5 }[];
+}): boolean {
+  return (document.sources ?? []).every(({ type }) => isWrittenSourceType(type));
 }
 
 const COMMON_FIELDS: ReadonlySet<string> = new Set(COMMON_REQUIRED);
@@ -111,6 +167,22 @@ const SOURCE_RECORD_TEXT_FIELDS: readonly TextField[] = [
   "publisher",
   "edition",
   "series",
+  "institution",
+  "gazette",
+  "gazetteIssue",
+  "court",
+  "caseNumber",
+  "archive",
+  "collection",
+  "signature",
+  "standardNumber",
+  "patentNumber",
+  "office",
+  "repository",
+  "version",
+  "medium",
+  "holder",
+  "duration",
 ];
 
 const PERSON_FIELDS = new Set(["kind", "family", "given"]);
@@ -120,9 +192,24 @@ const ORGANIZATION_FIELDS = new Set(["kind", "name", "acronym"]);
 const URL_PATTERN = /^https?:\/\/[\x21-\x7e]*$/;
 const ACCESSED_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-function isSourceType(value: unknown): value is SourceType {
+/** One of the four types every version has. */
+export function isSourceType(value: unknown): value is SourceType {
   return typeof value === "string" && (SOURCE_TYPES as readonly string[]).includes(value);
 }
+
+function isSourceTypeV5(value: unknown): value is SourceTypeV5 {
+  return typeof value === "string" && (SOURCE_TYPES_V5 as readonly string[]).includes(value);
+}
+
+/** The fields of an added type with a spelling of their own (v5 §2.12.1). */
+const SPELLED_FIELDS: Readonly<Record<string, (value: string) => boolean>> = {
+  thesisKind: (value) => (THESIS_KINDS as readonly string[]).includes(value),
+  celex: (value) => /^(?:[0-9]|C|E)[0-9]{4}[A-Z/][0-9A-Z()/-]{0,30}$/u.test(value),
+  eli: (value) =>
+    value.length <= MAX_SOURCE_URL_LENGTH &&
+    /^(?:https?:\/\/[\x21-\x7e]+?)?\/eli\/[\x21-\x7e]+$/u.test(value),
+  ecli: (value) => /^ECLI:[A-Z]{2}:[A-Z][A-Z0-9]{0,6}:[0-9]{4}:[A-Z0-9.]{1,25}$/u.test(value),
+};
 
 function isSourceYear(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1000 && value <= 9999;
@@ -214,7 +301,9 @@ function validateSource(
   version: number,
 ): DocumentSourceV5 | null {
   const v5 = version === DOCUMENT_SCHEMA_VERSION_V5;
-  const fieldsOf = v5 ? SOURCE_FIELDS_V5 : SOURCE_FIELDS;
+  const fieldsOf: ReadonlyMap<SourceTypeV5, ReadonlySet<string>> = v5
+    ? SOURCE_FIELDS_V5
+    : SOURCE_FIELDS;
   if (!isPlainObject(raw)) {
     errors.push({ path, code: "SOURCE_NOT_OBJECT" });
     return null;
@@ -222,16 +311,17 @@ function validateSource(
 
   const start = errors.length;
   const type = raw.type;
+  const isKnownType: (value: unknown) => value is SourceTypeV5 = v5 ? isSourceTypeV5 : isSourceType;
   let required: readonly string[] = v5 ? SOURCE_REQUIRED_V5 : COMMON_REQUIRED;
   if (!Object.hasOwn(raw, "type")) {
     errors.push({ path: `${path}.type`, code: "SOURCE_FIELD_MISSING" });
-  } else if (!isSourceType(type)) {
+  } else if (!isKnownType(type)) {
     // The field set depends on the type, so with no known type only the
     // common fields are checked and no field is reported as unknown.
     errors.push({ path: `${path}.type`, code: "SOURCE_TYPE_INVALID" });
   } else {
     checkUnknownFields(raw, fieldsOf.get(type)!, path, errors);
-    if (!v5) required = [...COMMON_REQUIRED, ...TYPE_FIELDS[type].required];
+    if (!v5 && isSourceType(type)) required = [...COMMON_REQUIRED, ...TYPE_FIELDS[type].required];
   }
 
   for (const field of required) {
@@ -259,7 +349,7 @@ function validateSource(
 
   // Text fields of the source itself; those of a person or an organization
   // are checked with the author. A field of another type is UNKNOWN_FIELD only.
-  const fields: ReadonlySet<string> = isSourceType(type) ? fieldsOf.get(type)! : COMMON_FIELDS;
+  const fields: ReadonlySet<string> = isKnownType(type) ? fieldsOf.get(type)! : COMMON_FIELDS;
   for (const field of SOURCE_RECORD_TEXT_FIELDS) {
     if (fields.has(field) && has(field)) {
       checkText(raw[field], field, `${path}.${field}`, errors);
@@ -272,14 +362,34 @@ function validateSource(
   if (type === "chapter" && has("editors")) {
     editors = validateEditors(raw.editors, `${path}.editors`, errors);
   }
-  if (type === "web" && has("url") && !isSourceUrl(raw.url)) {
+  if (fields.has("url") && has("url") && !isSourceUrl(raw.url)) {
     errors.push({ path: `${path}.url`, code: "SOURCE_URL_INVALID" });
   }
   if (fields.has("accessed") && has("accessed") && !isAccessedDate(raw.accessed)) {
     errors.push({ path: `${path}.accessed`, code: "SOURCE_ACCESSED_INVALID" });
   }
+  for (const field of ["decisionDate", "interviewDate"]) {
+    if (fields.has(field) && has(field) && !isAccessedDate(raw[field])) {
+      errors.push({ path: `${path}.${field}`, code: "SOURCE_DATE_INVALID" });
+    }
+  }
+  for (const [field, spelled] of Object.entries(SPELLED_FIELDS)) {
+    const value = raw[field];
+    if (fields.has(field) && has(field) && !(typeof value === "string" && spelled(value))) {
+      errors.push({ path: `${path}.${field}`, code: "SOURCE_FIELD_INVALID" });
+    }
+  }
+  let interviewer: SourcePerson[] | null = null;
+  if (fields.has("interviewer") && has("interviewer")) {
+    interviewer = validateEditors(
+      raw.interviewer,
+      `${path}.interviewer`,
+      errors,
+      "SOURCE_INTERVIEWER_INVALID",
+    );
+  }
   let translator: SourcePerson[] | null = null;
-  if (v5 && isSourceType(type)) {
+  if (v5 && isKnownType(type)) {
     if (has("doi") && !isSourceDoi(raw.doi)) {
       errors.push({ path: `${path}.doi`, code: "SOURCE_DOI_INVALID" });
     }
@@ -296,9 +406,11 @@ function validateSource(
     }
   }
 
-  if (errors.length > start || id === null || !isSourceType(type)) return null;
-  if (v5) return copySourceV5(raw, fields, { id, type, authors, editors, translator });
-  return authors === null ? null : copySource(raw, type, id, authors, editors);
+  if (errors.length > start || id === null || !isKnownType(type)) return null;
+  if (v5) return copySourceV5(raw, fields, { id, type, authors, editors, translator, interviewer });
+  return authors === null || !isSourceType(type)
+    ? null
+    : copySource(raw, type, id, authors, editors);
 }
 
 function checkText(
@@ -354,8 +466,8 @@ function copySource(
 function copySourceV5(
   raw: Record<string, unknown>,
   fields: ReadonlySet<string>,
-  read: { id: SourceId; type: SourceType } & Record<
-    "authors" | "editors" | "translator",
+  read: { id: SourceId; type: SourceTypeV5 } & Record<
+    "authors" | "editors" | "translator" | "interviewer",
     unknown[] | null
   >,
 ): DocumentSourceV5 {
@@ -393,7 +505,7 @@ function validateAuthors(
   return ok ? authors : null;
 }
 
-/** `editors` of a chapter (§2.2), `translator` of v5: 1 to 20 persons, never an organization. */
+/** `editors` of a chapter (§2.2), `translator` and `interviewer` of v5: 1 to 20 persons, never an organization. */
 function validateEditors(
   value: unknown,
   path: string,

@@ -1,5 +1,5 @@
 // TEH-140: the worker's reads of what a person put into their works beside the
-// submitted texts (migration 20261231130000): the pictures, the drawings, the
+// submitted texts (migration 20261231140000): the pictures, the drawings, the
 // research attachments and the saved versions of each individual work. Every
 // read takes only the export id and answers only while that self export is
 // approved. A row of another form makes the whole read unavailable.
