@@ -3920,6 +3920,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
   },
+  // OC-4: the weights and points beside the criteria.
+  "teacher.assignment-rubric-scale.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/scale`,
+      as: "nastavnik",
+    },
+  },
+  "student.assignment-rubric-scale.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/scale`, as: "student" },
+  },
   // RUBRIKA-STATISTIKA-SRV: the fake counts no marks; the changes are those of its own replacements.
   "teacher.assignment-rubric-stats.get": {
     request: {

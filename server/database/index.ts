@@ -967,6 +967,7 @@ export {
   type AssignmentRubric,
   type AssignmentRubricStore,
   type RubricCriterion,
+  type RubricScaleEntry,
 } from "./assignment-rubric/index.ts";
 export {
   createStudentTaskPlanPort,
