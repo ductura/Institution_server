@@ -239,6 +239,21 @@ describe("the PDF of a v5 work", () => {
     expect(Buffer.from(docx).toString("utf8")).toContain("<w:br/>");
   });
 
+  it("aligns and indents a paragraph by its style, unless it says so itself", async () => {
+    const STYLE = "77777777-7777-4777-8777-000000000001";
+    const styled = {
+      ...work([
+        paragraph(1, [text("a")]),
+        paragraph(2, [text("b")], { style: STYLE }),
+        paragraph(3, [text("c")], { style: STYLE, align: "left", indent: 0 }),
+      ]),
+      paragraphStyles: [{ id: STYLE, name: "Istaknuto", align: "right", indent: 2 }],
+    } as VersionedDocument;
+    const { lines } = await page((await files(styled)).pdf);
+    expect(lines[1]!.to).toBeCloseTo(RIGHT, 0);
+    expect(lines[2]!.from).toBeCloseTo(lines[0]!.from, 1);
+  });
+
   it("gives the same bytes for the same work", async () => {
     const document = work([paragraph(1, [text(LONG, ["strike"])], { align: "justify" })]);
     const [a, b] = [await files(document), await files(document)];

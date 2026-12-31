@@ -142,10 +142,8 @@ const {
   ...BASE_CAPABILITIES
 } = DOCX_CAPABILITIES;
 
-function capabilityMapFor(
-  { nodes, schemaVersion }: RichDocument,
-  styledCitations: boolean,
-): CapabilityMap {
+function capabilityMapFor(document: RichDocument, styledCitations: boolean): CapabilityMap {
+  const { nodes, schemaVersion } = document;
   const unknownTypes = new Set<string>();
   let hasOrderedItem = false;
   let hasTable = false;
@@ -197,6 +195,8 @@ function capabilityMapFor(
     // UGOVOR-FUSNOTA-CONTENT: the writer prints footnotes as Word footnotes, from `content`
     // when there is one (v4 §3.3). Only a work with a footnote gets the new value.
     ...(hasFootnote ? { footnote: "exported" as const } : {}),
+    // v5 §2.24: the student's own paragraph styles, beside the nodes; as above, only where there are any.
+    ...("paragraphStyles" in document ? { paragraphStyles: "exported" as const } : {}),
     ...(hasHardBreak ? { hardBreak: HARD_BREAK_CAPABILITY } : {}),
     ...(hasField ? { field: FIELD_CAPABILITY } : {}),
     ...Object.fromEntries([...unknownTypes].map((type) => [type, "omitted"] as const)),

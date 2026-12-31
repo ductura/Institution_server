@@ -25,7 +25,7 @@ Poznate granice: promjena koja ne dodaje znak (oznaka, navod u v2 i v3, fusnota,
 
 ## Tko ga zove
 
-`server/http/work-compare` (`work.compare.get`, SRV-2004) i `server/http/comments` (promjene od zadnjeg pregleda).
+`server/http/work-compare` (`work.compare.get`, SRV-2004) i `server/http/comments` (promjene od zadnjeg pregleda). `readRecordTexts` (tekst iz već dopuštenog zapisa, bez provjere pristupa) zove i `server/evidence/own-reuse`.
 
 ## Koje podatke dira
 
@@ -33,7 +33,7 @@ Ništa ne piše. Čita izvor reprodukcije glavne baze kroz `ReplaySource` iz `se
 
 ## Što izvozi
 
-`compareWorkVersions`, `blocksOf`, `diffBlocks`, granice `MAX_COMPARE_SEGMENTS`, `MAX_COMPARE_READ_BYTES`, `MAX_COMPARE_BLOCKS`, `MAX_COMPARE_DIFF_CELLS` i tipove `CompareDeps`, `CompareResult`, `CompareUnavailableReason`, `CompareBlock`, `CompareChange`, `CompareEntry`.
+`compareWorkVersions`, `readRecordTexts`, `blocksOf`, `diffBlocks`, granice `MAX_COMPARE_SEGMENTS`, `MAX_COMPARE_READ_BYTES`, `MAX_COMPARE_BLOCKS`, `MAX_COMPARE_DIFF_CELLS` i tipove `CompareDeps`, `CompareResult`, `CompareUnavailableReason`, `CompareBlock`, `CompareChange`, `CompareEntry`.
 
 ## Što ne smije uvoziti
 

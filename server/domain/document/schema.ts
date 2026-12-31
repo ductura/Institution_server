@@ -917,6 +917,21 @@ export function isListMarker(value: unknown): value is string {
 export const PARAGRAPH_DEFINITIONS = ["term", "description"] as const;
 export type ParagraphDefinition = (typeof PARAGRAPH_DEFINITIONS)[number];
 
+/** The named paragraph styles a student adds to a work (v5 §2.24). */
+export const MAX_PARAGRAPH_STYLES = 50;
+export const MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS = 60;
+/** The marks a style may give its whole paragraph: a closed list, without a font and its size. */
+export const PARAGRAPH_STYLE_MARKS = [
+  "bold",
+  "italic",
+  "underline",
+  "smallCaps",
+  "textColor",
+  "letterSpacing",
+] as const;
+/** A lowercase UUID v4, as the id of a source. */
+export type ParagraphStyleId = string;
+
 /** The largest `start` of a numbered item (v5 §2.17), as Word's. */
 export const MAX_LIST_START = 32_767;
 
@@ -1188,6 +1203,17 @@ export type ParagraphNodeV5 = {
   indent?: ParagraphIndent;
   layout?: BlockLayout;
   definition?: ParagraphDefinition;
+  /** The id of one of `paragraphStyles`; when the style is gone, as if absent. Never beside `definition`. */
+  style?: ParagraphStyleId;
+};
+/** What the paragraph itself says about a field wins over its style, and the style over the faculty (§2.24). */
+export type ParagraphStyle = {
+  id: ParagraphStyleId;
+  name: string;
+  align?: ParagraphAlignment;
+  indent?: ParagraphIndent;
+  layout?: BlockLayout;
+  marks?: MarkV5[];
 };
 export type HeadingNodeV5 = {
   type: "heading";
@@ -1245,4 +1271,5 @@ export type CanonicalDocumentV5 = {
   nodes: DocumentNodeV5[];
   sources: DocumentSourceV5[];
   cover?: DocumentCover;
+  paragraphStyles?: ParagraphStyle[];
 };

@@ -176,6 +176,12 @@ export const VALIDATION_ERROR_CODES = [
   // ED-FAK-04-SRV: the source types only v5 has (v5 §2.12.1).
   "SOURCE_DATE_INVALID",
   "SOURCE_INTERVIEWER_INVALID",
+  // The named styles of a work and the style of a paragraph (§2.24), appended likewise.
+  "PARAGRAPH_STYLES_INVALID",
+  "PARAGRAPH_STYLE_ID_INVALID",
+  "PARAGRAPH_STYLE_NAME_INVALID",
+  "PARAGRAPH_STYLE_MARKS_INVALID",
+  "PARAGRAPH_STYLE_INVALID",
   // A value the printed work fills in (v5 §2.24), appended likewise.
   "FIELD_KIND_INVALID",
 ] as const;

@@ -137,7 +137,7 @@ it("checks a commit's steps and its keep_local against the rows earlier commits 
         await db.exec("RESET ROLE");
       }
     };
-    const opened = await createWorkOpener(withActor).openWork(STUDENT_TOKEN, ASSIGNMENT, true);
+    const opened = await createWorkOpener(withActor).openWork(STUDENT_TOKEN, ASSIGNMENT, true, 4);
     if (!opened.ok) throw new Error(opened.error.code);
     const { documentId, documentHash, evidenceProfileId } = opened.value;
 
