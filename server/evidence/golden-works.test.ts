@@ -35,15 +35,23 @@ const { works } = JSON.parse(
 
 const LOWEST = { sessionBreakAboveMinutes: 30, pasteListedAboveCharacters: 0 };
 
-async function replay(work: GoldenWork): Promise<EvidenceReplayResultV2> {
+async function segmentsOf(work: GoldenWork): Promise<EvidenceSegment[]> {
   const segments: EvidenceSegment[] = [];
   for (const text of work.segments) {
     const verified = await verifyCanonicalEvidencePayloadV2(text);
     if (!verified.ok) throw new Error(verified.reason);
     segments.push(verified.segment);
   }
-  const start = JSON.parse(work.startDocument) as JcsJsonValue;
-  return replayEvidenceSegmentsV2(start, segments, createEditStepsV4Replayer());
+  return segments;
+}
+const replaySegments = (work: GoldenWork, segments: readonly EvidenceSegment[]) =>
+  replayEvidenceSegmentsV2(
+    JSON.parse(work.startDocument) as JcsJsonValue,
+    segments,
+    createEditStepsV4Replayer(),
+  );
+async function replay(work: GoldenWork): Promise<EvidenceReplayResultV2> {
+  return replaySegments(work, await segmentsOf(work));
 }
 const summaryOf = (work: GoldenWork, segments = work.segments) =>
   projectProcessSummary({
@@ -85,6 +93,44 @@ describe.each(works)("the golden work $id", (work) => {
     const [word] = work.paragraphs[0]!.split(" ");
     const changed = rebuilt.canonicalDocument.replace(word!, `${word}x`);
     expect(await digestOf(changed)).not.toBe(rebuilt.documentSha256);
+  });
+
+  // M5-18 (R-73): the browser recorded the hash of the text after every segment and every event.
+  it("equals the recorded snapshot at every segment", async () => {
+    const segments = await segmentsOf(work);
+    for (let count = 1; count <= segments.length; count++) {
+      const rebuilt = await replaySegments(work, segments.slice(0, count));
+      if (!rebuilt.ok) throw new Error(`${rebuilt.reason} at ${rebuilt.segmentIndex}`);
+      expect(rebuilt.documentSha256).toBe(segments[count - 1]!.finalDocumentHash);
+    }
+  });
+
+  // R-73, R-61: no text past the place where the two disagree, and the place is named.
+  it("stops at the event whose snapshot differs and gives no text", async () => {
+    const segments = await segmentsOf(work);
+    for (const [segmentIndex, segment] of segments.entries()) {
+      const last = segment.events.at(-1)!;
+      const altered = structuredClone(segments);
+      altered[segmentIndex]!.events.at(-1)!.afterDocumentHash = "0".repeat(64);
+      expect(await replaySegments(work, altered)).toEqual({
+        ok: false,
+        reason: "document_hash_mismatch",
+        segmentIndex,
+        sequence: last.sequence,
+      });
+    }
+  });
+
+  it("stops at the segment after a missing one and gives no text", async () => {
+    const segments = await segmentsOf(work);
+    for (let missing = 0; missing < segments.length - 1; missing++) {
+      expect(await replaySegments(work, segments.toSpliced(missing, 1))).toEqual({
+        ok: false,
+        reason: "document_hash_mismatch",
+        segmentIndex: missing,
+        sequence: null,
+      });
+    }
   });
 
   it("has a whole record with no paste and no gap, even with the lowest threshold", async () => {

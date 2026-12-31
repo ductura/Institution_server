@@ -15,6 +15,9 @@
 // evidence or the live state. The text of the work never reaches a log or an
 // error.
 //
+// E27 (20261231010000): reject takes an optional reason, which list answers to
+// both sides with the rejected suggestion.
+//
 // NAS-PROTO-PODRIJETLO-SRV (20261223230000): in the same transaction accept
 // records what the application is (record_suggestion_application): the hash
 // of the live state it was decided on, the hash of the exact JCS bytes it
@@ -58,6 +61,8 @@ export type SuggestionRow = {
   readonly baseHash: string;
   readonly createdWindow: string;
   readonly decidedWindow: string | null;
+  /** Why the student owner rejected it (E27), only when it was given. */
+  readonly rejectReason?: string;
 };
 
 /** The suggestion a student accepts, as the store keeps it, with the live state it was decided on. */
@@ -114,9 +119,11 @@ export type Suggestions = {
   ): Promise<
     { readonly status: "ok"; readonly baseHash: string; readonly applied: T } | SuggestionRefusal
   >;
+  /** `reason` is read by both sides with the suggestion; an invalid one leaves it pending. */
   reject(
     token: string,
     suggestionId: string,
+    reason?: string,
   ): Promise<{ readonly status: "ok" } | SuggestionRefusal>;
   /** The ranges of accepted suggestions bound to exactly this revision of the work. */
   origins(
@@ -154,10 +161,11 @@ const SQL = {
     "SELECT collaboration.record_work_request_key('collaboration.suggestions', $1, $2::uuid, $3::uuid)",
   create: "SELECT collaboration.create_suggestion($1, $2::jsonb, $3, $4)::text AS id",
   list: `SELECT suggestion_id::text AS "suggestionId", anchor, text, state, is_own AS "isOwn",
-    base_hash AS "baseHash", created_window AS "createdWindow", decided_window AS "decidedWindow"
-    FROM collaboration.list_suggestions($1)`,
+    base_hash AS "baseHash", created_window AS "createdWindow", decided_window AS "decidedWindow",
+    reject_reason AS "rejectReason" FROM collaboration.list_suggestions_v2($1)`,
   decide: `SELECT document_id AS "documentId", anchor, text, live_hash AS "liveHash", live_body AS "liveBody"
     FROM collaboration.decide_suggestion($1::uuid, $2)`,
+  reject: "SELECT collaboration.reject_suggestion($1::uuid, $2)",
   record:
     "SELECT collaboration.record_suggestion_application($1::uuid, $2, $3, $4, $5, $6)::text AS done",
   origins: `SELECT suggestion_id::text AS "suggestionId", node_id AS "nodeId", range_start AS "start",
@@ -252,6 +260,11 @@ function toRow(row: Record<string, unknown>): SuggestionRow {
   const decided = row.decidedWindow === null ? null : instant(row.decidedWindow);
   // Pending exactly when undecided, as the table's check.
   if ((row.state === "pending") !== (decided === null)) throw new Refused("unavailable");
+  const reason = row.rejectReason;
+  // Null or a text, and a text only on a rejected suggestion, as the table's check.
+  if (reason !== null && (typeof reason !== "string" || row.state !== "rejected")) {
+    throw new Refused("unavailable");
+  }
   return {
     suggestionId: row.suggestionId,
     anchor: row.anchor,
@@ -261,6 +274,7 @@ function toRow(row: Record<string, unknown>): SuggestionRow {
     baseHash: row.baseHash,
     createdWindow: instant(row.createdWindow),
     decidedWindow: decided,
+    ...(reason === null ? {} : { rejectReason: reason }),
   };
 }
 
@@ -387,10 +401,9 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         return { status: "ok" as const, baseHash: row.liveHash as string, applied };
       }),
 
-    reject: (token, suggestionId) =>
+    reject: (token, suggestionId, reason) =>
       run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.decide, [suggestionId, "reject"]);
-        if (rows.length !== 1) throw new Refused("unavailable");
+        await rowsOf(tx, SQL.reject, [suggestionId, reason ?? null]);
         return { status: "ok" as const };
       }),
 

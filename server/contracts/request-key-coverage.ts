@@ -137,6 +137,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     "a reading, a check or a preview: a repeat stores nothing a person would see twice",
     [
       "collaboration.suggestion-origins.post",
+      "collaboration.suggestions-list-reasons.post",
       "collaboration.suggestions-list.post",
       "evidence.replay.post",
       "evidence.replay-authors.post",
