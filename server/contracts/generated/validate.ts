@@ -4809,6 +4809,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "student.assignment-rubric-scale.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "student.assignment-rubric.get:params": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -7145,6 +7156,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "teacher.assignment-rubric-scale.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "teacher.assignment-rubric-stats.get:params": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -7180,6 +7202,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.assignment-rubric.put:body": (() => {
   const local0 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+  const local1 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -7190,7 +7213,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['criteria'].length <= 12 &&
       value['criteria'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['id'] === 'string') && local0.test(value['id']) && (typeof value['title'] === 'string') && value['title'].length <= 120 && value['title'].length >= 1 && Array.isArray(value['levels']) && value['levels'].length <= 3 && value['levels'].length >= 3 && ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['label'] === 'string') && value['label'].length <= 80 && value['label'].length >= 1 && (typeof value['descriptor'] === 'string') && value['descriptor'].length <= 400 && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['levels']) && Object.getOwnPropertyNames(value).length === 3))) { return false }; return true; })(value['criteria']) &&
-      Object.getOwnPropertyNames(value).length === 2
+      (value['scale'] !== undefined ? (Array.isArray(value['scale']) && value['scale'].length <= 12 && ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['id'] === 'string') && local1.test(value['id']) && (((typeof value['weight'] === 'number' && Number.isInteger(value['weight']))) || ((value['weight'] === null))) && ((Array.isArray(value['points']) && value['points'].length <= 3 && value['points'].length >= 3 && ((array: unknown[]) => { for(const value of array) if(!((Number.isFinite(value)))) { return false }; return true; })(value['points'])) || ((value['points'] === null))) && Object.getOwnPropertyNames(value).length === 3))) { return false }; return true; })(value['scale'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['expectedVersion', 'criteria', 'scale'].includes(key))
     )
   }
   })(),
