@@ -25,6 +25,7 @@ import type {
   ListLevelV5,
   MarkV5,
   OrderedListStyle,
+  ParagraphStyle,
   BlockLayout,
   DocumentColor,
   UnderlineStyleMark,
@@ -83,7 +84,13 @@ export type ExportRun = {
   readonly formula?: string;
   /** v5: the bookmark of the target of a cross reference; `text` is its printed number. */
   readonly ref?: string;
+  /** v5 §2.23: a line break the student put in; `text` is "\n" and nothing else. */
+  readonly lineBreak?: true;
 };
+
+/** The runs as text on one line, a line break as a space: a title, a heading to compare. */
+export const lineOf = (runs: readonly ExportRun[]): string =>
+  runs.map((run) => (run.lineBreak ? " " : run.text)).join("");
 
 /** v5: the bookmark a cross reference points to, and the counted number of a caption. */
 type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
@@ -91,7 +98,36 @@ type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
 /** v5 §2.18: the `layout` of a text block, as the document has it. */
 type Formatted = { readonly format?: BlockLayout };
 
-export type Layout = Pick<ParagraphNodeV5, "align" | "indent" | "definition"> & Formatted;
+export type Layout = Pick<ParagraphNodeV5, "align" | "indent" | "definition"> &
+  Formatted & {
+    /** v5 §2.24: the named style of the paragraph; what the paragraph says itself wins over it. */
+    readonly style?: ExportStyle;
+  };
+
+/** v5 §2.24: a named paragraph style of the student. */
+export type ExportStyle = {
+  /** The name inside the file, by the place in the list; what a reader sees is `name`. */
+  readonly key: string;
+  readonly name: string;
+  readonly layout: Pick<Layout, "align" | "indent" | "format">;
+  /** A run without text: the formatting every run of the paragraph starts from. */
+  readonly run: ExportRun;
+};
+
+/**
+ * IZVOZ-PORAVNANJE-SRV: the blocks where the faculty wants justified text. Only a paragraph with
+ * no alignment of its own takes it: what the student set stays, and headings, lists, quotes,
+ * captions and tables keep their look.
+ */
+export const justifiedBlocks = (
+  blocks: readonly ExportBlock[],
+  justified: true | undefined,
+): readonly ExportBlock[] =>
+  justified === undefined
+    ? blocks
+    : blocks.map((b) =>
+        b.kind === "paragraph" && b.align === undefined ? { ...b, align: "justify" } : b,
+      );
 
 export type ExportBlock = BlockShape & Anchored;
 
@@ -184,6 +220,8 @@ export type ExportModel = {
   /** Text of the first level 1 heading, or "". */
   readonly title: string;
   readonly blocks: readonly ExportBlock[];
+  /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
+  readonly styles?: readonly ExportStyle[];
 };
 
 function hasType(mark: MarkV5, type: string): boolean {
@@ -281,6 +319,7 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
+    else if (child.type === "hardBreak") runs.push({ ...runOf("\n", []), lineBreak: true });
     else if (child.type === "citation" && notes.printed) {
       const { text, footnote } = nextCitation(notes.printed);
       if (footnote) {
@@ -409,13 +448,52 @@ function sourceOf(label: string, source: string): string {
   return start === word ? source.trimStart() : `${label} ${source}`;
 }
 
-function layoutOf(node: ParagraphNodeV5): Layout {
+type Styles = ReadonlyMap<string, ExportStyle>;
+
+/** A style that is gone leaves the paragraph as one without a style (v5 §2.24). */
+function layoutOf(node: ParagraphNodeV5, styles: Styles): Layout {
+  const style = node.style === undefined ? undefined : styles.get(node.style);
   return {
+    ...(style === undefined ? {} : { style }),
     ...(node.align !== undefined ? { align: node.align } : {}),
     ...(node.indent !== undefined ? { indent: node.indent } : {}),
     ...(node.definition !== undefined ? { definition: node.definition } : {}),
     ...formatOf(node),
   };
+}
+
+/** The names the files already give to styles of their own (docx.ts, odt.ts), in lower case. */
+const TAKEN_STYLE_NAMES: ReadonlySet<string> = new Set([
+  ...["normal", "standard", "title", "caption", "quote", "code", "preformatted text"],
+  ...["heading 1", "heading 2", "heading 3", "footnote", "footnote text", "footnote reference"],
+  ...["definition term", "definition description"],
+]);
+
+/** The styles of the document by their id; a name the file has taken gets the first free number. */
+function stylesOf(styles: readonly ParagraphStyle[]): Styles {
+  const taken = new Set([...TAKEN_STYLE_NAMES, ...styles.map(({ name }) => name.toLowerCase())]);
+  const nameOf = (name: string): string => {
+    if (!TAKEN_STYLE_NAMES.has(name.toLowerCase())) return name;
+    let n = 2;
+    while (taken.has(`${name} ${n}`.toLowerCase())) n += 1;
+    taken.add(`${name} ${n}`.toLowerCase());
+    return `${name} ${n}`;
+  };
+  return new Map(
+    styles.map(({ id, name, align, indent, layout, marks }, index) => [
+      id,
+      {
+        key: `OwnStyle${index + 1}`,
+        name: nameOf(name),
+        layout: {
+          ...(align === undefined ? {} : { align }),
+          ...(indent === undefined ? {} : { indent }),
+          ...(layout === undefined ? {} : { format: layout }),
+        },
+        run: runOf("", marks ?? []),
+      },
+    ]),
+  );
 }
 
 const formatOf = (node: object & { readonly layout?: BlockLayout }): Formatted =>
@@ -469,6 +547,7 @@ export function buildExportModel(
   layout?: PageSetup["layout"],
 ): ExportModel {
   const v5 = doc.schemaVersion === 5;
+  const styles = stylesOf(("paragraphStyles" in doc ? doc.paragraphStyles : undefined) ?? []);
   const uncited = listedUncited(doc, citations);
   const literature =
     citations.kind === "styled" && (hasCitations(doc) || uncited.length > 0)
@@ -511,7 +590,7 @@ export function buildExportModel(
         const runs = runsOf(node.children, notes);
         if (node.level === 1 && !titleSeen) {
           titleSeen = true;
-          title = runs.map((r) => r.text).join("");
+          title = lineOf(runs);
         }
         blocks.push({
           kind: "heading",
@@ -524,7 +603,11 @@ export function buildExportModel(
         break;
       }
       case "paragraph":
-        blocks.push({ kind: "paragraph", runs: runsOf(node.children, notes), ...layoutOf(node) });
+        blocks.push({
+          kind: "paragraph",
+          runs: runsOf(node.children, notes),
+          ...layoutOf(node, styles),
+        });
         break;
       case "bulletItem": {
         const level = node.level ?? 0;
@@ -593,7 +676,7 @@ export function buildExportModel(
           kind: "box",
           label,
           paragraphs: node.children.map((p) => runsOf(p.children, notes)),
-          ...(v5 ? { layouts: node.children.map(layoutOf) } : {}),
+          ...(v5 ? { layouts: node.children.map((child) => layoutOf(child, styles)) } : {}),
           ...(node.kind === "proof" ? {} : anchored(node.id, labels.boxes[node.kind], count)),
         });
         break;
@@ -670,5 +753,10 @@ export function buildExportModel(
     for (const entry of notes.references.entries())
       blocks.push({ kind: "paragraph", runs: [runOf(entry, [])] });
   }
-  return { title, blocks, ...(v5 ? { nativeLists: true } : {}) };
+  return {
+    title,
+    blocks,
+    ...(v5 ? { nativeLists: true } : {}),
+    ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),
+  };
 }

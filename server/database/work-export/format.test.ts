@@ -4,7 +4,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { withRefs } from "../../../test-support/work-ref/index.ts";
-import { LEKTA_FIRST_RELEASE, type LektaPackage } from "../../domain/index.ts";
+import {
+  KNOWN_PRINT_VERSIONS,
+  LEKTA_FIRST_RELEASE,
+  RECORDED_PRINT_VERSION,
+  type LektaPackage,
+} from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 import { createWorkExportFormatReader } from "./format.ts";
 
@@ -291,20 +296,27 @@ describe("the print version of an export", () => {
 
   it("is asked for the submission the rules come from, after the text", async () => {
     const r = read(held({ submissionId: "s2" }));
-    expect((await r.read()).citationStyle).toBe("ieee");
+    expect(await r.read()).toMatchObject({ citationStyle: "ieee", printVersion: 1 });
     const asked = r.query.mock.calls.filter(([sql]) => sql.includes("print_version("));
     expect(asked.map(([, values]) => values)).toEqual([["doc-a", "s2"]]);
     expect(r.query.mock.calls.findIndex(([sql]) => sql.includes("print_version("))).toBe(2);
   });
 
+  it.each(KNOWN_PRINT_VERSIONS)("is the one the submission was made under: %s", async (version) => {
+    expect((await read(held(), [{ printVersion: version }]).read()).printVersion).toBe(version);
+  });
+
   it("is not asked for a work without a submission, which prints under the one of now", async () => {
     const r = read(NONE, []);
-    expect((await r.read()).citationStyle).toBe("vancouver");
+    expect(await r.read()).toMatchObject({
+      citationStyle: "vancouver",
+      printVersion: RECORDED_PRINT_VERSION,
+    });
   });
 
   it.each([
     ["recorded as no version", [{ printVersion: 0 }]],
-    ["this code does not know", [{ printVersion: 2 }]],
+    ["this code does not know", [{ printVersion: Math.max(...KNOWN_PRINT_VERSIONS) + 1 }]],
     ["the database does not name", [{ printVersion: null }]],
     ["that is not a number", [{ printVersion: "1" }]],
     ["without a row", []],

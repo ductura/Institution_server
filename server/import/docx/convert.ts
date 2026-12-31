@@ -224,7 +224,26 @@ export type Context = {
   readonly blocks: DocumentNodeV2[];
   readonly uuid: (() => string) | undefined;
   readonly v4?: V4Sink;
+  /** The runs of the paragraph under the bookmark of our own heading number. */
+  ownNumber?: { readonly id: string | undefined; readonly from: number; to?: number };
 };
+
+/** The bookmark of the export around the number it adds before a heading. */
+const OWN_NUMBER = "_DucturaNum";
+
+/**
+ * Takes the number our export added out of a heading. What stands under the bookmark is only
+ * dropped while it is still a number alone: words typed there in Word are the author's.
+ */
+function dropOwnNumber(context: Context, runs: Run[]): void {
+  const own = context.ownNumber;
+  if (own?.to === undefined) return;
+  const text = runs
+    .slice(own.from, own.to)
+    .map((r) => ("text" in r ? r.text : "?"))
+    .join("");
+  if (/^\d+(\.\d+)* ?$/u.test(text)) runs.splice(own.from, own.to - own.from);
+}
 
 export function collectRuns(element: XmlElement, context: Context, runs: Run[]): void {
   for (const child of elementsOf(element)) {
@@ -247,6 +266,15 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
         context.v4?.omit("field");
         collectRuns(child, context, runs);
         break;
+      case "bookmarkStart":
+        if (attributeOf(child, W_NS, "name")?.startsWith(OWN_NUMBER) === true)
+          context.ownNumber = { id: attributeOf(child, W_NS, "id"), from: runs.length };
+        break;
+      case "bookmarkEnd": {
+        const own = context.ownNumber;
+        if (own !== undefined && own.id === attributeOf(child, W_NS, "id")) own.to = runs.length;
+        break;
+      }
       case "hyperlink": {
         const before = runs.length;
         collectRuns(child, context, runs);
@@ -459,7 +487,9 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   const formatting = context.v4?.formatting;
   const pPr = formatting === undefined ? undefined : childW(paragraph, "pPr");
   formatting?.open(pPr, kind, context.v4?.footnote);
+  delete context.ownNumber;
   collectRuns(paragraph, context, runs);
+  if (kind.kind === "heading") dropOwnNumber(context, runs);
   if (context.v4 !== undefined) {
     const listed = context.v4.lists?.(paragraph, kind, context.styles) ?? kind;
     // Only a paragraph of the body keeps its own alignment and indent (document v5).

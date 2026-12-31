@@ -19,6 +19,7 @@ import {
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
   GUTTER_BOUNDS,
+  HARD_BREAK_BLOCKS,
   LAYOUT_BLOCKS,
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
@@ -43,7 +44,10 @@ import {
   COLUMN_ALIGNS,
   MAX_LIST_START,
   MAX_ROW_HEIGHT_PT,
+  MAX_PARAGRAPH_STYLES,
+  MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS,
   ORDERED_LIST_STYLES,
+  PARAGRAPH_STYLE_MARKS,
   MIN_COLUMN_WIDTH,
   MIN_TABLE_COLUMN_PERCENT,
   MIN_TABLE_WIDTH_PERCENT,
@@ -78,6 +82,11 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.minTableColumnPercent).toBe(MIN_TABLE_COLUMN_PERCENT);
     expect(DOCUMENT_FORMAT_V5.tableAlignments).toEqual(TABLE_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.maxRowHeightPt).toBe(MAX_ROW_HEIGHT_PT);
+    expect(DOCUMENT_FORMAT_V5.maxParagraphStyles).toBe(MAX_PARAGRAPH_STYLES);
+    expect(DOCUMENT_FORMAT_V5.maxParagraphStyleNameCodePoints).toBe(
+      MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS,
+    );
+    expect(DOCUMENT_FORMAT_V5.paragraphStyleMarks).toEqual(PARAGRAPH_STYLE_MARKS);
     expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments).toEqual(CELL_VERTICAL_ALIGNS);
     // The whole table takes any but the first, which is what absence means.
@@ -245,6 +254,22 @@ describe("document/format-v5.json and the domain", () => {
           },
         ],
       }).ok;
+    expect(format.hardBreakBlocks).toEqual(HARD_BREAK_BLOCKS);
+    for (const type of [...format.hardBreakBlocks, "codeBlock"]) {
+      const { ok } = validateDocumentV5({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [
+          {
+            type,
+            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            ...(type === "heading" ? { level: 1 } : {}),
+            children: [{ type: "hardBreak" }],
+          },
+        ],
+      });
+      expect(ok, type).toBe(format.hardBreakBlocks.includes(type));
+    }
     const border = { sides: format.borderSides, style: format.borderStyles[0], width: 4 };
     for (const type of [...format.layoutBlocks, "codeBlock"]) {
       const known = format.layoutBlocks.includes(type);

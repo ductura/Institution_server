@@ -216,7 +216,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.assignment_institution_config app.assignment_rubric_stats app.assignment_team_document_mode app.assignment_team_setting
     app.assignment_similarity_settings app.set_assignment_similarity_settings
     app.set_assignment_team_setting*2 app.get_assignment_code_tests app.set_assignment_code_tests app.list_assignment_rubric_changes
-    app.read_assignment_rubric_teacher app.publish_assignment_rubric app.read_assignment_milestones app.replace_assignment_milestones
+    app.read_assignment_rubric_teacher app.publish_assignment_rubric app.publish_scaled_assignment_rubric
+    app.read_assignment_rubric_scale app.read_assignment_milestones app.replace_assignment_milestones
     app.input_rhythm_switch app.input_rhythm_switch_clear app.input_rhythm_switch_read app.lti_deep_link_target app.lti_link_resource
     app.peer_review_round app.peer_review_round_v2 app.set_peer_review_round app.set_peer_review_round_v2 app.allocate_peer_review
     app.add_peer_review_calibration_sample app.add_peer_review_calibration_sample_with_key app.require_declaration_for_form app.teacher_assignment_late_submission
@@ -227,7 +228,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.publish_assignment_version*2 institution.publish_faculty_rule_version institution.declaration_question_setting
     institution.declaration_required_setting institution.profile_tools_setting institution.submission_withdrawal_setting
     institution.set_assignment_work_language institution.set_declaration_question institution.set_declaration_required
-    institution.set_late_submission_allowed institution.set_profile_tools institution.set_submission_withdrawal
+    institution.set_late_submission_allowed institution.set_assignment_late_rule app.teacher_assignment_late_rule institution.set_profile_tools institution.set_submission_withdrawal
     institution.request_merlin_package $$),
   ('the roster, groups and teams of a course, no work', $$
     app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team app.teacher_create_team_with_key

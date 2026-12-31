@@ -88,11 +88,22 @@ export function exportModelOf(
 
 const plain = (text: string): Piece[] => [{ text }];
 const piecesOf = (runs: readonly ExportRun[]): Piece[] =>
-  runs.map(({ text, footnote, strike }) =>
-    footnote === undefined
+  runs.map(({ text, footnote, strike, lineBreak }) => {
+    if (lineBreak) return { text: "", lineBreak };
+    return footnote === undefined
       ? { text, ...(strike ? { struck: true } : {}) }
-      : { text: String(footnote.number), raised: true },
-  );
+      : { text: String(footnote.number), raised: true };
+  });
+
+/** The parts between the line breaks the student put in; the pieces themselves without one. */
+function partsOf(pieces: readonly Piece[]): Piece[][] {
+  const parts: Piece[][] = [[]];
+  for (const piece of pieces) {
+    if (piece.lineBreak) parts.push([]);
+    else parts.at(-1)!.push(piece);
+  }
+  return parts;
+}
 
 type BlockText = {
   size: number;
@@ -153,9 +164,14 @@ function notesOf(block: ExportBlock): NonNullable<ExportRun["footnote"]>[] {
 
 /**
  * A part of a line: `raised` is the number of a note, small and above the text it follows, and
- * `struck` is text the student crossed out (v5).
+ * `struck` is text the student crossed out (v5). `lineBreak` ends the line (v5 §2.23).
  */
-export type Piece = { readonly text: string; readonly raised?: true; readonly struck?: true };
+export type Piece = {
+  readonly text: string;
+  readonly raised?: true;
+  readonly struck?: true;
+  readonly lineBreak?: true;
+};
 
 /** One step of the indent of a paragraph (v5): 360 twips, as in the DOCX. */
 const INDENT_STEP = 18;
@@ -409,13 +425,15 @@ export async function renderWorkPdf(
   };
   const write = (pieces: readonly Piece[], size: number, base: number, layout?: Layout) => {
     const shown = pieces.map((piece) => ({ ...piece, text: printable(known, piece.text) }));
-    const indent = base + INDENT_STEP * (layout?.indent ?? 0);
+    const indent = base + INDENT_STEP * (layout?.indent ?? layout?.style?.layout.indent ?? 0);
     const room = width - 2 * MARGIN - indent;
-    const lines = wrap(font, shown, size, room);
-    for (const [i, line] of lines.entries()) {
+    const lines = partsOf(shown).flatMap((part) =>
+      wrap(font, part, size, room).map((line, i, all) => ({ line, last: i === all.length - 1 })),
+    );
+    for (const { line, last } of lines) {
       if (y - size < MARGIN) newPage();
       const free = room - line.reduce((sum, piece) => sum + widthOf(font, piece, size), 0);
-      const { start, gap } = placed(line, layout?.align, free, i === lines.length - 1);
+      const { start, gap } = placed(line, layout?.align ?? layout?.style?.layout.align, free, last);
       let x = MARGIN + indent + start;
       for (const piece of line) {
         const { text, raised } = piece;

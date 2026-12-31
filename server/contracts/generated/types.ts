@@ -2738,6 +2738,13 @@ export type Operations = {
     success: { status: 200; body: { "wordMin": number | null; "wordMax": number | null; "minSources": number; "requiredSections": (string)[]; "citationStyle": "fpzg"; "font": string | null; "size": number | null; "spacing": number | null; "facultyRules"?: { "profileId": string; "packageVersion": string; "citationStyle": string | null; "titlePageTemplateId"?: string | null; "declarationId"?: string | null; "tableLines"?: "grid" | "three"; "rules": ({ "ruleId": string; "label": string; "category": string; "value": unknown; "status": "verified" | "unverified" })[] } }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "student.assignment-late-rule.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "lateSubmissionAllowed": boolean; "consequence": string | null; "setAt": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.assignment-late-submission.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -2792,6 +2799,13 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "changes": ({ "id": string; "fromVersion": number; "toVersion": number; "changedAt": string; "added": (string)[]; "removed": (string)[]; "reworded": (string)[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.assignment-rubric-scale.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "version": number; "scale": ({ "id": string; "weight": number | null; "points": (number)[] | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.assignment-rubric.get": {
@@ -3135,6 +3149,13 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "exceptions": ({ "id": string; "kind": "exception"; "untilAt": string; "reasonId": "justified" | "technical" | "agreement"; "createdAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.late-submissions.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "submissions": ({ "submissionId": string; "attempt": number; "requestedAt": string; "dueAt": string; "lateBySeconds": number; "rule": { "lateSubmissionAllowed": boolean; "consequence": string | null; "setAt": string } | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.materials.list.get": {
@@ -3935,6 +3956,20 @@ export type Operations = {
     success: { status: 200; body: { "eligible": true }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "practice_assignment" | "unavailable";
   };
+  "teacher.assignment-late-rule.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "lateSubmissionAllowed": boolean; "consequence": string | null; "setAt": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.assignment-late-rule.put": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "lateSubmissionAllowed": boolean; "consequence": string | null };
+    success: { status: 200; body: { "lateSubmissionAllowed": boolean; "consequence": string | null; "setAt": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
+  };
   "teacher.assignment-late-submission.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -3991,6 +4026,13 @@ export type Operations = {
     success: { status: 200; body: { "changes": ({ "id": string; "fromVersion": number; "toVersion": number; "changedAt": string; "added": (string)[]; "removed": (string)[]; "reworded": (string)[]; "carriedMarks": number; "droppedMarks": number })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
+  "teacher.assignment-rubric-scale.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "version": number; "scale": ({ "id": string; "weight": number | null; "points": (number)[] | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
   "teacher.assignment-rubric-stats.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -4008,7 +4050,7 @@ export type Operations = {
   "teacher.assignment-rubric.put": {
     params: { "assignmentId": string };
     query: undefined;
-    body: { "expectedVersion": number; "criteria": ({ "id": string; "title": string; "levels": ({ "label": string; "descriptor": string })[] })[] };
+    body: { "expectedVersion": number; "criteria": ({ "id": string; "title": string; "levels": ({ "label": string; "descriptor": string })[] })[]; "scale"?: ({ "id": string; "weight": number | null; "points": (number)[] | null })[] };
     success: { status: 200; body: { "version": number; "criteria": ({ "id": string; "title": string; "levels": ({ "label": string; "descriptor": string })[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "unavailable" | "forbidden";
   };
@@ -4556,6 +4598,13 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "exceptions": ({ "id": string; "studentId": string; "untilAt": string; "reasonId": "justified" | "technical" | "agreement" | null; "createdBy": string; "createdAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.late-submissions.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "withheld": false; "submissions": ({ "submissionId": string; "attempt": number; "requestedAt": string; "dueAt": string; "lateBySeconds": number; "rule": { "lateSubmissionAllowed": boolean; "consequence": string | null; "setAt": string } | null })[] } | { "withheld": true }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.literature-seen.put": {
@@ -5650,12 +5699,26 @@ export type Operations = {
     success: { status: 201; body: { "explanationId": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "work.export-choice.get": {
+    params: { "documentId": string };
+    query: { "highlights"?: "keep" | "none"; "uncited"?: string; "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "work.export-odt.get": {
     params: { "documentId": string };
     query: { "versionId"?: string };
     body: undefined;
     success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string; "content-disposition"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "work.export-pdf-choice.get": {
+    params: { "assignmentId": string; "documentId": string };
+    query: { "highlights"?: "keep" | "none"; "uncited"?: string };
+    body: undefined;
+    success: { status: 200; body: { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdf"; "reportHash": null; "docxBase64": string; "noticeKey": "workExport.plainPdf" } | { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdfa-2u"; "reportHash": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "work.export-pdf-with-uncited.get": {
     params: { "assignmentId": string; "documentId": string };

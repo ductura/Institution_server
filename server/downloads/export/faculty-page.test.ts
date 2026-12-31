@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
+import {
+  facultyFormatOf,
+  lektaPackageOf,
+  type FacultyFormat,
+  type FacultyRule,
+} from "../../domain/index.ts";
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import { pageSetupOf, pageShapeOf } from "./faculty-page.ts";
 import { renderDocx, renderOdt, type ExportModel } from "./index.ts";
@@ -129,6 +134,26 @@ describe("pageSetupOf", () => {
     expect(sidesOf(page)).toEqual({ top: 1418, right: 1418, bottom: 1418, left: 1418 });
   });
 
+  const sides = (right: number) => ({ top: 2.5, right, bottom: 2.5, left: 2.5 });
+  const marginsFrom = (...rules: FacultyRule[]) => pageSetupOf(format({ rules })).margins;
+
+  it("takes the rulebook's margins when the margins rule is not verified or is absent", () => {
+    const book = rule("margins-pravilnik-2025", sides(2));
+    const expected = { top: 1417, right: 1134, bottom: 1417, left: 1417 };
+    expect(marginsFrom(rule("margins", sides(2.5), "unverified"), book)).toEqual(expected);
+    expect(marginsFrom(book)).toEqual(expected);
+    expect(marginsFrom(rule("margins", sides(3)), book)?.right).toBe(1701);
+    expect(marginsFrom(rule("margins-pravilnik-2025", sides(2), "unverified"))).toBeUndefined();
+    expect(marginsFrom(book, rule("margins-pravilnik-2011", sides(2.5)))).toBeUndefined();
+    expect(marginsFrom(rule("margins-2024", sides(2)))).toBeUndefined();
+  });
+
+  it("prints the FFOS psychology thesis with the right margin of the 2025 rulebook", () => {
+    const id = "ffos-psihologija-diplomski";
+    const faculty = facultyFormatOf(id, lektaPackageOf(id)!);
+    expect(pageShapeOf(faculty).margins).toEqual({ top: 2.5, right: 2, bottom: 2.5, left: 2.5 });
+  });
+
   it("turns the margins with a landscape page", () => {
     const page = pageSetupOf(format());
     expect(textWidthOf(page, false)).toBe(11906 - 1984 - 1134);
@@ -190,6 +215,66 @@ describe("the DOCX and the ODT with the faculty's page", () => {
     expect(entries(renderOdt(MODEL, COVER, page)).get("styles.xml")).toContain(
       'style:name="A&amp;B &quot;C&quot;"',
     );
+  });
+});
+
+// IZVOZ-PORAVNANJE-SRV: justified text by the faculty's rules.
+describe("justified text by the faculty's rules", () => {
+  const byRules = (...rules: FacultyRule[]) => pageSetupOf(format({ rules }), "word", 2);
+  const runs = [
+    { text: "Odlomak.", bold: false, italic: false, superscript: false, subscript: false },
+  ];
+  const own = (align?: "left" | "center") =>
+    ({ kind: "paragraph", runs, ...(align === undefined ? {} : { align }) }) as const;
+  const heading = { kind: "heading", level: 1, number: "1", runs } as const;
+  const model: ExportModel = {
+    title: "Naslov",
+    blocks: [heading, own(), own("left"), own("center")],
+  };
+  const count = (text: string | undefined, part: string) => (text ?? "").split(part).length - 1;
+
+  it("is read only from verified rules that agree", () => {
+    expect(byRules(rule("justify", true)).justified).toBe(true);
+    expect(byRules(rule("justify-2026", true)).justified).toBe(true);
+    expect(byRules()).not.toHaveProperty("justified");
+    expect(byRules(rule("justify", true, "unverified"))).not.toHaveProperty("justified");
+    expect(byRules(rule("justify", false))).not.toHaveProperty("justified");
+    expect(byRules(rule("justify", true), rule("justify-2026", false))).not.toHaveProperty(
+      "justified",
+    );
+    expect(byRules(rule("justifying", true))).not.toHaveProperty("justified");
+  });
+
+  it("is read only from version 2 of our printing", () => {
+    const profile = format({ rules: [rule("justify", true)] });
+    for (const target of ["general", "word", "preview"] as const) {
+      const first = pageSetupOf(profile, target, 1);
+      expect(first).toEqual(pageSetupOf(format({ rules: [] }), target, 1));
+      expect(first).toEqual(pageSetupOf(profile, target));
+      expect(pageSetupOf(profile, target, 2)).toEqual({ ...first, justified: true });
+    }
+    expect(pageSetupOf(null, "word", 2)).toBe(A4_PAGE);
+  });
+
+  it("justifies a paragraph in the DOCX and leaves the alignment the student set", () => {
+    const xml = entries(renderDocx(model, COVER, byRules(rule("justify", true)))).get(
+      "word/document.xml",
+    );
+    expect(count(xml, '<w:jc w:val="both"/>')).toBe(1);
+    expect(xml).toContain('<w:p><w:pPr><w:jc w:val="left"/></w:pPr>');
+    expect(xml).toContain('<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>');
+  });
+
+  it("does the same in the ODT", () => {
+    const xml = entries(renderOdt(model, COVER, byRules(rule("justify", true)))).get("content.xml");
+    expect(count(xml, 'fo:text-align="justify"')).toBe(1);
+    expect(xml).toContain('fo:text-align="start"');
+  });
+
+  it("changes nothing without the rule", () => {
+    const page = byRules(rule("justify", true, "unverified"));
+    expect(renderDocx(model, COVER, page)).toEqual(renderDocx(model, COVER, byRules()));
+    expect(renderOdt(model, COVER, page)).toEqual(renderOdt(model, COVER, byRules()));
   });
 });
 

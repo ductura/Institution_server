@@ -28,6 +28,7 @@ import {
   renderWorkDocxWithImages,
   styledCitations,
   uncitedOf,
+  highlightsOf,
   type UncitedSources,
 } from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
@@ -41,7 +42,9 @@ import {
   type Route,
 } from "../index.ts";
 
-function contractOf(id: "work.export.get" | "work.export-with-uncited.get"): Route["contract"] {
+function contractOf(
+  id: "work.export.get" | "work.export-with-uncited.get" | "work.export-choice.get",
+): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
   if (found === undefined) throw new Error(`no contract ${id}`);
   return found;
@@ -65,7 +68,13 @@ function unavailable(response: ServerResponse, reason: string): void {
   }
 }
 
-type Asked = { readonly revision: number | null; readonly uncited?: UncitedSources } | "invalid";
+type Asked =
+  | {
+      readonly revision: number | null;
+      readonly uncited?: UncitedSources;
+      readonly highlights?: "none";
+    }
+  | "invalid";
 
 const queryOf = (url: string | undefined): URLSearchParams =>
   new URLSearchParams((url ?? "").split("?").slice(1).join("?"));
@@ -89,6 +98,18 @@ function withUncitedOf(url: string | undefined): Asked {
   return uncited === "invalid" || asked === "invalid" ? "invalid" : { ...asked, uncited };
 }
 
+/** The closed query of ED-POB-115: every part optional. */
+function choiceOf(url: string | undefined): Asked {
+  const query = queryOf(url);
+  const known = ["highlights", "uncited", "versionId"];
+  if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
+  const highlights = highlightsOf(query);
+  const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+  const asked = revisionOf(query);
+  if (highlights === "invalid" || uncited === "invalid" || asked === "invalid") return "invalid";
+  return { ...asked, ...(uncited && { uncited }), ...(highlights && { highlights }) };
+}
+
 function revisionOf(query: URLSearchParams): Asked {
   if (query.getAll("versionId").length > 1) return "invalid";
   const version = query.get("versionId");
@@ -110,6 +131,10 @@ export const createWorkExportRoute = (...deps: ExportDeps): Route =>
 /** ED-POB-106: the same DOCX, whose literature also lists the uncited sources the student picked. */
 export const createWorkExportWithUncitedRoute = (...deps: ExportDeps): Route =>
   exportRoute(contractOf("work.export-with-uncited.get"), withUncitedOf, ...deps);
+
+/** ED-POB-115: the DOCX with the choices of the student. */
+export const createWorkExportChoiceRoute = (...deps: ExportDeps): Route =>
+  exportRoute(contractOf("work.export-choice.get"), choiceOf, ...deps);
 
 function exportRoute(
   contract: Route["contract"],
@@ -142,8 +167,8 @@ function exportRoute(
         if (!hasListedSources(source.body, asked.uncited))
           return sendProblem(response, 422, "invalid_input");
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const { faculty, citationStyle } = await formatOf(source.kind);
-        const pageSetup = pageSetupOf(faculty, "word");
+        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
+        const pageSetup = pageSetupOf(faculty, "word", printVersion);
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,
@@ -152,6 +177,7 @@ function exportRoute(
             labels: merlinHr.exportLabels,
             pageSetup,
             citations: styledCitations(citationStyle, asked.uncited),
+            ...(asked.highlights && { highlights: asked.highlights }),
           },
           images?.(token, documentId),
         );
@@ -215,6 +241,14 @@ export function createWorkExportWithUncitedRouteFor(
   storage?: ImageStorage,
 ): Route {
   return createWorkExportWithUncitedRoute(...exportDepsFor(main, storage));
+}
+
+/** ED-POB-115: the DOCX with the choices of the student, over the same readers. */
+export function createWorkExportChoiceRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportChoiceRoute(...exportDepsFor(main, storage));
 }
 
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.

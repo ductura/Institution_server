@@ -40,7 +40,7 @@ describe("document/format-v5.json", () => {
       maxRowHeightPt: 400,
       columnAlignments: ["left", "center", "right"],
       cellVerticalAlignments: ["top", "center", "bottom"],
-      chartKinds: ["bar", "line"],
+      chartKinds: ["bar", "line", "scatter", "pie"],
       sourceRequired: ["id", "type", "title"],
       sourceOptional: ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
       sourceTypeFields: {
@@ -79,6 +79,7 @@ describe("document/format-v5.json", () => {
       underlineStyles: ["single", "double", "dotted", "dashed", "wavy"],
       letterSpacingTwips: { min: -40, max: 200 },
       layoutBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
+      hardBreakBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
       layoutNumbers: {
         lineSpacing: { min: 50, max: 500 },
         spaceBefore: { min: 0, max: 2880 },
@@ -90,6 +91,16 @@ describe("document/format-v5.json", () => {
       borderStyles: ["single", "double", "dotted", "dashed"],
       borderWidthEighths: { min: 2, max: 48 },
       paragraphDefinitions: ["term", "description"],
+      maxParagraphStyles: 50,
+      maxParagraphStyleNameCodePoints: 60,
+      paragraphStyleMarks: [
+        "bold",
+        "italic",
+        "underline",
+        "smallCaps",
+        "textColor",
+        "letterSpacing",
+      ],
       sectionPages: ["default", "first", "even"],
       sectionSlots: ["left", "center", "right"],
       sectionFields: ["chapter", "pageNumber", "pageCount"],
@@ -169,6 +180,9 @@ describe("document/format-v5.json", () => {
     ["no part in a header", (d) => (d.maxSectionParts = 0)],
     ["a first page number that is not bounds", (d) => (d.pageNumberStart = 1)],
     ["a layout block twice", (d) => (d.layoutBlocks = ["quote", "quote"])],
+    ["no style of a paragraph", (d) => (d.maxParagraphStyles = 0)],
+    ["a mark of a style twice", (d) => (d.paragraphStyleMarks = ["bold", "bold"])],
+    ["a line break block twice", (d) => (d.hardBreakBlocks = ["quote", "quote"])],
     ["a mark twice", (d) => (d.markOrder = ["bold", "bold"])],
     ["a mark that is not text", (d) => (d.markOrder = ["bold", 1])],
   ])("refuses %s", (_name, edit) => {

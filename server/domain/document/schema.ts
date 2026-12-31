@@ -323,6 +323,22 @@ export const SOURCE_TEXT_FIELD_MAX_V5 = {
   ...SOURCE_TEXT_FIELD_MAX,
   edition: 100,
   series: 300,
+  institution: 300,
+  gazette: 300,
+  gazetteIssue: 100,
+  court: 300,
+  caseNumber: 100,
+  archive: 300,
+  collection: 300,
+  signature: 100,
+  standardNumber: 100,
+  patentNumber: 100,
+  office: 300,
+  repository: 300,
+  version: 100,
+  medium: 200,
+  holder: 300,
+  duration: 100,
 } as const;
 /** Longest DOI of a source, in characters (v5 §2.12). */
 export const MAX_SOURCE_DOI_LENGTH = 300;
@@ -385,6 +401,34 @@ export const SOURCE_TYPES = ["book", "article", "chapter", "web"] as const;
 
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
+/** The types only a source of v5 can have (v5 §2.12.1, ED-FAK-04-SRV). */
+export const ADDED_SOURCE_TYPES = [
+  "thesis",
+  "legislation",
+  "caseLaw",
+  "archival",
+  "standard",
+  "patent",
+  "dataset",
+  "software",
+  "interview",
+  "artwork",
+  "audiovisual",
+] as const;
+export const SOURCE_TYPES_V5 = [...SOURCE_TYPES, ...ADDED_SOURCE_TYPES] as const;
+
+export type SourceTypeV5 = (typeof SOURCE_TYPES_V5)[number];
+
+/**
+ * The types of v5 the server reads and prints but does not take in a new state of a work yet. A
+ * type leaves the list once the web reads it, and never comes back: stored works then hold it.
+ */
+export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = ADDED_SOURCE_TYPES;
+
+/** What a thesis was written for (v5 §2.12.1). */
+export const THESIS_KINDS = ["undergraduate", "graduate", "specialist", "doctoral"] as const;
+export type ThesisKind = (typeof THESIS_KINDS)[number];
+
 /**
  * A source record of document v5 (v5 §2.12, ED-POB-26-SRV): only `id`, `type`
  * and `title` must be there. A field its type asks for may be absent, and the
@@ -393,11 +437,11 @@ export type SourceType = (typeof SOURCE_TYPES)[number];
  */
 export type DocumentSourceV5 = {
   id: SourceId;
-  type: SourceType;
+  type: SourceTypeV5;
   title: string;
   authors?: SourceAuthor[];
   year?: number;
-  /** Of a book and a chapter. */
+  /** Of a book and a chapter; the place of a thesis, the publisher of four added types too. */
   place?: string;
   publisher?: string;
   /** Of an article. */
@@ -407,8 +451,39 @@ export type DocumentSourceV5 = {
   /** Of a chapter. */
   editors?: SourcePerson[];
   bookTitle?: string;
-  /** Of a web page. */
+  /** Of a web page and every added type. */
   url?: string;
+  /** Of a thesis. */
+  institution?: string;
+  thesisKind?: ThesisKind;
+  /** Of legislation. */
+  gazette?: string;
+  gazetteIssue?: string;
+  celex?: string;
+  eli?: string;
+  /** Of case law: only the mark of the case, never the names of its parties. */
+  court?: string;
+  caseNumber?: string;
+  decisionDate?: string;
+  ecli?: string;
+  /** Of archival material. */
+  archive?: string;
+  collection?: string;
+  signature?: string;
+  /** Of a standard and a patent. */
+  standardNumber?: string;
+  patentNumber?: string;
+  office?: string;
+  /** Of a dataset and software. */
+  repository?: string;
+  version?: string;
+  /** Of an interview. */
+  interviewer?: SourcePerson[];
+  interviewDate?: string;
+  /** Of an artwork and audiovisual material. */
+  medium?: string;
+  holder?: string;
+  duration?: string;
   /** Of every type. */
   pages?: string;
   accessed?: string;
@@ -842,6 +917,21 @@ export function isListMarker(value: unknown): value is string {
 export const PARAGRAPH_DEFINITIONS = ["term", "description"] as const;
 export type ParagraphDefinition = (typeof PARAGRAPH_DEFINITIONS)[number];
 
+/** The named paragraph styles a student adds to a work (v5 §2.24). */
+export const MAX_PARAGRAPH_STYLES = 50;
+export const MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS = 60;
+/** The marks a style may give its whole paragraph: a closed list, without a font and its size. */
+export const PARAGRAPH_STYLE_MARKS = [
+  "bold",
+  "italic",
+  "underline",
+  "smallCaps",
+  "textColor",
+  "letterSpacing",
+] as const;
+/** A lowercase UUID v4, as the id of a source. */
+export type ParagraphStyleId = string;
+
 /** The largest `start` of a numbered item (v5 §2.17), as Word's. */
 export const MAX_LIST_START = 32_767;
 
@@ -1021,8 +1111,8 @@ export type TableLook = {
   cellAligns?: TableCellAlign[];
 };
 
-/** The chart kinds of an image made from a table (v5 §2.7). */
-export const CHART_KINDS = ["bar", "line"] as const;
+/** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
+export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
 
 /**
@@ -1079,8 +1169,23 @@ export function markV5Type(mark: MarkV5): MarkV5Type {
 }
 
 export type TextNodeV5 = { type: "text"; text: string; marks: MarkV5[] };
+/** A line break inside a block (v5 §2.23): an atom without fields and marks. */
+export type HardBreakNode = { type: "hardBreak" };
+/** The blocks whose text may hold a `hardBreak`. */
+export const HARD_BREAK_BLOCKS = [
+  "paragraph",
+  "heading",
+  "bulletItem",
+  "orderedItem",
+  "quote",
+] as const;
 export type InlineNodeV5 =
-  TextNodeV5 | CitationNodeV5 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
+  | TextNodeV5
+  | CitationNodeV5
+  | FootnoteNodeV4
+  | CrossReferenceNode
+  | InlineFormulaNode
+  | HardBreakNode;
 
 export type ParagraphNodeV5 = {
   type: "paragraph";
@@ -1091,6 +1196,17 @@ export type ParagraphNodeV5 = {
   indent?: ParagraphIndent;
   layout?: BlockLayout;
   definition?: ParagraphDefinition;
+  /** The id of one of `paragraphStyles`; when the style is gone, as if absent. Never beside `definition`. */
+  style?: ParagraphStyleId;
+};
+/** What the paragraph itself says about a field wins over its style, and the style over the faculty (§2.24). */
+export type ParagraphStyle = {
+  id: ParagraphStyleId;
+  name: string;
+  align?: ParagraphAlignment;
+  indent?: ParagraphIndent;
+  layout?: BlockLayout;
+  marks?: MarkV5[];
 };
 export type HeadingNodeV5 = {
   type: "heading";
@@ -1098,7 +1214,7 @@ export type HeadingNodeV5 = {
   level: HeadingLevel;
   layout?: BlockLayout;
   section?: DocumentSection;
-  children: TextNodeV5[];
+  children: (TextNodeV5 | HardBreakNode)[];
 };
 export type BulletItemNodeV5 = {
   type: "bulletItem";
@@ -1148,4 +1264,5 @@ export type CanonicalDocumentV5 = {
   nodes: DocumentNodeV5[];
   sources: DocumentSourceV5[];
   cover?: DocumentCover;
+  paragraphStyles?: ParagraphStyle[];
 };

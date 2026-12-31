@@ -8,7 +8,7 @@ import { studentAssignments } from "./student-routes.ts";
 
 const FORBIDDEN = new WeakMap<State, Set<string>>();
 
-function forbiddenOf(state: State): Set<string> {
+export function forbiddenOf(state: State): Set<string> {
   let set = FORBIDDEN.get(state);
   if (set === undefined) {
     set = new Set();
@@ -17,7 +17,7 @@ function forbiddenOf(state: State): Set<string> {
   return set;
 }
 
-function taught(state: State, account: Account | null, id: string) {
+export function taught(state: State, account: Account | null, id: string) {
   const assignment = state.assignments.find((a) => a.id === id.toLowerCase());
   const course = state.courses.find((c) => c.id === assignment?.courseId);
   return assignment !== undefined &&

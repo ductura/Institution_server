@@ -328,7 +328,11 @@ async function write(
   /** Index of the segment whose commit states that earlier steps were not received. */
   marked?: number,
 ): Promise<Work> {
-  const opened = await post("/api/v1/evidence/open", { assignmentId: id.z1, start: true }, who);
+  const opened = await post(
+    "/api/v1/evidence/open",
+    { assignmentId: id.z1, start: true, maxWorkSchemaVersion: 4 },
+    who,
+  );
   expect(opened.status).toBe(200);
   const { documentId, documentHash, evidenceProfileId } = opened.body as {
     documentId: string;
@@ -481,7 +485,7 @@ describe("POST /api/v1/submission over submitWork (SRV-18)", () => {
     // the acknowledgment is then taken away, as the fixture's owner.
     const opened = await post(
       "/api/v1/evidence/open",
-      { assignmentId: id.z1, start: true },
+      { assignmentId: id.z1, start: true, maxWorkSchemaVersion: 4 },
       "cvita",
     );
     expect(opened.status, opened.text).toBe(200);
