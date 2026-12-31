@@ -796,7 +796,7 @@ export function isListLevelOf(version: RichSchemaVersion, value: unknown): value
     : isListLevel(value);
 }
 
-/** The marker of a numbered item (v5 §2.16): 1. 1) a) A. i. I.; absent is the marker of its level. */
+/** The marker of a numbered item (v5 §2.16): 1. 1) a) A. i. I. (i) 1.1; absent is the marker of its level. */
 export const ORDERED_LIST_STYLES = [
   "decimalDot",
   "decimalParen",
@@ -804,6 +804,8 @@ export const ORDERED_LIST_STYLES = [
   "upperLetterDot",
   "lowerRomanDot",
   "upperRomanDot",
+  "lowerRomanParens",
+  "decimalMultilevel",
 ] as const;
 export type OrderedListStyle = (typeof ORDERED_LIST_STYLES)[number];
 /** The marker of a bullet item (v5 §2.16): • ◦ ▪ –; absent is the marker of its level. */
