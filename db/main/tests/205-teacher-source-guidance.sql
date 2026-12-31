@@ -49,7 +49,7 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.teacher_source_guidance(text)', 'app.teacher_source_guidance_records(text)',
-       'app.teacher_source_recommend(text,jsonb,text,text,text,boolean)',
+       'app.teacher_source_guidance_entries(text)', 'app.teacher_source_recommend(text,jsonb,text,text,text,boolean)',
        'app.teacher_source_unrecommend(text,uuid)', 'app.teacher_proof_request_put(text,uuid,text,timestamp with time zone)',
        'app.teacher_proof_request_close(text,uuid)', 'app.teacher_literature_seen_put(text)', 'app.student_proof_requests(uuid)',
        'app.course_literature_read(uuid)', 'app.course_literature_put(uuid,jsonb,text,text,boolean)',
@@ -134,13 +134,36 @@ SELECT matches(pg_temp.ask(a.name, format('SELECT app.teacher_source_guidance_re
 FROM (VALUES ('ana', 'doc-a'), ('dora', 'doc-a'), ('petra', 'doc-a'), ('vesna', 'doc-b'), ('vesna', 'doc-nema')) AS a (name, doc);
 -- The access check is one text: a change of one function without the other fails here.
 SELECT is(
-  (SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'app.teacher_source_guidance_records(text)'::regprocedure),
-  (SELECT replace(p.prosrc, ' AND NOT w.extended', '') FROM pg_proc p WHERE p.oid = 'app.teacher_source_guidance(text)'::regprocedure),
-  'the two functions differ only in the sources they leave out');
+  (SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'app.teacher_source_guidance_entries(text)'::regprocedure),
+  (SELECT replace(p.prosrc, t.condition, '') FROM pg_proc p WHERE p.oid = t.name::regprocedure),
+  t.name || ' differs from the one of every source only in the sources it leaves out')
+FROM (VALUES
+  ('app.teacher_source_guidance(text)', ' AND NOT w.extended'),
+  ('app.teacher_source_guidance_records(text)', E'\n         AND institution.work_source_type_first_four(w.record)')
+) AS t (name, condition);
 SELECT ok((SELECT p.prosecdef AND p.proowner = 'ductus_identity'::regrole AND p.proconfig = g.proconfig AND p.provolatile = g.provolatile
-    FROM pg_proc p, pg_proc g WHERE p.oid = 'app.teacher_source_guidance_records(text)'::regprocedure
+    FROM pg_proc p, pg_proc g WHERE p.oid = t.name::regprocedure
       AND g.oid = 'app.teacher_source_guidance(text)'::regprocedure),
-  'the owner, the search path and the volatility are the same');
+  t.name || ': the owner, the search path and the volatility are the same')
+FROM (VALUES ('app.teacher_source_guidance_records(text)'), ('app.teacher_source_guidance_entries(text)')) AS t (name);
+-- ED-FAK-04-SRV: a source of a type added later is in the entries alone.
+SELECT is(pg_temp.ask('ana', $$ SELECT 'ok' FROM institution.save_work_source_entry({z1},
+    '{"id": "00000000-0000-4000-8000-000000000098", "type": "thesis", "title": "Izmišljeni rad"}'::jsonb, NULL, NULL, true, true) $$), 'ok',
+  'fixture: Ana has a thesis among the sources');
+SELECT is(pg_temp.ask(t.name, format($q$ SELECT string_agg(s->>'id', ',' ORDER BY s->>'id')
+    FROM jsonb_array_elements(app.%I('doc-a')->'sources') s $q$, t.rpc)), t.ids, t.rpc || ' as ' || t.name || ' reads it')
+FROM (VALUES
+  ('vesna', 'teacher_source_guidance_entries', concat_ws(',', pg_temp.sid(1), pg_temp.sid(98), pg_temp.sid(99))),
+  ('marko', 'teacher_source_guidance_entries', concat_ws(',', pg_temp.sid(1), pg_temp.sid(98), pg_temp.sid(99))),
+  ('vesna', 'teacher_source_guidance_records', concat_ws(',', pg_temp.sid(1), pg_temp.sid(99))),
+  ('vesna', 'teacher_source_guidance', pg_temp.sid(1))
+) AS t (name, rpc, ids);
+SELECT is(left(pg_temp.ask(a.name, format('SELECT app.teacher_source_guidance_entries(%L)', d.doc)), 5),
+  left(pg_temp.ask(a.name, format('SELECT app.teacher_source_guidance(%L)', d.doc)), 5),
+  a.name || ' is answered for ' || d.doc || ' by the entries as by the guidance')
+FROM (VALUES ('ana'), ('dora'), ('petra'), ('vesna'), ('marko'), ('anon')) AS a (name)
+CROSS JOIN (VALUES ('doc-a'), ('doc-nema')) AS d (doc);
+SELECT is(pg_temp.ask('ana', format('SELECT institution.delete_work_source({z1}, %L)::text', pg_temp.sid(98))), 'true', 'fixture: removed');
 SELECT is(pg_temp.ask('ana', format('SELECT institution.delete_work_source({z1}, %L)::text', pg_temp.sid(99))), 'true', 'fixture: removed');
 
 -- 4. s2Req / s2ReqDel: the request for a proof, with an instruction and a deadline.
