@@ -28,6 +28,7 @@ import {
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
   createWorkPdfWithUncitedRouteFor,
+  createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
   createDatabases,
   createErrorReporter,
@@ -122,6 +123,7 @@ import {
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
+  createWorkExportChoiceRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -132,6 +134,7 @@ import {
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createOwnReuseRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
@@ -339,6 +342,7 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createSourceRuleRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -929,6 +933,8 @@ async function main(): Promise<void> {
       createWorkExportRouteFor(databases.main, imageStore),
       // ED-POB-106: the same DOCX with the uncited sources the student lists.
       createWorkExportWithUncitedRouteFor(databases.main, imageStore),
+      // ED-POB-115: the DOCX with the student's choices (marker colors, uncited sources).
+      createWorkExportChoiceRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),
@@ -949,6 +955,8 @@ async function main(): Promise<void> {
       createSignedPortableRecordRouteFor(databases.main, APP_ORIGIN, evidenceDeps.signer),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
+      // ED-NOV-05-SRV: where a student's work repeats their own earlier work, for the student alone.
+      createOwnReuseRouteFor(databases.main, evidenceDeps),
       // NF-PORTFELJ: the student's process portfolio across the whole study.
       createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
@@ -959,6 +967,15 @@ async function main(): Promise<void> {
       ),
       excludePracticeAssignment(
         createWorkPdfWithUncitedRouteFor(
+          databases.main,
+          process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+          imageStore,
+        ),
+        databases.main,
+      ),
+      // ED-POB-115: the PDF with the student's choices.
+      excludePracticeAssignment(
+        createWorkPdfChoiceRouteFor(
           databases.main,
           process.env.DUCTURA_PDF_RENDERER_ORIGIN,
           imageStore,
@@ -1023,6 +1040,7 @@ async function main(): Promise<void> {
       // SRV-NF4-KASNA-POLJE: whether a submission after the deadline is allowed.
       ...createLateSubmissionRoutesFor(databases.main, recordTeaching),
       ...createLateRuleRoutesFor(databases.main, recordTeaching),
+      ...createSourceRuleRoutesFor(databases.main, recordTeaching),
       ...createSubmissionReconstructionRoutesFor(databases.main),
       // SRV-ASIST-PREKIDAC: the assistant switch per course and its availability.
       ...createCourseAssistantRoutesFor(databases.main, assistantProvider),
