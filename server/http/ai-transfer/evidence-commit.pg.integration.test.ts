@@ -32,6 +32,8 @@ import {
 } from "../../external/storage/index.ts";
 import { createDatabases, createEvidenceCommitRoute, createLayers, startServer } from "../index.ts";
 
+import { createAiTransferRoutesFor } from "./index.ts";
+
 const INSTITUTION_FIXTURE = new URL(
   "../../../db/main/tests/fixtures/institution.inc",
   import.meta.url,
@@ -266,6 +268,7 @@ it("commits a v4 segment bound to the student's own AI transfer record, and refu
       routes: [
         createEvidenceCommitRoute({ actorReader, evidence: serviceOf(false) }),
         createEvidenceCommitRoute({ actorReader, evidence: serviceOf(true), segmentFour: true }),
+        ...createAiTransferRoutesFor({ withActor }),
       ],
     });
     try {
@@ -294,6 +297,17 @@ it("commits a v4 segment bound to the student's own AI transfer record, and refu
         });
         return { status: answer.status, body: (await answer.json()) as Record<string, unknown> };
       };
+      // R-9: what each reader sees of the transfers the record names.
+      const listed = async (token?: string) => {
+        const answer = await fetch(
+          `http://127.0.0.1:${running.port}/api/v1/works/${documentId}/ai-transfers`,
+          token === undefined ? {} : { headers: { cookie: `__Host-ductus_session=${token}` } },
+        );
+        return { status: answer.status, body: (await answer.json()) as Record<string, unknown> };
+      };
+      // The records exist, but no revision names one yet.
+      expect(await listed(ana)).toEqual({ status: 200, body: { transfers: [] } });
+
       const zero: State = {
         canonical: REVISION_ZERO_V4,
         hash: documentHash,
@@ -380,6 +394,27 @@ it("commits a v4 segment bound to the student's own AI transfer record, and refu
         status: 200,
         body: { status: "committed", revision: 2 },
       });
+
+      const both = await listed(ana);
+      expect(both.status).toBe(200);
+      const seen = both.body.transfers as { aiTransferId: string }[];
+      expect(seen).toEqual(
+        seen.map(() => ({
+          aiTransferId: expect.any(String) as string,
+          transferredAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\.000Z$/) as string,
+          aiLevel: { key: "partially_allowed", nameHr: "AI pomoć je djelomično dopuštena" },
+        })),
+      );
+      expect(new Set(seen.map((t) => t.aiTransferId))).toEqual(
+        new Set([anaRecord.aiTransferId, anaSecond.aiTransferId]),
+      );
+      expect(seen).toHaveLength(2);
+      // Her teacher reads the same list; nobody else learns that the work exists.
+      expect(await listed(await tokenOf("vesna"))).toEqual(both);
+      for (const name of ["dora", "marko", "iva"]) {
+        expect((await listed(await tokenOf(name))).status, name).toBe(404);
+      }
+      expect((await listed()).status).toBe(401);
     } finally {
       await running.close();
     }

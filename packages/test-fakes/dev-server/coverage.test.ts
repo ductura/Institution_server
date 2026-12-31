@@ -4359,6 +4359,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { responseId: "000000a1-0000-4000-8000-000000000002", text: "tramvajskoj stanici" },
     },
   },
+  "work.ai-transfers.get": {
+    request: { path: `/api/v1/works/${IDS.document}/ai-transfers`, as: "nastavnik", method: "GET" },
+  },
   "work.assistant-match-explanation.post": {
     before: [ASSISTANT_MATCH_POST],
     request: {

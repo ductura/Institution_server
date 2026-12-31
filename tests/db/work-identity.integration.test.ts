@@ -308,6 +308,7 @@ const ANSWER_THE_LABEL = [
   "teacher.work.get",
   "teacher.working-criteria.get",
   "work.agreements.get",
+  "work.ai-transfers.get",
   "work.assistant-match.get",
   "work.autotyper-flag.get",
   "work.changes-since-review-structured.get",

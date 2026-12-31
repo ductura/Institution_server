@@ -3332,6 +3332,12 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "work.ai-transfers.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/ai-transfers",
+    body: () => undefined,
+    live: 404,
+  },
   // PIL-P1-RITAM-SRV: a live session that has no such work or assignment gets 404 on each rhythm route.
   "work.input-rhythm.post": {
     method: "POST",

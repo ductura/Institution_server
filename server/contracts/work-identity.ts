@@ -398,6 +398,7 @@ export const WORK_IDENTITY = {
     "teacher.working-criterion-for-submission.put",
     "teacher.working-criterion.put",
     "work.agreements.get",
+    "work.ai-transfers.get",
     "work.assistant-match.get",
     "work.autotyper-flag.get",
     "work.changes-since-review-structured.get",

@@ -3,6 +3,7 @@
 // as a record. All values are invented.
 import { describe, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createAiTransfers } from "./index.ts";
@@ -76,5 +77,79 @@ describe("ai transfer port", () => {
     expect(
       await portWith(query).create(TOKEN, "izmisljeni-rad-0001", ROW.transferId, "Lorem"),
     ).toEqual({ status: "unavailable" });
+  });
+});
+
+describe("the transfers the record names (R-9)", () => {
+  const FIRST = {
+    aiTransferId: "00000000-0000-4000-8000-0000000019f1",
+    transferredAt: "2026-12-31T10:05:00.000Z",
+    levelKey: null,
+    levelNameHr: null,
+  };
+  const SECOND = {
+    aiTransferId: "00000000-0000-4000-8000-0000000019f2",
+    transferredAt: "2026-12-31T10:20:00.000Z",
+    levelKey: "uz_izjavu",
+    levelNameHr: "AI uz izjavu",
+  };
+  const read = (query: (...args: unknown[]) => Promise<unknown>) => {
+    const inner: WithActor = (token, run) =>
+      run({
+        query: (sql: string, params: unknown[]) => query(token, sql, params),
+      } as unknown as ActorTransaction);
+    return createAiTransfers(
+      withRefs(inner, { "oznaka-rada-0001": "izmisljeni-rad-0001" }),
+    ).recorded(TOKEN, "oznaka-rada-0001");
+  };
+
+  it("asks for the work behind the shown id; an unknown level stays null", async () => {
+    const query = vi.fn().mockResolvedValue({ rows: [FIRST, SECOND] });
+    expect(await read(query)).toEqual({
+      status: "ok",
+      transfers: [
+        {
+          aiTransferId: FIRST.aiTransferId,
+          transferredAt: FIRST.transferredAt,
+          aiLevel: null,
+        },
+        {
+          aiTransferId: SECOND.aiTransferId,
+          transferredAt: SECOND.transferredAt,
+          aiLevel: { key: "uz_izjavu", nameHr: "AI uz izjavu" },
+        },
+      ],
+    });
+    expect(query).toHaveBeenCalledWith(
+      TOKEN,
+      expect.stringContaining("app.read_work_ai_transfers($1)"),
+      ["izmisljeni-rad-0001"],
+    );
+  });
+
+  it("a record that names no transfer is an empty list", async () => {
+    expect(await read(async () => ({ rows: [] }))).toEqual({ status: "ok", transfers: [] });
+  });
+
+  it.each([
+    ["ZD401", "unauthenticated"],
+    ["ZD403", "not_found"],
+    ["ZD422", "unavailable"],
+    ["57014", "unavailable"],
+  ])("%s is %s", async (code, status) => {
+    expect(
+      await read(async () => {
+        throw dbError(code);
+      }),
+    ).toEqual({ status });
+  });
+
+  it.each([
+    ["a key without a name", { ...SECOND, levelNameHr: null }],
+    ["a name without a key", { ...SECOND, levelKey: null }],
+    ["an id that is not a uuid", { ...SECOND, aiTransferId: "nije-uuid" }],
+    ["a time that is not text", { ...SECOND, transferredAt: null }],
+  ])("%s is unavailable, never a shorter list", async (_name, row) => {
+    expect(await read(async () => ({ rows: [FIRST, row] }))).toEqual({ status: "unavailable" });
   });
 });
