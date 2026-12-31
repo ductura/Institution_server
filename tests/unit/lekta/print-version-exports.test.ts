@@ -1,7 +1,8 @@
 // IZVOZ-PORAVNANJE-SRV: version 2 of our printing brings the faculty's justified text. A work
-// submitted under version 1 keeps its files byte for byte, for every profile and every release of
-// the rules; the hash below was taken from the exports before version 2 existed. A change of it
-// changes files of submitted works: that needs a new version, not a new hash.
+// submitted under version 1 keeps its files byte for byte, for every profile. Each hash below names
+// the releases of the rules it covers and was taken from the exports before version 2 existed, so a
+// new release never moves it. A change of one changes files of submitted works: that needs a new
+// version, not a new hash.
 import { createHash } from "node:crypto";
 
 import { expect, it } from "vitest";
@@ -42,12 +43,14 @@ const IDS = [
     ...LEKTA_HISTORY.flatMap((entry) => Object.keys(entry.profiles)),
   ]),
 ].sort();
-const FORMATS: readonly FacultyFormat[] = RELEASES.flatMap((release) =>
-  IDS.flatMap((profile) => {
-    const rules = lektaRulesOf(profile, release);
-    return rules === null ? [] : [facultyFormatOf(profile, rules)];
-  }),
-);
+const formatsOf = (releases: readonly string[]): readonly FacultyFormat[] =>
+  releases.flatMap((release) =>
+    IDS.flatMap((profile) => {
+      const rules = lektaRulesOf(profile, release);
+      return rules === null ? [] : [facultyFormatOf(profile, rules)];
+    }),
+  );
+const FORMATS = formatsOf(RELEASES);
 
 /** The files of a page: the ODT of the general one, the DOCX of Word's. */
 function fileOf(
@@ -67,12 +70,24 @@ function fileOf(
   return file.bytes;
 }
 
-it("keeps the page and the file of every profile under version 1", () => {
-  expect(FORMATS.length).toBeGreaterThanOrEqual(479);
+it.each([
+  {
+    packages: "1.0.0 and 2.2.95",
+    releases: [LEKTA_FIRST_RELEASE, "dc6ed2be5f5e"],
+    hash: "f801c5f9294874a63d5f9e912d7e502fd177e0bf5f3e6904856b7c34d4176742",
+  },
+  {
+    packages: "2.2.96",
+    releases: ["3baea761eca2"],
+    hash: "36cbf43dbd488e6a48e2ecd2ad21427ddf47f55640707e9b8a5d14f351171a8c",
+  },
+])("keeps the page and the file of every profile of $packages under version 1", (pinned) => {
+  const formats = formatsOf(pinned.releases);
+  expect(formats.length).toBeGreaterThanOrEqual(479);
   // Many profiles share a page, and a file is made of nothing but its page here: each page once.
   const files = new Map<string, string>();
   const all = createHash("sha256");
-  for (const format of FORMATS)
+  for (const format of formats)
     for (const target of TARGETS) {
       const page = pageSetupOf(format, target, 1);
       const key = `${target} ${JSON.stringify(page)}`;
@@ -80,9 +95,7 @@ it("keeps the page and the file of every profile under version 1", () => {
       files.set(key, file);
       all.update(`${format.profileId} ${format.packageVersion} ${key} ${file}\n`);
     }
-  expect(all.digest("hex")).toMatchInlineSnapshot(
-    `"f801c5f9294874a63d5f9e912d7e502fd177e0bf5f3e6904856b7c34d4176742"`,
-  );
+  expect(all.digest("hex")).toBe(pinned.hash);
 });
 
 it("adds nothing but the justified text under version 2, and only by a verified rule", () => {

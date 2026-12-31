@@ -26,6 +26,8 @@ describe("document/format-v5.json", () => {
         "upperLetterDot",
         "lowerRomanDot",
         "upperRomanDot",
+        "lowerRomanParens",
+        "decimalMultilevel",
       ],
       bulletListStyles: ["disc", "circle", "square", "dash"],
       maxListStart: 32767,
@@ -38,7 +40,7 @@ describe("document/format-v5.json", () => {
       maxRowHeightPt: 400,
       columnAlignments: ["left", "center", "right"],
       cellVerticalAlignments: ["top", "center", "bottom"],
-      chartKinds: ["bar", "line"],
+      chartKinds: ["bar", "line", "scatter", "pie"],
       sourceRequired: ["id", "type", "title"],
       sourceOptional: ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
       sourceTypeFields: {
@@ -54,8 +56,9 @@ describe("document/format-v5.json", () => {
       maxSourceSeriesCodePoints: 300,
       maxSourceDoiLength: 300,
       maxSourceTranslators: 20,
-      citationAddedFields: ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
+      citationAddedFields: ["also", "locatorKind", "prefix", "purpose", "suffix", "suppressAuthor"],
       citationLocatorKinds: ["page", "chapter", "article", "paragraph", "point"],
+      citationPurposes: ["method", "data", "support", "dispute", "background"],
       maxCitationAffixCodePoints: 200,
       maxCitationAlso: 19,
       colors: {

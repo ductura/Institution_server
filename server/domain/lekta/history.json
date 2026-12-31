@@ -8760,5 +8760,12 @@
         ]
       }
     }
+  },
+  {
+    "commit": "dc6ed2be5f5e",
+    "packageVersion": "2.2.95",
+    "next": "3baea761eca2",
+    "sha256": "de9d3aff8f806955628aaf985bb106bd7a069e968176a1aa2a2cdad11d3fd7de",
+    "profiles": {}
   }
 ]

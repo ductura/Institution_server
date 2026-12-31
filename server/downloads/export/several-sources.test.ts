@@ -94,6 +94,25 @@ describe("a citation of several sources in print", () => {
     }
   });
 
+  it("what a source is cited for changes nothing that is printed", () => {
+    const node = (first: object, second: object, third: object) =>
+      cite(1, {
+        ...first,
+        prefix: "usp.",
+        locator: "3",
+        also: [item(2, { ...second, locator: "2" }), item(1, { ...third, suffix: "bilj. 4" })],
+      });
+    const plain = work(node({}, {}, {}), cite(1), cite(1));
+    const said = work(
+      node({ purpose: "support" }, { purpose: "dispute" }, { purpose: "data" }),
+      cite(1, { purpose: "method" }),
+      cite(1, { purpose: "background" }),
+    );
+    for (const style of ["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"] as const) {
+      expect(printedReferences(said, style, words)).toEqual(printedReferences(plain, style, words));
+    }
+  });
+
   it("a word the student already wrote before the locator is not doubled", () => {
     const own = cite(1, { locator: "čl. 5", locatorKind: "article" });
     expect(shown("fpzg", own)).toEqual(["(Alfa, 2020: čl. 5)"]);

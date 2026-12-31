@@ -214,6 +214,8 @@ const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
+  ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
   ["widthPercent", table({ widthPercent: 60 })],
   ["rowHeights", table({ rowHeights: [24] })],
@@ -271,7 +273,7 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["wrap", image({ align: "center", wrap: true })],
       ["wrap", image({ landscape: true, wrap: true })],
       ["chartSource", image({ chartSource: null })],
-      ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
+      ["chartSource", image({ chartSource: { ...CHART, kind: "area" } })],
       ["columnWidths", table({ columnWidths: null })],
       ["columnWidths", table({ columnWidths: [100] })],
       ["columnWidths", table({ columnWidths: [100, 101] })],
@@ -361,9 +363,19 @@ describe("a citation of several sources in a step (§2.13)", () => {
   const added = {
     locatorKind: "article",
     prefix: "usp.",
+    purpose: "dispute",
     suffix: "bilj. 3",
     suppressAuthor: true,
-    also: [{ sourceId: P1, locator: "4", locatorKind: "point", prefix: "i", via: "Alfa" }],
+    also: [
+      {
+        sourceId: P1,
+        locator: "4",
+        locatorKind: "point",
+        prefix: "i",
+        purpose: "data",
+        via: "Alfa",
+      },
+    ],
   };
   const cite = (extra: object = {}) =>
     insert([{ type: "citation", sourceId: S1, locator: "7", ...extra }]);
@@ -387,6 +399,8 @@ describe("a citation of several sources in a step (§2.13)", () => {
       [{ prefix: " a" }, "invalid_value", "prefix"],
       [{ suppressAuthor: false }, "invalid_value", "suppressAuthor"],
       [{ locatorKind: "stranica" }, "invalid_value", "locatorKind"],
+      [{ purpose: "metoda" }, "invalid_value", "purpose"],
+      [{ also: [{ sourceId: P1, purpose: null }] }, "invalid_value", "also[0].purpose"],
       [{ locator: "7 ", locatorKind: "page" }, "invalid_value", "locatorKind"],
       [{ also: [] }, "invalid_value", "also"],
       [{ also: Array.from({ length: 20 }, () => ({ sourceId: P1 })) }, "invalid_value", "also"],

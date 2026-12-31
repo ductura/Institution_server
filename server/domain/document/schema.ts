@@ -474,6 +474,9 @@ export type CitationNodeV3 = CitationNode & { via?: string; rq?: RequestId };
 /** What a locator counts, in v5 (v5 §2.13): str., pogl., čl., st., t. */
 export const CITATION_LOCATOR_KINDS = ["page", "chapter", "article", "paragraph", "point"] as const;
 export type CitationLocatorKind = (typeof CITATION_LOCATOR_KINDS)[number];
+/** What a source is cited for, as the student says it (v5 §2.13, R-190). It is never printed. */
+export const CITATION_PURPOSES = ["method", "data", "support", "dispute", "background"] as const;
+export type CitationPurpose = (typeof CITATION_PURPOSES)[number];
 /** Longest `prefix` and `suffix` of a cited source, in code points (v5 §2.13). */
 export const MAX_CITATION_AFFIX_CODE_POINTS = 200;
 /** Most sources beside the first in one citation (v5 §2.13). */
@@ -488,6 +491,8 @@ export type CitedSourceV5 = {
   locator?: string;
   locatorKind?: CitationLocatorKind;
   prefix?: string;
+  /** Absent means the student did not say. */
+  purpose?: CitationPurpose;
   suffix?: string;
   /** The text already names the author; absent means the citation does. */
   suppressAuthor?: true;
@@ -500,6 +505,7 @@ export const CITATION_ADDED_FIELDS_V5 = [
   "also",
   "locatorKind",
   "prefix",
+  "purpose",
   "suffix",
   "suppressAuthor",
 ] as const;
@@ -796,7 +802,7 @@ export function isListLevelOf(version: RichSchemaVersion, value: unknown): value
     : isListLevel(value);
 }
 
-/** The marker of a numbered item (v5 §2.16): 1. 1) a) A. i. I.; absent is the marker of its level. */
+/** The marker of a numbered item (v5 §2.16): 1. 1) a) A. i. I. (i) 1.1; absent is the marker of its level. */
 export const ORDERED_LIST_STYLES = [
   "decimalDot",
   "decimalParen",
@@ -804,6 +810,8 @@ export const ORDERED_LIST_STYLES = [
   "upperLetterDot",
   "lowerRomanDot",
   "upperRomanDot",
+  "lowerRomanParens",
+  "decimalMultilevel",
 ] as const;
 export type OrderedListStyle = (typeof ORDERED_LIST_STYLES)[number];
 /** The marker of a bullet item (v5 §2.16): • ◦ ▪ –; absent is the marker of its level. */
@@ -1013,8 +1021,8 @@ export type TableLook = {
   cellAligns?: TableCellAlign[];
 };
 
-/** The chart kinds of an image made from a table (v5 §2.7). */
-export const CHART_KINDS = ["bar", "line"] as const;
+/** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
+export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
 
 /**

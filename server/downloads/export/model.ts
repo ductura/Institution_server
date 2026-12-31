@@ -137,6 +137,8 @@ type BlockShape =
       readonly style: OrderedListStyle;
       /** Position among the items of its level since the last shallower item of the run (from 1 or `start`). */
       readonly number: number;
+      /** Of "decimalMultilevel" only: the numbers of the items above it, one for each level. */
+      readonly parents?: readonly number[];
       /** The item begins a list of its own (v5 §2.17). */
       readonly starts?: true;
       /** "1.", "a)" or "i." by level, as on the sheet of the editor, unless the item has its own. */
@@ -383,7 +385,12 @@ function roman(n: number): string {
 }
 
 /** "1.", "a)" or "i.": the number of an item in its own style or the one of its level. */
-export function orderedMarker(level: ListLevelV5, count: number, own?: OrderedListStyle): string {
+export function orderedMarker(
+  level: ListLevelV5,
+  count: number,
+  own?: OrderedListStyle,
+  parents: readonly number[] = [],
+): string {
   const style = orderedStyle(level, own);
   const n = shownNumber(style, count);
   switch (style) {
@@ -399,6 +406,10 @@ export function orderedMarker(level: ListLevelV5, count: number, own?: OrderedLi
       return `${roman(n)}.`;
     case "upperRomanDot":
       return `${roman(n).toUpperCase()}.`;
+    case "lowerRomanParens":
+      return `(${roman(n)})`;
+    case "decimalMultilevel":
+      return [...parents, n].join(".");
   }
 }
 
@@ -551,13 +562,19 @@ export function buildExportModel(
         const number = start ?? ((orderedRun[level] ?? 0) % MAX_LIST_START) + 1;
         orderedRun[level] = number;
         orderedRun.fill(0, level + 1);
+        // A level without an item above counts as its first (§2.16).
+        const parents =
+          own === "decimalMultilevel"
+            ? Array.from({ length: level }, (_, i) => orderedRun[i] || 1)
+            : undefined;
         blocks.push({
           kind: "ordered",
           level,
           number,
           ...(start !== undefined ? { starts: true } : {}),
+          ...(parents ? { parents } : {}),
           style: orderedStyle(level, own),
-          marker: orderedMarker(level, number, own),
+          marker: orderedMarker(level, number, own, parents),
           runs: runsOf(node.children, notes),
           ...formatOf(node),
         });

@@ -92,7 +92,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-32)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-33)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -125,6 +125,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "SECTION_INVALID",
       "SECTION_VALUE_INVALID",
       "SECTION_RUNNING_INVALID",
+      "CITATION_PURPOSE_INVALID",
     ]);
   });
 });
@@ -449,7 +450,9 @@ describe("image wrap (§2.6)", () => {
 describe("image chartSource (§2.7)", () => {
   it("accepts each kind, a table the document does not hold and one changed since", () => {
     accepts(doc(table(2), image({ chartSource: chart })));
-    accepts(doc(image({ chartSource: { ...chart, kind: "line" } })));
+    for (const kind of ["line", "scatter", "pie"]) {
+      accepts(doc(image({ chartSource: { ...chart, kind } })));
+    }
     accepts(doc(image({ align: "right", alt: "Graf", wrap: true, chartSource: chart })));
   });
 
@@ -463,7 +466,7 @@ describe("image chartSource (§2.7)", () => {
       { tableId, tableSha256 },
       { kind, tableSha256 },
       { kind, tableId },
-      { ...chart, kind: "pie" },
+      { ...chart, kind: "area" },
       { ...chart, kind: "BAR" },
       { ...chart, tableId: "tablica-1" },
       { ...chart, tableId: "ABCDEFAB-2222-4222-8222-222222222222" },
@@ -1029,6 +1032,7 @@ describe("a citation of several sources (§2.13)", () => {
     locator: "2",
     locatorKind: "chapter",
     prefix: "usp.",
+    purpose: "support",
     suffix: "bilj. 3",
     suppressAuthor: true,
     via: "Alfa",
@@ -1037,6 +1041,8 @@ describe("a citation of several sources (§2.13)", () => {
   it("accepts every field, on the first source and on the others, in a note too", () => {
     for (const locatorKind of ["page", "chapter", "article", "paragraph", "point"])
       accepts(citing({ locator: "2", locatorKind }));
+    for (const purpose of ["method", "data", "support", "dispute", "background"])
+      accepts(citing({ purpose, also: [{ sourceId: S2, purpose }] }));
     const whole = {
       ...every,
       also: [{ sourceId: S2, ...every }, { sourceId: S1 }, { sourceId: S2 }],
@@ -1062,6 +1068,7 @@ describe("a citation of several sources (§2.13)", () => {
     ],
     ["suppressAuthor", [false, null, 1, "true"], "CITATION_SUPPRESS_AUTHOR_INVALID"],
     ["locatorKind", ["", "PAGE", "stranica", null, 1, ["page"]], "CITATION_LOCATOR_KIND_INVALID"],
+    ["purpose", ["", "Method", "metoda", null, 1, ["data"]], "CITATION_PURPOSE_INVALID"],
     [
       "also",
       [[], {}, null, "x", Array.from({ length: 20 }, () => ({ sourceId: S2 }))],
