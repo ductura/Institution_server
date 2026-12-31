@@ -85,9 +85,9 @@ describe("read", () => {
 });
 
 describe("budget", () => {
-  it("reminds from 250k tokens of the last call in the main session", () => {
-    expect(budget(usage(250_000), usage(5_000, { isSidechain: true }))).toContain("250k tokens");
-    expect(budget(usage(300_000), usage(249_999))).toBe("");
+  it("reminds from 300k tokens of the last call in the main session", () => {
+    expect(budget(usage(300_000), usage(5_000, { isSidechain: true }))).toContain("300k tokens");
+    expect(budget(usage(350_000), usage(299_999))).toBe("");
   });
 
   it("is quiet after the session was compacted", () => {

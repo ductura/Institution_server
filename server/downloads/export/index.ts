@@ -18,7 +18,13 @@ export {
   type WorkDocx,
   type WorkDocxInput,
 } from "./work-docx.ts";
-export { hasListedSources, styledCitations, uncitedOf, type UncitedSources } from "./uncited.ts";
+export {
+  hasListedSources,
+  highlightsOf,
+  styledCitations,
+  uncitedOf,
+  type UncitedSources,
+} from "./uncited.ts";
 // The columns and the stripes of a table, for the PDF of the Merlin package.
 export { gridOf, STRIPE_FILL, textsUnder } from "./docx-table.ts";
 // ED-PAPIR-WORD-SRV: the page of the faculty's rules for the DOCX and ODT of a work.

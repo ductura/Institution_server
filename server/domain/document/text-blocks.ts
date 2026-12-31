@@ -64,7 +64,8 @@ export type CitationRenderingV5 = CitationRenderingV3 & {
  * with its text; an inline formula adds no characters, and a table, image,
  * formula or page break is no text block (contract v4 §11). v5 is read as
  * v4: `align`, `indent` and `strike` add no characters (contract v5 §8), and
- * a citation of an incomplete source is shown with `incompleteMark`.
+ * a citation of an incomplete source is shown with `incompleteMark`. A line
+ * break of v5 is a line feed.
  */
 export function textBlocksOf(document: CanonicalDocument): TextBlock[];
 export function textBlocksOf(
@@ -93,7 +94,8 @@ export function textBlocksOf(
   rendering?: CitationRendering | CitationRenderingV3 | CitationRenderingV5,
 ): TextBlock[] {
   const rich = document.schemaVersion === 4 || document.schemaVersion === 5;
-  let text: (child: InlineNodeV5) => string = (child) => (child.type === "text" ? child.text : "");
+  let text: (child: InlineNodeV5) => string = (child) =>
+    child.type === "text" ? child.text : child.type === "hardBreak" ? "\n" : "";
   if (document.schemaVersion !== 1 && rendering !== undefined) {
     const { style, orphanMark } = rendering;
     const { incompleteMark: incomplete, locatorWords } =
@@ -110,6 +112,7 @@ export function textBlocksOf(
     const joiner = "viaJoiner" in rendering ? rendering.viaJoiner : "";
     text = (child) => {
       if (child.type === "text") return child.text;
+      if (child.type === "hardBreak") return "\n";
       if (child.type !== "citation") return "";
       const parts = citedSourcesOf(child).map((cited) => {
         const shown = formatCitation(cited, bibliography, style, incomplete, locatorWords);

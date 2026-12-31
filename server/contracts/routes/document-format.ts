@@ -80,6 +80,8 @@ export type DocumentFormatV5 = {
   readonly letterSpacingTwips: Bounds;
   /** The blocks that may hold `layout`, its whole numbers with their bounds, and its true or false. */
   readonly layoutBlocks: readonly string[];
+  /** The blocks whose text may hold a `hardBreak` (§2.23). */
+  readonly hardBreakBlocks: readonly string[];
   readonly layoutNumbers: Readonly<Record<string, Bounds>>;
   readonly layoutFlags: readonly string[];
   /** `border` of a `layout`: its `sides` in this order, its `style`, its `width` in eighths of a point. */
@@ -88,6 +90,10 @@ export type DocumentFormatV5 = {
   readonly borderWidthEighths: Bounds;
   /** `definition` of a paragraph in a list of definitions. */
   readonly paragraphDefinitions: readonly string[];
+  /** `paragraphStyles` of the document (§2.24): how many, how long a name is, and the marks a style may give. */
+  readonly maxParagraphStyles: number;
+  readonly maxParagraphStyleNameCodePoints: number;
+  readonly paragraphStyleMarks: readonly string[];
   /**
    * `section` of a heading: the pages and the places of its `headers` and
    * `footers`, what may stand there beside `text`, how many parts one place
@@ -122,6 +128,7 @@ const KEYS = [
   "columnWidthUnit",
   "format",
   "gutterTwips",
+  "hardBreakBlocks",
   "layoutBlocks",
   "layoutFlags",
   "layoutNumbers",
@@ -137,6 +144,8 @@ const KEYS = [
   "maxImageAltCodePoints",
   "maxListStart",
   "maxParagraphIndent",
+  "maxParagraphStyleNameCodePoints",
+  "maxParagraphStyles",
   "maxRowHeightPt",
   "maxSectionParts",
   "maxSectionTextCodePoints",
@@ -154,6 +163,7 @@ const KEYS = [
   "pageOrientations",
   "paragraphAlignments",
   "paragraphDefinitions",
+  "paragraphStyleMarks",
   "refusedMacroCommands",
   "schemaVersion",
   "sectionFields",
@@ -290,12 +300,16 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     underlineStyles: words("underlineStyles"),
     letterSpacingTwips: bounds(value.letterSpacingTwips, "letterSpacingTwips"),
     layoutBlocks: names(value.layoutBlocks, "layoutBlocks"),
+    hardBreakBlocks: names(value.hardBreakBlocks, "hardBreakBlocks"),
     layoutNumbers: record("layoutNumbers", (own) => bounds(own, "layoutNumbers")),
     layoutFlags: names(value.layoutFlags, "layoutFlags"),
     borderSides: words("borderSides"),
     borderStyles: words("borderStyles"),
     borderWidthEighths: bounds(value.borderWidthEighths, "borderWidthEighths"),
     paragraphDefinitions: words("paragraphDefinitions"),
+    maxParagraphStyles: count("maxParagraphStyles", 1),
+    maxParagraphStyleNameCodePoints: count("maxParagraphStyleNameCodePoints", 1),
+    paragraphStyleMarks: names(value.paragraphStyleMarks, "paragraphStyleMarks"),
     sectionPages: words("sectionPages"),
     sectionSlots: words("sectionSlots"),
     sectionFields: names(value.sectionFields, "sectionFields"),

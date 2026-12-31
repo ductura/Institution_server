@@ -92,6 +92,33 @@ describe("freezeExportSnapshot", () => {
     expect(freezeExportSnapshot(revision()).capabilityMap).not.toHaveProperty("orderedItem");
   });
 
+  it("lists hardBreak in the capability map only for a document that has one", () => {
+    const { capabilityMap } = freezeExportSnapshot({
+      ...revision(),
+      document: {
+        schemaVersion: 5,
+        sources: [],
+        nodes: [{ type: "paragraph", id: PARAGRAPH_ID, children: [{ type: "hardBreak" }] }],
+      },
+    });
+    expect(capabilityMap.hardBreak).toBe("exported");
+    expect(freezeExportSnapshot(revision()).capabilityMap).not.toHaveProperty("hardBreak");
+  });
+
+  it("lists the paragraph styles in the capability map only for a document that has some", () => {
+    const { capabilityMap } = freezeExportSnapshot({
+      ...revision(),
+      document: {
+        schemaVersion: 5,
+        sources: [],
+        nodes: [{ type: "paragraph", id: PARAGRAPH_ID, children: [] }],
+        paragraphStyles: [{ id: "77777777-7777-4777-8777-000000000001", name: "Istaknuto" }],
+      },
+    });
+    expect(capabilityMap.paragraphStyles).toBe("exported");
+    expect(freezeExportSnapshot(revision()).capabilityMap).not.toHaveProperty("paragraphStyles");
+  });
+
   it("changes the fingerprint with a single character edit", () => {
     expect(freezeExportSnapshot(revision("Čaj!")).sha256).not.toBe(
       freezeExportSnapshot(revision()).sha256,

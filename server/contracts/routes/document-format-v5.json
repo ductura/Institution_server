@@ -78,7 +78,7 @@
     "htmlId",
     "htmlStyle"
   ],
-  "chartKinds": ["bar", "line"],
+  "chartKinds": ["bar", "line", "scatter", "pie"],
   "sourceRequired": ["id", "type", "title"],
   "sourceOptional": ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
   "sourceTypeFields": {
@@ -120,6 +120,7 @@
   "underlineStyles": ["single", "double", "dotted", "dashed", "wavy"],
   "letterSpacingTwips": { "min": -40, "max": 200 },
   "layoutBlocks": ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
+  "hardBreakBlocks": ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
   "layoutNumbers": {
     "lineSpacing": { "min": 50, "max": 500 },
     "spaceBefore": { "min": 0, "max": 2880 },
@@ -131,6 +132,9 @@
   "borderStyles": ["single", "double", "dotted", "dashed"],
   "borderWidthEighths": { "min": 2, "max": 48 },
   "paragraphDefinitions": ["term", "description"],
+  "maxParagraphStyles": 50,
+  "maxParagraphStyleNameCodePoints": 60,
+  "paragraphStyleMarks": ["bold", "italic", "underline", "smallCaps", "textColor", "letterSpacing"],
   "sectionPages": ["default", "first", "even"],
   "sectionSlots": ["left", "center", "right"],
   "sectionFields": ["chapter", "pageNumber", "pageCount"],

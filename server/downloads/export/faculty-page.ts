@@ -1,12 +1,13 @@
 // ED-PAPIR-WORD-SRV: the page shape of an export from the faculty's rules (the rules package of
 // the Lekta profile the work follows, server/domain/lekta). The same reading as the web's
 // derivePageFormat (Institution_front_web_chrome, page-format-of.ts, facultyPageFormat): the
-// margins only from a verified margins rule of 1 to 5 cm on each side, else marginTwips of A4;
+// margins only from a verified margins rule (or, without one, the rulebook's) of 1 to 5 cm on each
+// side, else marginTwips of A4;
 // font, size (8 to 24 pt) and spacing (1 to 3) as the package states them, else Times New
 // Roman, 12 pt and 1.5.
 // With no package the page is A4_PAGE itself, so the file stays byte-equal to an export
 // without it.
-import type { FacultyFormat } from "../../domain/index.ts";
+import { JUSTIFIED_SINCE, type FacultyFormat } from "../../domain/index.ts";
 import { A4_PAGE, type PageSetup } from "./docx.ts";
 
 const TWIPS_PER_CM = 1440 / 2.54;
@@ -20,16 +21,28 @@ const within = (v: unknown, low: number, high: number): v is number =>
   typeof v === "number" && Number.isFinite(v) && v >= low && v <= high;
 const isMargin = (v: unknown): v is number => within(v, 1, 5);
 
-function marginsOf(format: FacultyFormat): Sides | null {
-  const rule = format.rules.find(
-    (r) => r.status === "verified" && r.ruleId === `${format.profileId}--margins`,
-  );
-  const value = rule?.value;
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const { top, right, bottom, left } = value as Record<string, unknown>;
+function sidesIn(value: unknown): Sides | null {
+  if (!record(value)) return null;
+  const { top, right, bottom, left } = value;
   if (!isMargin(top) || !isMargin(right) || !isMargin(bottom) || !isMargin(left)) return null;
   const twips = (cm: number) => Math.round(cm * TWIPS_PER_CM);
   return { top: twips(top), right: twips(right), bottom: twips(bottom), left: twips(left) };
+}
+
+/**
+ * The verified `--margins` rule; without one, the verified `--margins-pravilnik-*` rules of the
+ * rulebook (FFOS 2025), when they all state the same sides.
+ */
+function marginsOf(format: FacultyFormat): Sides | null {
+  const id = `${format.profileId}--margins`;
+  const verified = format.rules.filter((r) => r.status === "verified");
+  const own = verified.find((r) => r.ruleId === id);
+  if (own) return sidesIn(own.value);
+  const stated = verified
+    .filter((r) => r.ruleId.startsWith(`${id}-pravilnik-`))
+    .map((r) => sidesIn(r.value));
+  const [first = null] = stated;
+  return stated.every((sides) => JSON.stringify(sides) === JSON.stringify(first)) ? first : null;
 }
 
 /**
@@ -62,8 +75,21 @@ function captionsOf(format: FacultyFormat): PageSetup["captions"] {
   return { ...(table ? { table: "below" } : {}), ...(figure ? { figure: "above" } : {}) };
 }
 
+/**
+ * IZVOZ-PORAVNANJE-SRV: justified text from the verified rules of the package, whose ids are
+ * justify, justify-2026 and the like. Rules that disagree say nothing. Only from the version of our
+ * printing that knows the rule, so a work submitted under an older one keeps its page.
+ */
+function justifiedOf(format: FacultyFormat): boolean {
+  const id = `${format.profileId}--justify`;
+  const rules = format.rules.filter(
+    (r) => r.status === "verified" && (r.ruleId === id || r.ruleId.startsWith(`${id}-`)),
+  );
+  return rules.length > 0 && rules.every((r) => r.value === true);
+}
+
 /** The page of an export: A4_PAGE without the faculty's rules, else A4 with their shape. */
-function dimensions(format: FacultyFormat | null): PageSetup {
+function dimensions(format: FacultyFormat | null, printVersion: number): PageSetup {
   if (format === null) return A4_PAGE;
   const margins = marginsOf(format);
   const captions = captionsOf(format);
@@ -77,6 +103,7 @@ function dimensions(format: FacultyFormat | null): PageSetup {
     ...(captions === undefined ? {} : { captions }),
     ...(format.tableLines === "three" ? { tableLines: format.tableLines } : {}),
     ...(format.tableWhole === null ? {} : { tableWhole: true as const }),
+    ...(printVersion >= JUSTIFIED_SINCE && justifiedOf(format) ? { justified: true as const } : {}),
     text: {
       font: preferredFont(format.font),
       halfPoints: Math.round(size * 2),
@@ -94,12 +121,16 @@ function preferredFont(value: string | null): string {
   return fonts.slice(0, or < 0 ? fonts.length : or).join(" ") || DEFAULT_FONT;
 }
 
-/** Preserve the unprofiled historical download. The live preview always has page numbers. */
+/**
+ * Preserve the unprofiled historical download. The live preview always has page numbers.
+ * `printVersion` is the one of WorkExportFormat; the page of version 1 when it is left out.
+ */
 export function pageSetupOf(
   profile: FacultyFormat | null,
   target: "general" | "word" | "preview" = "general",
+  printVersion = 1,
 ): PageSetup {
-  const page = dimensions(profile);
+  const page = dimensions(profile, printVersion);
   if (target === "general" || (target === "word" && !profile)) return page;
   const rule = (name: string) =>
     profile?.rules.find(

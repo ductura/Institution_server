@@ -217,6 +217,27 @@ describe("column widths and image description (contract v5)", () => {
     entries(renderDocx(buildExportModel(v5(...nodes), LABELS, { kind: "legacy" }), COVER)).get(
       "word/document.xml",
     ) ?? "";
+  it("writes a line break inside its paragraph, heading and list item, a title in one line", () => {
+    const children = [
+      { type: "text", text: "Prvi", marks: [] },
+      { type: "hardBreak" },
+      { type: "text", text: "drugi", marks: ["bold"] },
+    ];
+    const nodes = [
+      { type: "heading", id: id(1), level: 1, children },
+      { type: "paragraph", id: id(2), children },
+      { type: "orderedItem", id: id(3), children },
+      { type: "quote", id: id(4), children },
+    ];
+    const body = xml(...nodes);
+    const broken = [...body.matchAll(/<w:p>(?:(?!<\/w:p>).)*?Prvi(?:(?!<\/w:p>).)*<\/w:p>/gsu)]
+      .map(([p]) => p)
+      .filter((p) => p.includes("<w:br/>"));
+    expect(broken).toHaveLength(4);
+    for (const p of broken) expect(p).toMatch(/Prvi<.*<w:br\/>.*>drugi</su);
+    expect(buildExportModel(v5(...nodes), LABELS, { kind: "legacy" }).title).toBe("Prvi drugi");
+  });
+
   const numbers = (text: string, tag: string) =>
     [...text.matchAll(new RegExp(`<w:${tag} w:w="(\\d+)"`, "g"))].map((m) => Number(m[1]));
 
@@ -285,6 +306,21 @@ describe("column widths and image description (contract v5)", () => {
     expect(doc.match(/<wp:inline /gu)).toHaveLength(2);
     expect(doc.match(/r:embed="rIdI1"/gu)).toHaveLength(4);
   });
+
+  it.each(["bar", "line", "scatter", "pie"])(
+    "exports the picture of a %s chart as any other picture (v5 §2.7)",
+    (kind) => {
+      const bytes = png(120, 80);
+      const bound = { attachmentId: ATT, attachmentSha256: sha(bytes), title: "Graf" };
+      const chartSource = { kind, tableId: id(2), tableSha256: "0".repeat(64) };
+      const build = (attrs: object) =>
+        buildExportModel(v5(image(1, { ...bound, ...attrs })), LABELS, { kind: "legacy" });
+      const model = build({ chartSource });
+      expect(model).toEqual(build({}));
+      const parts = entries(renderDocx(model, COVER, undefined, new Map([[ATT, { bytes }]])));
+      expect(parts.get("word/document.xml")).toContain('r:embed="rIdI1"');
+    },
+  );
 
   it("describes the image with its own description, escaped, otherwise with the caption", () => {
     const png1 = png(4, 2);

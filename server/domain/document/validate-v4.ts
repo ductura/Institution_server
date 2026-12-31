@@ -68,6 +68,7 @@ import {
 } from "./validate-image-v4.ts";
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
 import { validateLayout } from "./validate-layout-v5.ts";
+import { validateParagraphStyles } from "./validate-paragraph-styles-v5.ts";
 import { validateFormulaMacros } from "./validate-macros-v5.ts";
 import { validateSection } from "./validate-section-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
@@ -96,7 +97,10 @@ const DOCUMENT_FIELDS_V4: ReadonlySet<string> = new Set([
 ]);
 const DOCUMENT_FIELDS: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
   [DOCUMENT_SCHEMA_VERSION_V4, DOCUMENT_FIELDS_V4],
-  [DOCUMENT_SCHEMA_VERSION_V5, new Set([...DOCUMENT_FIELDS_V4, "formulaMacros"])],
+  [
+    DOCUMENT_SCHEMA_VERSION_V5,
+    new Set([...DOCUMENT_FIELDS_V4, "paragraphStyles", "formulaMacros"]),
+  ],
 ]);
 const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["paragraph", new Set(["type", "id", "children", "variantGroup"])],
@@ -132,6 +136,7 @@ const BLOCK_FIELDS: ReadonlyMap<
           "indent",
           "layout",
           "definition",
+          "style",
         ]),
       ],
       ["heading", new Set(["type", "id", "level", "layout", "section", "children"])],
@@ -148,6 +153,7 @@ const BLOCK_FIELDS: ReadonlyMap<
 ]);
 const TEXT_FIELDS = new Set(["type", "text", "marks"]);
 const INLINE_FORMULA_FIELDS = new Set(["type", "tex"]);
+const HARD_BREAK_FIELDS = new Set(["type"]);
 const FOOTNOTE_FIELDS = new Set(["type", "text", "content"]);
 
 /** The inline atoms of v4 and the code for one in a heading (§3.1 of v3, §4.1). */
@@ -191,7 +197,12 @@ export function validateRichDocument(
     version,
   );
   const cover = Object.hasOwn(doc, "cover") ? validateCover(doc.cover, errors) : null;
-  // v5 §2.25: in v4 the field is UNKNOWN_FIELD above.
+  // v5 §2.24: in v4 the field is UNKNOWN_FIELD above.
+  const paragraphStyles =
+    fields.has("paragraphStyles") && Object.hasOwn(doc, "paragraphStyles")
+      ? validateParagraphStyles(doc.paragraphStyles, errors)
+      : null;
+  // v5 §2.27: in v4 the field is UNKNOWN_FIELD above.
   const formulaMacros =
     fields.has("formulaMacros") && Object.hasOwn(doc, "formulaMacros")
       ? validateFormulaMacros(doc.formulaMacros, errors)
@@ -220,6 +231,7 @@ export function validateRichDocument(
       nodes,
       sources,
       ...(cover ? { cover } : {}),
+      ...(paragraphStyles ? { paragraphStyles } : {}),
       ...(formulaMacros ? { formulaMacros } : {}),
     } as RichDocument,
   };
@@ -339,6 +351,10 @@ function validateBlock(
   ) {
     errors.push({ path: `${path}.definition`, code: "PARAGRAPH_DEFINITION_INVALID" });
   }
+  // v5 §2.24: a style that is gone is no error, but the part of a definition is a style of its own.
+  if (has("style") && (!isSourceId(raw.style) || has("definition"))) {
+    errors.push({ path: `${path}.style`, code: "PARAGRAPH_STYLE_INVALID" });
+  }
   const section = has("section")
     ? validateSection(raw.section, `${path}.section`, errors)
     : undefined;
@@ -374,6 +390,7 @@ function validateBlock(
         ...(hasIndent ? { indent: raw.indent as ParagraphIndent } : {}),
         ...withLayout,
         ...(has("definition") ? { definition: raw.definition as ParagraphDefinition } : {}),
+        ...(has("style") ? { style: raw.style as string } : {}),
       };
     case "bulletItem":
     case "orderedItem":
@@ -469,8 +486,8 @@ function validateBox(
 }
 
 /**
- * The inline children of a text block. In a heading each atom gets its own
- * NOT_ALLOWED code; in a code block an atom, or a mark other than `paste` and
+ * The inline children of a text block. In a heading each atom but the line
+ * break of v5 gets its own NOT_ALLOWED code; in a code block an atom, or a mark other than `paste` and
  * `imported`, is CODE_CONTENT_INVALID.
  */
 function validateInlineChildren(
@@ -492,6 +509,13 @@ function validateInlineChildren(
       if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
       const atom = validateAtom(raw as Raw, childPath, version, errors);
       if (atom) children.push(atom);
+      return;
+    }
+    if (atomType === "hardBreak" && version === DOCUMENT_SCHEMA_VERSION_V5) {
+      previous = null;
+      if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
+      checkUnknownFields(raw as Raw, HARD_BREAK_FIELDS, childPath, errors);
+      children.push({ type: "hardBreak" });
       return;
     }
     const text = validateText(raw, childPath, version, errors);

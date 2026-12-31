@@ -40,6 +40,8 @@ export type PageSetup = {
   readonly tableLines?: "three";
   /** TABLICA-CIJELA: only where the faculty wants a table that fits a page whole on it. */
   readonly tableWhole?: true;
+  /** IZVOZ-PORAVNANJE-SRV: only where the faculty wants the text justified on both sides. */
+  readonly justified?: true;
 };
 
 export type ExportCover = {
@@ -79,10 +81,17 @@ type SnapshotFacts = {
   expiresAt: string;
 };
 
-export type ExportSnapshotInput = SnapshotFacts & { citations: ExportCitations };
+export type ExportSnapshotInput = SnapshotFacts & {
+  citations: ExportCitations;
+  /** ED-POB-115: "none" prints the text without the colors of the marker; as written when absent. */
+  highlights?: "none";
+};
 
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
-type CapabilityMap = Record<Exclude<ExportNode["type"], "orderedItem">, ExportCapability> &
+type CapabilityMap = Record<
+  Exclude<ExportNode["type"], "orderedItem" | "hardBreak">,
+  ExportCapability
+> &
   Partial<Record<string, ExportCapability>>;
 
 type DeepReadonly<T> = T extends string ? T : { readonly [Key in keyof T]: DeepReadonly<T[Key]> };
@@ -93,6 +102,8 @@ type SnapshotPayload = SnapshotFacts & {
   citationStyle?: PrintedStyleId;
   /** Stands only when the student listed a source nothing cites; the order of the document. */
   uncitedSources?: string[];
+  /** Stands only when the student asked for no marker colors and the text has one. */
+  highlights?: "none";
 };
 
 export type ExportSnapshot = DeepReadonly<SnapshotPayload> & {
@@ -118,21 +129,25 @@ const DOCX_CAPABILITIES = {
   citation: "omitted",
   footnote: "omitted",
   crossReference: "omitted",
+  hardBreak: "exported",
 } satisfies Record<ExportNode["type"], ExportCapability>;
 
-// `orderedItem` (v4 §2.2) is listed only for a document that has one, so the
-// frozen bytes and hash of every export without a numbered list stay as they were.
-const { orderedItem: ORDERED_ITEM_CAPABILITY, ...BASE_CAPABILITIES } = DOCX_CAPABILITIES;
+// `orderedItem` (v4 §2.2) and `hardBreak` (v5 §2.23) are listed only for a document that has one,
+// so the frozen bytes and hash of every other export stay as they were.
+const {
+  orderedItem: ORDERED_ITEM_CAPABILITY,
+  hardBreak: HARD_BREAK_CAPABILITY,
+  ...BASE_CAPABILITIES
+} = DOCX_CAPABILITIES;
 
-function capabilityMapFor(
-  { nodes, schemaVersion }: RichDocument,
-  styledCitations: boolean,
-): CapabilityMap {
+function capabilityMapFor(document: RichDocument, styledCitations: boolean): CapabilityMap {
+  const { nodes, schemaVersion } = document;
   const unknownTypes = new Set<string>();
   let hasOrderedItem = false;
   let hasTable = false;
   let hasImage = false;
   let hasFootnote = false;
+  let hasHardBreak = false;
   const pending: unknown[] = [...nodes];
   const visited = new WeakSet<object>();
   while (pending.length > 0) {
@@ -143,6 +158,7 @@ function capabilityMapFor(
     if ("type" in node && node.type === "table") hasTable = true;
     if ("type" in node && node.type === "image") hasImage = true;
     if ("type" in node && node.type === "footnote") hasFootnote = true;
+    if ("type" in node && node.type === "hardBreak") hasHardBreak = true;
     if (
       "type" in node &&
       typeof node.type === "string" &&
@@ -175,6 +191,9 @@ function capabilityMapFor(
     // UGOVOR-FUSNOTA-CONTENT: the writer prints footnotes as Word footnotes, from `content`
     // when there is one (v4 §3.3). Only a work with a footnote gets the new value.
     ...(hasFootnote ? { footnote: "exported" as const } : {}),
+    // v5 §2.24: the student's own paragraph styles, beside the nodes; as above, only where there are any.
+    ...("paragraphStyles" in document ? { paragraphStyles: "exported" as const } : {}),
+    ...(hasHardBreak ? { hardBreak: HARD_BREAK_CAPABILITY } : {}),
     ...Object.fromEntries([...unknownTypes].map((type) => [type, "omitted"] as const)),
   };
 }
@@ -195,6 +214,24 @@ export function listedUncited(document: RichDocument, citations: ExportCitations
   return uncited === "all" ? ids : ids.filter((id) => uncited.includes(id));
 }
 
+const isHighlight = (mark: unknown): boolean =>
+  mark !== null && typeof mark === "object" && "type" in mark && mark.type === "highlight";
+
+/** A copy of the document without marker colors; the text and every other mark stay. */
+export function withoutHighlights(document: RichDocument): RichDocument {
+  return JSON.parse(JSON.stringify(document), (key, value: unknown) =>
+    key === "marks" && Array.isArray(value) ? value.filter((mark) => !isHighlight(mark)) : value,
+  ) as RichDocument;
+}
+
+function hasHighlight(value: unknown): boolean {
+  if (value === null || typeof value !== "object") return false;
+  return Object.entries(value).some(
+    ([key, child]) =>
+      (key === "marks" && Array.isArray(child) && child.some(isHighlight)) || hasHighlight(child),
+  );
+}
+
 /** Capture an already selected revision and the export parameters as plain JSON. */
 export function freezeExportSnapshot({
   document,
@@ -204,6 +241,7 @@ export function freezeExportSnapshot({
   cover,
   expiresAt,
   citations,
+  highlights,
 }: ExportSnapshotInput): ExportSnapshot {
   const uncitedSources = listedUncited(document, citations);
   // Without citations and literature the style changes nothing, so the fingerprint does not depend on it.
@@ -222,6 +260,8 @@ export function freezeExportSnapshot({
     ...(citationStyle === undefined ? {} : { citationStyle }),
     // Only when there are any, so an export without the choice stays byte-equal.
     ...(uncitedSources.length === 0 ? {} : { uncitedSources }),
+    // Likewise: nothing changes for a text without marker colors.
+    ...(highlights === "none" && hasHighlight(document) ? { highlights } : {}),
   } satisfies SnapshotPayload);
   // Decode our own JSON to detach the snapshot from every caller-owned object.
   const payload = JSON.parse(canonicalJson) as SnapshotPayload;

@@ -1,6 +1,6 @@
 /**
  * The `formulaMacros` of document v5 (docs/contracts/document-schema-v5.md
- * §2.25): the shorthand commands of the whole work, each a name, the number
+ * §2.27): the shorthand commands of the whole work, each a name, the number
  * of its arguments and its body. The server never expands one. It keeps the
  * list so that whoever does cannot be led round in a circle or into anything
  * but typesetting: a body names no command of the list, defines nothing,

@@ -967,6 +967,7 @@ export {
   type AssignmentRubric,
   type AssignmentRubricStore,
   type RubricCriterion,
+  type RubricScaleEntry,
 } from "./assignment-rubric/index.ts";
 export {
   createStudentTaskPlanPort,
@@ -1398,6 +1399,16 @@ export {
   type CourseWeeklyPlanResult,
   createCourseWeeklyPlanPort,
 } from "./course-weekly-plan/index.ts";
+export {
+  createLateRulePort,
+  type LateRule,
+  type LateRulePort,
+  type LateRuleResult,
+  type LateRuleValue,
+  type LateSubmissionView,
+  type StudentLateSubmissions,
+  type TeacherLateSubmissions,
+} from "./late-rule/index.ts";
 export {
   createLateSubmissionPort,
   type LateSubmissionPort,

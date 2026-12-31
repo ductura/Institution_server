@@ -173,6 +173,15 @@ export const VALIDATION_ERROR_CODES = [
   "SECTION_RUNNING_INVALID",
   // What a source is cited for (§2.13), appended likewise.
   "CITATION_PURPOSE_INVALID",
+  // ED-FAK-04-SRV: the source types only v5 has (v5 §2.12.1).
+  "SOURCE_DATE_INVALID",
+  "SOURCE_INTERVIEWER_INVALID",
+  // The named styles of a work and the style of a paragraph (§2.24), appended likewise.
+  "PARAGRAPH_STYLES_INVALID",
+  "PARAGRAPH_STYLE_ID_INVALID",
+  "PARAGRAPH_STYLE_NAME_INVALID",
+  "PARAGRAPH_STYLE_MARKS_INVALID",
+  "PARAGRAPH_STYLE_INVALID",
   "TABLE_LINE_STYLE_INVALID",
   "TABLE_NOTE_INVALID",
   "FORMULA_MACROS_INVALID",

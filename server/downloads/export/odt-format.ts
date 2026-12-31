@@ -57,6 +57,7 @@ const keep = (value: boolean | undefined): string | undefined =>
 export function formatProps(
   format: BlockLayout = {},
   own: { readonly left?: number; readonly first?: number } = {},
+  under?: BlockLayout["border"],
 ): string {
   const { border, firstLineIndent = own.first, lineSpacing, spaceAfter, spaceBefore } = format;
   const length = (twips: number | undefined) => (twips === undefined ? undefined : inches(twips));
@@ -75,6 +76,11 @@ export function formatProps(
         (side) =>
           attribute(`fo:border-${side}`, line) + attribute(`fo:padding-${side}`, inches(80)),
       )
+      .join("") +
+    // As in the DOCX: the border of the paragraph stands in place of the whole border of its style.
+    (border ? (under?.sides ?? []) : [])
+      .filter((side) => !border?.sides.includes(side))
+      .map((side) => ` fo:border-${side}="none"`)
       .join("") +
     attribute(
       "fo:background-color",

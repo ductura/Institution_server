@@ -60,8 +60,10 @@ import {
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   type DocumentCover,
   type FormulaMacro,
+  type ParagraphStyle,
   type DocumentSource,
   type DocumentSourceV5,
+  type HardBreakNode,
   type HeadingLevel,
   type Mark,
   type MarkV4Type,
@@ -76,6 +78,7 @@ import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 import { validateSources } from "./validate-sources.ts";
 import { validateCover } from "./validate-image-v4.ts";
 import { validateFormulaMacros } from "./validate-macros-v5.ts";
+import { validateParagraphStyles } from "./validate-paragraph-styles-v5.ts";
 import { TABLE_ADDED_FIELDS_V5 } from "./validate-table-v4.ts";
 import { validateRichDocument } from "./validate-v4.ts";
 
@@ -1218,6 +1221,12 @@ export type EditStepCoverSet = {
   removedSha256?: string;
   stepType: "coverSet";
 };
+/** Sets the whole `paragraphStyles` of a document v5 or, without them, removes the list (v5 §9). */
+export type EditStepParagraphStylesSet = {
+  paragraphStyles?: ParagraphStyle[];
+  removedSha256?: string;
+  stepType: "paragraphStylesSet";
+};
 /** Sets the whole `formulaMacros` of a document v5 or, without them, removes the list (v5 §9). */
 export type EditStepFormulaMacrosSet = {
   formulaMacros?: FormulaMacro[];
@@ -1258,7 +1267,8 @@ export type EditStepV4 = EditStepRichOf<EditStepSliceV4, EditStepMarkV4>;
  */
 export type EditStepMarkV5 = { attrs?: Record<string, string | number>; type: MarkV5Type };
 export type EditStepTextV5 = { marks?: EditStepMarkV5[]; text: string; type: "text" };
-export type EditStepInlineV5 = Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5;
+export type EditStepInlineV5 =
+  Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5 | HardBreakNode;
 export type EditStepBlockV5 = {
   attrs: { nodeId: NodeId | null; [field: string]: unknown };
   content?: (EditStepBlockV5 | EditStepInlineV5)[];
@@ -1270,7 +1280,9 @@ export type EditStepSliceV5 = {
   openStart?: 1 | 2;
 };
 export type EditStepV5 =
-  EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5> | EditStepFormulaMacrosSet;
+  | EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5>
+  | EditStepParagraphStylesSet
+  | EditStepFormulaMacrosSet;
 export type EditStepsV5Result =
   { ok: true; steps: EditStepV5[] } | { ok: false; code: EditStepRejection; path: string };
 
@@ -1318,14 +1330,14 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
  * `start`, written the same way, as is the `layout` of every text block but
- * code, the `definition` of a paragraph, the `section` of a heading and the
+ * code, the `definition` and `style` of a paragraph, the `section` of a heading and the
  * `marker` and `checked` of a bullet item, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
-  ["paragraph", withOptional("paragraph", ["align", "indent", "layout", "definition"])],
+  ["paragraph", withOptional("paragraph", ["align", "indent", "layout", "definition", "style"])],
   ["heading", withOptional("heading", ["layout", "section"])],
   ["bulletItem", withOptional("bulletItem", ["listStyle", "marker", "checked", "layout"])],
   ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
@@ -1446,6 +1458,11 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     }
     spend(budget, MIN_OBJECT_BYTES + own.tex.length, path);
     return { tex: own.tex, type: "inlineFormula" };
+  }
+  if (type === "hardBreak" && budget.version === 5) {
+    fields(value, path, ["type"]);
+    spend(budget, MIN_OBJECT_BYTES, path);
+    return { type: "hardBreak" };
   }
   if (type === "footnote" && isPlainObject(value) && Object.hasOwn(value, "content")) {
     return footnoteV4(value, path, budget);
@@ -1682,6 +1699,8 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   // And a paragraph's `align` and `indent` of v5 (§2.1, §2.2): `null` is absent.
   if (node.type === "paragraph" && block.align === null) delete block.align;
   if (node.type === "paragraph" && block.indent === null) delete block.indent;
+  // And its `style` (§2.24).
+  if (node.type === "paragraph" && block.style === null) delete block.style;
   // And the `layout` of a text block of v5 (§2.18).
   if (LAYOUT_BLOCK_TYPES.has(node.type) && block.layout === null) delete block.layout;
   for (const field of LIST_AND_SECTION_FIELDS.get(node.type) ?? []) {
@@ -1881,6 +1900,27 @@ function coverSetStep(value: unknown, path: string, budget: Budget): EditStepV5 
   };
 }
 
+/** As `coverSetStep`, for the paragraph styles of a document v5. */
+function paragraphStylesSetStep(value: unknown, path: string, budget: Budget): EditStepV5 {
+  const own = fields(value, path, ["stepType"], ["paragraphStyles", "removedSha256"]);
+  const hash =
+    "removedSha256" in own ? removedHash(own.removedSha256, `${path}.removedSha256`) : null;
+  let paragraphStyles: ParagraphStyle[] | null = null;
+  if ("paragraphStyles" in own) {
+    spend(budget, MIN_OBJECT_BYTES, `${path}.paragraphStyles`);
+    const errors: ValidationError[] = [];
+    paragraphStyles = validateParagraphStyles(own.paragraphStyles, errors);
+    if (paragraphStyles === null) {
+      reject("invalid_value", `${path}${errors[0]!.path.slice("$".length)}`);
+    }
+  }
+  return {
+    ...(paragraphStyles === null ? {} : { paragraphStyles }),
+    ...(hash === null ? {} : { removedSha256: hash }),
+    stepType: "paragraphStylesSet",
+  };
+}
+
 /** As `coverSetStep`, for the macros of a document v5. */
 function formulaMacrosSetStep(value: unknown, path: string, budget: Budget): EditStepV5 {
   const own = fields(value, path, ["stepType"], ["formulaMacros", "removedSha256"]);
@@ -1924,6 +1964,11 @@ function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
       return sourceRemoveStep(value, path) as EditStepV5;
     case "coverSet":
       return coverSetStep(value, path, budget);
+    case "paragraphStylesSet":
+      // v5 §9: v4 has no such field, so no such step either.
+      return budget.version === 5
+        ? paragraphStylesSetStep(value, path, budget)
+        : unknownStep(value, path);
     case "formulaMacrosSet":
       // v5 §9: v4 has no such field, so no such step either.
       return budget.version === 5

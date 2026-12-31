@@ -78,7 +78,7 @@ it("keeps text, note positions and list boundaries in a mixed Word import saved 
   expect(nodes).toEqual([
     ...Array.from({ length: 11 }, (_, i) => (i === 4 ? paragraph(run(title)) : paragraph())),
     paragraph(run(" ")),
-    heading("1 " + title),
+    heading(title),
     paragraph(run("Voda"), note, run(" je bistra.")),
     paragraph(run("Površina: 3 m2.")),
     first,

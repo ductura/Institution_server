@@ -116,6 +116,7 @@ export function normalizeDocumentV4(doc: RichDocument): RichDocument {
     nodes: (doc.nodes as readonly DocumentNodeV5[]).map(normalizeBlockV4),
     sources: structuredClone(doc.sources),
     ...(doc.cover ? { cover: { ...doc.cover } } : {}),
+    ...("paragraphStyles" in doc ? { paragraphStyles: structuredClone(doc.paragraphStyles) } : {}),
     ...("formulaMacros" in doc ? { formulaMacros: structuredClone(doc.formulaMacros) } : {}),
   } as RichDocument;
 }

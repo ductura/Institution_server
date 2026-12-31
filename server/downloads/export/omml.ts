@@ -3,6 +3,7 @@
 // opens the formula as an editable equation, not as text. The same input gives the same bytes.
 import temml from "temml";
 import { normalizeUnits } from "./si-units.ts";
+import { limited, type TexLimits } from "./tex-limit.ts";
 import { xmlEscape } from "./xml.ts";
 
 /** Namespace of the OMML elements; the writer declares it only when a work has a formula. */
@@ -414,21 +415,24 @@ function wrapNode(tag: string, ...kids: (MathNode | undefined)[]): MathNode {
 }
 
 /**
- * The OMML of a LaTeX formula, or `null` when it cannot be converted (invalid, too long, an
- * unknown command): the caller then prints the LaTeX itself, so the formula is never lost.
+ * The OMML of a LaTeX formula, or `null` when it cannot be converted (invalid, too long, an unknown
+ * command, past the bound): the caller then prints the LaTeX itself, so the formula is never lost.
  * `block` is a display formula (`m:oMathPara`); otherwise an inline `m:oMath`.
+ * `limits` bound what the commands of the formula and of its work may write (tex-limit.ts).
  */
-export function texToOmml(tex: string, block: boolean): string | null {
+export function texToOmml(tex: string, block: boolean, limits?: TexLimits): string | null {
   if (tex.trim() === "" || tex.length > MAX_TEX_LENGTH) return null;
   try {
     const source = normalizeUnits(tex);
-    const mathMl = temml.renderToString(source, {
+    const within = limited(source, limits);
+    const mathMl = temml.renderToString(within.source, {
       xml: true,
       throwOnError: true,
       displayMode: block || DISPLAY_ONLY.test(source),
       trust: false,
       strict: false,
       maxExpand: 500,
+      macros: within.macros,
     });
     const body = convert(parseMathMl(mathMl));
     if (body === "") return null;
