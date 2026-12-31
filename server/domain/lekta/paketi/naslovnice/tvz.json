@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "tvz",
@@ -76,8 +76,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/tvz/tvz-diplomski-podloga.doc",
-      "sha256": "9c6dc810f8a860695e7c8671ec8e449c6b93a7ef64d22f4c3c9b14338a75533c",
+      "datoteka": "data/sources/tvz/tvz-diplomski-podloga.txt",
+      "sha256": "f316bf26611f32110d7afbe8a132da5238c8e808ecb64bc83b56d6ec47f97fbb",
       "sourceId": "tvz-obrazac-diplomski"
     }
   ],

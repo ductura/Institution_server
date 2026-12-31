@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "veleknin-final",
@@ -108,8 +108,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/veleknin/veleknin.pdf",
-      "sha256": "e383dfbd3d6a65ad512f50db2d54a281a47fefc60e8c1b71c6dc6ff951837448",
+      "datoteka": "data/sources/veleknin/veleknin.txt",
+      "sha256": "223fb2dae9889906ad97cdddde46476efea67d2dd4630ed0cc5898a7117eb149",
       "sourceId": "veleknin-upute-zavrsni-2020"
     }
   ],

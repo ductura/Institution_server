@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "grafos",
   "profil": "grafos-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
-      "sha256": "6916e4f1620c6187e79db4a06c9ba23d49fa35e330481e26bbe94282fdf307b3",
+      "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
+      "sha256": "441b12b9b9033440e2a308841f43b74e11b7b01c789036a9aca0aed64fa683d1",
       "sourceId": "grafos-smjernice-2022"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "t. 3.1 Oblikovanje teksta"
       },
       "ruleId": "grafos-diplomski--paper-size",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "t. 3.1"
       },
       "ruleId": "grafos-diplomski--font",
@@ -74,7 +74,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "t. 3.1"
       },
       "ruleId": "grafos-diplomski--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "t. 3.1"
       },
       "ruleId": "grafos-diplomski--justify",
@@ -114,7 +114,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "t. 3.1"
       },
       "ruleId": "grafos-diplomski--line-spacing",
@@ -139,7 +139,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "t. 3.1"
       },
       "ruleId": "grafos-diplomski--margins",
@@ -169,7 +169,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "2. Struktura rada"
       },
       "ruleId": "grafos-diplomski--required-sections",
@@ -192,7 +192,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "2. Struktura rada"
       },
       "ruleId": "grafos-diplomski--keywords",
@@ -212,7 +212,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "2. Struktura rada"
       },
       "ruleId": "grafos-diplomski--keyword-languages",
@@ -235,7 +235,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "2. Struktura rada"
       },
       "ruleId": "grafos-diplomski--abstract-length",
@@ -259,7 +259,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "3.2. Numeriranje i opisi slika i tablica"
       },
       "ruleId": "grafos-diplomski--element-caption-rules-figure",
@@ -283,7 +283,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "3.2. Numeriranje i opisi slika i tablica"
       },
       "ruleId": "grafos-diplomski--element-caption-rules-table",
@@ -303,7 +303,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "3.2. Numeriranje i opisi slika i tablica"
       },
       "ruleId": "grafos-diplomski--element-sources",
@@ -323,7 +323,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "3.4. Citiranje i uređivanje popisa literature"
       },
       "ruleId": "grafos-diplomski--access-date",
@@ -343,7 +343,7 @@
       "vrijednost": "ieee",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.txt",
         "lokator": "3.4. Citiranje i uređivanje popisa literature"
       },
       "ruleId": "grafos-diplomski--citation-style",

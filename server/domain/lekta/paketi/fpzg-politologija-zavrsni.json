@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-politologija-zavrsni",
@@ -14,21 +14,21 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
-      "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
+      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
+      "sha256": "53b915cffb200f5dca9370dd5a27a38d36d37489c80018e4c829bd2a4e7cebbe",
       "sourceId": "fpzg-upute-akademski-radovi"
     },
     {
-      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
-      "sha256": "56df35ca9ab16a3650f6599ca481928dfdc7a2d081321529ba3219a34fe9be9b",
+      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.txt",
+      "sha256": "025c17ab7b1eea65ca51f45768b962deffe8cf132ebad37e2ffb7e3800c07d4a",
       "sourceId": "fpzg-pravila-navodenja-citiranja"
     },
     {
-      "datoteka": "data/sources/fpzg/fpzg-odluka-zavrsni-rokovi-opseg-2025.pdf",
-      "sha256": "70cfc36aa789d1533f44d43c5790a5d4627575898a6a98e3096e2327c22d320c",
+      "datoteka": "data/sources/fpzg/fpzg-odluka-zavrsni-rokovi-opseg-2025.txt",
+      "sha256": "1e3b32f810cd81b74557b50f783f595c9104e77ef5f5805214c88dd32e92e60e",
       "sourceId": "fpzg-odluka-zavrsni-opseg-2025"
     }
   ],
@@ -40,7 +40,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "Popis ilustracija"
       },
       "ruleId": "fpzg-politologija-zavrsni--element-sources",
@@ -59,7 +59,7 @@
       "vrijednost": "fpzg",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.txt",
         "lokator": "str. 1, naslov i primjeri unutartekstnih citatnica"
       },
       "ruleId": "fpzg-politologija-zavrsni--citation-style",
@@ -80,7 +80,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 14 (FORMAT I OPREMA RADA)"
       },
       "ruleId": "fpzg-politologija-zavrsni--font",
@@ -101,7 +101,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 14 (FORMAT I OPREMA RADA)"
       },
       "ruleId": "fpzg-politologija-zavrsni--font-size",
@@ -120,7 +120,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 14 (FORMAT I OPREMA RADA)"
       },
       "ruleId": "fpzg-politologija-zavrsni--line-spacing",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 14 (FORMAT I OPREMA RADA)"
       },
       "ruleId": "fpzg-politologija-zavrsni--paper-size",
@@ -158,7 +158,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 14 (FORMAT I OPREMA RADA)"
       },
       "ruleId": "fpzg-politologija-zavrsni--page-numbers",
@@ -177,7 +177,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula) i str. 9 (STRUKTURA RADA)"
       },
       "ruleId": "fpzg-politologija-zavrsni--toc",
@@ -249,7 +249,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula) i str. 9 (STRUKTURA RADA)"
       },
       "ruleId": "fpzg-politologija-zavrsni--required-sections",
@@ -271,7 +271,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-odluka-zavrsni-rokovi-opseg-2025.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-odluka-zavrsni-rokovi-opseg-2025.txt",
         "lokator": "str. 1 (opseg zavrsnog rada: 5 ECTS, 20-25 kartica, 5000-6000 rijeci)"
       },
       "ruleId": "fpzg-politologija-zavrsni--word-count",
@@ -290,7 +290,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
       },
       "ruleId": "fpzg-politologija-zavrsni--justify",
@@ -313,7 +313,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 18 (Popis literature)"
       },
       "ruleId": "fpzg-politologija-zavrsni--bibliography-rules",
@@ -334,7 +334,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 21 (Citatnice)"
       },
       "ruleId": "fpzg-politologija-zavrsni--citation-sync-rules",
@@ -362,7 +362,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 15 (Format rada)"
       },
       "ruleId": "fpzg-politologija-zavrsni--section-surgery-rules",
@@ -398,7 +398,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.txt",
         "lokator": "str. 6 (opca klauzula: svih vrsta proze, sve razine studija) i str. 9, 16, 19 (STRUKTURA RADA, izjava o autorstvu, sazetak i kljucne rijeci)"
       },
       "ruleId": "fpzg-politologija-zavrsni--required-section-rules",

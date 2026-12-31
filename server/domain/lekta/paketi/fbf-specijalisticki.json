@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fbf",
   "profil": "fbf-specijalisticki",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
-      "sha256": "f9442b886142e2ea476ec4588e87ae6ce47c14659bc9c0d4632eb0b0874a4f93",
+      "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
+      "sha256": "a9da79f2816f425d19f6f6e2147327028143b84a172fb6c44b134886ee2ef045",
       "sourceId": "fbf-upute-spec-2014"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 2,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--line-spacing",
@@ -98,7 +98,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--lines-per-page",
@@ -121,7 +121,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--font-size",
@@ -141,7 +141,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje zavrsnog specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--page-numbers",
@@ -161,7 +161,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak 6. Referencije/literatura"
       },
       "ruleId": "fbf-specijalisticki--citation-style",
@@ -189,7 +189,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B.4. Sadrzaj specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--required-sections",
@@ -209,7 +209,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B.4. Sadrzaj specijalistickog rada"
       },
       "ruleId": "fbf-specijalisticki--toc",
@@ -229,7 +229,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje završnog specijalističkog rada, točka 3. Sažetak"
       },
       "ruleId": "fbf-specijalisticki--abstract-length",
@@ -254,7 +254,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
         "lokator": "odjeljak B. Oblikovanje završnog specijalističkog rada, točka 5. Prilozi"
       },
       "ruleId": "fbf-specijalisticki--element-caption-rules",

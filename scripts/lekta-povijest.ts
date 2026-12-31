@@ -11,7 +11,7 @@ import type {
   LektaPastRelease,
   LektaRules,
 } from "../server/domain/lekta/index.ts";
-import { pastRules } from "../server/domain/lekta/index.ts";
+import { pastRules, withPastDocuments } from "../server/domain/lekta/index.ts";
 
 /** The value with the fields of every object in one order, so equal rules are equal text. */
 function sorted(value: unknown): unknown {
@@ -65,6 +65,32 @@ function pastProfile(
   return same(read, order) ? past : { ...past, order };
 }
 
+/**
+ * The documents whose path differs only in its ending (the same document kept as text): the new path,
+ * then the old one. A path that stood for several documents, or for itself, is left to the rules.
+ */
+function movedDocuments(before: LektaCatalog, after: LektaCatalog): Record<string, string> {
+  const stem = (path: string) => path.replace(/\.[a-z0-9]+$/i, "");
+  const was = new Map<string, Set<string>>();
+  for (const [id, pkg] of Object.entries(after)) {
+    const old = new Map((before[id]?.pravila ?? []).map((rule) => [rule.id, rule.izvor.datoteka]));
+    for (const { id: rule, izvor } of pkg.pravila) {
+      const path = old.get(rule);
+      if (path !== undefined)
+        was.set(izvor.datoteka, (was.get(izvor.datoteka) ?? new Set()).add(path));
+    }
+  }
+  return Object.fromEntries(
+    [...was]
+      .flatMap(([path, paths]) => {
+        const [only] = paths;
+        const moved = paths.size === 1 && only !== undefined && only !== path;
+        return moved && stem(only) === stem(path) ? [[path, only] as const] : [];
+      })
+      .sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
+}
+
 /** The entry of the release `before`, replaced by `after`. Throws if it would not give it back. */
 export function pastRelease(before: LektaCatalog, after: LektaCatalog): LektaPastRelease {
   const [was, is] = [Object.values(before)[0], Object.values(after)[0]];
@@ -72,17 +98,27 @@ export function pastRelease(before: LektaCatalog, after: LektaCatalog): LektaPas
   const { lektaCommit: commit, packageVersion } = was;
   if (commit === is.lektaCommit) throw new Error("Lekta history: the same release");
   const ids = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+  const moved = movedDocuments(before, after);
+  const documents = Object.keys(moved).length === 0 ? undefined : moved;
   const profiles: Record<string, LektaPastProfile> = {};
   for (const id of ids) {
-    const past = pastProfile(before[id], after[id]);
+    const next = after[id];
+    const past = pastProfile(before[id], next && withPastDocuments(next, documents));
     if (past !== undefined) profiles[id] = past;
   }
   const sha256 = rulesFingerprint(before);
   const read = ids.map((id) => [
     id,
-    pastRules(after[id] ?? null, { packageVersion }, profiles[id]),
+    pastRules(after[id] ?? null, { packageVersion, ...(documents && { documents }) }, profiles[id]),
   ]);
   if (rulesFingerprint(Object.fromEntries(read) as Record<string, LektaRules | null>) !== sha256)
     throw new Error("Lekta history: the entry does not give the release back");
-  return { commit, packageVersion, next: is.lektaCommit, sha256, profiles };
+  return {
+    commit,
+    packageVersion,
+    next: is.lektaCommit,
+    sha256,
+    ...(documents && { documents }),
+    profiles,
+  };
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fbf-specialist",
@@ -64,8 +64,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
-      "sha256": "f9442b886142e2ea476ec4588e87ae6ce47c14659bc9c0d4632eb0b0874a4f93",
+      "datoteka": "data/sources/fbf/fbf-upute-spec-2014.txt",
+      "sha256": "a9da79f2816f425d19f6f6e2147327028143b84a172fb6c44b134886ee2ef045",
       "sourceId": "fbf-upute-spec-2014"
     }
   ],

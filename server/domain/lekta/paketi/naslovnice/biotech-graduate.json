@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "biotech-graduate",
@@ -102,8 +102,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/biotech/biotech.pdf",
-      "sha256": "e5182e75a4ad34c462456a25dac9548348a75793ca2feeb7d7202736c7d23dd1",
+      "datoteka": "data/sources/biotech/biotech.txt",
+      "sha256": "7bfa9a79f45d1da1b123362405f404607785110a7d1fd6562626efc22dd4bfc8",
       "sourceId": "biotech-upute-radovi"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ktfst",
   "profil": "ktfst-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
-      "sha256": "b08e0561fb2dfa8c1337fa15a20a2df281f62f8de3232b67c23a486cfdcd0bde",
+      "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
+      "sha256": "b33d425000c7da120df22cc3740d11a4d306c92f3bb838e7960094caf4f2bc9d",
       "sourceId": "ktf-prilog3-zavrsni"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
       },
       "ruleId": "ktfst-zavrsni--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
       },
       "ruleId": "ktfst-zavrsni--margins",
@@ -78,7 +78,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
       },
       "ruleId": "ktfst-zavrsni--font",
@@ -98,7 +98,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
       },
       "ruleId": "ktfst-zavrsni--font-size",
@@ -118,7 +118,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
       },
       "ruleId": "ktfst-zavrsni--line-spacing",
@@ -138,7 +138,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Prilog (format-blok: od Zadatka rada do Priloga)"
       },
       "ruleId": "ktfst-zavrsni--justify",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Temeljna dokumentacijska kartica"
       },
       "ruleId": "ktfst-zavrsni--abstract-length",
@@ -184,7 +184,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Sažetak (predložak)"
       },
       "ruleId": "ktfst-zavrsni--keywords",
@@ -204,7 +204,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.txt",
         "lokator": "Prilog, obrazac engleskog sažetka"
       },
       "ruleId": "ktfst-zavrsni--keyword-languages",

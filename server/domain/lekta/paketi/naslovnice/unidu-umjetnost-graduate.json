@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "unidu-umjetnost-graduate",
@@ -118,8 +118,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
-      "sha256": "b32d0ccdbeee0feee481322968511f37442c5a1caec3df968cb568ffbf1ef138",
+      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.txt",
+      "sha256": "167987cf8b26543af5b11d33465cec103b215269f3ef356b147a582ef3505cc8",
       "sourceId": "unidu-umjetnost-naputak"
     }
   ],

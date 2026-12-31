@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "geof",
   "profil": "geof-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
-      "sha256": "c68ba17ed2595d7b6686e66d9be59d4c576d01c9012f41bf1316df398c4f0be6",
+      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.txt",
+      "sha256": "510079a4a203b387562c11ec30730871d86f2957623cda995b1c10ada5ae9fd4",
       "sourceId": "geof-naputak-ocjenski-2000"
     },
     {
-      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
-      "sha256": "9dc111f480a11830d9f72e3abc9c39ff7ea9d1a41412feaa6615f9777f997441",
+      "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.txt",
+      "sha256": "8215d067460dbf3883fa333369b8b7b9d1b13a216542e739b517261bc37009da",
       "sourceId": "geof-naputak-ocjenski-2026"
     }
   ],
@@ -35,7 +35,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.txt",
         "lokator": "odjeljak 1. Ustroj (kompozicija)"
       },
       "ruleId": "geof-diplomski--toc",
@@ -55,7 +55,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.txt",
         "lokator": "odjeljak 1. Ustroj (kompozicija), Literatura"
       },
       "ruleId": "geof-diplomski--citation-style",
@@ -88,7 +88,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.pdf",
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2000.txt",
         "lokator": "odjeljak 1. Ustroj (kompozicija)"
       },
       "ruleId": "geof-diplomski--required-sections",
@@ -107,7 +107,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "geof-diplomski--toc-naputak-2026",
@@ -127,7 +127,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "geof-diplomski--citation-style-naputak-2026",
@@ -151,7 +151,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "geof-diplomski--abstract-length",
@@ -170,7 +170,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.pdf",
+        "datoteka": "data/sources/geof/geof-naputak-ocjenski-2026.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "geof-diplomski--access-date",

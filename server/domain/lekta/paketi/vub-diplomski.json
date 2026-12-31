@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vub/vub.pdf",
-      "sha256": "bd6702cb3ca775fb6f967f0a684f99cea9f48b15c05b1b82993ce0f95ad10773",
+      "datoteka": "data/sources/vub/vub.txt",
+      "sha256": "e14709ee2ab2748ab64aa0e982371dbbdea8cf203c1266bfefbbf75cf0b8ee9d",
       "sourceId": "vub-upute-diplomski-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "Upute, Opce upute"
       },
       "ruleId": "vub-diplomski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "Upute, Opce upute"
       },
       "ruleId": "vub-diplomski--font",
@@ -72,7 +72,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "Upute, Opce upute"
       },
       "ruleId": "vub-diplomski--font-size",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "Upute, Opce upute"
       },
       "ruleId": "vub-diplomski--justify",
@@ -112,7 +112,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "Upute, Opce upute"
       },
       "ruleId": "vub-diplomski--line-spacing",
@@ -137,7 +137,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "Upute, Opce upute"
       },
       "ruleId": "vub-diplomski--margins",
@@ -157,7 +157,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "Upute, citiranje"
       },
       "ruleId": "vub-diplomski--citation-style",
@@ -179,7 +179,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "PDF str. 19"
       },
       "ruleId": "vub-diplomski--abstract-length",
@@ -202,7 +202,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "PDF str. 21"
       },
       "ruleId": "vub-diplomski--keywords",
@@ -222,7 +222,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "PDF str. 21"
       },
       "ruleId": "vub-diplomski--keyword-languages",
@@ -247,7 +247,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "PDF str. 24"
       },
       "ruleId": "vub-diplomski--element-caption-rules",
@@ -267,7 +267,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "PDF str. 26"
       },
       "ruleId": "vub-diplomski--access-date",
@@ -287,7 +287,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "PDF str. 24"
       },
       "ruleId": "vub-diplomski--element-sources",
@@ -318,7 +318,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub.pdf",
+        "datoteka": "data/sources/vub/vub.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "vub-diplomski--required-sections",

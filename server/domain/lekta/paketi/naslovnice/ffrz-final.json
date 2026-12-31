@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ffrz-final",
@@ -86,8 +86,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
-      "sha256": "4e0e81a72bdadd5bb0e216c423e3183f98c1b3c7b1fed921f85ed84d669786ea",
+      "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.txt",
+      "sha256": "c73e247c7db214c8ad049df40aff2eee63bac1cd522a52e6a3739d4161b9021a",
       "sourceId": "ffrz-oblikovanje-bakalaureatski-2021"
     }
   ],

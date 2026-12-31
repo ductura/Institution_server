@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-zavrsni",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
-      "sha256": "0807863ff289516855c37afbc35be192a003cda41a641d633c0379b756533549",
+      "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
+      "sha256": "aadb48f526f7e4cbcaa85cd466d5b554d32af22607dd15b4119897fea29ca48e",
       "sourceId": "efzg-postupak-zavrsni"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
-      "sha256": "87142ff678165e2b9e42dbc36b7dceed0025f91d0da242859e11d5397f2ae044",
+      "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
+      "sha256": "195543cb35254f487bc5af888b3443c8e8205305892a5cd54644d279b235d603",
       "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011"
     }
   ],
@@ -40,7 +40,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--margins",
@@ -63,7 +63,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--font",
@@ -83,7 +83,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--font-size",
@@ -103,7 +103,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--line-spacing",
@@ -123,7 +123,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--page-numbers",
@@ -153,7 +153,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--required-sections",
@@ -173,7 +173,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--toc",
@@ -196,7 +196,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--page-count",
@@ -214,7 +214,7 @@
       "vrijednost": "A4",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--paper-size",
@@ -232,7 +232,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--citation-style",
@@ -250,7 +250,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA"
       },
       "ruleId": "efzg-zavrsni--justify",
@@ -270,7 +270,7 @@
       "vrijednost": 15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "čl. 14. st. 6"
       },
       "ruleId": "efzg-zavrsni--reference-count",
@@ -292,7 +292,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.txt",
         "lokator": "čl. 14. st. 4"
       },
       "ruleId": "efzg-zavrsni--heading-rules",
@@ -312,7 +312,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.txt",
         "lokator": "odjeljak POSTUPAK IZRADE ZAVRŠNOG RADA"
       },
       "ruleId": "efzg-zavrsni--element-sources",

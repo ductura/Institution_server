@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "aspira",
   "profil": "aspira-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
-      "sha256": "cfda1be75091c18aed69322d2902ddf0943d48faacbe6073bc5b8dfaa0850f11",
+      "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
+      "sha256": "bffd5c43e48f625046074e7922d1d85d46869cda06ec845808dcbf804e45fe14",
       "sourceId": "aspira-pravilnik-izgled-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
       },
       "ruleId": "aspira-zavrsni--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
       },
       "ruleId": "aspira-zavrsni--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
       },
       "ruleId": "aspira-zavrsni--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
       },
       "ruleId": "aspira-zavrsni--paper-size",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
       },
       "ruleId": "aspira-zavrsni--justify",
@@ -136,7 +136,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
       },
       "ruleId": "aspira-zavrsni--footnote-size",
@@ -156,7 +156,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Clanak 6., stavci 4-9 (str. 2 od 5)"
       },
       "ruleId": "aspira-zavrsni--page-numbers",
@@ -179,7 +179,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Članak 6. st. 10."
       },
       "ruleId": "aspira-zavrsni--page-count",
@@ -213,7 +213,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Članak 3."
       },
       "ruleId": "aspira-zavrsni--required-sections",
@@ -236,7 +236,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Članak 5. st. 5."
       },
       "ruleId": "aspira-zavrsni--keywords",
@@ -259,7 +259,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Članak 5. st. 5."
       },
       "ruleId": "aspira-zavrsni--abstract-length",
@@ -283,7 +283,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Članak 9. st. 2."
       },
       "ruleId": "aspira-zavrsni--element-caption-table",
@@ -307,7 +307,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Članak 9. st. 3."
       },
       "ruleId": "aspira-zavrsni--element-caption-figure",
@@ -327,7 +327,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.txt",
         "lokator": "Članak 9. st. 5."
       },
       "ruleId": "aspira-zavrsni--element-sources",

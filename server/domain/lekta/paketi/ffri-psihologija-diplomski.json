@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-psihologija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
-      "sha256": "e65363cbefec01e79e410e053d952e8856b4c739559f0e7954a5037c1e2c204d",
+      "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
+      "sha256": "61495d4f79c0a53a1ca29c488c811e35ea8704d337d16e23b0e183870641e26b",
       "sourceId": "ffri-psihologija-brosura-2022"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
       },
       "ruleId": "ffri-psihologija-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
       },
       "ruleId": "ffri-psihologija-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
       },
       "ruleId": "ffri-psihologija-diplomski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
       },
       "ruleId": "ffri-psihologija-diplomski--paper-size",
@@ -114,7 +114,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 9 (temeljem Clanka 11 Pravilnika)"
       },
       "ruleId": "ffri-psihologija-diplomski--justify",
@@ -145,7 +145,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 10 (odjeljak 6.3 Dijelovi rada)"
       },
       "ruleId": "ffri-psihologija-diplomski--required-section-rules",
@@ -173,7 +173,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 11 (odjeljak 6.4 Numeriranje stranica)"
       },
       "ruleId": "ffri-psihologija-diplomski--section-surgery-rules",
@@ -195,7 +195,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 10 (odjeljak 6.3.5 Literatura)"
       },
       "ruleId": "ffri-psihologija-diplomski--citation-sync-rules",
@@ -216,7 +216,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 9, odjeljak 6. Kako mora izgledati diplomski rad?"
       },
       "ruleId": "ffri-psihologija-diplomski--page-count",
@@ -236,7 +236,7 @@
       "vrijednost": "apa7",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 10, odjeljak 6.3.5 Literatura"
       },
       "ruleId": "ffri-psihologija-diplomski--citation-style",
@@ -262,7 +262,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.txt",
         "lokator": "str. 10, odjeljak 6.3 Dijelovi rada"
       },
       "ruleId": "ffri-psihologija-diplomski--required-sections",

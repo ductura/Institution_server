@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "zsem-graduate",
@@ -76,8 +76,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
-      "sha256": "14cbc4cdbbffae19d900bb8cc806a69bb20c8615b005b9e29ec040554108e7f0",
+      "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.txt",
+      "sha256": "ba10a52ed04f7f4d80c8d7ddcd1b12e08d861a340b3a7601a998d3b08858744d",
       "sourceId": "zsem-pravilnik-diplomski-2023"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "trgovacko-pravo",
@@ -10,8 +10,8 @@
       "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
-      "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
-      "sha256": "341a8e574ffba61c8ba49f79c89bb2162f29ff2903c77bd21d2a5d23b2fe8092",
+      "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.txt",
+      "sha256": "5bd27fbc99d02697e670b634e9be65d9fb4ada4aa7db77c05605ba77750a2433",
       "sourceId": "pravo-katedra-trgovacko-upute"
     }
   ],
@@ -63,7 +63,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.txt",
         "lokator": "str. 1, odjeljak STRUKTURA"
       },
       "ruleId": "trgovacko-pravo--required-sections",
@@ -82,7 +82,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.txt",
         "lokator": "str. 1, odjeljak STRUKTURA"
       },
       "ruleId": "trgovacko-pravo--toc",
@@ -101,7 +101,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.txt",
         "lokator": "str. 2, odjeljak FONT, PRORED I DRUGE FORMALNOSTI"
       },
       "ruleId": "trgovacko-pravo--page-numbers",
@@ -122,7 +122,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.txt",
         "lokator": "str. 2, odjeljak FONT, PRORED (font fusnota implicitno)"
       },
       "ruleId": "trgovacko-pravo--footnote-font",
@@ -143,7 +143,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.txt",
         "lokator": "str. 2, odjeljak FONT, PRORED"
       },
       "ruleId": "trgovacko-pravo--footnote-size",
@@ -162,7 +162,7 @@
       "vrijednost": 1.15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
+        "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.txt",
         "lokator": "str. 2, odjeljak FONT, PRORED"
       },
       "ruleId": "trgovacko-pravo--footnote-spacing",

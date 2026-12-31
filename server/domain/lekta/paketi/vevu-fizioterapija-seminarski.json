@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vevu",
   "profil": "vevu-fizioterapija-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
-      "sha256": "19d78b1ea8de951e97fc86b5940995e630d2107d24bc8d086830455424c793d9",
+      "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.txt",
+      "sha256": "e051a727788c85a79ecce7ad803c0df15d0f2e3f6a4ed320c05ca2c97de967e9",
       "sourceId": "vevu-fizioterapija-upute-seminarski-2012"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.txt",
         "lokator": "font"
       },
       "ruleId": "vevu-fizioterapija-seminarski--font",
@@ -57,7 +57,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.txt",
         "lokator": "margins"
       },
       "ruleId": "vevu-fizioterapija-seminarski--margins",
@@ -79,7 +79,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.txt",
         "lokator": "font-size"
       },
       "ruleId": "vevu-fizioterapija-seminarski--font-size",
@@ -99,7 +99,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.txt",
         "lokator": "line-spacing"
       },
       "ruleId": "vevu-fizioterapija-seminarski--line-spacing",
@@ -123,7 +123,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.txt",
         "lokator": "Tehničke karakteristike rada"
       },
       "ruleId": "vevu-fizioterapija-seminarski--element-caption-rules-figure",
@@ -147,7 +147,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.txt",
         "lokator": "Tehničke karakteristike rada"
       },
       "ruleId": "vevu-fizioterapija-seminarski--element-caption-rules-table",

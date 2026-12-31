@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "mev",
@@ -121,8 +121,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/mev/mev.pdf",
-      "sha256": "422c25447635bea9a9ad696a0e5d4aac688d7161ecf573780ff25aa153b07adc",
+      "datoteka": "data/sources/mev/mev.txt",
+      "sha256": "a2d413152cdc72fd534098b446be15e15d49addc5743ecda4e54eed96cb4bf2f",
       "sourceId": "mev-upute-zavrsni"
     }
   ],

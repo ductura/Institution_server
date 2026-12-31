@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "zvu",
@@ -60,8 +60,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
-      "sha256": "4f171b8ed92a9f80fe5400ba81e1f5797aa494317fd635f25ce611243c29dcea",
+      "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.txt",
+      "sha256": "0650af3aaa7abcc56575bb54163ce75af7e83fbc0d26dbde2aca9430f0ccf7ee",
       "sourceId": "zvu-pravilnik-zavrsni-2015"
     }
   ],

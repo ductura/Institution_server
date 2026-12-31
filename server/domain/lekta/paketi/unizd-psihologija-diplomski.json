@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-psihologija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
-      "sha256": "41f3c4422fc45a5a9434979f1a7cd21e2279af553f0b4cc97aa8bef6f233fe2d",
+      "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
+      "sha256": "987adff71bd8eaf0dda01610dbe85ddf5e2734930ecf7426fffeeff25358ecae",
       "sourceId": "unizd-psihologija-upute-diplomski"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 1 \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-psihologija-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 1 \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-psihologija-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 1 \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-psihologija-diplomski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 1 \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-psihologija-diplomski--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 1 \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-psihologija-diplomski--paper-size",
@@ -142,7 +142,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 2 \"Osnovne cjeline diplomskog rada\", Treća i četvrta stranica"
       },
       "ruleId": "unizd-psihologija-diplomski--keywords",
@@ -166,7 +166,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 2 \"Osnovne cjeline diplomskog rada\", Treća i četvrta stranica"
       },
       "ruleId": "unizd-psihologija-diplomski--abstract-length",
@@ -190,7 +190,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 4 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Tablice"
       },
       "ruleId": "unizd-psihologija-diplomski--element-caption-rules-table",
@@ -214,7 +214,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 4 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Grafički prikazi"
       },
       "ruleId": "unizd-psihologija-diplomski--element-caption-rules-figure",
@@ -234,7 +234,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 3 \"Navođenje literature\", Literatura u tekstu"
       },
       "ruleId": "unizd-psihologija-diplomski--quote-locator",
@@ -265,7 +265,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 1 \"Izgled diplomskog rada\""
       },
       "ruleId": "unizd-psihologija-diplomski--required-sections",
@@ -285,7 +285,7 @@
       "vrijednost": "apa7",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.txt",
         "lokator": "Odjeljak 1 \"Izgled diplomskog rada\"; odjeljak 3 \"Navođenje literature\""
       },
       "ruleId": "unizd-psihologija-diplomski--citation-style",

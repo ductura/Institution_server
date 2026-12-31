@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-sestrinstvo-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
-      "sha256": "153ebd3a4ca91368779de04f2c583c0facb08ef141c4f25587aef3ecfb517def",
+      "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
+      "sha256": "d810826595f6535cf6070f5e93d08ed0e92aa43bb7e04399e347daba38250257",
       "sourceId": "vub-sestrinstvo-upute-seminarski-2022"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-seminarski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-seminarski--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-seminarski--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-seminarski--justify",
@@ -114,7 +114,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-seminarski--line-spacing",
@@ -134,7 +134,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, 1. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-seminarski--page-numbers",
@@ -157,7 +157,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "2. Opce upute"
       },
       "ruleId": "vub-sestrinstvo-seminarski--word-count",
@@ -177,7 +177,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Citiranje i navodjenje literature"
       },
       "ruleId": "vub-sestrinstvo-seminarski--citation-style",
@@ -197,7 +197,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "3. Struktura seminarskog rada, točka 8. Literatura"
       },
       "ruleId": "vub-sestrinstvo-seminarski--reference-count",
@@ -219,7 +219,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "3. Struktura seminarskog rada, točka 10. Sažetak"
       },
       "ruleId": "vub-sestrinstvo-seminarski--abstract-length",
@@ -242,7 +242,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "3. Struktura seminarskog rada, točka 10. Sažetak"
       },
       "ruleId": "vub-sestrinstvo-seminarski--keywords",
@@ -262,7 +262,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "Točka 11."
       },
       "ruleId": "vub-sestrinstvo-seminarski--keyword-languages",
@@ -287,7 +287,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, Tablice i slike"
       },
       "ruleId": "vub-sestrinstvo-seminarski--element-caption-rules",
@@ -307,7 +307,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, Citiranje i navođenje literature"
       },
       "ruleId": "vub-sestrinstvo-seminarski--access-date",
@@ -327,7 +327,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.doc",
+        "datoteka": "data/sources/vub/vub-upute-seminarski-2022.txt",
         "lokator": "4. Obrada teksta, Tablice i slike"
       },
       "ruleId": "vub-sestrinstvo-seminarski--element-sources",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-hispanistika-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
-      "sha256": "67f0a554a61bddab2cb84b995bc98d468731cb041ac7ca70894c7e00d102ac1d",
+      "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
+      "sha256": "808464fcf91ceaf6e27ae2f7a25689d3a2614908879eb660f32e08c7a94020d5",
       "sourceId": "unizd-hispanistika-upute-2022"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "2.1.1. Uredjenje teksta"
       },
       "ruleId": "unizd-hispanistika-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "2.1.1. Uredjenje teksta"
       },
       "ruleId": "unizd-hispanistika-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "2.1.1. Uredjenje teksta"
       },
       "ruleId": "unizd-hispanistika-diplomski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "2.1.1. Uredjenje teksta"
       },
       "ruleId": "unizd-hispanistika-diplomski--justify",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "2.1.1. Uredjenje teksta"
       },
       "ruleId": "unizd-hispanistika-diplomski--margins",
@@ -141,7 +141,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "Odjeljak 1, članak 11."
       },
       "ruleId": "unizd-hispanistika-diplomski--char-count",
@@ -161,7 +161,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "Odjeljak 2.1.1 Bibliografija"
       },
       "ruleId": "unizd-hispanistika-diplomski--access-date",
@@ -181,7 +181,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "Odjeljak 2.2 Navođenje u tekstu, Citati"
       },
       "ruleId": "unizd-hispanistika-diplomski--quote-locator",
@@ -208,7 +208,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.txt",
         "lokator": "Odjeljak 2.1 Struktura diplomskog rada"
       },
       "ruleId": "unizd-hispanistika-diplomski--required-sections",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
-      "sha256": "add03721e40b03cc2d3b688a5dd7fb4f7b714a0eff47d786396bd891a550892b",
+      "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.txt",
+      "sha256": "c929a850c398a9cb3cb0774703d93ae00dd4110f1e6982470f4458606757a382",
       "sourceId": "alu-pravilnik-diplomski-2014"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.txt",
         "lokator": "Clanak 32. (Slikarski odsjek)"
       },
       "ruleId": "alu-diplomski--font-size",
@@ -50,7 +50,7 @@
       "vrijednost": "klasicni prored",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.txt",
         "lokator": "Clanak 32. (Slikarski odsjek)"
       },
       "ruleId": "alu-diplomski--line-spacing",
@@ -68,7 +68,7 @@
       "vrijednost": "A4",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.txt",
         "lokator": "Clanak 39. (Kiparski odsjek)"
       },
       "ruleId": "alu-diplomski--paper-size",
@@ -89,7 +89,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.txt",
         "lokator": "Clanak 32. (Slikarski odsjek)"
       },
       "ruleId": "alu-diplomski--page-count",
@@ -110,7 +110,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.txt",
         "lokator": "Clanak 3."
       },
       "ruleId": "alu-diplomski--required-sections",

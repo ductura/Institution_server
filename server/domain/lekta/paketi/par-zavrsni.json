@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "par",
   "profil": "par-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/par/par-pravilnik-2023.pdf",
-      "sha256": "4cdcd0c16988092d2247bbcb2b108f74e2aca6f32fbf182a486866aaed28fc39",
+      "datoteka": "data/sources/par/par-pravilnik-2023.txt",
+      "sha256": "414a61935d919e2b9addbab69c1948e4afbbfc7c19c666ff6f9e304c5819edcf",
       "sourceId": "par-pravilnik-2023"
     }
   ],
@@ -39,7 +39,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/par/par-pravilnik-2023.pdf",
+        "datoteka": "data/sources/par/par-pravilnik-2023.txt",
         "lokator": "Clanak 10 stavak 2 (str. 3)"
       },
       "ruleId": "par-zavrsni--required-sections",

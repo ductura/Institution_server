@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "mefos-final",
@@ -94,8 +94,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
-      "sha256": "4bfabfddce8312bf8619e3fa42f1a31523f0ec65c9b9906f1845423a156673c5",
+      "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.txt",
+      "sha256": "04dda19368f2ea395296135ae8e0c3e6ec58fa52f08bd3b4e3989e7c1718c252",
       "sourceId": "mefos-upute-radovi-2025"
     }
   ],

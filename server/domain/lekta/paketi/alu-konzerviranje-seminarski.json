@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-konzerviranje-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
-      "sha256": "fd2b0a520f3af4d7c5de0e1a2ffb641e18a5638c1fc08ebde8ca884b7dc6a177",
+      "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
+      "sha256": "58c3b3e23da588695aeb6af73cbab5c0a295bc5ebf5c9d41562f56d48b5894e5",
       "sourceId": "alu-okiru-upute-seminarski-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "alu-konzerviranje-seminarski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "alu-konzerviranje-seminarski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "alu-konzerviranje-seminarski--line-spacing",
@@ -97,7 +97,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "alu-konzerviranje-seminarski--font",
@@ -117,7 +117,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "alu-konzerviranje-seminarski--font-size",
@@ -137,7 +137,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "alu-konzerviranje-seminarski--footnote-size",
@@ -157,7 +157,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 8"
       },
       "ruleId": "alu-konzerviranje-seminarski--footnote-spacing",
@@ -177,7 +177,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "alu-konzerviranje-seminarski--justify",
@@ -200,7 +200,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 4"
       },
       "ruleId": "alu-konzerviranje-seminarski--page-count",
@@ -220,7 +220,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "PDF str. 9"
       },
       "ruleId": "alu-konzerviranje-seminarski--citation-style",
@@ -245,7 +245,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "bilješka 3, odjeljak 3 (Grafičko oblikovanje naslova)"
       },
       "ruleId": "alu-konzerviranje-seminarski--element-caption-rules",
@@ -265,7 +265,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "odjeljak 4 (članak na internetu)"
       },
       "ruleId": "alu-konzerviranje-seminarski--access-date",
@@ -285,7 +285,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "odjeljak 4 (navođenje izvora fusnotama)"
       },
       "ruleId": "alu-konzerviranje-seminarski--quote-locator",
@@ -316,7 +316,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.txt",
         "lokator": "odjeljak 5"
       },
       "ruleId": "alu-konzerviranje-seminarski--required-sections",

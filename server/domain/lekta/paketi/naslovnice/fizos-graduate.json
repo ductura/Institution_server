@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fizos-graduate",
@@ -86,8 +86,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.pdf",
-      "sha256": "6eb31c5c251f87a492a6f3de1467900eac3005403973b7f63e5fc7ee778ebd24",
+      "datoteka": "data/sources/fizos/fizos-upute-diplomski-2024.txt",
+      "sha256": "ab671e335294c7640f63a968f792eac1388f5dedb204d52ad14fe89790d49e65",
       "sourceId": "fizos-upute-diplomski-2024"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "rrif",
   "profil": "rrif-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
-      "sha256": "c09e329fb42dcac3f135c625e472a6ded506c62fa5b73f85a3d46abeb1e5088f",
+      "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
+      "sha256": "99752ca86ee49aab7bd5ed72b6f2ff754403eb17ab23f0d8d31b313740dbe4c5",
       "sourceId": "rrif-upute-zavrsni"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
       },
       "ruleId": "rrif-zavrsni--paper-size",
@@ -53,7 +53,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
       },
       "ruleId": "rrif-zavrsni--page-count",
@@ -73,7 +73,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
       },
       "ruleId": "rrif-zavrsni--justify",
@@ -93,7 +93,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
       },
       "ruleId": "rrif-zavrsni--line-spacing",
@@ -115,7 +115,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "tč. 3.4.3 Font teksta (str. 10)"
       },
       "ruleId": "rrif-zavrsni--font",
@@ -135,7 +135,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "tč. 3.4.3 Font teksta (str. 10)"
       },
       "ruleId": "rrif-zavrsni--font-size",
@@ -160,7 +160,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "tč. 3.4.4 Margine (str. 10)"
       },
       "ruleId": "rrif-zavrsni--margins",
@@ -183,7 +183,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "odjeljak 3.4.7. Sažetak i ključne riječi"
       },
       "ruleId": "rrif-zavrsni--abstract-length",
@@ -206,7 +206,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "odjeljak 3.4.7. Sažetak i ključne riječi"
       },
       "ruleId": "rrif-zavrsni--keywords",
@@ -231,7 +231,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "odjeljak 3.4.9. Tablice, slike, grafikoni"
       },
       "ruleId": "rrif-zavrsni--element-caption-rules",
@@ -251,7 +251,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.txt",
         "lokator": "odjeljak 3.4.9. Tablice, slike, grafikoni"
       },
       "ruleId": "rrif-zavrsni--element-sources",

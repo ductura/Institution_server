@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "mev",
   "profil": "mev-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
-      "sha256": "7959f9530bfffe1ae3b969bd1e24578db08538ab4fbdffb6fece8cf200574a19",
+      "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
+      "sha256": "5d1c3685aa1da8a5658189b4a6377a171f31c77cd2797974c73342d333ada035",
       "sourceId": "mev-predlozak-prilog2"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, str. 3"
       },
       "ruleId": "mev-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, str. 3"
       },
       "ruleId": "mev-diplomski--margins",
@@ -77,7 +77,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, str. 3"
       },
       "ruleId": "mev-diplomski--font",
@@ -99,7 +99,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, str. 3"
       },
       "ruleId": "mev-diplomski--font-size",
@@ -119,7 +119,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, str. 3"
       },
       "ruleId": "mev-diplomski--line-spacing",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, str. 3"
       },
       "ruleId": "mev-diplomski--justify",
@@ -161,7 +161,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, str. 3"
       },
       "ruleId": "mev-diplomski--footnote-size",
@@ -184,7 +184,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, Sažetak"
       },
       "ruleId": "mev-diplomski--keywords",
@@ -204,7 +204,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "PDF str. 5"
       },
       "ruleId": "mev-diplomski--keyword-languages",
@@ -229,7 +229,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, poglavlje 4. Tablice i ilustracije"
       },
       "ruleId": "mev-diplomski--element-caption-rules",
@@ -249,7 +249,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, poglavlje 4. Tablice i ilustracije"
       },
       "ruleId": "mev-diplomski--element-sources",
@@ -269,7 +269,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, poglavlje 3. Navođenje referenci"
       },
       "ruleId": "mev-diplomski--citation-style",
@@ -288,7 +288,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, poglavlje 3.1. Primjeri pisanja citata u tekstu"
       },
       "ruleId": "mev-diplomski--quote-locator",
@@ -308,7 +308,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.txt",
         "lokator": "Prilog 2, poglavlje 3.2.5. Mrežna stranica, e-izvori"
       },
       "ruleId": "mev-diplomski--access-date",

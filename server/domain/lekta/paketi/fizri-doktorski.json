@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fizri",
   "profil": "fizri-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
-      "sha256": "ec78e920d90d13e7adb0ca0babc897d17ad2cd14457c3af5dd5384436912c4be",
+      "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.txt",
+      "sha256": "b79073d535489233a279b3faea87bed6671bca64e37bbe7f61799c849c6b0b02",
       "sourceId": "uniri-upute-doktorski-2024"
     }
   ],
@@ -34,7 +34,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.txt",
         "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
       },
       "ruleId": "fizri-doktorski--font",
@@ -56,7 +56,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.txt",
         "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
       },
       "ruleId": "fizri-doktorski--font-size",
@@ -76,7 +76,7 @@
       "vrijednost": 1.15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.txt",
         "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
       },
       "ruleId": "fizri-doktorski--line-spacing",
@@ -101,7 +101,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.txt",
         "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada, Postavke stranica"
       },
       "ruleId": "fizri-doktorski--margins",
@@ -121,7 +121,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.txt",
         "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada"
       },
       "ruleId": "fizri-doktorski--page-numbers",
@@ -141,7 +141,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.pdf",
+        "datoteka": "data/sources/uniri/uniri-upute-doktorski-2024.txt",
         "lokator": "PDF str. 10, odjeljak 2.3 Tehnicka obrada"
       },
       "ruleId": "fizri-doktorski--page-number-start-at-intro",

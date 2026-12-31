@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fkit-graduate",
@@ -109,13 +109,13 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
-      "sha256": "9b26902c83bfa669b3cb723dc93fcd42a71ea08d4c9c3ef1eea859ed532d097b",
+      "datoteka": "data/sources/fkit/fkit-pravilnik-2023.txt",
+      "sha256": "301c8a2d776dc534046df269111f26b4747bbb3c052e855590a1f47c93ec9022",
       "sourceId": "fkit-pravilnik-2023"
     },
     {
-      "datoteka": "data/sources/fkit/fkit-izmjene-2025.pdf",
-      "sha256": "07bd744a3101ea851da5bfa3d49d38bb53ac6fa2b77a52dacb6dad0ff5c8d193",
+      "datoteka": "data/sources/fkit/fkit-izmjene-2025.txt",
+      "sha256": "0118d855d565ac9e4f0506ce7e7ff3747baecce8e91207acc1290c09268a2e49",
       "sourceId": "fkit-izmjene-2025"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-marikultura-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
-      "sha256": "b8e5ee56c2504e975326d0de450cef712618b0fe6da6fbe8afdfc43e5ea1a0b5",
+      "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
+      "sha256": "63260a7c0998b9e43c53f95f9223e8096a886637bb043a52d1eb06bba3728e80",
       "sourceId": "unidu-marikultura-upute-diplomski"
     }
   ],
@@ -33,7 +33,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
         "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
       },
       "ruleId": "unidu-marikultura-diplomski--lines-per-page",
@@ -56,7 +56,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
         "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
       },
       "ruleId": "unidu-marikultura-diplomski--font",
@@ -78,7 +78,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
         "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
       },
       "ruleId": "unidu-marikultura-diplomski--font-size",
@@ -98,7 +98,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
         "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
       },
       "ruleId": "unidu-marikultura-diplomski--line-spacing",
@@ -118,7 +118,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
         "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
       },
       "ruleId": "unidu-marikultura-diplomski--justify",
@@ -143,7 +143,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
         "lokator": "Upute, 1. Opce upute o nacinu pisanja rada (str. 1)"
       },
       "ruleId": "unidu-marikultura-diplomski--element-caption-rules",
@@ -220,7 +220,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.txt",
         "lokator": "Upute, 2. Kompozicija rada (str. 1)"
       },
       "ruleId": "unidu-marikultura-diplomski--required-sections",

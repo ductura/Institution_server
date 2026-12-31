@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-germanistika-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
-      "sha256": "ed6e125afc5e09361c02188e6cf923a27314db94e7c96b6b788d09ef85a8abb8",
+      "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
+      "sha256": "4039ba31dcc6e753c18c1674359aa9a98584c6611bab5368ed69038271aaf0cf",
       "sourceId": "ffri-germanistika-leitfaden-2018"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--font-size",
@@ -96,7 +96,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--footnote-size",
@@ -116,7 +116,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--page-numbers",
@@ -136,7 +136,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--justify",
@@ -156,7 +156,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--line-spacing",
@@ -181,7 +181,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.txt",
         "lokator": "PDF str. 20"
       },
       "ruleId": "ffri-germanistika-seminarski--margins",

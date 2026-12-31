@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "efri-graduate",
@@ -96,8 +96,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
-      "sha256": "192ca2724fb11f1fd4778b27f1245883fc74ded0dae2e0887a35b921688f4825",
+      "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.txt",
+      "sha256": "785139f368890808441c728bcb1922506078275082bc105ef7ac5973f7ba53bd",
       "sourceId": "efri-pravilnik-diplomski-2014"
     }
   ],

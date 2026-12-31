@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fizri-final",
@@ -71,8 +71,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fizri/fizri.pdf",
-      "sha256": "ef5ebc353a6db86a8770f32975e599cda1bb219aaf9103c183e68fcbc66c94bb",
+      "datoteka": "data/sources/fizri/fizri.txt",
+      "sha256": "782e5d84400a6a203aa231c61950e3c2a89fac85d813c4076339a0afc3b3df2e",
       "sourceId": "fizri-pravilnik-radovi-2023"
     }
   ],

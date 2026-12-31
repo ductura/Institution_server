@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "sfzg",
   "profil": "sfzg-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
-      "sha256": "830c7620b5aa595225f90ee90a18df64455bf39ff840824bba423d68d7f5bd6f",
+      "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
+      "sha256": "74db747372e1b31507da769bf4e3cbbd9352f92e144f2d2436568a573bb4478f",
       "sourceId": "sfzg-naputak-diplomski-2024"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Postavke stranice i pisma"
       },
       "ruleId": "sfzg-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Postavke stranice i pisma"
       },
       "ruleId": "sfzg-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Postavke stranice i pisma"
       },
       "ruleId": "sfzg-diplomski--line-spacing",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Postavke stranice i pisma"
       },
       "ruleId": "sfzg-diplomski--justify",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Postavke stranice i pisma"
       },
       "ruleId": "sfzg-diplomski--margins",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Numeriranje stranica"
       },
       "ruleId": "sfzg-diplomski--page-numbers",
@@ -157,7 +157,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Uvodne stranice, tocka VI."
       },
       "ruleId": "sfzg-diplomski--toc",
@@ -180,7 +180,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Postavke stranice i pisma"
       },
       "ruleId": "sfzg-diplomski--page-count",
@@ -200,7 +200,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Citiranje i literatura"
       },
       "ruleId": "sfzg-diplomski--citation-style",
@@ -226,7 +226,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "odjeljak Tijelo rada"
       },
       "ruleId": "sfzg-diplomski--required-sections",
@@ -247,7 +247,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "Uvodne stranice, IV. Četvrta stranica"
       },
       "ruleId": "sfzg-diplomski--abstract-length",
@@ -272,7 +272,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "Ilustracije"
       },
       "ruleId": "sfzg-diplomski--element-caption-rules",
@@ -292,7 +292,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.txt",
         "lokator": "Ilustracije"
       },
       "ruleId": "sfzg-diplomski--element-sources",

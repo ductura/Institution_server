@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-pedagogija-graduate",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
-      "sha256": "114a1c5c742c686e23a24f1c5029bad79a598f8cccacb37f98037bbd9b853543",
+      "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
+      "sha256": "c1c0a7f884538b2b81cbdbf2cd15b16ae901c4df049924baad7d73fed35d973d",
       "sourceId": "ffzg-pedagogija-diplomski-2024"
     }
   ],
@@ -35,7 +35,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-pedagogija-graduate--margins",
@@ -55,7 +55,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-pedagogija-graduate--justify",
@@ -77,7 +77,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-pedagogija-graduate--font",
@@ -97,7 +97,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-pedagogija-graduate--font-size",
@@ -117,7 +117,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-pedagogija-graduate--line-spacing",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "odjeljak Tekst diplomskoga rada valja oblikovati na sljedei nacin"
       },
       "ruleId": "ffzg-pedagogija-graduate--page-numbers",
@@ -160,7 +160,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "uvodni odjeljak: Opseg rada"
       },
       "ruleId": "ffzg-pedagogija-graduate--page-count",
@@ -180,7 +180,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "uvodni odjeljak: prve cetiri stranice"
       },
       "ruleId": "ffzg-pedagogija-graduate--toc",
@@ -200,7 +200,7 @@
       "vrijednost": "apa7",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "odjeljak Navoenje literature (APA stil)"
       },
       "ruleId": "ffzg-pedagogija-graduate--citation-style",
@@ -224,7 +224,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.pdf",
+        "datoteka": "data/sources/ffzg/ffzg-pedagogija-diplomski-2024.txt",
         "lokator": "uvodni odjeljak: prve cetiri stranice"
       },
       "ruleId": "ffzg-pedagogija-graduate--required-sections",
