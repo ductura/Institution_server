@@ -255,7 +255,11 @@ function post(path: string, body: unknown, who: Person): Promise<Answer> {
 
 /** Opens Ana's work and commits each group of edits as one segment, chained from revision 0. */
 async function write(segments: readonly (readonly { source: string; text: string }[])[]) {
-  const opened = await post("/api/v1/evidence/open", { assignmentId: id.z1, start: true }, "ana");
+  const opened = await post(
+    "/api/v1/evidence/open",
+    { assignmentId: id.z1, start: true, maxWorkSchemaVersion: 4 },
+    "ana",
+  );
   expect(opened.status, opened.text).toBe(200);
   const { documentId, evidenceProfileId } = opened.body as {
     documentId: string;

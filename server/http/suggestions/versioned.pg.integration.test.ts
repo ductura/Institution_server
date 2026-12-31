@@ -180,6 +180,7 @@ async function checkSuggestions(signing: "inline" | "deferred") {
       ana,
       "00000000-0000-4000-8000-0000000000a1",
       true,
+      4,
     );
     if (!opened.ok) throw new Error(opened.error.code);
     const { documentId, documentHash, evidenceProfileId } = opened.value;
