@@ -627,7 +627,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Dvostruki obrub u ODT-u ukupno je širok koliko je zadano, a u Wordu je toliko široka svaka crta, pa je u ODT-u tanji.
 - Znak iz više kodnih točaka, npr. simbol s bojom kože, ne može biti `marker`.
 - Usporedba verzija promjenu između numerirane i nenumerirane stavke i promjenu razine ne javlja, kao ni prije.
-- Uvoz ODT-a, pregledi v4 i `work.imports.post` ne čitaju poravnanje, uvlaku ni precrtano. Iz DOCX-a ih čitaju samo pregledi s popisima (v5).
+- Uvoz DOCX-a i ODT-a ne čita poravnanje, uvlaku, ni precrtano. Pregledi s popisima (v5) ih ne šalju jer ih oblik njihova odgovora nema; pregled bez spremanja ih navodi u `formattingOmitted`.
 - Oblik i početni broj popisa čitaju samo pregledi `work.imports.preview-lists.post` i `work.imports.review.post` (DOCX); ostali putovi daju blokove v2 ili v4 (odjeljak 8), i u radu v5.
 
 ## Otvorena pitanja
