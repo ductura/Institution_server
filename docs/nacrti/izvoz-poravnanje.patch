@@ -1,0 +1,210 @@
+diff --git a/server/domain/export-snapshot/export-snapshot.ts b/server/domain/export-snapshot/export-snapshot.ts
+index 8c931b721..126e42a62 100644
+--- a/server/domain/export-snapshot/export-snapshot.ts
++++ b/server/domain/export-snapshot/export-snapshot.ts
+@@ -40,6 +40,8 @@ export type PageSetup = {
+   readonly tableLines?: "three";
+   /** TABLICA-CIJELA: only where the faculty wants a table that fits a page whole on it. */
+   readonly tableWhole?: true;
++  /** IZVOZ-PORAVNANJE-SRV: only where the faculty wants the text justified on both sides. */
++  readonly justified?: true;
+ };
+ 
+ export type ExportCover = {
+diff --git a/server/downloads/export/docx.ts b/server/downloads/export/docx.ts
+index de99610e0..49f2ebc44 100644
+--- a/server/downloads/export/docx.ts
++++ b/server/downloads/export/docx.ts
+@@ -2,7 +2,13 @@
+ import type { PageSetup } from "../../domain/index.ts";
+ import { footerXml, pagedBody } from "./docx-pages.ts";
+ import { createNumbering } from "./numbering-v5.ts";
+-import type { Layout, ExportBlock, ExportModel, ExportRun } from "./model.ts";
++import {
++  justifiedBlocks,
++  type ExportBlock,
++  type ExportModel,
++  type ExportRun,
++  type Layout,
++} from "./model.ts";
+ import { writeZip, type ZipEntry } from "./zip.ts";
+ import { imageXml, tableXml, type ImageCache, type ImagePart } from "./docx-table.ts";
+ import type { ExportImages } from "./image.ts";
+@@ -302,6 +308,7 @@ export function renderDocx(
+   page: PageSetup = A4_PAGE,
+   images?: ExportImages,
+ ): Uint8Array {
++  const blocks = justifiedBlocks(model.blocks, page.justified);
+   const links: Links = [];
+   const styled = model.nativeLists === true;
+   const notes: Notes = { xml: [], links: [], styled };
+@@ -323,7 +330,7 @@ export function renderDocx(
+       page,
+       { ...page.layout, margins: sidesOf(page) },
+       cover0,
+-      model.blocks,
++      blocks,
+       render,
+     );
+     mainBody = result.xml;
+@@ -332,14 +339,14 @@ export function renderDocx(
+     // The historical version endpoint keeps its page flow: no counters and no print sections.
+     let landscape = false;
+     const body: string[] = [];
+-    for (const b of model.blocks) {
++    for (const b of blocks) {
+       if (isLandscape(b) !== landscape) {
+         body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
+         landscape = !landscape;
+       }
+       body.push(render(b, textWidthOf(page, landscape)));
+     }
+-    const first = model.blocks[0];
++    const first = blocks[0];
+     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
+     mainBody = cover0 + body.join("") + sectionOf(page, landscape);
+   }
+diff --git a/server/downloads/export/faculty-page.test.ts b/server/downloads/export/faculty-page.test.ts
+index 8b3fe5355..d40c6b785 100644
+--- a/server/downloads/export/faculty-page.test.ts
++++ b/server/downloads/export/faculty-page.test.ts
+@@ -193,6 +193,54 @@ describe("the DOCX and the ODT with the faculty's page", () => {
+   });
+ });
+ 
++// IZVOZ-PORAVNANJE-SRV: justified text by the faculty's rules.
++describe("justified text by the faculty's rules", () => {
++  const byRules = (...rules: FacultyRule[]) => pageSetupOf(format({ rules }), "word");
++  const own = (align?: "left" | "center") => ({
++    ...(MODEL.blocks[0] as Extract<ExportModel["blocks"][number], { kind: "paragraph" }>),
++    ...(align === undefined ? {} : { align }),
++  });
++  const heading = { kind: "heading", level: 1, number: "1", runs: own().runs } as const;
++  const model: ExportModel = {
++    title: "Naslov",
++    blocks: [heading, own(), own("left"), own("center")],
++  };
++  const count = (text: string | undefined, part: string) => (text ?? "").split(part).length - 1;
++
++  it("is read only from verified rules that agree", () => {
++    expect(byRules(rule("justify", true)).justified).toBe(true);
++    expect(byRules(rule("justify-2026", true)).justified).toBe(true);
++    expect(byRules()).not.toHaveProperty("justified");
++    expect(byRules(rule("justify", true, "unverified"))).not.toHaveProperty("justified");
++    expect(byRules(rule("justify", false))).not.toHaveProperty("justified");
++    expect(byRules(rule("justify", true), rule("justify-2026", false))).not.toHaveProperty(
++      "justified",
++    );
++    expect(byRules(rule("justifying", true))).not.toHaveProperty("justified");
++  });
++
++  it("justifies a paragraph in the DOCX and leaves the alignment the student set", () => {
++    const xml = entries(renderDocx(model, COVER, byRules(rule("justify", true)))).get(
++      "word/document.xml",
++    );
++    expect(count(xml, '<w:jc w:val="both"/>')).toBe(1);
++    expect(xml).toContain('<w:p><w:pPr><w:jc w:val="left"/></w:pPr>');
++    expect(xml).toContain('<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>');
++  });
++
++  it("does the same in the ODT", () => {
++    const xml = entries(renderOdt(model, COVER, byRules(rule("justify", true)))).get("content.xml");
++    expect(count(xml, 'fo:text-align="justify"')).toBe(1);
++    expect(xml).toContain('fo:text-align="start"');
++  });
++
++  it("changes nothing without the rule", () => {
++    const page = byRules(rule("justify", true, "unverified"));
++    expect(renderDocx(model, COVER, page)).toEqual(renderDocx(model, COVER, byRules()));
++    expect(renderOdt(model, COVER, page)).toEqual(renderOdt(model, COVER, byRules()));
++  });
++});
++
+ // NATPIS-SRV: the place of the captions of tables and pictures.
+ describe("captions by the faculty's rules", () => {
+   const at = (captionPosition: Record<string, string>) => ({ captionPosition });
+diff --git a/server/downloads/export/faculty-page.ts b/server/downloads/export/faculty-page.ts
+index ecd8fc9dd..e41ba9b24 100644
+--- a/server/downloads/export/faculty-page.ts
++++ b/server/downloads/export/faculty-page.ts
+@@ -62,6 +62,18 @@ function captionsOf(format: FacultyFormat): PageSetup["captions"] {
+   return { ...(table ? { table: "below" } : {}), ...(figure ? { figure: "above" } : {}) };
+ }
+ 
++/**
++ * IZVOZ-PORAVNANJE-SRV: justified text from the verified rules of the package, whose ids are
++ * justify, justify-2026 and the like. Rules that disagree say nothing.
++ */
++function justifiedOf(format: FacultyFormat): boolean {
++  const id = `${format.profileId}--justify`;
++  const rules = format.rules.filter(
++    (r) => r.status === "verified" && (r.ruleId === id || r.ruleId.startsWith(`${id}-`)),
++  );
++  return rules.length > 0 && rules.every((r) => r.value === true);
++}
++
+ /** The page of an export: A4_PAGE without the faculty's rules, else A4 with their shape. */
+ function dimensions(format: FacultyFormat | null): PageSetup {
+   if (format === null) return A4_PAGE;
+@@ -77,6 +89,7 @@ function dimensions(format: FacultyFormat | null): PageSetup {
+     ...(captions === undefined ? {} : { captions }),
+     ...(format.tableLines === "three" ? { tableLines: format.tableLines } : {}),
+     ...(format.tableWhole === null ? {} : { tableWhole: true as const }),
++    ...(justifiedOf(format) ? { justified: true as const } : {}),
+     text: {
+       font: preferredFont(format.font),
+       halfPoints: Math.round(size * 2),
+diff --git a/server/downloads/export/model.ts b/server/downloads/export/model.ts
+index f8f85a8fb..c2d477f66 100644
+--- a/server/downloads/export/model.ts
++++ b/server/downloads/export/model.ts
+@@ -81,6 +81,21 @@ type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
+ 
+ export type Layout = Pick<ParagraphNodeV5, "align" | "indent">;
+ 
++/**
++ * IZVOZ-PORAVNANJE-SRV: the blocks where the faculty wants justified text. Only a paragraph with
++ * no alignment of its own takes it: what the student set stays, and headings, lists, quotes,
++ * captions and tables keep their look.
++ */
++export const justifiedBlocks = (
++  blocks: readonly ExportBlock[],
++  justified: true | undefined,
++): readonly ExportBlock[] =>
++  justified === undefined
++    ? blocks
++    : blocks.map((b) =>
++        b.kind === "paragraph" && b.align === undefined ? { ...b, align: "justify" } : b,
++      );
++
+ export type ExportBlock = BlockShape & Anchored;
+ 
+ type BlockShape =
+diff --git a/server/downloads/export/odt.ts b/server/downloads/export/odt.ts
+index 9aeba05a1..57acfe806 100644
+--- a/server/downloads/export/odt.ts
++++ b/server/downloads/export/odt.ts
+@@ -5,7 +5,13 @@
+ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
+ import type { TableLines } from "../../domain/index.ts";
+ import { gridOf } from "./docx-table.ts";
+-import type { ExportBlock, ExportModel, ExportRun, Layout } from "./model.ts";
++import {
++  justifiedBlocks,
++  type ExportBlock,
++  type ExportModel,
++  type ExportRun,
++  type Layout,
++} from "./model.ts";
+ import { tableFitOf } from "./table-fit.ts";
+ import { verifyImage, type ExportImages } from "./image.ts";
+ import { writeZip, type ZipEntry } from "./zip.ts";
+@@ -595,7 +601,7 @@ export function renderOdt(
+   const body: string[] = [coverXml(ctx, cover, model.title)];
+   let landscape = false;
+   let first = true;
+-  for (const b of model.blocks) {
++  for (const b of justifiedBlocks(model.blocks, page.justified)) {
+     // A change of orientation starts a page in the page style of the new orientation;
+     // otherwise the first block after the cover starts on its own page.
+     const lead: Lead =
