@@ -45,6 +45,7 @@ describe("server/downloads public interface", () => {
       "createStudentDataExportJobWorker",
       "freezePdfSource",
       "hasListedSources",
+      "highlightsOf",
       "issuePackageLink",
       "localPdfConverter",
       "localSlidesPdfConverter",

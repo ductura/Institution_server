@@ -448,6 +448,8 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Nenavedeni izvori u popisu literature (ED-POB-106).** Dokument se ne mijenja: izvor ostaje u `sources` i kad ga nijedan navod ne imenuje. Popis literature i dalje ima samo navedene izvore, osim kad student za Word ili PDF izrijekom odabere i nenavedene (`work.export-with-uncited.get`, `work.export-pdf-with-uncited.get`). Vrijedi za v2 do v5; izbor se ne sprema u rad.
 
+**Boje markera u izvozu (ED-POB-115).** Student za Word i PDF bira „s bojama” ili „bez boja”: `work.export-choice.get` i `work.export-pdf-choice.get` s `highlights=keep|none` (zadano `keep`) i neobaveznim `uncited`. `none` izostavlja samo oznaku `highlight`; tekst i ostalo oblikovanje ostaju, a izbor se ne sprema u rad.
+
 ## 9. Format koraka `ductus-edit-steps-v5`
 
 Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:

@@ -8,7 +8,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createWorkExportReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { createWorkExportRoute, createWorkExportWithUncitedRoute } from "./index.ts";
+import {
+  createWorkExportChoiceRoute,
+  createWorkExportRoute,
+  createWorkExportWithUncitedRoute,
+} from "./index.ts";
 
 const TOKEN = "E".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -59,7 +63,11 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkExportRoute, createWorkExportWithUncitedRoute].map((create) =>
+    routes: [
+      createWorkExportRoute,
+      createWorkExportWithUncitedRoute,
+      createWorkExportChoiceRoute,
+    ].map((create) =>
       create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
         faculty: null,
         citationStyle: "fpzg",
@@ -239,4 +247,20 @@ it("does not tell a stranger whether a source is in the work", async () => {
   const { url } = await serve([{ outcome: "not_found" }]);
   const at = url(DOCUMENT, "").replace(/export$/u, `export/with-uncited?uncited=${SOURCE}`);
   expect(await problem(await get(at))).toEqual([404, "not_found"]);
+});
+
+it("keeps or leaves out the marker colors on the choice route only (ED-POB-115)", async () => {
+  const marked = BODY.replace('"marks":[]', '"marks":[{"type":"highlight","color":"#ffee00"}]');
+  const { url, spy } = await serve([{ ...FOUND, body: marked }]);
+  const at = (search: string) => url(DOCUMENT, "").replace(/export$/u, `export/choice${search}`);
+  const bytes = async (address: string) => Buffer.from(await (await get(address)).arrayBuffer());
+  const plain = await bytes(url());
+  expect(plain.includes('w:fill="ffee00"')).toBe(true);
+  for (const search of ["", "?highlights=keep"])
+    expect((await bytes(at(search))).equals(plain), search).toBe(true);
+  expect((await bytes(at("?highlights=none"))).includes('w:fill="ffee00"')).toBe(false);
+  const calls = spy.mock.calls.length;
+  for (const search of ["?highlights=no", "?highlights=none&highlights=none", "?format=docx"])
+    expect((await get(at(search))).status, search).toBe(422);
+  expect(spy).toHaveBeenCalledTimes(calls);
 });

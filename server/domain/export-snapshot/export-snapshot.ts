@@ -79,7 +79,11 @@ type SnapshotFacts = {
   expiresAt: string;
 };
 
-export type ExportSnapshotInput = SnapshotFacts & { citations: ExportCitations };
+export type ExportSnapshotInput = SnapshotFacts & {
+  citations: ExportCitations;
+  /** ED-POB-115: "none" prints the text without the colors of the marker; as written when absent. */
+  highlights?: "none";
+};
 
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
 type CapabilityMap = Record<Exclude<ExportNode["type"], "orderedItem">, ExportCapability> &
@@ -93,6 +97,8 @@ type SnapshotPayload = SnapshotFacts & {
   citationStyle?: PrintedStyleId;
   /** Stands only when the student listed a source nothing cites; the order of the document. */
   uncitedSources?: string[];
+  /** Stands only when the student asked for no marker colors and the text has one. */
+  highlights?: "none";
 };
 
 export type ExportSnapshot = DeepReadonly<SnapshotPayload> & {
@@ -195,6 +201,24 @@ export function listedUncited(document: RichDocument, citations: ExportCitations
   return uncited === "all" ? ids : ids.filter((id) => uncited.includes(id));
 }
 
+const isHighlight = (mark: unknown): boolean =>
+  mark !== null && typeof mark === "object" && "type" in mark && mark.type === "highlight";
+
+/** A copy of the document without marker colors; the text and every other mark stay. */
+export function withoutHighlights(document: RichDocument): RichDocument {
+  return JSON.parse(JSON.stringify(document), (key, value: unknown) =>
+    key === "marks" && Array.isArray(value) ? value.filter((mark) => !isHighlight(mark)) : value,
+  ) as RichDocument;
+}
+
+function hasHighlight(value: unknown): boolean {
+  if (value === null || typeof value !== "object") return false;
+  return Object.entries(value).some(
+    ([key, child]) =>
+      (key === "marks" && Array.isArray(child) && child.some(isHighlight)) || hasHighlight(child),
+  );
+}
+
 /** Capture an already selected revision and the export parameters as plain JSON. */
 export function freezeExportSnapshot({
   document,
@@ -204,6 +228,7 @@ export function freezeExportSnapshot({
   cover,
   expiresAt,
   citations,
+  highlights,
 }: ExportSnapshotInput): ExportSnapshot {
   const uncitedSources = listedUncited(document, citations);
   // Without citations and literature the style changes nothing, so the fingerprint does not depend on it.
@@ -222,6 +247,8 @@ export function freezeExportSnapshot({
     ...(citationStyle === undefined ? {} : { citationStyle }),
     // Only when there are any, so an export without the choice stays byte-equal.
     ...(uncitedSources.length === 0 ? {} : { uncitedSources }),
+    // Likewise: nothing changes for a text without marker colors.
+    ...(highlights === "none" && hasHighlight(document) ? { highlights } : {}),
   } satisfies SnapshotPayload);
   // Decode our own JSON to detach the snapshot from every caller-owned object.
   const payload = JSON.parse(canonicalJson) as SnapshotPayload;

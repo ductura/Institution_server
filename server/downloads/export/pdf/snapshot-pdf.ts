@@ -38,6 +38,8 @@ export async function freezePdfSource(source: {
   readonly expiresAt: string;
   /** How the citations of the work are printed; there is no default (DAN-1678). */
   readonly citations: ExportCitations;
+  /** ED-POB-115: "none" leaves out the colors of the marker. */
+  readonly highlights?: "none";
 }): Promise<ExportSnapshot | null> {
   let document: RichDocument;
   let versionId: string;
@@ -69,6 +71,7 @@ export async function freezePdfSource(source: {
     pageSetup: source.faculty === undefined ? A4_PAGE : pageSetupOf(source.faculty, "preview"),
     expiresAt: source.expiresAt,
     citations: source.citations,
+    ...(source.highlights === undefined ? {} : { highlights: source.highlights }),
   });
 }
 
