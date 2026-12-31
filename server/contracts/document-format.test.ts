@@ -40,7 +40,7 @@ describe("document/format-v5.json", () => {
       maxRowHeightPt: 400,
       columnAlignments: ["left", "center", "right"],
       cellVerticalAlignments: ["top", "center", "bottom"],
-      chartKinds: ["bar", "line"],
+      chartKinds: ["bar", "line", "scatter", "pie"],
       sourceRequired: ["id", "type", "title"],
       sourceOptional: ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
       sourceTypeFields: {
