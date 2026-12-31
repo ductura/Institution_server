@@ -25,6 +25,7 @@ import {
 // re-exports the protocol and the snapshot check, as for the commit route.
 import {
   DUCTUS_PROTOCOL_VERSION,
+  holdsOnlyWrittenSources,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
   verifyVersionedDocumentSnapshot,
 } from "../evidence/index.ts";
@@ -207,6 +208,10 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
         return snapshot.reason === "too_large"
           ? sendProblem(response, 413, "too_large")
           : sendProblem(response, 422, "invalid_document");
+      }
+      // ED-FAK-04-SRV: a source type the web does not read yet is not taken into a work.
+      if (!holdsOnlyWrittenSources(snapshot.document)) {
+        return sendProblem(response, 422, "invalid_document");
       }
       // A teacher's direct edit stays v1 only, as before: its port does not read
       // the work's version, so it is not widened here (open item of the step).

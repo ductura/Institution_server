@@ -414,6 +414,31 @@ describe("PUT: the order before the body", () => {
     ]);
   });
 
+  // ED-FAK-04-SRV: valid as a document, but no work takes it until the web reads it.
+  it("a v5 document with a source of an added type is 422 and never reaches the port", async () => {
+    await start();
+    const text =
+      '{"nodes":[{"children":[],"id":"11111111-1111-4111-8111-000000000001","type":"paragraph"}],' +
+      '"schemaVersion":5,"sources":[{"id":"cccccccc-cccc-4ccc-8ccc-000000000001",' +
+      '"title":"Podaci","type":"SOURCE"}]}';
+    const put = (type: string) =>
+      send(
+        raw(
+          "PUT",
+          PATH("rad"),
+          headers.filter(([k]) => k !== "content-length"),
+          text.replace("SOURCE", type),
+        ),
+      );
+    const refused = await put("dataset");
+    expect(refused.status).toBe(422);
+    expect(JSON.parse(refused.body)).toMatchObject({ error: "invalid_document" });
+    expect(calls.filter((c) => c[0] === "publish")).toEqual([]);
+    // The same document with a type of the four goes on to the port.
+    await put("book");
+    expect(calls.filter((c) => c[0] === "publish")).toHaveLength(1);
+  });
+
   it("an answer the contract does not declare is 500, never a 409 of another shape", async () => {
     publishAnswer = { status: "conflict", token: "nije-uuid" };
     await start();

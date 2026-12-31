@@ -1,4 +1,10 @@
-import { missingSourceFields, type CitationLocatorKind } from "../document/index.ts";
+import {
+  completeSourceFields,
+  isSourceType,
+  missingSourceFields,
+  type CitationLocatorKind,
+} from "../document/index.ts";
+import { addedDetails } from "./added-types.ts";
 import { listComparer } from "./order.ts";
 import type { CitationStyle } from "./style.ts";
 import { CitationInputError, type Author, type IncompleteSource, type Person } from "./types.ts";
@@ -37,11 +43,17 @@ export function marked(entry: string, read: ReadField, incomplete: string | unde
 }
 
 export function checkSource(source: IncompleteSource): void {
-  if (source.authors === undefined || source.authors.length === 0) {
+  const asked = completeSourceFields(source.type);
+  // A type that does not ask for authors or a year (v5 §2.12.1) may lack them and be complete.
+  if (source.authors === undefined ? asked.includes("authors") : source.authors.length === 0) {
     throw new CitationInputError("at least one author is required");
   }
   const year = source.year;
-  if (year === undefined || !Number.isInteger(year) || year < 1000 || year > 9999) {
+  if (
+    year === undefined
+      ? asked.includes("year")
+      : !Number.isInteger(year) || year < 1000 || year > 9999
+  ) {
     throw new CitationInputError("year must be a four-digit integer");
   }
   if (source.yearSuffix !== undefined && !/^[a-z]+$/.test(source.yearSuffix)) {
@@ -167,7 +179,8 @@ export function formatInText(
  * locator that `normalizePages` refuses because it is only white space (`" "`,
  * U+2028, U+2029) is valid in a document and is shown exactly as stored.
  * With `incomplete`, a source without authors is named by its title and the
- * mark stands where the year would. `shownAs` holds what v5 §2.13 adds: the
+ * mark stands where the year would; a type that asks for no year (v5 §2.12.1)
+ * leaves nothing there, and then the work is always named. `shownAs` holds what v5 §2.13 adds: the
  * word of the locator, and that the text already names the author.
  */
 export function formatCitationInText(
@@ -200,6 +213,7 @@ function inText(
   fieldReader(source, incomplete);
   const t = style.inText;
   const names = source.authors?.map(inTextName) ?? [source.title];
+  const noYear = source.year === undefined && !completeSourceFields(source.type).includes("year");
   const year = source.year === undefined ? incomplete : yearLabel(source);
   const authors =
     names.length <= t.maxNamedAuthors
@@ -208,6 +222,7 @@ function inText(
   const shown = pages();
   const separator = word === undefined ? t.pageSeparator : withoutPageLabel(t.pageSeparator);
   const pagePart = shown === undefined ? "" : `${separator}${shown}`;
+  if (noYear) return `${t.open}${authors}${pagePart}${t.close}`;
   const lead = suppressAuthor ? "" : `${authors}${t.authorYearSeparator}`;
   return `${t.open}${lead}${year}${pagePart}${t.close}`;
 }
@@ -225,7 +240,7 @@ function editorName(editor: Person): string {
   return `${required(editor.given, "editor given name")} ${required(editor.family, "editor family name")}`;
 }
 
-function formatAccessed(iso: string, label: string): string {
+function formatDate(iso: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
   const date = match ? new Date(Date.UTC(+match[1]!, +match[2]! - 1, +match[3]!)) : undefined;
   if (
@@ -236,8 +251,10 @@ function formatAccessed(iso: string, label: string): string {
   ) {
     throw new CitationInputError("accessed must be a valid YYYY-MM-DD date");
   }
-  return `(${label} ${+match[3]!}. ${+match[2]!}. ${match[1]!}.)`;
+  return `${+match[3]!}. ${+match[2]!}. ${match[1]!}.`;
 }
+
+const formatAccessed = (iso: string, label: string): string => `(${label} ${formatDate(iso)})`;
 
 /** What follows the year; `title` is empty when the title already leads the entry. */
 function body(
@@ -247,8 +264,15 @@ function body(
   title: string,
 ): string {
   const b = style.bibliography;
+  const { type } = source;
+  if (!isSourceType(type)) {
+    const details = addedDetails(type, source, { date: formatDate, person: editorName }).join(", ");
+    const link = source.url ?? "";
+    const accessed = source.accessed && formatAccessed(source.accessed, b.accessedLabel);
+    return spaced([title, details && sentence(details), link, accessed ?? ""]);
+  }
   const pages = source.pages === undefined ? "" : normalizePages(source.pages, style);
-  switch (source.type) {
+  switch (type) {
     case "book":
       return spaced([title, ended(publishedAt(source, read))]);
     case "article": {

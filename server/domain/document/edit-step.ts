@@ -61,6 +61,7 @@ import {
   type DocumentCover,
   type DocumentSource,
   type DocumentSourceV5,
+  type HardBreakNode,
   type HeadingLevel,
   type Mark,
   type MarkV4Type,
@@ -1250,7 +1251,8 @@ export type EditStepV4 = EditStepRichOf<EditStepSliceV4, EditStepMarkV4>;
  */
 export type EditStepMarkV5 = { attrs?: Record<string, string | number>; type: MarkV5Type };
 export type EditStepTextV5 = { marks?: EditStepMarkV5[]; text: string; type: "text" };
-export type EditStepInlineV5 = Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5;
+export type EditStepInlineV5 =
+  Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5 | HardBreakNode;
 export type EditStepBlockV5 = {
   attrs: { nodeId: NodeId | null; [field: string]: unknown };
   content?: (EditStepBlockV5 | EditStepInlineV5)[];
@@ -1437,6 +1439,11 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     }
     spend(budget, MIN_OBJECT_BYTES + own.tex.length, path);
     return { tex: own.tex, type: "inlineFormula" };
+  }
+  if (type === "hardBreak" && budget.version === 5) {
+    fields(value, path, ["type"]);
+    spend(budget, MIN_OBJECT_BYTES, path);
+    return { type: "hardBreak" };
   }
   if (type === "footnote" && isPlainObject(value) && Object.hasOwn(value, "content")) {
     return footnoteV4(value, path, budget);
