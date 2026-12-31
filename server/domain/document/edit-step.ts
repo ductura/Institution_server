@@ -49,6 +49,7 @@ import {
   isRequestId,
   isSourceId,
   MARK_ORDER,
+  LAYOUT_BLOCKS,
   MARK_V4_ORDER,
   MARK_V5_ORDER,
   MAX_CITATION_AFFIX_CODE_POINTS,
@@ -1234,11 +1235,11 @@ type EditStepRichOf<Slice, StepMark, Source = DocumentSource> =
 export type EditStepV4 = EditStepRichOf<EditStepSliceV4, EditStepMarkV4>;
 
 /**
- * The step forms of v5 (§9): those of v4, a mark also `strike`. A block's
- * fields stay in `attrs` as in v4, so a paragraph may hold `align` and
- * `indent` there.
+ * The step forms of v5 (§9): those of v4 with the marks of v5, of which
+ * `letterSpacing` has a number. A block's fields stay in `attrs` as in v4, so
+ * a paragraph may hold `align`, `indent` and `layout` there.
  */
-export type EditStepMarkV5 = { attrs?: Record<string, string>; type: MarkV5Type };
+export type EditStepMarkV5 = { attrs?: Record<string, string | number>; type: MarkV5Type };
 export type EditStepTextV5 = { marks?: EditStepMarkV5[]; text: string; type: "text" };
 export type EditStepInlineV5 = Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5;
 export type EditStepBlockV5 = {
@@ -1298,15 +1299,18 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
  * Every block of v5 (§2): those of v4, a paragraph also with `align` and
  * `indent`, which ProseMirror writes as `null` when absent, like
  * `variantGroup`, a list item also with `listStyle` and a numbered one with
- * `start`, written the same way, a table also with `columnWidths` and its look, and an image also with
+ * `start`, written the same way, as is the `layout` of every text block but
+ * code, a table also with `columnWidths` and its look, and an image also with
  * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
  * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
-  ["paragraph", { required: [], optional: ["align", "indent", "variantGroup"], content: "inline" }],
-  ["bulletItem", withOptional("bulletItem", ["listStyle"])],
-  ["orderedItem", withOptional("orderedItem", ["listStyle", "start"])],
+  ["paragraph", withOptional("paragraph", ["align", "indent", "layout"])],
+  ["heading", withOptional("heading", ["layout"])],
+  ["bulletItem", withOptional("bulletItem", ["listStyle", "layout"])],
+  ["orderedItem", withOptional("orderedItem", ["listStyle", "start", "layout"])],
+  ["quote", withOptional("quote", ["layout"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
   ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
 ]);
@@ -1336,6 +1340,9 @@ function richRules(version: Budget["version"]) {
 /** The list items of v4, whose optional `level` (§2.3) ProseMirror writes as `null` when absent. */
 export const LIST_ITEM_TYPES: ReadonlySet<string> = new Set(["bulletItem", "orderedItem"]);
 
+/** The blocks of v5 whose optional `layout` (v5 §2.18) ProseMirror writes as `null` when absent. */
+export const LAYOUT_BLOCK_TYPES: ReadonlySet<string> = new Set(LAYOUT_BLOCKS);
+
 /** The block types of v4 that are atoms (§2): one position, no content. */
 export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
   "table",
@@ -1344,12 +1351,15 @@ export const BLOCK_ATOM_TYPES_V4: ReadonlySet<string> = new Set([
   "pageBreak",
 ]);
 
-/** The attribute of each mark that has attributes (§3); the rest have none. */
-const MARK_ATTRS_V4: ReadonlyMap<string, { required: string[]; optional: string[] }> = new Map([
+/** The attributes of each mark that has any (§3); the rest have none. A v4 reader knows no v5 mark. */
+const MARK_ATTRS: ReadonlyMap<string, { required: string[]; optional: string[] }> = new Map([
   ["highlight", { required: ["color"], optional: [] }],
   ["lang", { required: ["lang"], optional: [] }],
   ["link", { required: ["href"], optional: [] }],
   ["paste", { required: ["pasteId"], optional: ["sourceId"] }],
+  ["underlineStyle", { required: ["style"], optional: ["color"] }],
+  ["textColor", { required: ["color"], optional: [] }],
+  ["letterSpacing", { required: ["twips"], optional: [] }],
 ]);
 
 /** Marks that enter and leave only with their text (§3.1, ✓ B-7, §9 t. 6). */
@@ -1369,7 +1379,7 @@ function markV4(value: unknown, path: string, version: Budget["version"]): EditS
   if (!(richRules(version).marks as readonly unknown[]).includes(type)) {
     return reject("invalid_mark", `${path}.type`);
   }
-  const rule = MARK_ATTRS_V4.get(type as string);
+  const rule = MARK_ATTRS.get(type as string);
   if (rule === undefined) {
     // A mark without attributes is `{type}` only.
     fields(value, path, ["type"]);
@@ -1378,9 +1388,10 @@ function markV4(value: unknown, path: string, version: Budget["version"]): EditS
   const own = fields(value, path, ["attrs", "type"]);
   const attrs = fields(own.attrs, `${path}.attrs`, rule.required, rule.optional);
   for (const [key, attr] of Object.entries(attrs)) {
-    if (typeof attr !== "string") reject("invalid_mark", `${path}.attrs.${key}`);
+    if (typeof attr !== (key === "twips" ? "number" : "string"))
+      reject("invalid_mark", `${path}.attrs.${key}`);
   }
-  return { attrs: sortKeys(attrs) as Record<string, string>, type: type as MarkV5Type };
+  return { attrs: sortKeys(attrs) as Record<string, string | number>, type: type as MarkV5Type };
 }
 
 /** Non-empty and without repeats; order and the other rules of §3 are the validator's. */
@@ -1645,6 +1656,8 @@ function documentBlock(node: BlockV4, nextId: () => string): unknown {
   // And a paragraph's `align` and `indent` of v5 (§2.1, §2.2): `null` is absent.
   if (node.type === "paragraph" && block.align === null) delete block.align;
   if (node.type === "paragraph" && block.indent === null) delete block.indent;
+  // And the `layout` of a text block of v5 (§2.18).
+  if (LAYOUT_BLOCK_TYPES.has(node.type) && block.layout === null) delete block.layout;
   const rule = BLOCKS_V4.get(node.type)!;
   if (rule.content === "paragraphs") {
     // A box without content is the wrapper of a `replaceAround`: one empty

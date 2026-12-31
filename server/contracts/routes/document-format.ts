@@ -5,8 +5,9 @@ import data from "./document-format-v5.json" with { type: "json" };
  * docs/contracts/document-schema-v5.md): the version, the step format, the
  * paragraph alignments, the deepest paragraph indent, the number of list
  * levels, the bounds of the optional table and image fields (ED-POB-64-SRV),
- * the fields of a source (ED-POB-26-SRV), what a citation adds (ED-POB-29-SRV)
- * and the canonical mark order. The data @ductura/contracts publishes
+ * the fields of a source (ED-POB-26-SRV), what a citation adds (ED-POB-29-SRV),
+ * the colours, the marks with attributes and the `layout` of a block
+ * (ED-POB-113-SRV) and the canonical mark order. The data @ductura/contracts publishes
  * as document/format-v5.json; read strictly here, so a stray key or a value
  * of another shape fails at load. tests/contracts/document-format-domain.test.ts
  * holds every value equal to server/domain/document/schema.ts.
@@ -58,19 +59,42 @@ export type DocumentFormatV5 = {
   readonly maxCitationAffixCodePoints: number;
   /** The most sources in `also`, beside the first. */
   readonly maxCitationAlso: number;
+  /** The named colours in their order, with the shades of Word, PDF and print. */
+  readonly colors: Readonly<Record<string, { readonly text: string; readonly fill: string }>>;
+  /** `style` of the mark `underlineStyle`; the first only with a `color`. */
+  readonly underlineStyles: readonly string[];
+  /** `twips` of the mark `letterSpacing`; 0 is no mark. */
+  readonly letterSpacingTwips: Bounds;
+  /** The blocks that may hold `layout`, its whole numbers with their bounds, and its true or false. */
+  readonly layoutBlocks: readonly string[];
+  readonly layoutNumbers: Readonly<Record<string, Bounds>>;
+  readonly layoutFlags: readonly string[];
+  /** `border` of a `layout`: its `sides` in this order, its `style`, its `width` in eighths of a point. */
+  readonly borderSides: readonly string[];
+  readonly borderStyles: readonly string[];
+  readonly borderWidthEighths: Bounds;
   readonly markOrder: readonly string[];
 };
+type Bounds = { readonly min: number; readonly max: number };
 type SourceTypeFields = { readonly complete: readonly string[]; readonly other: readonly string[] };
 
 const KEYS = [
+  "borderSides",
+  "borderStyles",
+  "borderWidthEighths",
   "bulletListStyles",
   "cellVerticalAlignments",
   "chartKinds",
   "citationAddedFields",
   "citationLocatorKinds",
+  "colors",
   "columnAlignments",
   "columnWidthUnit",
   "format",
+  "layoutBlocks",
+  "layoutFlags",
+  "layoutNumbers",
+  "letterSpacingTwips",
   "listLevels",
   "markOrder",
   "maxCitationAffixCodePoints",
@@ -94,6 +118,7 @@ const KEYS = [
   "sourceTypeFields",
   "stepFormat",
   "tableAlignments",
+  "underlineStyles",
 ].join(",");
 
 export const DOCUMENT_FORMAT_V5: DocumentFormatV5 = readDocumentFormatV5(data);
@@ -147,6 +172,31 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     const n = value[key];
     return typeof n === "number" && Number.isSafeInteger(n) && n >= min ? n : fail(key);
   };
+  /** An object with at least one named entry, each read by `entry`. */
+  const record = <T>(key: string, entry: (own: unknown) => T): Readonly<Record<string, T>> => {
+    const own = value[key];
+    if (typeof own !== "object" || own === null) return fail(key);
+    if (names(Object.keys(own), key).length === 0) return fail(key);
+    return Object.freeze(
+      Object.fromEntries(Object.entries(own).map(([name, item]) => [name, entry(item)])),
+    );
+  };
+  const shaped = (own: unknown, keys: string, key: string): Record<string, unknown> =>
+    typeof own === "object" && own !== null && Object.keys(own).sort().join(",") === keys
+      ? (own as Record<string, unknown>)
+      : fail(key);
+  const bounds = (own: unknown, key: string): Bounds => {
+    const { min, max } = shaped(own, "max,min", key);
+    return Number.isSafeInteger(min) && Number.isSafeInteger(max) && Number(min) < Number(max)
+      ? Object.freeze({ min: min as number, max: max as number })
+      : fail(key);
+  };
+  const shades = (own: unknown) => {
+    const { fill, text } = shaped(own, "fill,text", "colors");
+    const hex = (shade: unknown): string =>
+      typeof shade === "string" && /^#[0-9a-f]{6}$/u.test(shade) ? shade : fail("colors");
+    return Object.freeze({ text: hex(text), fill: hex(fill) });
+  };
   return Object.freeze({
     schemaVersion: 5,
     stepFormat: "ductus-edit-steps-v5",
@@ -177,6 +227,15 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     citationLocatorKinds: words("citationLocatorKinds"),
     maxCitationAffixCodePoints: count("maxCitationAffixCodePoints", 1),
     maxCitationAlso: count("maxCitationAlso", 1),
-    markOrder: words("markOrder"),
+    colors: record("colors", shades),
+    underlineStyles: words("underlineStyles"),
+    letterSpacingTwips: bounds(value.letterSpacingTwips, "letterSpacingTwips"),
+    layoutBlocks: names(value.layoutBlocks, "layoutBlocks"),
+    layoutNumbers: record("layoutNumbers", (own) => bounds(own, "layoutNumbers")),
+    layoutFlags: names(value.layoutFlags, "layoutFlags"),
+    borderSides: words("borderSides"),
+    borderStyles: words("borderStyles"),
+    borderWidthEighths: bounds(value.borderWidthEighths, "borderWidthEighths"),
+    markOrder: names(value.markOrder, "markOrder"),
   });
 }
