@@ -50,8 +50,8 @@ export type TableLayout = {
   readonly offset?: number;
   readonly size: number;
   readonly line: number;
-  /** v5 §2.23: no lines beside the columns. */
-  readonly noVertical?: true;
+  /** v5 §2.23; without it every line is drawn. */
+  readonly lines?: "noVertical" | "none" | "outer" | "three";
 };
 
 const PAD = 4;
@@ -168,7 +168,7 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
       : {}),
     size,
     line: size * LINE_HEIGHT,
-    ...(block.lineStyle === "noVertical" ? { noVertical: true } : {}),
+    ...(block.lineStyle ? { lines: block.lineStyle } : {}),
   };
 }
 
@@ -226,6 +226,7 @@ function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: reado
   const placed = parts.flatMap((part, i) =>
     part.row.cells.map((cell) => ({
       cell,
+      part: i,
       top: part.y,
       bottom: part.y - heightOf(table, part.count),
       lines: cell.lines.slice(part.from, part.from + part.count),
@@ -244,13 +245,20 @@ function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: reado
         height: top - bottom,
         color: colorOf(cell.fill),
       });
-  for (const { cell, top, bottom, opens, closes } of placed) {
+  const { lines: drawn } = table;
+  // With a frame or three lines only the edges of what stands on the page are drawn across.
+  const edgesOnly = drawn === "outer" || drawn === "three";
+  for (const { cell, part, top, bottom, opens, closes } of placed) {
+    if (drawn === "none") break;
     const right = cell.x + cell.width;
-    if (opens) stroke(cell.x, top, right, top);
-    if (closes) stroke(cell.x, bottom, right, bottom);
-    if (table.noVertical) continue;
+    const underHeading = drawn === "three" && table.header && parts[part]!.row === table.rows[0];
+    if (edgesOnly ? part === 0 : opens) stroke(cell.x, top, right, top);
+    if (edgesOnly ? part === parts.length - 1 || underHeading : closes)
+      stroke(cell.x, bottom, right, bottom);
+    if (drawn === "noVertical" || drawn === "three") continue;
     if (cell.x === 0) stroke(0, top, 0, bottom);
-    stroke(right, top, right, bottom);
+    if (drawn !== "outer" || Math.abs(right - table.width) < 0.01)
+      stroke(right, top, right, bottom);
   }
   const written = new Map<number, { cell: Cell; top: number; lines: string[] }>();
   for (const { cell, top, lines } of placed) {

@@ -160,7 +160,7 @@ type BlockShape =
       readonly rowHeights?: readonly number[];
       readonly columnAligns?: readonly ("left" | "center" | "right")[];
       /** v5 §2.23: no lines between the columns and at the sides. */
-      readonly lineStyle?: "noVertical";
+      readonly lineStyle?: "noVertical" | "none" | "outer" | "three";
       /** v5 §2.24: the text under the table, before its source. */
       readonly note?: string;
       readonly source?: string;

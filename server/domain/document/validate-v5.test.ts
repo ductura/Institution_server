@@ -740,9 +740,11 @@ describe("the lines and the note of a table (§2.23, §2.24)", () => {
   const refuses = (look: object, field: string, code: string) =>
     expect(errorsOf(doc(table(1, look)))).toEqual([[`$.nodes[0].${field}`, code]]);
 
-  it("takes the one other way to draw the lines, and never the full lines written out", () => {
-    accepts(doc(table(1, { lineStyle: "noVertical" })));
-    for (const lineStyle of ["all", "grid", "three", "novertical", "", null, 1, ["noVertical"]]) {
+  it("takes the other ways to draw the lines, and never the full lines written out", () => {
+    for (const lineStyle of ["noVertical", "none", "outer", "three"]) {
+      accepts(doc(table(1, { lineStyle })));
+    }
+    for (const lineStyle of ["all", "grid", "dashed", "novertical", "", null, 1, ["noVertical"]]) {
       refuses({ lineStyle }, "lineStyle", "TABLE_LINE_STYLE_INVALID");
     }
   });

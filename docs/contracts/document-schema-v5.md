@@ -395,7 +395,7 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 
 ### 2.23 Crte tablice (`lineStyle`)
 
-- Neobavezno polje na `table`: `noVertical`, tablica bez okomitih crta. Odsutno znači pune crte, svi redci i stupci; pune crte se ne zapisuju, pa `"all"`, `null` i sve drugo daje `TABLE_LINE_STYLE_INVALID`.
+- Neobavezno polje na `table`: `noVertical` (bez okomitih crta), `none` (bez crta), `outer` (samo okvir) ili `three` (crta iznad tablice, ispod zaglavlja i na dnu; ED-POB-90). Odsutno znači pune crte, svi redci i stupci; pune crte se ne zapisuju, pa `"all"`, `null` i sve drugo daje `TABLE_LINE_STYLE_INVALID`.
 - Tri vodoravne crte koje traži profil fakulteta (`tableLines: "three"`) imaju prednost: ni one nemaju okomitih crta, a dokument ih ne mijenja.
 
 ### 2.24 Bilješka ispod tablice (`note`)

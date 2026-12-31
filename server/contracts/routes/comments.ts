@@ -620,7 +620,14 @@ const StructuredChangeBlock = Type.Union([
       ),
     ),
     /** v5 §2.23 and §2.24: absent means every line, and no text under the table. */
-    lineStyle: Type.Optional(Type.Literal("noVertical")),
+    lineStyle: Type.Optional(
+      Type.Union([
+        Type.Literal("noVertical"),
+        Type.Literal("none"),
+        Type.Literal("outer"),
+        Type.Literal("three"),
+      ]),
+    ),
     note: Type.Optional(Type.String()),
     cellFills: Type.Optional(
       Type.Array(

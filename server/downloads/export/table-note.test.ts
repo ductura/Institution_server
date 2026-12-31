@@ -80,6 +80,19 @@ describe("a table without vertical lines", () => {
     expect(xml).not.toMatch(/fo:border="0/u);
   });
 
+  it.each([
+    ["none", []],
+    ["outer", ["top", "left", "bottom", "right"]],
+    ["three", ["top", "bottom"]],
+  ])("draws the chosen border %s in Word and ODT", (lineStyle, sides) => {
+    expect(bordersOf(docx(table(1, { lineStyle })))).toEqual(sides);
+    const xml = odt(table(1, { lineStyle }));
+    const drawn = new Set([...xml.matchAll(/fo:border-(\w+)="0\.5pt/gu)].map(([, side]) => side));
+    expect([...drawn].sort()).toEqual([...sides].sort());
+    expect(xml).not.toContain('fo:border="0.5pt');
+    expect(docx(table(1, { lineStyle }))).not.toBe(docx(table(1)));
+  });
+
   it("gives way to the three lines a faculty asks for", () => {
     const plain: TableBlock = {
       kind: "table",
