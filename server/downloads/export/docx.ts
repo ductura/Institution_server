@@ -92,7 +92,7 @@ function runs(items: readonly ExportRun[], links: Links, notes?: Notes, prefix =
     .map((r) => {
       if (r.footnote !== undefined && notes !== undefined) return noteReference(r.footnote, notes);
       // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
-      if (r.formula !== undefined) return texToOmml(r.formula, false) ?? run(r);
+      if (r.formula !== undefined) return texToOmml(r.formula, false, r.macros) ?? run(r);
       if (r.ref !== undefined) return refField(r.ref, run(r));
       if (r.href === undefined) return run(r);
       links.push(r.href);
@@ -172,7 +172,7 @@ function block(
           .join("")
       );
     case "formula": {
-      const omml = texToOmml(b.tex, false);
+      const omml = texToOmml(b.tex, false, b.macros);
       const label = (text: string) =>
         run({ text, bold: false, italic: false, superscript: false, subscript: false });
       const number = b.seq

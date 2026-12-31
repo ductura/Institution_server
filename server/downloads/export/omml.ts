@@ -2,6 +2,7 @@
 // the LaTeX into MathML, and the converter below turns that MathML into `m:oMath`, so Word
 // opens the formula as an editable equation, not as text. The same input gives the same bytes.
 import temml from "temml";
+import type { FormulaMacro } from "../../domain/index.ts";
 import { normalizeUnits } from "./si-units.ts";
 import { xmlEscape } from "./xml.ts";
 
@@ -13,6 +14,11 @@ export const MAX_TEX_LENGTH = 4000;
 /** What Temml takes only in display mode, also when the writer asks for an inline `m:oMath`. */
 const DISPLAY_ONLY =
   /\\tag(?![A-Za-z])|\\begin\s*\{(?:align|alignat|gather|equation|multline|split|CD)\*?\}/;
+/** The characters all macros of a work may write into one formula; past it the formula stays text. */
+const MAX_MACRO_OUTPUT = 20_000;
+const UNIT_COMMANDS: ReadonlySet<string> = new Set(["\\SI", "\\num", "\\unit"]);
+/** A command, a place for an argument, or one other character of a macro body. */
+const BODY_TOKEN = /\\(?:[A-Za-z]+|[^A-Za-z])|#[1-9]|[^\\]/gu;
 const MAX_DEPTH = 64;
 const MAX_NODES = 5000;
 
@@ -413,22 +419,71 @@ function wrapNode(tag: string, ...kids: (MathNode | undefined)[]): MathNode {
   return { tag, attrs: {}, kids: kids.filter((k): k is MathNode => k !== undefined) };
 }
 
+/** What a Temml macro written as a function is given: arguments as tokens in stack order. */
+type MacroContext = { consumeArgs(count: number): { readonly text: string }[][] };
+
+/** TeX source of tokens: a command keeps apart from a letter after it. */
+function joinTokens(tokens: readonly string[]): string {
+  let out = "";
+  for (const token of tokens) {
+    if (/^[A-Za-z]/.test(token) && /\\[A-Za-z]+$/.test(out)) out += " ";
+    out += token;
+  }
+  return out;
+}
+
+/**
+ * The macros of a work (document v5 §2.25) as Temml macros. Each takes the declared number of
+ * arguments, used in the body or not. All
+ * calls in a formula share one output budget; past it the formula stays its LaTeX.
+ */
+function temmlMacros(macros: readonly FormulaMacro[]): Record<string, (c: MacroContext) => string> {
+  let left = MAX_MACRO_OUTPUT;
+  return Object.fromEntries(
+    macros.map(({ name, args: count, body }) => {
+      const tokens = body.match(BODY_TOKEN) ?? [];
+      return [
+        name,
+        (context: MacroContext) => {
+          const args = context
+            .consumeArgs(count)
+            .map((arg) => joinTokens(arg.map((token) => token.text).reverse()));
+          if (args.some((arg) => arg.includes("#"))) throw new Error("argument of a macro with #");
+          const parts = tokens.map((t) => (/^#[1-9]$/.test(t) ? args[Number(t[1]) - 1]! : t));
+          left -= parts.reduce((sum, part) => sum + part.length, 0);
+          if (left < 0) throw new Error("macros of the formula write too much");
+          return normalizeUnits(joinTokens(parts));
+        },
+      ];
+    }),
+  );
+}
+
 /**
  * The OMML of a LaTeX formula, or `null` when it cannot be converted (invalid, too long, an
  * unknown command): the caller then prints the LaTeX itself, so the formula is never lost.
- * `block` is a display formula (`m:oMathPara`); otherwise an inline `m:oMath`.
+ * `block` is a display formula (`m:oMathPara`); otherwise an inline `m:oMath`. `macros` are those
+ * of the work; without them the result is the one it always was.
  */
-export function texToOmml(tex: string, block: boolean): string | null {
+export function texToOmml(
+  tex: string,
+  block: boolean,
+  macros: readonly FormulaMacro[] = [],
+): string | null {
   if (tex.trim() === "" || tex.length > MAX_TEX_LENGTH) return null;
   try {
-    const source = normalizeUnits(tex);
+    // A macro of the work with the name of a unit command is what the author meant by it.
+    const source = macros.some((m) => UNIT_COMMANDS.has(m.name)) ? tex : normalizeUnits(tex);
+    const called = new Set(source.match(/\\[A-Za-z]+/g));
+    const written = [source, ...macros.filter((m) => called.has(m.name)).map((m) => m.body)];
     const mathMl = temml.renderToString(source, {
       xml: true,
       throwOnError: true,
-      displayMode: block || DISPLAY_ONLY.test(source),
+      displayMode: block || written.some((text) => DISPLAY_ONLY.test(text)),
       trust: false,
       strict: false,
       maxExpand: 500,
+      ...(macros.length > 0 ? { macros: temmlMacros(macros) } : {}),
     });
     const body = convert(parseMathMl(mathMl));
     if (body === "") return null;

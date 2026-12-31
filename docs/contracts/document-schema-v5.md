@@ -425,7 +425,7 @@ Kratice za formule cijelog rada, uz `nodes`, `sources` i `cover` na vrhu dokumen
   - nema `%` bez `\` (komentar bi sakrio ostatak), `^^` ni `\@`;
   - **ne poziva nijedan makro s popisa rada**, ni sebe ni drugi, ni raniji ni kasniji. Zato se makro razvija u jednom koraku i ne može se vrtjeti u krug;
   - ne sadrži nijednu naredbu iz `REFUSED_MACRO_COMMANDS`: one koje definiraju druge (`\def`, `\let`, `\newcommand`…), mijenjaju čitanje teksta (`\catcode`, `\csname`…) ili dosežu datoteku, adresu ili stranicu oko formule (`\input`, `\href`, `\includegraphics`, `\htmlClass`…).
-- **Poslužitelj makroe ne izvršava i ne razvija.** Čuva popis kako je zapisan. `tex` formule ostaje kako ga je student napisao, s pozivom makroa, i provjerava se kao prije; poziv makroa kojeg na popisu nema je valjan dokument.
+- **Poslužitelj makroe razvija samo u izvozu u Word (iz njega nastaje i PDF).** U dokumentu čuva popis kako je zapisan. `tex` formule ostaje kako ga je student napisao, s pozivom makroa, i provjerava se kao prije; poziv makroa kojeg na popisu nema je valjan dokument.
 - Granice i popis odbijenih naredbi su izbor ugovora.
 
 ## 3. Oznake teksta koje dodaje v5
@@ -478,7 +478,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 
 **Crte i bilješka tablice (2.23 i 2.24).** Izvoz u Word, ODT i PDF i datoteke za Merlin pišu oboje, tekst rada nosi bilješku prije izvora, a replay v5 zna oba polja. Usporedba verzija čita bilješku kao redak teksta tablice, a odgovor rute `work.changes-since-review-structured.get` nosi oba polja kao neobavezna (ugovor API-ja 1.525.0). Tablica bez ovih polja izvozi se s istim bajtovima kao prije. Uvoz ih ne čita.
 
-**Makroi formula (2.25).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju polje; tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 ga zna (odjeljak 9, točka 9). `rad.json` ga nosi jer je bajt po bajt spremljeni tekst. Izvoz u Word, ODT i PDF ga još ne primjenjuje, usporedba verzija promjenu popisa ne javlja, a uvoz ga ne čita.
+**Makroi formula (2.25).** `normalizeDocument`, `documentsEqual` i hash sadržaja obuhvaćaju polje; tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 ga zna (odjeljak 9, točka 9). `rad.json` ga nosi jer je bajt po bajt spremljeni tekst. Izvoz u Word, a time i PDF koji iz njega nastaje, njime razvija formule u jednadžbe, a ODT i `rad.txt` formulu ispisuju kao LaTeX kako je napisana; usporedba verzija promjenu popisa ne javlja, a uvoz ga ne čita.
 
 **Popisi i odjeljci (2.19 do 2.22).** Isto kao u prethodnom odlomku: polja su u hashu, ne mijenjaju tekst ni broj riječi, replay ih zna, a usporedba i uvoz još ne. Izvoz piše `marker`, `checked` (☒ i ☐) i `definition`; `section` još ne. U izvozu `checked` ima prednost pred `marker`, a `marker` pred `listStyle`. U paketu za Merlin DOCX nosi sve isto, a PDF nosi znak stavke bez `definition`: obavljenu stavku piše kao ☑, jer njegovo pismo nema ☒, a `marker` kojeg to pismo nema ispisuje kao „?”.
 
@@ -642,7 +642,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 
 ## Poznate granice
 
-- Formula koja poziva makro iz `formulaMacros` u izvozu u Word, ODT i PDF još se ispisuje kao LaTeX, kao svaka formula s nepoznatom naredbom. `rad.txt` ne ispisuje popis makroa.
+- Formula koja poziva makro iz `formulaMacros` u Wordu je jednadžba, jednaka onoj bez makroa. Kao LaTeX ostaje kad se ne može pretvoriti: poziv bez argumenta, nepoznata naredba ili makroi koji u jednoj formuli zajedno ispišu više od 20 000 znakova. ODT svaku formulu ispisuje kao LaTeX. `rad.txt` ne ispisuje popis makroa.
 - `lineStyle` i `note` uvoz iz Worda ne čita, pa rad izvezen u Word i ponovno uvezen ima pune crte, a bilješku kao odlomak.
 - `prefix` i `suffix` su običan tekst, bez kurziva. Tekst u njima ne ulazi u broj riječi.
 - Navod više izvora u ispisu nije presložen po abecedi ni po godini, ni kad to stil traži; izvori istog autora se ne sažimaju u `(Alfa, 2019, 2020)`.

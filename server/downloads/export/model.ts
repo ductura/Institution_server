@@ -21,6 +21,7 @@ import type {
   HeadingLevel,
   ImageCrop,
   FootnoteNodeV4,
+  FormulaMacro,
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
@@ -81,6 +82,8 @@ export type ExportRun = {
    * `formula` the same LaTeX for a writer that prints a real equation (DOCX, OMML).
    */
   readonly formula?: string;
+  /** v5: the macros of the work (§2.25), beside `formula` only. */
+  readonly macros?: readonly FormulaMacro[];
   /** v5: the bookmark of the target of a cross reference; `text` is its printed number. */
   readonly ref?: string;
 };
@@ -142,7 +145,13 @@ type BlockShape =
       readonly paragraphs: readonly (readonly ExportRun[])[];
       readonly layouts?: readonly Layout[];
     }
-  | { readonly kind: "formula"; readonly tex: string; readonly number: number }
+  | {
+      readonly kind: "formula";
+      readonly tex: string;
+      readonly number: number;
+      /** v5: the macros of the work (§2.25). */
+      readonly macros?: readonly FormulaMacro[];
+    }
   | {
       readonly kind: "table";
       readonly caption: string;
@@ -229,6 +238,8 @@ type Notes = {
   references: References | undefined;
   /** The citations of the whole work in its order, each taken once; none in a legacy export. */
   readonly printed: Iterator<PrintedCitation, undefined> | undefined;
+  /** Spread into each formula; empty in a work without macros, so its model is as before. */
+  readonly macros: { readonly macros?: readonly FormulaMacro[] };
 };
 
 /** The next citation of the work, in the style of the work. */
@@ -301,7 +312,7 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
       const ref = notes.references.anchor(child.targetId);
       runs.push(ref ? { ...run, ref } : run);
     } else if (child.type === "inlineFormula")
-      runs.push({ ...runOf(child.tex, []), formula: child.tex });
+      runs.push({ ...runOf(child.tex, []), formula: child.tex, ...notes.macros });
     else if (child.type === "footnote") {
       notes.count += 1;
       runs.push({
@@ -491,6 +502,7 @@ export function buildExportModel(
     count: 0,
     references: v5 ? referencesOf(doc, labels, layout) : undefined,
     printed: literature?.citations.values(),
+    macros: "formulaMacros" in doc && doc.formulaMacros ? { macros: doc.formulaMacros } : {},
   };
   // Only v5 has bookmarks and counted captions; older exports keep their bytes.
   const anchored = (id: string, label?: string, number?: number): Anchored => {
@@ -607,6 +619,7 @@ export function buildExportModel(
         blocks.push({
           kind: "formula",
           tex: node.tex,
+          ...notes.macros,
           number: formulas,
           ...anchored(node.id, "Jednadzba", formulas),
         });
