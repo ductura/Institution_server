@@ -128,3 +128,74 @@ it("counts a paste in a table cell by its text, and writing in a cell as no dele
     deletionCount: 1,
   });
 });
+
+const observed = (from: string, to: string) =>
+  ({
+    observedStartedAt: minute(from),
+    observedEndedAt: minute(to),
+    events: [],
+  }) as unknown as EvidenceSegment;
+
+const oneSession: ProcessSummaryV1 = {
+  ...empty,
+  sessions: {
+    ...empty.sessions,
+    count: 1,
+    items: [{ from: minute("09:00"), to: minute("09:20") }],
+  },
+};
+
+it.each([
+  ["09:10", 20],
+  ["09:11", 14],
+  ["09:20", 5],
+] as const)(
+  "R03 keeps the five-minute boundary and excludes longer pauses until %s",
+  (resume, expected) => {
+    const segments = [observed("09:00", "09:05"), observed(resume, "09:20")];
+    const result = processSummaryDetails(oneSession, segments);
+    expect(result.activeEditingMinutes).toBe(expected);
+    expect(result.summary.sessions).toEqual(oneSession.sessions);
+  },
+);
+
+it("uses the furthest observed end, including a late tab, without reordering evidence", () => {
+  const segments = [
+    observed("09:00", "09:08"),
+    observed("09:14", "09:20"),
+    observed("09:01", "09:02"),
+  ];
+  const original = [...segments];
+  expect(processSummaryDetails(oneSession, segments).activeEditingMinutes).toBe(14);
+  expect(segments).toEqual(original);
+  expect(
+    processSummaryDetails(oneSession, [...segments, observed("09:09", "09:10")])
+      .activeEditingMinutes,
+  ).toBe(20);
+});
+
+it("subtracts the union of an idle pause and a documented gap only once", () => {
+  const gaps = {
+    ...empty.gaps,
+    items: [{ previousEndedAt: minute("09:04"), nextStartedAt: minute("09:09") }],
+  };
+  const summary = { ...oneSession, gaps, recordState: "has_gaps" as const };
+  expect(
+    processSummaryDetails(summary, [observed("09:00", "09:05"), observed("09:13", "09:20")])
+      .activeEditingMinutes,
+  ).toBe(11);
+});
+
+it("counts overlapping session minutes once and keeps disjoint sessions separate", () => {
+  const segments = [
+    observed("09:00", "09:10"),
+    observed("09:04", "09:12"),
+    observed("09:15", "09:20"),
+  ];
+  const items = segments.map((s) => ({ from: s.observedStartedAt, to: s.observedEndedAt }));
+  const summary = {
+    ...oneSession,
+    sessions: { ...oneSession.sessions, count: items.length, items },
+  };
+  expect(processSummaryDetails(summary, segments).activeEditingMinutes).toBe(17);
+});

@@ -4,7 +4,11 @@ import { expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
-import { createWorkVersionsReader, type WithActor } from "../../database/index.ts";
+import {
+  createRevisionPoint,
+  createWorkVersionsReader,
+  type WithActor,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, STORAGE_NOT_CONFIGURED } from "../index.ts";
 
 import { createWorkVersionRoute } from "./index.ts";
@@ -89,6 +93,46 @@ function actingIn(db: TestDatabase): WithActor {
     }
   };
 }
+
+it("E28 shares a named checkpoint and its minute with the active mentor without sharing the draft text", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    await setup(db);
+    const withActor = actingIn(db);
+    const list = createWorkVersionsReader(withActor);
+    const point = createRevisionPoint(withActor);
+    const name = "Prije izmjena uvoda";
+    expect(await point("ana", "doc-m1", name)).toEqual({
+      status: "ok",
+      outcome: "saved",
+      revision: 1,
+    });
+    const owner = await list("ana", "doc-m1", null);
+    expect(owner).toMatchObject({
+      status: "found",
+      versions: [
+        {
+          kind: "checkpoint",
+          revision: 1,
+          name,
+          savedMinute: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/u),
+        },
+      ],
+    });
+    expect(await list("marko", "doc-m1", null)).toEqual(owner);
+    const store = createTimeMachineStore(withActor, STORAGE_NOT_CONFIGURED);
+    expect(await store.read("marko", "doc-m1", [1])).toEqual({ status: "not_found" });
+    expect(await list("dora", "doc-m1", null)).toEqual({ status: "not_found" });
+    await db.exec(
+      "UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1')",
+    );
+    expect(await list("marko", "doc-m1", null)).toEqual({ status: "not_found" });
+    await db.exec("UPDATE institution.mentorship SET ended_at = NULL WHERE id = pg_temp.id('ms1')");
+    expect(await list("ana", "doc-m1", null)).toEqual(owner);
+  } finally {
+    await db.close();
+  }
+});
 
 it("reads an exact checkpoint for the owner and only a submitted revision for the active mentor", async () => {
   const db = await createTestDatabase("main", { authority: true });
