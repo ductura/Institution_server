@@ -1397,6 +1397,9 @@ SELECT bag_eq(
     'notify_deadline_request() definer',
     'list_deadline_request_notifications(p_before uuid) definer app',
     'list_rubric_change_notifications(p_before uuid) definer app',
+    -- OC-28 and OC-16: a published and a changed grade (560-grade-notifications.sql).
+    'notify_work_grade() definer',
+    'list_grade_notifications(p_before uuid) definer app',
     -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
     'list_assessment_objection_notifications(p_before uuid) definer app',
     'assessment_objection_trail(p_before uuid) definer app',
@@ -7040,6 +7043,7 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-S-PRODULJ-OBAV: every actor and case is in 365-notification-deadline-requests.sql.
   ('institution.list_deadline_request_notifications(uuid)'),
   ('institution.list_rubric_change_notifications(uuid)'),
+  ('institution.list_grade_notifications(uuid)'),
   -- NF-A-OBAVIJEST-SRV: every actor and case is in 358-institution-announcement.sql.
   ('institution.post_institution_announcement(text,integer,uuid,text,text)'),
   ('institution.list_institution_announcement_notifications(uuid)'),

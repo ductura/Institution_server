@@ -133,6 +133,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["notifications.retention-warnings.list.get", "none"],
   ["notifications.returned-for-revision.list.get", "none"],
   ["notifications.rubric-changes.list.get", "none"],
+  ["notifications.grades.list.get", "none"],
   ["notifications.snooze.post", "none"],
   ["ops.action-log.get", "none"],
   ["ops.aps-sign-in.get", "none"],
