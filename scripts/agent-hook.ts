@@ -11,7 +11,7 @@ const LARGE_DOC_BYTES = 16_000;
 const LARGE_FILE_BYTES = 64_000;
 const OUTLINE_LIMIT = 80;
 // The settings compact a session at 300k tokens, so the reminder comes before that.
-const CONTEXT_REMIND_AT = 250_000;
+const CONTEXT_REMIND_AT = 300_000;
 const TAIL_BYTES = 2_000_000;
 
 const VISUAL = /\.(png|jpe?g|gif|webp|bmp|pdf)$/i;
@@ -119,8 +119,9 @@ function contextReminder(tokens: number): string | null {
   if (tokens < CONTEXT_REMIND_AT) return null;
   return (
     `This session holds about ${Math.round(tokens / 1000)}k tokens and every further call pays for them again. ` +
-    "Finish the current step, then write PREDAJA on danielrisavi77-create/Ductus#2083 " +
-    "(ductura/.github docs/pravila/CLAUDE.md §12) and tell the user that the next task belongs in a new session. " +
+    "Finish the current task, then compact the conversation, say what must be kept, and continue related work here " +
+    "(ductura/.github docs/pravila/CLAUDE.md §12). A new session is only for another area, repeated mistakes " +
+    "after compacting, an independent review or a long pause. " +
     "Do not drop unfinished work because of this."
   );
 }
