@@ -28,6 +28,7 @@ import {
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
   createWorkPdfWithUncitedRouteFor,
+  createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
   createDatabases,
   createErrorReporter,
@@ -122,6 +123,7 @@ import {
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
+  createWorkExportChoiceRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -930,6 +932,8 @@ async function main(): Promise<void> {
       createWorkExportRouteFor(databases.main, imageStore),
       // ED-POB-106: the same DOCX with the uncited sources the student lists.
       createWorkExportWithUncitedRouteFor(databases.main, imageStore),
+      // ED-POB-115: the DOCX with the student's choices (marker colors, uncited sources).
+      createWorkExportChoiceRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),
@@ -960,6 +964,15 @@ async function main(): Promise<void> {
       ),
       excludePracticeAssignment(
         createWorkPdfWithUncitedRouteFor(
+          databases.main,
+          process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+          imageStore,
+        ),
+        databases.main,
+      ),
+      // ED-POB-115: the PDF with the student's choices.
+      excludePracticeAssignment(
+        createWorkPdfChoiceRouteFor(
           databases.main,
           process.env.DUCTURA_PDF_RENDERER_ORIGIN,
           imageStore,
