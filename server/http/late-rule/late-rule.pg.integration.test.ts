@@ -193,7 +193,8 @@ describe("the late submissions over the real database", () => {
         assignment_version, revision, artifact_hash, requested_at, due_at, request_due_at, recorded_at)
       SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash,
              q.requested_at, q.due_at, q.due_at, q.requested_at + interval '2 seconds'
-        FROM evidence.submission_request q;
+        FROM evidence.submission_request q
+       WHERE q.id = '00000000-0000-4000-8000-000000557e01';
       SET CONSTRAINTS ALL IMMEDIATE;
       RESET ROLE;
       SET LOCAL ROLE ductus_identity;
