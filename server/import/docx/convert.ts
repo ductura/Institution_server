@@ -18,6 +18,9 @@ import {
   isForbiddenCodePoint,
   type ListLevelV5,
   type Mark,
+  MAX_PARAGRAPH_INDENT,
+  type ParagraphAlignment,
+  type ParagraphIndent,
   newNodeId,
   nfcOf,
   type OrderedListStyle,
@@ -43,6 +46,9 @@ export type TextRun = {
   text: string;
   marks: Mark[];
   underline?: boolean;
+  /** Only with `V4Sink.formatting`, so only for document v5, which alone has these marks. */
+  strike?: boolean;
+  script?: "sup" | "sub";
   /** The formatting it shows in Word, carried or not; only with `V4Sink.formatting`. */
   formatting?: readonly FormattingKind[];
 };
@@ -185,7 +191,7 @@ export type V4Sink = {
   /** An element outside WordprocessingML, or a drawing, picture or object: counted by kind. */
   other(element: XmlElement, runs?: Run[]): void;
   /** A paragraph read, in place of the v2 block. */
-  paragraph(kind: BlockKind | ListKind, runs: readonly Run[]): void;
+  paragraph(kind: BlockKind | ListKind, runs: readonly Run[], layout?: ParagraphLayout): void;
   /** The list of a paragraph from the numbering part; without it every list item is a bullet. */
   readonly lists?: (
     paragraph: XmlElement,
@@ -194,6 +200,8 @@ export type V4Sink = {
   ) => BlockKind | ListKind;
   /** Counts the formatting the content leaves out (formatting.ts); without it none is. */
   readonly formatting?: Formatting;
+  /** The paragraphs of this sink keep `align` and `indent` (the body of document v5). */
+  readonly layout?: boolean;
   /** Set where the text is read for a footnote, which has no blocks. */
   readonly footnote?: boolean;
   /** A table, in place of reading its cells as paragraphs. */
@@ -265,10 +273,17 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   const rPr = childW(run, "rPr");
   const marks: Mark[] = [];
   let underline = false;
+  let strike = false;
+  let script: TextRun["script"];
   if (rPr !== undefined) {
     if (context.v4 !== undefined) {
       const u = childW(rPr, "u");
       underline = u !== undefined && (valOf(u) ?? "single") === "single";
+    }
+    if (context.v4?.formatting !== undefined) {
+      strike = toggle(childW(rPr, "strike"));
+      const align = valOf(childW(rPr, "vertAlign"));
+      script = align === "superscript" ? "sup" : align === "subscript" ? "sub" : undefined;
     }
     if (toggle(childW(rPr, "b"))) marks.push("bold");
     if (toggle(childW(rPr, "i"))) marks.push("italic");
@@ -286,6 +301,8 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       text,
       marks: canonicalMarks(marks),
       ...(underline ? { underline } : {}),
+      ...(strike ? { strike } : {}),
+      ...(script === undefined ? {} : { script }),
       ...(formatting === undefined ? {} : { formatting }),
     });
     text = "";
@@ -393,6 +410,47 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
   return { kind: "paragraph" };
 }
 
+export type ParagraphLayout = {
+  readonly align?: ParagraphAlignment;
+  readonly indent?: ParagraphIndent;
+};
+
+const ALIGNMENTS: ReadonlyMap<string, ParagraphAlignment> = new Map([
+  ["left", "left"],
+  ["start", "left"],
+  ["center", "center"],
+  ["right", "right"],
+  ["end", "right"],
+  ["both", "justify"],
+]);
+/** One step of `indent`, as the export writes it (w:ind w:left). */
+const INDENT_TWIPS = 360;
+
+/**
+ * The alignment and indent set on the paragraph itself, as far as document v5 can say them: a
+ * style's are not taken, so the look a file gets from its styles is not frozen into the text.
+ * An indent is taken only when it is whole steps of the left side and nothing else.
+ */
+function layoutOf(pPr: XmlElement | undefined): ParagraphLayout {
+  if (pPr === undefined) return {};
+  const align = ALIGNMENTS.get(valOf(childW(pPr, "jc")) ?? "");
+  const ind = childW(pPr, "ind");
+  const twips = (name: string) =>
+    ind === undefined ? 0 : Number(attributeOf(ind, W_NS, name) ?? 0);
+  const left = twips("left") || twips("start");
+  const others = ["right", "end", "firstLine", "hanging"].some(
+    (name) => twips(name) !== 0 || twips(`${name}Chars`) !== 0,
+  );
+  const indent = left / INDENT_TWIPS;
+  const whole = Number.isInteger(indent) && indent >= 1 && indent <= MAX_PARAGRAPH_INDENT;
+  return {
+    ...(align === undefined ? {} : { align }),
+    ...(whole && !others && twips("leftChars") === 0 && twips("startChars") === 0
+      ? { indent: indent as ParagraphIndent }
+      : {}),
+  };
+}
+
 function readParagraph(paragraph: XmlElement, context: Context): void {
   const runs: Run[] = [];
   const kind = blockKind(paragraph, context.styles);
@@ -400,10 +458,13 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   const pPr = formatting === undefined ? undefined : childW(paragraph, "pPr");
   formatting?.open(pPr, kind, context.v4?.footnote);
   collectRuns(paragraph, context, runs);
-  formatting?.paragraph(pPr, runs);
   if (context.v4 !== undefined) {
-    const listed = context.v4.lists?.(paragraph, kind, context.styles);
-    context.v4.paragraph(listed ?? kind, runs);
+    const listed = context.v4.lists?.(paragraph, kind, context.styles) ?? kind;
+    // Only a paragraph of the body keeps its own alignment and indent (document v5).
+    const layout =
+      context.v4.layout === true && listed.kind === "paragraph" ? layoutOf(pPr) : undefined;
+    formatting?.paragraph(pPr, runs, layout);
+    context.v4.paragraph(listed, runs, layout);
     return;
   }
   const children = inlineOf(runs);
