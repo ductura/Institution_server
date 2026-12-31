@@ -219,6 +219,116 @@ describe("the formatting of document v5 in Word", () => {
     ]);
   });
 
+  const list = (
+    items: readonly (readonly [level: number, style?: string, start?: number | undefined])[],
+  ) =>
+    items.map(([level, listStyle, start], n) => ({
+      type: "orderedItem",
+      id: id(n + 1),
+      children: [text("s")],
+      ...(level ? { level } : {}),
+      ...(listStyle ? { listStyle } : {}),
+      ...(start ? { start } : {}),
+    }));
+  const MULTI = "decimalMultilevel";
+
+  it("numbers (i) and 1.1, with a level that was skipped as its first", () => {
+    const { blocks } = modelOf(
+      list([
+        [0, "lowerRomanParens", 4],
+        [0, MULTI],
+        [1, MULTI],
+        [1, MULTI],
+        [2, MULTI],
+        [0, MULTI],
+        [2, MULTI],
+        [1, "upperLetterDot", 3],
+        [2, MULTI, 7],
+      ]),
+    );
+    expect(blocks.map((block) => "marker" in block && block.marker)).toEqual(
+      ["(iv)", "5", "5.1", "5.2", "5.2.1", "6", "6.1.1", "C.", "6.3.7"], //
+    );
+  });
+
+  /** What Word shows for the decimal lists: one set of counters for each abstract list. */
+  function shownByWord(parts: Map<string, string>, skippedCounts: boolean): string[] {
+    const numbering = parts.get("word/numbering.xml")!;
+    const levelsOf = (xml: string) =>
+      new Map(
+        [...xml.matchAll(/<w:lvl w:ilvl="(\d)">.*?<w:lvlText w:val="([^"]*)"/gu)].map(
+          ([, level, marker]) => [Number(level), marker!],
+        ),
+      );
+    const all = (tag: string, key: string) =>
+      new Map(
+        [...numbering.matchAll(new RegExp(`<w:${tag} w:${key}="(\\d+)">.*?</w:${tag}>`, "gu"))].map(
+          ([xml, own]) => [own!, xml],
+        ),
+      );
+    const [lists, instances] = [all("abstractNum", "abstractNumId"), all("num", "numId")];
+    const counters = new Map<string, (number | undefined)[]>();
+    const used = new Set<string>();
+    const items = parts
+      .get("word/document.xml")!
+      .matchAll(/<w:ilvl w:val="(\d)"\/><w:numId w:val="(\d+)"\/>/gu);
+    return [...items].map(([, at, own]) => {
+      const level = Number(at);
+      const instance = instances.get(own!)!;
+      const list = /w:abstractNumId w:val="(\d+)"/u.exec(instance)![1]!;
+      const counts = counters.get(list) ?? [];
+      counters.set(list, counts);
+      const first = /startOverride w:val="(\d+)"/u.exec(instance)?.[1];
+      counts[level] =
+        first !== undefined && !used.has(own!) ? Number(first) : (counts[level] ?? 0) + 1;
+      used.add(own!);
+      counts.length = level + 1;
+      if (skippedCounts) for (let i = 0; i < level; i++) counts[i] ??= 1;
+      const marker = levelsOf(instance).get(level) ?? levelsOf(lists.get(list)!).get(level)!;
+      return marker.replace(/%(\d)/gu, (_, n: string) => String(counts[Number(n) - 1] ?? 1));
+    });
+  }
+
+  it("makes Word count 1.1 as the other exports write it", () => {
+    let seed = 7;
+    const random = (n: number) => (seed = (seed * 48_271) % 2_147_483_647) % n;
+    for (let round = 0; round < 300; round++) {
+      const nodes = list(
+        Array.from({ length: 14 }, () => [
+          random(4),
+          random(4) ? MULTI : "decimalDot",
+          random(6) ? undefined : random(9) + 1,
+        ]),
+      );
+      const markers = modelOf(nodes).blocks.map((b) => (b.kind === "ordered" ? b.marker : ""));
+      const parts = docx(nodes);
+      expect(shownByWord(parts, false)).toEqual(markers);
+      expect(shownByWord(parts, true)).toEqual(markers);
+    }
+  });
+
+  it("keeps the text of a level within what Word reads, and one instance for one list", () => {
+    const long = docx(
+      list([
+        ...Array.from({ length: 8 }, (_, i) => [i, "decimalDot", 32_767] as const),
+        [8, MULTI],
+      ]),
+    ).get("word/numbering.xml")!;
+    for (const [, marker] of long.matchAll(/w:lvlText w:val="([^"]*)"/gu))
+      expect(marker!.length).toBeLessThanOrEqual(31);
+    const plain = docx(
+      list([
+        [0, MULTI],
+        [1, MULTI],
+        [1, MULTI],
+        [0, MULTI],
+        [1, MULTI],
+      ]),
+    );
+    expect(plain.get("word/numbering.xml")!.match(/<w:num /gu)).toHaveLength(1);
+    expect(docx(list([[0]])).get("word/numbering.xml")).not.toContain('abstractNumId="2"');
+  });
+
   it("writes a list of definitions in named styles, and only then adds the styles", () => {
     const parts = docx([
       paragraph("Pojam", { definition: "term" }),

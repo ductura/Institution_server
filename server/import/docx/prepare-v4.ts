@@ -72,6 +72,8 @@ export function prepareDocxImportV4(input: {
     input.withLists === true,
     // The routes without lists publish neither the underline nor formula nodes.
     input.withLists !== true,
+    // Every route answers in a closed shape without the v5 text marks and paragraph fields.
+    true,
   );
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();

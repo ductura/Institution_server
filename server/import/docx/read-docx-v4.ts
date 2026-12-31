@@ -59,6 +59,8 @@ export function readDocxV4(
   withLists = false,
   /** Only the blocks and marks of the two document v4 routes; see convert-v4.ts. */
   basic = false,
+  /** Only what the preview-lists and review routes publish; see convert-v4.ts. */
+  narrow = false,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -79,6 +81,7 @@ export function readDocxV4(
       : undefined,
     withLists,
     basic,
+    narrow,
   );
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };

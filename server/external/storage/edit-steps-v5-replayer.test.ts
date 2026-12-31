@@ -839,9 +839,13 @@ describe("a citation of several sources (§2.13)", () => {
     ...old,
     locatorKind: "chapter",
     prefix: "usp.",
+    purpose: "support",
     suffix: "bilj. 3",
     suppressAuthor: true,
-    also: [{ sourceId: S2, locator: "4", locatorKind: "point" }, { sourceId: S1 }],
+    also: [
+      { sourceId: S2, locator: "4", locatorKind: "point", purpose: "dispute" },
+      { sourceId: S1 },
+    ],
   };
   const documentWith = (...citations: object[]) =>
     ({
@@ -860,7 +864,9 @@ describe("a citation of several sources (§2.13)", () => {
     }) as unknown as JcsJsonValue;
   const FROM = 6;
   const V4_NAMES = ["locator", "rq", "sourceId", "via"];
-  const V5_NAMES = [...V4_NAMES, "also", "locatorKind", "prefix", "suffix", "suppressAuthor"];
+  /** The fields of a citation before `purpose`. */
+  const FIVE_NAMES = [...V4_NAMES, "also", "locatorKind", "prefix", "suffix", "suppressAuthor"];
+  const V5_NAMES = [...FIVE_NAMES, "purpose"];
   const signed = (names: readonly string[], ...citations: Record<string, unknown>[]) =>
     sha256(
       canonicalizeJcs({
@@ -901,6 +907,20 @@ describe("a citation of several sources (§2.13)", () => {
     const recorded = "81b67e896790f2e3bad7f6ca2f0cd7394c9fc512b0219c94db21b62c6592823e";
     expect(signed(V4_NAMES, old, { sourceId: S2 })).toBe(recorded);
     expect(after(state, swap(recorded, 2))).toEqual(documentWith());
+  });
+
+  it("a removed range signed before `purpose` still replays, unless the document holds one", () => {
+    const { purpose, ...rest } = full;
+    expect(purpose).toBe("support");
+    // Computed outside this code (Python, json.dumps with sorted keys).
+    const recorded = "f038524037e38022ef26ea1d4ca3e6e8af978ce95133209af2107b3ba7da3863";
+    expect(signed(FIVE_NAMES, old, { sourceId: S2, prefix: "usp." })).toBe(recorded);
+    const state = replayer.load(documentWith(old, { sourceId: S2, prefix: "usp." }));
+    expect(after(state, swap(recorded, 2))).toEqual(documentWith());
+    const whole = replayer.load(documentWith(full));
+    expect(() => after(whole, swap(signed(FIVE_NAMES, full), 1))).toThrow(/removed_range_hash/);
+    // The purpose alone is taken off and set, and its removal is signed with it.
+    expect(after(whole, swap(signed(V5_NAMES, full), 1, rest))).toEqual(documentWith(rest));
   });
 
   it("a value the document holds is never left out, nor one field of the five alone", () => {
