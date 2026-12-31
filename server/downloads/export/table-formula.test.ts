@@ -28,6 +28,17 @@ describe("a formula in a table cell (ED-POB-139-SRV)", () => {
   });
 
   it.each([
+    ["a lone surrogate", "\ud800"],
+    ["NUL", "\u0000"],
+    ["a bidi override", "\u202e"],
+    ["a new line", "\n"],
+  ])("refuses %s in a formula, as in a cell", (_name, character) => {
+    expect(codes([{ ...formula, formula: `="a${character}b"` }])).toEqual([
+      "TABLE_CELL_FORMULAS_INVALID",
+    ]);
+  });
+
+  it.each([
     ["no leading =", [{ ...formula, formula: "SUM(A1:A2)" }]],
     ["broken syntax", [{ ...formula, formula: "=SUM(A1:" }]],
     ["a number for a formula", [{ ...formula, formula: 1 }]],

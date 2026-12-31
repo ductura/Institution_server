@@ -10,6 +10,7 @@ import {
   CELL_VERTICAL_ALIGNS,
   COLUMN_ALIGNS,
   COLUMN_WIDTH_UNIT,
+  MAX_TABLE_CELL_CODE_POINTS,
   MAX_ROW_HEIGHT_PT,
   MIN_TABLE_COLUMN_PERCENT,
   MIN_TABLE_WIDTH_PERCENT,
@@ -19,6 +20,7 @@ import {
   type TableCellFormula,
   type TableLook,
 } from "./schema.ts";
+import { isAllowedText } from "./forbidden.ts";
 import { parseFormula } from "../sheet/formula/index.ts";
 import { cellList, isInteger, type Raw } from "./validate-table-v4.ts";
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
@@ -124,7 +126,8 @@ function cellFormulas(
       !isInteger(row, 0, rows.length - 1) ||
       !isInteger(column, 0, rows[0]!.length - 1) ||
       covered.has(`${row},${column}`) ||
-      typeof formula !== "string" ||
+      // A formula takes no character the text of a cell refuses.
+      !isAllowedText(formula, MAX_TABLE_CELL_CODE_POINTS) ||
       !parseFormula(formula).ok
     ) {
       errors.push({ path: `${path}[${i}]`, code });
