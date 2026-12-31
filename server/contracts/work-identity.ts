@@ -432,6 +432,7 @@ export const WORK_IDENTITY = {
     "work.export-sheet-xlsx-verified.get",
     "work.export-slides.get",
     "work.export-text.get",
+    "work.export-with-lists.get",
     "work.export-with-uncited.get",
     "work.export.get",
     "work.gdocs-export.post",

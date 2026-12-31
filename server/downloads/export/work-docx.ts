@@ -10,6 +10,7 @@ import {
   type ExportSnapshot,
   type RichDocument,
 } from "../../domain/index.ts";
+import { captionLists, type CaptionListKind } from "./caption-lists.ts";
 import type { ExportImages } from "./image.ts";
 import { A4_PAGE, renderDocx, type PageSetup } from "./docx.ts";
 import { buildExportModel, type ExportLabels } from "./model.ts";
@@ -28,6 +29,8 @@ export type WorkDocxInput = {
   readonly pageSetup?: PageSetup;
   /** How the citations of the work are printed; there is no default (DAN-1678). */
   readonly citations: ExportCitations;
+  /** ED-POB-129-SRV: the lists of captions to print; none when absent. */
+  readonly lists?: readonly CaptionListKind[];
 };
 
 export type WorkDocx =
@@ -95,7 +98,7 @@ export function citationsOf({ citationStyle, uncitedSources }: ExportSnapshot): 
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderFrozen(frozen.snapshot, input.labels);
+  return renderFrozen(frozen.snapshot, input.labels, undefined, input.lists);
 }
 
 export type WorkImageLoader = (
@@ -108,7 +111,7 @@ export async function renderWorkDocxWithImages(
 ): Promise<WorkDocx> {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderSnapshotDocx(frozen.snapshot, input.labels, load);
+  return renderSnapshotDocx(frozen.snapshot, input.labels, load, input.lists);
 }
 
 /** One validated snapshot and one set of verified bindings for DOCX and PDF. */
@@ -116,6 +119,7 @@ export async function renderSnapshotDocx(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   load?: WorkImageLoader,
+  lists?: readonly CaptionListKind[],
 ): Promise<Extract<WorkDocx, { status: "rendered" }>> {
   const bindings = snapshot.document.nodes.flatMap((n) =>
     n.type === "image" && n.attachmentId && n.attachmentSha256
@@ -123,13 +127,14 @@ export async function renderSnapshotDocx(
       : [],
   );
   const images = bindings.length ? await load?.(bindings) : undefined;
-  return renderFrozen(snapshot, labels, images);
+  return renderFrozen(snapshot, labels, images, lists);
 }
 
 function renderFrozen(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   images?: ExportImages,
+  asked: readonly CaptionListKind[] = [],
 ): Extract<WorkDocx, { status: "rendered" }> {
   const document = snapshot.document as RichDocument;
   const model = buildExportModel(
@@ -140,7 +145,13 @@ function renderFrozen(
   );
   return {
     status: "rendered",
-    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
+    bytes: renderDocx(
+      model,
+      snapshot.cover,
+      snapshot.pageSetup,
+      images,
+      captionLists(model.blocks, asked, labels.lists),
+    ),
     snapshotSha256: snapshot.sha256,
   };
 }

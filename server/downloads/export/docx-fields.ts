@@ -12,9 +12,10 @@ const textRun = (text: string, bold = false): string =>
     : `<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r>`;
 
 /** A SEQ identifier is one word: letters, digits and underscores. */
+export const seqName = (label: string): string => label.replace(/[^\p{L}\p{N}]+/gu, "_");
+
 export function seqField({ label, number }: Sequence, bold = false): string {
-  const name = label.replace(/[^\p{L}\p{N}]+/gu, "_");
-  return `<w:fldSimple w:instr="SEQ ${name} \\* ARABIC">${textRun(String(number), bold)}</w:fldSimple>`;
+  return `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC">${textRun(String(number), bold)}</w:fldSimple>`;
 }
 
 /** `anchor` is "_Ref<n>" (hidden in Word). Ids start high so they never meet those of the contents. */

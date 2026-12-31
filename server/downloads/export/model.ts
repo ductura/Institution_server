@@ -37,6 +37,8 @@ import type {
 /** Words printed by the export; the caller takes them from the message catalogue. */
 export type ExportLabels = {
   readonly listing: string;
+  /** ED-POB-129-SRV: the titles of the lists of captions. */
+  readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
   readonly boxes: Readonly<Record<BoxKind, string>>;
   readonly table: string;
   readonly image: string;

@@ -8,7 +8,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createWorkExportReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { createWorkExportRoute, createWorkExportWithUncitedRoute } from "./index.ts";
+import {
+  createWorkExportRoute,
+  createWorkExportWithListsRoute,
+  createWorkExportWithUncitedRoute,
+} from "./index.ts";
 
 const TOKEN = "E".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -59,7 +63,11 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkExportRoute, createWorkExportWithUncitedRoute].map((create) =>
+    routes: [
+      createWorkExportRoute,
+      createWorkExportWithUncitedRoute,
+      createWorkExportWithListsRoute,
+    ].map((create) =>
       create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
         faculty: null,
         citationStyle: "fpzg",
@@ -239,4 +247,37 @@ it("does not tell a stranger whether a source is in the work", async () => {
   const { url } = await serve([{ outcome: "not_found" }]);
   const at = url(DOCUMENT, "").replace(/export$/u, `export/with-uncited?uncited=${SOURCE}`);
   expect(await problem(await get(at))).toEqual([404, "not_found"]);
+});
+
+it("ED-POB-129-SRV: serves DOCX and ODT with lists under the snapshot of the plain export", async () => {
+  const { url } = await serve([FOUND]);
+  const plain = await get(url(DOCUMENT, "?format=docx"));
+  const at = (search: string) =>
+    url(DOCUMENT, "").replace(/export$/u, `export/with-lists${search}`);
+  for (const [format, type] of [
+    ["docx", "wordprocessingml"],
+    ["odt", "opendocument.text"],
+  ]) {
+    const listed = await get(at(`?format=${format}&lists=tables,figures`));
+    expect(listed.status, format).toBe(200);
+    expect(listed.headers.get("content-type")).toContain(type);
+    expect(listed.headers.get("x-export-snapshot-sha256")).toBe(
+      plain.headers.get("x-export-snapshot-sha256"),
+    );
+  }
+  for (const search of [
+    "",
+    "?format=docx",
+    "?lists=tables",
+    "?format=pdf&lists=tables",
+    "?format=docx&lists=all",
+    "?format=docx&lists=tables,tables",
+    "?format=docx&lists=tables&lists=figures",
+    "?format=odt&lists=tables&uncited=all",
+  ])
+    expect(await problem(await get(at(search))), search).toEqual([422, "invalid_input"]);
+  expect(await problem(await get(at("?format=docx&lists=tables"), null))).toEqual([
+    401,
+    "unauthorized",
+  ]);
 });

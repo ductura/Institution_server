@@ -6,6 +6,8 @@ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from 
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { gridOf } from "./docx-table.ts";
+import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
+import { seqName, type Sequence } from "./docx-fields.ts";
 import type { ExportBlock, ExportModel, ExportRun, Layout } from "./model.ts";
 import {
   DEFINITION_PARENTS,
@@ -78,6 +80,8 @@ type Context = {
   readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
   /** v5: the bookmarks this work prints; a reference to any other target stays plain text. */
   readonly anchors: ReadonlySet<string>;
+  /** ED-POB-129-SRV: the sequences a list collects; empty without lists. */
+  readonly sequences: ReadonlySet<string>;
   tableCount: number;
   imageCount: number;
 };
@@ -112,13 +116,35 @@ const bookmark = (anchor: string | undefined, inner: string): string =>
     ? inner
     : `<text:bookmark-start text:name="${anchor}"/>${inner}<text:bookmark-end text:name="${anchor}"/>`;
 
+function formulaNumber(ctx: Context, b: Numbered & { readonly number: number }): string {
+  const name = b.seq && seqName(b.seq.label);
+  return name && ctx.sequences.has(name)
+    ? `(${sequenceField(name, b.number)})`
+    : textParts(`(${b.number})`);
+}
+
+/** The number as a text:sequence when a list collects it; plain text otherwise. */
+function counted(ctx: Context, seq: Sequence, head: string, bold: boolean): string {
+  const name = seqName(seq.label);
+  if (!ctx.sequences.has(name)) return span(ctx, plainRun(head, bold));
+  return span(ctx, plainRun(`${seq.label} `, bold)) + sequenceField(name, seq.number);
+}
+
+const sequenceField = (name: string, number: number): string =>
+  `<text:sequence text:ref-name="ref${name}${number}" text:name="${name}" text:formula="ooow:${name}+1" style:num-format="1">${number}</text:sequence>`;
+
+const sequenceDecls = (names: ReadonlySet<string>): string =>
+  names.size === 0
+    ? ""
+    : `<text:sequence-decls>${[...names].map((name) => `<text:sequence-decl text:display-outline-level="0" text:name="${name}"/>`).join("")}</text:sequence-decls>`;
+
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
   if (b.anchor === undefined || b.seq === undefined) return span(ctx, plainRun(text, bold));
   const head = `${b.seq.label} ${b.seq.number}`;
   const rest = text.slice(head.length);
   return (
-    bookmark(b.anchor, span(ctx, plainRun(head, bold))) +
+    bookmark(b.anchor, counted(ctx, b.seq, head, bold)) +
     (rest === "" ? "" : span(ctx, plainRun(rest, bold)))
   );
 }
@@ -483,7 +509,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       // The TeX is printed as text with its number, as the DOCX does (open item: typeset formula).
       return para(
         ctx,
-        `${textParts(b.tex)}<text:tab/>${bookmark(b.anchor, textParts(`(${b.number})`))}`,
+        `${textParts(b.tex)}<text:tab/>${bookmark(b.anchor, formulaNumber(ctx, b))}`,
         {
           ...lead,
           props: ' fo:text-align="center"',
@@ -597,6 +623,7 @@ export function renderOdt(
   cover: ExportCover,
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
+  lists: readonly CaptionList[] = [],
 ): Uint8Array {
   const ctx: Context = {
     text: new StyleBook("T"),
@@ -610,8 +637,17 @@ export function renderOdt(
     anchors: printedAnchors(model.blocks),
     tableCount: 0,
     imageCount: 0,
+    sequences: new Set(lists.map((list) => list.sequence)),
   };
   const body: string[] = [coverXml(ctx, cover, model.title)];
+  const under = new Map<ExportBlock, string>();
+  let together = "";
+  for (const list of lists) {
+    const own = ownHeading(model.blocks, list);
+    if (own) under.set(own, odtList(list, false));
+    else together += odtList(list, true);
+  }
+  body.push(together);
   let landscape = false;
   let first = true;
   for (const b of model.blocks) {
@@ -633,13 +669,14 @@ export function renderOdt(
           ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
           : block(ctx, b, lead),
     );
+    body.push(under.get(b) ?? "");
   }
   const media = ctx.images;
   const content =
-    `${HEAD}<office:document-content ${NS}>` +
+    `${HEAD}<office:document-content ${NS}${lists.length ? ' xmlns:ooow="http://openoffice.org/2004/writer"' : ""}>` +
     '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
     `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.rows.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
-    `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
+    `<office:body><office:text>${sequenceDecls(ctx.sequences)}${body.join("")}</office:text></office:body></office:document-content>`;
   const manifest =
     `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +
     `<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${ODT_TYPE}"/>` +

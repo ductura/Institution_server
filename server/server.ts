@@ -122,6 +122,7 @@ import {
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
+  createWorkExportWithListsRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -928,6 +929,7 @@ async function main(): Promise<void> {
       createWorkExportRouteFor(databases.main, imageStore),
       // ED-POB-106: the same DOCX with the uncited sources the student lists.
       createWorkExportWithUncitedRouteFor(databases.main, imageStore),
+      createWorkExportWithListsRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),

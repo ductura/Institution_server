@@ -84,4 +84,47 @@ export const workExportWithUncitedGet = defineRoute({
   errors: workExportGet.errors,
 });
 
-export const workExportDocxRoutes = [workExportGet, workExportWithUncitedGet] as const;
+/**
+ * ED-POB-129-SRV: DOCX or ODT with the lists of captions as real fields. A route of its own:
+ * a new query parameter would break the closed query of the published export routes.
+ */
+export const workExportWithListsGet = defineRoute({
+  id: "work.export-with-lists.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/export/with-lists",
+  inventory: "app/api/works/[documentId]/export/with-lists/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The DOCX (format=docx) of work.export.get or the ODT (format=odt) of work.export-odt.get, for the same readers and versions, with the lists of captions asked in lists (tables, figures, listings, formulas, separated by commas). Each is a real field the office program can update, under the student's own empty heading of that name, otherwise after the contents or before the text. A list with nothing to count is left out, and a work before document v5 has none. The lists do not enter the export snapshot, so X-Export-Snapshot-Sha256 is that of the same export without them. uncited is that of work.export-with-uncited.get and goes with format=docx only.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      format: Type.Union([Type.Literal("docx"), Type.Literal("odt")]),
+      lists: Type.String({
+        pattern:
+          "^(?:tables|figures|listings|formulas)(?:,(?:tables|figures|listings|formulas)){0,3}$",
+        maxLength: 36,
+      }),
+      uncited: Type.Optional(UncitedInLiterature),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the DOCX or ODT bytes of the version",
+      contentType: [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.oasis.opendocument.text",
+      ],
+      headers: ["x-export-snapshot-sha256", "content-disposition"],
+    },
+  ],
+  errors: workExportGet.errors,
+});
+
+export const workExportDocxRoutes = [
+  workExportGet,
+  workExportWithUncitedGet,
+  workExportWithListsGet,
+] as const;

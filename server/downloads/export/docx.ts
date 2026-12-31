@@ -1,5 +1,6 @@
 // DOCX writer for an export model: cover page, then the blocks of the work.
 import type { PageSetup } from "../../domain/index.ts";
+import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
 import { createNumbering } from "./numbering-v5.ts";
 import {
@@ -304,6 +305,7 @@ export function renderDocx(
   cover: ExportCover,
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
+  lists: readonly CaptionList[] = [],
 ): Uint8Array {
   const links: Links = [];
   const styled = model.nativeLists === true;
@@ -318,6 +320,14 @@ export function renderDocx(
       : b.kind === "image"
         ? imageXml(b, images, width, parts, cache, ++drawing, page.captions?.figure === "above")
         : block(b, links, notes, width, numbering);
+  const under = new Map<ExportBlock, string>();
+  let together = "";
+  for (const list of lists) {
+    const own = ownHeading(model.blocks, list);
+    const xml = wordList(list, textWidthOf(page, false), own === null);
+    if (own) under.set(own, xml);
+    else together += xml;
+  }
   let mainBody: string;
   let hasFooter = false;
   if (page.layout) {
@@ -328,6 +338,7 @@ export function renderDocx(
       cover0,
       model.blocks,
       render,
+      { together, under },
     );
     mainBody = result.xml;
     hasFooter = result.hasFooter;
@@ -340,11 +351,12 @@ export function renderDocx(
         body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
         landscape = !landscape;
       }
-      body.push(render(b, textWidthOf(page, landscape)));
+      body.push(render(b, textWidthOf(page, landscape)) + (under.get(b) ?? ""));
     }
     const first = model.blocks[0];
     const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
-    mainBody = cover0 + body.join("") + sectionOf(page, landscape);
+    const front = together && together + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    mainBody = cover0 + front + body.join("") + sectionOf(page, landscape);
   }
   if (styled) {
     const resolve = withoutDanglingRefs([mainBody, ...notes.xml]);

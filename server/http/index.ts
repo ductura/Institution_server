@@ -826,6 +826,7 @@ export {
   createWorkExportRoute,
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
+  createWorkExportWithListsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

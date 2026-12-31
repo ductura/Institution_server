@@ -624,6 +624,7 @@ describe("route inventory", () => {
       "work.replay-moments.get: app/api/works/[documentId]/replay-moments/route.ts is not in the inventory",
       "work.export.get: app/api/works/[documentId]/export/route.ts is not in the inventory",
       "work.export-with-uncited.get: app/api/works/[documentId]/export/with-uncited/route.ts is not in the inventory",
+      "work.export-with-lists.get: app/api/works/[documentId]/export/with-lists/route.ts is not in the inventory",
       "work.export-odt.get: app/api/works/[documentId]/export/odt/route.ts is not in the inventory",
       "work.export-text.get: app/api/works/[documentId]/export/text/route.ts is not in the inventory",
       "work.export-rules.get: app/api/works/[documentId]/export/rules/route.ts is not in the inventory",
