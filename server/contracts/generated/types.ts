@@ -3144,6 +3144,13 @@ export type Operations = {
     success: { status: 200; body: { "exceptions": ({ "id": string; "kind": "exception"; "untilAt": string; "reasonId": "justified" | "technical" | "agreement"; "createdAt": string })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.late-submissions.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "submissions": ({ "submissionId": string; "attempt": number; "requestedAt": string; "dueAt": string; "lateBySeconds": number; "rule": { "lateSubmissionAllowed": boolean; "consequence": string | null; "setAt": string } | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.materials.list.get": {
     params: undefined;
     query: undefined;
@@ -4577,6 +4584,13 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "exceptions": ({ "id": string; "studentId": string; "untilAt": string; "reasonId": "justified" | "technical" | "agreement" | null; "createdBy": string; "createdAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.late-submissions.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "withheld": false; "submissions": ({ "submissionId": string; "attempt": number; "requestedAt": string; "dueAt": string; "lateBySeconds": number; "rule": { "lateSubmissionAllowed": boolean; "consequence": string | null; "setAt": string } | null })[] } | { "withheld": true }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.literature-seen.put": {

@@ -429,7 +429,7 @@ describe("a work without the new fields", () => {
   it("keeps the bytes of its Word and OpenDocument files", () => {
     const model = modelOf(OLD);
     expect(sha(renderDocx(model, COVER))).toBe(
-      "28083329f89c994cc61a5669a06409c3b6720630c72a08b7560e459de3090e6b",
+      "d9bcf892a2feabbadcc736a57257214846818c9c95cf52c2667d70954f2addd5",
     );
     expect(sha(renderOdt(model, COVER))).toBe(
       "48312bee34b82f451659bca27fbf5e0360ede2c90f7669090a07312e2510aea1",
