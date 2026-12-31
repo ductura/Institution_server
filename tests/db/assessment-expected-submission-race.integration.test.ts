@@ -45,6 +45,8 @@ const names = [
   "mila",
   "tara",
   "lana",
+  "zora",
+  "sara",
 ] as const;
 const teachers: readonly string[] = ["vesna", "marko"];
 type Name = (typeof names)[number];
@@ -55,6 +57,7 @@ const people = Object.fromEntries(
 // Luka's races a second return.
 // Petra's is only returned while a grade waits. Marko stops teaching while he marks Nika's.
 // Mila's and Tara's race a new version of the rubric (OC-7).
+// Zora's and Sara's submissions race an explanation of an event (R-4).
 const documents = {
   ana: `doc-ana-${suffix}`,
   dora: `doc-dora-${suffix}`,
@@ -65,6 +68,8 @@ const documents = {
   mila: `doc-mila-${suffix}`,
   tara: `doc-tara-${suffix}`,
   lana: `doc-lana-${suffix}`,
+  zora: `doc-zora-${suffix}`,
+  sara: `doc-sara-${suffix}`,
 } as const;
 type Student = keyof typeof documents;
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
@@ -121,6 +126,14 @@ const mark = (document: string, submissionId: string) => async (tx: ActorTransac
       [document, submissionId],
     )
   ).rows[0]!.level;
+
+const explain = (document: string) => async (tx: ActorTransaction) =>
+  (
+    await tx.query<{ eventId: string }>(
+      `SELECT event_id AS "eventId" FROM app.add_work_event_explanation($1, 'pastes/0', 'own_notes', NULL, NULL)`,
+      [document],
+    )
+  ).rows[0]!.eventId;
 
 /** The recorded submissions of a document, oldest first. */
 const submissions = async (document: string) =>
@@ -312,6 +325,7 @@ async function cleanUp() {
       "collaboration.assessment_publication",
       "collaboration.work_rubric_level",
       "audit.access_log",
+      "evidence.event_explanation",
       "evidence.submission_return",
       "evidence.submission",
       "evidence.submission_request",
@@ -661,5 +675,48 @@ describe("a grade against a new rubric version, over two real connections", () =
     await change.done;
     expect(await grading).toEqual(outcome);
     expect(await versions(document)).toEqual(named === null ? [before + 1] : []);
+  });
+});
+
+// R-4 (20261231100000): what a student explained is locked with the submission.
+describe("an explanation of an event against the submission of the work", () => {
+  const explained = async (student: Student) =>
+    (
+      await admin.query<{ count: number }>(
+        "SELECT count(*)::int AS count FROM evidence.event_explanation WHERE institution_id = $1 AND student_id = $2",
+        [institutionId, people[student].id],
+      )
+    ).rows[0]!.count;
+
+  it("submission first: the explanation waits on the document, then is refused and not written", async () => {
+    const { token } = people.zora;
+    const change = hold(token, submit(documents.zora));
+    let explaining: ReturnType<typeof settle<string>>;
+    try {
+      expect(await change.answered).toEqual(["requested", "recorded"]);
+      explaining = settle(withActor(token, explain(documents.zora)));
+      await waitForBlocked("add_work_event_explanation");
+    } finally {
+      change.release();
+    }
+    await change.done;
+    expect(await explaining).toEqual({ value: null, code: "ZD409" });
+    expect(await explained("zora")).toBe(0);
+  });
+
+  it("explanation first: the submission waits for it, and both are written", async () => {
+    const { token } = people.sara;
+    const change = hold(token, explain(documents.sara));
+    let submitting: ReturnType<typeof settle<string[]>>;
+    try {
+      expect(await change.answered).toBe("pastes/0");
+      submitting = settle(withActor(token, submit(documents.sara)));
+      await waitForBlocked("submission");
+    } finally {
+      change.release();
+    }
+    await change.done;
+    expect(await submitting).toEqual({ value: ["requested", "recorded"], code: null });
+    expect(await explained("sara")).toBe(1);
   });
 });
