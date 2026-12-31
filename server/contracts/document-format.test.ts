@@ -56,8 +56,9 @@ describe("document/format-v5.json", () => {
       maxSourceSeriesCodePoints: 300,
       maxSourceDoiLength: 300,
       maxSourceTranslators: 20,
-      citationAddedFields: ["also", "locatorKind", "prefix", "suffix", "suppressAuthor"],
+      citationAddedFields: ["also", "locatorKind", "prefix", "purpose", "suffix", "suppressAuthor"],
       citationLocatorKinds: ["page", "chapter", "article", "paragraph", "point"],
+      citationPurposes: ["method", "data", "support", "dispute", "background"],
       maxCitationAffixCodePoints: 200,
       maxCitationAlso: 19,
       colors: {
