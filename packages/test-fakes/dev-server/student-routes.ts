@@ -20,6 +20,7 @@ import {
   MAX_IMPORT_TEXT_LENGTH,
   missingSourceFields,
   judgeCandidate,
+  parseBibliographyEntries,
   parseBibliographyRecords,
   planImport,
   serializeBibliography,
@@ -788,6 +789,36 @@ export const STUDENT_HANDLERS: Handlers = {
         keepRecord(state, assignment.id, account.id, record, now);
         const kept = sourceRecords(state, assignment.id, account.id);
         imported.push(kept.find(({ id }) => id === record.id)!);
+      } else if ("of" in verdict) duplicates.push({ index, ...verdict });
+      else rejected.push({ index, reason: "list_full" });
+    }
+    rejected.sort((a, b) => a.index - b.index);
+    return {
+      status: 200 as const,
+      body: { imported, duplicates, rejected: rejected as never },
+    };
+  },
+  "student.work-source-entries.import.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const file = parseBibliographyEntries(body.format, body.text);
+    if (!file.ok) return { error: "invalid_input" };
+    const imported: ReturnType<typeof sourceEntries> = [];
+    const duplicates: { index: number; of: string; by: "doi" | "title" }[] = [];
+    const rejected = file.rejected.map((r) => ({ ...r }));
+    for (const { index, draft } of file.entries) {
+      const verdict = judgeCandidate(
+        { doi: draft.doi ?? null, title: draft.title },
+        sourceEntries(state, assignment.id, account.id).map((s) => ({
+          id: s.id,
+          doi: s.record.doi ?? null,
+          title: s.record.title,
+        })),
+      );
+      if (verdict === null) {
+        const record = { ...draft, id: randomUUID() } as ExtendedSource["record"];
+        imported.push(keepRecord(state, assignment.id, account.id, record, now));
       } else if ("of" in verdict) duplicates.push({ index, ...verdict });
       else rejected.push({ index, reason: "list_full" });
     }

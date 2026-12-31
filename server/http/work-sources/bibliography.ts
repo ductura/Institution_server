@@ -10,11 +10,13 @@ import {
   createWorkSources,
   isBibliographyFormat,
   parseBibliographyFile,
+  parseBibliographyFileEntries,
   parseBibliographyFileRecords,
   serializeBibliography,
   type BibliographyFormat,
   type BibliographyRejection,
   type WithActor,
+  type WorkSourceEntryImport,
   type WorkSourceImport,
   type WorkSourceRecordImport,
 } from "../../database/index.ts";
@@ -34,6 +36,9 @@ import {
 const UPLOAD = ROUTES.find((route) => route.id === "student.work-sources.import.post")!;
 const UPLOAD_RECORDS = ROUTES.find(
   (route) => route.id === "student.work-source-records.import.post",
+)!;
+const UPLOAD_ENTRIES = ROUTES.find(
+  (route) => route.id === "student.work-source-entries.import.post",
 )!;
 const DOWNLOAD = ROUTES.find((route) => route.id === "student.work-sources.export.get")!;
 
@@ -75,10 +80,10 @@ async function serialized<T>(key: string, run: () => Promise<T>): Promise<T> {
 }
 
 /**
- * SRV-LIT-UVOZ: the literature of a work as a file of a reference manager. Both routes touch the
+ * SRV-LIT-UVOZ: the literature of a work as a file of a reference manager. All routes touch the
  * caller's own source list only: an assignment the caller cannot reach is 404, as for the list
  * itself. The file is read in memory and never stored; the sources go in through the same
- * RPC as a source typed by hand (createWorkSources.importSource and importRecord). The export
+ * RPC as a source typed by hand (createWorkSources.importSource, importRecord and importEntry). The export
  * holds every source of the list, the incomplete ones (ED-POB-26-SRV) and those of the types only
  * v5 has (ED-FAK-04-SRV) too.
  */
@@ -104,7 +109,7 @@ export function createWorkSourceBibliographyRoutesFor({
             readonly save: (
               token: string,
               assignmentId: string,
-            ) => Promise<WorkSourceImport | WorkSourceRecordImport>;
+            ) => Promise<WorkSourceImport | WorkSourceRecordImport | WorkSourceEntryImport>;
           }[];
           readonly rejected: readonly BibliographyRejection[];
         },
@@ -211,6 +216,23 @@ export function createWorkSourceBibliographyRoutesFor({
           index,
           save: (token, assignmentId) =>
             workSources.importRecord(token, {
+              assignmentId,
+              record: { ...draft, id: randomUUID() },
+            }),
+        })),
+      };
+    }),
+    // ED-FAK-04-SRV: an entry of a type only v5 has is kept as that type, once it may be written.
+    uploadRoute(UPLOAD_ENTRIES, (format, text) => {
+      const parsed = parseBibliographyFileEntries(format, text);
+      if (!parsed.ok) return parsed;
+      return {
+        ok: true,
+        rejected: parsed.rejected,
+        candidates: parsed.entries.map(({ index, draft }) => ({
+          index,
+          save: (token, assignmentId) =>
+            workSources.importEntry(token, {
               assignmentId,
               record: { ...draft, id: randomUUID() },
             }),

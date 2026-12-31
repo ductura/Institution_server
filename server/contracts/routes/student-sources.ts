@@ -412,9 +412,9 @@ export const BIBLIOGRAPHY_REJECTIONS = [
  * longer than this in every format, and is refused.
  */
 export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
-const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
+export const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
 
-const importAnswer = <Source extends TSchema>(source: Source) =>
+export const importAnswer = <Source extends TSchema>(source: Source) =>
   closed({
     imported: Type.Array(source, { maxItems: 500 }),
     duplicates: Type.Array(

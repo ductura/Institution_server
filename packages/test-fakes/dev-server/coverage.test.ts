@@ -625,6 +625,10 @@ const IMPORT_INCOMPLETE: Step = {
   headers: ORIGIN,
   body: { format: "bibtex", text: "@book{k, title={Knjiga bez podataka}, edition={2. izdanje}}" },
 };
+const IMPORT_ENTRIES: Step = {
+  ...IMPORT_INCOMPLETE,
+  path: `${STUDENT_ASSIGNMENT}/bibliography-entries`,
+};
 const SAVE_ENTRY: Step = {
   ...SAVE_INCOMPLETE,
   path: `${STUDENT_ASSIGNMENT}/source-entries/${WORK_SOURCE.id}`,
@@ -3331,6 +3335,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student.work-source-records.import.post": { request: IMPORT_INCOMPLETE },
+  "student.work-source-entries.import.post": { request: IMPORT_ENTRIES },
   "student.work-sources.export.get": {
     before: [SAVE_SOURCE],
     // The method is named: the path with a query would otherwise be read as a source id.
@@ -7630,6 +7635,10 @@ describe("dev fake server covers the whole contract", () => {
       imported: [],
       duplicates: [{ index: 0, of: imported[0].id, by: "title" }],
       rejected: [],
+    });
+    expect(JSON.parse((await run(state, IMPORT_ENTRIES)).body)).toMatchObject({
+      imported: [],
+      duplicates: [{ index: 0, of: imported[0].id, by: "title" }],
     });
     const file = await run(state, SCENARIOS["student.work-sources.export.get"].request);
     expect(JSON.parse(file.body)).toMatchObject({ count: 1 });

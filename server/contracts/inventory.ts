@@ -590,6 +590,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  "app/api/student/assignments/[assignmentId]/bibliography-entries/route.ts": {
+    methods: ["POST"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   "app/api/teacher/works/[documentId]/source-guidance-entries/route.ts": {
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
