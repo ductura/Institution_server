@@ -82,6 +82,10 @@ function sourceReader(
         expect(args).toEqual(["demo-work", "s1"]);
         return [{ printVersion: 1 }];
       }
+      if (sql.includes("app.work_export_print_fields(")) {
+        expect(args).toEqual(["demo-work", outcome === "submitted" ? "s1" : null]);
+        return [{ title: "Demo", mentor: null }];
+      }
       expect(args).toEqual(["demo-work"]);
       // The style of the citations, as a teacher reads it; the student's is in format.test.ts.
       if (sql.includes("app.work_submission_citation_styles("))
@@ -188,6 +192,7 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       faculty: null,
       citationStyle: "fpzg",
       printVersion: 1,
+      fields: { title: "Demo", mentor: null },
     };
   });
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -274,6 +279,7 @@ function teacherReader(
         },
       ];
     if (sql.includes("app.work_export_print_version(")) return [{ printVersion: 1 }];
+    if (sql.includes("app.work_export_print_fields(")) return [{ title: "Demo", mentor: null }];
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
     if (sql.includes("app.work_citation_style(")) return [{ style }];
@@ -303,6 +309,7 @@ it("gives the teacher the stored version, without a name", async () => {
     faculty: null,
     citationStyle: "apa",
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
   });
 });
 
@@ -419,6 +426,7 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
           faculty: null,
           citationStyle: "apa",
           printVersion: 1,
+          fields: { title: "Demo", mentor: null },
         },
   );
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -480,6 +488,7 @@ it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB
     faculty: null,
     citationStyle: "apa",
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
   }));
   const convert = vi.fn(async (_docx: Buffer) => PDF);
   const running = await startServer({

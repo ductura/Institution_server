@@ -115,6 +115,7 @@ async function filesOf(
     labels,
     citationStyle: work.submission.citationStyle,
     submittedAt: requestedMinute,
+    fields: work.submission.fields,
   });
 }
 

@@ -28,6 +28,7 @@ import {
 import {
   nfcInParts,
   type PrintedStyleId,
+  type WorkFields,
   type RichDocument,
   type VersionedDocument,
 } from "../../../domain/index.ts";
@@ -64,6 +65,8 @@ export type WorkFilesInput = {
   readonly citationStyle: PrintedStyleId;
   /** When the work was handed in, an ISO instant: what a date field prints (v5 §2.24). */
   readonly submittedAt?: string;
+  /** What the fields "title" and "mentor" print, of the same submission. */
+  readonly fields?: WorkFields;
 };
 
 const FONT_BYTES = Buffer.from(DOCUMENT_FONT_BASE64, "base64");
@@ -502,7 +505,10 @@ const asksPageCount = (document: VersionedDocument): boolean =>
 
 /** Both files of one submitted work. */
 export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles> {
-  const facts: PrintedFacts = input.submittedAt === undefined ? {} : { savedAt: input.submittedAt };
+  const facts: PrintedFacts = {
+    ...(input.submittedAt === undefined ? {} : { savedAt: input.submittedAt }),
+    ...input.fields,
+  };
   const modelOf = (pageCount?: number) =>
     exportModelOf(input.document, input.labels, input.citationStyle, {
       ...facts,

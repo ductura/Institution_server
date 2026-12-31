@@ -459,7 +459,7 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 
 ### 2.24 Polje (`field`)
 
-`{ "type": "field", "field": "date" | "chapter" | "pageCount" | "wordCount" }` u `children` mjesto je na kojem gotov rad ispisuje vrijednost koju student ne upisuje.
+`{ "type": "field", "field": "date" | "chapter" | "pageCount" | "wordCount" | "title" | "mentor" }` u `children` mjesto je na kojem gotov rad ispisuje vrijednost koju student ne upisuje.
 
 - Smije stajati u istim blokovima kao prijelom retka (`FIELD_BLOCKS`), pa i u odlomku okvira. Nema drugih ključeva ni oznaka (`UNKNOWN_FIELD`); nepoznata vrijednost daje `FIELD_KIND_INVALID`, u bloku koda `CODE_CONTENT_INVALID`, u `content` fusnote `FOOTNOTE_CONTENT_INVALID`, a u v4 i ranije `INLINE_TYPE_INVALID`.
 - U koraku `ductus-edit-steps-v5` zapis je `{ "field": "date", "type": "field" }`, bez `attrs` i `marks`. U hashu uklonjenog raspona (`removedSha256`) polje je, kao i ostali atomi s atributima, onakvo kakvo daje ProseMirror: `{ "attrs": { "field": "date" }, "type": "field" }`; u kodu, fusnoti i formatu v4 `invalid_node`, a nepoznata vrijednost `invalid_value`. Polje se ne uređuje: briše se i umeće.
@@ -467,6 +467,7 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 - `date` se ispisuje kao „31. 12. 2026.” u vremenskoj zoni Europe/Zagreb, iz vremena spremljene verzije (kod predanog rada iz vremena predaje), pa je ispis predanog rada stalan. Tekstualni izvoz (`rad.txt`) to vrijeme nema i datum ostavlja prazan.
 - `chapter` je naslov zadnjeg naslova 1. razine strogo iznad mjesta; prazan kad ga nema.
 - `pageCount` i `wordCount` ne čuvaju vrijednost: Word dobiva polja `NUMPAGES` i `NUMWORDS`, ODT `text:page-count` i `text:word-count`, a PDF broj koji izračuna poslužitelj.
+- `title` je naslov rada: tema koju je mentor odobrio, inače naslov zadatka. `mentor` je mentor rada, a kad ga rad nema, nositelj kolegija, kao na naslovnoj stranici. Predani rad ispisuje temu, inačicu zadatka i nositelja iz trenutka predaje, a nepredani rad današnje; ime je uvijek današnje. Nepoznata vrijednost i tekstualni izvoz (`rad.txt`) ostavljaju prazno.
 
 ## 3. Oznake teksta koje dodaje v5
 

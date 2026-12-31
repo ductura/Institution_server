@@ -79,6 +79,7 @@ SELECT is(
   || 'app.worker_own_student_data_export_declarations(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_evidence(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_keys(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_print_fields(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_submission_documents(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_team_works(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_works(uuid) ductus_identity true true, '
@@ -137,6 +138,8 @@ SELECT bag_eq(
         'ductus_evidence app.student_data_export_document_ids(uuid)',
         -- 516-own-export-citation-styles.sql: the styles of the package; the inner read serves the identity owner alone.
         'ductus_worker app.worker_own_student_data_export_citation_styles(uuid)',
+        -- 578-work-print-fields.sql: the title and the mentor in the same texts.
+        'ductus_worker app.worker_own_student_data_export_print_fields(uuid)',
         'ductus_evidence app.own_student_data_export_printed(uuid)'],
   'the web role runs the four RPCs, the worker its three steps, nobody else anything');
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole

@@ -71,6 +71,7 @@ export function createRepositoryPackageRoute(
           kind: source.kind,
           expiresAt: new Date(Date.parse(source.savedAt) + DAY_MS).toISOString(),
           citations: { kind: "styled", style: source.citationStyle },
+          fields: source.fields,
           cover: {
             institution: source.institution,
             unit: "",

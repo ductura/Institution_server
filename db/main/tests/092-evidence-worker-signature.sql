@@ -118,6 +118,7 @@ SELECT bag_eq(
             ('app.worker_own_student_data_export_evidence(uuid)'), ('app.worker_own_student_data_export_keys(uuid)'),
             ('app.worker_own_student_data_export_team_works(uuid)'),
             ('app.worker_own_student_data_export_citation_styles(uuid)'),
+            ('app.worker_own_student_data_export_print_fields(uuid)'),
             ('app.worker_submissions_to_reconstruct(uuid,integer,uuid)'), ('app.worker_submission_record(uuid,uuid)'),
             ('app.worker_record_submission_reconstruction(uuid,uuid,text)'),
             ('app.worker_evidence_domain_institution(uuid)'),

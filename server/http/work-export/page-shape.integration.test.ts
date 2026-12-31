@@ -40,7 +40,12 @@ async function serve(
   });
   const readFormat = vi.fn<WorkExportFormatReader>(async () => async () => {
     if (faculty instanceof Error) throw faculty;
-    return { faculty, citationStyle: "fpzg", printVersion: 1 };
+    return {
+      faculty,
+      citationStyle: "fpzg",
+      printVersion: 1,
+      fields: { title: "Demo", mentor: null },
+    };
   });
   running = await startServer({
     host: "127.0.0.1",

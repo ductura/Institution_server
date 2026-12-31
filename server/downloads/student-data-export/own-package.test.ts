@@ -52,7 +52,11 @@ const BODY = REVISION_ZERO_V4_JCS;
 const CODE = "DK7M-4Q9P-X2HT-R8VN";
 const REQUESTED_AT = "2026-11-20T10:58:00.123Z";
 const SAVED_AT = "2026-11-18T08:00:00.000Z";
-const PRINT: OwnWorksPrint = { citationStyle: "fpzg", printVersion: 1 };
+const PRINT: OwnWorksPrint = {
+  citationStyle: "fpzg",
+  printVersion: 1,
+  fields: { title: "Demo", mentor: null },
+};
 
 const options: OwnWorksPackageOptions = {
   origin: ORIGIN,
@@ -207,12 +211,32 @@ describe("buildOwnWorksPackage", () => {
             {
               ...last!,
               latest: { ...last!.latest!, body },
-              print: { citationStyle: "ieee", printVersion: 1 },
+              print: {
+                citationStyle: "ieee",
+                printVersion: 1,
+                fields: { title: "Demo", mentor: null },
+              },
             },
             // The style of now does not reach the submission.
-            { ...submitted!, print: { citationStyle: "ieee", printVersion: 1 } },
+            {
+              ...submitted!,
+              print: {
+                citationStyle: "ieee",
+                printVersion: 1,
+                fields: { title: "Demo", mentor: null },
+              },
+            },
           ],
-          submissions: [{ ...c.submissions[0]!, print: { citationStyle: "apa", printVersion: 1 } }],
+          submissions: [
+            {
+              ...c.submissions[0]!,
+              print: {
+                citationStyle: "apa",
+                printVersion: 1,
+                fields: { title: "Demo", mentor: null },
+              },
+            },
+          ],
         })
       ).bytes,
     );
@@ -237,7 +261,14 @@ describe("buildOwnWorksPackage", () => {
             {
               ...c,
               submissions: [
-                { ...c.submissions[0]!, print: { citationStyle: "apa", printVersion } },
+                {
+                  ...c.submissions[0]!,
+                  print: {
+                    citationStyle: "apa",
+                    printVersion,
+                    fields: { title: "Demo", mentor: null },
+                  },
+                },
               ],
             },
             { ...options, convertPdf: fakePdf },

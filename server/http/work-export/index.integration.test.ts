@@ -72,6 +72,7 @@ async function serve(answer: object[] | Error) {
         faculty: null,
         citationStyle: "fpzg",
         printVersion: 1,
+        fields: { title: "Demo", mentor: null },
       })),
     ),
   });

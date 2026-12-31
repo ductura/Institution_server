@@ -92,7 +92,7 @@ export type ExportRun = {
   readonly lineBreak?: true;
   /**
    * v5 §2.24: a number only the finished file knows; `text` is what is printed until the
-   * program that opens it counts again. A date and a chapter are plain text.
+   * program that opens it counts again. Every other field is plain text.
    */
   readonly field?: "pageCount" | "wordCount";
 };
@@ -103,6 +103,9 @@ export type PrintedFacts = {
   readonly savedAt?: string;
   /** Known only to a writer that has already laid the pages out. */
   readonly pageCount?: number;
+  /** Of the work (WorkFields); a value that is not known prints nothing. */
+  readonly title?: string;
+  readonly mentor?: string | null;
 };
 
 function printedDate(savedAt: string | undefined): string {
@@ -113,6 +116,8 @@ function printedDate(savedAt: string | undefined): string {
 function fieldRun(field: FieldKind, notes: Notes): ExportRun {
   if (field === "date") return runOf(notes.fields.date, []);
   if (field === "chapter") return runOf(notes.fields.chapter, []);
+  if (field === "title") return runOf(notes.fields.title, []);
+  if (field === "mentor") return runOf(notes.fields.mentor, []);
   const count = field === "wordCount" ? notes.fields.wordCount() : notes.fields.pageCount;
   return { ...runOf(count === undefined ? "" : String(count), []), field };
 }
@@ -276,6 +281,8 @@ type Notes = {
   readonly fields: {
     readonly date: string;
     chapter: string;
+    readonly title: string;
+    readonly mentor: string;
     readonly pageCount: number | undefined;
     readonly wordCount: () => number;
   };
@@ -548,6 +555,8 @@ export function buildExportModel(
   const fields = {
     date: printedDate(facts.savedAt),
     chapter: "",
+    title: facts.title ?? "",
+    mentor: facts.mentor ?? "",
     pageCount: facts.pageCount,
     // Counted only for a work that asks for it, over the text as textBlocksOf reads it.
     wordCount: () =>

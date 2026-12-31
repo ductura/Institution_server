@@ -12,6 +12,8 @@ Isti čitač daje i **stil navoda** (LEKTA-IZVOZ-STIL, DAN-1678), u istoj transa
 
 Isti čitač provjerava i **inačicu ispisa** te predaje (LEKTA-INACICA-ISPISA, DAN-1684): `app.work_export_print_version`, u istoj transakciji i za istu predaju. Predaja od prije zapisa čita se kao inačica 1. Inačica koju ovaj kod ne zna ispisati i predaja s oznakom 0 daju grešku, dakle 503; nikad se ne ispisuju drugom inačicom. Rad bez predaje ispisuje se inačicom koju poslužitelj trenutačno bilježi (`RECORDED_PRINT_VERSION`). Čitač inačicu i vraća (`WorkExportFormat.printVersion`), a rute je predaju u `pageSetupOf`.
 
+Isti čitač vraća i **naslov i mentora** za polja u tekstu (ED-POB-132, `WorkExportFormat.fields`): `app.work_export_print_fields`, u istoj transakciji i za istu predaju. Naslov je odobrena tema, a bez nje naslov zadatka; mentor je mentor rada ili nositelj kolegija. Predaja zadržava temu, inačicu zadatka i nositelja iz svojeg trenutka, a ime osobe je sadašnje jer se povijest imena ne vodi. Osoba bez imena daje `mentor: null`. Prazno čitanje je greška, dakle 503. Student i nastavnik dobivaju isto.
+
 `createWorkExportRulesStateReader` zove `app.work_export_rules_state` i kaže jesu li ta pravila poznata: `in_force`, `found` ili `not_recorded`. Pristup je isti kao za izvoz, uključujući vježbu i verzije nakon predaje, ali se otvaranje ne zapisuje jer tekst ne izlazi. Odgovor izvan tog popisa je greška, nikad stanje. Isto stanje i isti čitač pravila koristi `work.page-shape.get` (oblik lista u reprodukciji, isti studentu i nastavniku).
 
 ## Tko ga zove

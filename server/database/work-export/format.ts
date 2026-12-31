@@ -19,6 +19,7 @@ import {
   type FacultyFormat,
   type LektaRulesOf,
   type PrintedStyleId,
+  type WorkFields,
 } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import {
@@ -37,6 +38,8 @@ export type WorkExportFormat = {
   readonly faculty: FacultyFormat | null;
   readonly citationStyle: PrintedStyleId;
   readonly printVersion: number;
+  /** What the fields "title" and "mentor" of the text print, of the same submission. */
+  readonly fields: WorkFields;
 };
 
 /**
@@ -61,6 +64,7 @@ const FORMAT_SQL =
 const RULES_SQL = `SELECT outcome, submission_id AS "submissionId", rules_source AS "source",
     lekta_release AS "release", profile_id AS "profileId" FROM app.work_export_rules($1, $2::bigint)`;
 const PRINT_VERSION_SQL = 'SELECT app.work_export_print_version($1, $2::uuid) AS "printVersion"';
+const FIELDS_SQL = "SELECT title, mentor FROM app.work_export_print_fields($1, $2::uuid)";
 const MODES = new Set(["unit", "other", "free"]);
 const SOURCES = new Set(["click", "history", "found"]);
 
@@ -141,6 +145,24 @@ export async function requireKnownPrintVersion(
   return version;
 }
 
+/** A row the port can vouch for: a work always has a title, its mentor may have no name. */
+export function workFieldsOf(row: Record<string, unknown> | undefined): WorkFields {
+  const { title, mentor } = row ?? {};
+  if (!isText(title) || !isTextOrNull(mentor)) throw new Error("work export print fields: row");
+  return { title, mentor };
+}
+
+/** The title and the mentor of the submission the print follows, or of now without one (ED-POB-132). */
+export async function readWorkFields(
+  tx: Transaction,
+  id: ResolvedWorkId,
+  followed: Followed | null,
+): Promise<WorkFields> {
+  const { rows } = await tx.query<Row>(FIELDS_SQL, [id, followed?.submissionId ?? null]);
+  if (rows.length !== 1) throw new Error("work export print fields: rows");
+  return workFieldsOf(rows[0]);
+}
+
 export function createWorkExportFormatReader(
   withActor: WithActor,
   rulesOf: LektaRulesOf = lektaRulesOf,
@@ -158,7 +180,7 @@ export function createWorkExportFormatReader(
       throw error;
     }
     return async (text) => {
-      const { after, now, citationStyle, printVersion } = await withWork(
+      const { after, now, citationStyle, printVersion, fields } = await withWork(
         withActor,
         token,
         documentId,
@@ -173,6 +195,7 @@ export function createWorkExportFormatReader(
             after: followed,
             now: await readProfileNow(tx, id),
             citationStyle: await readStyle(tx, id, followed),
+            fields: await readWorkFields(tx, id, followed),
           };
         },
       );
@@ -182,7 +205,7 @@ export function createWorkExportFormatReader(
         throw new Error("work export rules: not recorded");
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
       const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
-      return { faculty, citationStyle, printVersion };
+      return { faculty, citationStyle, printVersion, fields };
     };
   };
 }

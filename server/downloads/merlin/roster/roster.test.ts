@@ -69,6 +69,7 @@ function student(
               requestedMinute: "2026-12-20T21:14:00.000Z",
               citationStyle: "fpzg",
               printVersion: 1,
+              fields: { title: "Demo", mentor: null },
             },
           },
   };
@@ -287,6 +288,7 @@ describe("buildMerlinRoster", () => {
           requestedMinute: "2026-12-20T21:20:00.000Z",
           citationStyle: "ieee",
           printVersion: 1,
+          fields: { title: "Demo", mentor: null },
         }),
         ...STUDENTS.slice(1),
       ],

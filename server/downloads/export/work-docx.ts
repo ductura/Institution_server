@@ -10,6 +10,7 @@ import {
   type ExportCitations,
   type ExportSnapshot,
   type RichDocument,
+  type WorkFields,
 } from "../../domain/index.ts";
 import type { ExportImages } from "./image.ts";
 import { A4_PAGE, renderDocx, type PageSetup } from "./docx.ts";
@@ -31,6 +32,8 @@ export type WorkDocxInput = {
   readonly citations: ExportCitations;
   /** ED-POB-115: "none" leaves out the colors of the marker. */
   readonly highlights?: "none";
+  /** What the fields "title" and "mentor" print, from the reader of the export's format. */
+  readonly fields?: WorkFields;
 };
 
 export type WorkDocx =
@@ -79,6 +82,7 @@ export function freezeWorkSnapshot(
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
     citations: input.citations,
     ...(input.highlights === undefined ? {} : { highlights: input.highlights }),
+    ...(input.fields === undefined ? {} : { fields: input.fields }),
   });
   return { status: "frozen", snapshot };
 }
@@ -143,7 +147,10 @@ function renderFrozen(
     citationsOf(snapshot),
     snapshot.pageSetup.layout,
     // The stored time of the version, back from the end of the snapshot's life.
-    { savedAt: new Date(Date.parse(snapshot.expiresAt) - SNAPSHOT_TTL_MS).toISOString() },
+    {
+      savedAt: new Date(Date.parse(snapshot.expiresAt) - SNAPSHOT_TTL_MS).toISOString(),
+      ...snapshot.fields,
+    },
   );
   return {
     status: "rendered",

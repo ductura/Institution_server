@@ -95,7 +95,7 @@ export function createWorkExportOdtRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // ED-PAPIR-WORD-SRV: the faculty's page, read after the text as for the DOCX.
-        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
+        const { faculty, citationStyle, printVersion, fields } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "general", printVersion);
         const odt = renderWorkOdt({
           body: source.body,
@@ -104,6 +104,7 @@ export function createWorkExportOdtRoute(
           labels: merlinHr.exportLabels,
           pageSetup,
           citations: { kind: "styled", style: citationStyle },
+          fields,
         });
         if (odt.status === "unreadable") {
           unavailable(response, odt.reason);

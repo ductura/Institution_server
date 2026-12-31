@@ -109,6 +109,8 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
     submissionId: null,
     citationStyle: "ieee",
     printVersion: null,
+    title: "Ogledna tema",
+    mentor: "Demo Mentor",
     ...over,
   });
   const STYLES = [style({ documentId: "rad-sam", citationStyle: "apa", printVersion: 1 }), style()];
@@ -173,7 +175,9 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
   const ofSubmission = (over: Record<string, unknown> = {}) =>
     style({ documentId: "rad-sam", submissionId: SUBMISSION, printVersion: 1, ...over });
 
-  it("gives every work and submission its style and print version", async () => {
+  const FIELDS = { title: "Ogledna tema", mentor: "Demo Mentor" };
+
+  it("gives every work and submission its style, print version and fields", async () => {
     const read = await reads(
       [],
       [],
@@ -182,13 +186,13 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
     );
     if (read.status !== "ok") throw new Error("unavailable");
     expect(read.reads.works.map((w) => w.print)).toEqual([
-      { citationStyle: "apa", printVersion: 1 },
+      { citationStyle: "apa", printVersion: 1, fields: FIELDS },
       // Nothing holds: as of now.
-      { citationStyle: "ieee", printVersion: RECORDED_PRINT_VERSION },
+      { citationStyle: "ieee", printVersion: RECORDED_PRINT_VERSION, fields: FIELDS },
     ]);
     // A style this code does not know yet is printed as in the work's own export.
     expect(read.reads.submissionDocuments.map((d) => d.print)).toEqual([
-      { citationStyle: "fpzg", printVersion: null },
+      { citationStyle: "fpzg", printVersion: null, fields: FIELDS },
     ]);
   });
 
@@ -206,6 +210,7 @@ describe("createOwnStudentDataExportWorker reads of a shared document", () => {
     ["a style twice", [...STYLES, ofSubmission(), style()]],
     ["a submission with no style in its row", [...STYLES, ofSubmission({ citationStyle: null })]],
     ["a submission with no print version", [...STYLES, ofSubmission({ printVersion: null })]],
+    ["a submission with no title for its fields", [...STYLES, ofSubmission({ title: null })]],
     ["a print version that is no number", [...STYLES, ofSubmission({ printVersion: "1" })]],
   ])("refuses %s", async (_what, styles) => {
     expect(await reads([], [], styles, [submission])).toEqual({ status: "unavailable" });

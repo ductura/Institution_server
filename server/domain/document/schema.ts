@@ -1165,7 +1165,14 @@ export const HARD_BREAK_BLOCKS = [
   "quote",
 ] as const;
 /** A value the printed work fills in (v5 §2.24): an atom with the name of the value only. */
-export const FIELD_KINDS = ["date", "chapter", "pageCount", "wordCount"] as const;
+export const FIELD_KINDS = [
+  "date",
+  "chapter",
+  "pageCount",
+  "wordCount",
+  "title",
+  "mentor",
+] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 export type FieldNode = { type: "field"; field: FieldKind };
 /** The blocks whose text may hold a `field`. */
