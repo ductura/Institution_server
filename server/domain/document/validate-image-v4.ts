@@ -12,6 +12,8 @@ import {
   COVER_FIELD_MAX,
   DOCUMENT_SCHEMA_VERSION_V5,
   IMAGE_ALIGNS,
+  IMAGE_GROUP_COLUMNS,
+  MAX_FIGURE_TEXT_CODE_POINTS,
   MAX_IMAGE_ALT_CODE_POINTS,
   isCrossReferenceTarget,
   isSourceId,
@@ -19,6 +21,7 @@ import {
   type ChartSource,
   type DocumentCover,
   type ImageCrop,
+  type ImageGroup,
   type ImageNode,
   type ImageNodeV5,
   type NodeId,
@@ -40,7 +43,8 @@ export const IMAGE_FIELDS = new Set([
   "title",
   "source",
 ]);
-export const IMAGE_FIELDS_V5 = new Set([...IMAGE_FIELDS, "alt", "wrap", "chartSource"]);
+export const IMAGE_FIELDS_V5 = new Set([...IMAGE_FIELDS, "alt", "wrap", "chartSource", "group"]);
+const GROUP_FIELDS = new Set(["id", "columns", "title"]);
 const CHART_SOURCE_FIELDS = new Set(["kind", "tableId", "tableSha256"]);
 const COVER_FIELDS = new Set(Object.keys(COVER_FIELD_MAX));
 const CROP_SIDES = ["bottom", "left", "right", "top"] as const;
@@ -101,7 +105,7 @@ function imageFieldsV5(
   raw: Raw,
   path: string,
   errors: ValidationError[],
-): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource"> {
+): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource" | "group"> {
   const alt = tidy(raw, "alt", path, MAX_IMAGE_ALT_CODE_POINTS, "IMAGE_ALT_INVALID", errors);
   // Text runs beside the image, on the side `align` leaves free: a centred
   // image leaves none, and one on a landscape page stands alone.
@@ -112,11 +116,40 @@ function imageFieldsV5(
   const chartSource = Object.hasOwn(raw, "chartSource")
     ? validateChartSource(raw.chartSource, `${path}.chartSource`, errors)
     : null;
+  const group = Object.hasOwn(raw, "group")
+    ? validateGroup(raw.group, `${path}.group`, errors)
+    : null;
+  // Text does not run beside an image of a group: the group is a grid.
+  if (group && hasWrap) errors.push({ path: `${path}.wrap`, code: "IMAGE_WRAP_INVALID" });
   return {
     ...alt,
     ...(hasWrap ? { wrap: true } : {}),
     ...(chartSource ? { chartSource } : {}),
+    ...(group ? { group } : {}),
   };
+}
+
+/** v5 §2.16: a closed object with the id of the figure, its columns and its title. */
+function validateGroup(value: unknown, path: string, errors: ValidationError[]): ImageGroup | null {
+  if (!isPlainObject(value)) {
+    errors.push({ path, code: "IMAGE_GROUP_INVALID" });
+    return null;
+  }
+  checkUnknownFields(value, GROUP_FIELDS, path, errors);
+  const { id, columns } = value;
+  if (!isSourceId(id) || !(IMAGE_GROUP_COLUMNS as readonly unknown[]).includes(columns)) {
+    errors.push({ path, code: "IMAGE_GROUP_INVALID" });
+    return null;
+  }
+  const title = tidy(
+    value,
+    "title",
+    path,
+    MAX_FIGURE_TEXT_CODE_POINTS,
+    "IMAGE_GROUP_INVALID",
+    errors,
+  );
+  return { id, columns: columns as ImageGroup["columns"], ...title };
 }
 
 /**

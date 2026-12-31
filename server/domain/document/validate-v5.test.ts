@@ -92,7 +92,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-33)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-34)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -126,6 +126,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "SECTION_VALUE_INVALID",
       "SECTION_RUNNING_INVALID",
       "CITATION_PURPOSE_INVALID",
+      "IMAGE_GROUP_INVALID",
     ]);
   });
 });

@@ -184,7 +184,8 @@ export function pagedBody(
       b.level <= 2 &&
       isIntroduction(b.runs.map((r) => r.text).join(""));
     if (intro) beforeIntro = false;
-    const landscape = (b.kind === "table" || b.kind === "image") && b.landscape;
+    const landscape =
+      (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
     const counter = beforeIntro ? (layout.romanFront ? "upperRoman" : null) : "decimal";
     if (first || intro || landscape !== section.landscape) {
       body[body.length - 1] = closeSection(

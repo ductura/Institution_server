@@ -135,6 +135,18 @@ function blockText(block: ExportBlock): BlockText {
       return { size: BODY_SIZE, lines: [plain(`${block.tex} (${block.number})`)], indent: 24 };
     case "pageBreak":
       return { size: BODY_SIZE, lines: [], indent: 0 };
+    case "imageGroup":
+      return {
+        size: BODY_SIZE,
+        lines: [
+          ...block.items.flatMap((item) => [
+            item.caption,
+            ...(item.source === undefined ? [] : [item.source]),
+          ]),
+          block.caption,
+        ].map(plain),
+        indent: 0,
+      };
     case "table": // The words around it; the table itself is drawn (table.ts).
     case "image":
       return {

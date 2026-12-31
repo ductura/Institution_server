@@ -1034,8 +1034,39 @@ export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: strin
 
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
-/** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
-export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
+/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource` and `group` (§2.4, §2.6, §2.7, §2.16). */
+export type ImageNodeV5 = ImageNode & {
+  alt?: string;
+  wrap?: true;
+  chartSource?: ChartSource;
+  group?: ImageGroup;
+};
+
+/** The columns a group of images is laid out in: 2x2, or three in a row. */
+export const IMAGE_GROUP_COLUMNS = [2, 3] as const;
+/**
+ * v5 §2.16: consecutive images with the same `id` are one figure, lettered (a),
+ * (b), (c) in the order of the document. The first of them gives the columns and
+ * the title of the figure; each image keeps its own title and source.
+ */
+export type ImageGroup = {
+  id: SourceId;
+  columns: (typeof IMAGE_GROUP_COLUMNS)[number];
+  title?: string;
+};
+
+/** Whether `node` is of the same figure as the block right before it. */
+export function continuesImageGroup(
+  previous: { type: string; group?: ImageGroup } | undefined,
+  node: { type: string; group?: ImageGroup },
+): boolean {
+  return (
+    previous?.type === "image" &&
+    node.type === "image" &&
+    node.group !== undefined &&
+    previous.group?.id === node.group.id
+  );
+}
 
 /** The lines of `underlineStyle` (v5 §3); a plain single line without a colour is `underline`. */
 export const UNDERLINE_STYLES = ["single", "double", "dotted", "dashed", "wavy"] as const;
