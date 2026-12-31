@@ -217,6 +217,27 @@ describe("column widths and image description (contract v5)", () => {
     entries(renderDocx(buildExportModel(v5(...nodes), LABELS, { kind: "legacy" }), COVER)).get(
       "word/document.xml",
     ) ?? "";
+  it("writes a line break inside its paragraph, heading and list item, a title in one line", () => {
+    const children = [
+      { type: "text", text: "Prvi", marks: [] },
+      { type: "hardBreak" },
+      { type: "text", text: "drugi", marks: ["bold"] },
+    ];
+    const nodes = [
+      { type: "heading", id: id(1), level: 1, children },
+      { type: "paragraph", id: id(2), children },
+      { type: "orderedItem", id: id(3), children },
+      { type: "quote", id: id(4), children },
+    ];
+    const body = xml(...nodes);
+    const broken = [...body.matchAll(/<w:p>(?:(?!<\/w:p>).)*?Prvi(?:(?!<\/w:p>).)*<\/w:p>/gsu)]
+      .map(([p]) => p)
+      .filter((p) => p.includes("<w:br/>"));
+    expect(broken).toHaveLength(4);
+    for (const p of broken) expect(p).toMatch(/Prvi<.*<w:br\/>.*>drugi</su);
+    expect(buildExportModel(v5(...nodes), LABELS, { kind: "legacy" }).title).toBe("Prvi drugi");
+  });
+
   const numbers = (text: string, tag: string) =>
     [...text.matchAll(new RegExp(`<w:${tag} w:w="(\\d+)"`, "g"))].map((m) => Number(m[1]));
 

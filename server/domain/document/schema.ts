@@ -1154,8 +1154,23 @@ export function markV5Type(mark: MarkV5): MarkV5Type {
 }
 
 export type TextNodeV5 = { type: "text"; text: string; marks: MarkV5[] };
+/** A line break inside a block (v5 §2.23): an atom without fields and marks. */
+export type HardBreakNode = { type: "hardBreak" };
+/** The blocks whose text may hold a `hardBreak`. */
+export const HARD_BREAK_BLOCKS = [
+  "paragraph",
+  "heading",
+  "bulletItem",
+  "orderedItem",
+  "quote",
+] as const;
 export type InlineNodeV5 =
-  TextNodeV5 | CitationNodeV5 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
+  | TextNodeV5
+  | CitationNodeV5
+  | FootnoteNodeV4
+  | CrossReferenceNode
+  | InlineFormulaNode
+  | HardBreakNode;
 
 export type ParagraphNodeV5 = {
   type: "paragraph";
@@ -1173,7 +1188,7 @@ export type HeadingNodeV5 = {
   level: HeadingLevel;
   layout?: BlockLayout;
   section?: DocumentSection;
-  children: TextNodeV5[];
+  children: (TextNodeV5 | HardBreakNode)[];
 };
 export type BulletItemNodeV5 = {
   type: "bulletItem";

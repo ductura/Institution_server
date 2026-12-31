@@ -82,7 +82,10 @@ type SnapshotFacts = {
 export type ExportSnapshotInput = SnapshotFacts & { citations: ExportCitations };
 
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
-type CapabilityMap = Record<Exclude<ExportNode["type"], "orderedItem">, ExportCapability> &
+type CapabilityMap = Record<
+  Exclude<ExportNode["type"], "orderedItem" | "hardBreak">,
+  ExportCapability
+> &
   Partial<Record<string, ExportCapability>>;
 
 type DeepReadonly<T> = T extends string ? T : { readonly [Key in keyof T]: DeepReadonly<T[Key]> };
@@ -118,11 +121,16 @@ const DOCX_CAPABILITIES = {
   citation: "omitted",
   footnote: "omitted",
   crossReference: "omitted",
+  hardBreak: "exported",
 } satisfies Record<ExportNode["type"], ExportCapability>;
 
-// `orderedItem` (v4 §2.2) is listed only for a document that has one, so the
-// frozen bytes and hash of every export without a numbered list stay as they were.
-const { orderedItem: ORDERED_ITEM_CAPABILITY, ...BASE_CAPABILITIES } = DOCX_CAPABILITIES;
+// `orderedItem` (v4 §2.2) and `hardBreak` (v5 §2.23) are listed only for a document that has one,
+// so the frozen bytes and hash of every other export stay as they were.
+const {
+  orderedItem: ORDERED_ITEM_CAPABILITY,
+  hardBreak: HARD_BREAK_CAPABILITY,
+  ...BASE_CAPABILITIES
+} = DOCX_CAPABILITIES;
 
 function capabilityMapFor(
   { nodes, schemaVersion }: RichDocument,
@@ -133,6 +141,7 @@ function capabilityMapFor(
   let hasTable = false;
   let hasImage = false;
   let hasFootnote = false;
+  let hasHardBreak = false;
   const pending: unknown[] = [...nodes];
   const visited = new WeakSet<object>();
   while (pending.length > 0) {
@@ -143,6 +152,7 @@ function capabilityMapFor(
     if ("type" in node && node.type === "table") hasTable = true;
     if ("type" in node && node.type === "image") hasImage = true;
     if ("type" in node && node.type === "footnote") hasFootnote = true;
+    if ("type" in node && node.type === "hardBreak") hasHardBreak = true;
     if (
       "type" in node &&
       typeof node.type === "string" &&
@@ -175,6 +185,7 @@ function capabilityMapFor(
     // UGOVOR-FUSNOTA-CONTENT: the writer prints footnotes as Word footnotes, from `content`
     // when there is one (v4 §3.3). Only a work with a footnote gets the new value.
     ...(hasFootnote ? { footnote: "exported" as const } : {}),
+    ...(hasHardBreak ? { hardBreak: HARD_BREAK_CAPABILITY } : {}),
     ...Object.fromEntries([...unknownTypes].map((type) => [type, "omitted"] as const)),
   };
 }

@@ -635,7 +635,9 @@ function coverOf(snapshot: ExportSnapshot): Expected[] {
     (node) => node.type === "heading" && node.level === 1,
   );
   const title =
-    firstTitle?.type === "heading" ? firstTitle.children.map((child) => child.text).join("") : "";
+    firstTitle?.type === "heading"
+      ? firstTitle.children.map((child) => (child.type === "text" ? child.text : " ")).join("")
+      : "";
   const lines = [
     cover.institution,
     cover.unit,
