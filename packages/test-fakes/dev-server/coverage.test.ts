@@ -4834,6 +4834,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.replay-moments.get": {
     request: { path: `/api/v1/works/${IDS.document}/replay-moments`, as: "nastavnik" },
   },
+  "work.rules-at-start.get": {
+    request: { path: `/api/v1/works/${IDS.document}/rules-at-start`, as: "nastavnik" },
+  },
   "work.version-notes.get": {
     request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },
   },

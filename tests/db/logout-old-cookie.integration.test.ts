@@ -112,6 +112,7 @@ import {
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
+  createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
@@ -1465,6 +1466,13 @@ const SESSION_ROUTES = {
   "work.replay-moments.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/replay-moments`,
+    body: () => undefined,
+    live: 404,
+  },
+  // R-155: the rules at the start of a work it may not read are 404, as a missing work.
+  "work.rules-at-start.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/rules-at-start`,
     body: () => undefined,
     live: 404,
   },
@@ -6724,6 +6732,7 @@ const FACTORIES = [
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
   "createReplayMomentsRoutesFor",
+  "createWorkRulesAtStartRoutesFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
   "createAiLevelRoutesFor",
@@ -7207,6 +7216,7 @@ const MOUNTED = [
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
   ...createReplayMomentsRoutesFor(databases.main),
+  ...createWorkRulesAtStartRoutesFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportChoiceRouteFor(databases.main),

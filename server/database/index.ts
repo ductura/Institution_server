@@ -1454,6 +1454,11 @@ export {
   type ReplayMoments,
 } from "./replay-moments/index.ts";
 export {
+  createWorkRulesAtStart,
+  type ReadWorkRulesAtStart,
+  type WorkRulesAtStart,
+} from "./work-rules-at-start/index.ts";
+export {
   createVersionNotes,
   isVersionNote,
   VERSION_NOTE_LIMIT,
