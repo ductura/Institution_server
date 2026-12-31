@@ -1142,6 +1142,31 @@
       "sha256": "a872a47bc81e78a270c0bb21a366f34279b5ee00194e7ebaa456a0c0f976ccf4"
     },
     {
+      "name": "v5-table-lines-and-note",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "right"],
+            "lineStyle": "noVertical",
+            "note": "* Podaci su izmi\u0161ljeni."
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22636f6c756d6e416c69676e73223a5b226c656674222c227269676874225d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c226c696e655374796c65223a226e6f566572746963616c222c226e6f7465223a222a20506f6461636920737520697a6d69c5a16c6a656e692e222c22726f7773223a5b5b2247726164222c225564696f225d2c5b224f73696a656b222c223132225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "dda99062c71f02e2b1df38d862057962bcb4c22adb0d04762cd3e0b922f3e13d"
+    },
+    {
       "name": "v5-list-styles",
       "value": {
         "schemaVersion": 5,
@@ -3552,6 +3577,50 @@
         ["$.nodes[1].section.gutter", "SECTION_VALUE_INVALID"],
         ["$.nodes[1].section.headers.default.left", "SECTION_RUNNING_INVALID"]
       ]
+    },
+    {
+      "name": "v5-table-full-lines-written",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "lineStyle": "all"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].lineStyle", "TABLE_LINE_STYLE_INVALID"]]
+    },
+    {
+      "name": "v5-table-note-of-two-lines",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "note": "Prvi\nDrugi"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].note", "TABLE_NOTE_INVALID"]]
     }
   ],
   "rejectedAsV4": [
@@ -4005,6 +4074,32 @@
       "errors": [
         ["$.nodes[0].section", "UNKNOWN_FIELD"],
         ["$.nodes[1].definition", "UNKNOWN_FIELD"]
+      ]
+    },
+    {
+      "name": "v4-table-lines-and-note",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "lineStyle": "noVertical",
+            "note": "Podaci su izmi\u0161ljeni."
+          }
+        ]
+      },
+      "errors": [
+        ["$.nodes[0].lineStyle", "UNKNOWN_FIELD"],
+        ["$.nodes[0].note", "UNKNOWN_FIELD"]
       ]
     }
   ]

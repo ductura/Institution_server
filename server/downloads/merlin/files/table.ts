@@ -50,6 +50,8 @@ export type TableLayout = {
   readonly offset?: number;
   readonly size: number;
   readonly line: number;
+  /** v5 §2.23: no lines beside the columns. */
+  readonly noVertical?: true;
 };
 
 const PAD = 4;
@@ -166,6 +168,7 @@ export function layoutTable(block: TableBlock, width: number, writer: Writer): T
       : {}),
     size,
     line: size * LINE_HEIGHT,
+    ...(block.lineStyle === "noVertical" ? { noVertical: true } : {}),
   };
 }
 
@@ -245,6 +248,7 @@ function drawPart(sheet: Sheet, table: TableLayout, writer: Writer, parts: reado
     const right = cell.x + cell.width;
     if (opens) stroke(cell.x, top, right, top);
     if (closes) stroke(cell.x, bottom, right, bottom);
+    if (table.noVertical) continue;
     if (cell.x === 0) stroke(0, top, 0, bottom);
     stroke(right, top, right, bottom);
   }

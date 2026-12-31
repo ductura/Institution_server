@@ -92,7 +92,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-33)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-35)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -126,6 +126,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "SECTION_VALUE_INVALID",
       "SECTION_RUNNING_INVALID",
       "CITATION_PURPOSE_INVALID",
+      "TABLE_LINE_STYLE_INVALID",
+      "TABLE_NOTE_INVALID",
     ]);
   });
 });
@@ -734,7 +736,36 @@ describe("where the text of a cell stands (§2.14, §2.15)", () => {
   });
 });
 
-describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15)", () => {
+describe("the lines and the note of a table (§2.23, §2.24)", () => {
+  const refuses = (look: object, field: string, code: string) =>
+    expect(errorsOf(doc(table(1, look)))).toEqual([[`$.nodes[0].${field}`, code]]);
+
+  it("takes the one other way to draw the lines, and never the full lines written out", () => {
+    accepts(doc(table(1, { lineStyle: "noVertical" })));
+    for (const lineStyle of ["all", "grid", "three", "novertical", "", null, 1, ["noVertical"]]) {
+      refuses({ lineStyle }, "lineStyle", "TABLE_LINE_STYLE_INVALID");
+    }
+  });
+
+  it("takes a note of one line, up to 1000 code points", () => {
+    for (const note of ["*", "* p < 0,05", "\u{1F600}".repeat(1000)]) {
+      accepts(doc(table(1, { note })));
+    }
+    for (const note of ["", " ", " a", "a ", "a\nb", "a\tb", "a".repeat(1001), null, 1, ["a"]]) {
+      refuses({ note }, "note", "TABLE_NOTE_INVALID");
+    }
+  });
+
+  it("judges both beside rows that are themselves invalid", () => {
+    expect(errorsOf(doc(table(1, { rows: [], lineStyle: "all", note: "" }))).sort()).toEqual([
+      ["$.nodes[0].lineStyle", "TABLE_LINE_STYLE_INVALID"],
+      ["$.nodes[0].note", "TABLE_NOTE_INVALID"],
+      ["$.nodes[0].rows", "TABLE_ROWS_INVALID"],
+    ]);
+  });
+});
+
+describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15, §2.23, §2.24)", () => {
   const ADDED: [object, string][] = [
     [image({ alt: "Graf" }), "alt"],
     [table(1, { columnWidths: [100] }), "columnWidths"],
@@ -743,6 +774,8 @@ describe("the optional fields together (§2.4 to §2.11, §2.14, §2.15)", () =>
     [table(1, { columnAligns: ["right"] }), "columnAligns"],
     [table(1, { verticalAlign: "center" }), "verticalAlign"],
     [table(1, { cellAligns: [{ row: 0, column: 0, vertical: "center" }] }), "cellAligns"],
+    [table(1, { lineStyle: "noVertical" }), "lineStyle"],
+    [table(1, { note: "Podaci su izmišljeni." }), "note"],
     [image({ wrap: true }), "wrap"],
     [image({ chartSource: chart }), "chartSource"],
   ];

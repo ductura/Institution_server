@@ -4,8 +4,7 @@
 // Google Docs read it, and no library is added.
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
-import type { TableLines } from "../../domain/index.ts";
-import { gridOf } from "./docx-table.ts";
+import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
 import type { ExportBlock, ExportModel, ExportRun, Layout } from "./model.ts";
 import {
   DEFINITION_PARENTS,
@@ -227,7 +226,7 @@ function tableCell(
   inHeader: boolean,
   bodyIndex: number,
   fills: ReadonlyMap<string, string>,
-  drawn: TableLines,
+  drawn: DrawnLines,
 ): string {
   const merge = b.merges.find(
     (m) => r >= m.row && r < m.row + m.rowSpan && c >= m.column && c < m.column + m.columnSpan,
@@ -244,7 +243,9 @@ function tableCell(
   const rowSpan = merge?.rowSpan ?? 1;
   const lines = [
     ...(r === 0 ? ["top"] : []),
-    ...((inHeader && rowSpan === 1) || r + rowSpan === b.rows.length ? ["bottom"] : []),
+    ...(drawn === "noVertical" || (inHeader && rowSpan === 1) || r + rowSpan === b.rows.length
+      ? ["bottom"]
+      : []),
   ];
   const border =
     drawn === "grid"
@@ -293,7 +294,8 @@ function tableXml(
   page: PageSetup,
 ): string {
   const captionBelow = page.captions?.table === "below";
-  const lines: TableLines = page.tableLines ?? "grid";
+  const lines = drawnLinesOf(b, page);
+  const under = textsUnder(b);
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
   ctx.tableCount += 1;
@@ -314,9 +316,7 @@ function tableXml(
   // with the caption below. LibreOffice then moves the whole table to the next page, so a longer one
   // breaks over the pages as in the DOCX; there is no way to keep only its last row with the caption.
   const own = captionBelow ? lead : {};
-  const withNext = captionBelow
-    ? whole || b.rows.length <= KEPT_ROWS
-    : whole && b.source !== undefined;
+  const withNext = captionBelow ? whole || b.rows.length <= KEPT_ROWS : whole && under.length > 0;
   const flow =
     (own.breakBefore ? ' fo:break-before="page"' : "") +
     (withNext ? ' fo:keep-with-next="always"' : "") +
@@ -361,12 +361,16 @@ function tableXml(
     (rows.head === "" ? "" : `<table:table-header-rows>${rows.head}</table:table-header-rows>`) +
     rows.body +
     "</table:table>" +
-    (captionBelow ? captionXml(ctx, b, b.source !== undefined) : "") +
-    (b.source
-      ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" })
-      : captionBelow
-        ? ""
-        : para(ctx, ""))
+    (captionBelow ? captionXml(ctx, b, under.length > 0) : "") +
+    under
+      .map((text, i) =>
+        para(ctx, span(ctx, plainRun(text)), {
+          parent: "Caption",
+          ...(i < under.length - 1 ? { props: ' fo:keep-with-next="always"' } : {}),
+        }),
+      )
+      .join("") +
+    (under.length > 0 || captionBelow ? "" : para(ctx, ""))
   );
 }
 

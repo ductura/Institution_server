@@ -152,7 +152,7 @@ function plainBlockOf(value: unknown): CompareBlock | null {
       const isRow = (row: unknown): row is string[] =>
         Array.isArray(row) && row.every((cell) => typeof cell === "string");
       return rows.every(isRow)
-        ? linesOf(value.title, ...rows.map((row) => row.join("\t")), value.source)
+        ? linesOf(value.title, ...rows.map((row) => row.join("\t")), value.note, value.source)
         : null;
     }
     case "formula":

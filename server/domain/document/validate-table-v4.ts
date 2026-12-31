@@ -15,9 +15,12 @@ import {
   MAX_FIGURE_TEXT_CODE_POINTS,
   MAX_TABLE_CELLS,
   MAX_TABLE_CELL_CODE_POINTS,
+  MAX_TABLE_NOTE_CODE_POINTS,
   MIN_COLUMN_WIDTH,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_LINE_STYLES,
   TABLE_LOOK_FIELDS,
+  TABLE_NOTE_FIELDS,
   type NodeId,
   type RichSchemaVersion,
   type TableCellFill,
@@ -49,6 +52,7 @@ export const TABLE_ADDED_FIELDS_V5 = [
   "columnWidths",
   ...TABLE_LOOK_FIELDS,
   ...TABLE_CELL_ALIGN_FIELDS,
+  ...TABLE_NOTE_FIELDS,
 ] as const;
 export const TABLE_FIELDS_V5 = new Set([...TABLE_FIELDS, ...TABLE_ADDED_FIELDS_V5]);
 const COLOR = /^#[0-9a-f]{6}$/;
@@ -120,6 +124,7 @@ export function validateTable(
   if (Object.hasOwn(raw, "headerFill") && !(header && isColor(raw.headerFill))) {
     errors.push({ path: `${path}.headerFill`, code: "TABLE_FILL_INVALID" });
   }
+  const own = version === DOCUMENT_SCHEMA_VERSION_V5 ? linesAndNote(raw, path, errors) : {};
   let merges: TableMerge[] | undefined;
   let cellFills: TableCellFill[] | undefined;
   let columnWidths: number[] | undefined;
@@ -155,7 +160,24 @@ export function validateTable(
     ...(merges ? { merges } : {}),
     ...(columnWidths ? { columnWidths } : {}),
     ...look,
+    ...own,
     ...texts,
+  };
+}
+
+/** v5 §2.23 and §2.24: neither depends on the rows. Lines of every row and column are the absence. */
+function linesAndNote(
+  raw: Raw,
+  path: string,
+  errors: ValidationError[],
+): Pick<TableLook, "lineStyle" | "note"> {
+  const lineStyle = TABLE_LINE_STYLES.find((style) => style === raw.lineStyle);
+  if (Object.hasOwn(raw, "lineStyle") && !lineStyle) {
+    errors.push({ path: `${path}.lineStyle`, code: "TABLE_LINE_STYLE_INVALID" });
+  }
+  return {
+    ...(lineStyle && { lineStyle }),
+    ...tidy(raw, "note", path, MAX_TABLE_NOTE_CODE_POINTS, "TABLE_NOTE_INVALID", errors),
   };
 }
 

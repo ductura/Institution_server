@@ -128,6 +128,18 @@ describe("a table in the PDF of the Merlin package", () => {
     expect(to).toBeCloseTo(LEFT + TEXT_WIDTH, 0);
   });
 
+  it("without vertical lines keeps those of the rows, and the note stands above the source (v5 §2.23, §2.24)", async () => {
+    const [page] = await pagesOf([
+      table({ lineStyle: "noVertical", note: "* p < 0,05", source: "vlastita obrada" }),
+    ]);
+    const { upright, level } = linesOf(page!);
+    expect(upright).toEqual([]);
+    expect(level).toHaveLength(4);
+    const note = word(page!, "* p < 0,05").y;
+    expect(note).toBeLessThan(word(page!, "Veljača").y);
+    expect(note).toBeGreaterThan(word(page!, "Izvor: vlastita obrada").y);
+  });
+
   it("has no line inside a merged area", async () => {
     const [page] = await pagesOf([
       table({

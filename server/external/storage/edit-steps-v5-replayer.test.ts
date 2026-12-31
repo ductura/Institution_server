@@ -13,6 +13,7 @@ import {
   REVISION_ZERO_V5_SHA256,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
+  TABLE_NOTE_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
   type JcsJsonValue,
@@ -550,6 +551,8 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
     [{ row: 0, column: 1, horizontal: "center" }],
     [{ row: 0, column: 0, vertical: "top" }],
   ],
+  ["lineStyle", TABLE, "noVertical", undefined],
+  ["note", TABLE, "Podaci su izmišljeni.", "* p < 0,05"],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
 ];
@@ -604,9 +607,13 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS],
   },
-  "the schema with every field": {
+  "the schema with the alignment of cells": {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
+  "the schema with every field": {
+    image: ["alt", "chartSource", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
   },
 };
 /** The attributes of an image as the first v5 schema wrote them. */

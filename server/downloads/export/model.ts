@@ -159,6 +159,10 @@ type BlockShape =
       readonly align?: "center" | "right";
       readonly rowHeights?: readonly number[];
       readonly columnAligns?: readonly ("left" | "center" | "right")[];
+      /** v5 §2.23: no lines between the columns and at the sides. */
+      readonly lineStyle?: "noVertical";
+      /** v5 §2.24: the text under the table, before its source. */
+      readonly note?: string;
       readonly source?: string;
     }
   | {
@@ -632,6 +636,8 @@ export function buildExportModel(
           ...("columnAligns" in node && node.columnAligns !== undefined
             ? { columnAligns: node.columnAligns }
             : {}),
+          ...("lineStyle" in node && node.lineStyle ? { lineStyle: node.lineStyle } : {}),
+          ...("note" in node && node.note ? { note: node.note } : {}),
           ...anchored(node.id, labels.table, tables),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });

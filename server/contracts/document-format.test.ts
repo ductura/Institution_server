@@ -38,6 +38,8 @@ describe("document/format-v5.json", () => {
       minTableColumnPercent: 5,
       tableAlignments: ["center", "right"],
       maxRowHeightPt: 400,
+      tableLineStyles: ["noVertical"],
+      maxTableNoteCodePoints: 1000,
       columnAlignments: ["left", "center", "right"],
       cellVerticalAlignments: ["top", "center", "bottom"],
       chartKinds: ["bar", "line"],

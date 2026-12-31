@@ -29,8 +29,8 @@ const cellPara = (
 const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
   `<w:p><w:pPr><w:pStyle w:val="Caption"/>${keepNext ? "<w:keepNext/>" : ""}</w:pPr>${b.seq ? numberedText(b.caption, b.seq, b.anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(b.caption)}</w:t></w:r>`}</w:p>`;
 
-const sourcePara = (text: string): string =>
-  `<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+const sourcePara = (text: string, keepNext = false): string =>
+  `<w:p><w:pPr><w:pStyle w:val="Caption"/>${keepNext ? "<w:keepNext/>" : ""}</w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
 const sum = (widths: readonly number[]): number => widths.reduce((all, width) => all + width, 0);
 
@@ -61,6 +61,20 @@ export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): 
 const line = (side: string): string =>
   `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
 
+/** The lines a table is drawn with: the three of the faculty have none between the columns either. */
+export type DrawnLines = TableLines | "noVertical";
+export const drawnLinesOf = (b: TableBlock, page: PageSetup): DrawnLines =>
+  page.tableLines === "three" ? "three" : (b.lineStyle ?? "grid");
+/** The texts under the table, its caption aside. */
+export const textsUnder = (b: TableBlock): string[] =>
+  [b.note, b.source].filter((text) => text !== undefined);
+
+const SIDES: Readonly<Record<DrawnLines, readonly string[]>> = {
+  grid: ["top", "left", "bottom", "right", "insideH", "insideV"],
+  noVertical: ["top", "bottom", "insideH"],
+  three: ["top", "bottom"],
+};
+
 /**
  * Table: columns, merged areas, fills and stripes, the lines. The caption is above, or below
  * where the faculty asks for it (NATPIS-SRV); the source is last. `whole`: a table that fits a page
@@ -68,7 +82,8 @@ const line = (side: string): string =>
  */
 export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup): string {
   const captionBelow = page.captions?.table === "below";
-  const lines: TableLines = page.tableLines ?? "grid";
+  const lines = drawnLinesOf(b, page);
+  const under = textsUnder(b);
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
   const fit = tableFitOf(b, grid, page);
@@ -90,7 +105,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
       // A whole table keeps each row with the next, and the last one with what stands under it. Word
       // lets go of a table taller than a page, which then goes on between its rows.
       const last = r === b.rows.length - 1;
-      const keepNext = last ? captionBelow || (whole && b.source !== undefined) : whole;
+      const keepNext = last ? captionBelow || (whole && under.length > 0) : whole;
       // The first row is never marked as whole: under a caption that stays with it LibreOffice can
       // leave out the row after it. Its paragraphs keep their lines together instead.
       const keep =
@@ -134,15 +149,12 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
-  const sides =
-    lines === "three"
-      ? ["top", "bottom"]
-      : ["top", "left", "bottom", "right", "insideH", "insideV"];
   return (
     (captionBelow ? "" : captionPara(b, true)) +
-    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/>${b.align ? `<w:jc w:val="${b.align}"/>` : ""}<w:tblBorders>${sides.map(line).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
-    (captionBelow ? captionPara(b, b.source !== undefined) : "") +
-    (b.source ? sourcePara(b.source) : captionBelow ? "" : "<w:p></w:p>")
+    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/>${b.align ? `<w:jc w:val="${b.align}"/>` : ""}<w:tblBorders>${SIDES[lines].map(line).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
+    (captionBelow ? captionPara(b, under.length > 0) : "") +
+    under.map((text, i) => sourcePara(text, i < under.length - 1)).join("") +
+    (under.length > 0 || captionBelow ? "" : "<w:p></w:p>")
   );
 }
 

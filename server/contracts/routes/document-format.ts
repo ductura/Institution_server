@@ -33,6 +33,10 @@ export type DocumentFormatV5 = {
   readonly tableAlignments: readonly string[];
   /** The largest of `rowHeights`, in points. */
   readonly maxRowHeightPt: number;
+  /** `lineStyle` of a table; without it the table has the lines of every row and column. */
+  readonly tableLineStyles: readonly string[];
+  /** Longest `note` under a table, in code points. */
+  readonly maxTableNoteCodePoints: number;
   readonly columnAlignments: readonly string[];
   /** Where the text of a cell stands; the whole table takes any but the first, which is what absence means. */
   readonly cellVerticalAlignments: readonly string[];
@@ -129,6 +133,7 @@ const KEYS = [
   "maxSourceEditionCodePoints",
   "maxSourceSeriesCodePoints",
   "maxSourceTranslators",
+  "maxTableNoteCodePoints",
   "minColumnWidth",
   "minTableColumnPercent",
   "minTableWidthPercent",
@@ -147,6 +152,7 @@ const KEYS = [
   "sourceTypeFields",
   "stepFormat",
   "tableAlignments",
+  "tableLineStyles",
   "underlineStyles",
 ].join(",");
 
@@ -242,6 +248,8 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     minTableColumnPercent: count("minTableColumnPercent", 1),
     tableAlignments: words("tableAlignments"),
     maxRowHeightPt: count("maxRowHeightPt", 1),
+    tableLineStyles: names(value.tableLineStyles, "tableLineStyles"),
+    maxTableNoteCodePoints: count("maxTableNoteCodePoints", 1),
     columnAlignments: words("columnAlignments"),
     cellVerticalAlignments: words("cellVerticalAlignments"),
     chartKinds: words("chartKinds"),
