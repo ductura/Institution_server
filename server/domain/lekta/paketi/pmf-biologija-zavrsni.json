@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-biologija-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
-      "sha256": "a2ce39b5218e4b1d4c8575b47bd059a15734db3122f6cca7cee91b4fd5b51885",
+      "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
+      "sha256": "3ba93aa3578f4d4e7eaac456dc076411ad2808d60523a5a15a2b7e7ab3615ee6",
       "sourceId": "pmf-biol-upute-zavrsni-2024"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
         "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
       },
       "ruleId": "pmf-biologija-zavrsni--paper-size",
@@ -50,7 +50,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
         "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
       },
       "ruleId": "pmf-biologija-zavrsni--line-spacing",
@@ -73,7 +73,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
         "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
       },
       "ruleId": "pmf-biologija-zavrsni--font-size",
@@ -98,7 +98,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
         "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
       },
       "ruleId": "pmf-biologija-zavrsni--margins",
@@ -118,7 +118,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
         "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
       },
       "ruleId": "pmf-biologija-zavrsni--page-numbers",
@@ -138,7 +138,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
         "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
       },
       "ruleId": "pmf-biologija-zavrsni--page-number-start-at-intro",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.txt",
         "lokator": "PDF str. 2, odjeljak 2. Izrada završnog rada"
       },
       "ruleId": "pmf-biologija-zavrsni--page-count",

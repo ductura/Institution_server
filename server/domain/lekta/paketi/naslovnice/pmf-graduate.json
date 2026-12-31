@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pmf-graduate",
@@ -89,13 +89,13 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
-      "sha256": "5ca42167f80ca3f7f1a02468152774efa4000a6565870ad6798f478c995a9dfa",
+      "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.txt",
+      "sha256": "b2f2afac42c8c3e65a4a60afa5cc26dc80d7d68e2f2e9592c011c841ea7bed27",
       "sourceId": "pmf-geol-upute-diplomski-2024"
     },
     {
-      "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
-      "sha256": "ee15276e21d30ee18c921eed75a144a111a51e913f411047b7d122ab67bbc641",
+      "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.txt",
+      "sha256": "3c95b00604c43b4fa4decf01265ffe3d5325d08b307136f4815bfc5768c2a18a",
       "sourceId": "pmf-biol-upute-diplomski-2026"
     }
   ],

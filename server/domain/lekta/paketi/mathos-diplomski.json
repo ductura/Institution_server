@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "mathos",
   "profil": "mathos-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
-      "sha256": "ac7fb707920ca89d618e4ff8ac19ea698f76adb3b75ea79947f36ca2a8c3ff57",
+      "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.txt",
+      "sha256": "585f95ee64796a20676d98335373cb456642daf0a8c7c0efdc160ed14483dfe4",
       "sourceId": "mathos-pravilnik-diplomski-2023"
     },
     {
@@ -35,7 +35,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
       },
       "ruleId": "mathos-diplomski--toc",
@@ -105,7 +105,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog 1 (Upute za izradu završnog rada), I. Osnovne cjeline"
       },
       "ruleId": "mathos-diplomski--required-sections",
@@ -197,7 +197,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog 1 (Upute za izradu diplomskog rada), II. Izgled diplomskog rada"
       },
       "ruleId": "mathos-diplomski--element-caption-rules",
@@ -217,7 +217,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog 1 (Upute za izradu diplomskog rada), II. Izgled diplomskog rada"
       },
       "ruleId": "mathos-diplomski--element-sources",
@@ -237,7 +237,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/mathos/mathos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog 1 (Upute za izradu diplomskog rada), II. Izgled diplomskog rada"
       },
       "ruleId": "mathos-diplomski--quote-locator",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pravo-final",
@@ -114,8 +114,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
-      "sha256": "1917a74d113d9b60dd5873958406be1317447ab55736df6d238b0253c1fb5959",
+      "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
+      "sha256": "ebb9aa281a820dc5d858d38b45fcf538faa07528b41f6da3d8b785604bdaad53",
       "sourceId": "pravo-upute-oblikovanje-2024"
     }
   ],

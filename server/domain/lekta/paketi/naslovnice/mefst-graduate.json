@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "mefst-graduate",
@@ -100,8 +100,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
-      "sha256": "cf9fae26b6356a4cfd8fec89e423c68ad04ee166acd102ec410c728e1c5f5544",
+      "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.txt",
+      "sha256": "70fe372cd1629117b55c8e1a860c0b07469cf858f9249b2f0f4b69983c5a7367",
       "sourceId": "mefst-uputa-diplomski-2021"
     }
   ],

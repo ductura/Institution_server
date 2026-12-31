@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-germanistika-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
-      "sha256": "00ad15be8d8a95b0dd3f66fa1ee2f8bce54b11e9c2864499b4c2c51124680dbf",
+      "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
+      "sha256": "c34b749961e45c0d58d5de6fce4ddf5a26ddc4181ee1f760de3ce53cbecdbb8d",
       "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
       },
       "ruleId": "unizd-germanistika-zavrsni--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
       },
       "ruleId": "unizd-germanistika-zavrsni--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
       },
       "ruleId": "unizd-germanistika-zavrsni--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
       },
       "ruleId": "unizd-germanistika-zavrsni--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
       },
       "ruleId": "unizd-germanistika-zavrsni--paper-size",
@@ -141,7 +141,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
       },
       "ruleId": "unizd-germanistika-zavrsni--footnote-size",
@@ -163,7 +163,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Članak 5., st. 4"
       },
       "ruleId": "unizd-germanistika-zavrsni--page-count",
@@ -183,7 +183,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2, Internetski izvori"
       },
       "ruleId": "unizd-germanistika-zavrsni--access-date",
@@ -215,7 +215,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.txt",
         "lokator": "Prilog 2"
       },
       "ruleId": "unizd-germanistika-zavrsni--required-sections",

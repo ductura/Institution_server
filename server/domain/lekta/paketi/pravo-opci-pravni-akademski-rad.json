@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-opci-pravni-akademski-rad",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
-      "sha256": "1917a74d113d9b60dd5873958406be1317447ab55736df6d238b0253c1fb5959",
+      "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
+      "sha256": "ebb9aa281a820dc5d858d38b45fcf538faa07528b41f6da3d8b785604bdaad53",
       "sourceId": "pravo-upute-oblikovanje-2024"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--font",
@@ -53,7 +53,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--line-spacing",
@@ -111,7 +111,7 @@
       "vrijednost": "pravo-fusnote",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 5. Navodenje bibliografskih podataka (citiranje)"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--citation-style",
@@ -171,7 +171,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--required-sections",
@@ -192,7 +192,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--footnote-font",
@@ -213,7 +213,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--footnote-size",
@@ -232,7 +232,7 @@
       "vrijednost": 1,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--footnote-spacing",
@@ -251,7 +251,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--justify",
@@ -271,7 +271,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "odjeljak 4. Oblikovanje i uredenje teksta"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--page-numbers",
@@ -303,7 +303,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.txt",
         "lokator": "str. 1 (uvod: upute su preporuka, mentor ima prvenstvo), str. 5 (odjeljak 5. i 6.1.), str. 10-11 (6.2. op. cit. i ibid.)"
       },
       "ruleId": "pravo-opci-pravni-akademski-rad--legal-footnote-repair-rules",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "kbfst",
   "profil": "kbfst-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
-      "sha256": "034da6709d5d00cb5ee819a2ada03269f895df5079fe99ed463f2e640f05001c",
+      "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.txt",
+      "sha256": "c69ac87e3061e194d205e3523deec71c72aa5e93a90cee2caffdee93a2b6e602",
       "sourceId": "kbfst-pravilnik-pds-izmjene-2022"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.txt",
         "lokator": "PDF str. 19, Pojedinosti o tehnickim postavkama pisanoga licencijatskog/doktorskog rada"
       },
       "ruleId": "kbfst-doktorski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.txt",
         "lokator": "PDF str. 19, Pojedinosti o tehnickim postavkama pisanoga licencijatskog/doktorskog rada"
       },
       "ruleId": "kbfst-doktorski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.txt",
         "lokator": "PDF str. 19, Pojedinosti o tehnickim postavkama pisanoga licencijatskog/doktorskog rada"
       },
       "ruleId": "kbfst-doktorski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.txt",
         "lokator": "PDF str. 19, Pojedinosti o tehnickim postavkama pisanoga licencijatskog/doktorskog rada"
       },
       "ruleId": "kbfst-doktorski--toc",
@@ -116,7 +116,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
+        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.txt",
         "lokator": "Članak 36(5)"
       },
       "ruleId": "kbfst-doktorski--char-count",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "agr-doctoral",
@@ -91,8 +91,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/agr/agr-upute-doktorski-2026.pdf",
-      "sha256": "7d88702516094d932f4eac67a91bf49d8119c214cc6aa56f03954b4e9bcd0f4c",
+      "datoteka": "data/sources/agr/agr-upute-doktorski-2026.txt",
+      "sha256": "0eec910959b29f4cf775be2c958f1ae1b0b50aea1ec190bc38e8f28b2c3428d0",
       "sourceId": "agr-upute-doktorski-2026"
     }
   ],

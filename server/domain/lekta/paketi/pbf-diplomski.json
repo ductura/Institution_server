@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pbf",
   "profil": "pbf-diplomski",
@@ -10,15 +10,15 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pbf/drafts/pbf.json",
-      "sha256": "56dee479633ee9035e1c557eb4f1ac158d252ec33f2e222b7b767fc265da4869"
+      "sha256": "3ee9353b7b34497e8ee0db0f8997e04937379b2bddbeca13fd0c51ae41fed4be"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
-      "sha256": "86cfde9d825c1f68330a1a24c213b74e24f408e3d2d845329ef7433582510860",
+      "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
+      "sha256": "35004a1560f003ac1ea7699fe81b3e70ab3091a694e4ceb6b5a311917e1b57c9",
       "sourceId": "pbf-upute-diplomski-2018"
     },
     {
@@ -27,8 +27,8 @@
       "sourceId": "pbf-predlozak-diplomski-2026"
     },
     {
-      "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.docx",
-      "sha256": "3ce7686f5c2a4bbffc2897f980993f05753e08af881de555c455b6846f05780c",
+      "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.txt",
+      "sha256": "c87d00f2763e26b9342f05bf0191d39a66513062b04a834b797dc03646438ec1",
       "sourceId": "pbf-upute-diplomski-2025"
     }
   ],
@@ -42,7 +42,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
       },
       "ruleId": "pbf-diplomski--font",
@@ -62,7 +62,7 @@
       "vrijednost": 12,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
       },
       "ruleId": "pbf-diplomski--font-size",
@@ -82,7 +82,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
       },
       "ruleId": "pbf-diplomski--line-spacing",
@@ -102,7 +102,7 @@
       "vrijednost": "A4",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
       },
       "ruleId": "pbf-diplomski--paper-size",
@@ -122,7 +122,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.3. Numeracija stranica i oznacavanje poglavlja"
       },
       "ruleId": "pbf-diplomski--page-numbers",
@@ -142,7 +142,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.2. Uvodne stranice"
       },
       "ruleId": "pbf-diplomski--toc",
@@ -172,7 +172,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.4. Glavni dijelovi diplomskog rada"
       },
       "ruleId": "pbf-diplomski--required-sections",
@@ -195,7 +195,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.1. Jezik i obrada teksta"
       },
       "ruleId": "pbf-diplomski--page-count",
@@ -215,7 +215,7 @@
       "vrijednost": "harvard",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.7. Citiranje literaturnih navoda"
       },
       "ruleId": "pbf-diplomski--citation-style",
@@ -237,7 +237,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.2. Uvodne stranice"
       },
       "ruleId": "pbf-diplomski--abstract-length",
@@ -260,7 +260,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.2. Uvodne stranice"
       },
       "ruleId": "pbf-diplomski--keywords",
@@ -285,7 +285,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.5. Tablice i slike"
       },
       "ruleId": "pbf-diplomski--element-caption-rules",
@@ -305,7 +305,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.txt",
         "lokator": "odjeljak 5.5. Tablice i slike"
       },
       "ruleId": "pbf-diplomski--element-sources",
@@ -434,7 +434,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.docx",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.txt",
         "lokator": "odjeljak Pisanje diplomskog rada"
       },
       "ruleId": "pbf-diplomski--margins-2026",
@@ -581,7 +581,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.docx",
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2025.txt",
         "lokator": "odjeljak Pisanje diplomskog rada"
       },
       "ruleId": "pbf-diplomski--required-sections-2026",

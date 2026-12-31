@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-umjetnost-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
-      "sha256": "e10113ff0d155a61d73928d06cb7d8bbfaf68dcfd5133338f8a247c870efa398",
+      "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
+      "sha256": "5519fc19ba34858c0da4c336b20d203e03b182cd08dc85e2d47bc441ed64e841",
       "sourceId": "unidu-umjetnost-naputak-zavrsni"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje, str. 5"
       },
       "ruleId": "unidu-umjetnost-zavrsni--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje, str. 5"
       },
       "ruleId": "unidu-umjetnost-zavrsni--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje, str. 5"
       },
       "ruleId": "unidu-umjetnost-zavrsni--line-spacing",
@@ -98,7 +98,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje, str. 5"
       },
       "ruleId": "unidu-umjetnost-zavrsni--font",
@@ -120,7 +120,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje, str. 5"
       },
       "ruleId": "unidu-umjetnost-zavrsni--font-size",
@@ -140,7 +140,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje, str. 5"
       },
       "ruleId": "unidu-umjetnost-zavrsni--justify",
@@ -160,7 +160,7 @@
       "vrijednost": "chicago-notes",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "III. Upute za navodjenje bibliografskih i drugih izvora (str. 6)"
       },
       "ruleId": "unidu-umjetnost-zavrsni--citation-style",
@@ -184,7 +184,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje (str. 6)"
       },
       "ruleId": "unidu-umjetnost-zavrsni--element-caption-figure",
@@ -208,7 +208,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.II. Tehnicko uredjivanje (str. 6)"
       },
       "ruleId": "unidu-umjetnost-zavrsni--element-caption-table",
@@ -273,7 +273,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.txt",
         "lokator": "II.I Elementi rada (str. 4)"
       },
       "ruleId": "unidu-umjetnost-zavrsni--required-sections",

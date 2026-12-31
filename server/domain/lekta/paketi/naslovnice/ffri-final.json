@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ffri-final",
@@ -87,8 +87,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2023.pdf",
-      "sha256": "2d71ac3835d49f3108e477cc56adc062b0cf454b4522fefb0dd13e764d1cb277",
+      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2023.txt",
+      "sha256": "29badbf0ff81405d2928ee9250ea75965898b3af6d75e4747e4d4894832c9ccc",
       "sourceId": "ffri-pravilnik-zavrsni-2023"
     }
   ],

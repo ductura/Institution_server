@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vsite",
   "profil": "vsite-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
-      "sha256": "4523f350c793035ba86a01c216e0c7321377b4e8b57e6bc83af6b59f84ff75ff",
+      "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.txt",
+      "sha256": "3f8cd2804f49e2bb083a3247ad9b19e6bf1b6ee40b74ce3608bd282b99501a24",
       "sourceId": "vsite-pravilnik-2023"
     }
   ],
@@ -33,7 +33,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "str. 2 (Članak 7. st. 2)"
       },
       "ruleId": "vsite-diplomski--page-count",
@@ -53,7 +53,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "str. 2 (Članak 7. st. 2)"
       },
       "ruleId": "vsite-diplomski--toc",
@@ -81,7 +81,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Članak 7., st. 2."
       },
       "ruleId": "vsite-diplomski--required-sections",
@@ -103,7 +103,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.txt",
         "lokator": "Članak 7., st. 2."
       },
       "ruleId": "vsite-diplomski--abstract-length",

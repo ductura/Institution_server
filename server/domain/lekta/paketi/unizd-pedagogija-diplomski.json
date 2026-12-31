@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-pedagogija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
-      "sha256": "380e2f937442f9fd06470b6f03f23b28dbd957b32df38405e0681d3647903ac1",
+      "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
+      "sha256": "ccb2472ebce50f262ddfb12211cbccdaa0f1326ee063cd48a9e2b874eb2791ca",
       "sourceId": "unizd-pedagogija-upute-2019"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "Upute, oblikovanje"
       },
       "ruleId": "unizd-pedagogija-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "Upute, oblikovanje"
       },
       "ruleId": "unizd-pedagogija-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "Upute, oblikovanje"
       },
       "ruleId": "unizd-pedagogija-diplomski--line-spacing",
@@ -97,7 +97,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "Upute, oblikovanje"
       },
       "ruleId": "unizd-pedagogija-diplomski--margins",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "Upute, oblikovanje"
       },
       "ruleId": "unizd-pedagogija-diplomski--justify",
@@ -137,7 +137,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "Upute, citiranje"
       },
       "ruleId": "unizd-pedagogija-diplomski--citation-style",
@@ -160,7 +160,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "str. 4 (odjeljak 7. Popis literature)"
       },
       "ruleId": "unizd-pedagogija-diplomski--bibliography-rules",
@@ -182,7 +182,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "str. 7 (tablica Uputa/Primjer, citiranje)"
       },
       "ruleId": "unizd-pedagogija-diplomski--citation-sync-rules",
@@ -216,7 +216,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "str. 3 (odjeljak 1. Okvirna struktura diplomskog rada)"
       },
       "ruleId": "unizd-pedagogija-diplomski--required-section-rules",
@@ -243,7 +243,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "str. 3 (odjeljak 3. Sadrzaj)"
       },
       "ruleId": "unizd-pedagogija-diplomski--section-surgery-rules",
@@ -274,7 +274,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "str. 6 (odjeljak 11. Opce upute)"
       },
       "ruleId": "unizd-pedagogija-diplomski--element-caption-rules",
@@ -295,7 +295,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "11. Opće upute"
       },
       "ruleId": "unizd-pedagogija-diplomski--page-count",
@@ -317,7 +317,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "10. Sažetak i Ključne riječi/Summary & Key words"
       },
       "ruleId": "unizd-pedagogija-diplomski--keywords",
@@ -339,7 +339,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "10. Sažetak i Ključne riječi/Summary & Key words"
       },
       "ruleId": "unizd-pedagogija-diplomski--abstract-length",
@@ -359,7 +359,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "11. Opće upute"
       },
       "ruleId": "unizd-pedagogija-diplomski--element-sources",
@@ -379,7 +379,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "7. Popis literature"
       },
       "ruleId": "unizd-pedagogija-diplomski--access-date",
@@ -399,7 +399,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "11. Opće upute"
       },
       "ruleId": "unizd-pedagogija-diplomski--quote-locator",
@@ -432,7 +432,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.txt",
         "lokator": "1. Okvirna struktura diplomskog rada"
       },
       "ruleId": "unizd-pedagogija-diplomski--required-sections",

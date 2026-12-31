@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "algebra",
   "profil": "algebra-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/algebra/algebra-pravilnik-2026-hr.pdf",
-      "sha256": "e9ca604d0591b5401e655b59a9bd7b625b460d6b677dcfd7af5e342d3232846e",
+      "datoteka": "data/sources/algebra/algebra-pravilnik-2026-hr.txt",
+      "sha256": "5fb5d0df46f29b9d41b5763dc83b21fcc8bc94e0363905f37ecf82225ef12201",
       "sourceId": "algebra-pravilnik-radovi-2026"
     },
     {
-      "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
-      "sha256": "0e34f2044d0f533e40ca4787df1d4d36db5007ec092a99e2f4bae4495b7d1dae",
+      "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
+      "sha256": "37ce12e2198d984f4c5c664ca23802c68c4528681655748366c13548596f93eb",
       "sourceId": "algebra-diplomski-predlozak-2017-wayback"
     }
   ],
@@ -38,7 +38,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-pravilnik-2026-hr.pdf",
+        "datoteka": "data/sources/algebra/algebra-pravilnik-2026-hr.txt",
         "lokator": "Poglavlje 6. (Izrada završnog, diplomskog odnosno specijalističkog rada), stavak 4. odnosno 5."
       },
       "ruleId": "algebra-diplomski--word-count",
@@ -60,7 +60,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
       },
       "ruleId": "algebra-diplomski--font",
@@ -80,7 +80,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
       },
       "ruleId": "algebra-diplomski--font-size",
@@ -98,7 +98,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
       },
       "ruleId": "algebra-diplomski--line-spacing",
@@ -116,7 +116,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
       },
       "ruleId": "algebra-diplomski--justify",
@@ -134,7 +134,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
       },
       "ruleId": "algebra-diplomski--paper-size",
@@ -157,7 +157,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
       },
       "ruleId": "algebra-diplomski--margins",
@@ -179,7 +179,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "abstract-length"
       },
       "ruleId": "algebra-diplomski--abstract-length",
@@ -201,7 +201,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "heading-rules"
       },
       "ruleId": "algebra-diplomski--heading-rules",
@@ -225,7 +225,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.txt",
         "lokator": "element-caption-rules"
       },
       "ruleId": "algebra-diplomski--element-caption-rules-figure",

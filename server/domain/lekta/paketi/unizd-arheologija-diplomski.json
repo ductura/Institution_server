@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-arheologija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
-      "sha256": "725a5fda8628067c100a56419ac8a6f33bbdaf8a0d052fad3752540f1aa8f376",
+      "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
+      "sha256": "f7daefa4b41e9611ed712dd9d97d2c3c785fff8341bdc2acf497e280c79a4fdc",
       "sourceId": "unizd-arheologija-pravilnik-diplomski-2016"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Clanak 7 (diplomski)"
       },
       "ruleId": "unizd-arheologija-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Clanak 7 (diplomski)"
       },
       "ruleId": "unizd-arheologija-diplomski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Clanak 7 (diplomski)"
       },
       "ruleId": "unizd-arheologija-diplomski--justify",
@@ -97,7 +97,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Clanak 7"
       },
       "ruleId": "unizd-arheologija-diplomski--font",
@@ -117,7 +117,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Clanak 7"
       },
       "ruleId": "unizd-arheologija-diplomski--font-size",
@@ -135,7 +135,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Clanak 7"
       },
       "ruleId": "unizd-arheologija-diplomski--line-spacing",
@@ -155,7 +155,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Članak 7 (Izgled diplomskog rada)"
       },
       "ruleId": "unizd-arheologija-diplomski--heading-rules",
@@ -181,7 +181,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.txt",
         "lokator": "Članak 8 (Struktura rada)"
       },
       "ruleId": "unizd-arheologija-diplomski--required-sections",

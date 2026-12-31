@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fer",
   "profil": "fer-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
-      "sha256": "853f096a6496ccb2a838f46bbf26a78bd57c0ca841cc7702261f2e4acfa4a188",
+      "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
+      "sha256": "d053c6069378434e37d6c5b86cab419b7ecc9cd2d65ff6d4e4afd713d2eb07a7",
       "sourceId": "fer-upute-diplomski-zemris"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "odjeljak 3.1. Format stranice"
       },
       "ruleId": "fer-diplomski--paper-size",
@@ -48,7 +48,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "odjeljak 3.1. Format stranice"
       },
       "ruleId": "fer-diplomski--page-numbers",
@@ -68,7 +68,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "odjeljak 3.3. Tekst poglavlja"
       },
       "ruleId": "fer-diplomski--font",
@@ -88,7 +88,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "odjeljak 3.3. Tekst poglavlja"
       },
       "ruleId": "fer-diplomski--font-size",
@@ -106,7 +106,7 @@
       "vrijednost": 1.2,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "odjeljak 3.3. Tekst poglavlja"
       },
       "ruleId": "fer-diplomski--line-spacing",
@@ -129,7 +129,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "odjeljak 3.1. Format stranice"
       },
       "ruleId": "fer-diplomski--margins",
@@ -147,7 +147,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "odjeljak 3.8. Pozivanje na literaturu"
       },
       "ruleId": "fer-diplomski--citation-style",
@@ -172,7 +172,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "SADRZAJ"
       },
       "ruleId": "fer-diplomski--required-sections",
@@ -190,7 +190,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "justify"
       },
       "ruleId": "fer-diplomski--justify",
@@ -215,7 +215,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "element-caption-rules"
       },
       "ruleId": "fer-diplomski--element-caption-rules",
@@ -237,7 +237,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "heading-rules"
       },
       "ruleId": "fer-diplomski--heading-rules",
@@ -259,7 +259,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "keywords"
       },
       "ruleId": "fer-diplomski--keywords",
@@ -279,7 +279,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.txt",
         "lokator": "access-date"
       },
       "ruleId": "fer-diplomski--access-date",

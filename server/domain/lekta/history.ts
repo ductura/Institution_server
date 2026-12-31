@@ -33,6 +33,8 @@ export type LektaPastRelease = {
   readonly next: string;
   /** SHA-256 of the rules of all profiles of this release (scripts/lekta-povijest.ts). */
   readonly sha256: string;
+  /** The source documents the next release only stored in another format: its path, then the path here. */
+  readonly documents?: Readonly<Record<string, string>>;
   readonly profiles: Readonly<Record<string, LektaPastProfile>>;
 };
 
@@ -42,13 +44,28 @@ export const LEKTA_FIRST_RELEASE = "272ea0f90c42";
 /** The releases before the one in paketi/, oldest first. */
 export const LEKTA_HISTORY = history as unknown as readonly LektaPastRelease[];
 
+/** The rules with the paths of their source documents as they were in the older release. */
+export function withPastDocuments<T extends Pick<LektaRules, "pravila">>(
+  rules: T,
+  documents: Readonly<Record<string, string>> | undefined,
+): T {
+  if (documents === undefined) return rules;
+  const pravila = rules.pravila.map((rule) => {
+    const { datoteka } = rule.izvor;
+    const was = Object.hasOwn(documents, datoteka) ? documents[datoteka] : undefined;
+    return was === undefined ? rule : { ...rule, izvor: { ...rule.izvor, datoteka: was } };
+  });
+  return { ...rules, pravila };
+}
+
 /** The rules of a profile in the older release, from those of the next one. */
 export function pastRules(
-  next: LektaRules | null,
-  release: Pick<LektaPastRelease, "packageVersion">,
+  following: LektaRules | null,
+  release: Pick<LektaPastRelease, "packageVersion" | "documents">,
   past: LektaPastProfile | undefined,
 ): LektaRules | null {
   if (past === null) return null;
+  const next = following === null ? null : withPastDocuments(following, release.documents);
   const { packageVersion } = release;
   if (past === undefined) return next === null ? null : { ...next, packageVersion };
   const added = new Set(past.added);

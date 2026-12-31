@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "vub-graduate",
@@ -92,8 +92,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/vub/vub.pdf",
-      "sha256": "bd6702cb3ca775fb6f967f0a684f99cea9f48b15c05b1b82993ce0f95ad10773",
+      "datoteka": "data/sources/vub/vub.txt",
+      "sha256": "e14709ee2ab2748ab64aa0e982371dbbdea8cf203c1266bfefbbf75cf0b8ee9d",
       "sourceId": "vub-upute-diplomski-2025"
     }
   ],

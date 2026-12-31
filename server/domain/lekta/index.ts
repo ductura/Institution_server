@@ -27,6 +27,7 @@ export {
   lektaRulesFrom,
   lektaRulesOf,
   pastRules,
+  withPastDocuments,
   type LektaPastProfile,
   type LektaPastRelease,
   type LektaRules,

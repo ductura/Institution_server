@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ftrr",
   "profil": "ftrr-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
-      "sha256": "022952e068eb6cfc45cfad4300a99c64f2f11200a8623e6656894d5300d46bdf",
+      "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
+      "sha256": "5fbc9fe754f260af4637d3e4547343c7229f3705406857a6c499447ee59c467c",
       "sourceId": "ftrr-pravilnik-zavrsni-diplomski"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "Clanak 29., stavak 2"
       },
       "ruleId": "ftrr-zavrsni--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "Clanak 29., stavak 2"
       },
       "ruleId": "ftrr-zavrsni--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "Clanak 29., stavak 2"
       },
       "ruleId": "ftrr-zavrsni--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "Clanak 29., stavak 2"
       },
       "ruleId": "ftrr-zavrsni--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "Clanak 12., stavak 1"
       },
       "ruleId": "ftrr-zavrsni--paper-size",
@@ -142,7 +142,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "čl. 12. st. 3"
       },
       "ruleId": "ftrr-zavrsni--page-count",
@@ -166,7 +166,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "čl. 12. st. 2."
       },
       "ruleId": "ftrr-zavrsni--abstract-length",
@@ -189,7 +189,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "čl. 12. st. 2."
       },
       "ruleId": "ftrr-zavrsni--keywords",
@@ -209,7 +209,7 @@
       "vrijednost": "hr+foreign",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "Članak 12. st. 2., PDF str. 7"
       },
       "ruleId": "ftrr-zavrsni--keyword-languages",
@@ -229,7 +229,7 @@
       "vrijednost": "harvard",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "čl. 23. st. 1."
       },
       "ruleId": "ftrr-zavrsni--citation-style",
@@ -254,7 +254,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "čl. 24. st. 5."
       },
       "ruleId": "ftrr-zavrsni--element-caption-rules",
@@ -274,7 +274,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "čl. 23. st. 2."
       },
       "ruleId": "ftrr-zavrsni--element-sources",
@@ -296,7 +296,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.txt",
         "lokator": "čl. 18. st. 2."
       },
       "ruleId": "ftrr-zavrsni--heading-rules",

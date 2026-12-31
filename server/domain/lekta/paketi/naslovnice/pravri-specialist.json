@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pravri-specialist",
@@ -76,8 +76,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
-      "sha256": "1943a0cbb283419c152c8d42da42080384c73297d2f69ea643ce1251d74b1e08",
+      "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.txt",
+      "sha256": "2ac6461f210e507ea4adea4a4234f91f6bb28ec0748e6445946c3a1a5a169614",
       "sourceId": "pravri-upute-radovi-2023"
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "ferit-final",
@@ -107,8 +107,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
-      "sha256": "e0d591463e3e452f77ddec8d9f66c25a834acc573f7b4ca72fb2bb397390e9ca",
+      "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.txt",
+      "sha256": "1f83b3601a095a86be01af490cdb0fdf1c5484421b7d87e914fe83068a0620bf",
       "sourceId": "ferit-upute-zavrsni-2010"
     }
   ],

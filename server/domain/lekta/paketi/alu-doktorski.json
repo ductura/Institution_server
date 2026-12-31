@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-doktorski",
@@ -14,26 +14,26 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.pdf",
-      "sha256": "7633072e3d6f875a0e35f6ee0a95be3388aeb92eefd952e3cd56f2103e3274d9",
+      "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.txt",
+      "sha256": "dc067ece1151498360ea5363b0b56f87485b30a35d6a2fb231b9a9ce284215d9",
       "sourceId": "alu-vodic-doktorski-2026"
     },
     {
-      "datoteka": "data/sources/alu/alu-pravila-smjernice-doktorandi.pdf",
-      "sha256": "ace48ae2a9a29e243d78703232fc48a1fa0ae150a1083ece44793958dd1cc79b",
+      "datoteka": "data/sources/alu/alu-pravila-smjernice-doktorandi.txt",
+      "sha256": "ddf30c229a7e6bc7aa2b08988831813637a59fc5a465eb35357fae1bb1679957",
       "sourceId": "alu-pravila-smjernice-doktorandi"
     },
     {
-      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
-      "sha256": "2bbd3be0b660b49e4dfd5ef35a2438b338c4708b395946a8934cff9c4f8344a0",
+      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
+      "sha256": "2053f332706fd4b7b05b96912009179953cf88d6998da9a72a940fd83a8e8abc",
       "sourceId": "unizg-dr08-doktorski-2025"
     },
     {
-      "datoteka": "data/sources/alu/alu-pravilnik-doktorski-2025.pdf",
-      "sha256": "7baf3aae76f8c9b19d1430a36dda4d87d5f9ab9d195e240e002bf38d54661e2a",
+      "datoteka": "data/sources/alu/alu-pravilnik-doktorski-2025.txt",
+      "sha256": "a3905df08a1461a7deebf475a7e123e37d1778c831e646b53e7dfaead74de7ac",
       "sourceId": "alu-pravilnik-doktorski-2025"
     }
   ],
@@ -47,7 +47,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.pdf",
+        "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.txt",
         "lokator": "5. Doktorski rad (model A, teorijski rad manjeg opsega)"
       },
       "ruleId": "alu-doktorski--page-count",
@@ -70,7 +70,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.pdf",
+        "datoteka": "data/sources/alu/alu-vodic-doktorski-2026.txt",
         "lokator": "5. Doktorski rad"
       },
       "ruleId": "alu-doktorski--required-sections",
@@ -88,7 +88,7 @@
       "vrijednost": null,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-pravila-smjernice-doktorandi.pdf",
+        "datoteka": "data/sources/alu/alu-pravila-smjernice-doktorandi.txt",
         "lokator": "Smjernice - disertacija"
       },
       "ruleId": "alu-doktorski--citation-style",
@@ -108,7 +108,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "font-size"
       },
       "ruleId": "alu-doktorski--font-size",
@@ -128,7 +128,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "line-spacing"
       },
       "ruleId": "alu-doktorski--line-spacing",
@@ -153,7 +153,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "margins"
       },
       "ruleId": "alu-doktorski--margins",
@@ -173,7 +173,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "paper-size"
       },
       "ruleId": "alu-doktorski--paper-size",
@@ -195,7 +195,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/alu/alu-pravilnik-doktorski-2025.pdf",
+        "datoteka": "data/sources/alu/alu-pravilnik-doktorski-2025.txt",
         "lokator": "abstract-length"
       },
       "ruleId": "alu-doktorski--abstract-length",

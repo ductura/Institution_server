@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pravri",
   "profil": "pravri-specijalisticki",
@@ -10,15 +10,15 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravri/drafts/pravri-specijalisticki.json",
-      "sha256": "cf137ea07140c607b910531554b9eda474050bfd8dcb44c791b956a1a18bbd53"
+      "sha256": "323083dad448606aa8dfe3b9b8de7c8964cfe2280ba601d87741100da3c9af96"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
-      "sha256": "1943a0cbb283419c152c8d42da42080384c73297d2f69ea643ce1251d74b1e08",
+      "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.txt",
+      "sha256": "2ac6461f210e507ea4adea4a4234f91f6bb28ec0748e6445946c3a1a5a169614",
       "sourceId": "pravri-upute-radovi-2023"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.txt",
         "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
       },
       "ruleId": "pravri-specijalisticki--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.txt",
         "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
       },
       "ruleId": "pravri-specijalisticki--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.txt",
         "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
       },
       "ruleId": "pravri-specijalisticki--line-spacing",
@@ -97,7 +97,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.txt",
         "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
       },
       "ruleId": "pravri-specijalisticki--font",
@@ -117,7 +117,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.txt",
         "lokator": "poglavlje 2.1 Normativ stranice (str. 7)"
       },
       "ruleId": "pravri-specijalisticki--font-size",

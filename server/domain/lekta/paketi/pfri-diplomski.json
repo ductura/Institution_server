@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pfri",
   "profil": "pfri-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
-      "sha256": "0af17e66e8e94799e830ab2583936afb4a5fa88da1fd4db51479616c2f2b8a1c",
+      "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
+      "sha256": "4470494e3b447b9fa60d692ae9b5084a52d1e604f6c8ae0f903d3cf2f9f5d3c4",
       "sourceId": "pfri-upute-diplomski-2025"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
       },
       "ruleId": "pfri-diplomski--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
       },
       "ruleId": "pfri-diplomski--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
       },
       "ruleId": "pfri-diplomski--line-spacing",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
       },
       "ruleId": "pfri-diplomski--justify",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
       },
       "ruleId": "pfri-diplomski--margins",
@@ -139,7 +139,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "poglavlje 3. Tehnicke upute (str. 3)"
       },
       "ruleId": "pfri-diplomski--page-count",
@@ -169,7 +169,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "4.1. Osnovne cjeline diplomskog rada"
       },
       "ruleId": "pfri-diplomski--required-sections",
@@ -193,7 +193,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "4.1.1. Sažetak/Summary"
       },
       "ruleId": "pfri-diplomski--abstract-length",
@@ -215,7 +215,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "4.1.1. Sažetak/Summary"
       },
       "ruleId": "pfri-diplomski--keywords",
@@ -235,7 +235,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "4.2.1. Povijesno-teorijski dio"
       },
       "ruleId": "pfri-diplomski--reference-count",
@@ -260,7 +260,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "4.9.1. Uređivanje ilustracija"
       },
       "ruleId": "pfri-diplomski--element-caption-rules",
@@ -280,7 +280,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "4.9.1. Uređivanje ilustracija"
       },
       "ruleId": "pfri-diplomski--element-sources",
@@ -300,7 +300,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.txt",
         "lokator": "4.5. Literatura, internetski izvori"
       },
       "ruleId": "pfri-diplomski--access-date",

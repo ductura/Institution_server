@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "vhzk-final",
@@ -69,8 +69,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/vhzk/vhzk.pdf",
-      "sha256": "2c3b183451b75d6f1e977ca4ed78b4605821c4ca83e6cf4afc314e0110442d7e",
+      "datoteka": "data/sources/vhzk/vhzk.txt",
+      "sha256": "e72478d28c6e603fd70030f608d299cf3cbb673537b0c5b6897a5a4fa831486b",
       "sourceId": "vhzk-pravilnik-zavrsni-2022"
     }
   ],

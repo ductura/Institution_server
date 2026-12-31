@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vuv",
   "profil": "vuv-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vuv/vuv.pdf",
-      "sha256": "82e65a3cb997f8c89e5451ec7f81b55a84a8f8990c394e0fdc110c1bb9c55a88",
+      "datoteka": "data/sources/vuv/vuv.txt",
+      "sha256": "d65eed3ad4275c08a087e5ed5a542b47c7d158d4147dc66b24d4d9241e3df446",
       "sourceId": "vuv-upute-radovi-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 Osnovni parametri"
       },
       "ruleId": "vuv-zavrsni--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 Osnovni parametri"
       },
       "ruleId": "vuv-zavrsni--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 Osnovni parametri"
       },
       "ruleId": "vuv-zavrsni--line-spacing",
@@ -97,7 +97,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 Osnovni parametri"
       },
       "ruleId": "vuv-zavrsni--font",
@@ -117,7 +117,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 Osnovni parametri"
       },
       "ruleId": "vuv-zavrsni--font-size",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 Osnovni parametri"
       },
       "ruleId": "vuv-zavrsni--justify",
@@ -159,7 +159,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 Osnovni parametri"
       },
       "ruleId": "vuv-zavrsni--footnote-size",
@@ -182,7 +182,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Upute, 2.1 opseg"
       },
       "ruleId": "vuv-zavrsni--page-count",
@@ -204,7 +204,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "2.4. Sažetak i ključne riječi"
       },
       "ruleId": "vuv-zavrsni--abstract-length",
@@ -227,7 +227,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "2.4. Sažetak i ključne riječi, primjer stranice sažetka"
       },
       "ruleId": "vuv-zavrsni--keywords",
@@ -249,7 +249,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "2.7.1. Razrada teme"
       },
       "ruleId": "vuv-zavrsni--heading-rules",
@@ -269,7 +269,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "2.7.2. Tablice, grafikoni i slike"
       },
       "ruleId": "vuv-zavrsni--element-sources",
@@ -289,7 +289,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "2.7.2. Tablice, grafikoni i slike"
       },
       "ruleId": "vuv-zavrsni--access-date",
@@ -309,7 +309,7 @@
       "vrijednost": "apa7",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vuv/vuv.pdf",
+        "datoteka": "data/sources/vuv/vuv.txt",
         "lokator": "Popis literature"
       },
       "ruleId": "vuv-zavrsni--citation-style",

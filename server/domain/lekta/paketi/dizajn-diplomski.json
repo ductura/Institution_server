@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "arh",
   "profil": "dizajn-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/arh/dizajn-pravilnik-diplomski-2016.pdf",
-      "sha256": "c3aef7aabca1e40c3e51d4e9a9ec5f84cf844fc8c97582e54c389453b75fd109",
+      "datoteka": "data/sources/arh/dizajn-pravilnik-diplomski-2016.txt",
+      "sha256": "0321ddcc4148401bf6c600277e5af39cf25ecf6fd690f2e92cd12914016be067",
       "sourceId": "dizajn-pravilnik-diplomski-2016"
     }
   ],
@@ -51,7 +51,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/arh/dizajn-pravilnik-diplomski-2016.pdf",
+        "datoteka": "data/sources/arh/dizajn-pravilnik-diplomski-2016.txt",
         "lokator": "Clanak 3"
       },
       "ruleId": "dizajn-diplomski--required-sections",

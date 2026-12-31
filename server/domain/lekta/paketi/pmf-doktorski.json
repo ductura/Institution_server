@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-doktorski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
-      "sha256": "2bbd3be0b660b49e4dfd5ef35a2438b338c4708b395946a8934cff9c4f8344a0",
+      "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
+      "sha256": "2053f332706fd4b7b05b96912009179953cf88d6998da9a72a940fd83a8e8abc",
       "sourceId": "unizg-dr08-doktorski-2025"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "pmf-doktorski--font-size",
@@ -52,7 +52,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "pmf-doktorski--line-spacing",
@@ -77,7 +77,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "pmf-doktorski--margins",
@@ -97,7 +97,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "pmf-doktorski--paper-size",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "pmf-doktorski--page-numbers",
@@ -137,7 +137,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
       },
       "ruleId": "pmf-doktorski--page-number-start-at-intro",
@@ -159,7 +159,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "font"
       },
       "ruleId": "pmf-doktorski--font",
@@ -179,7 +179,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "toc"
       },
       "ruleId": "pmf-doktorski--toc",
@@ -210,7 +210,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "required-sections"
       },
       "ruleId": "pmf-doktorski--required-sections",
@@ -234,7 +234,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak Ilustracije (tablice i slike)"
       },
       "ruleId": "pmf-doktorski--element-caption-rules-table",
@@ -258,7 +258,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak Ilustracije (tablice i slike)"
       },
       "ruleId": "pmf-doktorski--element-caption-rules-figure",
@@ -278,7 +278,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak Ilustracije (tablice i slike)"
       },
       "ruleId": "pmf-doktorski--element-sources",
@@ -300,7 +300,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.txt",
         "lokator": "odjeljak Rad mora sadržavati, Sažetak i ključne riječi"
       },
       "ruleId": "pmf-doktorski--abstract-length",

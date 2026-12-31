@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "oss",
   "profil": "oss-specijalisticki",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
-      "sha256": "635ec8844eb2626d745706d6f4169519b4d931685b01504bc61dbe8a9ae09e46",
+      "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
+      "sha256": "7cb353b7a1f974b60cb53f35afc2dd63be3e00c49618aaf3825899347d38265e",
       "sourceId": "oss-upute-zavrsni-strucni-2018"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "str. 3"
       },
       "ruleId": "oss-specijalisticki--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "str. 3"
       },
       "ruleId": "oss-specijalisticki--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "str. 3"
       },
       "ruleId": "oss-specijalisticki--line-spacing",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "str. 3"
       },
       "ruleId": "oss-specijalisticki--justify",
@@ -115,7 +115,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "str. 2"
       },
       "ruleId": "oss-specijalisticki--page-count",
@@ -147,7 +147,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "2. Struktura završnog rada"
       },
       "ruleId": "oss-specijalisticki--required-sections",
@@ -167,7 +167,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "Pozivanje na literaturu"
       },
       "ruleId": "oss-specijalisticki--citation-style",
@@ -190,7 +190,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "2.7. Slike"
       },
       "ruleId": "oss-specijalisticki--element-caption-rules-figure",
@@ -214,7 +214,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "2.8. Tablice"
       },
       "ruleId": "oss-specijalisticki--element-caption-rules-table",
@@ -234,7 +234,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "2.7. Slike"
       },
       "ruleId": "oss-specijalisticki--element-sources",
@@ -254,7 +254,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.txt",
         "lokator": "Popis literature, primjer navođenja"
       },
       "ruleId": "oss-specijalisticki--access-date",

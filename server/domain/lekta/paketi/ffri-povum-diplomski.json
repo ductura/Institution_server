@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-povum-diplomski",
@@ -14,16 +14,16 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
-      "sha256": "50c1ac2c1e8211bc91f6e7a29db4860031eb07c7bcab5775104d78294fbd0a3d",
+      "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
+      "sha256": "08e4a76586a45c8b0d377cf40ae36eb58e51dcae1dd2fc960db87b7a0a716b81",
       "sourceId": "ffri-povum-upute-diplomski"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
-      "sha256": "14a2c4b3bb48541e9573ca87532bfee262cf46ebb567891f39d9f4b9dc77bd24",
+      "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.txt",
+      "sha256": "0f14b2d6f99e44fe86d08da97db3f6227583cdab61ae2b3949127a2f2fc9bf45",
       "sourceId": "ffri-pravilnik-diplomski-2023"
     }
   ],
@@ -37,7 +37,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-diplomski--font",
@@ -59,7 +59,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-diplomski--font-size",
@@ -79,7 +79,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-diplomski--line-spacing",
@@ -99,7 +99,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.txt",
         "lokator": "Članak 11."
       },
       "ruleId": "ffri-povum-diplomski--paper-size",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-diplomski--justify",
@@ -141,7 +141,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
         "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
       },
       "ruleId": "ffri-povum-diplomski--footnote-size",
@@ -161,7 +161,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
         "lokator": "str. 2, odjeljak o izgledu diplomskog rada"
       },
       "ruleId": "ffri-povum-diplomski--page-numbers",
@@ -184,7 +184,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.txt",
         "lokator": "str. 14 dokumenta (snimka str. 2), odjeljak Izgled diplomskog rada, parametri OPU"
       },
       "ruleId": "ffri-povum-diplomski--page-count",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "vef-graduate",
@@ -93,8 +93,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
-      "sha256": "de34916f3ddac1bb5b6140b957a8ad9ca27662650d6498c0c1e2bfbf3a8f4ece",
+      "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.txt",
+      "sha256": "605f62187e1e80bae232cdff3722fd18497a81d5c9bc5c6f697fab1a4458fac2",
       "sourceId": "vef-naputak-diplomski-2024"
     }
   ],

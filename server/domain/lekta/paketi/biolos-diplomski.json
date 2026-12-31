@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "biolos",
   "profil": "biolos-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
-      "sha256": "859abb3cf02a8be7bc97f096ffec5cc2be71690eb72b361c00044e8ca42e02a1",
+      "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
+      "sha256": "73f5f752a8e84ecde6dbf03d382b148657d9a34e182e4974d12f682bc777bb1e",
       "sourceId": "biolos-pravilnik-diplomski-2023"
     }
   ],
@@ -33,7 +33,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
       },
       "ruleId": "biolos-diplomski--font",
@@ -55,7 +55,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
       },
       "ruleId": "biolos-diplomski--font-size",
@@ -75,7 +75,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
       },
       "ruleId": "biolos-diplomski--line-spacing",
@@ -100,7 +100,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
       },
       "ruleId": "biolos-diplomski--margins",
@@ -120,7 +120,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog \"Upute za izradu diplomskog rada\", str. 5"
       },
       "ruleId": "biolos-diplomski--paper-size",
@@ -140,7 +140,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Prilog \"Upute za izradu diplomskog rada\", odjeljak 6. Sadrzaj rada (str. 7 PDF-a)"
       },
       "ruleId": "biolos-diplomski--page-numbers",
@@ -160,7 +160,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "justify"
       },
       "ruleId": "biolos-diplomski--justify",
@@ -182,7 +182,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Upute: Temeljna dokumentacijska kartica"
       },
       "ruleId": "biolos-diplomski--abstract-length",
@@ -204,7 +204,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Upute: Temeljna dokumentacijska kartica"
       },
       "ruleId": "biolos-diplomski--keywords",
@@ -224,7 +224,7 @@
       "vrijednost": "hr+en",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "PDF str. 7"
       },
       "ruleId": "biolos-diplomski--keyword-languages",
@@ -249,7 +249,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Upute: Rezultati"
       },
       "ruleId": "biolos-diplomski--element-caption-rules",
@@ -269,7 +269,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Upute: Rezultati"
       },
       "ruleId": "biolos-diplomski--element-sources",
@@ -334,7 +334,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.txt",
         "lokator": "Upute: II. Osnovni dio"
       },
       "ruleId": "biolos-diplomski--required-sections",

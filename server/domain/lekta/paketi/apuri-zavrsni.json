@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "apuri",
   "profil": "apuri-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
-      "sha256": "dfefd549af2e812c56deccf2b4c3f9140384f7e8f3e69296f76e1a1ce4d4f213",
+      "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
+      "sha256": "912124e2c07113d748c26f17f8624dc82e4fb6b47aa66d545848cc86819206b8",
       "sourceId": "apuri-pravilnik-zavrsni-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--font",
@@ -74,7 +74,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--font-size",
@@ -94,7 +94,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--line-spacing",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--margins",
@@ -139,7 +139,7 @@
       "vrijednost": 10,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--footnote-size",
@@ -159,7 +159,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--justify",
@@ -179,7 +179,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "Članak 7. (glava III. Oblikovanje završnog rada)"
       },
       "ruleId": "apuri-zavrsni--page-numbers",
@@ -202,7 +202,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "čl. 7."
       },
       "ruleId": "apuri-zavrsni--page-count",
@@ -225,7 +225,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.pdf",
+        "datoteka": "data/sources/apuri/apuri-pravilnik-zavrsni-2025.txt",
         "lokator": "čl. 8."
       },
       "ruleId": "apuri-zavrsni--required-sections",

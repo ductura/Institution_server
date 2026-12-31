@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fsb",
   "profil": "fsb-opci-akademski-rad",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
-      "sha256": "4f819abbde5b58cb7d1bec3dc7bded339c406ee93bb83bdbf8aafb2a4937f31e",
+      "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
+      "sha256": "00e25fc200b1e8a79f5ba2ede2db87fbba0854c6938b0d16e5abf82770314891",
       "sourceId": "fsb-upute-radovi-2020"
     }
   ],
@@ -33,7 +33,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "Upute, opci dio"
       },
       "ruleId": "fsb-opci-akademski-rad--font",
@@ -53,7 +53,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "Upute, opci dio"
       },
       "ruleId": "fsb-opci-akademski-rad--font-size",
@@ -71,7 +71,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "Upute, opci dio"
       },
       "ruleId": "fsb-opci-akademski-rad--line-spacing",
@@ -89,7 +89,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "Upute, opci dio"
       },
       "ruleId": "fsb-opci-akademski-rad--justify",
@@ -112,7 +112,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "Upute, opci dio"
       },
       "ruleId": "fsb-opci-akademski-rad--margins",
@@ -130,7 +130,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "Upute, opci dio"
       },
       "ruleId": "fsb-opci-akademski-rad--citation-style",
@@ -152,7 +152,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "odjeljak Jednadžbe, tablice i slike"
       },
       "ruleId": "fsb-opci-akademski-rad--element-caption-rules-table",
@@ -175,7 +175,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "odjeljak Jednadžbe, tablice i slike"
       },
       "ruleId": "fsb-opci-akademski-rad--element-caption-rules-figure",
@@ -194,7 +194,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "odjeljak Jednadžbe, tablice i slike"
       },
       "ruleId": "fsb-opci-akademski-rad--element-sources",
@@ -213,7 +213,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "odjeljak Literatura"
       },
       "ruleId": "fsb-opci-akademski-rad--access-date",
@@ -236,7 +236,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.txt",
         "lokator": "odjeljak Način pisanja"
       },
       "ruleId": "fsb-opci-akademski-rad--required-sections",

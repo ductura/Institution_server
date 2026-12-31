@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fazos-final",
@@ -91,8 +91,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.pdf",
-      "sha256": "eb5b2331f173ba14ea3ca5472200945cdd8a38d503e15669048ea7e3d41b9779",
+      "datoteka": "data/sources/fazos/fazos-upute-zavrsni-2024.txt",
+      "sha256": "d4c2372b113389e21a574a8d7ff50e2ee528e2857e5321483a205a7459845f80",
       "sourceId": "fazos-upute-zavrsni-2024"
     }
   ],

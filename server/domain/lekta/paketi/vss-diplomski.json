@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "vss",
   "profil": "vss-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
-      "sha256": "d6e5f7a64404b213ea7d86d24dfa486aeacbe8ae26f5d8f27f65f3a4938d824e",
+      "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
+      "sha256": "903ce45eeb702b6a6a7bd05fd00183d7005d7b219b170fa98b504745fd52604c",
       "sourceId": "vss-upute-zavrsni-2023"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
       },
       "ruleId": "vss-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
       },
       "ruleId": "vss-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
       },
       "ruleId": "vss-diplomski--line-spacing",
@@ -99,7 +99,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
       },
       "ruleId": "vss-diplomski--margins",
@@ -119,7 +119,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
       },
       "ruleId": "vss-diplomski--paper-size",
@@ -139,7 +139,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
       },
       "ruleId": "vss-diplomski--justify",
@@ -159,7 +159,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"1.1. IZGLED ZAVRSNOG RADA\", str. 5"
       },
       "ruleId": "vss-diplomski--page-numbers",
@@ -179,7 +179,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.txt",
         "lokator": "Odjeljak \"LITERATURA\", str. 18"
       },
       "ruleId": "vss-diplomski--citation-style",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "efzg-seminar",
@@ -70,8 +70,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
-      "sha256": "a9144962b6935e040a6138550d51e606917884f8f1b3c216bef6fc212e3f5eda",
+      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.txt",
+      "sha256": "7c466de0bf8300c3f96a268d6b206f7e79f5fa65f33e7d888539e3b43563765a",
       "sourceId": "efzg-upute-diplomski-seminarski"
     }
   ],

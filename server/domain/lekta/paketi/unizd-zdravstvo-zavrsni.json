@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-zdravstvo-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
-      "sha256": "8daaa26933e050582a2253681f943a9caf765cd12760de91ebd283b84097d3c7",
+      "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
+      "sha256": "9913d1b45c6112acac9aedd3466928e0872d9bf4b71f81faadb71626d3f12061",
       "sourceId": "unizd-zdravstvo-pravilnik-2022"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Clanak 8 + Prilog 4"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Clanak 8 + Prilog 4"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Clanak 8 + Prilog 4"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--paper-size",
@@ -96,7 +96,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "str. 13 (Prilog 4, odjeljak Popis literature)"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--bibliography-rules",
@@ -128,7 +128,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "str. 13 (Prilog 4. Kako bi rad trebao tehnicki izgledati)"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--required-section-rules",
@@ -157,7 +157,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "str. 13 (Prilog 4. Kako bi rad trebao tehnicki izgledati)"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--element-caption-rules",
@@ -178,7 +178,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Članak 8."
       },
       "ruleId": "unizd-zdravstvo-zavrsni--char-count",
@@ -202,7 +202,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--abstract-length",
@@ -225,7 +225,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--keywords",
@@ -245,7 +245,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--element-sources",
@@ -276,7 +276,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.txt",
         "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
       },
       "ruleId": "unizd-zdravstvo-zavrsni--required-sections",

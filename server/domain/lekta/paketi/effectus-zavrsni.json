@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "effectus",
   "profil": "effectus-zavrsni",
@@ -10,15 +10,15 @@
   "izvori": [
     {
       "datoteka": "data/profiles/effectus/drafts/effectus-zavrsni.json",
-      "sha256": "6e5726c39d90469a25e2b0f4ee1d70471fea42162049be7232b26bea74e6eaef"
+      "sha256": "eebf7d85c66d0a174377cb873a5487fdd70c2e3536130740994cbc8f0d4f22bd"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
-      "sha256": "52db197d9244f792219b5e46dc1eb9a35e98d92302a72b74c7d8020dcc3dfd6b",
+      "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
+      "sha256": "2b5be3d2fc6a132ace96998466a3fae2c5f6cd2d9f949c6e7ea1ae36fe25a9a0",
       "sourceId": "effectus-pravilnik-2023"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
       },
       "ruleId": "effectus-zavrsni--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
       },
       "ruleId": "effectus-zavrsni--margins",
@@ -77,7 +77,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
       },
       "ruleId": "effectus-zavrsni--font",
@@ -97,7 +97,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
       },
       "ruleId": "effectus-zavrsni--font-size",
@@ -117,7 +117,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
       },
       "ruleId": "effectus-zavrsni--justify",
@@ -137,7 +137,7 @@
       "vrijednost": 1.15,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 3 Tehnicki detalji (str. 4)"
       },
       "ruleId": "effectus-zavrsni--line-spacing",
@@ -160,7 +160,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 3 (str. 4-5)"
       },
       "ruleId": "effectus-zavrsni--page-count",
@@ -180,7 +180,7 @@
       "vrijednost": "chicago-notes",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 5.8.1 Citiranje literature (str. 9-10)"
       },
       "ruleId": "effectus-zavrsni--citation-style",
@@ -247,7 +247,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 5 Tablica 1 (str. 6)"
       },
       "ruleId": "effectus-zavrsni--required-sections",
@@ -271,7 +271,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 5.5. Sažetak / Abstract"
       },
       "ruleId": "effectus-zavrsni--abstract-length",
@@ -296,7 +296,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 5.8.2. Izvori slika, shema i tablica"
       },
       "ruleId": "effectus-zavrsni--element-caption-rules",
@@ -316,7 +316,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 5.8.2. Izvori slika, shema i tablica"
       },
       "ruleId": "effectus-zavrsni--element-sources",
@@ -336,7 +336,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 5.8.1. Citiranje literature"
       },
       "ruleId": "effectus-zavrsni--quote-locator",
@@ -356,7 +356,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.txt",
         "lokator": "Upute (Prilog 1), tč. 5.8.1. Citiranje literature, točka (6)"
       },
       "ruleId": "effectus-zavrsni--access-date",

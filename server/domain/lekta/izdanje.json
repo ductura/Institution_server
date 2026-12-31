@@ -1,3156 +1,3161 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d87837d0647e44a316317c466c703b8e",
-  "datoteka": 786,
-  "profila": 493,
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e8e8df41078c5089f42b75f54bef8",
+  "datoteka": 787,
+  "profila": 494,
   "naslovnica": 203,
   "izjava": 19,
   "citatnihStilova": 71,
   "datoteke": [
     {
       "datoteka": "adu-dramaturgija-diplomski.json",
-      "sha256": "898ee2c1981486e1cb385cde4bb4754d4b02dbbfab8c23d00b92273d1bdbea4a"
+      "sha256": "b018bd03f87df16197c03083ea908e63dc6ae352da0adcb68c17e3cb8b8cd400"
     },
     {
       "datoteka": "adu-kazalisna-rezija-diplomski.json",
-      "sha256": "ee764412cea62a2fab2f7e41618caef271698c59159746914ea2abb4aa2d5f43"
+      "sha256": "e105c4dfa38b2d618c487fa74926131dcd6e3bdaf3881fa38eb22da67256d399"
     },
     {
       "datoteka": "adu-montaza-diplomski.json",
-      "sha256": "9306ddf4b2e27b127b24162baa099805f6f7a16d444dd44f25fcb94d1493de91"
+      "sha256": "b2e1dee7dc893d23ab4a88574c7f5653e16361fab7bbd584704c424c300ec148"
     },
     {
       "datoteka": "adu-produkcija-diplomski.json",
-      "sha256": "23efaab64e56d5f164a3d3bdc3f7b06ff179425cddb0cc110105f9125b0c69bb"
+      "sha256": "fbbca6eac5a76b0ad0c7e2e369a0b37f8357e645ac70a6159d6ae475bcbe0f7b"
     },
     {
       "datoteka": "adu-snimanje-diplomski.json",
-      "sha256": "30573e644b55f66c05e130caa714ec46b6a95c718b657546411fb5b9a8ceaf51"
+      "sha256": "ec8c38e2a2757b884419554532e1fbadcd40991437f66daa20b4f6333957738e"
     },
     {
       "datoteka": "agr-diplomski.json",
-      "sha256": "69d32677fc93368236fb0a496d6303b6e7d7e84bcc884efa929706432a50476d"
+      "sha256": "028806a96b6a973a0ae1ab11fb8788dc21f4772e347e41e0dc78ac0c82575700"
     },
     {
       "datoteka": "agr-doktorski.json",
-      "sha256": "716c846ae6e7ec204198611d7afef959783830ca5381c5a8ded726b3b1f62bd8"
+      "sha256": "1b088c1374d9a91841744a9e5ff4552578d6efbeda03312adc29ebd6ecd4b5f5"
     },
     {
       "datoteka": "agr-zavrsni.json",
-      "sha256": "2b7c3cbc55aad2a418707ad4520182ce2fe6df89ca3a8b367827f05173c71775"
+      "sha256": "2bc38416e8bc784259721ddd2d919eb42601e5f6a46aa285299dda4cb068539f"
     },
     {
       "datoteka": "algebra-bernays-seminarski.json",
-      "sha256": "9f53415b465defd395c94b0560b2487526b0c05e8cd8ce1778de5959182e5fc1"
+      "sha256": "4cf2c14f66aa44375358bcdefb4c8bb7a430f7922026bc12e26cb145328d8ef2"
     },
     {
       "datoteka": "algebra-diplomski-odnosi-s-javnoscu.json",
-      "sha256": "10d39fdfccf3c629ab41f3aa4f5947abd9515b27ac434588fe9e6ea127ef7faa"
+      "sha256": "2960290af552f317f1a42564dee468fc843548d760d9dbd63cdb486b8982f60d"
     },
     {
       "datoteka": "algebra-diplomski.json",
-      "sha256": "9002bce69a90c366a99ed5bdccf718ee27c8c69dfc276e740b564fec2e9ac311"
+      "sha256": "3b924a20d575afe31424bb945f978a2c519c5d23b0b7262c4238422e8fa20e26"
     },
     {
       "datoteka": "algebra-specijalisticki.json",
-      "sha256": "752efd69201b4bfafee07147d42ab8f514c3a30e94f1ac8288e7f1951468f657"
+      "sha256": "444666852a08c7e516eff86b2d8b09ac8eb12bcb86dd2d5565c94aa340d09670"
     },
     {
       "datoteka": "algebra-zavrsni.json",
-      "sha256": "4201058f7aeba5d5f91b56ea1cec9546039cca59db7ec38de32b2efcd5875674"
+      "sha256": "53ad1661f62605d4e5334550974abedc879a83d53a67d270b13cb8077616a760"
     },
     {
       "datoteka": "alu-diplomski.json",
-      "sha256": "0af880db44b6dcd8298a835de5a84ed8cfc7812c45ef52bf1eba31993fe5a625"
+      "sha256": "f390ff35cf4b7c74de25bc210365832c9ffa650072b236348e7df1326f5d5ee2"
     },
     {
       "datoteka": "alu-doktorski.json",
-      "sha256": "dd80e13eea077b1efdadbcf7fc3fdbd4be0f2e2e8c54d1fe4e1b9f91c4e58e4c"
+      "sha256": "ae01872d0a98b1a229ebe6eb549523c857473113eb2c90d7d3485b43c9652bc6"
     },
     {
       "datoteka": "alu-grafika-diplomski.json",
-      "sha256": "8f27fde57fb95ad43ee8c5415d4a983c8317097747ef535e2b80b747afdefcb8"
+      "sha256": "dfaa31e053abc5ae383dda9506afee5e513d06626064837ee60b11b19d452026"
     },
     {
       "datoteka": "alu-kiparstvo-diplomski.json",
-      "sha256": "09b4d0cf0f7efb63f9773d8e3e1eb49930dab4f45a95416515bdd53a26566dcc"
+      "sha256": "9c42568dc57859215fa9947eeafcfaa3a3000dbf8b4bdd8db4f02822076df755"
     },
     {
       "datoteka": "alu-konzerviranje-diplomski.json",
-      "sha256": "73c9be63275b4fd1706ba43e8d3432c336a9fee760c2bd4dd55e9425f08fd72e"
+      "sha256": "9edbbd783e16c98ac928c061f1eda9c6796815515aa48c085d21800d2cac98e8"
     },
     {
       "datoteka": "alu-konzerviranje-seminarski.json",
-      "sha256": "d66b3aba0805283b927268da473d5a81759834d1c36dd971250ad863dc8ba09e"
+      "sha256": "45de8fc3003c1cbe7ca49619e71dbadac67863e4c9af8ce0985300a9375b19c1"
     },
     {
       "datoteka": "alu-novi-mediji-diplomski.json",
-      "sha256": "bb269c4ab66696aa58e8910cb259a3700dde0aaf1f9d8efd147505c6d93b0cd5"
+      "sha256": "ebd8526e222680f94923ea0283461957c32b77f9ee42d78f7e4aa9218cc50543"
     },
     {
       "datoteka": "alu-slikarstvo-diplomski.json",
-      "sha256": "72cc8b12d1cec4fdaddabd43d554047162274ceef7b17cc3009adce2b78810a4"
+      "sha256": "5216bd9650653e44d832086fc66e8fa8b6908a378ddda6bdd6433c8e23e787d7"
     },
     {
       "datoteka": "apuri-diplomski.json",
-      "sha256": "9598cb3ac38930701ab9bd094f458d22e702a2e8642e3be615783290dfa21aab"
+      "sha256": "6b627dc0aa2bc48606635dab32f77c7d230dc3e857ba1cf425b7a326b3177707"
     },
     {
       "datoteka": "apuri-zavrsni.json",
-      "sha256": "70ef8de4a970f400e1562adc05e5b5dafbaae0f6f45c6ee3933d87a3de1cef80"
+      "sha256": "0a3e47bcef708361f1368e4b5919153a7e78c7d2a689ab4dc32f056db16d4aad"
     },
     {
       "datoteka": "arca-ikmp-seminarski.json",
-      "sha256": "fb026a3be33b80fda6c43c44857b64315551f95b3bc300c741154d7721c37042"
+      "sha256": "7fbe5c223234e4b4d0c1c6911f40ef9f80c6d8497f20d3d09706a980b1eed2d5"
     },
     {
       "datoteka": "arca-zavrsni.json",
-      "sha256": "da8645f09d46c973c409bb6b526545a2bd352ad52339a22f64f0ab3ba038af79"
+      "sha256": "0cae833fcdd515cf9b16e12dc4eb257b74d8de4d3b5a023cbbc18479a17bab61"
     },
     {
       "datoteka": "arh-diplomski.json",
-      "sha256": "c4f6b34ad33ff975babb1c012939eab41d32a0da92a8e8348314da0fabbd1b11"
+      "sha256": "2aad287785c5abc0ed7c8eae1e012f91556621fc44889ffc8e72c1894cd21089"
     },
     {
       "datoteka": "arh-doktorski.json",
-      "sha256": "7c5d88978c3ca2c029e3a9ec94e096b08fba545e40ae5ccc104aeeed4bc7ab57"
+      "sha256": "f76f8d88fbb6caf8278252723541ef828f043faa7ef44b613ba9a4a8347a57c5"
     },
     {
       "datoteka": "aspira-diplomski-en.json",
-      "sha256": "45694fa890b375ede98ac44d45f82ac40b753d87a7c0db3343da50d29f4b290d"
+      "sha256": "f423df5112375b055af097a5922cc3ca97bcbb059314962466be23bc7cfb3544"
     },
     {
       "datoteka": "aspira-diplomski.json",
-      "sha256": "f1750c92ac08c03e37b6697242b233808f62521659ece7c09d0e3b46ce2839c4"
+      "sha256": "5e4995e1ed7ef230ec3aad8714d974efcdca7c3a38adb1c1d88e881f568c2eeb"
     },
     {
       "datoteka": "aspira-zavrsni-en.json",
-      "sha256": "97a9e6fed8d89d7f124fb47837015ce3ac17cfe0ee281191ecc390d5dac2716c"
+      "sha256": "1267ca1098024c33b7d714fe4b92ab03a2c145ce735eff60d2d844d953a5df8b"
     },
     {
       "datoteka": "aspira-zavrsni.json",
-      "sha256": "440ad99817aed82764be54de4f6e98fadd7fa67788b5bbc23ea839a0c7c8a06c"
+      "sha256": "51d8b20b92e0e5bf82aefe4a98063ff75d4f6b3bfcb5a0386f324f491a5e3b30"
     },
     {
       "datoteka": "bak-diplomski.json",
-      "sha256": "cdffcecee9ed95e7a5e60155b1e6e74577582bbc9f0d47e2b557983c58a321bd"
+      "sha256": "fd0cec4b5efdd79fac78bb67deedee577b138632aa69a33169d9f716982fc3a4"
     },
     {
       "datoteka": "bak-zavrsni.json",
-      "sha256": "c2d2932bde97d1339ca991a9e367970d8b15591a8deabf3743e53b5a14553f31"
+      "sha256": "44878c9c1f5345e7bed5f47cef15f4abe4c942182102c6b45c5b3804c08bc47c"
     },
     {
       "datoteka": "biolos-diplomski.json",
-      "sha256": "dc445d314a1e5a8ed41e2046cd7c638e1e4eaeda32c241a49a944d2edbcc6e36"
+      "sha256": "775e8a62d42c867ac6a72c82de19895a556e798390ed032200b2ec5d88af619e"
     },
     {
       "datoteka": "biolos-zavrsni.json",
-      "sha256": "ab6dd11be5537aa20809c3e4251041fbc7f1a1e1860021cfa6bfd66828e80a93"
+      "sha256": "ab667267910fadb02084296efe04392dcbf86a7caf95794a398888512b3b947c"
     },
     {
       "datoteka": "biotech-diplomski.json",
-      "sha256": "60e56dc93127dd33aa023da54d27dfa876b313539bdddea5fbfc86ca14ea989b"
+      "sha256": "f699538c6e2bf86f73a1b4bc8d4915b37718b9ad3b083a5f9584c9ee7b164391"
     },
     {
       "datoteka": "biotech-doktorski.json",
-      "sha256": "1d2a715e819ccda72114ea9628e8f1e318fd07a21351224ad2578c2d02e470db"
+      "sha256": "fa1085ac349bc7f0c134e6b0adde3dcc96ef1a7263aae991b62cbc9cd9b0a40e"
     },
     {
       "datoteka": "biotech-zavrsni.json",
-      "sha256": "ae584a561ce3f9a768785749b26de59f45f79a8b2028f673dfce9a2cd530e5f4"
+      "sha256": "a5faa3243bf080185405475f43e22aa8658e8d722a5bc089db36d4e66f259d05"
     },
     {
       "datoteka": "citati/biotech.json",
-      "sha256": "143a27a7f230ff94aa1cbdc0ed82de7c9e3eff21d8b1176b658f20ae5015cba4"
+      "sha256": "3807c654ef1c8d34bfed2802f014743ccb700a9b6fe359c5014380d4c4871df6"
     },
     {
       "datoteka": "citati/efos.json",
-      "sha256": "ffe56eff2a250ac484ccf5bb9ccc914a7a3738a5724dcc9a134910e590f3dd09"
+      "sha256": "32803de4fba18c1a75bdcbd3176236e4277a0b23b3e17a300c3ad189fd4319ca"
     },
     {
       "datoteka": "citati/efri.json",
-      "sha256": "17d9de17812bb87c0032406a002450b1fff5798f0a586624576750e73dd7feee"
+      "sha256": "dd62948cc4c9233bffd01e03590be52ceaee7874b92e108dcda81586142d4ad5"
     },
     {
       "datoteka": "citati/efst.json",
-      "sha256": "2f0e01f3001c4311969bfcaa421016149301d3d619340eb055f028821bf4c335"
+      "sha256": "69dd6734844af43ed318529b611f7460317c3393d659b253256bf99d17ec05a0"
     },
     {
       "datoteka": "citati/efzg.json",
-      "sha256": "878f7ff8ec54398c043c0da50a5111144a299c42bc790a9efa6bca6312d2f720"
+      "sha256": "c09ae7b9855ced046d36b37c69921fb43eeba2eadcf9881ac61959fc84a737a0"
     },
     {
       "datoteka": "citati/erf.json",
-      "sha256": "3eb53d89dea91d325ec09d64e9ea79eaa37ca513dfc345c446f34959686f15f4"
+      "sha256": "9d52438437cebda58fae0fc35658a91384862906f1cd2e3c2a57728e8dc0e0d2"
     },
     {
       "datoteka": "citati/fazos.json",
-      "sha256": "cdece5f27108a19770384959e20e8711df23aeeb9906672112d9f455f4a45526"
+      "sha256": "0f7fcecb4e905bbbffe90d87d07348126ead734df8ccbcd871445d63ee08dd2b"
     },
     {
       "datoteka": "citati/fbf.json",
-      "sha256": "4039aec55f4af134ac30825506cdc91ef7c4b9a693df595c22915cf1407d6071"
+      "sha256": "3136b39bf9020e79045eaac0c34c568c8e14952bb6f42eb798551c68ffca0709"
     },
     {
       "datoteka": "citati/fer.json",
-      "sha256": "e15d21157a0e6e1d14ed282224fc56ae4b425ee7e465c14e897f9c7347cb49fc"
+      "sha256": "c39e5dd2486cee5b7d429bbccccbc14f5726f35ee14677851841736d1f5c8d8a"
     },
     {
       "datoteka": "citati/ferit.json",
-      "sha256": "e3975357b4c5f0f3933adca7337445be22a0dcc6cc32394a762efb2af5b57e11"
+      "sha256": "9f9faeb56cdd7450e61011d7e1cc1ae1473b8e3ce78670072a359de14082ff97"
     },
     {
       "datoteka": "citati/ffrz.json",
-      "sha256": "aa2a00f352dd4ca014820d7dbb256524abcd515ad1abc9d9b28d0ca5b42baf83"
+      "sha256": "5b707654319f8eab82de60463b24ee6a07cfc260df31a5e23c0bf9b75d9c8cc7"
     },
     {
       "datoteka": "citati/ffzg-apa7.json",
-      "sha256": "9763c209a072cf9acf702e911e2e355e1e391f542ecde037cfd89a726f5e8921"
+      "sha256": "cf5d8e4570295daf110a2bf6dc556d425f5d31aba3d93fd1f0657c1b3ed67714"
     },
     {
       "datoteka": "citati/ffzg-filoz-fusnote.json",
-      "sha256": "e20183e8302eb2424791796b029438c1b9881af453fd2872d7e3694dce6a6fad"
+      "sha256": "cd43b5de36cac485dac7e75e666ef393a1f50df1b502ca2005c493a26ffb2376"
     },
     {
       "datoteka": "citati/fhs.json",
-      "sha256": "e63ab7b0af0d0b05d3b5aa7b29650bd52af74a9250166a83eceff294d95b19bb"
+      "sha256": "6e3c1ceb71590f3f2981492e7b418512b34d6abb03ae46b45610144493e85f05"
     },
     {
       "datoteka": "citati/fmtu-chicago-author.json",
-      "sha256": "b4a3586ad226a841ad40eb2f322f1bd55ec5953d99bd355fc4f952b470a765ac"
+      "sha256": "0465259d8eb3463ba4d5e683abb0b0ac3ce99ebc9a2792745b2988849003cb68"
     },
     {
       "datoteka": "citati/fmtu-chicago-notes.json",
-      "sha256": "e41028d9a84a153f544a27df2de2d536a5d6180970f6a86ac93ef62dfea134b2"
+      "sha256": "b1e8cd4b6e7a972b2b1c773f02757f03aaf384b66954cc66c9f6ac5441e60499"
     },
     {
       "datoteka": "citati/fpz.json",
-      "sha256": "f8b5a0f3d86d952ddc062c11a825f34d999e87c7e4f29d9042e66c192ebf290f"
+      "sha256": "21c7d0d67926356113afb6986afcaf02526c99094a063a3b5ed4f1c3307e42da"
     },
     {
       "datoteka": "citati/fpzg.json",
-      "sha256": "e5df3c870b66f0c353b79f70f1f78576b087f1a4c0e4d89d45bce928e3feb347"
+      "sha256": "0653d675773ba8da1ea92e4240bdd4633787caa081944d8de0125b5423df687d"
     },
     {
       "datoteka": "citati/geof.json",
-      "sha256": "6318133d2a319084f3f4c8d9451b798d842844599e28c935fc02932b40845989"
+      "sha256": "8c06fe183f38248fc9d5deec58739a63837543eefded5fbb1a566bcb7fe9f3f8"
     },
     {
       "datoteka": "citati/grad.json",
-      "sha256": "36a282a5344a5584d8bbe49792e11c69965c4f5024d89bd84da8b2a1787df11a"
+      "sha256": "5aef216a30850c7e6c64f04776d801ca6a6b5db5a07ee82e2996d8d0b3771d9e"
     },
     {
       "datoteka": "citati/grafos.json",
-      "sha256": "77baad18d4baabf148de55fd431c920e4ae5683e3729c42ccc5e55df4c5d999b"
+      "sha256": "a8b4f1d5eb5dd0ff7b48216e0727c87f81a36060e5435e2e87393c7075d7ad23"
     },
     {
       "datoteka": "citati/grf.json",
-      "sha256": "62e11fe645d753fc79fa139d0ec18594632938326afbb62ddbd27fdcdb402289"
+      "sha256": "7b200794debe1391cc3de68c0b0562221f6da049ec09b8360563a6334a238efb"
     },
     {
       "datoteka": "citati/kbf.json",
-      "sha256": "27666b14dd61e6122ed9f553230d616f88f3c582f893431280b591fad6bcf60d"
+      "sha256": "1c0512647267bd2fc8cc949a0126c7e8113993d6ecf590b3cf65621b06a3c0ad"
     },
     {
       "datoteka": "citati/kemos.json",
-      "sha256": "edb1be221360cfc792c0f011ce0c69641a25aaca9cce1e55fcf44433c1b4bc52"
+      "sha256": "1912baa39832e88cad0cf52f09f4e946e6e13d6310584b240820bf12f9c99fc5"
     },
     {
       "datoteka": "citati/kif.json",
-      "sha256": "5a98f3ebe9fbeb3fbe7db0e6b239fd005ad1a57a45f524b815b827d40ba6290f"
+      "sha256": "72ca74eb062874033f92231f6743e0225c60f8a2e80cb43db2796bf6d26b3978"
     },
     {
       "datoteka": "citati/kifst.json",
-      "sha256": "303a3a0393c20cfc95b5a2b37798e65bcdeecc11199a118f5c08d43b7675e29d"
+      "sha256": "bc635d1990287805bcee8ae7d9e16ae7733f4ff848a41fab67c184ea24ae30a9"
     },
     {
       "datoteka": "citati/libertas.json",
-      "sha256": "a2ac49b60cb40b913a893869abef3536bdcee211e0dfa56b9e3a0dcbbf80f2ce"
+      "sha256": "10a85bfa1a5d95671158975d8315adbcfd210fb5460a63133403928ecbaed97b"
     },
     {
       "datoteka": "citati/medri.json",
-      "sha256": "64b4b49bfd10168aa0bbfeca93c694421d54267bb99a242471cf2c5364a7c981"
+      "sha256": "56d7c8496b62ff70b064568e0bf9de69273bd44d91c1ff7196ca352edd1e9962"
     },
     {
       "datoteka": "citati/mef.json",
-      "sha256": "dc30766e94d3786c85bdda9fb294a1af4c61a8938db166b8267cecf2eab03734"
+      "sha256": "d6d89755874f3d4a19959ddb6549236c09646577b969271dee5f997df7eceb04"
     },
     {
       "datoteka": "citati/mefos.json",
-      "sha256": "301d35adbc059dc0c7a102c756c9666b6f6061b550256b95e5b58a7aa54d9e7c"
+      "sha256": "ba29242ec0c8db89db431454630928ae78c03d3a44c4708db7462cee462bc353"
     },
     {
       "datoteka": "citati/mefst.json",
-      "sha256": "8edc668b7db4ecb1f6359e93d2ea62cb42a445ab2f882ae5e4a04d51b51d5f64"
+      "sha256": "3580cf19b931320efaac202176bc12f11b1956b36980e5155c6f8253c739e3b2"
     },
     {
       "datoteka": "citati/mev-harvard.json",
-      "sha256": "2c04251a62de854db2c4e41e29f4fcf290dbdbdf268f5f1fd7a4143a01a5182b"
+      "sha256": "e37075e6db0cbc3ec9f2d5f1847a4f80d233cc4a0eea644f1259ed685316ba8e"
     },
     {
       "datoteka": "citati/mev-vancouver.json",
-      "sha256": "1218f3d7cb5054665fcdaeb3d229b836362be2c929923bf8508cdb16df4c11ed"
+      "sha256": "e43cd43353a448daa1001673485275f6c23887eda2ff4444017e84a4587cd2ba"
     },
     {
       "datoteka": "citati/pbf.json",
-      "sha256": "3b6d7628709ac73870a6c97a6f81f3787f0fad77c016645172e4becf188a34f1"
+      "sha256": "2c4dfd15a66abb8dcd99a1986195f3445398fc0e5c0b6d70573a2768814df814"
     },
     {
       "datoteka": "citati/pfri-europski-fusnote.json",
-      "sha256": "af7c643f24aae7deec74fe36e5a48c8decfded2ffdb8bf5514cba15bb119133c"
+      "sha256": "f6b723eb4989224dbbd83712a31992c53b2d874c2e8f0a2e8e56c373b48dd11f"
     },
     {
       "datoteka": "citati/pfri-harvardski-brojcani.json",
-      "sha256": "20e6a2196a983582e274b4e02d34d2491f9fd9810f1d2b7e41a698f2d5f460e3"
+      "sha256": "d792703da1ae89eb89ddd4ef49051ac433ae11b2c9769ba57fe4d3feac90d02e"
     },
     {
       "datoteka": "citati/pfst.json",
-      "sha256": "b8d153ba4e9863a57a414d846a3b52da0424a773e64f7962e92d9664ea9415f4"
+      "sha256": "213c4a8bc1e58221c44c08cb459fd205aa0acaacffb3ca5b1b57dce0df99537a"
     },
     {
       "datoteka": "citati/pmf.json",
-      "sha256": "5f9ea6607456f0dd533e3448f9f9df9d560daacd2942a362b4e8f81a1ba6e2a0"
+      "sha256": "ce0b1015abf87cd732570e8189180bd5505eb8fd76f25b6dfad3e19bef463876"
     },
     {
       "datoteka": "citati/pmfst.json",
-      "sha256": "46dfd9926d3588c94930ebae531c28d75bf95a6d246b87b7c58cf2391f35fcf8"
+      "sha256": "7788ee2d2f39ba1ced19ab0f14a79f13e8c9c6cba29dcf3529b0fe6556d3e5b1"
     },
     {
       "datoteka": "citati/pravo.json",
-      "sha256": "6a02b083f2793f80c8a369066fa56f70466e068fa353124811a452f25c15440c"
+      "sha256": "7a88a0c29c4c6345d7be92f46da1ea281887cf775ad21d350faa259606c963a3"
     },
     {
       "datoteka": "citati/pravri.json",
-      "sha256": "b342665d4aa9215e14f2824d5b5489a968d553725aeae1eecee029e189ed4e2d"
+      "sha256": "64fff772df3ff3223e0d4ff82cacb69d224318062b79fd6facc29ef52a8a455c"
     },
     {
       "datoteka": "citati/ptfos.json",
-      "sha256": "ecdef59354ecf94e35905dd28c8181b2a91301cc9f0f2b40e4e06a762598ef24"
+      "sha256": "33aca902be657bc347faa3184df4309ac808449e16f1c809d4a34b6096192c8c"
     },
     {
       "datoteka": "citati/pvzg.json",
-      "sha256": "ee405841783391fc07abe1eece96099a9c11ea3da3d476f37e4668ede5ff498f"
+      "sha256": "00dbb2d37509a04f3837836f7af6a3fd79d13ce348194294070003850e344c63"
     },
     {
       "datoteka": "citati/rgnf.json",
-      "sha256": "9cf812f7970e03791f7d66c0628e9b11288e7d9d782f979d53b17939b8e234fd"
+      "sha256": "d9295783eac0316e67859b8714c3d2b77a6bea1c4690b2239dbb031da19af3ad"
     },
     {
       "datoteka": "citati/riteh.json",
-      "sha256": "02cd8888a04d36d97ac87ea3920d39bfb181605313667103520cae44a9b303c5"
+      "sha256": "5ea822ae58d1839e2f5336eacb9167efe58457339c53850f2861c286b28a5b5c"
     },
     {
       "datoteka": "citati/sfzg.json",
-      "sha256": "3fcda43e048553758cc565a57f5c767f25e734c0e076624c7acfb82c2b4bd2cf"
+      "sha256": "130c88118b6a0ba2e3eb6cb7af5ac6f0065d585420ddd0f36e1f1ef6072ec336"
     },
     {
       "datoteka": "citati/sumfak.json",
-      "sha256": "641b2e527cc0871693bc1485a592329e1f89635fa8c80948ce80937b958b844d"
+      "sha256": "a0eee7849f38ce7be3f8bb506e1fe00cd53e37fb46f759bfe0af941f444bb00b"
     },
     {
       "datoteka": "citati/ttf-apa7.json",
-      "sha256": "049fdc58cb42e160f10399dbdd14f1b62aa1be97ea0037156313811a9f806759"
+      "sha256": "b3c3c5e2ab06a400c6ec6ab68d0da60763db3fa125239a65e7f308b4752d72be"
     },
     {
       "datoteka": "citati/ttf-vancouver.json",
-      "sha256": "b8b1d4ee1f7b93ec56fd51ac3dbcd7428042fda02626b500019bc64b1211839e"
+      "sha256": "25a8132c87f6ffeb713aa2a8f145d34d1e94898d3ea003946512273052ea85c9"
     },
     {
       "datoteka": "citati/ufri.json",
-      "sha256": "82f9c9f4eb588b787cadd43ab21a95657fd797ed61430bffa091c04507affdb9"
+      "sha256": "6e7eb60584f857d1fbfed5dd47e5a1074c58f1504cf43534fdac5e2e62aef164"
     },
     {
       "datoteka": "citati/ufzg.json",
-      "sha256": "7b20ebf72c28f4c5a1025606b8cd8e676eeb0012d498b74b372ed5260f9942bb"
+      "sha256": "f2bc36cfdff700b171f332d3e6f4513a67e89e28d448ab64c1baa035130de6be"
     },
     {
       "datoteka": "citati/unidu-harvard.json",
-      "sha256": "817174c8123ed73de9c2dc4315ba78818b84dad7d6cf0bdbeb4d3f7cbab3e633"
+      "sha256": "be759227c0bb90b1604a8e61d012b92654830a31b9ee7cc7656f5ba2ca52e7a0"
     },
     {
       "datoteka": "citati/unidu-povijest-fusnote.json",
-      "sha256": "db3b5cf16ebb9b0cb0a2309929b16645b1463f648a86f62b7c88e7266ee098a2"
+      "sha256": "245a085d5cc1f3e643c3324d3308e173cb49b5ba82f6de3d893d78bdb378102b"
     },
     {
       "datoteka": "citati/unin-apa7.json",
-      "sha256": "e425687af0a43654aa7500b06f4a84faa0c8cc2133f3165b5bd0d526c68ebfc3"
+      "sha256": "dd683f18346e2788401099bb17da141814eff22d116a5d1522c8ea6558958887"
     },
     {
       "datoteka": "citati/unin-harvard.json",
-      "sha256": "bc2c92f1daa8ce8fa633b0c3d1f1065e3eb02bf0a955c4befbcaacbe4a11ec6f"
+      "sha256": "fc81ae99f27e0682c00426481c0f0e45571f7436e272ef6b86f7b6d50bf165d8"
     },
     {
       "datoteka": "citati/unin-vancouver.json",
-      "sha256": "b4b218f0109b5af7d31c6d2d52c4a4b3d91c577c4ac38dacba8e84652a8e095e"
+      "sha256": "8e14facf889afc03c6fa5e3b7bc1eea9b78fa8884dd6322ba4443b574946d166"
     },
     {
       "datoteka": "citati/unipu-chicago-notes.json",
-      "sha256": "e700986d28ca625bd0f31bffb7acefe33d781af76f083b312ff4429c0d287289"
+      "sha256": "d78e6e6d8d56df8ce1f159afe9c462af16ac333034a91e72237fdd8a3ae9b464"
     },
     {
       "datoteka": "citati/unipu-harvard.json",
-      "sha256": "51bbca3c6c8f70000d2e12ad89f0052dca9b8d52d1df92a14a5e9a6955cedaa2"
+      "sha256": "4cb795641acade00af9e256ecedd715cbe4da9590a983b7e678b024552589f91"
     },
     {
       "datoteka": "citati/unizd-fusnote.json",
-      "sha256": "fe55efe92529e5266c38bb7c73d577a0d6e55a514b8a90fc3e840077f38b3cfd"
+      "sha256": "7583060ef1aa729802a80e41d3a09e595796f856dbe485795e8ea732bfbae1d8"
     },
     {
       "datoteka": "citati/unizd-harvard.json",
-      "sha256": "de32585d958eb33bf72968c931d573de3505875f5d7d7ee67fe4a24bc50f6efa"
+      "sha256": "e3ed112a5b4d7a592cc6bb572bd309db8d98c74db09cf634371a9de8fbda06fb"
     },
     {
       "datoteka": "citati/vef.json",
-      "sha256": "c7841a67ef0bbd17a94941aa40050caf4cc56f5cb7708e7821512a514b33c9e5"
+      "sha256": "d61a2e921cd89b53d10e5810f8888e762c4a2dcf5029573ec1c99e61a01c1279"
     },
     {
       "datoteka": "citati/veleknin.json",
-      "sha256": "1c22c9114d43c378daf50372d83c2d46a7fa6a32ce6450f4685f14ee41cb3676"
+      "sha256": "7188851cd9475eb962f6c1143c2e16137ced757f49fbe16ec7e1ccca35ca9316"
     },
     {
       "datoteka": "citati/veleri.json",
-      "sha256": "6a5554f1cde41103c72acf4087a2d6e0d88bb7b80ce0e5221d6e813db490912b"
+      "sha256": "672fd9bf10496f0b2f20ec57f9875f757742e55532ba34132d5b9258124c1850"
     },
     {
       "datoteka": "citati/vevu.json",
-      "sha256": "d7227e22e12f64422b2947a972006b7f7ecac0cce0e1c2c76ae6df8d95d943e8"
+      "sha256": "c91a4ca0bef66b625f1eb3f67a94e69297be8954b3cef7e5ff97af58be541863"
     },
     {
       "datoteka": "citati/vhzk.json",
-      "sha256": "60caab099ac18bdcdea8ef248d632b6edea1c216264f7175803eeee588801a5c"
+      "sha256": "4a82476fd4dcf3abba596e6f886be0abd75322054b9452991641ab89356b95fa"
     },
     {
       "datoteka": "citati/vkjs.json",
-      "sha256": "cbede76fa85bddb5d5d3431b7e23e36b19eb842a7cc1fbbbce0b774691dd9bd4"
+      "sha256": "f05698e7a5f07541cf5482da1592c29ab5b239d046f9775b0b93e274d704b486"
     },
     {
       "datoteka": "citati/vub.json",
-      "sha256": "87ac60a5079fd9267af260c347a94da0b961ee2bb6c5face81cfa296f31a2411"
+      "sha256": "fbd309efd01e5dd7a8b6ad69e4d567a2f1fb544eaa5c46c7c4bdfbb8c0dbc612"
     },
     {
       "datoteka": "citati/vuv.json",
-      "sha256": "984072ef91123501dbc9c7a530e3e78128bc2aaf807c678c44b35d6951cc5cdd"
+      "sha256": "664071c0a87fd8d997aa5e0963e4288fcbc1ece7fb418d5c2f6aea51ddcb523c"
     },
     {
       "datoteka": "citati/vvg.json",
-      "sha256": "c58272991a71a82f33c7592306b1a87467b1ffb7d4dcb865f52123e08e55d211"
+      "sha256": "a74640958c0cbeb4951cfc17ccae05fecd580f644f8d450bd00c01b148318891"
     },
     {
       "datoteka": "citati/zsem.json",
-      "sha256": "3d527bb96983b06e2ab4658cd9215c195679d4c68b44bd6c5f55fffcb1a7193f"
+      "sha256": "201b620b8afe961bd39d4c0568a3d1abea07dbb21cf4cc4ab57a51c93d62368d"
     },
     {
       "datoteka": "citati/zvu.json",
-      "sha256": "5a34169abbcdda7ec1505f941ddd09629cba7ef9742329a2129df253543aaaf2"
+      "sha256": "237e827d219311305791b49b58c0608dc764b0da09a5f303bea32001d0c966cb"
     },
     {
       "datoteka": "cps-ekoinzenjerstvo-specijalisticki.json",
-      "sha256": "ebe005d619057913ac0a67edf00460c4013633ab49d5787c20bd168ddb8c1686"
+      "sha256": "8fab3e179914295217c1ba45ebe50b73c51f5e993644a5a6c8a3775e808b4b9f"
     },
     {
       "datoteka": "dizajn-diplomski.json",
-      "sha256": "7048a6bc709daeae98286fc65a5addbc49613a94807fa51c9f3c0b3fc5e065dc"
+      "sha256": "a74723f7a6d22d6d6b3f3c3aca5c434fcb5dc06def8b2061d9bd74fe976ce3c3"
     },
     {
       "datoteka": "effectus-diplomski.json",
-      "sha256": "c617ac8bac7e8d07573838ce21706b81f10fdb3dd5fb04a99009fe22b72e595a"
+      "sha256": "26660f84eeebc2e27499e580351c2797a4a7f51a7f24e62539c954b6683b2eaf"
     },
     {
       "datoteka": "effectus-seminarski.json",
-      "sha256": "a44c56e1bcee83d449cdf949457a50642cbf3779abf9aa51653f0efbca3f9f8e"
+      "sha256": "59f936ff63b70a0838b2b4a4847c0ff9faf36a9d19013f8975ca6566e36aaca5"
     },
     {
       "datoteka": "effectus-zavrsni.json",
-      "sha256": "d683c32bb63cecf85ea6ed70b94dd02ded4433ddb4a1734ecaf095ec0f13020d"
+      "sha256": "59bed470c7bf2bd0c19bdc419219f52822b384e9519e69bb5e7a8a0b0a2ddb4d"
     },
     {
       "datoteka": "efos-diplomski.json",
-      "sha256": "6ee2c173aa60209816f97438c789c31207d366061666dcb275f086e4c2d4ae41"
+      "sha256": "d9133c5765108143b1a700866eca0f54681bda20e9fac98f788a78706c4241c0"
     },
     {
       "datoteka": "efos-doktorski.json",
-      "sha256": "6c3a524a9877ad71f4e8e9dfec8129234cc06f30d31e0e3cb6f642c6cf22cf50"
+      "sha256": "6e17f9585ebe74f97e842f20dbdfe4278c0222ada5c98890d890dafd99abb9c8"
     },
     {
       "datoteka": "efos-opci-akademski-rad.json",
-      "sha256": "097a936aae721f66b1c931f99fe345a30e48331d23a3c2ea70f8ac0ca38071ee"
+      "sha256": "15bfa42b3115ff902adb01c7f7cc3f17cb7fdf550a3ccfe837e97a6dcd4b121e"
     },
     {
       "datoteka": "efos-seminarski.json",
-      "sha256": "1292409a946ff4a56a72b2006263f9a76445bcccf07f0d228f051bd6b89f73af"
+      "sha256": "2899f825a0b3b657c72c16755c4cd5828b3b1a28ecd1fc7db9b5d20b52eb7fef"
     },
     {
       "datoteka": "efos-specijalisticki.json",
-      "sha256": "3430db5201ebe60b0201b778e67fe73e9dc25c12a634b924ab328a9db7889cba"
+      "sha256": "fc05e320b684e4391102dd5733c1d91537e4745fd0351c1d05b6206ae2ea2d84"
     },
     {
       "datoteka": "efos-zavrsni.json",
-      "sha256": "966e229c5127bc556a0e7239bdece3b6dcdb8a52d4a5f537c105aa72ca7de85e"
+      "sha256": "36f20ef7d56f1f05e82ac4de03e32e34033b2c8bb07afa9e8dd699dc36bd41d7"
     },
     {
       "datoteka": "efri-diplomski.json",
-      "sha256": "853fe3a3bf27b584b43bdc53589852e455ed0d05a53687bf6d4f241c936c9758"
+      "sha256": "72edc7c7ac92bf9a25748c50433c419a9c23b28bc2a71f2517fc5a10f7047d64"
     },
     {
       "datoteka": "efri-doktorski.json",
-      "sha256": "d397afbfb6944d4ea6850205ff09782d50911a06856d64f85787a5468f0191bf"
+      "sha256": "72eb2a74ff92e7c290f2534de30dec15ec5112e97bb4158ec00ee0b45d6444ba"
     },
     {
       "datoteka": "efri-specijalisticki.json",
-      "sha256": "ecf0d2b597ffbd3b7d17955056ef2b3298ba31b9c56e80cb3b3fbeb29e6dc442"
+      "sha256": "3f796aefa00fde64ed9180556834632220d1f0c8ce83f7d3e53f212da672503c"
     },
     {
       "datoteka": "efri-zavrsni.json",
-      "sha256": "9a39f21aed58767ce0abef033aec8d84b26d6d9865a2949e8d860b82d5264227"
+      "sha256": "1ad2955dc090faa2ff33f58727eb044993fd7fae360bb9323df643c65df764b4"
     },
     {
       "datoteka": "efst-diplomski.json",
-      "sha256": "51deb0e240a519960ab53bfd0beb2278910dcf45f37523c4c97b8fdb892e12ff"
+      "sha256": "3161151f7b694e1b68913c432323ba4b4a2e325932bfd7794d183e3c4ee0451a"
+    },
+    {
+      "datoteka": "efst-doktorski.json",
+      "sha256": "cf0eb5eae1f93797e684561b6be3914514ec47240e268aab58d1f9a3cc3a68a4"
     },
     {
       "datoteka": "efst-opci-akademski-rad.json",
-      "sha256": "1bb16d9423fd8c00981fccebb7d3f75a46bae1d05608e1ed6fd973284b8ef9ab"
+      "sha256": "353b8ca8083b9a9d5652476f54bf87a2121b5454fc9c3d11e862dad368e09a5d"
     },
     {
       "datoteka": "efst-seminarski.json",
-      "sha256": "bfd043ef5924748a4a851f351dda412074da2a73b7cc49f8ac03e4145fe0b380"
+      "sha256": "9fbb485fda81943d7cb08e4ecf11f7b525d7f3bca378fd48e6f902b613090600"
     },
     {
       "datoteka": "efst-specijalisticki.json",
-      "sha256": "f68d5112c36431ee638c9f35aae56703ac1f499b770fd2e3a0951db786621c9c"
+      "sha256": "d2bf9a24ba3508fe81cb72a4fb1408bd0adb43115e3ae90a1b2e2e4f851367e7"
     },
     {
       "datoteka": "efst-zavrsni.json",
-      "sha256": "b7fdabbf6469ab3fbc676cee84c8c8995359383dc45140bfc9c4fb059bb09fad"
+      "sha256": "484c876753277b46ed31fe4f3773fa838809a7ddc8a39bd39508ddd1e1768ef4"
     },
     {
       "datoteka": "efzg-diplomski.json",
-      "sha256": "072c371aadd5804ec10e0b6cc099a3a278da2eeda689da3f799a67ae38f6cabb"
+      "sha256": "358e1fc392e6cbbccaa7c70be34071c8fab4dd38c3f03f14ed53f1f89e4f406c"
     },
     {
       "datoteka": "efzg-doktorski.json",
-      "sha256": "bd692cef15b53afe0b8ec808496d98cc5be90c3c354100cb54ac8687e54dd1df"
+      "sha256": "7c969d7254c810042757bfbc828fe8b1aa67a0b247d84f8891fb1485490cfbfe"
     },
     {
       "datoteka": "efzg-integrirani-diplomski.json",
-      "sha256": "ef21719ef38d87bbe890440ae4c1a0fc60d494002e10b7babee27bd3a3adedfa"
+      "sha256": "7c299304a66af84463c170310bacd17baae37f84eceed4974ba6cb62f03a2443"
     },
     {
       "datoteka": "efzg-integrirani-seminarski.json",
-      "sha256": "82fbe1ef95c688aec77c712831a42fa5871d45a32e8a01a86254dcc7168bec1c"
+      "sha256": "538e0f6bd4259bd56611575353beb0631b4cac4b7477f5648eab8b6afdf58633"
     },
     {
       "datoteka": "efzg-seminarski.json",
-      "sha256": "b07d5d43eaa446785da80c62e3218c71379a1fd5de74ea59fa33062ea22037af"
+      "sha256": "b6e6dd34c1d24fd792bf747a46f02f76752392e1388ae99ea995b5b6b034d3d0"
     },
     {
       "datoteka": "efzg-specijalisticki.json",
-      "sha256": "5d464f0b66bba39d64208bedf620e074a6688d9db3963310cb1950c92fea9101"
+      "sha256": "cf85b0b5eacd1ade83d8504674217971ce45f482a2e25077125d905f14f8f4ed"
     },
     {
       "datoteka": "efzg-strucni-racunovodstvo.json",
-      "sha256": "3744f542bd46afb0ea5a0b8127589ed00afd3838d99c40b871324a8d4a805d8d"
+      "sha256": "f56a836000574e4c3147172619c826cef8b5620f889a5d02f53f75186d509736"
     },
     {
       "datoteka": "efzg-zavrsni.json",
-      "sha256": "30f11c34042a1b6b299efb2272aede778452a807fa3419a332ebf53fa2d1854a"
+      "sha256": "07f96a8ce80904585d3512574e969540d4de3a49336e8552c14cac2fdcb102c4"
     },
     {
       "datoteka": "erf-diplomski.json",
-      "sha256": "8a6a55d7dea30433b468cfab3ce9f72c116c2fdf7f10d62366a83795c7d48708"
+      "sha256": "d8f39bbbbdb796cdde1e9ff30f41556ccf8720b4460b22f1ede466291cedebef"
     },
     {
       "datoteka": "erf-doktorski.json",
-      "sha256": "975b17a29c8776f458d22ed2511920fc5ac3ed20842574bc4fdd27b59fdb11c8"
+      "sha256": "7cd8fffc4dc3ce69ba800e0c1d60dc8f55ed16c7f7d864a9436506bda8041e54"
     },
     {
       "datoteka": "evtos-diplomski.json",
-      "sha256": "8f5c6f9b20f724b3572a3777a8b46b0dd7b0bfd3634f0af1270d22ac90de9316"
+      "sha256": "ae36b32ed741aabbaf63da1faeebef3dd4be855b2189ca3487d2dfa7e77e5e7d"
     },
     {
       "datoteka": "evtos-zavrsni.json",
-      "sha256": "f6985c0372b8010b6270a4197c3d1a91e5a695efbe1e1b8eb5f5536d0ab60243"
+      "sha256": "5bf79fed7332c7eeb122710e4d9ceff4bd69c08ad5e7c40f351117e412505f15"
     },
     {
       "datoteka": "fazos-diplomski.json",
-      "sha256": "dddd0e2eac4e3dd61906be7413f5769683ba87a50064f1410208d9055b4cf39f"
+      "sha256": "ec954a9b5c934cf9dbf161feb6ce0827f8f942b0dbae4e9cbc79aa1555d918b3"
     },
     {
       "datoteka": "fazos-doktorski.json",
-      "sha256": "716e835638e630ff79dad70c0e81ce13d201a7e9b5e309ae5d9e5715c86bbff1"
+      "sha256": "b5ba865e7c60a25a325312d1a6523b27cf91a0dbc90b815b3003432997263907"
     },
     {
       "datoteka": "fazos-zavrsni.json",
-      "sha256": "5deb2773c1eafec2dd90028b184950be4d56e51321f6f17948cc07cf7b3e5280"
+      "sha256": "e5148a63852ccc3843defb8106ed096c53652b86b6a41ef888e5b96b3b01d62b"
     },
     {
       "datoteka": "fbf-doktorski.json",
-      "sha256": "a35195c156ba8d5030a33c19d38bd2b251866726f2b837af98579797b85f5d14"
+      "sha256": "8c09d92cfc1986f7c5bef3b7b37f4808e7a123f344a0bc68c19aa6b1057ca178"
     },
     {
       "datoteka": "fbf-specijalisticki.json",
-      "sha256": "10bd4303d99d2992ea3de7e85fb8664d727e63f2e4b655703044cfbf0d8a9870"
+      "sha256": "81c90c30bfd17367d82ad27089e3d9e5db016a1de4e84b2371f4342065d68bdb"
     },
     {
       "datoteka": "fdmri-diplomski.json",
-      "sha256": "28a27cae28f36834859a14721a907fc6ac37ba1031aff72024bee09070db3092"
+      "sha256": "e58f66c4d0a0f608a49b15c71722b11320ba7ae2f1b12820e78f544646181f5e"
     },
     {
       "datoteka": "fdmri-zavrsni.json",
-      "sha256": "43c261a6c6508601459196b6270837f8f962252f261163648ea07ada1e7d409e"
+      "sha256": "3e885488d2351b05dc3c8d14ab4217044f34b887e2cad6934ba8600f15f45dba"
     },
     {
       "datoteka": "fdmz-diplomski.json",
-      "sha256": "099b77fb620f7b0db798c01bfb7f9b2ae4e590c479d7d45af4d002b0e231eeb6"
+      "sha256": "61b56f0f98a19129667cdab83549b384f45f11ccba0afe6da16e1a836d5eaec7"
     },
     {
       "datoteka": "fer-diplomski.json",
-      "sha256": "ed65d1089c99f6e2f460f1dbaad64d3df83d2d374346cf62a7dae75d485f368a"
+      "sha256": "7858529602e50488ce759d6a0b19417e60b46eef6d6daeb3915702ba4cf3fb06"
     },
     {
       "datoteka": "fer-doktorski.json",
-      "sha256": "d05d80658d92a3629ab97fb0435d4943b9b84136a97ac0cedc38f5ff1709e65f"
+      "sha256": "4efc91c69b34d75a294807389a7583415600dcf28b5c7da42cc6a40bd48ef14a"
     },
     {
       "datoteka": "fer-seminarski.json",
-      "sha256": "6a71ef27d711a6d2284853ca43bcc5c9bc28017fccc5b78362e1275d561d3232"
+      "sha256": "797377c87898f399bd65a6d9d029ce9f1802cee588e5ab9a671fe2b95340d0cc"
     },
     {
       "datoteka": "fer-zavrsni.json",
-      "sha256": "0526d5a7e678d31523af1d915b8df7ebb93a559306d6a1d1d095f83539a51e5b"
+      "sha256": "f06b68b0a7391b53eb536325d69d6c9b3cb6205ef91eb2b4ac7d6fd22b00b3d8"
     },
     {
       "datoteka": "ferit-diplomski.json",
-      "sha256": "3298b58d2c722599d9f5f5e3da76af4bdc9c5f345d69f0071a5cef59d19356c8"
+      "sha256": "336f5a0e9b4066aa81b5a662b2ec6fef8e4d639c78bfc87f7eea5e7f0eaf2922"
     },
     {
       "datoteka": "ferit-doktorski.json",
-      "sha256": "7dbde34b600a77c6ec92bc7ae515def8d229120d203cce0a6c40bba720b3c791"
+      "sha256": "771c238c7fb4e023496a6a4de3514ed62dc868dd50696bc8bb1f4b0f239744fa"
     },
     {
       "datoteka": "ferit-zavrsni.json",
-      "sha256": "95590861bff8d583927ded1b23ce55894bf3c748e51bc90b04692413d679c0d9"
+      "sha256": "b8dd33e34bc33d29384719e1eca8fdd121432b7a648d69170ccb7c5d065b64f5"
     },
     {
       "datoteka": "fesb-diplomski.json",
-      "sha256": "f233bb703911890e61d71786352c34eee82492a6bf71f4ae59afa2f4c0d39334"
+      "sha256": "03c5c2b66d5d35ce9720ed07201bb97faad48b822cb12a4ae6ea8cf88e81a809"
     },
     {
       "datoteka": "fesb-zavrsni.json",
-      "sha256": "911e44765f0abc2c8a50f757fa73f534f23928285cfc7595219935d829855cbe"
+      "sha256": "48882d8552c15f6d1036ac29cda75667b9753b536ee95786fa1864590f78766e"
     },
     {
       "datoteka": "fetpu-diplomski.json",
-      "sha256": "73508da5f13e8f6451c4dca6b577d033b29e306d33e12449aabdbcee5ca2ad2e"
+      "sha256": "0c3726a47b1f9d5522966b07f9e1f8a3109ce70a07db853dadbe29c50e311f4d"
     },
     {
       "datoteka": "fetpu-seminarski.json",
-      "sha256": "c8a21398b95e50f728ad0d0ed1eff3432280bbe58b485af9d774f143ea1c3c75"
+      "sha256": "bdf91388fc82f24a9f185ff6daa82673276938ba1e8a78fa25262256ac440572"
     },
     {
       "datoteka": "fetpu-zavrsni.json",
-      "sha256": "6e5263d519f18ca32268da335512603e000b2d29612793d9e5a0765cdf7c376f"
+      "sha256": "b27a01847b1656e0e5a6db838d0c8f6a3c91f11be442d65ce93f44022ea1dca1"
     },
     {
       "datoteka": "ffos-diplomski.json",
-      "sha256": "6cc77991b9c088262af77b90919a6bde4be3bb3148d1894baba7af9a9620a0e7"
+      "sha256": "fc959575e846c70a637b273a3abfccc11b0572286e6bde3fe5ce23363398fce8"
     },
     {
       "datoteka": "ffos-germanistika-diplomski.json",
-      "sha256": "90424fa0ccd7e8550ad9e3a0908ebc5901afb5c8827a0700264c415ad750110d"
+      "sha256": "1ac68975cf57ed30283fdb9fbc69c912637657ba4a32c46a2a8de9c8c6d99ed3"
     },
     {
       "datoteka": "ffos-germanistika-zavrsni.json",
-      "sha256": "838c21552f1f66145914bfda6f1770558509c2da5f3cb6951330b9c26801c267"
+      "sha256": "962bef3515ab8b1e1ee6aad957ffe607de01cc9bca679a25081698f019088130"
     },
     {
       "datoteka": "ffos-informatologija-diplomski.json",
-      "sha256": "a38cbea2dc0a5cc9b9050ae0bdf1b0fc196650d1bd68483b66bb7150b69b909d"
+      "sha256": "354d4fc978f605bd4eb78b27f162be5f83ac217670dfadb2f733a1fe7474977e"
     },
     {
       "datoteka": "ffos-informatologija-seminarski.json",
-      "sha256": "e46ab387112f6507d34e4f30be1d5196d01f7d4f684ecd30cd97172c8a8b1d40"
+      "sha256": "d29e6f954a9824e275945a08d03de96b6cfcad1aa70716e7f675212ad1ceb14c"
     },
     {
       "datoteka": "ffos-informatologija-zavrsni.json",
-      "sha256": "8797d4b36506868092972e416f2063056db472e6419dec47db2c24b43cf7be6e"
+      "sha256": "2b53ebdbd3935a651defc817791c57e38b5c46f59c3a9376cf0bad8788414775"
     },
     {
       "datoteka": "ffos-jezikoslovlje-doktorski.json",
-      "sha256": "52cc63171538abfe838f4c55fbf5b59499081340a493f32d8501712c99615ed2"
+      "sha256": "a18753e3cedad615e613c37bf4c66871143f4d042344afb14ce9ace96df552c5"
     },
     {
       "datoteka": "ffos-knjizevnost-doktorski.json",
-      "sha256": "a7c6c80bf80bc41d878234a5e7ab0555383233e922a8ac74c1b95d1541c17d07"
+      "sha256": "85491703f4e4b4ff8a5418a81faabbea454f2f2ce0813fddd3119168d47a7b70"
     },
     {
       "datoteka": "ffos-pedagogija-doktorski.json",
-      "sha256": "53e674e762ab6703fd77a5682b2041210c2af0742b510d306a58893f4bf673f2"
+      "sha256": "abe6e0fb9bcb69a92adc073da666893b9c756f4bda37fea67d1c54fa35341c5b"
     },
     {
       "datoteka": "ffos-povijest-diplomski.json",
-      "sha256": "f6a32d51abab3cb372f98af6fe16a7667dfb75ea66e88a8ed0c6221e88b06dd9"
+      "sha256": "e03917f7c7b65b466ee516f743d4b2c0c31ba1a6abc4bd95e25d21cbe4df6956"
     },
     {
       "datoteka": "ffos-povijest-zavrsni.json",
-      "sha256": "9d78bc32313fe747451a69a992d32d695aefec7095e2e9db638723d24b37e540"
+      "sha256": "4b6fc2232ebbe5ec6b25516cf12a35d268d9694061473ec84a852fa7cda82803"
     },
     {
       "datoteka": "ffos-psihologija-diplomski.json",
-      "sha256": "96be8ba37b0dbe742c769d86a95be9d38fecd05a98dedddc82c8caef3d00e00d"
+      "sha256": "088e92a3d2f7498a842b3ff358b035c83c9516ac8dfae913396f9e95a8b00135"
     },
     {
       "datoteka": "ffos-psihologija-zavrsni.json",
-      "sha256": "528a0e5b8e97ce46ba5aaa5f872d06ee437506d55a1e06c4522350add26bdd7f"
+      "sha256": "ce006838356fdb9ad981ffc6a34aa30c2f3013efc9a2392039d74b2339519e8c"
     },
     {
       "datoteka": "ffos-zavrsni.json",
-      "sha256": "d1d2483b1cbcc25bedf56f43940e989a366ff68ffef1f2043ea25f3c131ce867"
+      "sha256": "7f5a6ebcfadaa6bf6b722461106f2f7f3f15f09929b267cd4f76eda5fc5155a5"
     },
     {
       "datoteka": "ffpu-diplomski.json",
-      "sha256": "6d92fbbedd41b6736105f556cf00e5add141bd7fa6dbaf5365567455e8307d84"
+      "sha256": "5e389b24c97c2c1d5f2a25d036e99f1a474f155b0330d25c1a38205cfa1672aa"
     },
     {
       "datoteka": "ffpu-zavrsni.json",
-      "sha256": "252963d652cc237d84fd5a71d70bf248b61f3699f86ea56edee6c036c47cccfb"
+      "sha256": "6a84b5bb3e5e2a93774d7291e48dab54716c770c7127e35294b1fa15d6603a1a"
     },
     {
       "datoteka": "ffri-diplomski.json",
-      "sha256": "a7958f4d500abdf90d701ca2cdec4c80a055066e68fe75d35c44786b51af167a"
+      "sha256": "8f9e24cdd9540f1330270ad8f3cacc027bf606937a5b7faa96716358ef53e55f"
     },
     {
       "datoteka": "ffri-doktorski.json",
-      "sha256": "f21865d4700dead993d8b9d7efa8b0b409cc16378308d0a399745d0b3e7de5ab"
+      "sha256": "8b95129c82c7a8d73c717aa1bc6f6363203736e8c3b00f360b307bbc8b7861f4"
     },
     {
       "datoteka": "ffri-germanistika-diplomski.json",
-      "sha256": "a3a9ad3de9c510f6ddb91a44077403fdc37a975c2065208143bb04a1798cae3b"
+      "sha256": "334ab6004f3117bdf4d1df8686e59d754b52bc09929fb38a04a1025ab1adb5d8"
     },
     {
       "datoteka": "ffri-germanistika-seminarski.json",
-      "sha256": "1d30704ca053515c523ee538115c34abd69f853a5dd7dd63f04ea4616be214d9"
+      "sha256": "d74f86ea70db05fe94b6906b19f971a66d3a973ea8860b84819dfac529e6d97d"
     },
     {
       "datoteka": "ffri-germanistika-zavrsni.json",
-      "sha256": "f1e66cfb92b87d50d00215af386ff539674d368cdb0360714d9dc60c6db559c9"
+      "sha256": "36196a50bdf3fdb2988965a8d0c2e2961baf813cd4a06fbfc065043989c2783b"
     },
     {
       "datoteka": "ffri-kroatistika-zavrsni.json",
-      "sha256": "ef6a9a8dd34ea97c7be60b9f5537da2b02eb17c942ce36fc7478e7200044a05e"
+      "sha256": "f28d268beb42b535afa1286622bff4f5b6922042c0054768eff2d2523733c616"
     },
     {
       "datoteka": "ffri-kulturalni-diplomski.json",
-      "sha256": "5f348b9f913c8ded9e5e7ea5bdc6a6687cf05c58d8b410d5d8924e47ba94d782"
+      "sha256": "ed73e39bb9a170f311824b195d830d4dffa496b5bf18dfebe90ead98cb788bf5"
     },
     {
       "datoteka": "ffri-pedagogija-seminarski.json",
-      "sha256": "d7ee29c43fb2fae73ccb15d48bbe17c272da1cfa2ec963557a834b2915e8455f"
+      "sha256": "886a94a52a2ae8f7f908b08a925d9cfeff2fe20f2e687dd6aaa985415ef87acb"
     },
     {
       "datoteka": "ffri-povum-diplomski.json",
-      "sha256": "cf50eabcd0b2983b9a0c477fe18c499c66335d36dbaf8d9a242ae4be8edba189"
+      "sha256": "b911962fce39e1add131b8bacfd6f45d650742d1bb7aa0cabeb5a3370c853870"
     },
     {
       "datoteka": "ffri-povum-zavrsni.json",
-      "sha256": "605383c405887fdf75feda8113e501ea6b4785604f3ce047d9d4c03c5dec7e93"
+      "sha256": "397f5fdecd41cb219266feec21250ae8e110c961cc9b42c7b2a9061926cc69ba"
     },
     {
       "datoteka": "ffri-psihologija-diplomski.json",
-      "sha256": "5b3ed8817e81858202d5a10aad7021a9e34a283e8a9b25fdc85211281f14a14c"
+      "sha256": "cffd8f74bdcc5a126a499162e97def32667ddc4bec7c06cef88cae0738a77da2"
     },
     {
       "datoteka": "ffri-zavrsni.json",
-      "sha256": "23737a6f8d514badecad87bb3c19b14060fc8800423707e52feb6b610073655a"
+      "sha256": "1bf4139015850849796186767631020d5b5ec7cd5f0e0792f167c9ac5ab8d60c"
     },
     {
       "datoteka": "ffrz-bakalaureatski.json",
-      "sha256": "bdef39c4ebda4a99f0e3e5012a38d840fba08e95b9a91b157f4bcb04ef53585b"
+      "sha256": "4a2c4fada01b16b391b69da017046c0520d49e1c25abf98f525b0fe340dc3518"
     },
     {
       "datoteka": "ffrz-diplomski.json",
-      "sha256": "c1337d96a25468b9dea1603d70baaaa886b100e2a56ae060173bb82840f66934"
+      "sha256": "e7198341b74e0919f399c1cb1055d5d3fbae0e3fae1510a6f469afc156b6d264"
     },
     {
       "datoteka": "ffrz-doktorski.json",
-      "sha256": "9a86c6f749a1da250391e3ee0d7f495f5d8fd583e9c6df1d436afa211b45c0dc"
+      "sha256": "514995e7f0204cfe1d7a3c8bce2e2faabd5e1dead4c5d86d0af074a2cc27fc8a"
     },
     {
       "datoteka": "ffst-diplomski.json",
-      "sha256": "8218b2c40712ddf41c069a957625c68a166a414b328405c9502757433d462699"
+      "sha256": "c46fbddbd5f829ac4fc3cb07049b5e0860a7ccc2a6a5133f8f994db9f58982cd"
     },
     {
       "datoteka": "ffst-zavrsni.json",
-      "sha256": "cf1b029bb5bf0fc1d0eae67a4b21729d9116a486f439e9faad2900e75ada3ec0"
+      "sha256": "b84f4894faf406af6fcd459ab2b9b6b6125386d2fcb58eb962bf88fb5638e661"
     },
     {
       "datoteka": "ffzg-arheologija-graduate.json",
-      "sha256": "f32030c4ab88ac6b0de45060fd39a7aef464166974dde40faebd9e262d910f9a"
+      "sha256": "98f4c58269dab040e201ed7ed0fd9b999a1e142ad5ced3643b2253e4cfd41c8e"
     },
     {
       "datoteka": "ffzg-arheologija-seminarski.json",
-      "sha256": "b9ac5bf33e8a80446050bced341721a818859827aa295e7ccda94b4e426bc2a0"
+      "sha256": "5ddb6654bc46a04ddbdd49c70fdc177b38845b7f220e594725108a6dfabdaae6"
     },
     {
       "datoteka": "ffzg-doktorski.json",
-      "sha256": "f01bd3a27de98a907144344380292f83479d3d971c3d1306ce5bb4ae426e22ec"
+      "sha256": "4f8d2e2eebe9538595d56a92f5d796a26bb1bcb13926879cf229a3f3095723d4"
     },
     {
       "datoteka": "ffzg-etnologija-graduate.json",
-      "sha256": "fb75a81bfb4032bacc0d2db6a779139a20851bcc19f8a312e4e6ef97310e870d"
+      "sha256": "115bbef2254eedf6b02e417479048210f84f2c08b6642fea40f41edf1153a5cc"
     },
     {
       "datoteka": "ffzg-etnologija-seminarski.json",
-      "sha256": "5b78f43583a6d624c933a2a1b6a7391e9e223f50e54f8914886ae317e9e70454"
+      "sha256": "d4614e796f3f9739e925b1deb2ff39352451e1e73b2833268ba45b796423889d"
     },
     {
       "datoteka": "ffzg-filozofija-diplomski.json",
-      "sha256": "db730b4be10d5eff9c04dfd94f09c21329c18f35c16491e5f45ae09d0f8f50a8"
+      "sha256": "90db3a3502c78250a0aeafeb6411198274e8122adbaaabf63e4e3809464efede"
     },
     {
       "datoteka": "ffzg-informacijske-zavrsni.json",
-      "sha256": "a3c8e5c9bfe2f4e6d9be56398d7ec69bf5bcd1838e843e8ee56e20208346019d"
+      "sha256": "cd5cc947f1be44c1f081f7ecfaa8bf869f17b69866da31cec705764281f6ce11"
     },
     {
       "datoteka": "ffzg-kroatistika-graduate.json",
-      "sha256": "7f8ad839bde1490b8fc3a180f060ebd3989b25a758617046c211b99dd32b2494"
+      "sha256": "156d0722d36e91cd49a0c65559581075cd328ee0924ac53c34eec6c62038c9f3"
     },
     {
       "datoteka": "ffzg-lingvistika-diplomski.json",
-      "sha256": "326ec01bfa7bf432351c52b8b8accd09304c48e01040a4989641c557faf13da8"
+      "sha256": "5b73da8d621a52dbc4aaa87e3c5b9e796f90811436a461e7b44bf789a3188b04"
     },
     {
       "datoteka": "ffzg-pedagogija-graduate.json",
-      "sha256": "227d1071671a13868e3102b569fa859bfe5936e48f6db394ad8d2d9eb8d31e3b"
+      "sha256": "30817852ad408ee8a9ca55b27fcd662be459b51c585c4483d9114a82a544bc4a"
     },
     {
       "datoteka": "ffzg-povijest-umjetnosti-diplomski.json",
-      "sha256": "f948d983b67026a1120f6e3cc64b3901345659e4255fe0ba5af300ed9d4b2d27"
+      "sha256": "c56c7071c27b47cd3c8a7dc4a6a3b32c91221b79ede4239c81ffa9f605d66b88"
     },
     {
       "datoteka": "ffzg-psihologija-diplomski.json",
-      "sha256": "c625143c4eaf60f7f1904c734abb77b2a703de571a6bd129d91421a662159003"
+      "sha256": "1a25e6579cd57dffbab453a2d662bc9b5c12fe4b2288b35f21548aee7076bcd1"
     },
     {
       "datoteka": "ffzg-skandinavistika-seminarski.json",
-      "sha256": "c4f07a17932e369ed605436af46531cb711afbf85d1274d63d40e148aae0f762"
+      "sha256": "8577380970d531c01712b11729bf2c4dafedaecd7d81d5ef473ba3f0a58f2d06"
     },
     {
       "datoteka": "ffzg-sociologija-diplomski.json",
-      "sha256": "969fc93b39d2fba6e979d33db8dfab36d379660b830a59bbc410d47ca4d21092"
+      "sha256": "abb0c45cff0ca1e47137ebcab36ccb7a06f30e35d9fbf4d591608c73928c90e4"
     },
     {
       "datoteka": "ffzg-svedski-zavrsni.json",
-      "sha256": "24fd941f3bcabed3c8f394ea2258b7f9bc2b028c020f4c948b941b22f8017bc5"
+      "sha256": "98d5a91039db8e46fd4faef06c189e90585af4bc3e496faf7ba9011afa80d26e"
     },
     {
       "datoteka": "fgag-diplomski.json",
-      "sha256": "136ff0670e8f3b62c4d64aa8bdd7c176d47ea70f38ae0985ea854d0abf34b725"
+      "sha256": "dabba0be88df42c23516f3923adda38af0dfebb0a5c2e261c013511ddc96dc7f"
     },
     {
       "datoteka": "fgag-doktorski.json",
-      "sha256": "2bb1ab408370fe4c6391305bab42439945c95f85a3c942afc5d95aaec314a320"
+      "sha256": "8017e313cc24931571db0155e7cfc66ab09673526927ab004d1aec6bdb1c9d29"
     },
     {
       "datoteka": "fgag-zavrsni.json",
-      "sha256": "d3072951389455a8d7dcb8b9e36915456bfed18a105c8eb22fb4881f0a8a927f"
+      "sha256": "a68fa6439a891375f6d6e59f46a71201be1a27a2100c5fddfddd411432e064d0"
     },
     {
       "datoteka": "fhs-diplomski.json",
-      "sha256": "c9c542114edab565cff0ef71ed22694900b027ec9f9d1157fa3cc7979aee8c26"
+      "sha256": "f559fe196fc9b55850929a6ceb278973a3fbd776485c2aacade837c064b0e8b7"
     },
     {
       "datoteka": "fhs-doktorski.json",
-      "sha256": "520e9b693567cf9d6ef6f1512d7191780d0d97368d7bdaf96146418a7ad786e5"
+      "sha256": "48b7eaa31ad6f264b59f552c04640fc16bfc4c9344d95accd963959fb86412ba"
     },
     {
       "datoteka": "fhs-povijest-seminarski.json",
-      "sha256": "b528f58d3ea3e6d2be46caeb55657922bb2452a160d15954cea5f77efc2e55e1"
+      "sha256": "d77fee02309be7404f063d91f5f2a2eb393e51c71d198f9d7db7fbcb50193cb5"
     },
     {
       "datoteka": "fhs-zavrsni.json",
-      "sha256": "8a90364cb4fd302b0d7c01eecea9349d188de8e4d3cb0341bbf071d2d9c944f6"
+      "sha256": "40576eee720cfaccf2997f4f952a6696346294bb46baecd0ced3a86723626d98"
     },
     {
       "datoteka": "fipu-diplomski.json",
-      "sha256": "47d04c033634da55bd6b2c208bdf1ee69d63b88d0fdb946b45c9b6e9533ae02f"
+      "sha256": "bfb8cc29f4313df8f932d0ccd296e82810aa506f9779674629403f42f1f05c7f"
     },
     {
       "datoteka": "fipu-zavrsni.json",
-      "sha256": "3b7945b58cde3b87b7317dab3cf2989692a50bdcb996d01cee75e2946eeaae8f"
+      "sha256": "a224ca75ff2cc075552247e9296f2d1d829a11e1f4fe43a1878c11d124981a70"
     },
     {
       "datoteka": "fizos-diplomski.json",
-      "sha256": "e45b1136d9aa5982a0c2296fec167706f988e6aa6d97a449b02ce728c06785c5"
+      "sha256": "52980db9d75bc3df130596c5a0c5193804585d235eb27594fefb357778bcdace"
     },
     {
       "datoteka": "fizos-zavrsni.json",
-      "sha256": "8ff05a88e5476bcc9f8ab682e36e5e781c142a7796af72e62e6428fe1aebc68a"
+      "sha256": "f9694a589d98297b77c0f6a12f41ea99d864c1044a79bc60750df2b73f1eea5f"
     },
     {
       "datoteka": "fizri-diplomski.json",
-      "sha256": "3f83846bd1e08284c8a9daee3fd1b337988bbb54dfc5ac0116ea120efd3b9989"
+      "sha256": "06fb99a0566a6914fc91bb05dd51eaebbbf11dc8c9bba0934d17bd361d624b33"
     },
     {
       "datoteka": "fizri-doktorski.json",
-      "sha256": "699f579fef39300ac5470fd0fdc78bf00bf4860fb73c0f3b07fd2b09e520162b"
+      "sha256": "c1403018e1d2c630f796d98647eb4338ef3b1cbe04268e7d2760be1c4bf01f05"
     },
     {
       "datoteka": "fizri-zavrsni.json",
-      "sha256": "01cd9b712798a9edcca21f47d5b02caae521e7731e74bd9a5d16f5e1337288ca"
+      "sha256": "83a391d28ee3b771030f8b12e4147208b445e30599de50a00d80298de59a2fcb"
     },
     {
       "datoteka": "fkit-diplomski.json",
-      "sha256": "67eef03ae9f76ef04424b5f77e80e24e12193f4ddda0e613b687e7a181a3573a"
+      "sha256": "48d99f615da254e19e074a70f66f2a2438ab63ae904bb8e7bb5020959aac7b9c"
     },
     {
       "datoteka": "fkit-doktorski.json",
-      "sha256": "0d74f29f1d418297e79835d90f23fb71afc3bb577fc1f97dad911eae56a17f53"
+      "sha256": "f4c6289ac228c4bedd05045efd73fdbe4b5eb339819cea098cd5221061e6d419"
     },
     {
       "datoteka": "fkit-zavrsni.json",
-      "sha256": "7369b96d97d41f66fed575b0dee37a707e3f6b913e362c83148e1f2e203a35fc"
+      "sha256": "2f90a33298a9c65fac8da4699626d6caba39b61fae5d4333b16996eb4abdcf7a"
     },
     {
       "datoteka": "fmtu-diplomski.json",
-      "sha256": "e80c274cb0a376aa78840a13222efe331818c350daf3f83bfa97a7379471ec14"
+      "sha256": "7646d7c63bc349abcf2a61e61e0ae5b6b59f9508fd012908849c65286640a6cd"
     },
     {
       "datoteka": "fmtu-doktorski.json",
-      "sha256": "c5928c4d241c02fe94a3878a0ae482d01f3276199bf7d7f310fdf99e2dc3c0dc"
+      "sha256": "ddd38e9378a39c3209b98c397227390662d0b1f10ebff8f300bbfe64851210f5"
     },
     {
       "datoteka": "fmtu-zavrsni.json",
-      "sha256": "f55aee5982aa6e1be8405f26cd5331067a2c5597e7f0579573d2ce0bc546eda4"
+      "sha256": "121216b41f128ae6ac30b042c107b13698a8b0db75a9fad9edcf8ad5ab715af0"
     },
     {
       "datoteka": "foi-diplomski.json",
-      "sha256": "1909952d23a589f76cb50ba4cc79b4c1f6dd6c0608c84b32cd66020d228ae948"
+      "sha256": "66fc9d2b5f32163681c559ee921e0a439b70214fc9700bc994b66e3d65a5d208"
     },
     {
       "datoteka": "foi-zavrsni.json",
-      "sha256": "1d5b7fe57ca01fc9e8a59db7453b0f2d23f2192eb778240601c633330924c235"
+      "sha256": "ee19a0b2d7e025c2a90720b3de7ff419e99f34085b43601c5f972065db9f5486"
     },
     {
       "datoteka": "foozos-diplomski.json",
-      "sha256": "f6921a04e53a1cc320b22f44c605b69c5bdea7e13a8e3f5443969a6de51da9a4"
+      "sha256": "b0f1195c09c106b3fd9924f20a9d85792f64eba9bdb6980dc211bdc96b992cb4"
     },
     {
       "datoteka": "foozos-doktorski.json",
-      "sha256": "19f7d945dd4206fcb47af293a8bd8ec1efef91cd088d44ed43968e8277ae02c2"
+      "sha256": "b801fc20d1f472d8e6530caa98f6092b95df2bf42058aa5eb8b8a23340bf3980"
     },
     {
       "datoteka": "foozos-vuoou-specijalisticki.json",
-      "sha256": "b92ed3af4ce6235f62597da1b8659fd796da8e13cb2b369e47ecfd4791369d27"
+      "sha256": "8cbd33184d929fb154f1668a18922711ac9e1278406f1794905e86aa8960ae5f"
     },
     {
       "datoteka": "foozos-zavrsni.json",
-      "sha256": "9502ceee90eaa88ffb4c40925dd4edec211f02d3d30950619e6a23e468c8e5a3"
+      "sha256": "a17f80f1692080f23fd848a5c6ae01d3d3e3b97e5a799df11ac99b928d6a2d80"
     },
     {
       "datoteka": "foozpu-diplomski.json",
-      "sha256": "f1783f05f59eb6c85fda5be0462fcb65a17e78d77d6763f17894aa32d67c336f"
+      "sha256": "851af2f60773ff0a6dc844b10f7dfe6336c66976ad982947ebe93f34493e2f9e"
     },
     {
       "datoteka": "foozpu-seminarski.json",
-      "sha256": "ea90a56f4336ffd47687dcb7158ab44f313f81c07f35487a315614f8a426bffe"
+      "sha256": "c142acbe8285aa44e3ce3a9943642f79c8772203864a64fd7ce98f30c8d21440"
     },
     {
       "datoteka": "foozpu-zavrsni.json",
-      "sha256": "6ab39b32b368e5991bcbafcac61de1ccec10819e83c201e9808c92615759997a"
+      "sha256": "33b0efe06e50c214527fce1a768d86858479018b43d5c95fb4371ddcd5300a4c"
     },
     {
       "datoteka": "forenzika-diplomski.json",
-      "sha256": "3b781d0396cdd0da1b66e11a56804752fb9d0b9d03231fa4d6d3ab8b1ecf3fd3"
+      "sha256": "eb2215318b384910c947473caef9dc9bf317615b6e84ebcd1ff7b4203bb455f9"
     },
     {
       "datoteka": "fpz-diplomski.json",
-      "sha256": "aac85c3cb0091cdf638d73a234030a66b469e4487fe22c310380729c098819c7"
+      "sha256": "2c3c692f9cd6e863692d7e889f8057c819b51fe717c17b17c0a7929234a1752e"
     },
     {
       "datoteka": "fpz-doktorski.json",
-      "sha256": "a3ea51daa69e011366d19cc7dc5ac7388a3a5f3b9fbd63eeb704e9894a7245a7"
+      "sha256": "870a2cfb1c679a92efe06c93d38665a8261f5ad916ed0cc7505cbf01525c0d04"
     },
     {
       "datoteka": "fpz-zavrsni.json",
-      "sha256": "5fe9381dbda0ba40abe685aaaddb62e4efa3d182eee12d0ced329060af2baee3"
+      "sha256": "361627d2983ff69f77d893ace5fb09d3b52ba690d0c9e88a94aeef9628429112"
     },
     {
       "datoteka": "fpzg-doktorski-politologija.json",
-      "sha256": "4a28389a782cfea001442fe2546ca27451ec9c302bb3d4e03c8d52350307596e"
+      "sha256": "be2488addd5b72fedf63dc579a79bd361cd056f6fb1eee14ba94e10b037cafb5"
     },
     {
       "datoteka": "fpzg-mes-master-thesis.json",
-      "sha256": "d3e14641ad1a81d85394ec8d63585c1d4e1d51ca1013ea03252f2c1ff4f4c2a3"
+      "sha256": "d73f9971451729ffca37848ab454397b5b22b7384a6c5b92ef5a3d8ce9465915"
     },
     {
       "datoteka": "fpzg-nacionalna-sigurnost-diplomski.json",
-      "sha256": "71088c736cd70f9330e8309c0ef0244fda0334789a2491182c529d1443021678"
+      "sha256": "02b5b0508d5b403da04a8c0d4d880b393f507c203c94cd8b36c1b134987b1a6c"
     },
     {
       "datoteka": "fpzg-novinarstvo-diplomski.json",
-      "sha256": "ab0cd6aff3c11475fb0d52d4d598501bf28710faa95b7f7a2a7a61026ebec7f4"
+      "sha256": "7dee4a633d0b5745b38de29c4eda488745a41177f56658bafe6edb9655bf2c72"
     },
     {
       "datoteka": "fpzg-novinarstvo-zavrsni-av.json",
-      "sha256": "a0a889374b8b5e5de5b879a435b2189c78bcc36af44a33fd43b27ef3cd2b2a16"
+      "sha256": "05e63ba9787e22d5c4e41608506a7f761126ca32a2faa32244bba935839a789b"
     },
     {
       "datoteka": "fpzg-novinarstvo-zavrsni-tekst.json",
-      "sha256": "3e027dd5ddeb0ef26bc4429610114fd3916a49fb30a7777112185fabef230d56"
+      "sha256": "505a4230cc4c6bd882a94feca1b9e2d3e5a16b9bddc0cf8256c77460dffa7f5e"
     },
     {
       "datoteka": "fpzg-opci-akademski-rad.json",
-      "sha256": "b3f7e927625f2505c77a057393764fe0a717f50cced3b26441ee9c199dfe2e0c"
+      "sha256": "92484823990f1da9eafb1aaae1eb135d15bc864c5bc2c74210597752cdd8a64f"
     },
     {
       "datoteka": "fpzg-politologija-diplomski.json",
-      "sha256": "3934c05eb9965d1b15264ce58ed008b7295fc89b41f17d0c21e0cf3e736069a9"
+      "sha256": "7f4be206c637a0d1fcf0d3d489686778a38807aa61a622c7169a8f2359ac3554"
     },
     {
       "datoteka": "fpzg-politologija-zavrsni.json",
-      "sha256": "bf3497ef6cc0689b8456c7721b88f36f77091d94a57cbc54cf5040d29c0fb122"
+      "sha256": "66e42443a2a862464d266343fd27db1e1fe6e6a465a29dcb5109aa1c073aec02"
     },
     {
       "datoteka": "fpzg-specijalisticki-odnosi-s-javnoscu.json",
-      "sha256": "17f6748f4dfa7089036ca92756281cd4ed3c9ea2c73caa18cfbce9fe7e7a8e04"
+      "sha256": "54847a38d62c320968facc8c407f6bc158fc5216cb40cdb928bc96882d4d31fe"
     },
     {
       "datoteka": "fpzg-specijalisticki-prilagodba-eu.json",
-      "sha256": "0c92595ab8e04f83fa79dbd23bae1b471dce7c64815d3c9e82a89b8a3350146d"
+      "sha256": "7005f91a2d07e9d05f944d7e0d15d929064377da47336cffd97d7cc690ca40d3"
     },
     {
       "datoteka": "fpzg-specijalisticki-sigurnosna-politika-rh.json",
-      "sha256": "c24072c8b719db7a0e12cd1b6acac2bc59a1a09e9dbed655d91b1f21fd5a7db7"
+      "sha256": "d203b097b5dba48914a7c1f025d6e1d36b72ca2d0a2aa51b6356ea050eb9b222"
     },
     {
       "datoteka": "fpzg-specijalisticki-vanjska-politika-diplomacija.json",
-      "sha256": "1e6e19af28bc78b7a680c188d5d6612d99c035826cdf6c6209462d35e5eebfa8"
+      "sha256": "d9f45961145c3b22b3a45ae2c407997b2c5b16c785fa0839b2cbbeabba9c751b"
     },
     {
       "datoteka": "fpzpu-diplomski.json",
-      "sha256": "16b1da00dbbf2d80337288ddcbbe07a38088b86c065da2593f66a0a50da74297"
+      "sha256": "0f60cb9eb2b06284d24e1788545be4c1ac51c61bec1e73e176f29a18ab00c8e0"
     },
     {
       "datoteka": "fpzpu-zavrsni.json",
-      "sha256": "414ef411c7bb4995632229a179b28a4e1bad2aa8e8683a5b00b25f30f50e3cc0"
+      "sha256": "5590da6a325c0a4c3e3dfbba595d2c4f039e278899cfb0ed1a071c6af747bed0"
     },
     {
       "datoteka": "fsb-diplomski.json",
-      "sha256": "13a2993b5194ed87682d54aad337ffc009a54d4800982236ae70f46de7a7c139"
+      "sha256": "f54b39e4bc5f76418eb96cd5249249dcd0bdbe74cf0f47fdca44a2b3e336634a"
     },
     {
       "datoteka": "fsb-doktorski.json",
-      "sha256": "b68cb44e37857589c6bdc057c0a64d7bc9a6b24941860c61f2281e0926b79e44"
+      "sha256": "1d7059ed1e0ebca06ca9369c3e26e7b7e13dba1d281a29facf7ca0d56072dd5c"
     },
     {
       "datoteka": "fsb-opci-akademski-rad.json",
-      "sha256": "5fd9be8b9eb3da6c8efa738833b9d2f793934ed3e5494e50a27f6f8c4f1c1ed5"
+      "sha256": "0a6f662ee8c01d56f0d8b027a244925e7c8187bbabbecf47ce774e0db2a87a00"
     },
     {
       "datoteka": "fsb-polimeri-seminarski.json",
-      "sha256": "55a920a57fde29f29079d42f615aeb0857d6c081206a303138daa517afb74380"
+      "sha256": "7543336256548c1f0c8818023a2350eb90f0bba1da65db8d9a30f2bba3530f26"
     },
     {
       "datoteka": "fsb-specijalisticki.json",
-      "sha256": "99ab0262c8035e62138717f6dd433d1fa8ee38994206a2ad9291ef5e22944a1c"
+      "sha256": "445a0386979239988fc4ed93b164ca64d7d3e2cece4648b28f2cd604d939390b"
     },
     {
       "datoteka": "fsb-zavrsni.json",
-      "sha256": "088ab2e066972a8cf696dddf30cbeb818cb26334319bc12a40278a17a5a0008f"
+      "sha256": "95b5dd3735c986c8e6aca314571316e8c2455dc8cb51dd56f4a1749a46d381d1"
     },
     {
       "datoteka": "ftrr-diplomski.json",
-      "sha256": "550489a841b026344553ce70af1e2a6898bdd40f2a9481ebc0acaf563c6f4613"
+      "sha256": "065519daf4253a51a91982406c79c768036b367857dd8bb64220b056ae0eaad6"
     },
     {
       "datoteka": "ftrr-seminarski.json",
-      "sha256": "ee37aca807acc464d214ec5b94a07536b40b748014846facb0481dc6f2a500ce"
+      "sha256": "606c5fad0d92165496bce8477ba2b21519f1c3b7b714c2cb1b32c2ffa85656df"
     },
     {
       "datoteka": "ftrr-zavrsni.json",
-      "sha256": "8760d2bbf0c35dcfd7d18671945fa1a653ebdc63299ff0dc4e4788705b1dcda7"
+      "sha256": "7d5a8bfa1537ea816be9931e1086792de77f46ceca039b429f5da28d9c122dbc"
     },
     {
       "datoteka": "fzsri-diplomski.json",
-      "sha256": "c047678ec0024ed7e2690e1cbda34a2fdfe903ea4bdb1f0f0b5dbbf9b5dfb338"
+      "sha256": "8638651578c503ff6410b8e26dfb231fa111f237f6f1fd4b44b640f8d3831545"
     },
     {
       "datoteka": "fzsri-zavrsni.json",
-      "sha256": "858535d4eb676fc754c722bef539239e1caba5d495eba4fd2ee0cc957dde21a6"
+      "sha256": "d8130e34d16e6c23b190b70e354e1b1add7c39e00045bb733267ab8649bec4ed"
     },
     {
       "datoteka": "geof-diplomski.json",
-      "sha256": "3ac8ba69801eadfb6e8170d5a833a68272732d20598c9d3e7f86fde4b89fb940"
+      "sha256": "9552da14b06d914c7e2caed4c379e5ec1d2d0ea71db5c37710ee3838b2e6928b"
     },
     {
       "datoteka": "geof-doktorski.json",
-      "sha256": "bd522f374c916ea652ef3bdf7e69707a6ebd9d8f5b55de67eeda84275dd4438f"
+      "sha256": "dcd60cfb3d7ea0940170c3b20994d1fcdcd6148471c9882ed31ed8face9ff4bd"
     },
     {
       "datoteka": "geoteh-diplomski.json",
-      "sha256": "b66a0de713ce9776df7b5c2c67712214c6e20b130e96ed39ff223ee9f7e4613a"
+      "sha256": "80d025c8345dcb04dd15c46c67db5cf9c4b887ee923976304fef7a7acb0531cd"
     },
     {
       "datoteka": "geoteh-doktorski.json",
-      "sha256": "dfc067fa5eef9c267eb227b8dfa9a844b4d53c6425af01c80896677d57213d6c"
+      "sha256": "9b954cb453fd67e3034afbdacf08d8ddaecff70b40594bf656cc9b005bad67bf"
     },
     {
       "datoteka": "geoteh-zavrsni.json",
-      "sha256": "7344ab4be80bcd181fb716ecedebdcb57af8df797e3f1a5d13cc02cb95970664"
+      "sha256": "790d91b89bd5b5e3eec71253087ae124132a9f4b296f4c428a1b2c91112ac846"
     },
     {
       "datoteka": "grad-diplomski.json",
-      "sha256": "9d582f4a98aaceeff452a4d82153e50374e0b2058a6088c62031708f2286846c"
+      "sha256": "5fbc3376227573920c3f402d0fffa2802a5755d2e191a11cc4abab19924181ef"
     },
     {
       "datoteka": "grad-doktorski.json",
-      "sha256": "f9a67c9b52b4a1a7502c31a0c2c79b8deac24cb74371c86bf714ac475fce4a77"
+      "sha256": "f31a5e51754460f7c2e3663a40a481a9a06310c7d1fa7caa7907a3df83f26b03"
     },
     {
       "datoteka": "grad-specijalisticki.json",
-      "sha256": "5c56e3bb5e7833b00786264475188887b017355327f16871a3032aee373bb876"
+      "sha256": "f63c2c2af0bb4d80d7d6c0c4b92ac1830a59b58267388e38351b4bb69f6a8a34"
     },
     {
       "datoteka": "grad-zavrsni.json",
-      "sha256": "907bf5c2e96b00a81265a6f43e68cbe4f3399ab07c1f595d3d6f38a75f9f6e3c"
+      "sha256": "e395ee9f4f180ec846586f1791d70d326dc41d50d4fd20bd531bc0353c55014b"
     },
     {
       "datoteka": "gradri-diplomski.json",
-      "sha256": "9d273da3b6f8b572f52c6646444a19a49d6ec181883ea87db2e5e053dde72b9b"
+      "sha256": "7aeae86ae73102bd84b63bf40bed5bcf4bf18a0df21b8af63d7083d81e421732"
     },
     {
       "datoteka": "gradri-doktorski.json",
-      "sha256": "d9e26db11f92bbcc4b8b3cd2216381c3a8df93ec170b4a1f150b59e227fcc642"
+      "sha256": "e6adbd3783954234c77c95948413f2d0c13c2ac329fe9be8d617ccca02c73914"
     },
     {
       "datoteka": "gradri-zavrsni.json",
-      "sha256": "1ef1d510761ce9932e3cfe3c46478ce943f3fcc73181423f09da146e9a00bdb2"
+      "sha256": "2be82aa0566689f4c418a90b2d28882b4ab911a48efd7ef919ae574c4360d939"
     },
     {
       "datoteka": "grafos-diplomski.json",
-      "sha256": "d0f2de09e40c142cb7f63faa926f023f02bd72f403f487ab98b19b6e0b6bb9c0"
+      "sha256": "2556c5aaae9bab183f81bd09a5a7a3c4f2414d465950e7ba28bd31a31777c008"
     },
     {
       "datoteka": "grafos-zavrsni.json",
-      "sha256": "7c8b8c21521bac576b944e704eebf2ce09f19f3e7bbb7e9f79f3b828fb89dd76"
+      "sha256": "f4be9dbb2db107cb8182f04076bbd17f6357c8fa7dd98fd09e494b54036a6de2"
     },
     {
       "datoteka": "grf-diplomski.json",
-      "sha256": "6bc029bca89a440d49000683c2198182f5bcc9cbf493719d10909ef1fbd8430f"
+      "sha256": "5fd7d9ca9f6d5add57b44426eeafdd06549df7efa975a1552643ec3f3da68b00"
     },
     {
       "datoteka": "grf-doktorski.json",
-      "sha256": "5cd89726710134cdf30dfc8c362dd3fa95f721fbb17fd4715e991d5383e83eeb"
+      "sha256": "53923b2e32abce8f6da973580368c1f4344e87884539950ff00feea4fea3651e"
     },
     {
       "datoteka": "grf-zavrsni.json",
-      "sha256": "b81ae55a0765e55cc32dfa98740669c458530fa44c479b3bec90bd9ab7a42fc4"
+      "sha256": "c613c88f996f7700a01886ffe51423872ba04ea0427d3bf9c96c01bd8d96633b"
     },
     {
       "datoteka": "hks-diplomski.json",
-      "sha256": "ec54872bbebbb2d890274da2c0e7b19a038fbc3dc6cf1841ee6b31a38feac4bd"
+      "sha256": "6bf50fa6611e9d48556b1b32cdb45a5c1bfbcea8238fbd2767423d78860c2750"
     },
     {
       "datoteka": "hks-medicinski-specijalisticki.json",
-      "sha256": "2e76e613d97af45684c60bd1b08f7f927ecb0bcbb1904f86156b83c2e212a229"
+      "sha256": "5d9e2780ee5d423b232b688f1197e2928e8fdb0154644a7c12831899c6a4ea78"
     },
     {
       "datoteka": "inf-diplomski.json",
-      "sha256": "386743af2066c3326499f9d9bb03dafd86ddc9ad401771ba9207c55ba05cfa3d"
+      "sha256": "0b828bcca6b470c81dd19c9374cee1643adb68f42ae5a03f77eadc5365bf982e"
     },
     {
       "datoteka": "inf-doktorski.json",
-      "sha256": "735a73415185e0ddb1e205dabece0b3798577ba6a4c80ac9315899028f3e7d1b"
+      "sha256": "41ee6f21e02ed1e2c0c8670053d775058dd55a897e79f471f85337c1303bfd0e"
     },
     {
       "datoteka": "inf-zavrsni.json",
-      "sha256": "bdd03ec802986e5987c96065b1f760258bc66208f637861e1ecfb096be0af441"
+      "sha256": "1cf851d3eeb4c16bf0e3e33704a955c4c3d2e519b27108d03039b2c8f916cee4"
     },
     {
       "datoteka": "iv-diplomski.json",
-      "sha256": "259011fee0f44a925b6a2c3039694dde867501cb4c4696023b66bca813fc988f"
+      "sha256": "17dbe015202aa84744995ced7e05bc96bef43e0344edaa3fc5b527fe0009c3ab"
     },
     {
       "datoteka": "iv-zavrsni.json",
-      "sha256": "a59e75f38f7c93b8b42933da3918660aa9fc457a4b3b355d9ec82f795a65788c"
+      "sha256": "2cd238b9047502182c79cc1fff82d2610d15aacfd0c63c107e4223fc8e7c2fe9"
     },
     {
       "datoteka": "izjave/alu-official.json",
-      "sha256": "b2c77a58defc37127397b4aaf629d9781145e3cc54f49feec8b9920bd607b193"
+      "sha256": "149b4d9468dda82c71879606b1527c7d60a7e9db7d95abf44da3653985c76b76"
     },
     {
       "datoteka": "izjave/biolos-official.json",
-      "sha256": "d32c7118f32dd59c5cd3b7d0b5ba1624c0b106049f708a5387beb289a06a2cea"
+      "sha256": "c79a440b831bc1ffc0318f3b851e9b51417ca47e9ebeb2f1a55c1a4af7356433"
     },
     {
       "datoteka": "izjave/effectus-official.json",
-      "sha256": "eb066a891c96de521cb59cb4c16b793835a34dd23017375fe61093b8b9f6e61a"
+      "sha256": "4afb8d660023681dbf335b8a085e0741c3386c31d9932b744933291ed169eb9a"
     },
     {
       "datoteka": "izjave/ffzg-final.json",
-      "sha256": "ef7a09c6b90c07e216a941bc67e77e64cb960adbc69201e0fcb235399991fd31"
+      "sha256": "c02833570b01f0ce9527a3bc1b343fdfe8a60a192e3fdc7136ed42dc13a3d754"
     },
     {
       "datoteka": "izjave/forenzika-official.json",
-      "sha256": "441c89d02e974ed81c6cc5c7c92a3da127b59a287d1de48bbc67e49de1e0ee1c"
+      "sha256": "87de73b90eefbd4eb447ac41e61c367a07401606db3927edeed2543cb9d5b484"
     },
     {
       "datoteka": "izjave/fpz-final.json",
-      "sha256": "f77a53a7186e1331f7ff7aede762bd1490f3a32ac3ddd455a40766e5dde62527"
+      "sha256": "00d82e5039b0a9810ab5cbf909188fe1d3d12ce887b80c5ac5f40f7587c1ba12"
     },
     {
       "datoteka": "izjave/fpz-graduate.json",
-      "sha256": "884b95e44a737f38a48dd8cd0c64b323ad3b79a5004943f37535999edcc8e1c3"
+      "sha256": "afd04802ea46a89f5eb43e01bbcd5fa16739f298bad6c84712e65aeb77761bc8"
     },
     {
       "datoteka": "izjave/fpzg-official.json",
-      "sha256": "2b8057309ffca5e785d928f4b1f9dd1d1f43556b59004a124bf231e5060f65c7"
+      "sha256": "ba93d807bd00f9fe147343d1a06719ca2ea7aff71e51275e5fe3a55a485acc91"
     },
     {
       "datoteka": "izjave/fpzpu-official.json",
-      "sha256": "db77e439d5dc68e43f04aaccb99d7741902123483d68dc641197d4d2927b0ed7"
+      "sha256": "e750e8a6461381e3900cec6f04cfd317091b3d47228a88bb5b192fe6625f4190"
     },
     {
       "datoteka": "izjave/ftrr-official.json",
-      "sha256": "e3d42a7820ee4caabc872c12f53ec19f572564fe4689e4c87b962c3f1428e1e4"
+      "sha256": "82db81c6d62073e899ba62b5e2d8c3c3db3542100d62a739269cf8e41bf66224"
     },
     {
       "datoteka": "izjave/hks-official.json",
-      "sha256": "8a9480881aadd1845855b8b43793ec875f1b1af16e9806b6ba1014dd5d9e0ab5"
+      "sha256": "acd3730d2046d9babdec613bb7b31bafd8089197b99897330704d932656f35a3"
     },
     {
       "datoteka": "izjave/kbf-official.json",
-      "sha256": "e2bb0a53e57e492b406bc2a22fabdeb0b54cfdac1c971aacc5b22995e2c39997"
+      "sha256": "27d0af178eb6d5f60a48699bfd136566ec1e130d59cf1e4d9f92b0768a331617"
     },
     {
       "datoteka": "izjave/kifos-official.json",
-      "sha256": "d56764ed685efbfe0075e296d4b09caf64bf4cee4c7db21d967be22f71992170"
+      "sha256": "d8f547f1c67731ef5dd93d025586b1412ac5d04b426ca9ca27b14626065ff667"
     },
     {
       "datoteka": "izjave/pbf-final.json",
-      "sha256": "3635034014161abb2c1cdb73c35f8fb82913412386ae2a21822ea8b5ba905ba4"
+      "sha256": "3d208489df52ae5e1b97d2542a41a07d050d717490e9a44e5b5a2be6597b78d2"
     },
     {
       "datoteka": "izjave/pbf-official.json",
-      "sha256": "7c074dd9b65762147885d577c456790c5322db010c6ae1fffdc9fa59dda6fa32"
+      "sha256": "25f2c4b0e5211e1b4439102feb5bde0acf00d9f6dc90ab03cccf13511355d1e0"
     },
     {
       "datoteka": "izjave/veleknin-official.json",
-      "sha256": "f82967561105441dffeee0e86d3fe6cd28fc478933ca2d838696214562e9528a"
+      "sha256": "4a5486756c21a9207abc9bfe7c5e712419bb3e16ab56a39f1cad1fc759199638"
     },
     {
       "datoteka": "izjave/vhzk-official.json",
-      "sha256": "70803d8007cd24cb3c9ccefb163acf4aa755b277763728b690c16c8f42fc87bf"
+      "sha256": "3cab668bdab6f7187971e51c15b34ba34b68bdb95c7519da712861b6d2a0dc73"
     },
     {
       "datoteka": "izjave/vnt-official.json",
-      "sha256": "5b6213b6b206d1a8128da553076186cff25559f7540af7251fb4739448ee46fc"
+      "sha256": "201ac08c261fe6a327bdbfc24d7d5c9063d1da812cce4cfdab93af3bae457ebd"
     },
     {
       "datoteka": "izjave/vus-official.json",
-      "sha256": "21c6accdad50d98395cd8752f985440900f5d914a5178f709c6efcce835cbd79"
+      "sha256": "154ae09bf6d02e0820dbb39263a9d4c4aa793dcfb5ab40dbaf9246c24e3b2cba"
     },
     {
       "datoteka": "kbf-diplomski.json",
-      "sha256": "cfd0cd8f225cbff83f4ae6e6719a5f7acfa5d3081988d2be9f3846b6f0c779cb"
+      "sha256": "43b480ea9aa80d15264c9a29b03be20f032b33bc5f9496b1e3e6c4fe005c96f2"
     },
     {
       "datoteka": "kbf-doktorski.json",
-      "sha256": "c59b52e51a7741c2acd6c75fe7988ec426253215a50aeb907a76fd6346551789"
+      "sha256": "3e9c926fedee317cb9418b8568f6a4ec253e0e4afb0c45720318739e49441dae"
     },
     {
       "datoteka": "kbf-zavrsni.json",
-      "sha256": "83495f08e67d31c399f7579a34ab00b286a2a1f14466ec5ba4dec939393f41bc"
+      "sha256": "b5754b68f2941e169d6000a71a696e0bebf369bb9a4c827c60173816d30a945a"
     },
     {
       "datoteka": "kbfdj-diplomski.json",
-      "sha256": "c33f1de137c7f08fbe224aa425bb85af1d487a4736dc8e376b5d7a474819dd38"
+      "sha256": "87e25e1a72aade5dbf031e1cda8b18c9cbf365ea92c995450ebb14ba956eb90a"
     },
     {
       "datoteka": "kbfst-diplomski.json",
-      "sha256": "65902e0ed6ed5b59ce22c4ce115c0b43fdcd427e057f3263e981e5fd68152422"
+      "sha256": "e87a224120b9f9388f126682548141ee9ba1d83438ce659b0567078001d5c141"
     },
     {
       "datoteka": "kbfst-doktorski.json",
-      "sha256": "330b0e85e9845d484e18691f8a885f8cb5612bbc3a875ba2eabdb7e5e682dfa6"
+      "sha256": "f374670c3cf272a5eb5da99ae39a120510d16e351d1114db237cc4165cad5553"
     },
     {
       "datoteka": "kbfst-zavrsni.json",
-      "sha256": "f0f0b85408a8345a3f3aebd0408c08db36e128bc3b081bee276ded7e6acdc31b"
+      "sha256": "17fb954c950451f869457e114f9a5072ddc1af3ae0db747847f62eaf4be0277b"
     },
     {
       "datoteka": "kemos-diplomski.json",
-      "sha256": "69a669b928fe1eaa26cc9804b423489e0b61ae0326eadeddca1da133437e621c"
+      "sha256": "3ef09f5256197cbffcfb0a7b34775bcd638305fb13fbd5064027bfa85f22e3ad"
     },
     {
       "datoteka": "kemos-zavrsni.json",
-      "sha256": "24872ed08b53aa3a5a7d66e8519caa8ba861d0b3f1ed45f0fed15c2e489cec2b"
+      "sha256": "d6d8bbe1fcba521d8b50b7c2dbb435638a01523de04f197ea5cb41bc350f8734"
     },
     {
       "datoteka": "kif-diplomski.json",
-      "sha256": "89dbdd8d60c7319c12153bd16ffb92027060491c2b41257901a5d728c8e4d5be"
+      "sha256": "fa671414c8f81379223dcea5dc7c04715e7d8ec2194be62f0c83e46540b69c91"
     },
     {
       "datoteka": "kif-doktorski.json",
-      "sha256": "f2ef46593d74776f0c84808aa5e792262d936485a67133fefb9fe7540c25fee9"
+      "sha256": "eedf9bcfcd1027ebccc146579a4639dac9974505cad09ceae52ab266587fc394"
     },
     {
       "datoteka": "kif-specijalisticki.json",
-      "sha256": "9350b5f1bb7c63797e1a79a6bb0815a8ad293f7725643c4d66a5e67d08af1aa0"
+      "sha256": "70bf31cd9b239505e67a356b38b690bf8c3adde2f9d2f5dba60bec5483660006"
     },
     {
       "datoteka": "kifos-diplomski.json",
-      "sha256": "92c86739bc1fe05665745ff989dd94cb512280ca74d32f14ac293661119e49eb"
+      "sha256": "4ea50b1eb85171582092f1a8e919b88a370cea57c1f2ab9dbeea494f56be138d"
     },
     {
       "datoteka": "kifos-zavrsni.json",
-      "sha256": "111f17a73094d29c4fcc6fbbcd5ef75614c1b450905bd93e73c4c46339cf03f0"
+      "sha256": "839d813ad0652d806b06bdf01d5f1d510719a7654d6ddb988e693a9e20488e5e"
     },
     {
       "datoteka": "kifst-diplomski.json",
-      "sha256": "44e85b26bfcc281cd7aac40d9e4742014a1f5ea4ec5c397f5776613b85cae90e"
+      "sha256": "d518a5fad9b074ea523c748613a54224b6f83f13ac2b0fb580e8e55e98143c47"
     },
     {
       "datoteka": "kifst-doktorski.json",
-      "sha256": "3397198855e31819262c3f478e461ee41272d305384e2f1a11715d974ff22eba"
+      "sha256": "c258c9e68ee5f97297817ff9a93286af8ea6728a16371e1048ea8af74f3354e3"
     },
     {
       "datoteka": "kifst-zavrsni.json",
-      "sha256": "93744d501de630774ff4bc4223d4e9efbde18f26f07be3ef7e78af6bfaa0e23e"
+      "sha256": "0a9708e725011cd497b756dfe59590d1c9e43e6fb6117ec025796bf90e9424d1"
     },
     {
       "datoteka": "ktfst-diplomski.json",
-      "sha256": "96e6593e266b63a4220a1ef46145cf8b3839bbe0917770333928d5e186f14f53"
+      "sha256": "a6b999810f2030e1fa1d73607309ac53e3c4c0d462920c8f7652c973f4f5f85e"
     },
     {
       "datoteka": "ktfst-doktorski.json",
-      "sha256": "a8ca18eddae56642144a6bac5d0ec4edababf16eda4194c4e6bfde9448926edd"
+      "sha256": "982a83e032c1ffb6bd44ac7faafa41a1a923bd06ec5dbe16dc09569f51a32aee"
     },
     {
       "datoteka": "ktfst-zavrsni.json",
-      "sha256": "7b019b37e583c33d7027dd2117da08aadbac2eb50c07a16e7aae25f0657a4ac6"
+      "sha256": "7f7527000355b0d36e5162b46a61b533f47037985d926384e22d965488f3a005"
     },
     {
       "datoteka": "libertas-diplomski-en.json",
-      "sha256": "5a210377c18afe37147299b2a5a64cecae6b00c3de58f2368ecc231a4a68af75"
+      "sha256": "59b4caf8a3c4b8a7c57bd1fac9e000a60d8b0c792fc7ba6cac032f81a65234ef"
     },
     {
       "datoteka": "libertas-diplomski.json",
-      "sha256": "dd2351cbbcd0f0113386489e481c6868168a85a43ccf2eb6c3d6bd8f072bcb6d"
+      "sha256": "97aa16194e3932c0331b7792c06216a84a88ec1cfd8809d179a29088e0faf251"
     },
     {
       "datoteka": "libertas-seminarski.json",
-      "sha256": "0222d3d2126edf651bc9c2b5bc32d28e11674889835e2c689cd2c55ee5d1f1e6"
+      "sha256": "c581e8563843831908d0674d288d03c8eed431dd6c4b84be7f2003e5c8689339"
     },
     {
       "datoteka": "libertas-zavrsni-en.json",
-      "sha256": "33c1dd88a5dcccd6a1b31eb869ec2b8b85253f8883fdbfb6c6799cd6a0e53338"
+      "sha256": "1b03805ac5a55c22171cb535dd64b30099d7c48f919d79df749f6d33a1889888"
     },
     {
       "datoteka": "libertas-zavrsni.json",
-      "sha256": "3f572537632092d47ee1f893dc642135460a421fd8068fb0f6994727c8878bb7"
+      "sha256": "29bb59cdbc5a4ae94723f31dda18641f979d3d6d05c93c249d95cd283abb8772"
     },
     {
       "datoteka": "logri-diplomski.json",
-      "sha256": "72059f83a2244123d8a3cc3163ccc2e45d03a6f75383d51250afe7bc156e56eb"
+      "sha256": "b5b87b2452d5673d9ff08ab2878c9318c5a367d6e12b7a94c4bf90bc11fe834b"
     },
     {
       "datoteka": "logri-seminarski.json",
-      "sha256": "e1273849250f49a0f90fa1d2bdf9b4452745487495e06a1fb9a50a9f67d71b4a"
+      "sha256": "08294ac9f3b3b2520c1e7758d457d010fa0b88c7841c66ecdaae6e3c2ef0550d"
     },
     {
       "datoteka": "mapu-glazbena-pedagogija-diplomski.json",
-      "sha256": "a7b58691ccef85c144d45e610bc685765fb13ded3c8edcc5efdee55f6ca61863"
+      "sha256": "f791375c3be29c248a2640990180de97381966de2426972a403a20cca29d5d36"
     },
     {
       "datoteka": "mapu-glazbena-pedagogija-zavrsni.json",
-      "sha256": "86951b24cdb42219b8f965edd9b7ba90fd46772b118144a8b40cb624cd6b4cf3"
+      "sha256": "1a3d6268a97af85d337d9ba04bf06291052d3db08195fe94593d3f2f5af6e9f4"
     },
     {
       "datoteka": "math-uniri-diplomski-en.json",
-      "sha256": "9a48f8d879864c97e4be5afb3c65e787b81250a39dcbeb3bf2b5ef772fb41735"
+      "sha256": "40cb92706b3dd028b83d09d9784abb7ff6c5915ce1e42e8bf12923555740fe2a"
     },
     {
       "datoteka": "math-uniri-diplomski.json",
-      "sha256": "a58ea28abd37cccd331920116559fc121278e1bd89816b9c21f45073a1bf3dd4"
+      "sha256": "a11a9ab076b259ec08af51c708fe7eab6c05fa5c279c07fa9e831d1c4c7d05ed"
     },
     {
       "datoteka": "math-uniri-zavrsni.json",
-      "sha256": "cf85beac13ee9036f953678f1e597a68c9714b649c2b5dfad57b1d9ce4e4e693"
+      "sha256": "63dcc4da580cef0afbd5eda2cbdc9b9ffef73a4b88c4d5705f0da126a9f23409"
     },
     {
       "datoteka": "mathos-diplomski.json",
-      "sha256": "4efef5a68437db8e3d2650760f4a2a6a994db818a45f7bae6cb172be8eaa6811"
+      "sha256": "694dad412bf9dc60738f3fa4fb5c3be1734b7ae3e92cbc0e8266751fcefd9c82"
     },
     {
       "datoteka": "mathos-zavrsni.json",
-      "sha256": "d1283b65cb93ce1df79c87875d0343a33d1255e8ac41b75ff74f3781f7b39e83"
+      "sha256": "dc3a755775c190604b184a69c0a6ca646c023d41aa0262c0e72ac99efbde0ea6"
     },
     {
       "datoteka": "medri-doktorski.json",
-      "sha256": "3af66d352a776506d41e87702164f2a2f81b1e9859a065f6457422c9b3d27a58"
+      "sha256": "2bfaaf39695bb8f7f983188dcd86de08515ed274002e54b82489df5a62fd8cfb"
     },
     {
       "datoteka": "medri-farmacija-diplomski.json",
-      "sha256": "18a92752df9c5aece9b2185f5b37a63b9a57f49cc529b6f054b66e9c450bd5e3"
+      "sha256": "bef9f753cf3908344f250f9e74959190910c4645b3ef04853e6747f34f1a9ad3"
     },
     {
       "datoteka": "medri-medicina-diplomski.json",
-      "sha256": "f97b4f2f3f43e6ac922a768740a0524f01cfa2ae6019e7fc0e04f4a0c6efaf88"
+      "sha256": "c9fa6ecb241fd6d7fe7e345fc0b88e64115f934a609ed6e52f50432648dd799f"
     },
     {
       "datoteka": "medri-menadzment-zdravstvo-specijalisticki.json",
-      "sha256": "6b2049b3cf41b2d25b0bdfaade50cda5a38c0ead465a4ffb24c421aba4f02d6d"
+      "sha256": "9fe76f8abd3a274c4e4dac78829d4326d3a34ad9f04208e9626e264a30a0bb06"
     },
     {
       "datoteka": "medri-mld-zavrsni.json",
-      "sha256": "efe9492f41020ca5d8f001bebcabc81afba81b07d3205e24ff3f23e8fae1da0b"
+      "sha256": "78b61aae2d773505808b0f50552b944bca82f774f8feea34648b47d0c999b385"
     },
     {
       "datoteka": "medri-promocija-zdravlja-specijalisticki.json",
-      "sha256": "24a702abbcd3c59692dac4609463802ee1032ff3f157dbe4c731b8562cdb7315"
+      "sha256": "b9e02fb4627fc56b5d620e11fa338d3cf62d3a64c1ce1bf0c7d9721bb322e396"
     },
     {
       "datoteka": "medri-psihijatrija-specijalisticki.json",
-      "sha256": "42cd517459d7defef939bcbc366ca3d6d8d0a00d356e169f96a96d54df1a5f15"
+      "sha256": "79baf27f10f8d4d4fbfa02005cce05b23e7f3f8766cebb6bee799c7c100a570a"
     },
     {
       "datoteka": "medri-sanitarno-diplomski.json",
-      "sha256": "a647bb3b763bcbafb03c2c6f9973e8b6fccc4e76804d1e3a48ad63f76a44023f"
+      "sha256": "138318b87efacb74d37345727bd7487ccf9bf3dfb152ffa1b906e860ea439d12"
     },
     {
       "datoteka": "mef-diplomski.json",
-      "sha256": "45b5f5244d88bc7d78f4ba88cac4a5cb67def54d6be6033d6feb8b6167c1e201"
+      "sha256": "d3b4d1675b2957ea6261f23aa17cb33d49c137b250df5f238a693f21a71979fd"
     },
     {
       "datoteka": "mef-doktorski.json",
-      "sha256": "a99339b1d634d9defdadcff99ed03158fe0a5b3bd7d0039a796af2b883365134"
+      "sha256": "5ce93e07ef43e2a21a69cee35241ebd7d4758e663cbb129f09765d045701a0b4"
     },
     {
       "datoteka": "mefos-diplomski.json",
-      "sha256": "0a64f0fb342277a3460554451b78e1cbb3dc3005fe8e41ebdb1f41b373229fe0"
+      "sha256": "44c22b53385995aaecaabe521bfc8fd37cc4d3d2c3a369d38e06961622185b1f"
     },
     {
       "datoteka": "mefos-zavrsni.json",
-      "sha256": "cd370ea193574205b25aca4b95ed7f9c8d89c976f04813f0d3426e1c834e4105"
+      "sha256": "add913d3ae63a5b3033fbc447371f3d4fbdf9f9db851d33b3473963b28c10335"
     },
     {
       "datoteka": "mefst-diplomski.json",
-      "sha256": "b7f017bf6a1c81e97b87d884860f1c8aad886749046b1eb8b1ba1992d20f8829"
+      "sha256": "336425c502ae40fb1e54d54441a783ca2986aa9b3ec0968805367ada9109e11e"
     },
     {
       "datoteka": "mefst-doktorski.json",
-      "sha256": "1043e7a5fd09e3f40f9802c41be291714850d59e0229548d1f763d11dcbf8389"
+      "sha256": "7a6553ff2eb867420e0f1ce0b9567074be516f41c7826ea5e631c5fd5a009ca8"
     },
     {
       "datoteka": "mefst-tribe-doktorski.json",
-      "sha256": "2b2878c5435949b78a6058d0b31866f9dd8730a16f499ad6a31bd298734bd76a"
+      "sha256": "c75d345be109dd089583c13d8ac79d294471697f5cd269c4baa0cf157162e355"
     },
     {
       "datoteka": "mev-diplomski.json",
-      "sha256": "22b9be91033932c6852ed3b134337479bf9d50e27e5e3d626b3daf7a61ac2ed8"
+      "sha256": "53ac83d4f0bfce5502b2da438f518fed8e23b284f6921c0db1d2bb7abbd82e0d"
     },
     {
       "datoteka": "mev-zavrsni-drustveni.json",
-      "sha256": "753785a78b21546dc4a4bfb837f82e9dee8da307db4ca56c20e0d412cff26b36"
+      "sha256": "96bbde18c6ca2fd98ae118eaf5bc5b8da63886df25540def7a04d186ced54ffd"
     },
     {
       "datoteka": "mev-zavrsni.json",
-      "sha256": "7f2afbf0ba5741322352df670ae7b1d67f5d52557f51b8356e09076b2b5eb6c9"
+      "sha256": "c7f4025ddf039cfcf83eb396e717ca2f00900e6f753149bf1fce32e1c73565eb"
     },
     {
       "datoteka": "mfpu-diplomski.json",
-      "sha256": "3b3a15fcf7fbc82d7a1f33ac57316af0f1525dd3dbf19a12c45db703e8773c7e"
+      "sha256": "6a3a2dbfceb51b3740b1925abcee9220fdc8e1a745b8ddf74289c5d3b2c84d60"
     },
     {
       "datoteka": "more-diplomski.json",
-      "sha256": "6f7f4f0b773bccf3fe4d1b1fd148be89c68007336a3156887bb3842ecec493b4"
+      "sha256": "f314d6d814c5beef5265c455bb8f86a269896e1f9e3487c692848668e99c0984"
     },
     {
       "datoteka": "more-zavrsni.json",
-      "sha256": "25892e7e35c555d82793abd61d19928ff3b2101d48a6d0a9e7ad749dc947ec89"
+      "sha256": "7621b8ae4e86299a26840a7dfd772957bc2a8feef3a052164fee5677f8f54a2b"
     },
     {
       "datoteka": "muza-diplomski.json",
-      "sha256": "9999b8937e093b008d67c690df062cd8f2ef26a276a9180aec0a2efda7b9d81f"
+      "sha256": "d881109b3f3f18efa4d7729780966dfa4a1ecb9a39e1a1fd9f69d5b48c9c4b7d"
     },
     {
       "datoteka": "muza-doktorski.json",
-      "sha256": "78cbbaa559c80a57caacf15b980f03fc0a9a9e39939789347ae95f8f796cab16"
+      "sha256": "2bee49b2e8c20c1e0c5cbeece79283c383287b9b8b0329799d1e53265647744a"
     },
     {
       "datoteka": "mvi-diplomski.json",
-      "sha256": "2f0a587a01637959fc395db9024adaea98e8121c30135c0f0d932856e92d810c"
+      "sha256": "1c5435da8680ced598209f0663ce3a16056176ef619ded4922917c1cd15b10f5"
     },
     {
       "datoteka": "mvi-prijediplomski.json",
-      "sha256": "df769f31c2284edd81b6d5d66e3a8dd2d86459387b404cf937f66d10e8bf4fbc"
+      "sha256": "b75bf7d7fac429124f2f4e2b601f21376da842736b0ec8cda66df63774cc48d8"
     },
     {
       "datoteka": "mvi-seminarski.json",
-      "sha256": "878d826a4471292872eef422ea00d81093357ea9930355eeb56639fcb36efade"
+      "sha256": "6024d368630f12549384d0f59d716d83c84daa28131253eead45738543a40c44"
     },
     {
       "datoteka": "naslovnice/adu-graduate.json",
-      "sha256": "f304fa084aa528acafdd3dcbc91bdcf1349099a8c8d2987dcf1f520e3c8db6de"
+      "sha256": "abc04fc0bb69bf8900c57be5587791249978864f4f641d8a2bbfb0bf70f4ceee"
     },
     {
       "datoteka": "naslovnice/agr-doctoral.json",
-      "sha256": "df9c806318619d4b55d95299c164544d828dd26fbdb410fdb79aecc550bbb784"
+      "sha256": "60d48a370fdee8a47d246d21cd73cf24858d15b75ecd1d5150f00baf07d89f86"
     },
     {
       "datoteka": "naslovnice/agr-final.json",
-      "sha256": "4f8b38d0a978d58a05a552822c2776f3733ef515bc233b6abcf0e0b85259ee25"
+      "sha256": "71f21529bceaf79d002d297a145f2c9749fba3423fa7d76d5776f91ad47f29dd"
     },
     {
       "datoteka": "naslovnice/agr-graduate.json",
-      "sha256": "f2975c46a78c3b3a48c9693282fba147f2b829bf841174d6f23978698f9a375d"
+      "sha256": "5103c0c08e60828b514804f087a37e7163f7745136e18474364581edbb8244e1"
     },
     {
       "datoteka": "naslovnice/alu-doctoral.json",
-      "sha256": "6179f03b002e4b374ed85a276ef6d01d4557396b7835d208a15a72f774cbdb26"
+      "sha256": "cb6ee218901c790a15d97854563ca545c023a7040d6d035b4c9443f5b2f9ad34"
     },
     {
       "datoteka": "naslovnice/alu-graduate.json",
-      "sha256": "406ffa231f0e4708b39259930c23d037d9810977dfa7077dca9d7200680bb16f"
+      "sha256": "4f9d2827afc0406774ed611ddc9049462cd4492dfdfc333559e0f850a24f802e"
     },
     {
       "datoteka": "naslovnice/apuri.json",
-      "sha256": "206a1161caad4016cc7ab7e9161ba6d27b37f502843ad554d56c195ad26dd9ba"
+      "sha256": "cb7d50a4f64786b4598ea3269540c1433a45178339127ed6e8dfaf06d41ac40e"
     },
     {
       "datoteka": "naslovnice/aspira.json",
-      "sha256": "62d25bfd98dc10ce0b1f2597768940191a04ed7020c5d5f69ecf70ccab5d9093"
+      "sha256": "18e4a88e90015965d9a489a12176bafba9c8c5d9e2adfe25021766a3ab04a1f3"
     },
     {
       "datoteka": "naslovnice/bak-final.json",
-      "sha256": "8a53ab5a2ef89027623c3a396d7d2917d5909ef62ac48ab7bc27be8fc165c974"
+      "sha256": "0eefc20165c5c5aabc97466e155a6cce820d0f2368f5f6d21b1735a9f8d92146"
     },
     {
       "datoteka": "naslovnice/biolos-final.json",
-      "sha256": "59e18a9be73dd2ef51e61289b4142320d863d8618378370ab10cb85ae3fee852"
+      "sha256": "d64d1c2d1a67f231622e1f540b24814bd6278e0257e8bc1374e70d6013b7fcf8"
     },
     {
       "datoteka": "naslovnice/biolos-graduate.json",
-      "sha256": "1f3519814d65ae6acc77ce32e60dd8b78bc0249e64cd3d33de3f8e1bcaaf584e"
+      "sha256": "50eea270256182de82cc73bb2f0ef8bf6256a8a4b5c1f19e637755ae90d38d35"
     },
     {
       "datoteka": "naslovnice/biotech-final.json",
-      "sha256": "bdc5d1195bd8dc4423e2ed52b0b16d89faae97685fb34e363518c9cccdd98f82"
+      "sha256": "9f4779c782c8ef52580c8acbc927b9f3b7acad38516bf66657c7f6f56fd15108"
     },
     {
       "datoteka": "naslovnice/biotech-graduate.json",
-      "sha256": "a22c9636668beb72f30e7fdf61ae85e8fa6b2a07573102ea400be38a3e079cdf"
+      "sha256": "e1eef5511e2a464498f53102393de64d4d6ee30b7135b2ec2c18d82a36b91eda"
     },
     {
       "datoteka": "naslovnice/effectus-final.json",
-      "sha256": "dbe7a5019863b4683900d73b9ac954adba5699279b1186c07219efb485d07461"
+      "sha256": "30329c91197e7a20e45a4f858f06734a316ca0cd44a455394e25f7e235ad3506"
     },
     {
       "datoteka": "naslovnice/effectus-graduate.json",
-      "sha256": "a1c82050acc953d2ea5bbb1a33ac396c7de0dafa21811b6b24a41d0c428df718"
+      "sha256": "e493a7162f6334dd36c044c63cdf14e2af99dc70faaa658897536b455dbf66d2"
     },
     {
       "datoteka": "naslovnice/effectus-seminar.json",
-      "sha256": "fc4e3400c8d08c7c52d67cdb57f453d735dd8028da48ff7c552be2110ded8c0f"
+      "sha256": "f190b536bab74cf7a077ecc0273caa2c29e9dfbc1782d9e18bb1bd2b1581a48e"
     },
     {
       "datoteka": "naslovnice/efos-doctoral.json",
-      "sha256": "9c3aa157b81becb1fcfff9be3350691875a414f43f510da48528516b31f0d8b9"
+      "sha256": "8a7f63fe1c7fda05a2dd25d8fe1d733179d28f2c3e3b1c0facd4a9a3a07090a5"
     },
     {
       "datoteka": "naslovnice/efos-final.json",
-      "sha256": "39ad4099887f0bf0ef23308fde4e6b45e82b9405b5be4430f9760a14533b819f"
+      "sha256": "9f3da2342af4cf4d036603395db1096e67ff1d823aa457e2c8eba4d872a658fc"
     },
     {
       "datoteka": "naslovnice/efos-graduate.json",
-      "sha256": "c97491e8881556378f6f97299ee104235895d1bc7eb6f7fd8fe91027867ae1c1"
+      "sha256": "bb7fab79b58641ef8a42ff944eb40247801e6a0e12128526cfe55ba75ad8ff1c"
     },
     {
       "datoteka": "naslovnice/efos-seminar.json",
-      "sha256": "77f99a7e24ba591bc4f66ce3fe86afc26aaa51ca002cc9c2499a39ab2869c8ec"
+      "sha256": "c4e2f4670dc192438afe2b513900c0021e2e43a0f267ef95b21d85f439386fee"
     },
     {
       "datoteka": "naslovnice/efos-specialist.json",
-      "sha256": "4a062ea6199fcdc00c901c2086f8aaf02764bf5f7741020bac72d1ea858fc698"
+      "sha256": "b9d555ff9fdfeaa9a79349c960480aee30b1207e6547c793b58cd56e041518e3"
     },
     {
       "datoteka": "naslovnice/efri-final.json",
-      "sha256": "4e50562d954a871cabff2c3c2190542c358be4fe9f5686536567b8d5304b9274"
+      "sha256": "590071e6c313c61fe0d2d1285bf869a74d25e1347d56e0c40dfe2ab15b178041"
     },
     {
       "datoteka": "naslovnice/efri-graduate.json",
-      "sha256": "71b0a825f946253b53eb6a411f914f79cf655af9e2a5d07263c3d45af2abfba9"
+      "sha256": "670f6189413ad91f42b91c2b4807668847a1a4f2b90607a7c4805ee245bf816b"
     },
     {
       "datoteka": "naslovnice/efst.json",
-      "sha256": "8e98528f6696db66c6dcdd7ba619395973e9907d1b888dfed8b7d0d1dde1dfe4"
+      "sha256": "5d599abcf649d571644aaba3dd65c5030a4209650ab85226c4fc9bf67b834042"
     },
     {
       "datoteka": "naslovnice/efzg-doctoral.json",
-      "sha256": "48705dcd370451b0d613a6e578c411c2dd7a924a6f36b633900cdd82eba40ab9"
+      "sha256": "4ec3e32ca75b627d7c8645b31f0f75c3664c92c0250089f91928be62df2f10b4"
     },
     {
       "datoteka": "naslovnice/efzg-final.json",
-      "sha256": "4d3ecff4c3039c5e24af85e26c97395f2d7d3316d7cb6e7f66389c0094627430"
+      "sha256": "50eaa3fc11f295803f6b31e573bc11c94bc3016faffab0164159e9fedf4691e6"
     },
     {
       "datoteka": "naslovnice/efzg-graduate.json",
-      "sha256": "15fe8c39ed0219c3cbdeda5ecd60d50997e923228408f09a428aaba0fa6f29b4"
+      "sha256": "4016008b0dd81a8fe1418bc26e2e5b40d17757e417c77e89fe1f8b599716833e"
     },
     {
       "datoteka": "naslovnice/efzg-seminar.json",
-      "sha256": "6b19cafbb916092a4257ef707813c2c641fcf1b0fcec602361e0e080025976b2"
+      "sha256": "943d5fbe734d76f94aa579fb42052145795d76b0a0808e815b02fbba29d994f0"
     },
     {
       "datoteka": "naslovnice/efzg-specialist.json",
-      "sha256": "b11530c194e4545292bbc9b1480c4b4a215e8a6b6719a07c2a61af72c7d9c432"
+      "sha256": "d83876201fbc38057626855355c2ad6e1f943e1ab679159a4ce3a147bea63369"
     },
     {
       "datoteka": "naslovnice/erf-doctoral.json",
-      "sha256": "d3513f9826bc2b6f986dead1969f159b3559d8938e18fe9ad6e4639241ead30c"
+      "sha256": "98ed4f30a895403345f5ed31f1d72d386f7243dbf4ca3d88f992db0749a8550a"
     },
     {
       "datoteka": "naslovnice/erf-graduate.json",
-      "sha256": "2f21d15675b2b11738e9c3fd582646abcdb851376d26e621af6a39d6efbc0f7d"
+      "sha256": "f549d2af50b1dc154c04996861acb972c6bf179eb527cee6e826bcdd91ed1af2"
     },
     {
       "datoteka": "naslovnice/fazos-final.json",
-      "sha256": "b5c5cf151b2ad4cedd4b2c61bcb47d08f20b6e54c5ba55d2324989c2fdf80122"
+      "sha256": "6f9e6819fda055dcd0a9a9b6112de778ba05aa92840ff396bd339cf30a8ed62b"
     },
     {
       "datoteka": "naslovnice/fazos-graduate.json",
-      "sha256": "5c03b1bbea61a2c45b518819d996408419b0bbe8b87233c27868ecc429fc3572"
+      "sha256": "ba45a8034a7dddaab848a08bf6ab032b6e120e60f130554076ba77009cc098ae"
     },
     {
       "datoteka": "naslovnice/fbf-doctoral.json",
-      "sha256": "edc0dad1c64853413b3af94f0891e294715683cd331864adb08dc0e5b07cd12e"
+      "sha256": "7f197af30e300af5f8b0f9d59ba86ac7fc957a2361c396ab0f1cd89c0ba8853f"
     },
     {
       "datoteka": "naslovnice/fbf-specialist.json",
-      "sha256": "d261cb11abd0d575d9a3c96a86bba3a35f24423d90ef4e3bb1837d29775b1f2f"
+      "sha256": "e15ee2e1350d977a7d9f7fe456c77423e184d7aeaba570d8327224be23eb7c6a"
     },
     {
       "datoteka": "naslovnice/fdmz-graduate.json",
-      "sha256": "08fa80131e5a1bbe6891190571909f1d3d35ba4276458bc83eefeea683368bbb"
+      "sha256": "fc2a82f5dd2e31f37590ab84e3f6523a41f5eef2e1ce658475a56f2b77e91849"
     },
     {
       "datoteka": "naslovnice/fer-doctoral.json",
-      "sha256": "39c3adcafe2e6890c6e44441b6bc7b61526929e922dbe3298a75db265ff79c8d"
+      "sha256": "21534c121bb2b9f9afb644d3f3bd6935066946bcac75be182ea7b95aad915d06"
     },
     {
       "datoteka": "naslovnice/fer-graduate.json",
-      "sha256": "c467f7ff1c5d0cdb3db45641581baf34b447d02d369af07c0eab8f3de5268ce4"
+      "sha256": "e41dd3afcc7f906e38f9fdd962c7b88c29a1171c59f1a1dcd787d2ce08dbdf42"
     },
     {
       "datoteka": "naslovnice/ferit-final.json",
-      "sha256": "fc331d478fc6ab2b286b280276d182b761c0b164f7d8777acb3a9b5e3f342fdb"
+      "sha256": "843c5598dea76bfc74b6c7fcc56624f32e085f9dfcd39d1743b0422f19dbfd47"
     },
     {
       "datoteka": "naslovnice/ferit-graduate.json",
-      "sha256": "7872297caa7c4963352d611718667de100f5d32d20695644d1a859cd5ee0b89b"
+      "sha256": "d0a672a329c6b845787c045f575241f1617c12025a158f64956080783845e535"
     },
     {
       "datoteka": "naslovnice/fesb.json",
-      "sha256": "c44e060a7e45cc98756f48d295e2a0d0a32617dbad609433ea1b0627042d55d5"
+      "sha256": "77c8cceb2489b8ca68a8fff857b98ef1b5185b6174154ec0cd97abfbf76aa551"
     },
     {
       "datoteka": "naslovnice/fetpu-final.json",
-      "sha256": "bf51a1ab47de8bab523bd250615f1607d5fd28f428b35d4cce91873de8145b15"
+      "sha256": "761152729f47dec52ddeda21d3480fa7163f0770fdf5dac4488051081e49a4ee"
     },
     {
       "datoteka": "naslovnice/fetpu-graduate.json",
-      "sha256": "f98fb707627ff321154946cdd8d1b1d0b6b819cdf533ab5c89416e44d4d9816a"
+      "sha256": "a78655567c9871b637f8f3a56adf384e451f7d9fdcae19f471f20cac7b27a4a0"
     },
     {
       "datoteka": "naslovnice/ffos-final.json",
-      "sha256": "bbc3c997e5e4b8a077b8af3a3695690b0ee31fd4626258f17ec92523d5abc8f4"
+      "sha256": "5327f23e657640db847cbec8d75704b93f7f499591cb190944869b8d9953778f"
     },
     {
       "datoteka": "naslovnice/ffos-graduate.json",
-      "sha256": "1143271a0bde6f1b76fe6abf72611f59f66a319d3bc8b154400cec5ca03d4e92"
+      "sha256": "019b344df24acff766af046694f8f891d908eb59d574209547d236a815b28ca8"
     },
     {
       "datoteka": "naslovnice/ffpu.json",
-      "sha256": "10de765df727464be5e2e0c159bb6f924e7b24a9453fcd5550fdd2876248c927"
+      "sha256": "b2bbc448192b4671318c7f71b615825ce7254724a700b289fde2537b0f91dce7"
     },
     {
       "datoteka": "naslovnice/ffri-final.json",
-      "sha256": "73aebd70f1e74df4f4a0b6088f7a747cbb3d4b66cf3c200b485d4f3d0982c5f6"
+      "sha256": "a222f13fe5b86372212890541462fa8afbc24f5221f6e9642593e9d5372bce02"
     },
     {
       "datoteka": "naslovnice/ffri-graduate.json",
-      "sha256": "48ebb4afba4312bb0db2a0d11b5f7deaef164351fc2b094b3fd7bc72f5b6b4c2"
+      "sha256": "2f278a7b9c80e2163ec66e71c37fa5f69c96d72370086be26d555790e7df0beb"
     },
     {
       "datoteka": "naslovnice/ffrz-doctoral.json",
-      "sha256": "36f18e6c9ebbadd87eb38e9ccecd3d2d08b4f087212653d2cae44a718229637c"
+      "sha256": "8241b26c906faaaf6e154faf37d354454d157ab1291b65a512023667b482d8e4"
     },
     {
       "datoteka": "naslovnice/ffrz-final.json",
-      "sha256": "f4500d3172bc8656ef7417cdbfe5fba3e933613593e49dd731079866a5f5f3d6"
+      "sha256": "d84158632e3e226ef7de0cee805190c750b1a75afabd3ebe3051a0182c2134b1"
     },
     {
       "datoteka": "naslovnice/ffrz-graduate.json",
-      "sha256": "6c607b43fc70a4e9daa7fe04352b5508230f0af1035cd0e2405dba1b2f4037d3"
+      "sha256": "ceaf4e6e66885f2820ab5b2dade2ca2da17d6a1a1cbd7660cf1296eb6ac0d65b"
     },
     {
       "datoteka": "naslovnice/ffst-final.json",
-      "sha256": "7d4722adb9615cc342344b3b641b411778f53fc66a2642c53b66871ef28d9c3d"
+      "sha256": "bf666018aeaaf16c3d8b3c9ab154b5f76f0cf4f611db5e55d3facb27b5f6c26f"
     },
     {
       "datoteka": "naslovnice/ffst-graduate.json",
-      "sha256": "e9dbd83b565ace15c665496a44ce614ec94bb849d8a4c314b385e296d3f4d6ca"
+      "sha256": "43f610bcb056abdbf5ca50ed8bd06a7bd7bc9d759414af262cd50c18b4a2b46e"
     },
     {
       "datoteka": "naslovnice/ffzg-final.json",
-      "sha256": "bcc8f0f6a6d21f3130bc528a5e6620eab74f246d255b76afc1759b0662e8150a"
+      "sha256": "645ecdf92af02aaa615a5a10383cd7c860761a2ed2f04576db608cff5d5a4717"
     },
     {
       "datoteka": "naslovnice/ffzg-graduate.json",
-      "sha256": "75b177c7cc76cbc4fe95f3cd5f8e9cb5ce483d2b54ecc2e407d522a02413e60a"
+      "sha256": "0bff5f024add3e93eff7ca8a71c37892ea2fdbcba86755b1aa4bc3b9a5ddbea0"
     },
     {
       "datoteka": "naslovnice/fgag-final.json",
-      "sha256": "20d5e3e19e21bf4490eec5d76b0dc661cf806a9a50d1cecdaf61983bba814edd"
+      "sha256": "c1211d78df42475000db0d3ef80cb5e426149f1d962257510deff997d1c4e539"
     },
     {
       "datoteka": "naslovnice/fgag-graduate.json",
-      "sha256": "4d993209adb8dae9f2de63f15dc513b1053b4f842c43621b01be7e228befeee3"
+      "sha256": "7d4da3deeba05a68b50c2a630609a06f2e4c965ca971bcbbded315a8f7e2aa5b"
     },
     {
       "datoteka": "naslovnice/fhs-doctoral.json",
-      "sha256": "4b0963d833a039abf45e6c3ea17865da01611ca3e75aa6fb64d9049614294acc"
+      "sha256": "9146878660e54c40185a1d38ce6588aef5888866036700caff78dde9d8e0b6b4"
     },
     {
       "datoteka": "naslovnice/fhs-final.json",
-      "sha256": "b099e552576ad1bbe93f328a720e89dcd0c70d0827fcdfa48d9b178ffe124a27"
+      "sha256": "8f236cd189a6293c3630222c497586f2f6058b22ae54ca523ba8bb4a7b904fae"
     },
     {
       "datoteka": "naslovnice/fhs-graduate.json",
-      "sha256": "e247394d5352fe8d9d8b9190c9a6915ee1c0c54a07f50ac1db1b8f234f9660f2"
+      "sha256": "723cfa1dbb3c82f5d736193851c7b1a228fa3d16eec3594d5891adb69a8fa302"
     },
     {
       "datoteka": "naslovnice/fipu.json",
-      "sha256": "53fa97d65d1e939dde683610ebc6f969df20ecd6e60b07f937691b2d592ca501"
+      "sha256": "2d180950581bab733bee4a909e92c2791d712e6b578b59a02a7ce9b85358a6e7"
     },
     {
       "datoteka": "naslovnice/fizos-final.json",
-      "sha256": "129856e1afaa97738c16469f303f21c4e97828d5fef4cfd647585bbeb74c5603"
+      "sha256": "8b63113f3755a39e255ee174a199ccadd95cb1f870669f00cab195e1d49db300"
     },
     {
       "datoteka": "naslovnice/fizos-graduate.json",
-      "sha256": "f2563a6783bbe6526f161e47545557aa6b9acf96db5b167d60d6b6999b1d66b1"
+      "sha256": "7857b013e7664106dea76781c1b25870e721ffd1d5e702c6a1f620d76d4c722a"
     },
     {
       "datoteka": "naslovnice/fizri-final.json",
-      "sha256": "86912f31118dc6d7f4ce3b78dbf123f35fde45811eeb9957b96cbd87b30b6294"
+      "sha256": "27947d47c126bb2c36086c7d2624109e6371832eacef93d861f25daa8d1db487"
     },
     {
       "datoteka": "naslovnice/fkit-doctoral.json",
-      "sha256": "c76d90fcf31d39d054f11149aa485fde6a422f2b01de4848dc643211f7dbf5f0"
+      "sha256": "44eabd5bdf28bf1633b961ce5cd00b2abb8553df93cd5a7da6897040e32d700a"
     },
     {
       "datoteka": "naslovnice/fkit-final.json",
-      "sha256": "b75f660a1ebd751f5ac1f3b99ebea025c6dc35e39eccd8ddf687fa38fce02141"
+      "sha256": "83543cbb76ccfb72b6858d05c8f3fa06227262ed176ef0c65b6d5901f2139e64"
     },
     {
       "datoteka": "naslovnice/fkit-graduate.json",
-      "sha256": "0eeec187de1985ea3fa9fb32faa383c241c9ba52161b54d809e56832cb1d0c6d"
+      "sha256": "76b06f5af8834003683240ce3254bbe3b1abb287a4058840905508f759d2b64a"
     },
     {
       "datoteka": "naslovnice/fmtu-final.json",
-      "sha256": "6b05ac98de94d1e81f1e372dd73267b77c8018cd2ef71e5d89dc63e213afbbb6"
+      "sha256": "ced182b655491d68d93756724a9d7c61da285bf18f620f84c0056b161d1c1d7f"
     },
     {
       "datoteka": "naslovnice/fmtu-graduate.json",
-      "sha256": "2644610f394cbf969b23557e488c1e0d91bad75e175afef36cf5fbacc364f3e8"
+      "sha256": "b366420d43392a09014f26732e6e79a386060b808bd4d5e8bf87c2119d90522e"
     },
     {
       "datoteka": "naslovnice/foozos-graduate.json",
-      "sha256": "e4ed7e636e99587d7089387e2b1e119145c64b75030c9e00a386abcb9f327df9"
+      "sha256": "0bd224c5c58bc74eba954beef2bf29449d03133077f2bdbc6282c8d389433dce"
     },
     {
       "datoteka": "naslovnice/foozpu-final.json",
-      "sha256": "eaa604f0ec82d6553f52435fbd957b5c9d77715472e81828c79dd9f913ef29a6"
+      "sha256": "1412ea8209902f63d62fe55bc81b673325be519b81132a86a9e357f041514379"
     },
     {
       "datoteka": "naslovnice/foozpu-graduate.json",
-      "sha256": "6cce7ac44131d151145c6d9b5e4d56334ce55c275db3e394dee172c44336e4f3"
+      "sha256": "67a8fecf016b6e5932da089af7f19b0eedb8ac73cccc260a484d7ff93eb770c6"
     },
     {
       "datoteka": "naslovnice/fpz-final.json",
-      "sha256": "f58982c44f8eff736adccc9c0687f1ad164eb40e81009c2ad03a52bd9e78e39e"
+      "sha256": "4d5a006d0c9fd2f870866f1e93684a2c6ef50b10f1ff143e2ea9bd0f51c35521"
     },
     {
       "datoteka": "naslovnice/fpz-graduate.json",
-      "sha256": "4d869296f997c1345082b507b57e99d30a1912fa9a838696e52a5275b388135b"
+      "sha256": "24ae5dd676fce051349262254ea4951852a1a091ecd989fb17dda8219ab8f637"
     },
     {
       "datoteka": "naslovnice/fpzg-doctoral.json",
-      "sha256": "bed9506669d96913e0f31eadc98dd364697d7cac7e7c451f46d6a31acd6727d2"
+      "sha256": "958130553c5eaec4e42148a7f710a67935975ffa6639ccfe147c20ece4c8f285"
     },
     {
       "datoteka": "naslovnice/fpzg-final.json",
-      "sha256": "98d5b8c591e5b7f9db41cee23f929f4c64ddc28fd7da769a22338540b0696971"
+      "sha256": "7b4641935fba20194b534150b7aa29e72a57105c1ad80acacb76bc9bfae9f420"
     },
     {
       "datoteka": "naslovnice/fpzg-graduate.json",
-      "sha256": "95af0be2aecd1874b0c740b51f170c84d8addc872f6dc9213e1e473fce74f8e9"
+      "sha256": "276994be575d5fef47755704d82ea4d107d8544aa93dd46146236bae22fffeec"
     },
     {
       "datoteka": "naslovnice/fpzg-specialist.json",
-      "sha256": "1a58ff8e219963f0b7d17ffd373aa3f315ea477cbd07f01a1c42427033709181"
+      "sha256": "eefff4932d02071ab848b2fd51af51953e1e09e7c836b8a5c610286bab2450bd"
     },
     {
       "datoteka": "naslovnice/fpzpu-final.json",
-      "sha256": "c07299f19b2efc53d60b5a9fdbcd4a06eea2aa2b405ec212d6ab0af88bf84154"
+      "sha256": "53e37f115b4cfbce349fd3a13e79214e8b50a3269e25e20acf085ecad6456a62"
     },
     {
       "datoteka": "naslovnice/fpzpu-graduate.json",
-      "sha256": "e0f07065eacfb90d114bce3d8a1320115851b47edbe8f40f33885dfa2e1333cc"
+      "sha256": "fccac702a4bc4dee413d5670ab517b45cf9ce13066de2478f3084661b5b428e8"
     },
     {
       "datoteka": "naslovnice/fsb-doctoral.json",
-      "sha256": "bd9e424497c1bf61ec2c5fb37d9dd980aed8878a9d666d8c503faac5970bb44f"
+      "sha256": "226610bf341eb6019d0a54dce7f001c972a20b0c08bb1c507ca45c95240b9f55"
     },
     {
       "datoteka": "naslovnice/fsb-final.json",
-      "sha256": "3fe72bd81fcb758ae238864f7adeed0879143dc0d2d16210afdd497d10af9ad9"
+      "sha256": "3536a226898d6c9421d912c79159e97a9ecfc403fe73c9658a68ea6dd4642c94"
     },
     {
       "datoteka": "naslovnice/fsb-graduate.json",
-      "sha256": "675b7e51a9a2d6daf36853534341d64252b662819e616401d12ca354e9f32e9b"
+      "sha256": "04339788cbbd4aa2d77b8e442d5b7bcdc71df7fde1d5450bbaa34c6c7a402ec3"
     },
     {
       "datoteka": "naslovnice/ftrr-final.json",
-      "sha256": "9a1e8929dec9066f14dcb8d1bafa7616e7944c763263e5dbe92ef362e13d33a5"
+      "sha256": "d0869265115a4ecb98c11fc199b1afdea150dc9a43d3b57082b3864105f1b5ff"
     },
     {
       "datoteka": "naslovnice/fzsri-final.json",
-      "sha256": "ac8f8dd1ea91f7e04f82be7169aa771434317b806b0a6e22ef6608d705d02c1d"
+      "sha256": "b873c479c2bce03bda06e1fb279432bb6a72a97fd3344609937fff46a92bf79a"
     },
     {
       "datoteka": "naslovnice/fzsri-graduate.json",
-      "sha256": "db1114b06b0a388505ddac6509ad80c0a1f7a897b54d4ba471b9b8a823d952c0"
+      "sha256": "12e176fa0aa63153a5c71bc4a53d785c635403f599e460a624a10e38505089da"
     },
     {
       "datoteka": "naslovnice/geof-doctoral.json",
-      "sha256": "84750b00a3710f6db2ceaadb425c43533cc55ad5b4707c2211f65a80406f8ace"
+      "sha256": "6f8fe7de29e830fea7922179755e51d79095f4176e7394b640dbd3b4e1823544"
     },
     {
       "datoteka": "naslovnice/geof-graduate.json",
-      "sha256": "ca06278ae9b1df1e2fe242c095920829d2c0821cf7d4e009ef3dbadc97fbe41b"
+      "sha256": "f8b2e7363a4e593f38c72bce64ef6825f00b85541c4e79c8dfae379ab2e9c1e9"
     },
     {
       "datoteka": "naslovnice/grad-doctoral.json",
-      "sha256": "50772ca25f59e9f6f37829e0ab1d3aa4fd661cb9bbaee7e7a0fa187be7901ece"
+      "sha256": "d9b8034833bc02a0b86397e142cb0302f955c28c0dfa9f0d7c25a647718ba927"
     },
     {
       "datoteka": "naslovnice/grad-final.json",
-      "sha256": "75211765b6ecff21b2d61e35e6b2f782dff0823b114f041920f6c081d6f48f72"
+      "sha256": "e6ca5ee74b86e5bbae86f2a826b8253def78a10aa3ec7801c6386e4072b5d026"
     },
     {
       "datoteka": "naslovnice/grad-graduate.json",
-      "sha256": "687aa82e2fa8ac9b34a5205ad6b1546927fa60f54b93283bb5662ada60a2ab8f"
+      "sha256": "a5ba5f2231d989601d6c5a89b97a988cf9194a5ca9dc9904194ab812d1994651"
     },
     {
       "datoteka": "naslovnice/gradri-final.json",
-      "sha256": "5e5c091908089546237a60a37e14bf76be9b1f19e88a7aadcaca4652b48888b4"
+      "sha256": "cca5ec17e21d12723c1af8b16f047c878fbf87a3eee03e39e6d16df2e26356ce"
     },
     {
       "datoteka": "naslovnice/gradri-graduate.json",
-      "sha256": "fb2f3e8487b69e05878acb825ad62f28cd75bd84a82af4f5b3186413c139f5c1"
+      "sha256": "cc22d84f6cf0d77c6b0eb4a9a69e844a57ce32557b1d10eaff9b72a750b30bc3"
     },
     {
       "datoteka": "naslovnice/grafos.json",
-      "sha256": "e8c2e1243e7ba0b2a44622ef0935cddf193629ce4e7ca61ce10aca21fbb9ac99"
+      "sha256": "397002250f8e72e986b45cb0a97ca7c041de11ca6e1e27135e131062a524b6aa"
     },
     {
       "datoteka": "naslovnice/grf-doctoral.json",
-      "sha256": "0c050cce917cd2a3f69098a923faa6b8883796240facd1af963dd0a9660e8c33"
+      "sha256": "c061e8fec18d3030a2ab80ee748ec801161c3a96034698b585c9c77c2322da41"
     },
     {
       "datoteka": "naslovnice/grf-final.json",
-      "sha256": "425b5db8cb0055d7177d02c5679bc2da7c44e00a054523458279f89ba03676be"
+      "sha256": "12b921fec18a3ddb02acbca0d944b6657add75c249c77018925b1ad474cfb29a"
     },
     {
       "datoteka": "naslovnice/hks-graduate.json",
-      "sha256": "4183a3b50bed27321b30434e0095e60e17220cbcce077722e428ec900ec187d8"
+      "sha256": "abb11f83d2e35b05207d8dc593332597d6374b13c8382a7dc8236a984c927044"
     },
     {
       "datoteka": "naslovnice/inf-final.json",
-      "sha256": "e1cc70dfeb7e6df11496b6f0b1034d75fa417401e83a01474a75dbd61ddb2250"
+      "sha256": "d0c1ce65473b393b11bda6336d94e35be25ef6a3ba8c16cadba1de6665965d87"
     },
     {
       "datoteka": "naslovnice/inf-graduate.json",
-      "sha256": "5a0bb74a8778afb94b3c456f5aaf44434e939ff8d6008e0e60044c1a83f08b72"
+      "sha256": "88618b59331a48650acdffec836847e8d149420d55f41e91f25c1a460553fff0"
     },
     {
       "datoteka": "naslovnice/kbf-doctoral.json",
-      "sha256": "a7708a7c54d32e6982a8508bc4a918cd8289058ebe62c8fbbe255ce942dd131c"
+      "sha256": "75524c325cce38b08563fef6bbc7cbbb7f6f65b8fb22c9050f2f1abb86ba9802"
     },
     {
       "datoteka": "naslovnice/kbf-final.json",
-      "sha256": "ae288c1ac00836ba6c15147102ea8e203f2e5abf57f140359a6bc5e655499ce4"
+      "sha256": "7cf3b7623cac4721a4bd28cfe011629f80f33fadda6c208e94fe9f3a69143498"
     },
     {
       "datoteka": "naslovnice/kbf-graduate.json",
-      "sha256": "d584aa49acb5bae49b8f4bf98cd6c55dd3cdcfe61a3577aa527419721b8001b2"
+      "sha256": "9cf676b87d494ab85ed11a686bba121121c62b1916652234f4724978e8fdd1d7"
     },
     {
       "datoteka": "naslovnice/kbfdj-graduate.json",
-      "sha256": "d26535fd8542a6be7022a8e64a32d6277bc63f9c7a3d43c525d9dd7ab62fdd61"
+      "sha256": "86991eb35b78c709ca4c263a9d52334fe732a8409a6b87200d963234009fcb37"
     },
     {
       "datoteka": "naslovnice/kbfst-graduate.json",
-      "sha256": "f728c239eb079464ad2ff6e923fdf41ea1bc649aefdb4a69199b5539ea474d1d"
+      "sha256": "23ae3a082230d7110261c224015447860f6b4b530219a706b984a795c9c468f2"
     },
     {
       "datoteka": "naslovnice/kemos-final.json",
-      "sha256": "1af2d3da5dab9ab8410c63a441eb7e30d5dcbe6ee556d24a8977bc5562b92bd7"
+      "sha256": "6295348e655404cd7b813d8acb5b8abfb5facdac541f96e8ac29bab968c4ff9f"
     },
     {
       "datoteka": "naslovnice/kemos-graduate.json",
-      "sha256": "26db08eee30d5ccd7bb5269fef886f4e9ac8080a4abaf033bff2a9cb73d6293b"
+      "sha256": "15a9f5990db2d5037745baad2d2b0b42a9a6b2ccb494fad7c35a70206f17022b"
     },
     {
       "datoteka": "naslovnice/kif-doctoral.json",
-      "sha256": "5ae028a15dc38084308ed0b9f66c0daa8d39f2ab5b1b1d84dde184e471c7b4a5"
+      "sha256": "10432dfa5f447f36dac29b352102f714e284541510e86a828fa794abde45c9f5"
     },
     {
       "datoteka": "naslovnice/kif-graduate.json",
-      "sha256": "3f569cf8ace6f0e23981e62c473dd6f59275af49fa3d5bcfe4ddff5f9bbff2d8"
+      "sha256": "34f8166ac9dd9dc07b7487c151cb0f520862e29191597053818fadcb8891296b"
     },
     {
       "datoteka": "naslovnice/kif-specialist.json",
-      "sha256": "3e5a77262966181dbdfa2866fe9e623bc9b861f83d9d03c25ee06dbf4bfaa8f7"
+      "sha256": "7491029fd7988473ce4cb09e5647b916899f4a4b54646add4803c8936e168035"
     },
     {
       "datoteka": "naslovnice/kifst-final.json",
-      "sha256": "d543c147e71e0cf7142b94efd7283b88ef5e865a4aa314df7f36046434924ff8"
+      "sha256": "9ff6dba8e3557130938e0c5edca53d2cfe55da6bcb7c3dba7e2b6153d8737164"
     },
     {
       "datoteka": "naslovnice/kifst-graduate.json",
-      "sha256": "f65479c1423c6abdf5de216480172133276f9ba7ba94b9481a11120dc7eed7f8"
+      "sha256": "ab6c0eb9a82e839e5e7fae3cecf27bd877eeb836c379285351ba3896f6bdfdc7"
     },
     {
       "datoteka": "naslovnice/ktfst-final.json",
-      "sha256": "c05bfc736e8472aed8a1e2a5819884353628c38c47dc1732e19771a501b64112"
+      "sha256": "c0c7f27136e31a54c78b26f3191c7b524ebb2cf81f51728a75933491362a484d"
     },
     {
       "datoteka": "naslovnice/ktfst-graduate.json",
-      "sha256": "7a540e69ce097359b1076fe7bf744d0ead2ed75744bd78b08745b03aec08ab52"
+      "sha256": "4a7a7398b19d957583ca7cdfe68187afc971ed3ea551c8a25a650ef0dde7ccb6"
     },
     {
       "datoteka": "naslovnice/mapu.json",
-      "sha256": "ac107278c0a2cbf308a1146773c4dd34f71b95c73ec1b0e2eb4ce25865f97ecb"
+      "sha256": "5b19080f9b0bd5a8ac0b7c50c0fae8405d8c601f9820b2f2438903d2066fa7e8"
     },
     {
       "datoteka": "naslovnice/mathos.json",
-      "sha256": "3c8eb742555a0c8341d596549b9344dced196d81ee7b00ee5dfa371edde921cf"
+      "sha256": "9f8bdb7a582872008ee05204c3b942536a709c65a23b7f443d676518067b4041"
     },
     {
       "datoteka": "naslovnice/medri-final.json",
-      "sha256": "f7eddd73ff5cd206c523c3ee5e95f3dae4bf2590ddb8e348feb93c00292c9c5e"
+      "sha256": "9b07c1dbcc13010980dda2c2723064dfa96e42bf75be4b5a748c6b37759ea26b"
     },
     {
       "datoteka": "naslovnice/medri-graduate.json",
-      "sha256": "6839f011872c4a668fabf6f53c1be3e252e1913d89ea01afb3ff374d886a714d"
+      "sha256": "7ef4ae60741d8ad14bbbcd1dcecf4058a11b2090d3deda6146b330b5fecfed55"
     },
     {
       "datoteka": "naslovnice/mef-doctoral.json",
-      "sha256": "4ef0b630563cc6de613df6dcf6dc465c58478558a0235838594be8c018569fdc"
+      "sha256": "ba6b335f57e6fb297dc6cf036e62c358ee50b3b0fa0b158dfc56e9dee61dc4a4"
     },
     {
       "datoteka": "naslovnice/mef-graduate.json",
-      "sha256": "69dc30f97268333f37f0e110f5c0a87b743d2b78efb2e9925ca6adb9d7538eb7"
+      "sha256": "1eb28b0b7ba39a40d1b74b99e89229dc5d02452d312c42f1d93c2350b4bacf0b"
     },
     {
       "datoteka": "naslovnice/mefos-final.json",
-      "sha256": "1b0a9d6b8cb167aecdb8d4b297a96a9010186503d7ac51d330c511c9b8197613"
+      "sha256": "b77f03c7015d7b53f23dab5fcb18c7bc8df7c0b9b40bcced47831bc1f7934631"
     },
     {
       "datoteka": "naslovnice/mefos-graduate.json",
-      "sha256": "071c5d92d4e61e6b2bcf202e4f32b1f69563a550cd442076ebb0b2c684a5b783"
+      "sha256": "cf2b2e9dbcb5522f988ae8c0506f8047805a4bc2e21776520b51271bb0fa0bf3"
     },
     {
       "datoteka": "naslovnice/mefst-graduate.json",
-      "sha256": "40ee596e02cb0da6bf6f6afd0d651027e6d7ba53ed23b53001941abc1a5a1c12"
+      "sha256": "18bc31560a6fef3edcd65b93e30bd4cc63320e0e4466419dca5b8973ac094aff"
     },
     {
       "datoteka": "naslovnice/mev.json",
-      "sha256": "9fc405510b8c0efad7b71ab875c307183d7c70ce626e519db72957d0375a02ac"
+      "sha256": "7c343dcf356afeea6164cf55c65cf7bcc74c64c6820532d04598fa16b3fa3534"
     },
     {
       "datoteka": "naslovnice/mfpu.json",
-      "sha256": "f8baa95f46a6f5e916f8f9989db1d747b97624d24d9118a1017004db040651cd"
+      "sha256": "1ebb414abbcc21a2af2bdda907612d2aab1b2572d24c91bec8b65cabb95b159e"
     },
     {
       "datoteka": "naslovnice/muza.json",
-      "sha256": "13c229a651875480785c78b0da7d0af3ee0adfe63b0c48b557e2838f2daca27c"
+      "sha256": "294c8282048a1306ea34ee2a60942b53c66d918ab9264a53ed1731fe3d392b11"
     },
     {
       "datoteka": "naslovnice/odhz-final.json",
-      "sha256": "2e0e6dfa3ad0b6176be654b0f65d91b88ee9a32793cb6554ccc55210a77d5e7e"
+      "sha256": "a4f238c10502b0cef1dcb933c27d2d05a501609c011a2ecb3915ef4e1b60764c"
     },
     {
       "datoteka": "naslovnice/odhz-graduate.json",
-      "sha256": "e34542b19e200635a7eb8ff31b2d4d56a6dc0811c5bc9235ad8be0fffde6c123"
+      "sha256": "f0bb77ebbb19279587988032a0f58fe0aa71b489ede402e3dff331c3818ee301"
     },
     {
       "datoteka": "naslovnice/pbf-doctoral.json",
-      "sha256": "cb8cfaebdb307dec2087f73da62e0cf186d07e0b7b1e59d82da50d0621692c0d"
+      "sha256": "0a36b80aeb781ccb65019c8cf86ca248af4e3bfa5356cc529cc884e17312bf61"
     },
     {
       "datoteka": "naslovnice/pbf-final.json",
-      "sha256": "ffb84f79813398a51de638c01a2383ee1e12c18404da1ff5255bb1cbee4e5323"
+      "sha256": "280e5e98b83619eabe380bff7eebb106fc251d45969dbd1ac6b3fadbc5545c9b"
     },
     {
       "datoteka": "naslovnice/pbf-graduate.json",
-      "sha256": "5053b653e99c80886f53046ed87fdb6174204614773789c1c7eeedca6045ac61"
+      "sha256": "33ba03a27c42773acd4e8ffa348bf35710e556820f552c8fb05a60aee32b0676"
     },
     {
       "datoteka": "naslovnice/pfri-final.json",
-      "sha256": "fe75709730da947e3ee0c571e9e050d6b935c01ae713145d259ab202236c32fa"
+      "sha256": "6f92a1eefeeb0d48c60801b75aff04a45c668f4232d1b0194fc166a6e173825f"
     },
     {
       "datoteka": "naslovnice/pfri-graduate.json",
-      "sha256": "6fbfb31d27768c05146d73b3c0a236147a3f07682bc42435b8520ca37f85fef3"
+      "sha256": "3c3f1795f1043d7ffb478709a1563d6e2a0858202b663d15a216c689ed15a560"
     },
     {
       "datoteka": "naslovnice/pfst-final.json",
-      "sha256": "f6bb8da4c381e903e0a8d98fe77f65e2a87ee1f0ede33f9cdb2ac1b79603c14f"
+      "sha256": "5feb1e46b969bb922c7a4e76a11a306633c89f4618e5205f32fe8d0697065970"
     },
     {
       "datoteka": "naslovnice/pfst-graduate.json",
-      "sha256": "e6ad992d84dd99b5833df6f82815a4d65ed440fe88b924f93ca670278c18e24b"
+      "sha256": "fc06a047c7c97795056f06c591c05d3497eb0f7aad174f6f005875c83b0c56f4"
     },
     {
       "datoteka": "naslovnice/pmf-graduate.json",
-      "sha256": "b05093d9223d0db05bd2aba17f95d2d18daa65014bfd1f5bd9e4013d077e8cf0"
+      "sha256": "d6d514f3698c3a2a37c036935c51959d4c11599f7880ea30a2140080bdd020c7"
     },
     {
       "datoteka": "naslovnice/pmfst-final.json",
-      "sha256": "447c7a7ca82b6b6035fc1a17121840fa911a6b19068c2cf5b0adbe3d9461bc1f"
+      "sha256": "a3452ea1458dc3a54ceeda31eea7955f929a2ae22c0e21c5279a78077d64d91f"
     },
     {
       "datoteka": "naslovnice/pmfst-graduate.json",
-      "sha256": "c0f1e1ea68ced23920239db2bb829618dc4e2348da37ca6a9aebef1ceb272334"
+      "sha256": "603ed7554bf8d39dfbb213235d51f7bc3860d74be5cecc5528aabd53bfae6182"
     },
     {
       "datoteka": "naslovnice/pravo-doctoral.json",
-      "sha256": "53d1e2083fc3044a2705237c1754a8b182b8230d41b1a140d26538dde12f45a9"
+      "sha256": "c579621b0bdcdd5bf4b0399ac339fe671816a9f6a99dc0c5e726810502df5937"
     },
     {
       "datoteka": "naslovnice/pravo-final.json",
-      "sha256": "ad5a896fa79c901bcea3be78d17084f9f139bc211df3e2875d1f544b2af79e93"
+      "sha256": "8219040ae93e8e73ebe6c17cb58673aefb17cb3bd217dcabea160505e034fff9"
     },
     {
       "datoteka": "naslovnice/pravo-graduate.json",
-      "sha256": "ae16b5258c932f0c658b89bc25807df3f5a577d1fc7b14d08b33395030fdff40"
+      "sha256": "df2e8c0d99cfd31104cf9ea527232d4b75b9d349d4a406e96ed0efe459e826f2"
     },
     {
       "datoteka": "naslovnice/pravo-specialist.json",
-      "sha256": "6f6ee15095fc18d67b002af159682fec6c6cf10da23929fb53bf2cba647df380"
+      "sha256": "b868d8ad442b107541d2a0382cf47cfeb0cfe9ee3fe8b098526e1b54ba62ac15"
     },
     {
       "datoteka": "naslovnice/pravos-final.json",
-      "sha256": "e332b13f87dca95961b1bd7a73d0184a4fa74e483f9fd7cd4e0336dc000291bd"
+      "sha256": "2b5a28580f430efb82dbd9835c661f53f767fb99ffc06a7a7f713837bcc13dc6"
     },
     {
       "datoteka": "naslovnice/pravos-graduate.json",
-      "sha256": "5b0f277300e3d451632cec09ce6f5bde8ed33d7d244bf28fe88f7362fdd34500"
+      "sha256": "298114af4ed02dfae888b9bbce4f570af64514d135a4582a308462f5b5b66794"
     },
     {
       "datoteka": "naslovnice/pravri-final.json",
-      "sha256": "3f36b048cd9365e79d0ab5846373fa9f77fb02d167702a2d8c157b9b3b3a4e83"
+      "sha256": "1f56fec5b23cd45124913ac0ade48981ab7b4d234a9aacf1ebc001f051cde69f"
     },
     {
       "datoteka": "naslovnice/pravri-graduate.json",
-      "sha256": "10dfae1f33bb5daa04ef050fd822802575f3d8ed540e9f0c3278b9f8bd879038"
+      "sha256": "cf3c24287cc9d7817aaf4a5e5150e570af70f248c7c2f3e872673364f9e09159"
     },
     {
       "datoteka": "naslovnice/pravri-seminar.json",
-      "sha256": "0f0914be696eef0c3872b2c1273571fd428fc1a66b27f27992c3c3a5e99292b7"
+      "sha256": "b2a02e80ad1673bfcba361415d5d67b7d1ec5794cde09402f34ee1790516f1cb"
     },
     {
       "datoteka": "naslovnice/pravri-specialist.json",
-      "sha256": "4fcea36d94b0f09565d7a4d781b8a1762865a4e745cacc29429323152844d00f"
+      "sha256": "9b3dfd5ba3746ad8f2890c9fe1b1f9accb2338c67aac8424218a13de8075ec50"
     },
     {
       "datoteka": "naslovnice/ptfos-final.json",
-      "sha256": "c8263aa3ebcb8abd02b61ef055e5a450fcb953f011b03094ff3641ed11e2e1be"
+      "sha256": "c73cd07e2b5dbdf4561a5e2254da2de9f58a445f986831c03bdef307945f7869"
     },
     {
       "datoteka": "naslovnice/ptfos-graduate.json",
-      "sha256": "5b54ac15bd1f89113c274d2f9f4bbb40da639be5792eba813e4ea13dab077072"
+      "sha256": "05c5ec16f2b2d406d9618d0494526357970f465377f91cabe4741bca96310373"
     },
     {
       "datoteka": "naslovnice/pvzg.json",
-      "sha256": "c76a3f5e812f63aa5bc3c7698876f3c998dc737e239f4c469150398295d11964"
+      "sha256": "ff17dd6c5a031f0e96fe2c74b9b7c2b20a740bebebf55bf272a25ff9dc94a51c"
     },
     {
       "datoteka": "naslovnice/rgnf-final.json",
-      "sha256": "e1a7d69b8d8a853f4fc635f4784db93ec284f21a90ba1f129313f61b380e3943"
+      "sha256": "ddaf3cbebcfb307a4adf56efd0701d768cd3973ee23e62809ee8c1ce7adc2fab"
     },
     {
       "datoteka": "naslovnice/rgnf-graduate.json",
-      "sha256": "e1b710a71d1af1a92607689de16092252e18db116d0fe99aa10aec7e991cfabc"
+      "sha256": "a21eaf9c1316c56d5d6a80fd289fbfb4b72b8cc1301d90193309a21bd4d0fcfa"
     },
     {
       "datoteka": "naslovnice/riteh-final.json",
-      "sha256": "6a1fc79e55a28a7b1e64d283255ac3d2e4ccb5173f18d081010b993869986bdf"
+      "sha256": "3c3e3967b46005a55c4d7662739c69a59f2b85f44c9bec14e309adbfd3e12121"
     },
     {
       "datoteka": "naslovnice/riteh-graduate.json",
-      "sha256": "f492a734e3dab69e91f05ef97d922039b1582ba72cec34ed49ea897b707ec780"
+      "sha256": "580a9c6290068153b9af7b67752d8a6c1c99c9d9f1d5357aa619b0bf35e93f03"
     },
     {
       "datoteka": "naslovnice/rrif.json",
-      "sha256": "4743e835a2f732955cbafb6d1fc0ba031466c3fec785629fcd0b1dfcc5ba7ff8"
+      "sha256": "51d2ef34c3df653b021faf8aec8a4791f04e0dde7f6c1f20cda03d9d63a02798"
     },
     {
       "datoteka": "naslovnice/sfsb-final.json",
-      "sha256": "a2856a082b316adf7e49aba2bfe8d7e61873db182bc125ed2eb11012f96bb101"
+      "sha256": "ad9f0ba7dfb99f4d24cd1c222b9bb166adad511a911c16d310a2abde6eb4bfc5"
     },
     {
       "datoteka": "naslovnice/sfsb-graduate.json",
-      "sha256": "157414968219f4e17fb21bf9894bddbd1b447190a9907133b6b1932a6da9dff1"
+      "sha256": "b7bd2df07434c9b266b3b2eb2a952a53268b978514bb054161c02e89a6c0850b"
     },
     {
       "datoteka": "naslovnice/sfzg-doctoral.json",
-      "sha256": "0d31a4a0323254c175a10fc2d389a099d5b7246f751e033f03cdafda60ae3f16"
+      "sha256": "53647cc9dd09f50465db2f4e3694ebaf61f7894570066530294263371893b1bc"
     },
     {
       "datoteka": "naslovnice/sfzg-graduate.json",
-      "sha256": "0a754611fa57d8f9f31cb30655253dae2edcece81efa04a0282ca36fa1b956f7"
+      "sha256": "28a482905d785a749db2d84eb46793ff6bfa67fd3d6cd2b19250669c6a6f60ca"
     },
     {
       "datoteka": "naslovnice/sumfak-final.json",
-      "sha256": "702591cd42316fd8e2cee81a61919dafd454f47fbc0256f321aa48dfe5cf7ba6"
+      "sha256": "f85ecd0d6ab78e938b52594c44983c1fdb03b4cf9a528bdefd1f72f70ffaa8bb"
     },
     {
       "datoteka": "naslovnice/sumfak-graduate.json",
-      "sha256": "a1cb9c314aced45f37a3065446a0b0b31c121295d0acf2a71ee2358330a9005a"
+      "sha256": "bea0038cfc791e6a8ef3389e754564d9cae88420a82b069860e1579fe0f6eb0f"
     },
     {
       "datoteka": "naslovnice/teho-final.json",
-      "sha256": "2f3fa6a924fb1b201d2c7f467e3e713fc429a368512f0df73beeb86e9c2d4591"
+      "sha256": "12530ebf7f59c4e187a1dab7dcf472c1c9c977ea63d418f512854d260c316f0f"
     },
     {
       "datoteka": "naslovnice/tfpu-final.json",
-      "sha256": "06845e46224668a5a0c5570d191c3bb493acab990732ddbf37105977c974bde0"
+      "sha256": "a08ee4611ac62eef9bbdcb9e19687f9b1f5a319e011d222f9ed1af5b0b00e0ba"
     },
     {
       "datoteka": "naslovnice/tfpu-graduate.json",
-      "sha256": "c77977bd97113c33611ae59b1cff65718915d55e7b08a250dddc00564e8b3409"
+      "sha256": "47b6d85fddc3f9d8870de3ef01d1e0bed2904a04a811d73a0b23a5eaee5e36bf"
     },
     {
       "datoteka": "naslovnice/ttf-doctoral.json",
-      "sha256": "f88a9998d546123758eb205622840a011cf2662d52b4a5033f88c703e8413f52"
+      "sha256": "d8ad0e1b0ac6fbc4d1c9bf7018fe710a619cd598706dcec21d14fe104360435e"
     },
     {
       "datoteka": "naslovnice/ttf-final.json",
-      "sha256": "d41027e7e172245b381ac683064b6e3326ee35fa1ea1ba18b020bc5451f91000"
+      "sha256": "30a2a4e788dfdc364f840ea3e488b520a8b99476e85fc415c822f3bf4dc749af"
     },
     {
       "datoteka": "naslovnice/ttf-graduate.json",
-      "sha256": "09d65c6664599abdac02846cec422263d6dc3a489d0735966046b3277b622b79"
+      "sha256": "7482efcf1821a1d6ad1c6796bbcb544154c700799c5f78ddd52745d771332377"
     },
     {
       "datoteka": "naslovnice/tvz.json",
-      "sha256": "76f011dda4f6dccefc50f4b7799bf0234364802d45e8dd1d56259e65329869a5"
+      "sha256": "52cf59aafa41033e477b5ca98c0ad69647333c3f743939fab7a8cb60c95ae920"
     },
     {
       "datoteka": "naslovnice/uaos-final.json",
-      "sha256": "5ff452c11ebb0539db0d3671a2874ec8f7a006fa120f0dc05646a9391dbfb6e7"
+      "sha256": "c71d0212982fd3067061b3ab93ebda303ce692e6a3efe4cd8895aafc563e25e0"
     },
     {
       "datoteka": "naslovnice/uaos-graduate.json",
-      "sha256": "c4daef13074a30089404a77734b9c988a143ed74e3f883b984d2b1f5ef69c2be"
+      "sha256": "be19cac3e9d98cf48e3b248f0391533c8f1199d1752b0c8771de1419867690f2"
     },
     {
       "datoteka": "naslovnice/ufri-graduate.json",
-      "sha256": "ed0c6bf79b214981367011fdee7535568790de52159fcbe868dcdff8c4a8d043"
+      "sha256": "610196536bbc22bb632a761462400e43a217ede24690c27e53447fedd7bf216c"
     },
     {
       "datoteka": "naslovnice/ufzg-doctoral.json",
-      "sha256": "2b1ba67427bcf43e9cd42c32af37264cc99a34da28e37d4e3a6a7b7c84509ba9"
+      "sha256": "8244b7e40efbd2141cdbcd16d2596c49af2fa99c6e2d89638a18602cf379e746"
     },
     {
       "datoteka": "naslovnice/ufzg-final.json",
-      "sha256": "b9f205590535f3f7904b7db07d927db7da0e0f0e52e3fff5b9c3a67822155030"
+      "sha256": "939f5ff498bb38d73d0eec164a9a5f562943a49f3e015c08fa756613e8b241a7"
     },
     {
       "datoteka": "naslovnice/ufzg-graduate.json",
-      "sha256": "09fdf95442490f7d0c8de43fe63f9126fa022ed3bda8b846ecdddf301374dc53"
+      "sha256": "c84e17d5e2d4042113d2fac5d6bfae760486843eb19a21e9d930e3824dee22d8"
     },
     {
       "datoteka": "naslovnice/unidu-povijest-final.json",
-      "sha256": "adbb8564ecdf3406e4fe59951c33e502f6b6c3f1a31c0652b029737e9b932992"
+      "sha256": "ef25a1fc0e7a84177635e41bca43186278d507e596bf8f0cfabab23a7457a3f6"
     },
     {
       "datoteka": "naslovnice/unidu-umjetnost-graduate.json",
-      "sha256": "ca402160a9071b3781e7711a514572b21526716af03c1880c555b648a59f56aa"
+      "sha256": "336711f787d7ea886070a0d8c685330bcb4ff860f6340982a91117ca86213a47"
     },
     {
       "datoteka": "naslovnice/unin-final.json",
-      "sha256": "82cc55fc4b73b9be28121de0dd330dae8d772bfc4582c5fb81a5351088481621"
+      "sha256": "8e0a80ff4c5518b28fa08988e0d05af55d1f2dfb2f0b13c2d71d4a15a10b113b"
     },
     {
       "datoteka": "naslovnice/unin-graduate.json",
-      "sha256": "10ac59b2e6648aa4207dec518c834650d22e68859f0d845fca38d34402e411d8"
+      "sha256": "55153a01020961bd7e6b6de07399a88a450485982ae4c78df06a20c3225dc8a6"
     },
     {
       "datoteka": "naslovnice/unizd-final.json",
-      "sha256": "59208a8b2a387541c4ddf2aa29287cb5ee088d6c02b7b880fd28ba12dddb5271"
+      "sha256": "c7f7592512dda30aef1fdb20f2d61310649a40afe25260823a0bc0d7be657d71"
     },
     {
       "datoteka": "naslovnice/unizd-graduate.json",
-      "sha256": "c12132012674e6f798c6c7a7636b68684069f8c614bc5a03c914619b68f5afc1"
+      "sha256": "b3751adab5cc9655d98fb192763d57f14e7c731e1d502dac632408ce3a651b4c"
     },
     {
       "datoteka": "naslovnice/vef-doctoral.json",
-      "sha256": "fb568546a667d4edc8c5a5f121005335616693094ed58aa8d322a41e5073657b"
+      "sha256": "f11c4abfc30ea6529de51a0ee7b0a371e53cbd4d75b50d4692020ac45d27a05c"
     },
     {
       "datoteka": "naslovnice/vef-graduate.json",
-      "sha256": "2d8985ec9058bc76da05ed99498ecae7cf17b6033f9f2ce81da6b80f7f8f5856"
+      "sha256": "b47679654968a12f2da7dec8e5e46d29b5b358668e90c09e6a7e50ba19013315"
     },
     {
       "datoteka": "naslovnice/veleknin-final.json",
-      "sha256": "9ce8cd5ab9261d35711a9736d4f09ef2229bb35678fe879591d1fe25b6f4ab51"
+      "sha256": "3ce2635d50b572d549978b47ebb60d2fe6792fe88f866ac9a5307e25fc26d649"
     },
     {
       "datoteka": "naslovnice/veleri-final.json",
-      "sha256": "1473d379902b21b193f47a4119a1f1ce0a5f7278ba01d822a791b87620f0cd85"
+      "sha256": "c3c3acd80a591583ff817d2ec943107bceb14831a667c0d3811be2fca1c745b9"
     },
     {
       "datoteka": "naslovnice/veleri-graduate.json",
-      "sha256": "64dc7cf9fbaf5706a16a71a6e40136a068601be249c10026aa0cc2a52e7d6eb3"
+      "sha256": "efdb60d7c0851f0f28000c6ed42647a88a756289b2cd90f239cea255ffdf1463"
     },
     {
       "datoteka": "naslovnice/vern.json",
-      "sha256": "943157a7856587c832879be4ac1bd77505a6c9f53d2bf19633c9aa7272fa4056"
+      "sha256": "65f8ba7884fb7ce2e6180da7cd69aed1209235b0872b618e534db284d4f69cca"
     },
     {
       "datoteka": "naslovnice/vevu-final.json",
-      "sha256": "57b1835bec9658eda38a8ac5a3f9faed57205401c552b79dc4a08e539c93cab7"
+      "sha256": "e77b0c8a670372f879a7fb9afab0cea204a790b6d1d18fdd96bb804455b04f94"
     },
     {
       "datoteka": "naslovnice/vevu-graduate.json",
-      "sha256": "3cd5933175ce1391b0d592e4a536d1db404ad3cf4c7bfc50d78a1d4eb139b8fb"
+      "sha256": "e7d3c43d02c5176b66095f8e22fe459ba06888f3d1d754c7168ea1345417275e"
     },
     {
       "datoteka": "naslovnice/vguk-final.json",
-      "sha256": "aac6aabc24496b9c6ed3843d810be965d1e56b2d7f8c62a8d8851d49e01c1ed5"
+      "sha256": "9057d72364d2bf3b291f784c1584cdfdff43b4b08ae0571fb93dea2a6645fa2f"
     },
     {
       "datoteka": "naslovnice/vhzk-final.json",
-      "sha256": "d425ece57c6bdba09c27f150444df00c043b063095b42d5727d482a80c47d0cb"
+      "sha256": "085cbd99fb40df87d557897eeb3e8a9f4bc037cf75dda7af2e6353ef4e8e169b"
     },
     {
       "datoteka": "naslovnice/vkjs.json",
-      "sha256": "d22f0aaf7a593e9897ecd180ba9008132ea63534ea6aa6e0365c15c6b371d123"
+      "sha256": "dab1a25eb8ad6eac2be2834493a6cde2e1f40f77eae1785d68856a09a98cca71"
     },
     {
       "datoteka": "naslovnice/vsite.json",
-      "sha256": "4f673c442e4acfbb1469b9daf604d8646613b1ea153983139b036c0dc18fab78"
+      "sha256": "328170d8e48094dbc77ce7b60d021b3011137c6cc852cb86e8d044509ede1524"
     },
     {
       "datoteka": "naslovnice/vss.json",
-      "sha256": "1c6d24121d2ceb033aa7ce98b339af0b9f266fd8e5ddc63338cfd6cb137c02b4"
+      "sha256": "e75a057df048b90a3557e9027473439134c071870862a0de3d16c47c897f1e25"
     },
     {
       "datoteka": "naslovnice/vub-final.json",
-      "sha256": "f4249cda239d1ad6fc38f0f10a7f8b5b8a01ab7268c451691c421e178d40cb65"
+      "sha256": "8120ebfe311575d86eb5b5c0145043a95a13c257668193f1735042d25df133f6"
     },
     {
       "datoteka": "naslovnice/vub-graduate.json",
-      "sha256": "f2f7c8c8515ce8ee4224919d5e580508978ea545943b1392f0990c3ad3fd96da"
+      "sha256": "92fce62ae466e58a3d66498d537e315c99bc071509a4310b7003bc97ea088c22"
     },
     {
       "datoteka": "naslovnice/vuka-final.json",
-      "sha256": "194c5f29c0a5807fb97b1929f987a6a4bbc43dca27a48eb0eb6bdcdd882df80a"
+      "sha256": "db8117094dfafcaa2fec4d941845dd005deb786856e712f2b4e8b34f6125e87e"
     },
     {
       "datoteka": "naslovnice/vuka-graduate.json",
-      "sha256": "7fe93707946b43133e2c293b1841da235d981539e0a0065e46a53ef4f6dc8998"
+      "sha256": "0eec9606812d085c2bd1c79ebad615f13246e7f0f5d6cf0934efb00f5684d105"
     },
     {
       "datoteka": "naslovnice/vus-final.json",
-      "sha256": "6fec77852cb0503fec20e286d2fcc1213b08ae878e428b356538aa6f320a99d3"
+      "sha256": "d3b07de2076acb6297e34a4e1779c0a6b7283d7fc1cbd05cd16eae4c1628754e"
     },
     {
       "datoteka": "naslovnice/vuv-final.json",
-      "sha256": "5838742c1186d69c8d9184a94da53b1f7f925fcad5040c5259a0516ab7dddbf8"
+      "sha256": "ffd5155573f2f8a869a48f0ea4dad130bab4e9a935710869d6fc380461498fc9"
     },
     {
       "datoteka": "naslovnice/vuv-graduate.json",
-      "sha256": "9d4c8983a8a35fd00b7456f85feef909bfb361a1ae0cd19d718d8af4850bdb67"
+      "sha256": "6dd330404de51b813f4bd5a46ca5ae854630a413c17de9a640e383c3637e96d6"
     },
     {
       "datoteka": "naslovnice/vvg.json",
-      "sha256": "6f0e94b70a7974813edb6b5010eb32c8739c3710b4bd26e596ac4bebf1b996c3"
+      "sha256": "e8decfaba92a08804aedbbd7679b42a28c88454a67f32b14b03c1239a6c880d6"
     },
     {
       "datoteka": "naslovnice/zsem-graduate.json",
-      "sha256": "d315fc9833d0afa30589235310e29f92d6b835bd81278199eae27fa3e1b980fc"
+      "sha256": "217c2a444dbdebcf43258e877933ded207a3b605bc536751b327d0f5cd17938d"
     },
     {
       "datoteka": "naslovnice/zvu.json",
-      "sha256": "8fd60e60e10d6b29d4c62a06813e88781c2c637543f63cac8beade2b522fa4a9"
+      "sha256": "60b292c80b3ce822dbc949f8fba36339a7bfa982c43bed96d2eef6d9e7ab83f3"
     },
     {
       "datoteka": "oss-diplomski.json",
-      "sha256": "d380b195d52c82feb754711d789c685bae70f2c03267de89b27bb069bfd8d8ce"
+      "sha256": "68b8598b23b6fbe06a57fbcc5ab2b9f134de356acb61a5ca1575e26fc0565cb1"
     },
     {
       "datoteka": "oss-specijalisticki.json",
-      "sha256": "452ab07eecca1ac61bbe9fb55cd0b8a8c54415f64a9ecaf1b5884624f0f12038"
+      "sha256": "9426f9087ffc8365542b3b4901f3624e3977661022b5536885ca37da341ff552"
     },
     {
       "datoteka": "oss-zavrsni.json",
-      "sha256": "eac9b66f88e9b0137c5eb021e170af8a232b6adefca1504acd7f3455e593aa4f"
+      "sha256": "c4d603bd032cbf2a09140f41830bfae0ea2c2f72d373eba3c273544ae593b01d"
     },
     {
       "datoteka": "ozs-diplomski.json",
-      "sha256": "13dd6e5cbfb41fbfe482f7e8799053e660c288cef8fab0866c549dfe1d8b7f5d"
+      "sha256": "ff7f5f0f3baba33362c83dd3cdf73c654ea29331e4d7547b0d3075b4dcb910db"
     },
     {
       "datoteka": "ozs-zavrsni.json",
-      "sha256": "1b71dc1d8d8aa427fbae0e181ff28f6fc0a9a46f3d53fcf9a3a67e14caff7e8d"
+      "sha256": "6c1090abcdb8a5a61a75377d92457c0dfb4a5ef38260d42699c1bff57572bd3b"
     },
     {
       "datoteka": "par-diplomski.json",
-      "sha256": "9d98de61c502e61814fc7fb83f2d237741bb4e92eca3e860fa65174353d2a168"
+      "sha256": "076ed91e41501458df65640cf1e4e003bf223b8a3631a48a2db5605d9a57e725"
     },
     {
       "datoteka": "par-zavrsni.json",
-      "sha256": "a996e2389eb5b86dc55c67358f867996f8e0f52d4e284fcbc187cfe654a0c894"
+      "sha256": "44c69487f659eba0122fc13e0b7d70e41143f439ad62832aa37424339666b0c2"
     },
     {
       "datoteka": "pbf-diplomski.json",
-      "sha256": "5ebb349e00f43ae4b853fc04d8276789c4c6cb4c9c06a1860f5569ddaba5420c"
+      "sha256": "69d5cd1c08e1f00a29c7201716066ef91a7928f90f7e8df3871236ee15bb06df"
     },
     {
       "datoteka": "pbf-doktorski.json",
-      "sha256": "7dcef833296ade99b6146d0bc2d3a0efd88108f9311f4e78db4df3a0313a312f"
+      "sha256": "b847d68febc016e0955f2fde4c612909c7f2bb5affa802b13ca267e03d1eb34a"
     },
     {
       "datoteka": "pbf-zavrsni.json",
-      "sha256": "6463e737f54c4996da966d7c3dbab6d10cb6ed7c709b58008201247efa737956"
+      "sha256": "f065f4519f3377f9d648a6f610d6127a88dc58ab21db7306a035d62ccdff0111"
     },
     {
       "datoteka": "pfri-diplomski.json",
-      "sha256": "b54aff2617f0e835ee17d7f9524aa26721ac256d4c4ed3fbfd6e57fea6b09c17"
+      "sha256": "271532765f76b273b7275999cd00fb5ce11c11af6dac30cdf33826841d20a488"
     },
     {
       "datoteka": "pfri-doktorski.json",
-      "sha256": "37ec7a03293f5f1609c68a511890f32326e39576baeb921da8444c539dc2bd0e"
+      "sha256": "34f3c2bcb90e5a291b985994511014e8793af241fb7efc46ab4f764c90a3df45"
     },
     {
       "datoteka": "pfri-seminarski.json",
-      "sha256": "a2fcd31439b44f05eabe2385492bcd6acb343fd71a4bc47a29496f87c728fa66"
+      "sha256": "7b4585c47703fe9babbf8deb4129977cf70aaaed308c74ed56d4a404e4264210"
     },
     {
       "datoteka": "pfri-zavrsni.json",
-      "sha256": "aaff0fd386f8809aeb4ea3ba4cf4b77bf052831b96ea1df2d599495b62661c66"
+      "sha256": "7df3a9a1d00d7e1e5e98f809c5f259eeca66f33a3740980be1b01eb6015a0ae1"
     },
     {
       "datoteka": "pfst-diplomski.json",
-      "sha256": "d54991a24803356c71b02147ec6828e995fac1da4b01936cc600eb555a5db880"
+      "sha256": "83cbcc56105662e89028b03ab8d8719e30c2b578ca18bb7423e2dc3cbccd610c"
     },
     {
       "datoteka": "pfst-zavrsni.json",
-      "sha256": "41efd6accd27920ed149e49f68fe221bcbc2bd5ad4fffb99ae86e3af8292af2e"
+      "sha256": "4198da5b0144f1de192b14472f0421698b276c5c26da60f6152fac368dd65280"
     },
     {
       "datoteka": "pmf-biologija-graduate.json",
-      "sha256": "bbcc476bd3201bc2b03aa37fea15920b6051f34b8994adfec46888d1e0f10a0c"
+      "sha256": "c90609f7225dcd06f74d4ab1ceb9408fe587cbd0ee70e8b3dd808a8e4e9f1080"
     },
     {
       "datoteka": "pmf-biologija-zavrsni.json",
-      "sha256": "9037ac1eb9ce28fd85b17dd640b72a77d18e18200f28249240d999fadd21ba34"
+      "sha256": "5d856e05cbb88ef795ab3b893ce8fb2ee3829b2e77d9dc084d3011b124b19b71"
     },
     {
       "datoteka": "pmf-doktorski.json",
-      "sha256": "55dd979b3c7d7ebd7577eb5d447e8612de9bf4c0187f764a012c51d9c8dcebdc"
+      "sha256": "bbc004463fd0a249da9a89b6a49f80bb83f2ae9fd97aaa86b84411909cb12a52"
     },
     {
       "datoteka": "pmf-fizika-graduate.json",
-      "sha256": "e3f917d3f6585cdd92a582d103765ad4831563022de3463d51fac29d3265100e"
+      "sha256": "96e8ffcac6bc644d5e40349cf3b5c139b2f05f09f2a72e3ddcd8cc60860fd27e"
     },
     {
       "datoteka": "pmf-geofizika-graduate.json",
-      "sha256": "ed6b0abd08f4d6a46003a333a4dc565f87c5a8e1438f7647053aa491b968523a"
+      "sha256": "9a3044c213a3e8f033183313ca9a2cbe715bcb48d115e7bdd58501389db94728"
     },
     {
       "datoteka": "pmf-geografija-diplomski.json",
-      "sha256": "9d407e84e1fa904f8bfa6db7e6fc3a404e906d47c9c1e8918fb65ccf79239585"
+      "sha256": "c2acaad48bd20c329f50b40c9fc07716b43d42765abfe857705857309a63d0dd"
     },
     {
       "datoteka": "pmf-geologija-graduate.json",
-      "sha256": "ac1f41c1b87746e04d812938544b8763dfc5165ff96c0b795cd62c0262786fcc"
+      "sha256": "9a2c797c22ab78cb060116b83868665e6993ac7c112a3114edce76eac5ac2f69"
     },
     {
       "datoteka": "pmf-geologija-seminarski.json",
-      "sha256": "0e3b38a36aa290130c3a7ef158481e6cd0aeebb68ad1bb4e09bfee90ec4e96dc"
+      "sha256": "af0c8909f5aab9fcb228d6b400101f5a281c2a05df75989ffff410d6a17fc188"
     },
     {
       "datoteka": "pmf-geologija-zavrsni.json",
-      "sha256": "02cb698c0b2d92634ef5f71b5e076dc21e8e7f24106dffc25451f651e855f354"
+      "sha256": "ac4f2526273096f9656d8c01cb17143f6645ac1ea728f969f3e3164001ad4911"
     },
     {
       "datoteka": "pmf-matematika-graduate.json",
-      "sha256": "729409665480d2dfcbf126df41129f1bb39eb696951d5ea21a14b180bb99d27c"
+      "sha256": "1c3dfbc062356b9d031b5b01e8f8cfe294ceee206576caae3ea4404bfd992179"
     },
     {
       "datoteka": "pmfst-diplomski.json",
-      "sha256": "6a2cc2a9c550f3d4bee26fc5c470d9a9907c2aa34c2aaab5f310e3052f1e14f9"
+      "sha256": "04c53a8c73ff41451992721231d7eae30abc47485492526c4770241a32d41357"
     },
     {
       "datoteka": "pmfst-zavrsni.json",
-      "sha256": "f56381bf213442fe879acd3117dfec2cfafe742b197f09b39ec2a887559864d9"
+      "sha256": "0525ebe14aa745fdb89611d4610866b012d5aa8a009a43f7340520bd226f4cfd"
     },
     {
       "datoteka": "pravo-doktorski-pravne-znanosti.json",
-      "sha256": "9f2599c76369aa9d5fc609c836f01a9185eb7a674d76034c6304a22ca97fb2ae"
+      "sha256": "c4d3627f181989736376bc1ac3814e66a1c6cf07d8dd1a7c2d188ab38ff0398b"
     },
     {
       "datoteka": "pravo-integrirani-diplomski.json",
-      "sha256": "d73a56e4a77c133bae051dd14b444e5dbc2eae553c4a181146b2091c53872930"
+      "sha256": "49c9b50b294668777e64795d82f1d2287a1a8e4e41f798279b0569a1bdfb937e"
     },
     {
       "datoteka": "pravo-javna-uprava-diplomski.json",
-      "sha256": "0c429ae5cd6deb819d2a95db3335357f198175ca89b76ff3534f9f5d3f8513e5"
+      "sha256": "69b7a59a20c50d64b7470cf2c30d7ac4a3242bdcb07c20ebd8f9e98ef139e3dc"
     },
     {
       "datoteka": "pravo-javna-uprava-prijediplomski.json",
-      "sha256": "c5ffec4751bd134723447c4853fe5ec44545d68d77065dd7c4e0396321f04c41"
+      "sha256": "095a193a603ebb7fc86afbb208a410d6828e4dca6a07456cdb4960feefaece5f"
     },
     {
       "datoteka": "pravo-opci-pravni-akademski-rad.json",
-      "sha256": "e7fee4a899dbff517258ee474538d46cde64d2f75a8f519f2e8f47d562362157"
+      "sha256": "2f6ee50e3604c978107a43440d71b8bdb58341c0b536c17a2032ce427d11e482"
     },
     {
       "datoteka": "pravo-porezni-prijediplomski.json",
-      "sha256": "aa955b7392b6a55603780fbeeb45ea0aac98b2b4963d67ef6aa64e46efacc52b"
+      "sha256": "03cd483f8e8a15df2a099ccb8ac91a1a3225bb47fb17b310a2f2e66493f89415"
     },
     {
       "datoteka": "pravo-socijalna-politika-diplomski.json",
-      "sha256": "d88708a9a0891f5335b255984ba71e9a6f9f86720302617b05ea73c2cb593d6d"
+      "sha256": "524e09ba175cd040a5810be5c9e3a3f7e2209171b73039bf86d220a7e043a449"
     },
     {
       "datoteka": "pravo-socijalne-djelatnosti-doktorski.json",
-      "sha256": "e00a19e67e20eff0198b3a959b2565518fcf96483b31e6b92e7f78acc7725346"
+      "sha256": "933f6affeba5266b23b210ba5150e03a845e013699377f537d3ab4846502989c"
     },
     {
       "datoteka": "pravo-socijalne-djelatnosti-specijalisticki.json",
-      "sha256": "ddfa2a46f674f26d0f93097d7ac83de05b021a36d2925a0049173d6123275250"
+      "sha256": "0c7a917e572666bf504d6958479738996ee5aee3de677d00fa9132bf25acfc0b"
     },
     {
       "datoteka": "pravo-socijalni-opci-akademski-rad.json",
-      "sha256": "55782e061d42f6a9fa5cfd8483f92aa6f9ed1f9d1ccd70826befff909d21a6f1"
+      "sha256": "5a390ea28d05854ad07cc4aaba4ef194d81a1e640ba2c8ee8335d6e41c4dee61"
     },
     {
       "datoteka": "pravo-socijalni-rad-diplomski.json",
-      "sha256": "b5f4c3ef5c313a18116d0b5ee9d5e7ccb068b3d33c9f8551ffb4ab7da0884935"
+      "sha256": "8508accb37da559c6c44c4996f0edd8b3eb922d58e94eff19e8e775a2082350b"
     },
     {
       "datoteka": "pravo-socijalni-rad-zavrsni.json",
-      "sha256": "c4b667bcfdd940a7b1656d16e2e6695ab0da3e3e39dc6ab81f06500cc3926dfb"
+      "sha256": "97f38fd65227c8eba9b7fb73ade9c85d413234abd4e76f72e0d45379e8e878df"
     },
     {
       "datoteka": "pravo-specijalisticki-pravni-opci.json",
-      "sha256": "1377c5a7f96dba0250f67c3adbf441f9c16cab364ce29ba03c702039d57b01f3"
+      "sha256": "72b61a4a1e1c0f34551731345a1490561931886f98b030c77da06e9d4f2c9d06"
     },
     {
       "datoteka": "pravos-diplomski.json",
-      "sha256": "9718ab7cdbbe743bec1497ffa98885e5dc508c0a955fcba5a80364110c847cb9"
+      "sha256": "c0140373f988b3ae8162477e9a5ab597f1caf4b8df5d9ba73a245a5984a46c41"
     },
     {
       "datoteka": "pravos-doktorski.json",
-      "sha256": "e174ba38ef9565b7ee22c9f8a5fd9c4ee2855f890226b06759da486751fc9fe0"
+      "sha256": "d139ff72abb182abdab17d8de4e4267dfa20fbdd6fd451308981379a9575bb5f"
     },
     {
       "datoteka": "pravos-radno-pravo-seminarski.json",
-      "sha256": "dfc6a496a6f14d1ac41006a546ab675e86de5bdc3bd344af7fecc79f9bd7faf3"
+      "sha256": "38d20b4e16379d0eabddb82095735821027ca6ba4b044a5f8b47af2b87e5d739"
     },
     {
       "datoteka": "pravos-zavrsni.json",
-      "sha256": "3992db3888d4da065a6d638e83f16a322cdf005385ba478ca17eea9433a988b3"
+      "sha256": "32e81d904d93b454227617ac6537efc86d196a496735b200f2b3415c49f80ccf"
     },
     {
       "datoteka": "pravri-diplomski.json",
-      "sha256": "1c14324e94d8c459444af06afc75167a1e80dcf769120f2cb70224a731bacc03"
+      "sha256": "6f230cc6d9e582c09ade5b8b42a47234e582c181a793cc675ebeb05ba2802a2e"
     },
     {
       "datoteka": "pravri-doktorski.json",
-      "sha256": "5be78f402ffec79539bac425b27f89eb24771fe2157ee4c20983bb8886105d89"
+      "sha256": "947d0e11548f6b0f61068bcdbccb4470a6c92c1196a17c706a1c551487cd344f"
     },
     {
       "datoteka": "pravri-opci-akademski-rad.json",
-      "sha256": "4df68d4433b449f744a37471f0c8cc9046bf9793d8426450a1833d706cb05e10"
+      "sha256": "e25665f47d9a1b33b113452ab9833c109db6b184073c3d058952a590aff3f6ff"
     },
     {
       "datoteka": "pravri-specijalisticki.json",
-      "sha256": "a3f999a3c71fdf03dd9084f9f48e2ca85b1353f21be4b461b0a8172991741fa0"
+      "sha256": "2e8b9d86db11b4aec760b9a88719d31c86a08da6ba089126785883eb3c4a5751"
     },
     {
       "datoteka": "pravri-zavrsni.json",
-      "sha256": "bb554f0c31b0f58594c996357227c19dcd6de5d4d641a41ea50e859791e706a5"
+      "sha256": "287b3dd88529f08394e8690cd84cc659f9d820a54057ef9d0cf890db9e963a54"
     },
     {
       "datoteka": "ptfos-diplomski.json",
-      "sha256": "2d37b98971434cf5707071b23c3c41d0f964ca0726dcfa5145bb7b0001019ac9"
+      "sha256": "6b84197ea1a04df983852a8ba4189948741ed77fd823fe3dea2b0dad211e4e51"
     },
     {
       "datoteka": "ptfos-zavrsni.json",
-      "sha256": "70c5f19c09cc6fcdabbc865108a2a4b814844ce323a9f9ea624e763c4b5a61c0"
+      "sha256": "a0a02b481bbd92a3ffd1b36cc428c2c4dca0311b568e29bf04a221d35a02bda6"
     },
     {
       "datoteka": "pvzg-specijalisticki.json",
-      "sha256": "2eb8ec74e796e8d9168f37ae58c0b4cb963a0eebb6ef391e3b208d399e628642"
+      "sha256": "f7a221df8115dc1b52629f26c1ab4b899970bf422dc5f20903639fc678409987"
     },
     {
       "datoteka": "pvzg-zavrsni.json",
-      "sha256": "40ddb5dcc2af948b8a696822deaeb7df8f89df0ceff59ccb36903e8d97f93e66"
+      "sha256": "a084afdf3df32ac93d3d695d574a71fafe6fd20fc5eefe776463e0592e8c6aad"
     },
     {
       "datoteka": "radno-socijalno-pravo.json",
-      "sha256": "344b10676d413d46db716b8126a2b572da12e9cf47a8d4d5f7905ce483066619"
+      "sha256": "7163409fc7ec7d297f122de069ec48cace226f89ba7970dfe6ca54812df6325a"
     },
     {
       "datoteka": "rgnf-diplomski.json",
-      "sha256": "518a725fe9dc5adaa4938ae118c7bf30a5cf3f428b8431ebe0d95de1faeefa95"
+      "sha256": "8418e39299a8224e6014e290ea2714151ccadb7f0c55107edc3693158add2ccb"
     },
     {
       "datoteka": "rgnf-doktorski.json",
-      "sha256": "2a138cb91d037f350b7ff74924501ef233827b5b58bbb20f836b0f967e5fe01c"
+      "sha256": "48f3f337f496ae169b691d40ef523d483b29625fd484e2a831c85dcee6ba6aa9"
     },
     {
       "datoteka": "rgnf-zavrsni.json",
-      "sha256": "e80ebae178e706b8a705508ce5e1b0eef1425058a85e137fd1dca88dc004bf64"
+      "sha256": "e12f7390faba84455b26a8c59a5f46bf24b71a5d2141f79af2d5ff15803dc80a"
     },
     {
       "datoteka": "riteh-diplomski.json",
-      "sha256": "f37033c3689e4f1436d0db765abd70397fd4e2772e9437f0df5d45b02d869b8a"
+      "sha256": "9f307f02cf659d7b1786d5085c0ad60e17bbef709cdc196564650537afd74bd3"
     },
     {
       "datoteka": "riteh-doktorski.json",
-      "sha256": "62c8ba3529dad2f348d9a9053adac226c7c7fe7aeff47c213a40a1ab515f4e8b"
+      "sha256": "c3d03e01bcdbb9213954d3e9e461cb2ab99c3b8a43aa7678e65c32e62f2cb1af"
     },
     {
       "datoteka": "riteh-zavrsni.json",
-      "sha256": "521b874eff61f4a4a496e504800f02fffe65f379509e5ecd1cab388017be9860"
+      "sha256": "40ce4470e1e0198c7aae2a5c13fca90c28b0b7df16237665248a692e7561a660"
     },
     {
       "datoteka": "rrif-seminarski.json",
-      "sha256": "b25595344a58096d452ed1fb8d90210cf6434809ed761098c78aed2ae96feb4c"
+      "sha256": "6b9a0566bbf43631cc8cadbb32cea5ef5bcac6597d6d33cd1caa4a499b91d567"
     },
     {
       "datoteka": "rrif-specijalisticki-seminarski.json",
-      "sha256": "eb4752015497f8e0c88babe86350cf529fd521b36928b245da9e272ec4a271f6"
+      "sha256": "8ba73247d96c794dac0163fa7abb90abf9229fa8f5e15db10a8175d7d240cc61"
     },
     {
       "datoteka": "rrif-zavrsni.json",
-      "sha256": "dc3aaa8e5f66104728168f3815933af8d645eaf0094c73686a5f0dd0b99e6195"
+      "sha256": "8032caa0a175fde60834e94454364dbef2632dc9c2fc63e9e5ee07e7ee1c7354"
     },
     {
       "datoteka": "securus-zavrsni.json",
-      "sha256": "75ae2af39558dcfe616e281b40651fcf4a745d6190ffd626fb3f95d536da150c"
+      "sha256": "774d0b867c23659ae81be580e3d8ed559d504d39da2165e2b2a970e90809eff3"
     },
     {
       "datoteka": "sfzg-diplomski.json",
-      "sha256": "f62e8a60fd7badda46e670ccdb4cd933038edfc9220b521fe628d302843d2ed1"
+      "sha256": "ef9f647743dde085be06783fb04466310e1a0f6654f0de678135dc5ecd8625e7"
     },
     {
       "datoteka": "sfzg-doktorski.json",
-      "sha256": "1d2ef17bf79b36a84a68d76965cd64697c93d5bceef725493e0e2ddc7889331d"
+      "sha256": "6c8c3b98ced87dac31ecac4b2559923c57430807509a7b5bf4b79ef7f7d45ae2"
     },
     {
       "datoteka": "simet-zavrsni.json",
-      "sha256": "ab3a9170b618055e009770c7213b1530c8f1300324e016b80c425bbbdec439b8"
+      "sha256": "aed68b1c08499b37d39c1994e38a7030406dacb18942ee81272f8bfcde97efbd"
     },
     {
       "datoteka": "sociologija.json",
-      "sha256": "51cfb34dc9ce682700404cf09fb61fe45001a77f9a79710f6330f3b4b4e65fbe"
+      "sha256": "921a542619ce1a34cfb70615e92c982bd0812aca8559bd1df259ffb7ac780f42"
     },
     {
       "datoteka": "sois-ft-vojno-inzenjerstvo-diplomski.json",
-      "sha256": "13667b25a636df686cf95432f549d5e6a722d3b39bd3d01dffaf45bf685202f2"
+      "sha256": "f26fe14162a319e11078fbcedee2c1242639c29a7442bfb104b6cd5b88eeb9bd"
     },
     {
       "datoteka": "sois-ft-vojno-inzenjerstvo-zavrsni.json",
-      "sha256": "fdfe6e63f59c986339c33936807fc9668711cc4a7d87da0cc39e3a60bd992fdf"
+      "sha256": "41c1c147bf4beee673b16226c246f49b10b78ebd1bd565ccac64d5af651491a8"
     },
     {
       "datoteka": "sois-ft-vojno-pomorstvo-diplomski.json",
-      "sha256": "ae624e5b11b290a6056f381e37da58698a10d70f0903ba9bfedb7965d756181a"
+      "sha256": "351be5dcf12890b798adfcb57536dec69e66326ba80e40dc4075bb4bbbab264d"
     },
     {
       "datoteka": "sois-ft-vojno-vodjenje-diplomski.json",
-      "sha256": "d35244f6dceb18ba96b6ca20c0ed7e8bbef5aed35ed590d4a5522fc9b174e257"
+      "sha256": "1afa703703b78c0301e72dac683abe9484132ed98512909b576c4bbded0c6648"
     },
     {
       "datoteka": "sois-ft-vojno-vodjenje-zavrsni.json",
-      "sha256": "0534bf937cb56754172fa00a478cb197325dd3e073141a1f26f5ff03b7a90a6f"
+      "sha256": "cdc157adb8f4b7c28fd5a89d17058f9b90ebb3cc2687641500abdf03a03b81bd"
     },
     {
       "datoteka": "sumfak-diplomski.json",
-      "sha256": "aaed08fc63f2a8337e7fc0268643a0ccef842836bb0ef9fac0fb71f1c24cd547"
+      "sha256": "91394dc34f8335c087d2e1952e94bc57889c77b376242636c247221d87f3cb0d"
     },
     {
       "datoteka": "sumfak-doktorski.json",
-      "sha256": "11289ca18679e0b7788c52e4ee16aadf2ba42d7348d5a2ef55864eb2a2550348"
+      "sha256": "d1c45c3844f49d8bae0adc7c4f01af1b740de4c215c6681a6523b366964d5fd8"
     },
     {
       "datoteka": "sumfak-zavrsni.json",
-      "sha256": "98232f81fcfa3d214a9aca4ea0240c541d671d843fc5ed9f976a528fa16717b4"
+      "sha256": "1997615a1fd0d515fad0e20761918fbbfb06a3a6f40c06382865b8cdb3a3c2ae"
     },
     {
       "datoteka": "tfpu-diplomski.json",
-      "sha256": "79e3d3c9361358c35f3b3211c68ca779f31b74dd53c1d122c45f82c64d304689"
+      "sha256": "3e403ac88fde1fcc7ab05264a5051f395613b6c985cf537afd9363ad8856138e"
     },
     {
       "datoteka": "tfpu-zavrsni.json",
-      "sha256": "118761733a3a00c222fa463c615a83b08906c1b538e7314640f56dd48a85a8ce"
+      "sha256": "f77184c7734bc2cdde5ffa88804be02103392be1ed71b14bfc434c7b4ae0fe38"
     },
     {
       "datoteka": "trgovacko-pravo.json",
-      "sha256": "7961dce3e362a007a087076d71212ea75d0007ddc65f07134cc3e62d900c4112"
+      "sha256": "c10734d495638024427fc02cb65de0f384bb48d7dae07d1e02bd2d462a34bf4c"
     },
     {
       "datoteka": "ttf-diplomski.json",
-      "sha256": "b85f37eb26ad0c754cbb2cd24e709525af6149adea49caeb27056228499bfce1"
+      "sha256": "1baf84ad2f9c92f05258f5358d55158a1b93d57725295fff43019d7bebd554ad"
     },
     {
       "datoteka": "ttf-dizajn-diplomski.json",
-      "sha256": "bb1f5737369101257ff671a6f867be2e7f25ad9baedabbfbe1bf99cc864b50b9"
+      "sha256": "b2144f9d1e9efc3a699fa1a373964e447bb7d0a20be9d228e7ab412fa96518e5"
     },
     {
       "datoteka": "ttf-dizajn-zavrsni.json",
-      "sha256": "6a2ac576e77de36df7c29900b81ff3f5fb5325979504c2a36ae3cef9437078b1"
+      "sha256": "34212d5d0b819349f0dad3419a26c5b7128213faa2dbadb4448c5bc672963104"
     },
     {
       "datoteka": "ttf-doktorski.json",
-      "sha256": "37e9702a7524a781dca6fc32b74a6b5a20a0374e13d3a79b258cd15043941a8a"
+      "sha256": "55836861e4469454c35b9c521a12e19f2ea0ac717430527b8ba7120c418d9f2e"
     },
     {
       "datoteka": "ttf-zavrsni.json",
-      "sha256": "a6840f88140e39b33235e70e4e44a8a8ec0d9419ab7eeb7f397db72669520542"
+      "sha256": "a1be64f750bf06ae3f9b1b56cc1cc11fd614aa6ad4f749d270ab1ff5234eb627"
     },
     {
       "datoteka": "tvz-diplomski.json",
-      "sha256": "4ebc9d73b07e6ee3847cbb80d49549cfd1cdfec85cfba5e1469926aa4577babf"
+      "sha256": "225fc9a658035af940da60a84556f6efb74129f375d9688876bea9ab2c7f22b3"
     },
     {
       "datoteka": "tvz-zavrsni.json",
-      "sha256": "3c47bf15e9f00bd134f06060c9fb572d475f76ef3b5cd92ee6524c73e0b849c8"
+      "sha256": "9d56f34ca0a2cded83cd9a3133fd8c24862c4b88cb8449c0bd59700483da1ba1"
     },
     {
       "datoteka": "uaos-diplomski.json",
-      "sha256": "f07f8b0fbc92a417f34d3be327cb8aefe693d8c4180adb81cadcd8c0dcfa7b09"
+      "sha256": "6ecd72ff441be112d3cbd64346e11ecb1f2810e755f68a4732aa8b2314d95be0"
     },
     {
       "datoteka": "uaos-kmm-seminarski.json",
-      "sha256": "c02bc07a99dd4b6553e309eca45dd8ac02ab40fbc96028054d52962f22448df9"
+      "sha256": "666aeb7727f95f8122c0733387299834e09e201c033d49b54c5a1ee3e0bed392"
     },
     {
       "datoteka": "uaos-odnosi-s-javnoscu-specijalisticki.json",
-      "sha256": "32ff965c7286daefd77a4980ade6a3d5ad613001209679b23814db50eecf87d0"
+      "sha256": "68ca911d3d34cdc35975aba4a760829efe56fb98c6646b72c8ec85a386f46126"
     },
     {
       "datoteka": "uaos-zavrsni.json",
-      "sha256": "886066f251306a21d34764035f3981aeff76aa985527c114869435fa225545e2"
+      "sha256": "970203c43e01e00409ccabcceb9431cff3441cf50e795b90453b6b6c30545a8a"
     },
     {
       "datoteka": "ufri-diplomski.json",
-      "sha256": "24b3d3c7d10108f243a3ae6e188e64fd7d833fc5bbd38a49fa1a65b6d74a0526"
+      "sha256": "96188c1ae72a72d3f661e7267c25e478d01b99c7b5e07cf20b13d0f19b9dc7cd"
     },
     {
       "datoteka": "ufri-katedra-druzstvenih-seminarski.json",
-      "sha256": "6cf16257a8785198aa7ca6c060f409c2f49ba8eab5dca65af7b9a833d4b40a87"
+      "sha256": "c1a2780d5dd8d0f13e730b51887accec54b073a403310be217d7130194279bde"
     },
     {
       "datoteka": "ufzg-diplomski.json",
-      "sha256": "32c9f7642113791ec99aa3f080fcfe22108d1756c3085ad952362ba400c76631"
+      "sha256": "c8ef69782db6630a22d953c1813a0e2719947175936ca5d0c8d235446cc36126"
     },
     {
       "datoteka": "ufzg-doktorski.json",
-      "sha256": "694d46e49626270794c2d2ff71aacb490c074b01e24503a6f691443bdecc90db"
+      "sha256": "904db3a986e992c942827c7aa3331d47a4a2831cb3ebbf84853184c5f9b72e7e"
     },
     {
       "datoteka": "ufzg-zavrsni.json",
-      "sha256": "0077a06d97e9d23b1a302059fd9e1d55a9e1b10e615250aac6bc887b542c8f24"
+      "sha256": "20fa015e30b2c4a95115dcee2d0baf0b61564d9be6dc1f8c5ab614e1e54bcb2b"
     },
     {
       "datoteka": "umas-diplomski.json",
-      "sha256": "beb15611b9aaff0ff8aeead506fd27390e6e7dc7edd37bbb066cc86541b2a4fb"
+      "sha256": "ffe63a4f8af231668411514c26a7f3fa5e890d16feb5629e775901d17cf44177"
     },
     {
       "datoteka": "umas-zavrsni.json",
-      "sha256": "26aad71fced190974cabebb43bf2c8640935d170abac60e638ab42ab1f835952"
+      "sha256": "496b45f4b06de8bf56d64c9f285e3b67162e639482a4cea198e20be384cd4d39"
     },
     {
       "datoteka": "unidu-ekonomija-diplomski.json",
-      "sha256": "7bf3f6fac0d64f9f8a16c0642df81c9da31b878b7b5b744dd24167327c8020f0"
+      "sha256": "b19ed9fcd98ffb9c25c65f88b9222381d47b29503888a8b689ff50c7f6cfd517"
     },
     {
       "datoteka": "unidu-ekonomija-zavrsni.json",
-      "sha256": "8da953630b0d533196ad2188de37fb958fc62322053a26eab630f1aac4217128"
+      "sha256": "a68648dee6ab1c309d71983e636ff5e6536541c30c18f64afd2409a35d8d76c0"
     },
     {
       "datoteka": "unidu-elektro-diplomski.json",
-      "sha256": "fbe90cd0f7b937501b32aab6489bdfcd0a161ac71ca599e561151599998e8097"
+      "sha256": "2d2cefa3c2f2e7ecb8cc07fac5a90e9988fd56b4d0760fd010ecd63843ccb88f"
     },
     {
       "datoteka": "unidu-elektro-zavrsni.json",
-      "sha256": "ed147c10e6e8cb9d2882e01381f4d88f6e06b9ef5072aee3d64823955c9da06e"
+      "sha256": "74f91802a8cec0694a51f037656b0a329e5ed67d4df09af3e5a3bdf5365bc640"
     },
     {
       "datoteka": "unidu-fepr-seminarski.json",
-      "sha256": "cf6ff0267e2a024b9aea5fe6fbb8a898fa5301bc1963a17beb04e515e372cf47"
+      "sha256": "c75fdf1a85491a4fb510fea5151cbb3bf2f8e66d041f4baaf2d76e7ab45c1fc8"
     },
     {
       "datoteka": "unidu-komunikologija-diplomski.json",
-      "sha256": "19449f6308b8baf8f675bff84f112db14a66bd1e8605d123ae4c35cdb3158873"
+      "sha256": "5aaf30897669aa8bd4a3286b794ab9b60d5d662e6d8bc876b786a4c3870cde60"
     },
     {
       "datoteka": "unidu-komunikologija-zavrsni.json",
-      "sha256": "c10600e5cbc415b7e099839d92784290c6ca09ecc0aa0d2b541896a0da5642e0"
+      "sha256": "5a1984379e5c02a27320a1cff698680e447ca1da2a1a76a7f5d236cc6930f606"
     },
     {
       "datoteka": "unidu-marikultura-diplomski.json",
-      "sha256": "7ee971a388d83282663ade006a67fc5581d495b0bd392761965ae2194f736baa"
+      "sha256": "34c70a5608995b18cadf04a4c27febe8d0421daa9a2c7695e13dbcd8c35f4667"
     },
     {
       "datoteka": "unidu-povijest-zavrsni.json",
-      "sha256": "3291dd58dad8e9bb41cbbfd2939f6b789046fe00567022287f847b716bcea10f"
+      "sha256": "3d29a699fb0e8d9df3d957a1e7352b83adf70c194def5a02270220832a2d1be9"
     },
     {
       "datoteka": "unidu-sestrinstvo-zavrsni.json",
-      "sha256": "ea143075dea12f62ead327915a4634038e106cd4800840e7eeccd719a8f045b0"
+      "sha256": "d359a1d220e48ed9bbe19e202c58f66009e12a3060ba3feffbc5aa86756a306e"
     },
     {
       "datoteka": "unidu-umjetnost-diplomski.json",
-      "sha256": "dd6d3b27155c162294ed36071c9e5371af12f11a86f751701171fd03d8d5e29f"
+      "sha256": "f5f61cae51ad5019584bdc9c95a02b1563e6abbf5d15036efc72d9ff094f2bd5"
     },
     {
       "datoteka": "unidu-umjetnost-zavrsni.json",
-      "sha256": "b7cefc9b9c1b633626ad644463c49cc8ac11fd44f06ce322f33884eb0b04204a"
+      "sha256": "e4b3642738553c7b4eb95a09fc7ce73d99e6278398730322fe0dc57906e8d0d7"
     },
     {
       "datoteka": "unin-biomedicina-diplomski.json",
-      "sha256": "075dd7b90ac823715136526bf59b5688f08d895cf1f996a8b75498069131f97f"
+      "sha256": "85a6dc8f6c4cb9e08bff6d08aff38f7fd9ea7b502135e91fe16de1c4031c1f6b"
     },
     {
       "datoteka": "unin-biomedicina-zavrsni.json",
-      "sha256": "78255e94c5657d18216e7a2907c19b8ff3f22ef557a12696c26f547a8ea027ba"
+      "sha256": "3a75d3e5bfff8776bae8fc3906e02f0fe54764438c94c376f65ac3d267515817"
     },
     {
       "datoteka": "unin-doktorski.json",
-      "sha256": "6845193e25fb8aa83cf933867e2d620d91256aba3091f0bb56100b8607be7672"
+      "sha256": "58f1c90a1a48e1e74ed52cd4927f795e0a22405dc60bf79b183c28fdd1d4a159"
     },
     {
       "datoteka": "unin-drustveni-diplomski.json",
-      "sha256": "8b25a638f566386b33de3ab483bf16a3f967013ff76465529924b947c54b16d7"
+      "sha256": "6c9ff21095e65883b9500b6974a88ad151d9a139131b992104dcdccb698dbf99"
     },
     {
       "datoteka": "unin-drustveni-zavrsni.json",
-      "sha256": "5c5c79b41796e905ccaa3d5b5e29a1606d655463723f067fe91191dc31465713"
+      "sha256": "14488b4781d357586bcea5cce3e3374ef1d26c7458ef5e82adaf0fe57b146fef"
     },
     {
       "datoteka": "unin-tehnicki-diplomski.json",
-      "sha256": "9679364b3bd9ce417b5633f56c251ead40a8308583816e1857f549da792dba0e"
+      "sha256": "62c1a0f169be87a8e7113ceebfc377f99100acea816572faf72aadac56078966"
     },
     {
       "datoteka": "unin-tehnicki-zavrsni.json",
-      "sha256": "f456fcb24314875ea3ea17d3cd10448dce953573bcc8e0f7f1ad67f29b5cd206"
+      "sha256": "9479441c6764f2bb7742818ac99ee216b82f0b32c2d41f8e79f5c9e93d466176"
     },
     {
       "datoteka": "unisb-btho-diplomski.json",
-      "sha256": "f18c323f64d5f698d372311a996b01a399620e40a7740f67a5850140aff364c3"
+      "sha256": "4d8acf3b26cd72f64e7079f24388faa69295110dd11eddb1a11f97b001adf809"
     },
     {
       "datoteka": "unisb-btho-zavrsni.json",
-      "sha256": "a2ed295deb1bdd63c6335b761995c39242acfdc372592d662351484c4651c194"
+      "sha256": "ac2910423dab68625116027f988de556756726d32018ac0a3174a99e1cd30a58"
     },
     {
       "datoteka": "unisb-odhz-diplomski.json",
-      "sha256": "76eccb2fe3b221de5830afc391e7586d265fede8ead76e663fe7cd6761f6b40e"
+      "sha256": "75bc86cab1dd8498f8fba96a80ef506d9ce3829ce2830f09daa6bb871c9dc4f0"
     },
     {
       "datoteka": "unisb-odhz-zavrsni.json",
-      "sha256": "f265da0c636b23bfbef1886968bdf4a8da0823bfaa5dd9db28b5a58c90399b3b"
+      "sha256": "4350e6d27646669fe610ea0c4c7c29d47225e47b421ad8525e8c240bcc4e5ac7"
     },
     {
       "datoteka": "unisb-sfsb-diplomski.json",
-      "sha256": "84bd589cbfcd7ed0e2cf66fd9771dd6a9269157e41225c3b94d4e75d2bca23ee"
+      "sha256": "e3fdbe364cbac092f05433ae390dc68d1d6477f7cea0105c6a9c47e9d611fd6e"
     },
     {
       "datoteka": "unisb-sfsb-zavrsni.json",
-      "sha256": "7cf8f0ac319f730f8041433ecc88b4fb4b18acfe01ed1c58b022df1f551b991d"
+      "sha256": "e9b7639e3bdcf1181a3dfff7b4bec6f6e14f3e87af413a0f2d555cd3231a0425"
     },
     {
       "datoteka": "unisb-teho-diplomski.json",
-      "sha256": "779931af6321a5f9028f81dfd775277a8fcddfedff2d77a522acea1889dc9e19"
+      "sha256": "7ea374eb627c6e5ee93119e378d1be7d43b02976c8678e52486189f3396ab88e"
     },
     {
       "datoteka": "unisb-teho-zavrsni.json",
-      "sha256": "faf1b7dd89f20b71b7d5acfde73e1d539943824e4c3b4a2187cbd15127e26798"
+      "sha256": "e56062f76d59a920692415695aae224ebf189a7d01cd959aa7b08f6651ff4a04"
     },
     {
       "datoteka": "unizd-arheologija-diplomski.json",
-      "sha256": "f6baa8b5604e87771014819dc752022735d2bdc2feef651abb846f1f41418b95"
+      "sha256": "e2b983213ca521df6fc51ece2a7415308d9d67d319066db0a4d6e0faa66b129a"
     },
     {
       "datoteka": "unizd-arheologija-zavrsni.json",
-      "sha256": "4a8b03e9f2999d4d80eb137ac2442d902be5d25dc6402ab9d72d2a78544fb914"
+      "sha256": "d0621b53b0bffaacf85793be57086fed1230a492f13ba506a79e7d9c8683e7d9"
     },
     {
       "datoteka": "unizd-ekologija-diplomski.json",
-      "sha256": "8d5499bfefc6bd6938dcbba5115cfd2def89154c02f306b762726271a35b0ff4"
+      "sha256": "941743eccb5df1e5c67a5f001aae2d505ef067a95b0f50820828625f6c14052e"
     },
     {
       "datoteka": "unizd-ekologija-zavrsni.json",
-      "sha256": "df3187bfe351e71e75893292e3631bdade135a7ba61957c094a62f79ad47242e"
+      "sha256": "029ae426ca2a871806fe179c0c5381f6b8222dbdfb4c4a74c5fb5b84fd092f1c"
     },
     {
       "datoteka": "unizd-etnologija-diplomski.json",
-      "sha256": "f252da27bf7ce7147ce5204aef8195fe2c2c1c0598d3280d3e7475d82d63d729"
+      "sha256": "e1256a72fd64703d204dbe5de3a5139f524e70bdeafef9cbdac25b4ae4311ff5"
     },
     {
       "datoteka": "unizd-filozofija-diplomski.json",
-      "sha256": "3a56b537779cd58208838d96e0e7d1e1b469d438af5b30c5f2b6d1b688694a2c"
+      "sha256": "d1cefe35ba6e696572183386b2c397d596055313cfb55c86a4020dd6b556956f"
     },
     {
       "datoteka": "unizd-filozofija-zavrsni.json",
-      "sha256": "2692d92516ee09eda6bd10d11be4dd2ef152b150dde0df262c7a566fcf54f15e"
+      "sha256": "7efd6af99b3cd0e9cae1ef6dd5283979cbec9e458bef444162c652ba44e4c608"
     },
     {
       "datoteka": "unizd-francuski-diplomski.json",
-      "sha256": "c9cf58eec6c0a28f73d42d7f78c7e2e7360b0e7918ed1b43ed4b39343db75aa3"
+      "sha256": "29329d0681fa4b007b456443e6478f6128977f300cb93ed2878baf5ba3dc6395"
     },
     {
       "datoteka": "unizd-francuski-seminarski.json",
-      "sha256": "a511e0c36f8e24cf04e61a4390ccb8c2db1c1457594a15a8c0f3b94d55e1bd99"
+      "sha256": "4a359ab3d650cb42877615f8a9a5cf16dc24ec618690aefb93fb8e2a913c168c"
     },
     {
       "datoteka": "unizd-geografija-diplomski.json",
-      "sha256": "1a0e161fb748cbd688e14f9c1d512c54bed079d10607d35f834dc57d92cf3449"
+      "sha256": "611c4d4ebc169c012c3723a7cab6a7e40362997b2ac33a7c58f1be44b3e9e698"
     },
     {
       "datoteka": "unizd-germanistika-diplomski.json",
-      "sha256": "b779fb58da6a22b36cb0b123f5c2e55352344d1f515e42f51a729f051375c90e"
+      "sha256": "935a673c728fdbed95a5bac71593f0e1639ce43d01fcdfcdc312b7f89c5fd35a"
     },
     {
       "datoteka": "unizd-germanistika-zavrsni.json",
-      "sha256": "0c156cdb626a0caf82adeb7ae99f1374039aee5b4db1efe4ca64937a270c5b36"
+      "sha256": "d3ca1aec446d2b983b230bb6daf0d33168ec6a0bee137e80713089a8277424bd"
     },
     {
       "datoteka": "unizd-hispanistika-diplomski.json",
-      "sha256": "4ffb101e9d88939107a3cf23802bbd256e3d7c00f6012e0bf4c386a4b9915c41"
+      "sha256": "d661577a0a838c86ce10d2d846dbc990b263b08f1335b637a3b5b749fc1d3b9c"
     },
     {
       "datoteka": "unizd-informacijske-diplomski.json",
-      "sha256": "a0b2cf34c2224bb15b389839a7a912c03fecbfa0bd14c8c751ece3cbce902836"
+      "sha256": "5b588eeaa7bd3e43f35f96cb0d1e492558ae7d6d5b5b254d270db89ac95ee8ae"
     },
     {
       "datoteka": "unizd-informacijske-zavrsni.json",
-      "sha256": "888670320510f2f094cf0bc7f21735d03cac8a76b6d12b7e56238ae0e2b6265f"
+      "sha256": "4a4b25a5a692df9094ae6c138b205ecf83f6b890da6d624d9ad55a4ef0e6f8ae"
     },
     {
       "datoteka": "unizd-klasicna-filologija-diplomski.json",
-      "sha256": "de964aa6df3b044792ee9a294e94084e1f432bdf556812cf903d5fbedae29435"
+      "sha256": "ce9b4adde90f48591a009d453899dc6c1e0dec8426d68571d827744126911f56"
     },
     {
       "datoteka": "unizd-klasicna-filologija-zavrsni.json",
-      "sha256": "ce4253c382fdc73358260a49e7b663a0b29b919e2d192fa086c25a35db88687a"
+      "sha256": "83d5b957e4677f4794884cf9c5141aada6895c86aa43311ef7dea8afdcac24ac"
     },
     {
       "datoteka": "unizd-pedagogija-diplomski.json",
-      "sha256": "e649d92f252f494b925a6dd437e50375df973786230c04f61911a75b6715517e"
+      "sha256": "f8d69f01c13345ed943f74a3a5272b77054907def8ad552f547fdb6e2f0c83a7"
     },
     {
       "datoteka": "unizd-pomorski-diplomski.json",
-      "sha256": "2a2780d1eb82eb40837729459a37611f6a807cd6234a284b9dde111125c890ae"
+      "sha256": "1b5f895631f884fec1af55c125d1f8a385dcbf4f2ddfdade6ecb63c462561eb8"
     },
     {
       "datoteka": "unizd-pomorski-zavrsni.json",
-      "sha256": "130a7f2010d0645a5dd83ca9d930f3986333f9cfd7e8a9fc4d95093b60507862"
+      "sha256": "33381c13bf119b989034b63472306f14a4e05f713b8f95910cc8bb059f2b862d"
     },
     {
       "datoteka": "unizd-povijest-diplomski.json",
-      "sha256": "794fddc43a2bf30726d0ccb405a28d061a0439096c69481f09dcc2e3f15a0dc4"
+      "sha256": "9e51d32ff83dfcf413458ed286fab8b8a45cbe1203d41bdbd32763596ad139bd"
     },
     {
       "datoteka": "unizd-povijest-umj-diplomski.json",
-      "sha256": "5b9743c105a5f2afb58b89dff50bad71c393240d9dabfb6db23605734b7c4a78"
+      "sha256": "d4c8abf5b934be0512af059cf78bd1e41a0d76f71e0e5f99151e5ce0760a1208"
     },
     {
       "datoteka": "unizd-povijest-umj-zavrsni.json",
-      "sha256": "b63066e079da583fb503c2d4b401e06f3e9ceb0b44069274e2c38030b8281417"
+      "sha256": "312268f009bed710a67bb1bbd1879b3f6e62b27104f5d5820dfaa423420e6329"
     },
     {
       "datoteka": "unizd-povijest-zavrsni.json",
-      "sha256": "a6ded19ce7f6a46d2516181300e578df00889fafd1e626b7db2be593c822681b"
+      "sha256": "e818ff02f1e5e1968e37712ac4a444b5199f27f89f91429fa60bd9302fda350a"
     },
     {
       "datoteka": "unizd-psihologija-diplomski.json",
-      "sha256": "930f2b6eee55584d0e76884a9747ea80d7c78441acad6c4341ce4983e1533c7a"
+      "sha256": "bd9576ed0a80a105736772f4fc49465ace0ac160a5b7982853380b3b111b7560"
     },
     {
       "datoteka": "unizd-psihologija-zavrsni.json",
-      "sha256": "329aa004a7c51f29b07bdd03f262c923a11213670b00559d7ba868d0883d8fe6"
+      "sha256": "0feaa33b11432e5953784eb69221cabb2022124d05c70fc4689cf412a1a7c8ac"
     },
     {
       "datoteka": "unizd-sociologija-diplomski.json",
-      "sha256": "a97007b4d9abfc0923fc5af1a3936f24b344dad2cc8b931cda15cf6122e70a0b"
+      "sha256": "316fca6abf168659560261844500128444928275f319a823c37d000ac8edbaf4"
     },
     {
       "datoteka": "unizd-talijanistika-diplomski.json",
-      "sha256": "621c30301e202e4fb5dc9e30d2865776912f5b161939cd700fa614b45387b5af"
+      "sha256": "b1d674310f7f71f1ee8b213009fbb5248b5cf6677f4d9d94bd814eb8a892f433"
     },
     {
       "datoteka": "unizd-tko-diplomski.json",
-      "sha256": "4ed9e9b5ef96d2c968b0f029a106c8e27ef2f7b905938e57338bf674181c9d52"
+      "sha256": "46c7394d96507681bd6ae175fba2d6bab113efa265d7981e96468243909b3da3"
     },
     {
       "datoteka": "unizd-turizam-diplomski.json",
-      "sha256": "344b29d424f94ac8cf7eb14fef40b76ee9b19d4ec084ab07360c30cf09f51337"
+      "sha256": "278640594109d138e3da7280949eb34f6212626e0dc2b095d8287a074a07314f"
     },
     {
       "datoteka": "unizd-turizam-zavrsni.json",
-      "sha256": "1aea09b6b47e26d38e53f6aa699e158fd8dd90cca706c99bc50b985f0c739ff9"
+      "sha256": "c05ecc49f3c145307ad213db373f941c42944740e99fd4baadd23a6a0cf354d5"
     },
     {
       "datoteka": "unizd-ucitelji-diplomski.json",
-      "sha256": "2e31bba76d005756f01153c51fb9dfb93b392f6313d9a600ea77ad560f268e97"
+      "sha256": "8a0554247438721333ec7cb815433f9c5400460f84dc38479a3f2d2a5d12c7a2"
     },
     {
       "datoteka": "unizd-zdravstvo-diplomski.json",
-      "sha256": "55b2303f8180872b71c49133cbbaf76aaef9ec4d6e300ffb1850cdaf63532a3e"
+      "sha256": "7f063329cdb6e17221b6a0091a61e2ae4e6993457ce288ac2801d3451ab4c115"
     },
     {
       "datoteka": "unizd-zdravstvo-zavrsni.json",
-      "sha256": "d48a26de7054867c7f93bdab70743df18aa60f844daae8414c89015f3fc8b6e5"
+      "sha256": "435037c15060e7aad689935f4bfa5022a4be534a62a6448b2ad8a5ee696a72a6"
     },
     {
       "datoteka": "vef-diplomski.json",
-      "sha256": "b4507891ce9395334268ee4943aacc7f0efea9d923c662a766ccc50609bbc9a9"
+      "sha256": "e347469e80b26679e6e8e6df754a9130fbfed81e60c8f695ed622ea90c8807c6"
     },
     {
       "datoteka": "vef-doktorski.json",
-      "sha256": "718fd12c7010f37b682698966bb0091dd3e05858a93e3b4ee5b862188140fab7"
+      "sha256": "8eb5520db7c6479f27eeed9e2462a162ff969f311cd57e6a0e4aa5e84ea5e40e"
     },
     {
       "datoteka": "vef-specijalisticki.json",
-      "sha256": "553382391f7820bdc87d71cf0d37c6e33d4c9e2078b2f1c2afd4a4b775778403"
+      "sha256": "2bbb0c02a7ce80defaf4ac9b505362a0d0fd00dc0737e7cccf647005efc1e1e4"
     },
     {
       "datoteka": "veleknin-diplomski.json",
-      "sha256": "ec12369f5c9b460da4a125d5da21413ee7c472cafdd1b78adbf99aaa55e99814"
+      "sha256": "47b42ef2f3a72d8bad9b9a36128f8e1cf8ba5fd52676369cb920bf9647bd92f2"
     },
     {
       "datoteka": "veleknin-zavrsni.json",
-      "sha256": "5ffc972f5a165df836f34d058093cde44c59fde0bdffdafd1496f8ce678780c1"
+      "sha256": "1e9a52340a709d2bd41553fec36ca873ce0ec58dd99ec7535b31605e17f10e4b"
     },
     {
       "datoteka": "veleri-diplomski.json",
-      "sha256": "f6ec6a8999cba0122f1315787c1a29f0dbd725e7ab085842d4714afa2b67d74f"
+      "sha256": "48b07052fbfe8240d408800666625e585fcf1610fe30944bfd183d1dae1c246a"
     },
     {
       "datoteka": "veleri-zavrsni.json",
-      "sha256": "603cce2b49928302ee9f28e021b907165fc6935363a43a8bb1211572cb951814"
+      "sha256": "740dbd85a7d465dfe1a13def397fa03d7939549f7d3b4c50dfaa522102d874b7"
     },
     {
       "datoteka": "vevu-diplomski.json",
-      "sha256": "fd97cb4a209df504ef649b67fba017712e19efc2f0137ff9832309b60e71f006"
+      "sha256": "3cbe6ae0931285e33c5c1072c32dc9b833b7db59088d9b2d9ebd4709d119365d"
     },
     {
       "datoteka": "vevu-fizioterapija-seminarski.json",
-      "sha256": "69b578167a948acfec498d21af572519d8269d188bfcdee6b9003530c0335c97"
+      "sha256": "de597a157b93176026a04f9e1a4fc0cd944d58914cd7932a458735fed1d88b2b"
     },
     {
       "datoteka": "vevu-zavrsni.json",
-      "sha256": "4d36e64b1490e063b55e363d0a0e7ce4d5eda0f762a677dc5abdaed99feeeb78"
+      "sha256": "9693257d7c049b4a33aa66e017506681bced6dc440b067f71c9fe252cd99a60c"
     },
     {
       "datoteka": "vguk-diplomski.json",
-      "sha256": "97bd71f61da7e11ea12036aa9020ff12f9117414f2e47405388f35a70815f832"
+      "sha256": "bd67a02539eefce5b5a9d370006188339e77e78082379fb578e9c290b31d8aa5"
     },
     {
       "datoteka": "vguk-zavrsni.json",
-      "sha256": "1646529d601121782ddb80d58666258353768fc15bb8d306c477c060cbe88952"
+      "sha256": "3d40bda199a4014db92ca41efdb9e2fb2e9458f7125d8e822f910dc0b6c2408f"
     },
     {
       "datoteka": "vhzk-zavrsni.json",
-      "sha256": "826cb5c9a0dc5f37fceb9e3d7faf94d1d225a619e6292232111ceecc7620f7f9"
+      "sha256": "688432931af6663f8fddfb29cfc05c0d99e4f9e5d41983f02c9790be9eae9097"
     },
     {
       "datoteka": "vkjs-diplomski.json",
-      "sha256": "2a7958bd02ffe7ed5fb0f9b1ffcd76b12a59089b42c49619dd5372ab6fe24a46"
+      "sha256": "9d46263374c62808022dc300fe5837fc87f35e709dfd33b70e93d15142d75fa5"
     },
     {
       "datoteka": "vkjs-seminarski.json",
-      "sha256": "f264d92ec4f24b74e72397ef11077b01661f81e888e0c135a47c7af6ac47e9e4"
+      "sha256": "0c53e3c50f4c1ff922b8000b271720152cafae95f3c647bbe45d054a7fd86eac"
     },
     {
       "datoteka": "vkjs-zavrsni.json",
-      "sha256": "ade2021c27a3695424652942252e51f1f7f19a1d24d8d7333d9dd0ef3b8ce383"
+      "sha256": "b6e7e1eafec002b892942f0f3d0ed8c8f81b983c76c1e6344f5e4b8c2ed54a1f"
     },
     {
       "datoteka": "vnt-diplomski.json",
-      "sha256": "c78045bee7f0c9db6f0c2b01d16bc7bc8f9293d73129fb5a7b71b9aecdeeb97c"
+      "sha256": "557e4587fb3c9ae3fdb675fde944d91472a536303de60e3bda844a84b4c60452"
     },
     {
       "datoteka": "vnt-seminarski.json",
-      "sha256": "86834668a6fc9ee2a058be548827940a093619bbb528632b3568d59512f5036f"
+      "sha256": "7f460e83e0f2e335849c5e3d8fe5d8d06e098182b2e755495eff68c71c7732ff"
     },
     {
       "datoteka": "vnt-zavrsni.json",
-      "sha256": "8f36b557c03cb1b939ba833a5bbad05376bd61ca78dbe26671ff95ef1e77848a"
+      "sha256": "f38f906726be26ef49062bde62de211df09853115898cbeeae03cb19f26f4630"
     },
     {
       "datoteka": "vsig-diplomski.json",
-      "sha256": "fff11a6212f288d06f78cbf1684b329526637121fe4931e38ecfa94ee9782b1b"
+      "sha256": "e1eb1d3dae92d5da5c60fd23cad09e31996b573a86f0a6e7cba15a63ce705166"
     },
     {
       "datoteka": "vsig-zavrsni.json",
-      "sha256": "946b8f2b3b80092accecd2b3c60cfeb1a9b802c33bd887262d8b78aa2cacb316"
+      "sha256": "8f2a60e9e3746a8f8d9acb93eb0981765696e08196544e1816d6c79f7127e6cc"
     },
     {
       "datoteka": "vsite-diplomski.json",
-      "sha256": "fcbe3929f7da6b1cf7e1270f74ce1427c117726be4916ca059ba0fbcbd542593"
+      "sha256": "fcf2476fdc10dd6b517bb75f23e12637ada0d2ee15c8c3f4947f778bd1eb5f56"
     },
     {
       "datoteka": "vsite-zavrsni.json",
-      "sha256": "0092d69d92e616b71cb394b5b04c40a7eeba3145e0ba960012d411c8dc4d13ae"
+      "sha256": "9971497a030bf42d8224135d392186699b87fa4336f04536c6793284ca4be763"
     },
     {
       "datoteka": "vss-diplomski.json",
-      "sha256": "a4ab8c000ae3ff1958adbb7c242f799e64d7ec55a0f9ac824b3fab7e24a1ead5"
+      "sha256": "75278de0bdb65971510fdd2f3ae90366691ef3d644de685be7c20a9fd079818b"
     },
     {
       "datoteka": "vss-zavrsni.json",
-      "sha256": "f8ba67e4d2485b22fa8ec138fb36184543296adec7c0dd1a6f417a61a3238e8e"
+      "sha256": "0ca3d9f0106f8a5c8d0a49406dfa1f3c06186f29f97f2a1dfa00d652a732f0f2"
     },
     {
       "datoteka": "vub-diplomski.json",
-      "sha256": "b3ba0a9718d95a1bf93e1ae22c34bd639bc24c2272f893cf680bbad4a35d9032"
+      "sha256": "ab0cae80e72fbc47b00c394edf0ba4db940238865cb7dd6279da7a56cbec88c8"
     },
     {
       "datoteka": "vub-sestrinstvo-diplomski-seminarski.json",
-      "sha256": "bc7be180daed09e0c0b1ddec282d560b6a6b86d2211ecd03a311fa93f0947022"
+      "sha256": "c40d3adf555ae7791860fae0ddfe4328097fbee6402aff80c9f22568669a2667"
     },
     {
       "datoteka": "vub-sestrinstvo-seminarski.json",
-      "sha256": "2a78191f1b54fe304f9ce88ed9aecda7d6dbf495a6b9c32210821751c2532bb3"
+      "sha256": "038bb101ea792e34ecfdf80b4a5d34bd052a4d1ae56b8fd100f331c89a3a635d"
     },
     {
       "datoteka": "vub-zavrsni-sestrinstvo.json",
-      "sha256": "a19d5b111ef4de8d5982ca2b64ce70a3553c25b7b79c7e09fa754d8e99411485"
+      "sha256": "9bc0d2e591bbf7be1983f686fe845efa212973755103a380710ea94fb379b076"
     },
     {
       "datoteka": "vub-zavrsni-tehnicki.json",
-      "sha256": "dadd5f34348ee05e648615c99e053bf28db701f72bec3739cf7059d61755192c"
+      "sha256": "1a7850e8e672264ce6decadad78979a94e4003809f9a159bfdd764809fe543a5"
     },
     {
       "datoteka": "vuka-lovstvo-seminarski.json",
-      "sha256": "2683a3be85982b8a8be935f2145f87b3ebca96e838c936afc2e8923605d4fc31"
+      "sha256": "a5efaa84d3bcaf95e606a444cd9ff0fb044ba4bd41d8debb6e515f63a119ffdb"
     },
     {
       "datoteka": "vuka-lovstvo-zavrsni.json",
-      "sha256": "bed5c387ec65ec57910dc1be1e0a051f76e65c2d9a5d5e87934e0af4fca72728"
+      "sha256": "c24f7d423b77be94a033481420a518b579b4d6efaf36e5c3d77d62342a9268fe"
     },
     {
       "datoteka": "vuka-poslovni-diplomski.json",
-      "sha256": "25478f4185464c194a1570fbacd8581aaf87c22171306a35bc2c058843298b2c"
+      "sha256": "66ae44c6a2cb57227e3190f02d4343624dd6dd079b3633d1d924d454af5aef27"
     },
     {
       "datoteka": "vuka-poslovni-opci-akademski-rad.json",
-      "sha256": "e3c48494000cccdb9d95a8f657eb50b6a7d1c1e7f0bca1e0a94579314a927dcc"
+      "sha256": "76234342a10a9c8765bb339cad9d9bc3a4a9a87e7311fd665df702e2606f4e5e"
     },
     {
       "datoteka": "vuka-poslovni-specijalisticki.json",
-      "sha256": "076be1a735e61f0fee8b83fc94819f9e7a1b11359c98f81e7f058384e0021f5e"
+      "sha256": "51709fca72f08316541fe63786adc4030151147da81a8639f0da96328aac89fe"
     },
     {
       "datoteka": "vuka-poslovni-zavrsni.json",
-      "sha256": "008ac093e933d2e7ba15f43caa49eea09571873b894338c84e67d78f56ef5045"
+      "sha256": "8275ea85dfbf7163e3f1e62748d61c5a451c614e05009f3499a952040911a211"
     },
     {
       "datoteka": "vuka-prehrambena-zavrsni.json",
-      "sha256": "4ef92f3abf8cb4d2d8ff153784bfefccd04c3d42fdfe09fad20f003693b58d74"
+      "sha256": "792d37c320b5b633c5746478f476d69c0c142e2ad9a5bc15ae516288c4aab42a"
     },
     {
       "datoteka": "vuka-sigurnost-diplomski.json",
-      "sha256": "6a4750eafb99e32f7927edb3131b4b1acf2168e6612d2bdeac6dbb81205a53d4"
+      "sha256": "78d714c4b7d618d9f714f1c1fb37bc33f93bc5ae9d4f9a2b8abd9308a0312ba5"
     },
     {
       "datoteka": "vuka-sigurnost-zavrsni.json",
-      "sha256": "abaff71a0e4872238b39c8b546bf1c046da59aeed2b1e41899e8841f6cd1216d"
+      "sha256": "5b33dfdeacdba9a8ab730514c77fb920e044d3b0f73ba714a5919a6e8d8e5e1a"
     },
     {
       "datoteka": "vuka-strojarski-diplomski.json",
-      "sha256": "c577118b8b64bdd3eb1effaff1d4122700186f2e91f0a1c8bd3d456beebde4b0"
+      "sha256": "177c784ec969925d1f3d428fe062a2d5279dbdb2cdd0127b93d6bc44360d39c0"
     },
     {
       "datoteka": "vuka-strojarski-zavrsni.json",
-      "sha256": "5b2ff9a3f7759a17d358664fa81c405c7cf4eea464428866c75371b9f1e0d498"
+      "sha256": "541943081a8a725cba0bd7003f07e121231290b04c5717d84ee61f43c6f8bead"
     },
     {
       "datoteka": "vus-diplomski.json",
-      "sha256": "cba821f201d2bc9bfa93d9379a5ed9df235ab5e662fc66cb2175d0ff57400be7"
+      "sha256": "8a34c8be7e03e5732b4c673bfcd3f53bf64f236c2eea186f71ec430a905e9350"
     },
     {
       "datoteka": "vus-zavrsni.json",
-      "sha256": "d779a6aa14eb5dd0fec40d874721f99de45231607c8979cd685cb9c7a5965b2a"
+      "sha256": "4af9809b2ea30993040e47d2ed15fbd5e13355caf7d0420fadac120bcfd1f0ef"
     },
     {
       "datoteka": "vuv-diplomski.json",
-      "sha256": "f5d9965bfac2edba4b0e2aea4fe83ccf2f9d9f2a0a1a7fe56f64ad68ec3431e7"
+      "sha256": "0234b051007122e1bad9b8ca74a27541a993a151636f5d527345b34b793674ec"
     },
     {
       "datoteka": "vuv-seminarski.json",
-      "sha256": "13a3cab825198e20d0456d80f8150b250503e6b3aff4c71a646ff37206c1873e"
+      "sha256": "c1a6212abdf2500ab99af506af750b22b02d64f065350dcf581b620fc7386c72"
     },
     {
       "datoteka": "vuv-zavrsni.json",
-      "sha256": "2549330f6dd7714bc193d2be743fff53481e68353b4c121f11956427f41c099e"
+      "sha256": "38b240e0e6c5ef98a371bf12ea68d51b65b65178679aab51c4d07a5183cd9728"
     },
     {
       "datoteka": "vvg-diplomski.json",
-      "sha256": "8047a59e9d44551a625c81ab32693a5bdfdb0b09fec501f99ce59e35b1343049"
+      "sha256": "1a7cafcfa23d69620abdcaee4c8d1a5eb54f3928cc043f652efa4affeb65bba3"
     },
     {
       "datoteka": "vvg-zavrsni.json",
-      "sha256": "432db6f65782f6ec63f321e62dac22cf9860db41078ad50784fee7ecf98e1237"
+      "sha256": "0b4a7f6c95318f518ff8a7634b9f3cc93e25d55894ed85fac99b051b2afad33f"
     },
     {
       "datoteka": "zsem-diplomski.json",
-      "sha256": "f284950a377c92920f2a308ddb7a8becd0d53acf6a8075b392f52d0b78045887"
+      "sha256": "d6c95a04ba0e21b3208d0d78aaf59f9ce55a7c5c5e603fbf84533abd6453699c"
     },
     {
       "datoteka": "zsem-zavrsni-en.json",
-      "sha256": "0a0118e16e56d847309083b326188a2ba0694f18792040e6dc0e30f9fdfe1eaa"
+      "sha256": "dddb2cc151b416be78734d21ccc8ff06176fc2dd0421743be90297eeb2efdcd7"
     },
     {
       "datoteka": "zsem-zavrsni.json",
-      "sha256": "39f0a1780ee3b50b2f4d0a77098855b3ac34de45404a224fbcdca1de13291c47"
+      "sha256": "021ec5d5b2703eda2f704e09f82d48b75598519762ee666d59aad394559817f3"
     },
     {
       "datoteka": "zvu-specijalisticki.json",
-      "sha256": "f08c23f583e447d6edb0147390c0d68022780a5345fb4853638f2651ff619c58"
+      "sha256": "0c2f543cc24b622b167b11b03a49cb4e5f26ad0a235cc7889cc824c738690c1d"
     },
     {
       "datoteka": "zvu-zavrsni.json",
-      "sha256": "7610cd3ac9bde0fc99b24e9aa2683632860b96501c16cfee77fc111a64d53bfa"
+      "sha256": "dafa320e75dfebf9e5e6ea9bc5090c4b0b4575e28352d556dc9df72d9a09dd2b"
     }
   ],
-  "preskoceno": []
+  "preskoceno": [],
+  "izostavljeno": 2439
 }

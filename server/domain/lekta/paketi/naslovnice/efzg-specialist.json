@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "efzg-specialist",
@@ -123,8 +123,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
-      "sha256": "41b9dc41a63ecedd982c152060d699862cac08d1b1a0349737ab5580454d5055",
+      "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.txt",
+      "sha256": "72a1125356ca4ed8d5ecafba54ba3856ee435f32fd2723c5d839edde4baef203",
       "sourceId": "efzg-upute-specijalisticki-2021"
     }
   ],

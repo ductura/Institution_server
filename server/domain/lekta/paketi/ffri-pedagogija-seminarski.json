@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-pedagogija-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
-      "sha256": "fec9bb08da9ab8bcd178196f45be4aaebae24ee43ff1c5e0c6dc4af436ff6b18",
+      "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.txt",
+      "sha256": "891b478d249fa6f8e4c9692f611814aea5cfb8285ae9e2bdfdb5dea8ef66700f",
       "sourceId": "ffri-ped-upute-pisani-radovi-2017"
     }
   ],
@@ -34,7 +34,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.txt",
         "lokator": "font"
       },
       "ruleId": "ffri-pedagogija-seminarski--font",
@@ -56,7 +56,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.txt",
         "lokator": "font-size"
       },
       "ruleId": "ffri-pedagogija-seminarski--font-size",
@@ -76,7 +76,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.txt",
         "lokator": "line-spacing"
       },
       "ruleId": "ffri-pedagogija-seminarski--line-spacing",
@@ -101,7 +101,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.txt",
         "lokator": "margins"
       },
       "ruleId": "ffri-pedagogija-seminarski--margins",
@@ -121,7 +121,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "ffri-pedagogija-seminarski--page-numbers",
@@ -141,7 +141,7 @@
       "vrijednost": "apa7",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.pdf",
+        "datoteka": "data/sources/ffri/ffri-ped-upute-pisani-radovi-2017.txt",
         "lokator": "PDF str. 2"
       },
       "ruleId": "ffri-pedagogija-seminarski--citation-style",

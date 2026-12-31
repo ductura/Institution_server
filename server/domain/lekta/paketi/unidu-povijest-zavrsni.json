@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-povijest-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
-      "sha256": "be4bc778e16ba824881220957514f48b3566b7b90c9f9a2c0adc149b5c786a5a",
+      "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
+      "sha256": "be14994e4b3b48a9a703f6de429bb50a134b213d8df35339a8805ebf947bff63",
       "sourceId": "unidu-povijest-upute"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Opce upute, t. 2"
       },
       "ruleId": "unidu-povijest-zavrsni--font",
@@ -52,7 +52,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Opce upute, t. 2"
       },
       "ruleId": "unidu-povijest-zavrsni--font-size",
@@ -72,7 +72,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Opce upute, t. 2"
       },
       "ruleId": "unidu-povijest-zavrsni--line-spacing",
@@ -92,7 +92,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Opce upute, t. 2"
       },
       "ruleId": "unidu-povijest-zavrsni--justify",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Opce upute, t. 2"
       },
       "ruleId": "unidu-povijest-zavrsni--margins",
@@ -141,7 +141,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Slike, ilustracije, tablice i grafikoni u zavrsnom radu (str. 5)"
       },
       "ruleId": "unidu-povijest-zavrsni--element-caption-table",
@@ -165,7 +165,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Slike, ilustracije, tablice i grafikoni u zavrsnom radu (str. 5)"
       },
       "ruleId": "unidu-povijest-zavrsni--element-caption-figure",
@@ -236,7 +236,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.txt",
         "lokator": "Sadrzaj i struktura rada, t. 1 (str. 1-2)"
       },
       "ruleId": "unidu-povijest-zavrsni--required-sections",

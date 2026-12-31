@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "medri",
   "profil": "medri-farmacija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
-      "sha256": "ea0173f92c1e687c8ce60f8867784639145672ba1b73050904f905a163b28801",
+      "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
+      "sha256": "74b1b3099e4d8fe30ba8c7cd917b6c0cffc25ce92d8fe38eb197aa312d974378",
       "sourceId": "medri-naputak-diplomski-farmacija-2025"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "Tehnicke upute o izradi diplomskog rada"
       },
       "ruleId": "medri-farmacija-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "Tehnicke upute o izradi diplomskog rada"
       },
       "ruleId": "medri-farmacija-diplomski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": 2,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "Tehnicke upute o izradi diplomskog rada"
       },
       "ruleId": "medri-farmacija-diplomski--line-spacing",
@@ -95,7 +95,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "Tehnicke upute o izradi diplomskog rada"
       },
       "ruleId": "medri-farmacija-diplomski--font-size",
@@ -118,7 +118,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "Tehnicke upute o izradi diplomskog rada"
       },
       "ruleId": "medri-farmacija-diplomski--page-count",
@@ -140,7 +140,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "III. Tehničke upute, Sadržaj diplomskog rada"
       },
       "ruleId": "medri-farmacija-diplomski--abstract-length",
@@ -165,7 +165,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "III. Tehničke upute, Privitci"
       },
       "ruleId": "medri-farmacija-diplomski--element-caption-rules",
@@ -185,7 +185,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "III. Tehničke upute, Privitci"
       },
       "ruleId": "medri-farmacija-diplomski--element-sources",
@@ -205,7 +205,7 @@
       "vrijednost": "vancouver",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.txt",
         "lokator": "III. Tehničke upute, Sadržaj diplomskog rada"
       },
       "ruleId": "medri-farmacija-diplomski--citation-style",

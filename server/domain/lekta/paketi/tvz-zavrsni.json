@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "tvz",
   "profil": "tvz-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/tvz/tvz-pravilnik-studiranje-2026.pdf",
-      "sha256": "28e4f99a60181c01e4ac025a3100af213bbef03534eaa631d1714e06196a0be3",
+      "datoteka": "data/sources/tvz/tvz-pravilnik-studiranje-2026.txt",
+      "sha256": "78cbfa8e085b5ae231c79f4bfc1a91ee4757f354d162537459b3a8e265badcc7",
       "sourceId": "tvz-pravilnik-studiranje-2026"
     }
   ],
@@ -32,7 +32,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/tvz/tvz-pravilnik-studiranje-2026.pdf",
+        "datoteka": "data/sources/tvz/tvz-pravilnik-studiranje-2026.txt",
         "lokator": "Članak 47. stavak 7., PDF str. 26"
       },
       "ruleId": "tvz-zavrsni--page-count",

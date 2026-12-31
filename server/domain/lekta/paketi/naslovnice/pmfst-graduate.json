@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "pmfst-graduate",
@@ -93,8 +93,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/pmfst/pmfst-upute-diplomski.pdf",
-      "sha256": "85445a5da9944d5e6dfbd3a988b8465b29630bbea97ed02d1395539b21911957",
+      "datoteka": "data/sources/pmfst/pmfst-upute-diplomski.txt",
+      "sha256": "52e4ed97e78b58f6633479c56e95d596d500951b4f1f2bdb1265dee24feab272",
       "sourceId": "pmfst-upute-diplomski"
     }
   ],

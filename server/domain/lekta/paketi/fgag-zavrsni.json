@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fgag",
   "profil": "fgag-zavrsni",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
-      "sha256": "ab55c9116d742eaf882edaff3cd79c7182e67fc0365da425d17417d79c94d669",
+      "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.txt",
+      "sha256": "ba3b919f6bfb849df62ef70b2335efce03a963564c95b5b9a07524c8c9e7ccc2",
       "sourceId": "fgag-predlozak-zavrsni-2026"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-zavrsni--justify",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-zavrsni--font",
@@ -72,7 +72,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-zavrsni--font-size",
@@ -92,7 +92,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.txt",
         "lokator": "tijelo predloska (stil Normal)"
       },
       "ruleId": "fgag-zavrsni--line-spacing",
@@ -117,7 +117,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.txt",
         "lokator": "Predložak, odjeljak Označavanje grafičkih priloga i tablica"
       },
       "ruleId": "fgag-zavrsni--element-caption-rules",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "fmtu-final",
@@ -103,8 +103,8 @@
       "sha256": "bbcd803303892e0ee55684bf2d9ac2e24d67c2415ab100f793c9b3ad1e1aaada"
     },
     {
-      "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
-      "sha256": "700b66c3100a84cfe078b3144359aaba609ef27f5f4d12feb43d931c2f8bd7cd",
+      "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.txt",
+      "sha256": "3fd023e7bc102b3cad205679f0486cc28501261c749bd41556070b374678a5e1",
       "sourceId": "fmtu-upute-zavrsni-2025"
     }
   ],

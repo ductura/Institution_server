@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-klasicna-filologija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
-      "sha256": "5a30c66a903be73d630f0fa4acc8e62c25bf17136b31a163c7c1e9462356caac",
+      "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
+      "sha256": "76879bdecd33de8e2ef50f96fd7918b2cdb16822f949da67fde844487bb7d9f2",
       "sourceId": "unizd-klasicna-filologija-upute-2021"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "str. 2-3 \"Postavke stranice\""
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "str. 2-3 \"Postavke stranice\""
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "str. 2-3 \"Postavke stranice\""
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--line-spacing",
@@ -94,7 +94,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "str. 2-3 \"Postavke stranice\""
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--justify",
@@ -119,7 +119,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "str. 2-3 \"Postavke stranice\""
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--margins",
@@ -141,7 +141,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "str. 2-3 \"Postavke stranice\""
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--footnote-size",
@@ -163,7 +163,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "Opseg rada"
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--char-count",
@@ -188,7 +188,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "Postavke stranice, Umetanje tablica i slika u tijelo teksta"
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--element-caption-rules",
@@ -208,7 +208,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "Pisanje bilješki (fusnoti)"
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--quote-locator",
@@ -228,7 +228,7 @@
       "vrijednost": "custom",
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "Pisanje bilješki (fusnoti)"
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--citation-style",
@@ -254,7 +254,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.txt",
         "lokator": "Dijelovi rada"
       },
       "ruleId": "unizd-klasicna-filologija-diplomski--required-sections",

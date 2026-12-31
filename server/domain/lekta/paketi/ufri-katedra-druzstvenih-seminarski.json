@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ufri",
   "profil": "ufri-katedra-druzstvenih-seminarski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
-      "sha256": "39fd795d9feab1aa89feb8458da90489a4685d7dc45ccb98487c391c53842a34",
+      "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
+      "sha256": "081ff286585db362bb5662051c616d6c5ec2e545d0d834a3f341dcbeda328de6",
       "sourceId": "ufri-seminarski-katedra-dz-2006"
     }
   ],
@@ -32,7 +32,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "font"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--font",
@@ -54,7 +54,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "font-size"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--font-size",
@@ -74,7 +74,7 @@
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "justify"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--justify",
@@ -94,7 +94,7 @@
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "line-spacing"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--line-spacing",
@@ -119,7 +119,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "margins"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--margins",
@@ -169,7 +169,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "required-sections"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--required-sections",
@@ -194,7 +194,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "4. PRILOZI"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--element-caption-rules",
@@ -214,7 +214,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "4. PRILOZI"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--element-sources",
@@ -234,7 +234,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "5. NAVOĐENJE LITERATURE, C"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--quote-locator",
@@ -254,7 +254,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.pdf",
+        "datoteka": "data/sources/ufri/ufri-seminarski-katedra-dz-2006.txt",
         "lokator": "5.1. B.3 mrežno dostupni radovi"
       },
       "ruleId": "ufri-katedra-druzstvenih-seminarski--access-date",

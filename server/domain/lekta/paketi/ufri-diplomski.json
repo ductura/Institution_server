@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "ufri",
   "profil": "ufri-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/ufri/ufri.pdf",
-      "sha256": "197d276efb3a25664922b84926d371776fb2619882b1ee8f4a9992347e145145",
+      "datoteka": "data/sources/ufri/ufri.txt",
+      "sha256": "f9c02c7075600c49ce1235e800ddeb039d9475c26ec37e96fc9eca2075eb0bc1",
       "sourceId": "ufri-upute-diplomski-2024"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Upute, oblikovanje rada"
       },
       "ruleId": "ufri-diplomski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Upute, oblikovanje rada"
       },
       "ruleId": "ufri-diplomski--font",
@@ -72,7 +72,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Upute, oblikovanje rada"
       },
       "ruleId": "ufri-diplomski--font-size",
@@ -92,7 +92,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Upute, oblikovanje rada"
       },
       "ruleId": "ufri-diplomski--line-spacing",
@@ -112,7 +112,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Upute, oblikovanje rada"
       },
       "ruleId": "ufri-diplomski--justify",
@@ -134,7 +134,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Struktura rada: Sažetak"
       },
       "ruleId": "ufri-diplomski--keywords",
@@ -156,7 +156,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Struktura rada: Sažetak"
       },
       "ruleId": "ufri-diplomski--abstract-length",
@@ -179,7 +179,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Struktura rada: Tekstualna razrada"
       },
       "ruleId": "ufri-diplomski--page-count",
@@ -203,7 +203,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Tablice i slike"
       },
       "ruleId": "ufri-diplomski--element-caption-rules-table",
@@ -227,7 +227,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Tablice i slike"
       },
       "ruleId": "ufri-diplomski--element-caption-rules-figure",
@@ -247,7 +247,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Navođenje izvora u tekstu rada"
       },
       "ruleId": "ufri-diplomski--quote-locator",
@@ -267,7 +267,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/ufri/ufri.pdf",
+        "datoteka": "data/sources/ufri/ufri.txt",
         "lokator": "Literatura: Mrežno dostupni radovi"
       },
       "ruleId": "ufri-diplomski--access-date",

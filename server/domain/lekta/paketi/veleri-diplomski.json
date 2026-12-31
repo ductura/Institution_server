@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "veleri",
   "profil": "veleri-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/veleri/veleri.pdf",
-      "sha256": "bcd508baf14574b8955a1d06dc4179f79bfa509903b543e30ccad6894a0959fb",
+      "datoteka": "data/sources/veleri/veleri.txt",
+      "sha256": "2f3e10b786f3aea8c858f75760d23487064023ac828689bb8e625d1b570e68d7",
       "sourceId": "veleri-upute-formalni-izgled"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--paper-size",
@@ -52,7 +52,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--font",
@@ -72,7 +72,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--font-size",
@@ -92,7 +92,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--line-spacing",
@@ -112,7 +112,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--justify",
@@ -137,7 +137,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--margins",
@@ -159,7 +159,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--footnote-font",
@@ -181,7 +181,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, t. 3 Oblikovanje teksta"
       },
       "ruleId": "veleri-diplomski--footnote-size",
@@ -203,7 +203,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "Upute, opseg"
       },
       "ruleId": "veleri-diplomski--page-count",
@@ -235,7 +235,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "odjeljak 1. Sastavni dijelovi završnog/diplomskog rada"
       },
       "ruleId": "veleri-diplomski--required-sections",
@@ -257,7 +257,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "odjeljak 4. Sažetak rada i ključne riječi"
       },
       "ruleId": "veleri-diplomski--abstract-length",
@@ -279,7 +279,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "odjeljak 4. Sažetak rada i ključne riječi"
       },
       "ruleId": "veleri-diplomski--keywords",
@@ -299,7 +299,7 @@
       "vrijednost": "work",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "PDF str. 1"
       },
       "ruleId": "veleri-diplomski--keyword-languages",
@@ -321,7 +321,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "odjeljak 3. Tehničko uređivanje teksta"
       },
       "ruleId": "veleri-diplomski--heading-rules",
@@ -346,7 +346,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "odjeljak 11. Tablice, grafikoni, slike"
       },
       "ruleId": "veleri-diplomski--element-caption-rules",
@@ -366,7 +366,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "odjeljak 11. Tablice, grafikoni, slike"
       },
       "ruleId": "veleri-diplomski--element-sources",
@@ -386,7 +386,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/veleri/veleri.pdf",
+        "datoteka": "data/sources/veleri/veleri.txt",
         "lokator": "odjeljak 10. Popis literature"
       },
       "ruleId": "veleri-diplomski--access-date",

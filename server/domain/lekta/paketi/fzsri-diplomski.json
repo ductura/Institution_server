@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "fzsri",
   "profil": "fzsri-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/fzsri/fzsri.pdf",
-      "sha256": "2bd0bf7a29cecd9496e461f0b8f4fcd08190d82fae90bdbc787bf8cfc9a20f1d",
+      "datoteka": "data/sources/fzsri/fzsri.txt",
+      "sha256": "5f5b4452f3ff767f75f765c9a65ca2bddcccc57a6ac8acca89fa225313b9c92e",
       "sourceId": "fzsri-upute-radovi-2022"
     }
   ],
@@ -30,7 +30,7 @@
       "vrijednost": "A4",
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
       },
       "ruleId": "fzsri-diplomski--paper-size",
@@ -55,7 +55,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
       },
       "ruleId": "fzsri-diplomski--margins",
@@ -75,7 +75,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
       },
       "ruleId": "fzsri-diplomski--justify",
@@ -95,7 +95,7 @@
       "vrijednost": 1.5,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
       },
       "ruleId": "fzsri-diplomski--line-spacing",
@@ -115,7 +115,7 @@
       "vrijednost": 12,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
       },
       "ruleId": "fzsri-diplomski--font-size",
@@ -139,7 +139,7 @@
       ],
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)"
       },
       "ruleId": "fzsri-diplomski--font",
@@ -161,7 +161,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "1. Uvod"
       },
       "ruleId": "fzsri-diplomski--page-count",
@@ -181,7 +181,7 @@
       "vrijednost": 30,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "2.16 Literatura"
       },
       "ruleId": "fzsri-diplomski--reference-count",
@@ -203,7 +203,7 @@
       },
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "2.7 Sažetak"
       },
       "ruleId": "fzsri-diplomski--keywords",
@@ -226,7 +226,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "2.7 Sažetak"
       },
       "ruleId": "fzsri-diplomski--abstract-length",
@@ -248,7 +248,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "3.3. Oblikovanje poglavlja"
       },
       "ruleId": "fzsri-diplomski--heading-rules",
@@ -273,7 +273,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "3.5. Tablice i slike"
       },
       "ruleId": "fzsri-diplomski--element-caption-rules",
@@ -293,7 +293,7 @@
       "vrijednost": true,
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "3.5. Tablice i slike"
       },
       "ruleId": "fzsri-diplomski--element-sources",
@@ -329,7 +329,7 @@
       ],
       "status": "nepotvrdeno",
       "izvor": {
-        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "datoteka": "data/sources/fzsri/fzsri.txt",
         "lokator": "2.1. Struktura rada s istraživanjem"
       },
       "ruleId": "fzsri-diplomski--required-sections",

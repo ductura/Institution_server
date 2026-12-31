@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.70",
-  "lektaCommit": "5b99e881d878",
+  "packageVersion": "2.2.95",
+  "lektaCommit": "dc6ed2be5f5e",
   "jezik": "hr",
   "fakultet": "adu",
   "profil": "adu-produkcija-diplomski",
@@ -14,11 +14,11 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "d5e55d62dea657f0302a1fe0a7771883646e60a3d477d775e608b24ea89823cb"
+      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
     },
     {
-      "datoteka": "data/sources/adu/adu-produkcija-pravilnik-2017.doc",
-      "sha256": "68ca344db6c1e2cb05ce299d114639c544b0f6de48f5ebb7314b82d8a213e53b",
+      "datoteka": "data/sources/adu/adu-produkcija-pravilnik-2017.txt",
+      "sha256": "290fff850d054049f28628eac601a860cbd6fb6a9d9100f0f6feaedabdab3a54",
       "sourceId": "adu-produkcija-pravilnik-2017"
     }
   ],
@@ -33,7 +33,7 @@
       },
       "status": "potvrdeno",
       "izvor": {
-        "datoteka": "data/sources/adu/adu-produkcija-pravilnik-2017.doc",
+        "datoteka": "data/sources/adu/adu-produkcija-pravilnik-2017.txt",
         "lokator": "Odjeljak 6.3 Diplomski rad"
       },
       "ruleId": "adu-produkcija-diplomski--page-count",
