@@ -10,6 +10,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  createDatabaseBackup,
+  restoreDatabaseBackup,
+  type Launch,
+} from "../../../server/backup/index.ts";
+import { processLaunch } from "../backup/index.ts";
+import {
   DRILL_URL_ENV,
   HEAD_MIGRATIONS_DIR,
   ephemeralEncryptor,
@@ -78,6 +84,43 @@ describe("migration drill, pure parts", () => {
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
+  });
+
+  it("reports restore_failed when pg_restore stops before it has read the copy", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "drill-encryptor-"));
+    try {
+      // Real processes, so the closed pipe is real too; the copy is larger than a pipe holds.
+      const start = processLaunch(process.env["PATH"]);
+      const scripts = new Map([
+        ["psql", 'process.stdout.write("20261221090000\\n")'],
+        ["pg_dump", "process.stdout.write(Buffer.alloc(5_000_000))"],
+        ["pg_restore", "process.exit(1)"],
+      ]);
+      const launch: Launch = (command, _args, env) =>
+        start(process.execPath, ["-e", scripts.get(command) ?? "process.exit(9)"], env);
+      const encryptor = ephemeralEncryptor();
+      const url = "postgres://ductus@127.0.0.1:54329/drill";
+      const { set } = await createDatabaseBackup({
+        databases: [{ name: "main", url }],
+        directory,
+        encryptor,
+        launch,
+      });
+      await expect(
+        restoreDatabaseBackup({ set, name: "main", targetUrl: url, encryptor, launch }),
+      ).rejects.toMatchObject({ code: "restore_failed" });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("still rejects a copy it cannot read, and ends the output", async () => {
+    const out = new PassThrough();
+    out.resume();
+    const ended = new Promise((resolve) => out.once("finish", resolve));
+    const missing = join(tmpdir(), "drill-encryptor-missing", "x.age");
+    await expect(ephemeralEncryptor().decrypt(missing, out)).rejects.toThrow("ENOENT");
+    await ended;
   });
 });
 
