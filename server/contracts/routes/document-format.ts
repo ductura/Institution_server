@@ -5,7 +5,7 @@ import data from "./document-format-v5.json" with { type: "json" };
  * docs/contracts/document-schema-v5.md): the version, the step format, the
  * paragraph alignments, the deepest paragraph indent, the number of list
  * levels, the bounds of the optional table and image fields (ED-POB-64-SRV),
- * the fields of a source (ED-POB-26-SRV), what a citation adds (ED-POB-29-SRV),
+ * the fields and types of a source (ED-POB-26-SRV, ED-FAK-04-SRV), what a citation adds (ED-POB-29-SRV),
  * the colours, the marks with attributes and the `layout` of a block
  * (ED-POB-113-SRV) and the canonical mark order. The data @ductura/contracts publishes
  * as document/format-v5.json; read strictly here, so a stray key or a value
@@ -47,6 +47,19 @@ export type DocumentFormatV5 = {
    * any is shown as incomplete), `other` its own fields that are never missed.
    */
   readonly sourceTypeFields: Readonly<Record<string, SourceTypeFields>>;
+  /**
+   * The types the server reads and prints but refuses in a new state of a work
+   * (ED-FAK-04-SRV, v5 §2.12.1). An editor does not offer them; the list only
+   * shrinks and may be empty.
+   */
+  readonly sourceTypesNotWritten: readonly string[];
+  /** The types printed by no rule of a style: their entry must not be called one by a rule. */
+  readonly sourceTypesWithoutStyleRule: readonly string[];
+  /** The `thesisKind` of a thesis. */
+  readonly thesisKinds: readonly string[];
+  /** The longest text of every text field of a source, in code points. */
+  readonly sourceTextMaxCodePoints: Readonly<Record<string, number>>;
+  readonly maxSourceInterviewers: number;
   readonly maxSourceEditionCodePoints: number;
   readonly maxSourceSeriesCodePoints: number;
   readonly maxSourceDoiLength: number;
@@ -124,6 +137,7 @@ const KEYS = [
   "maxSectionTextCodePoints",
   "maxSourceDoiLength",
   "maxSourceEditionCodePoints",
+  "maxSourceInterviewers",
   "maxSourceSeriesCodePoints",
   "maxSourceTranslators",
   "minColumnWidth",
@@ -141,9 +155,13 @@ const KEYS = [
   "sectionSlots",
   "sourceOptional",
   "sourceRequired",
+  "sourceTextMaxCodePoints",
   "sourceTypeFields",
+  "sourceTypesNotWritten",
+  "sourceTypesWithoutStyleRule",
   "stepFormat",
   "tableAlignments",
+  "thesisKinds",
   "underlineStyles",
 ].join(",");
 
@@ -193,6 +211,12 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
         }),
       ),
     );
+  };
+  /** Some of the source types, each once; may be none. */
+  const typesOf = (key: string): readonly string[] => {
+    const known = typeFields("sourceTypeFields");
+    const types = names(value[key], key);
+    return types.every((type) => Object.hasOwn(known, type)) ? types : fail(key);
   };
   const count = (key: string, min: number): number => {
     const n = value[key];
@@ -245,6 +269,15 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     sourceRequired: names(value.sourceRequired, "sourceRequired"),
     sourceOptional: names(value.sourceOptional, "sourceOptional"),
     sourceTypeFields: typeFields("sourceTypeFields"),
+    sourceTypesNotWritten: typesOf("sourceTypesNotWritten"),
+    sourceTypesWithoutStyleRule: typesOf("sourceTypesWithoutStyleRule"),
+    thesisKinds: words("thesisKinds"),
+    sourceTextMaxCodePoints: record("sourceTextMaxCodePoints", (most) =>
+      Number.isSafeInteger(most) && Number(most) >= 1
+        ? (most as number)
+        : fail("sourceTextMaxCodePoints"),
+    ),
+    maxSourceInterviewers: count("maxSourceInterviewers", 1),
     maxSourceEditionCodePoints: count("maxSourceEditionCodePoints", 1),
     maxSourceSeriesCodePoints: count("maxSourceSeriesCodePoints", 1),
     maxSourceDoiLength: count("maxSourceDoiLength", 1),
