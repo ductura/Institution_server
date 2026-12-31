@@ -34,7 +34,7 @@ export type Chapter = {
   readonly path: readonly number[];
   /** The label from the profile. */
   readonly number: string;
-  /** The heading's text without marks, trimmed; "" for an empty heading. */
+  /** The heading's text without marks, a line break as a space, trimmed; "" for an empty heading. */
   readonly title: string;
   /** The nearest earlier heading of a lower level, or null. */
   readonly parentId: NodeId | null;
@@ -80,7 +80,7 @@ export function deriveChapters(
       path,
       number: profile.label([...path]),
       title: node.children
-        .map((child) => child.text)
+        .map((child) => (child.type === "text" ? child.text : " "))
         .join("")
         .trim(),
       parentId: nearest(latest, depth),

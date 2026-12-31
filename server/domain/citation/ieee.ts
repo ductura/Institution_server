@@ -2,6 +2,8 @@
 // the year at the end, vol./no./pp., "[Online]. Available" for web sources), so it is a separate function
 // and the shared formatter in ./format stays untouched: Vancouver and FPZG lines are byte-identical.
 // The rules are written in our own words from the public IEEE Reference Guide (IEEE Author Center).
+import { isSourceType } from "../document/index.ts";
+import { addedDetails } from "./added-types.ts";
 import { fieldReader, marked, normalizePages, publishedAt, spaced } from "./format.ts";
 import type { CitationStyle } from "./style.ts";
 import { CitationInputError, type Author, type IncompleteSource, type Person } from "./types.ts";
@@ -119,7 +121,17 @@ export function formatIeeeBibliographyEntry(
   /** The quoted title and what is known after it. */
   const after = (rest: string): string =>
     marked(`${lead}${quoted(title, rest ? "," : ".")}${rest && ` ${rest}.`}`, read, incomplete);
-  switch (source.type) {
+  const online = (url: string | undefined, accessed: string | undefined): string[] => [
+    url ? `${IEEE_LABELS.online} ${url}` : "",
+    accessed ? `${IEEE_LABELS.accessed} ${accessedDate(accessed)}` : "",
+  ];
+  const { type } = source;
+  if (!isSourceType(type)) {
+    const details = addedDetails(type, source, { date: accessedDate, person: editorName });
+    const parts = [listed([...details, year]), ...online(source.url, source.accessed)];
+    return after(parts.filter(Boolean).join(". "));
+  }
+  switch (type) {
     case "book": {
       const rest = listed([publishedAt(source, read), year]);
       return marked(`${lead}${title}.${rest && ` ${rest}.`}`, read, incomplete);
@@ -149,15 +161,7 @@ export function formatIeeeBibliographyEntry(
     case "web": {
       const url = read(source.url, "url");
       const accessed = read(source.accessed, "accessed");
-      return after(
-        [
-          year,
-          url && `${IEEE_LABELS.online} ${url}`,
-          accessed && `${IEEE_LABELS.accessed} ${accessedDate(accessed)}`,
-        ]
-          .filter(Boolean)
-          .join(". "),
-      );
+      return after([year, ...online(url, accessed)].filter(Boolean).join(". "));
     }
   }
 }

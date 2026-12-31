@@ -13,7 +13,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // accepted at once; on the wire a type is any name of that shape, and the route
 // refuses one the format does not have. Database:
 // institution.set_assignment_source_rule, app.my_assignment_source_rule,
-// app.teacher_assignment_source_rule (20261231060000).
+// app.teacher_assignment_source_rule (20261231090000).
 
 /** Every type a source of document v5 can have, in the order of the format. */
 export const ASSIGNMENT_SOURCE_TYPES: readonly string[] = Object.keys(

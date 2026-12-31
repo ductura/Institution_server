@@ -1,4 +1,4 @@
-// ED-NOV-16-SRV: migration 20261231060000. The types of sources the
+// ED-NOV-16-SRV: migration 20261231090000. The types of sources the
 // instructions of an assignment allow, with a note, and since when they stand:
 // the teacher of the assignment sets them
 // (institution.set_assignment_source_rule) and reads them back

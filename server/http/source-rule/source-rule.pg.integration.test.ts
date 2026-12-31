@@ -1,5 +1,5 @@
 // ED-NOV-16-SRV: the three source-rule routes on a real server over the real database
-// (migration 20261231060000): the teacher of the assignment sets the rule and
+// (migration 20261231090000): the teacher of the assignment sets the rule and
 // its students read the same words and time; everyone else reads 404 and
 // changes nothing (C-23). Only the invented people and assignments of
 // db/main/tests are used.
