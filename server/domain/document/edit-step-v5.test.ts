@@ -475,3 +475,45 @@ describe("the marks and the layout of §3 and §2.18 in a step", () => {
     expect(refused(v5(insert([table({ layout: LAYOUT })])))).toBe("unknown_field");
   });
 });
+
+describe("the fields of lists and of a section in a step (§2.19 to §2.22)", () => {
+  const SECTION = { headers: { default: { right: [{ type: "pageNumber" }] } }, gutter: 284 };
+  const FIELDS: [string, object, string, unknown[], unknown[]][] = [
+    ["paragraph", {}, "definition", ["term", "description"], ["", "Term", 1, true]],
+    ["heading", { level: 1 }, "section", [SECTION, { headers: {} }], [{}, [], "a", { gutter: -1 }]],
+    ["bulletItem", {}, "marker", ["–", "✓"], ["", "ab", " ", 1]],
+    ["bulletItem", {}, "checked", [true, false], ["true", 0]],
+  ];
+
+  it.each(FIELDS)("reads on %s (%j) %s, null as absent, and refuses a wrong one", (...row) => {
+    const [type, own, field, good, bad] = row;
+    for (const value of [null, ...good]) {
+      const step = markup(type, { ...own, [field]: value });
+      expect(v5(step)).toEqual({ ok: true, steps: [step] });
+      expect(v5(split(type, { ...own, [field]: value }), assignId).ok).toBe(true);
+      expect(refused(v4(step))).toBe("unknown_field");
+    }
+    for (const value of bad) {
+      expect(refused(v5(markup(type, { ...own, [field]: value }))), JSON.stringify(value)).toBe(
+        "invalid_value",
+      );
+    }
+  });
+
+  it("knows each on its own block only, and no stray key in a section", () => {
+    for (const [type, field] of [
+      ["heading", "definition"],
+      ["paragraph", "section"],
+      ["orderedItem", "marker"],
+      ["orderedItem", "checked"],
+      ["quote", "checked"],
+    ] as const) {
+      const own = type === "heading" ? { level: 1 } : {};
+      expect(refused(v5(markup(type, { ...own, [field]: null }))), `${type} ${field}`).toBe(
+        "unknown_field",
+      );
+    }
+    const stray = { level: 1, section: { ...SECTION, margin: 1 } };
+    expect(refused(v5(markup("heading", stray)))).not.toBe("accepted");
+  });
+});

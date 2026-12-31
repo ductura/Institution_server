@@ -73,6 +73,22 @@ export type DocumentFormatV5 = {
   readonly borderSides: readonly string[];
   readonly borderStyles: readonly string[];
   readonly borderWidthEighths: Bounds;
+  /** `definition` of a paragraph in a list of definitions. */
+  readonly paragraphDefinitions: readonly string[];
+  /**
+   * `section` of a heading: the pages and the places of its `headers` and
+   * `footers`, what may stand there beside `text`, how many parts one place
+   * holds and how long a text is; then its `pageNumbering`, `orientation` and `gutter`.
+   */
+  readonly sectionPages: readonly string[];
+  readonly sectionSlots: readonly string[];
+  readonly sectionFields: readonly string[];
+  readonly maxSectionParts: number;
+  readonly maxSectionTextCodePoints: number;
+  readonly pageNumberFormats: readonly string[];
+  readonly pageNumberStart: Bounds;
+  readonly pageOrientations: readonly string[];
+  readonly gutterTwips: Bounds;
   readonly markOrder: readonly string[];
 };
 type Bounds = { readonly min: number; readonly max: number };
@@ -91,6 +107,7 @@ const KEYS = [
   "columnAlignments",
   "columnWidthUnit",
   "format",
+  "gutterTwips",
   "layoutBlocks",
   "layoutFlags",
   "layoutNumbers",
@@ -103,6 +120,8 @@ const KEYS = [
   "maxListStart",
   "maxParagraphIndent",
   "maxRowHeightPt",
+  "maxSectionParts",
+  "maxSectionTextCodePoints",
   "maxSourceDoiLength",
   "maxSourceEditionCodePoints",
   "maxSourceSeriesCodePoints",
@@ -111,8 +130,15 @@ const KEYS = [
   "minTableColumnPercent",
   "minTableWidthPercent",
   "orderedListStyles",
+  "pageNumberFormats",
+  "pageNumberStart",
+  "pageOrientations",
   "paragraphAlignments",
+  "paragraphDefinitions",
   "schemaVersion",
+  "sectionFields",
+  "sectionPages",
+  "sectionSlots",
   "sourceOptional",
   "sourceRequired",
   "sourceTypeFields",
@@ -236,6 +262,16 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     borderSides: words("borderSides"),
     borderStyles: words("borderStyles"),
     borderWidthEighths: bounds(value.borderWidthEighths, "borderWidthEighths"),
+    paragraphDefinitions: words("paragraphDefinitions"),
+    sectionPages: words("sectionPages"),
+    sectionSlots: words("sectionSlots"),
+    sectionFields: names(value.sectionFields, "sectionFields"),
+    maxSectionParts: count("maxSectionParts", 1),
+    maxSectionTextCodePoints: count("maxSectionTextCodePoints", 1),
+    pageNumberFormats: names(value.pageNumberFormats, "pageNumberFormats"),
+    pageNumberStart: bounds(value.pageNumberStart, "pageNumberStart"),
+    pageOrientations: words("pageOrientations"),
+    gutterTwips: bounds(value.gutterTwips, "gutterTwips"),
     markOrder: names(value.markOrder, "markOrder"),
   });
 }

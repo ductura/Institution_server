@@ -825,6 +825,15 @@ export const LEVEL_LIST_STYLES = {
   orderedItem: readonly OrderedListStyle[];
 };
 
+/** One visible character, the bullet of the student's own (v5 §2.19): no space, control, combining or private one. */
+export function isListMarker(value: unknown): value is string {
+  return typeof value === "string" && /^[\p{L}\p{N}\p{P}\p{S}]$/u.test(value);
+}
+
+/** The part a paragraph has in a list of definitions (v5 §2.21). */
+export const PARAGRAPH_DEFINITIONS = ["term", "description"] as const;
+export type ParagraphDefinition = (typeof PARAGRAPH_DEFINITIONS)[number];
+
 /** The largest `start` of a numbered item (v5 §2.17), as Word's. */
 export const MAX_LIST_START = 32_767;
 
@@ -934,6 +943,37 @@ export const LAYOUT_BLOCKS = [
   "quote",
 ] as const;
 
+/**
+ * The `section` of a heading (v5 §2.22): a part of the document that begins on
+ * a new page with this heading and lasts to the next heading with `section`.
+ * An absent key goes on from the section before, at the start of the document
+ * from the faculty's profile; the server fills in neither.
+ */
+export const RUNNING_PAGES = ["default", "first", "even"] as const;
+export const RUNNING_SLOTS = ["left", "center", "right"] as const;
+export const RUNNING_FIELDS = ["chapter", "pageNumber", "pageCount"] as const;
+export const MAX_RUNNING_PARTS = 8;
+export const MAX_RUNNING_TEXT_CODE_POINTS = 200;
+export const PAGE_NUMBER_FORMATS = ["decimal", "lowerRoman", "upperRoman"] as const;
+export const PAGE_NUMBER_START_BOUNDS = { min: 1, max: 32_767 } as const;
+export const PAGE_ORIENTATIONS = ["portrait", "landscape"] as const;
+/** The extra margin for binding in whole twips, to 4 cm. */
+export const GUTTER_BOUNDS = { min: 0, max: 2268 } as const;
+
+export type RunningPart =
+  { type: "text"; text: string } | { type: (typeof RUNNING_FIELDS)[number] };
+export type RunningLine = { [Slot in (typeof RUNNING_SLOTS)[number]]?: RunningPart[] };
+/** A header or a footer: `{}` is an empty one; without `first` or `even` those pages have `default`. */
+export type RunningPages = { [Page in (typeof RUNNING_PAGES)[number]]?: RunningLine };
+/** At least one key. */
+export type DocumentSection = {
+  headers?: RunningPages;
+  footers?: RunningPages;
+  pageNumbering?: { format: (typeof PAGE_NUMBER_FORMATS)[number]; start?: number };
+  orientation?: (typeof PAGE_ORIENTATIONS)[number];
+  gutter?: number;
+};
+
 /** Longest alternative text of an image (v5 §2.4), in code points, as a figure's other texts. */
 export const MAX_IMAGE_ALT_CODE_POINTS = 500;
 
@@ -1042,19 +1082,24 @@ export type ParagraphNodeV5 = {
   align?: ParagraphAlignment;
   indent?: ParagraphIndent;
   layout?: BlockLayout;
+  definition?: ParagraphDefinition;
 };
 export type HeadingNodeV5 = {
   type: "heading";
   id: NodeId;
   level: HeadingLevel;
   layout?: BlockLayout;
+  section?: DocumentSection;
   children: TextNodeV5[];
 };
 export type BulletItemNodeV5 = {
   type: "bulletItem";
   id: NodeId;
   level?: ListLevelV5;
+  /** Of the three, `checked` is shown before `marker` and `marker` before `listStyle`. */
   listStyle?: BulletListStyle;
+  marker?: string;
+  checked?: boolean;
   layout?: BlockLayout;
   children: InlineNodeV5[];
 };

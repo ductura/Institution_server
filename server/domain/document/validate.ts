@@ -163,6 +163,13 @@ export const VALIDATION_ERROR_CODES = [
   "LAYOUT_INVALID",
   "LAYOUT_VALUE_INVALID",
   "LAYOUT_BORDER_INVALID",
+  // An own bullet, a checklist, a list of definitions and a section (§2.19 to §2.22), appended likewise.
+  "LIST_MARKER_INVALID",
+  "LIST_CHECKED_INVALID",
+  "PARAGRAPH_DEFINITION_INVALID",
+  "SECTION_INVALID",
+  "SECTION_VALUE_INVALID",
+  "SECTION_RUNNING_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
