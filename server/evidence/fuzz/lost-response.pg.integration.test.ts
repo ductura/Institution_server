@@ -63,7 +63,7 @@ it("returns the same signed receipt after a lost response and records the eviden
       }
     };
     const opener = createWorkOpener(withActor);
-    const opened = await opener.openWork(STUDENT_TOKEN, ASSIGNMENT, true);
+    const opened = await opener.openWork(STUDENT_TOKEN, ASSIGNMENT, true, 4);
     if (!opened.ok) throw new Error(opened.error.code);
     const { documentId, documentHash, evidenceProfileId } = opened.value;
     expect(opened.value.currentRevision).toBe(0);

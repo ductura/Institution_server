@@ -428,7 +428,12 @@ try {
         tx.query("SELECT 1 FROM app.team_action($1, 'join', $2)", [ASSIGNMENT, rows[0]!.teamId]),
       );
     }
-    const opened = await createWorkOpener(withActor).openWork(tokenOf(team, 0), ASSIGNMENT, true);
+    const opened = await createWorkOpener(withActor).openWork(
+      tokenOf(team, 0),
+      ASSIGNMENT,
+      true,
+      4,
+    );
     if (!opened.ok) throw new Error(opened.error.code);
     const { documentId, documentHash, evidenceProfileId } = opened.value;
     const work: Work = { team, documentId, evidenceProfileId, saved: new Map() };

@@ -561,3 +561,57 @@ describe("the line break in a step (§9 t. 9)", () => {
     expect(refused(v5(insert([footnote])))).toBe("invalid_node");
   });
 });
+
+describe("paragraphStylesSet and the style of a paragraph (§9, point 10)", () => {
+  const HASH = "a".repeat(64);
+  const STYLE = "77777777-7777-4777-8777-000000000001";
+  const set = (paragraphStyles: unknown, extra: object = {}) => ({
+    stepType: "paragraphStylesSet",
+    paragraphStyles,
+    ...extra,
+  });
+  const styles = [{ name: "Istaknuto", id: STYLE, align: "center" }];
+
+  it("reads the whole list with sorted keys, with or without the hash of the old one", () => {
+    const result = v5(set(styles, { removedSha256: HASH }));
+    expect(result.ok && JSON.stringify(result.steps)).toBe(
+      `[{"paragraphStyles":[{"align":"center","id":"${STYLE}","name":"Istaknuto"}],"removedSha256":"${HASH}","stepType":"paragraphStylesSet"}]`,
+    );
+    expect(v5(set(styles)).ok).toBe(true);
+    expect(v5({ stepType: "paragraphStylesSet", removedSha256: HASH }).ok).toBe(true);
+  });
+
+  it("refuses a bad list with the path of the value, a bad hash and a stray key", () => {
+    expect(v5(set([{ ...styles[0], name: "a,b" }]))).toEqual({
+      ok: false,
+      code: "invalid_value",
+      path: "$[0].paragraphStyles[0].name",
+    });
+    for (const bad of [[], null, {}]) {
+      expect(v5(set(bad))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: "$[0].paragraphStyles",
+      });
+    }
+    expect(refused(v5(set(styles, { removedSha256: "x" })))).toBe("invalid_removed_hash");
+    expect(refused(v5(set(styles, { cover: {} })))).toBe("unknown_field");
+  });
+
+  it("takes the style of a paragraph, or null, and refuses it elsewhere and in v4", () => {
+    for (const style of [STYLE, null]) {
+      expect(v5(markup("paragraph", { style })).ok).toBe(true);
+      expect(refused(v5(markup("quote", { style })))).toBe("unknown_field");
+      expect(refused(v4(markup("paragraph", { style })))).toBe("unknown_field");
+    }
+    expect(refused(v5(markup("paragraph", { style: "Istaknuto" })))).toBe("invalid_value");
+  });
+
+  it("is no step of v4", () => {
+    expect(v4(set(styles))).toEqual({
+      ok: false,
+      code: "unknown_step_type",
+      path: "$[0].stepType",
+    });
+  });
+});

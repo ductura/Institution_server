@@ -314,6 +314,7 @@ async function write(golden: GoldenWork): Promise<Written> {
     call("POST", "/api/v1/evidence/open", "student", {
       assignmentId: assignments.get(golden.id),
       start: true,
+      maxWorkSchemaVersion: 4,
     }),
   );
   const start = Buffer.from(opened.document as string, "base64").toString("utf8");

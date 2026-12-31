@@ -9,10 +9,32 @@ import { teachesCourse, type Account, type Assignment, type State } from "./stat
 // assignment read the same 404. The real rules are 20261219240000_assignment_rubric.sql.
 type Level = { label: string; descriptor: string };
 type Criterion = { id: string; title: string; levels: Level[] };
+type ScaleEntry = { id: string; weight: number | null; points: number[] | null };
 type Rubric = { version: number; criteria: Criterion[] };
 
 // Keyed by the assignments array, which a reset of the state replaces (the State object itself is kept).
 const rubrics = new WeakMap<object, Map<string, Rubric>>();
+
+// OC-4: the scale of the latest version, by assignment; none stored is a rubric of words.
+const scales = new WeakMap<object, Map<string, ScaleEntry[]>>();
+const scaleOf = (state: State, assignmentId: string): ScaleEntry[] =>
+  scales.get(state.assignments)?.get(assignmentId) ?? [];
+function keepScale(state: State, assignmentId: string, scale: ScaleEntry[]): void {
+  const all = scales.get(state.assignments) ?? new Map<string, ScaleEntry[]>();
+  all.set(assignmentId, scale);
+  scales.set(state.assignments, all);
+}
+function isScale(scale: readonly ScaleEntry[], criteria: readonly Criterion[]): boolean {
+  const ids = new Set(criteria.map((criterion) => criterion.id));
+  return scale.every(
+    ({ id, weight, points }) =>
+      ids.delete(id) &&
+      (weight !== null || points !== null) &&
+      (weight === null || (weight >= 1 && weight <= 100)) &&
+      (points === null ||
+        points.every((n) => n >= 0 && n <= 1000 && Math.round(n * 10) / 10 === n)),
+  );
+}
 
 // RUBRIKA-STATISTIKA-SRV: the record of changes, by assignment, newest last. The fake counts no marks
 // (the fake work marks are not bound to versions), so the counts of a change are 0.
@@ -73,6 +95,7 @@ export function copyAssignmentRubric(state: State, fromId: string, toId: string)
   const latest = all?.get(fromId);
   if (all === undefined || latest === undefined) return;
   all.set(toId, { version: 1, criteria: structuredClone(latest.criteria) });
+  keepScale(state, toId, structuredClone(scaleOf(state, fromId)));
 }
 
 const blank = (text: string): boolean => text.trim() === "";
@@ -97,7 +120,8 @@ export const ASSIGNMENT_RUBRIC_HANDLERS: Handlers = {
       body.criteria.some(
         (criterion) =>
           blank(criterion.title) || criterion.levels.some((level) => blank(level.label)),
-      )
+      ) ||
+      (body.scale !== undefined && !isScale(body.scale, body.criteria))
     ) {
       return { error: "invalid_input" };
     }
@@ -106,6 +130,12 @@ export const ASSIGNMENT_RUBRIC_HANDLERS: Handlers = {
     if (body.expectedVersion !== latest) return { error: "conflict" };
     const made: Rubric = { version: latest + 1, criteria: body.criteria };
     const before = all.get(assignment.id)?.criteria ?? [];
+    const oldScale = scaleOf(state, assignment.id);
+    const scale = body.scale ?? oldScale.filter((entry) => ids.has(entry.id));
+    const entryOf = (list: ScaleEntry[], id: string) => {
+      const entry = list.find((e) => e.id === id);
+      return entry === undefined ? "" : JSON.stringify([entry.weight, entry.points]);
+    };
     const oldIds = before.length === 0 ? IDS : before.map((criterion) => criterion.id);
     if (latest >= 1) {
       const record = changes.get(state.assignments) ?? new Map<string, Change[]>();
@@ -120,7 +150,11 @@ export const ASSIGNMENT_RUBRIC_HANDLERS: Handlers = {
         reworded: body.criteria
           .filter((criterion) => {
             const old = before.find((b) => b.id === criterion.id);
-            return old !== undefined && JSON.stringify(old) !== JSON.stringify(criterion);
+            return (
+              old !== undefined &&
+              (JSON.stringify(old) !== JSON.stringify(criterion) ||
+                entryOf(oldScale, criterion.id) !== entryOf(scale, criterion.id))
+            );
           })
           .map((criterion) => criterion.id),
       });
@@ -129,7 +163,22 @@ export const ASSIGNMENT_RUBRIC_HANDLERS: Handlers = {
     }
     all.set(assignment.id, made);
     rubrics.set(state.assignments, all);
+    keepScale(state, assignment.id, scale);
     return { status: 200, body: made };
+  },
+  "teacher.assignment-rubric-scale.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = assignmentOf(state, account, params.assignmentId, "teacher");
+    if (assignment === null) return { error: "not_found" };
+    const version = latestRubricDefinition(state, assignment.id)?.version ?? 0;
+    return { status: 200, body: { version, scale: scaleOf(state, assignment.id) } };
+  },
+  "student.assignment-rubric-scale.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = assignmentOf(state, account, params.assignmentId, "student");
+    if (assignment === null) return { error: "not_found" };
+    const version = latestRubricDefinition(state, assignment.id)?.version ?? 0;
+    return { status: 200, body: { version, scale: scaleOf(state, assignment.id) } };
   },
   "teacher.assignment-rubric-stats.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

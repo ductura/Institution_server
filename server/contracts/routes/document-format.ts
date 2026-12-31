@@ -83,6 +83,10 @@ export type DocumentFormatV5 = {
   readonly borderWidthEighths: Bounds;
   /** `definition` of a paragraph in a list of definitions. */
   readonly paragraphDefinitions: readonly string[];
+  /** `paragraphStyles` of the document (§2.24): how many, how long a name is, and the marks a style may give. */
+  readonly maxParagraphStyles: number;
+  readonly maxParagraphStyleNameCodePoints: number;
+  readonly paragraphStyleMarks: readonly string[];
   /**
    * `section` of a heading: the pages and the places of its `headers` and
    * `footers`, what may stand there beside `text`, how many parts one place
@@ -129,6 +133,8 @@ const KEYS = [
   "maxImageAltCodePoints",
   "maxListStart",
   "maxParagraphIndent",
+  "maxParagraphStyleNameCodePoints",
+  "maxParagraphStyles",
   "maxRowHeightPt",
   "maxSectionParts",
   "maxSectionTextCodePoints",
@@ -146,6 +152,7 @@ const KEYS = [
   "pageOrientations",
   "paragraphAlignments",
   "paragraphDefinitions",
+  "paragraphStyleMarks",
   "schemaVersion",
   "sectionFields",
   "sectionPages",
@@ -279,6 +286,9 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     borderStyles: words("borderStyles"),
     borderWidthEighths: bounds(value.borderWidthEighths, "borderWidthEighths"),
     paragraphDefinitions: words("paragraphDefinitions"),
+    maxParagraphStyles: count("maxParagraphStyles", 1),
+    maxParagraphStyleNameCodePoints: count("maxParagraphStyleNameCodePoints", 1),
+    paragraphStyleMarks: names(value.paragraphStyleMarks, "paragraphStyleMarks"),
     sectionPages: words("sectionPages"),
     sectionSlots: words("sectionSlots"),
     sectionFields: names(value.sectionFields, "sectionFields"),
