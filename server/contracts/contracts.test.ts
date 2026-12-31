@@ -402,6 +402,8 @@ describe("route inventory", () => {
       "institution.legal-holds.get: app/api/institution/legal-holds/route.ts is not in the inventory",
       "institution.legal-holds.post: app/api/institution/legal-holds/route.ts is not in the inventory",
       "institution.legal-hold-release.post: app/api/institution/legal-holds/[holdId]/release/route.ts is not in the inventory",
+      "institution.withheld-items.get: app/api/institution/legal-holds/[holdId]/withheld-items/route.ts is not in the inventory",
+      "institution.withheld-items.post: app/api/institution/legal-holds/[holdId]/withheld-items/route.ts is not in the inventory",
       "student.work-trash.post: app/api/student/works/[documentId]/trash/route.ts is not in the inventory",
       "student.work-restore.post: app/api/student/works/[documentId]/restore/route.ts is not in the inventory",
       "student.trash.get: app/api/student/trash/route.ts is not in the inventory",

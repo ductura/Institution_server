@@ -88,6 +88,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -1126,6 +1127,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.legal-hold-release.post",
     ],
     routes: () => createLegalHoldRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // R-152: the withheld items of a legal hold over the main database.
+    call: "...createWithheldItemRoutesFor(databases.main)",
+    ids: ["institution.withheld-items.get", "institution.withheld-items.post"],
+    routes: () => createWithheldItemRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // ARH-D2: the trash of drafts and the deletion requests over the main database.
@@ -2236,6 +2243,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
+      "institution.withheld-items.get",
+      "institution.withheld-items.post",
       "student.work-trash.post",
       "student.work-restore.post",
       "student.trash.get",

@@ -131,6 +131,7 @@ import {
   createKeyDatesRoutesFor,
   createLayers,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createLiveRoutesFor,
   createMentorNotesRoutesFor,
@@ -1131,6 +1132,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createDeadlineExtensionRoutesFor", () => createDeadlineExtensionRoutesFor(STAND_IN)],
   ["createAssessmentObjectionRoutesFor", () => createAssessmentObjectionRoutesFor(STAND_IN)],
   ["createLegalHoldRoutesFor", () => createLegalHoldRoutesFor(STAND_IN)],
+  ["createWithheldItemRoutesFor", () => createWithheldItemRoutesFor(STAND_IN)],
   ["createWorkDeletionRoutesFor", () => createWorkDeletionRoutesFor(STAND_IN)],
   [
     "createInstitutionLegalAddendumRoutesFor",

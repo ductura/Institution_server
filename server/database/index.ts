@@ -1138,6 +1138,11 @@ export {
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
 export {
+  createWithheldItems,
+  type WithheldItem,
+  type WithheldItems,
+} from "./withheld-item/index.ts";
+export {
   createWorkDeletion,
   type OwnDeletionRequest,
   type PendingDeletionRequest,

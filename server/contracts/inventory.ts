@@ -2986,6 +2986,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052",
   },
+  // R-152: the withheld items of a legal hold; Ductus has no such route.
+  "app/api/institution/legal-holds/[holdId]/withheld-items/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github:docs/plan/reprodukcija-i-editor/RED.jsonl#R-152",
+  },
   // ARH-D2 (D-299): trash of drafts and deletion requests; Ductus has no such route.
   "app/api/student/works/[documentId]/trash/route.ts": {
     methods: ["POST"],

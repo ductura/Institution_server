@@ -6905,6 +6905,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
     request: { path: `/api/v1/student/data-export/${EXPORT_LINK}` },
   },
+  "institution.withheld-items.get": {
+    prepare: (state) => {
+      state.legalHolds.push({
+        holdId: "00000000-0000-4000-8000-0000000000b1",
+        subjectType: "assignment",
+        subjectId: IDS.assignment,
+        caseReference: "IZMISLJENI-SLUCAJ-2026-01",
+        placedBy: "00000000-0000-4000-8000-0000000000a2",
+        placedAt: "2026-11-20T08:00:00.000Z",
+        releasedBy: null,
+        releasedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-holds/00000000-0000-4000-8000-0000000000b1/withheld-items",
+      as: "administrator",
+    },
+  },
+  "institution.withheld-items.post": {
+    prepare: (state) => {
+      state.legalHolds.push({
+        holdId: "00000000-0000-4000-8000-0000000000b1",
+        subjectType: "assignment",
+        subjectId: IDS.assignment,
+        caseReference: "IZMISLJENI-SLUCAJ-2026-01",
+        placedBy: "00000000-0000-4000-8000-0000000000a2",
+        placedAt: "2026-11-20T08:00:00.000Z",
+        releasedBy: null,
+        releasedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-holds/00000000-0000-4000-8000-0000000000b1/withheld-items",
+      as: "administrator",
+      body: { itemType: "private_note", basis: "student_privacy", itemDate: "2026-11-20" },
+    },
+  },
   "institution.legal-hold-release.post": {
     // A hold another administrator placed: the one who placed it may not release it.
     prepare: (state) => {

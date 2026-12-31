@@ -1387,6 +1387,20 @@ export type Operations = {
     success: { status: 200; body: { "users": ({ "personId": string; "name": { "givenName": string; "familyName": string } | null; "roles": ("admin" | "network_engineer" | "teacher" | "student")[]; "state": "active" | "pending" | "left"; "lastSignInAt": string | null })[]; "page": number; "total": number }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.withheld-items.get": {
+    params: { "holdId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "items": ({ "itemId": string; "itemType": "private_note" | "adjustment_reason" | "other_student_material" | "other"; "basis": "student_privacy" | "other_person_rights" | "professional_secrecy" | "legal_provision" | "institution_rule"; "itemDate": string; "recordedBy": string; "recordedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "institution.withheld-items.post": {
+    params: { "holdId": string };
+    query: undefined;
+    body: { "itemType": "private_note" | "adjustment_reason" | "other_student_material" | "other"; "basis": "student_privacy" | "other_person_rights" | "professional_secrecy" | "legal_provision" | "institution_rule"; "itemDate": string; "requestKey"?: string };
+    success: { status: 201; body: { "itemId": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "institution.work-access.get": {
     params: undefined;
     query: { "documentId"?: string; "personId"?: string; "since"?: string; "until"?: string; "page"?: string };
