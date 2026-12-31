@@ -186,8 +186,10 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
       for (const { attrs } of range.content) {
         Reflect.deleteProperty(attrs, "listStyle");
         Reflect.deleteProperty(attrs, "start");
-        // Every schema without these two came before `layout` as well.
-        Reflect.deleteProperty(attrs, "layout");
+        // Every schema without these two came before these as well.
+        for (const field of ["layout", "definition", "section", "checked", "marker"]) {
+          Reflect.deleteProperty(attrs, field);
+        }
       }
       const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
       return event([{ stepType: "replace", from, to, removedSha256 }]);
@@ -281,7 +283,9 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
         content: { attrs: object }[];
       };
       if (without) {
-        for (const { attrs } of range.content) Reflect.deleteProperty(attrs, "layout");
+        for (const { attrs } of range.content) {
+          for (const field of ["layout", "definition"]) Reflect.deleteProperty(attrs, field);
+        }
       }
       const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
       return event([{ stepType: "replace", from, to, removedSha256 }]);
@@ -293,6 +297,61 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     expect(canonicalOf(replayer.apply(styled, removal(styled, false))).nodes).toHaveLength(1);
     // A value is never left out.
     expect(() => replayer.apply(styled, removal(styled, true))).toThrow(/removed_range_hash/);
+  });
+
+  it("the fields of §2.19 to §2.22 change by replaceAround and go by null", () => {
+    const start = withSecond("Pojam");
+    const section = {
+      headers: { default: { left: [{ type: "chapter" }] }, first: {} },
+      pageNumbering: { format: "lowerRoman", start: 3 },
+      orientation: "landscape",
+      gutter: 0,
+    };
+    const as = (type: string, attrs: object) =>
+      play(start, (tr) => {
+        const from = at(tr.doc, P1);
+        const own = { ...tr.doc.nodeAt(from)!.attrs, ...attrs };
+        const known = Object.keys(schema.nodes[type]!.spec.attrs!);
+        tr.setNodeMarkup(
+          from,
+          schema.nodes[type]!,
+          Object.fromEntries(Object.entries(own).filter(([key]) => known.includes(key))),
+        );
+      }).state;
+    const cases: [string, object, object][] = [
+      ["paragraph", {}, { definition: "term" }],
+      ["heading", { level: 1 }, { section }],
+      ["bulletItem", { level: 0 }, { marker: "–", checked: false }],
+    ];
+    for (const [type, base, fields] of cases) {
+      const plain = type === "paragraph" ? start : as(type, base);
+      const own = canonicalOf(plain).nodes[1]!;
+      for (const key of Object.keys(fields)) expect(own).not.toHaveProperty(key);
+      const changed = as(type, { ...base, ...fields });
+      const saved = replayer.toCanonical(changed);
+      expect(canonicalOf(changed).nodes[1]).toMatchObject({ type, ...fields });
+      expect(validateDocumentV5(saved).ok, type).toBe(true);
+      expect(replayer.toCanonical(replayer.load(saved))).toEqual(saved);
+      const none = Object.fromEntries(Object.keys(fields).map((key) => [key, null]));
+      const back = play(changed, (tr) => markup(tr, P1, none)).state;
+      expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(plain));
+
+      // A client with `layout` and without these fields signs no key for them; a value never goes unsigned.
+      const removal = (state: EditStepsV4Document) => {
+        const from = at(state.doc, P1);
+        const to = from + state.doc.nodeAt(from)!.nodeSize;
+        const range = structuredClone(state.doc.slice(from, to).toJSON()) as {
+          content: { attrs: object }[];
+        };
+        for (const { attrs } of range.content) {
+          for (const key of Object.keys(fields)) Reflect.deleteProperty(attrs, key);
+        }
+        const removedSha256 = sha256(canonicalizeJcs(range as unknown as JcsJsonValue));
+        return event([{ stepType: "replace", from, to, removedSha256 }]);
+      };
+      expect(canonicalOf(replayer.apply(plain, removal(plain))).nodes).toHaveLength(1);
+      expect(() => replayer.apply(changed, removal(changed))).toThrow(/removed_range_hash/);
+    }
   });
 
   it("class 71: list levels 0 to 8 replay; 9 is refused before anything is applied", () => {

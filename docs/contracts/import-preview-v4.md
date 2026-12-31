@@ -73,6 +73,8 @@ Granice: slika do 5 MiB, najviše 50 različitih slika i 20 MiB po datoteci. Sli
 - `listStyle` je oblik oznake ([shema v5](document-schema-v5.md), odjeljak 2.16). Izostavljen je kad je oblik uobičajen za tu razinu.
 - `start` je broj stavke (odjeljak 2.17). Piše se samo kad se razlikuje od broja koji bi stavka dobila brojenjem; tako se čuvaju popis koji počinje od 4 i dva odvojena popisa zaredom.
 - `orderedItem` dolazi za svako brojčano ili slovno numeriranje, a `bulletItem` za znak.
+- Tekst ima i `strike`, `sup` i `sub`, kad su zadani na samom tekstu (dvostruko precrtano ne prenosi se).
+- Odlomak u tijelu rada ima `align` i `indent`, kad su zadani na samom odlomku, ne u stilu. `indent` se uzima samo za cijele korake od 360 twipa (1 do 5) na lijevoj strani, bez druge uvlake. Ćelije tablice, fusnote, naslovi, citati i stavke popisa to ne nose.
 
 WEB mora poznavati ta polja prije nego što pozove rutu. Pregled se, kao ni ostali, još ne može potvrditi; uvoz kroz `work.imports.post` i dalje gubi oblik i broj.
 
@@ -89,7 +91,7 @@ WEB ovu rutu zove dok student još odlučuje. Kad student prihvati uvoz, ista da
 Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, count }]`: oblikovanje koje je u DOCX-u, a nema ga **ni** u `content` ovog odgovora **ni** u sadržaju koji sprema `work.imports.post`. Ostali pregledi to polje nemaju, a `omitted` i manifest su nepromijenjeni. Poslužitelj ga šalje uvijek: `[]` znači da ništa s popisa nije izostavljeno. Polja nema samo u odgovoru starijeg poslužitelja, pa je u ugovoru neobavezno.
 
 - Uvoz danas sprema dokument v2, koji tablicu razlaže u odlomke. Zato se podebljano, kurziv, naslovi, stavke popisa i granice odlomaka u ćeliji ne broje, iako ih tablica u `content` nema. Fusnota u v2 nema, pa se njihovo oblikovanje broji.
-- Ne broji se ni ono što `content` ima, a uvoz ne sprema: jednostruko podcrtavanje običnog teksta, formule te brojevi i razine popisa. To WEB navodi zasebnom rečenicom.
+- Ne broji se ni ono što `content` ima, a uvoz ne sprema: jednostruko podcrtavanje običnog teksta, precrtano, eksponent i indeks, poravnanje i uvlaka odlomka, formule te brojevi i razine popisa. To WEB navodi zasebnom rečenicom.
 - **Brojanje se mijenja kad uvoz prijeđe na dokument v5:** tada se oblikovanje u ćeliji doista gubi i mora se početi brojiti.
 - `kind` je kratka oznaka (`^[a-z][A-Za-z0-9]{0,63}$`), jednom po popisu, poredana po abecedi. Popis oznaka **nije zatvoren**: nepoznatu oznaku WEB prikazuje općim tekstom.
 - `count` je cijeli broj od 1. Popis ima najviše 32 stavke.

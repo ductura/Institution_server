@@ -70,10 +70,13 @@ const NOTE = '<w:r><w:footnoteReference w:id="1"/></w:r>';
 const noteOf = (content: string) => `<w:footnote w:id="1">${content}</w:footnote>`;
 const note = (runs: string) => ({ footnotes: noteOf(p(runs)) });
 
-/** For each kind a file with it, and the same file without it. */
+/**
+ * For each kind a file with it, and the same file without it. What a body paragraph of document
+ * v5 carries (server/http/import/word-roundtrip.test.ts) stands in a cell here, where it is still left out.
+ */
 const CASES: [kind: string, having: string, without: string, parts?: Parts][] = [
-  ["alignment", p(r(), '<w:jc w:val="center"/>'), p(r(), '<w:jc w:val="left"/>')],
-  ["alignment", p(r(), '<w:jc w:val="both"/>'), p("", '<w:jc w:val="both"/>')],
+  ["alignment", cell(p(r(), '<w:jc w:val="center"/>')), p(r(), '<w:jc w:val="left"/>')],
+  ["alignment", cell(p(r(), '<w:jc w:val="both"/>')), p("", '<w:jc w:val="both"/>')],
   ["bold", p(r() + NOTE), cell(p(r("<w:b/>"))), note(r("<w:b/>"))],
   ["caps", p(r("<w:caps/>")), p(r('<w:caps w:val="0"/>'))],
   ["caps", p(r("<w:smallCaps/>")), p()],
@@ -85,7 +88,7 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["hiddenText", p(r("<w:specVanish/>")), p(r('<w:specVanish w:val="0"/>'))],
   ["highlight", p(r('<w:highlight w:val="yellow"/>')), p(r('<w:highlight w:val="none"/>'))],
   ["highlight", p(r('<w:shd w:fill="FFFF00"/>')), p(r('<w:shd w:fill="auto"/>'))],
-  ["indent", p(r(), '<w:ind w:left="720"/>'), p(r(), '<w:ind w:left="0"/>')],
+  ["indent", cell(p(r(), '<w:ind w:left="720"/>')), p(r(), '<w:ind w:left="0"/>')],
   ["italic", p(r() + NOTE), cell(p(r("<w:i/>"))), note(r("<w:i/>"))],
   ["lineBreak", p(`${r()}<w:r><w:br/></w:r>${r()}`), p(r() + r())],
   ["lineBreak", p(r() + NOTE), cell(p() + p()), { footnotes: noteOf(p() + p() + p("")) }],
@@ -95,10 +98,14 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["pageBreak", p(`${r()}<w:r><w:br w:type="page"/></w:r>`), p()],
   ["pageBreak", p(r(), "<w:pageBreakBefore/>"), p(r(), '<w:pageBreakBefore w:val="0"/>')],
   ["pageBreak", p(r(), "<w:sectPr/>"), p(r(), '<w:sectPr><w:type w:val="continuous"/></w:sectPr>')],
-  ["strikethrough", p(r("<w:strike/>")), p(r('<w:strike w:val="false"/>'))],
+  ["strikethrough", cell(p(r("<w:strike/>"))), p(r('<w:strike w:val="false"/>'))],
   ["strikethrough", p(r("<w:dstrike/>")), p()],
-  ["subscript", p(r('<w:vertAlign w:val="subscript"/>')), p(r('<w:vertAlign w:val="baseline"/>'))],
-  ["superscript", p(r('<w:vertAlign w:val="superscript"/>')), p()],
+  [
+    "subscript",
+    cell(p(r('<w:vertAlign w:val="subscript"/>'))),
+    p(r('<w:vertAlign w:val="baseline"/>')),
+  ],
+  ["superscript", cell(p(r('<w:vertAlign w:val="superscript"/>'))), p()],
   ["symbol", p(`${r()}<w:r><w:sym w:font="Symbol" w:char="F061"/></w:r>`), p()],
   ["symbol", p(r('<w:rFonts w:ascii="Symbol"/>', "a&#xF061;b")), p(r("", "aαb"))],
   ["tab", p(`${r()}<w:r><w:tab/></w:r>${r()}`), p()],
@@ -119,9 +126,9 @@ describe("the formatting a DOCX import leaves out", () => {
 
   it("lists several kinds at once, once each and in order", () => {
     const body =
-      p(r("<w:strike/><w:b/>") + r('<w:color w:val="00B050"/>'), '<w:jc w:val="right"/>') +
+      p(r("<w:dstrike/><w:b/>") + r('<w:color w:val="00B050"/>'), '<w:jc w:val="distribute"/>') +
       p(r('<w:u w:val="wave"/>'), outline(4)) +
-      p(`<w:hyperlink r:id="rId9">${r("<w:strike/>")}</w:hyperlink>`);
+      p(`<w:hyperlink r:id="rId9">${r("<w:dstrike/>")}</w:hyperlink>`);
     expect(read(body).formattingOmitted).toEqual([
       { kind: "alignment", count: 1 },
       { kind: "color", count: 1 },
@@ -317,7 +324,7 @@ describe("formatting in footnotes and tables", () => {
     expect(long.formattingOmitted).toEqual([]);
   });
   it("counts a table read again as paragraphs once, by what the paragraphs lose", () => {
-    const big = cell(p(r("<w:b/><w:strike/>")) + p(r("", "a".repeat(20_000))));
+    const big = cell(p(r("<w:b/><w:dstrike/>")) + p(r("", "a".repeat(20_000))));
     const result = read(big);
     expect(result.omitted).toEqual([{ omittedKind: "table", count: 1 }]);
     expect(result.formattingOmitted).toEqual([{ kind: "strikethrough", count: 1 }]);
