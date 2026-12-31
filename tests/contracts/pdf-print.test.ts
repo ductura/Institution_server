@@ -13,7 +13,7 @@ import { PRINT_PAGES_PATTERN, printOptionsOf } from "../../server/downloads/inde
 const route = ROUTES.find(({ id }) => id === "work.export-pdf-print.get")!;
 const query = route.request.query as TObject;
 const body = route.responses[0]!.body as TSchema;
-type Answer = { pdfBase64: string; outputSha256: string; mark: string | null; pageCount: number };
+type Answer = { pdfBase64: string; outputSha256: string; mark: string | null };
 const vectors = JSON.parse(
   readFileSync(
     new URL("../../server/contracts/vectors/work.export-pdf-print.get.json", import.meta.url),
@@ -52,6 +52,7 @@ describe("work.export-pdf-print.get", () => {
         { format: "pdfa-2u" },
         { reportHash: "a".repeat(64) },
         { mark: "NACRT" },
+        { documentPages: 0 },
         { pageCount: 0 },
       ])
         expect(Value.Check(body, { ...answer, ...wrong }), JSON.stringify(wrong)).toBe(false);

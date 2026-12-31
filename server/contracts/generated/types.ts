@@ -5752,7 +5752,7 @@ export type Operations = {
     params: { "assignmentId": string; "documentId": string };
     query: { "highlights"?: "keep" | "none"; "uncited"?: string; "mark"?: "draft"; "pages"?: string; "pagesPerSheet"?: "1" | "2"; "comments"?: "true" | "false" };
     body: undefined;
-    success: { status: 200; body: { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdf"; "reportHash": null; "mark": "draft" | null; "pageCount": number }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "filename": "rad.pdf"; "pdfBase64": string; "outputSha256": string; "format": "pdf"; "reportHash": null; "mark": "draft" | null; "documentPages": number; "pageCount": number }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "work.export-pdf-with-uncited.get": {

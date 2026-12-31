@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hasPrintPages, printOptionsOf } from "./print.ts";
+import { printOptionsOf } from "./print.ts";
 
 const of = (query: string) => printOptionsOf(new URLSearchParams(query));
 const pagesOf = (pages: string) => {
@@ -55,15 +55,5 @@ describe("the print options of the PDF (ED-POB-161)", () => {
       "comments=true&comments=false",
     ])
       expect(of(query), query).toBe("invalid");
-  });
-
-  it("knows whether the PDF has the asked pages", () => {
-    const has = (query: string, count: number) => {
-      const options = of(query);
-      return options !== "invalid" && hasPrintPages(options, count);
-    };
-    expect(has("", 1)).toBe(true);
-    expect(has("pages=2-5", 5)).toBe(true);
-    expect(has("pages=1,6", 5)).toBe(false);
   });
 });

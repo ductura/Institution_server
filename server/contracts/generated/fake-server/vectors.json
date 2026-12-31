@@ -295379,6 +295379,7 @@
         "format": "pdf",
         "reportHash": null,
         "mark": "draft",
+        "documentPages": 1,
         "pageCount": 1
       }
     }
@@ -295416,6 +295417,7 @@
         "format": "pdf",
         "reportHash": null,
         "mark": null,
+        "documentPages": 1,
         "pageCount": 1
       }
     }

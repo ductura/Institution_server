@@ -148,9 +148,13 @@ const workExportPdfPrintGet = defineRoute({
           description:
             "The mark the PDF has; null for a submitted version, also when it was asked.",
         }),
-        pageCount: Type.Integer({
+        documentPages: Type.Integer({
           minimum: 1,
           description: "All the pages of the work, before pages and pagesPerSheet are applied.",
+        }),
+        pageCount: Type.Integer({
+          minimum: 1,
+          description: "The pages of this file: with two pages per sheet, its sheets.",
         }),
       }),
     },

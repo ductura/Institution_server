@@ -545,7 +545,7 @@ Izvoz u Word, ODT i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbija
 - `pagesPerSheet=1|2` (zadano `1`) slaže već odabrane stranice na list;
 - `comments=true|false` (zadano `false`) dodaje komentare koje čitatelj u radu ionako smije čitati, nikad tuđe privatne bilješke.
 
-`pageCount` je broj svih stranica rada, prije `pages` i `pagesPerSheet`. Upit čita `printOptionsOf`, a raspon prema broju stranica provjerava `hasPrintPages` (`server/downloads/export/print.ts`).
+`documentPages` je broj svih stranica rada, prije `pages` i `pagesPerSheet`, a `pageCount` broj stranica (ili listova) u dobivenoj datoteci. Upit čita `printOptionsOf` (`server/downloads/export/print.ts`).
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 

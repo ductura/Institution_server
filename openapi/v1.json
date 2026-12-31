@@ -250070,7 +250070,7 @@
                 "schema": {
                   "additionalProperties": false,
                   "type": "object",
-                  "required": ["filename", "pdfBase64", "outputSha256", "format", "reportHash", "mark", "pageCount"],
+                  "required": ["filename", "pdfBase64", "outputSha256", "format", "reportHash", "mark", "documentPages", "pageCount"],
                   "properties": {
                     "filename": { "const": "rad.pdf", "type": "string" },
                     "pdfBase64": {
@@ -250090,7 +250090,8 @@
                         { "type": "null" }
                       ]
                     },
-                    "pageCount": { "minimum": 1, "description": "All the pages of the work, before pages and pagesPerSheet are applied.", "type": "integer" }
+                    "documentPages": { "minimum": 1, "description": "All the pages of the work, before pages and pagesPerSheet are applied.", "type": "integer" },
+                    "pageCount": { "minimum": 1, "description": "The pages of this file: with two pages per sheet, its sheets.", "type": "integer" }
                   }
                 }
               }

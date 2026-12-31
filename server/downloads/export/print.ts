@@ -1,9 +1,10 @@
-// ED-POB-161: how the student prints the PDF, as the query of work.export-pdf-print.get names it.
+// ED-POB-161: the query of work.export-pdf-print.get. Whether the PDF has the asked pages is known
+// only once it is made, so the export refuses those itself.
 
 /** Physical pages of the PDF from 1, both ends included. */
 export type PageRange = Readonly<{ from: number; to: number }>;
 
-export type PdfPrintOptions = Readonly<{
+export type PdfPrintQuery = Readonly<{
   /** The draft mark on every page; the export never puts it on a submitted version. */
   mark: "draft" | null;
   /** In document order and apart from each other; null is every page. */
@@ -35,7 +36,7 @@ function rangesOf(asked: string): readonly PageRange[] | "invalid" {
 }
 
 /** Every parameter stands at most once and holds a value of the contract; "invalid" is a 422. */
-export function printOptionsOf(query: URLSearchParams): PdfPrintOptions | "invalid" {
+export function printOptionsOf(query: URLSearchParams): PdfPrintQuery | "invalid" {
   const read = (name: string, allowed: readonly string[]): string | null | "invalid" => {
     const [asked, ...more] = query.getAll(name);
     if (more.length > 0) return "invalid";
@@ -61,9 +62,4 @@ export function printOptionsOf(query: URLSearchParams): PdfPrintOptions | "inval
     pagesPerSheet: perSheet === "2" ? 2 : 1,
     comments: comments === "true",
   };
-}
-
-/** Whether the PDF has every asked page; a page past its end is a 422. */
-export function hasPrintPages(options: PdfPrintOptions, pageCount: number): boolean {
-  return options.pages === null || options.pages.every(({ to }) => to <= pageCount);
 }

@@ -6,7 +6,6 @@ import "../guard/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 import {
   hasListedSources,
-  hasPrintPages,
   highlightsOf,
   printOptionsOf,
   uncitedOf,
@@ -535,7 +534,7 @@ export const DEV_HANDLERS: Handlers = {
     const body = successBody(
       "work.export-pdf-print.get",
     ) as Operations["work.export-pdf-print.get"]["success"]["body"];
-    if (!hasPrintPages(print, body.pageCount)) return { error: "invalid_input" };
+    if (print.pages?.some(({ to }) => to > body.documentPages)) return { error: "invalid_input" };
     const submitted = work.submittedAt !== null;
     return { status: 200, body: { ...body, mark: submitted ? null : print.mark } };
   },
