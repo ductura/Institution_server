@@ -399,6 +399,13 @@ Za 2.8 do 2.11, 2.14 i 2.15 vrijedi: kad je `rows` nevaljan, polja se ne provjer
 - **`pageNumbering`** ima `format` (`decimal`, `lowerRoman` ili `upperRoman`) i neobavezno `start`, cijeli broj 1 do 32767. Bez `start` brojenje se nastavlja iz prethodnog odjeljka. Nevaljana vrijednost njega, `orientation` i `gutter` daje `SECTION_VALUE_INVALID`.
 - Tekst zaglavlja i podnožja nije tekst rada: ne ulazi u broj riječi, u podjelu na blokove ni u napisani tekst. Granice su izbor ugovora.
 
+### 2.25 Formule u ćelijama tablice (`cellFormulas`)
+
+- Neobavezno polje na `table`: neprazan niz `{ "column": n, "formula": "=SUM(A1:A3)", "row": n }`, poredan po (redak, stupac), svaka ćelija najviše jednom i nikad ćelija prekrivena spajanjem.
+- `formula` je jezik formula proračunske tablice (`server/domain/sheet/formula/README.md`); tablica je list u kojem je `A1` prvi stupac prvog retka, i kad je to redak zaglavlja.
+- Tekst ćelije je vrijednost koju je klijent izračunao, pa izvoz u Word, ODT i PDF nosi broj. Poslužitelj provjerava sintaksu formule, a vrijednost ne računa ponovno.
+- Nevaljan niz ili stavka daje `TABLE_CELL_FORMULAS_INVALID`; `null` i prazan niz odbijaju se.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                       |

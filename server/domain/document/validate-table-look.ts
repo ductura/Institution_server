@@ -16,8 +16,10 @@ import {
   TABLE_ALIGNS,
   TABLE_VERTICAL_ALIGNS,
   type TableCellAlign,
+  type TableCellFormula,
   type TableLook,
 } from "./schema.ts";
+import { parseFormula } from "../sheet/formula/index.ts";
 import { cellList, isInteger, type Raw } from "./validate-table-v4.ts";
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 
@@ -64,6 +66,10 @@ export function validateTableLook(
     const own = cellAligns(raw.cellAligns, `${path}.cellAligns`, rows, covered, errors);
     if (own) look.cellAligns = own;
   }
+  if (Object.hasOwn(raw, "cellFormulas")) {
+    const own = cellFormulas(raw.cellFormulas, `${path}.cellFormulas`, rows, covered, errors);
+    if (own) look.cellFormulas = own;
+  }
   return look;
 }
 
@@ -98,6 +104,35 @@ function cellAligns(
     aligns.push({ column, row, ...(horizontal && { horizontal }), ...(vertical && { vertical }) });
   });
   return aligns.length === items.length ? aligns : undefined;
+}
+
+/** §2.25: a cell of the table that no merge covers, with a formula of the sheet language. */
+function cellFormulas(
+  value: unknown,
+  path: string,
+  rows: readonly (readonly string[])[],
+  covered: ReadonlySet<string>,
+  errors: ValidationError[],
+): TableCellFormula[] | undefined {
+  const code = "TABLE_CELL_FORMULAS_INVALID";
+  const items = cellList(value, path, ["column", "formula", "row"], code, errors);
+  if (!items) return undefined;
+  const formulas: TableCellFormula[] = [];
+  items.forEach((item, i) => {
+    const { row, column, formula } = item;
+    if (
+      !isInteger(row, 0, rows.length - 1) ||
+      !isInteger(column, 0, rows[0]!.length - 1) ||
+      covered.has(`${row},${column}`) ||
+      typeof formula !== "string" ||
+      !parseFormula(formula).ok
+    ) {
+      errors.push({ path: `${path}[${i}]`, code });
+      return;
+    }
+    formulas.push({ column: column as number, formula, row: row as number });
+  });
+  return formulas.length === items.length ? formulas : undefined;
 }
 
 /** Every column keeps `MIN_TABLE_COLUMN_PERCENT` of the text, its own width and that of the table together. */

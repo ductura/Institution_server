@@ -619,6 +619,12 @@ const StructuredChangeBlock = Type.Union([
         { minItems: 1 },
       ),
     ),
+    /** v5 §2.25: the formulas whose values stand in the cells. */
+    cellFormulas: Type.Optional(
+      Type.Array(closed({ column: TableCellIndex, formula: Type.String(), row: TableCellIndex }), {
+        minItems: 1,
+      }),
+    ),
     cellFills: Type.Optional(
       Type.Array(
         closed({
