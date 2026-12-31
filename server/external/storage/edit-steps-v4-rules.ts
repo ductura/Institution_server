@@ -12,6 +12,7 @@ import {
   CITATION_ADDED_FIELDS_V5,
   LAYOUT_BLOCKS,
   LAYOUT_BLOCK_TYPES,
+  LIST_AND_SECTION_FIELDS,
   LIST_ITEM_TYPES,
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
@@ -145,6 +146,9 @@ const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_SOURCES: FieldGroup = [["citation"], CITATION_ADDED_FIELDS_V5];
 const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
+const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].map(
+  ([block, fields]) => [[block], fields],
+);
 
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
@@ -153,8 +157,9 @@ const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
  * `alt`; the image's other two with the column widths; the look of a table.
  * The fields of a citation and of cells may come in either order, and those of
  * a list item (all together) before, between or after them. `layout` comes
- * after all of these: a schema that has it lacks nothing but `content` of a
- * footnote. A field added to v5 gets its own entries here, not a choice with
+ * after all of these, and the fields of `LIST_AND_SECTION_FIELDS` (all
+ * together) with it or after it: a schema that has them lacks nothing but
+ * `content` of a footnote. A field added to v5 gets its own entries here, not a choice with
  * every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
@@ -170,8 +175,8 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE],
     [...NEWEST_V5, ...LIST_LOOK, TABLE_LOOK, TABLE_WIDTHS, IMAGE_SIDE, IMAGE_ALT],
   ]
-    .map((lacked) => [...lacked, LAYOUT])
-    .concat([[]])
+    .map((lacked) => [...lacked, LAYOUT, ...LISTS_AND_SECTIONS])
+    .concat([[...LISTS_AND_SECTIONS], []])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
@@ -232,6 +237,7 @@ function richSchema(version: RichSchemaVersion): Schema {
     ]),
   });
   const layout = v5 ? ["layout"] : [];
+  const own = (type: string) => (v5 ? (LIST_AND_SECTION_FIELDS.get(type) ?? []) : []);
   const textBlock = (content: string, opt: readonly string[] = []) => ({
     group: "block",
     content,
@@ -248,10 +254,17 @@ function richSchema(version: RichSchemaVersion): Schema {
       doc: { content: "block+" },
       paragraph: textBlock(
         "inline*",
-        v5 ? ["align", "indent", "variantGroup", ...layout] : ["variantGroup"],
+        v5 ? ["align", "indent", "variantGroup", ...layout, ...own("paragraph")] : ["variantGroup"],
       ),
-      heading: { group: "block", content: "text*", attrs: attrsOf(["level"], layout) },
-      bulletItem: textBlock("inline*", v5 ? ["level", "listStyle", ...layout] : ["level"]),
+      heading: {
+        group: "block",
+        content: "text*",
+        attrs: attrsOf(["level"], [...layout, ...own("heading")]),
+      },
+      bulletItem: textBlock(
+        "inline*",
+        v5 ? ["level", "listStyle", ...layout, ...own("bulletItem")] : ["level"],
+      ),
       orderedItem: textBlock(
         "inline*",
         v5 ? ["level", "listStyle", "start", ...layout] : ["level"],
@@ -755,6 +768,10 @@ function normalizeSliceParagraphVariant(
   const dropIndent = paragraph && indent === null;
   // And the `layout` of a text block (v5 §2.18).
   const dropLayout = LAYOUT_BLOCK_TYPES.has(node.type) && layout === null;
+  // And its fields of §2.19 to §2.22.
+  for (const field of LIST_AND_SECTION_FIELDS.get(node.type) ?? []) {
+    if (attrs[field] === null) delete attrs[field];
+  }
   return {
     ...node,
     attrs: {
