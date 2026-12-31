@@ -123,12 +123,11 @@ it("E28 shares a named checkpoint and its minute with the active mentor without 
     const store = createTimeMachineStore(withActor, STORAGE_NOT_CONFIGURED);
     expect(await store.read("marko", "doc-m1", [1])).toEqual({ status: "not_found" });
     expect(await list("dora", "doc-m1", null)).toEqual({ status: "not_found" });
-    await db.exec("SAVEPOINT before_ending_mentorship");
     await db.exec(
       "UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1')",
     );
     expect(await list("marko", "doc-m1", null)).toEqual({ status: "not_found" });
-    await db.exec("ROLLBACK TO SAVEPOINT before_ending_mentorship");
+    await db.exec("UPDATE institution.mentorship SET ended_at = NULL WHERE id = pg_temp.id('ms1')");
     expect(await list("ana", "doc-m1", null)).toEqual(owner);
   } finally {
     await db.close();
