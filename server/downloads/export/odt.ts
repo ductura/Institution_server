@@ -11,6 +11,7 @@ import {
   type ExportBlock,
   type ExportModel,
   type ExportRun,
+  type ExportStyle,
   type Layout,
 } from "./model.ts";
 import {
@@ -88,9 +89,9 @@ type Context = {
   imageCount: number;
 };
 
-function runStyle(ctx: Context, r: ExportRun): string | undefined {
+function textProps(r: ExportRun): string {
   const lang = r.language?.split("-") ?? [];
-  const props =
+  return (
     (r.bold ? ' fo:font-weight="bold" style:font-weight-asian="bold"' : "") +
     (r.italic ? ' fo:font-style="italic" style:font-style-asian="italic"' : "") +
     (r.strike
@@ -103,7 +104,12 @@ function runStyle(ctx: Context, r: ExportRun): string | undefined {
       ? ` fo:language="${xmlEscape(lang[0])}"${lang[1] ? ` fo:country="${xmlEscape(lang[1])}"` : ""}`
       : "") +
     runFormatProps(r) +
-    underlineProps(r);
+    underlineProps(r)
+  );
+}
+
+function runStyle(ctx: Context, r: ExportRun): string | undefined {
+  const props = textProps(r);
   if (props === "") return undefined;
   return ctx.text.get(
     props,
@@ -165,12 +171,16 @@ type ParagraphOptions = {
   /** The page style this paragraph starts, so a change of orientation starts a page. */
   readonly master?: string;
   readonly breakBefore?: boolean;
+  /** The paragraph turns off the page break of its style, unless it starts a page anyway. */
+  readonly noBreak?: boolean;
   readonly props?: string;
   readonly parent?: string;
 };
 
 function paragraphStyle(ctx: Context, o: ParagraphOptions): string | undefined {
-  const { master, breakBefore, props, parent } = o;
+  const { master, breakBefore, noBreak, parent } = o;
+  const auto = noBreak && !breakBefore && master === undefined ? ' fo:break-before="auto"' : "";
+  const props = auto === "" ? o.props : auto + (o.props ?? "");
   if (master === undefined && !breakBefore && props === undefined) return parent;
   const key = JSON.stringify([parent ?? "", master ?? "", breakBefore ?? false, props ?? ""]);
   return ctx.paragraphs.get(
@@ -185,17 +195,22 @@ const TEXT_ALIGN = { left: "start", center: "center", right: "end", justify: "ju
 
 /** v5: the indent (one step is 360 twips), the alignment and the format, as in the DOCX. */
 function layoutProps(layout: Layout = {}): ParagraphOptions {
-  const { align, definition, format, indent } = layout;
+  const { align, definition, format, indent, style } = layout;
   const left =
     indent === undefined
       ? undefined
       : 360 * indent + (definition === "description" ? DESCRIPTION_LEFT : 0);
   const props =
-    formatProps(format, left === undefined ? {} : { left }) +
+    formatProps(format, left === undefined ? {} : { left }, style?.layout.format?.border) +
     (align !== undefined ? ` fo:text-align="${TEXT_ALIGN[align]}"` : "");
   return {
     ...(props === "" ? {} : { props }),
     ...(definition ? { parent: DEFINITION_PARENTS[definition] } : {}),
+    ...(style ? { parent: style.key } : {}),
+    // Only a style of the student can have a break this paragraph turns off.
+    ...(style?.layout.format?.pageBreakBefore && format?.pageBreakBefore === false
+      ? { noBreak: true }
+      : {}),
     ...pageBreak(format),
   };
 }
@@ -543,6 +558,17 @@ function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
   return `<style:page-layout style:name="${name}"><style:page-layout-properties fo:page-width="${inches(w)}" fo:page-height="${inches(h)}" style:print-orientation="${landscape ? "landscape" : "portrait"}" fo:margin-top="${inches(top)}" fo:margin-bottom="${inches(bottom)}" fo:margin-left="${inches(left)}" fo:margin-right="${inches(right)}"/></style:page-layout>`;
 }
 
+/** v5 §2.24: the student's own styles as named styles, as in the DOCX. */
+const ownStylesXml = (styles: readonly ExportStyle[] = []): string =>
+  styles
+    .map(({ key, name, layout, run }) => {
+      const { props = "", breakBefore } = layoutProps(layout);
+      const paragraph = `${breakBefore ? ' fo:break-before="page"' : ""}${props}`;
+      const text = textProps(run);
+      return `<style:style style:name="${key}" style:display-name="${xmlEscape(name)}" style:family="paragraph" style:parent-style-name="Standard">${paragraph ? `<style:paragraph-properties${paragraph}/>` : ""}${text ? `<style:text-properties${text}/>` : ""}</style:style>`;
+    })
+    .join("");
+
 /**
  * ED-PAPIR-WORD-SRV: the faculty's body text as the paragraph default (font, size, proportional
  * line height, 6 pt after), as w:docDefaults in the DOCX; nothing without it (byte-equal).
@@ -561,7 +587,7 @@ function textDefaults(page: PageSetup): { face: string; style: string } {
   return { face, style };
 }
 
-function stylesXml(page: PageSetup, definitions: string): string {
+function stylesXml(page: PageSetup, named: string): string {
   const defaults = textDefaults(page);
   const heading = (n: number) =>
     `<style:style style:name="Heading_20_${n}" style:display-name="Heading ${n}" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:keep-with-next="always"/><style:text-properties fo:font-size="${(36 - n * 4) / 2}pt" fo:font-weight="bold"/></style:style>`;
@@ -576,7 +602,7 @@ function stylesXml(page: PageSetup, definitions: string): string {
     '<style:style style:name="Caption" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt" fo:font-style="italic"/></style:style>' +
     '<style:style style:name="Footnote" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt"/></style:style>' +
     '<style:style style:name="Preformatted_20_Text" style:display-name="Preformatted Text" style:family="paragraph" style:parent-style-name="Standard" style:class="html"><style:paragraph-properties fo:background-color="#f2f2f2"/><style:text-properties style:font-name="Courier New" fo:font-family="&apos;Courier New&apos;"/></style:style>' +
-    definitions +
+    named +
     "</office:styles>" +
     `<office:automatic-styles>${pageLayout("pmPortrait", page, false)}${pageLayout("pmLandscape", page, true)}</office:automatic-styles>` +
     '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmPortrait"/><style:master-page style:name="Landscape" style:page-layout-name="pmLandscape"/></office:master-styles>' +
@@ -667,7 +693,10 @@ export function renderOdt(
     ["mimetype", enc.encode(ODT_TYPE)],
     ["META-INF/manifest.xml", enc.encode(manifest)],
     ["meta.xml", enc.encode(meta)],
-    ["styles.xml", enc.encode(stylesXml(page, definitionStylesXml(model.blocks)))],
+    [
+      "styles.xml",
+      enc.encode(stylesXml(page, definitionStylesXml(model.blocks) + ownStylesXml(model.styles))),
+    ],
     ["content.xml", enc.encode(content)],
     ...media.map((m): [string, Uint8Array] => [`Pictures/${m.name}`, m.bytes]),
   ];
