@@ -183,6 +183,8 @@ export const VALIDATION_ERROR_CODES = [
   "PARAGRAPH_STYLE_MARKS_INVALID",
   "PARAGRAPH_STYLE_INVALID",
   "IMAGE_GROUP_INVALID",
+  // A chapter that is an appendix (§2.26), appended likewise.
+  "HEADING_APPENDIX_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

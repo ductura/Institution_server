@@ -137,7 +137,10 @@ function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: Pag
   for (const b of blocks) {
     if (b.kind !== "heading") continue;
     const text = headingText(b);
-    const { number, listed } = numberOf(b.level, text, b.unnumbered);
+    // An appendix keeps its letter and does not count among the chapters.
+    const counted = numberOf(b.level, text, b.unnumbered || b.appendix);
+    const number = b.appendix ? b.number : counted.number;
+    const { listed } = counted;
     headings.set(b, { ...b, number });
     if (!title || !listed) continue;
     const id = targets.size + 1;

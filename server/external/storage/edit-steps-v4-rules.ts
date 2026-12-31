@@ -160,8 +160,10 @@ const CITATION_SOURCES: FieldGroup = [
 ];
 const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
 const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].map(
-  ([block, fields]) => [[block], fields],
+  ([block, fields]) => [[block], fields.filter((field) => field !== "appendix")],
 );
+/** `appendix` of a heading (§2.26) came after all the others. */
+const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
 
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
@@ -175,7 +177,9 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
- * `purpose`. A field added to v5 gets its own entries here, not a choice with every other one.
+ * `purpose`, and `appendix` of a heading comes after all of them, so each entry stands with
+ * it and without it. A field added to v5 gets its own entries here, not a choice with every
+ * other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
@@ -197,7 +201,8 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .map((lacked) => [...lacked, PARAGRAPH_STYLE])
     .map((lacked) => [...lacked, IMAGE_GROUP])
     .concat([[CITATION_PURPOSE], []])
-    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
+    .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked])
+    .flatMap((lacked) => [[...lacked, APPENDIX], lacked]),
 };
 
 const schemas = new Map<RichSchemaVersion, Schema>();

@@ -1,4 +1,5 @@
 import { continuesImageGroup } from "../../domain/index.ts";
+import { appendixNumberer } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
   CitationNodeV5,
@@ -60,6 +61,7 @@ export function referencesOf(
   const boxCounts = new Map<string, number>();
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
+  const appendixOf = appendixNumberer(labels.appendix ?? "");
   let tables = 0,
     images = 0,
     formulas = 0,
@@ -70,7 +72,10 @@ export function referencesOf(
   for (const [index, n] of doc.nodes.entries()) {
     const previous = doc.nodes[index - 1];
     if (n.type === "heading") {
-      if (printed) {
+      const appendix = appendixOf(n.level, n.appendix === true);
+      if (appendix !== undefined) {
+        targets.set(n.id, appendix);
+      } else if (printed) {
         const text = n.children
           .map((r) => (r.type === "text" ? r.text : " "))
           .join("")

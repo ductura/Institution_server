@@ -187,7 +187,15 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
         Reflect.deleteProperty(attrs, "listStyle");
         Reflect.deleteProperty(attrs, "start");
         // Every schema without these two came before these as well.
-        for (const field of ["layout", "definition", "section", "checked", "marker", "style"]) {
+        for (const field of [
+          "layout",
+          "definition",
+          "section",
+          "appendix",
+          "checked",
+          "marker",
+          "style",
+        ]) {
           Reflect.deleteProperty(attrs, field);
         }
       }
@@ -323,6 +331,7 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     const cases: [string, object, object][] = [
       ["paragraph", {}, { definition: "term" }],
       ["heading", { level: 1 }, { section }],
+      ["heading", { level: 1 }, { appendix: true }],
       ["bulletItem", { level: 0 }, { marker: "–", checked: false }],
     ];
     for (const [type, base, fields] of cases) {
