@@ -15,7 +15,12 @@ const WAITING = "0b8a6f3e-2d1c-4e5f-9a7b-6c5d4e3f2a1b";
 const ASSIGNMENT = "6f5e4d3c-2b1a-4c9d-8e7f-0a1b2c3d4e5f";
 const CODE = "DK7M-4Q9P-X2HT-R8VN";
 
-function row(submissionId: string, receipt: boolean, confirmationCode: unknown) {
+function row(
+  submissionId: string,
+  receipt: boolean,
+  confirmationCode: unknown,
+  elements: unknown = null,
+) {
   return {
     submissionId,
     assignmentId: ASSIGNMENT,
@@ -26,6 +31,7 @@ function row(submissionId: string, receipt: boolean, confirmationCode: unknown) 
     digest: receipt ? "a".repeat(64) : null,
     signature: receipt ? { algorithm: "Ed25519" } : null,
     confirmationCode,
+    elements,
   };
 }
 
@@ -55,6 +61,32 @@ describe("createStudentDataExportWorker contents", () => {
     const sql = asked.find((text) => text.includes("worker_student_data_export_submissions"))!;
     expect(sql).toContain("LEFT JOIN app.worker_student_data_export_confirmation_codes($1::uuid)");
     expect(sql).toContain("c.submission_id = s.submission_id");
+  });
+
+  it("carries the elements of a submission with a stored list and refuses a malformed one", async () => {
+    const element = { kind: "dataset", name: "anketa.csv", version: 1, sha256: "4".repeat(64) };
+    const { port, asked } = worker([
+      row(SIGNED, true, CODE, [element]),
+      row(WAITING, false, null, null),
+    ]);
+    const read = await port.contents(EXPORT_ID);
+    if (read.status !== "ok") throw new Error("unavailable");
+    expect(read.contents.submissions.map((s) => s.elements)).toEqual([[element], null]);
+    const sql = asked.find((text) => text.includes("worker_student_data_export_submissions"))!;
+    expect(sql).toContain(
+      "LEFT JOIN app.worker_student_data_export_submission_contents($1::uuid) e",
+    );
+    expect(sql).toContain("e.submission_id = s.submission_id");
+    for (const bad of [
+      undefined,
+      {},
+      [{ ...element, version: 0 }],
+      [{ ...element, sha256: "4" }],
+    ]) {
+      // `undefined` would take the default of row(): the column is then missing.
+      const stored = { ...row(SIGNED, true, CODE), elements: bad };
+      expect(await worker([stored]).port.contents(EXPORT_ID)).toEqual({ status: "unavailable" });
+    }
   });
 
   it("refuses a receipt without its code, a code without a receipt and a malformed code", async () => {

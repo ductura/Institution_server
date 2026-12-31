@@ -290,6 +290,7 @@ describe("createStudentDataExportJobWorker with own exports", () => {
               body: "Izmišljeni tekst.",
               receipt: null,
               confirmationCode: null,
+              elements: null,
             },
           ],
           notes: [],

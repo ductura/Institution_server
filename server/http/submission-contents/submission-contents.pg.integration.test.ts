@@ -6,12 +6,19 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { getDocumentProxy } from "unpdf";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import { createSubmissionContentsPort, type WithActor } from "../../database/index.ts";
 
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  createReceiptPdfRoutesFor,
+  type Running,
+  startServer,
+} from "../index.ts";
 import { createSubmissionContentsRoutes } from "./index.ts";
 
 const fixture = (name: string) =>
@@ -58,7 +65,10 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [...createSubmissionContentsRoutes(createSubmissionContentsPort(withActor))],
+    routes: [
+      ...createSubmissionContentsRoutes(createSubmissionContentsPort(withActor)),
+      ...createReceiptPdfRoutesFor({ withActor }, ORIGIN),
+    ],
   });
   base = `http://127.0.0.1:${server.port}/api/v1`;
 });
@@ -97,6 +107,36 @@ async function submitWithTwoAttachments(): Promise<void> {
   expect(await ask("ana", `SELECT outcome FROM app.record_submission('${id}', '${hash}')`)).toBe(
     "recorded",
   );
+}
+
+/** The invented signature of the receipt of the only submission. */
+async function signReceipt(): Promise<void> {
+  await db.exec(`
+    INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+    VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'Ana', 'Horvat');
+    SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.signing_key
+      (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+    VALUES ('key-a', '1', '00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'receipt', 'Ed25519',
+      'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('11', 32), 'hex'), 'base64'), '='), '+/', '-_'),
+      date_trunc('minute', now()) - interval '1 day');
+    RESET ROLE;
+  `);
+  const { rows } = await db.query<{ id: string }>("SELECT id::text AS id FROM evidence.submission");
+  const issuance = await ask(
+    "ana",
+    `SELECT issuance_id::text FROM app.prepare_submission_receipt('${rows[0]!.id}', 'key-a', '1')`,
+  );
+  await db.query("INSERT INTO ref VALUES ('issuance', $1)", [issuance]);
+  expect(
+    await ask(
+      "ana",
+      `SELECT outcome FROM app.attach_submission_receipt({issuance},
+         (SELECT payload_digest_sha256 FROM evidence.submission_receipt_issuance WHERE id = {issuance}),
+         jsonb_build_object('algorithm', 'Ed25519', 'keyId', 'key-a', 'keyVersion', '1',
+           'signatureEncoding', 'raw', 'signatureBase64Url', repeat('A', 86)))`,
+    ),
+  ).toBe("attached");
 }
 
 const idOf = async (person: string) =>
@@ -146,6 +186,33 @@ describe("what a submission was made of, over the real database", () => {
     expect(await own("ana")).toEqual(expected);
     expect(await ofStudent("vesna", await idOf("ana"))).toEqual(expected);
     expect((await own("dora")).body).toEqual({ submissions: [] });
+  });
+
+  it("the receipt of a submission with two attachments lists both with version and hash", async () => {
+    await submitWithTwoAttachments();
+    await signReceipt();
+    const paths = [
+      ["ana", `/student/assignments/${Z1}/submission/pdf`],
+      ["vesna", `/teacher/assignments/${Z1}/submissions/${await idOf("ana")}/pdf`],
+    ] as const;
+    for (const [person, path] of paths) {
+      const { status, body } = await get(person, path);
+      expect([person, status]).toEqual([person, 200]);
+      const pdf = await getDocumentProxy(
+        Uint8Array.from(Buffer.from(body.pdfBase64 as string, "base64")),
+      );
+      const content = await (await pdf.getPage(2)).getTextContent();
+      const lines = content.items.flatMap((item) => ("str" in item ? [item.str] : []));
+      expect(lines.filter((line) => line.trim() !== "").slice(2)).toEqual([
+        LIST_SHA256,
+        "Podaci: anketa.csv",
+        "Verzija 1",
+        `SHA-256 ${TABLE}`,
+        "Upitnik: upitnik.csv",
+        "Verzija 1",
+        `SHA-256 ${FORM}`,
+      ]);
+    }
   });
 
   it("gives the receipt the list of exactly the asked submission, and never of a refused read", async () => {

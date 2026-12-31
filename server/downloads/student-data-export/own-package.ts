@@ -18,7 +18,11 @@
 // injected. A missing file is a named gap in the manifest, never a failure.
 import { createHash } from "node:crypto";
 
-import { isKnownPrintVersion, type PrintedStyleId } from "../../domain/index.ts";
+import {
+  isKnownPrintVersion,
+  type PrintedStyleId,
+  type SubmissionElement,
+} from "../../domain/index.ts";
 import { renderWorkDocx, writeZip, type ExportLabels, type ZipEntry } from "../export/index.ts";
 import type { ConvertDocx } from "../export/pdf/index.ts";
 import {
@@ -62,6 +66,8 @@ export type OwnWorksSubmission = {
   print: OwnWorksPrint;
   receipt: { payload: string; payloadDigestSha256: string; signature: unknown } | null;
   confirmationCode: string | null;
+  /** What it was made of; null when no list is stored. */
+  elements: readonly SubmissionElement[] | null;
 };
 export type OwnWorksDeclaration = {
   documentId: string;
@@ -344,6 +350,7 @@ export async function buildOwnWorksPackage(
             origin: options.origin,
             labels: options.receiptLabels,
             confirmationCode: submission.confirmationCode,
+            elements: submission.elements,
           });
           if (built.status === "built") add(files, `${sub}/prenosivi-zapis.zip`, built.bytes);
           else files.gaps.push(`portable_record_unavailable:${built.reason}`);

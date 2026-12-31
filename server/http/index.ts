@@ -940,12 +940,14 @@ export {
 export { createStudentNoticeRoute, createStudentNoticeRouteFor } from "./student-notice.ts";
 export { createReceiptPdfRoutesFor } from "./receipt-pdf.ts";
 export {
-  codeForRecord,
+  additionsForRecord,
   createSubmissionConfirmationCode,
-  createSubmissionConfirmationCodeFor,
+  createReceiptAdditionsFor,
   showsReceiptOf,
   type SubmissionConfirmationCode,
   type SubmissionConfirmationCodeRefusal,
+  type SubmissionElements,
+  type SubmissionElementsReader,
 } from "./submission-confirmation-code.ts";
 export {
   createStudentConversationsRoute,
