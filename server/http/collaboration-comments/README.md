@@ -22,7 +22,7 @@ Nastavnik rada rješava nit kao i prije (`collaboration.resolve_thread`). Studen
 
 Inače je odgovor 422 `invalid_input`, a nit ostaje otvorena. Komentar na cijeli rad, naslov ili čvor nema citat, pa uvijek traži odgovor. Nakon ponovnog otvaranja ili vraćanja staro objašnjenje ne vrijedi. Ponovno otvara samo nastavnik (403 studentu). Obavezni komentar i dalje čeka nastavnikovu potvrdu.
 
-Ruta čita `collaboration.own_thread_to_resolve` (za nastavnika nema retka), uspoređuje citate s provjerenim tekstom i zove `collaboration.resolve_own_thread` (migracija `20261231140000_komentar_rijesen_uz_objasnjenje.sql`), koja objašnjenje provjerava sama, pod zaključanom niti.
+Ruta čita `collaboration.own_thread_to_resolve` (za nastavnika nema retka), uspoređuje citate s provjerenim tekstom i zove `collaboration.resolve_own_thread` (migracija `20261231210000_komentar_rijesen_uz_objasnjenje.sql`), koja objašnjenje provjerava sama, pod zaključanom niti.
 
 ## Potvrda obaveznog komentara (SRV-ED-KOM-POTVRDA, D47)
 

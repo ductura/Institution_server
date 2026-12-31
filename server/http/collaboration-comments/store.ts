@@ -18,7 +18,7 @@ const CREATE_WITH_SUGGESTION =
   "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, $4, $5, $6) AS id";
 const CREATE_WITH_KIND =
   "SELECT collaboration.create_typed_comment($1, $2, $3::jsonb, $4, $5, $6, $7) AS id";
-// OC-40 (20261231140000): one row for the student who owns the work, none for
+// OC-40 (20261231210000): one row for the student who owns the work, none for
 // its teacher; then the student's own way to resolve.
 const OWN_THREAD =
   'SELECT document_id AS "documentId", explained, anchors FROM collaboration.own_thread_to_resolve($1)';

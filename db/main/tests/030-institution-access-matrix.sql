@@ -6194,9 +6194,9 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
--- 8c1. 563-student-resolves-comment.sql: the same thread, opened again. Only
+-- 8c1. 572-student-resolves-comment.sql: the same thread, opened again. Only
 -- the student owner takes the student's way; the teacher gets no row and no
--- resolution there, anybody else is refused; the details are in 563.
+-- resolution there, anybody else is refused; the details are in 572.
 SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.reopen_thread({potvrda}::uuid)::text $$), NULL,
   'F4S-PRISTUP: Vesna reopens the thread');
 SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT document_id FROM collaboration.own_thread_to_resolve({potvrda}::uuid) $$), 1, 40), '-'),

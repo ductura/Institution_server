@@ -1,4 +1,4 @@
--- OC-40 (20261231140000): the student who owns the work resolves a comment only
+-- OC-40 (20261231210000): the student who owns the work resolves a comment only
 -- with a changed text or with an explanation; the teacher's own way stays.
 -- Personas of institution.inc and evidence-acceptance.inc, all invented: Ana
 -- writes doc-a in Vesna's course K1, Dora is another student of K1, Marko
