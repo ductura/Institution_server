@@ -678,7 +678,7 @@ export const STUDENT_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
-    const source = sourceRecords(state, assignment.id, account.id).find(
+    const source = sourceEntries(state, assignment.id, account.id).find(
       (s) => s.id === params.sourceId,
     );
     if (source === undefined) return { error: "not_found" };
@@ -701,11 +701,18 @@ export const STUDENT_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
-    const source = sourceRecords(state, assignment.id, account.id).find(
+    const source = sourceEntries(state, assignment.id, account.id).find(
       (s) => s.id === params.sourceId,
     );
     if (source === undefined) return { error: "not_found" };
     const identified = source.record.doi !== undefined || source.record.isbn !== undefined;
+    // As the real route: a catalogue holds none of these, and nothing of them is sent to it.
+    if (
+      !identified &&
+      ["legislation", "caseLaw", "archival", "interview"].includes(source.record.type)
+    ) {
+      return { status: 200 as const, body: { sourceId: source.id, outcome: "unchecked" as const } };
+    }
     return {
       status: 200 as const,
       body: identified
@@ -794,7 +801,7 @@ export const STUDENT_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
-    const mine = sourceRecords(state, assignment.id, account.id);
+    const mine = sourceEntries(state, assignment.id, account.id);
     const text = serializeBibliography(
       query.format,
       mine.map(({ record }) => ({

@@ -1,4 +1,5 @@
 // BibTeX (Zotero "BibTeX", Mendeley "BibTeX"): reading and writing. Pure: no I/O.
+import { addedFormOf, ownFields } from "./added-types.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
 import {
   authorResult,
@@ -364,14 +365,16 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
     const pages = () => {
       if (r.pages !== undefined) fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
     };
+    const form = addedFormOf(r.type);
     const type =
-      r.type === "article"
+      form?.bibtex ??
+      (r.type === "article"
         ? "article"
         : r.type === "web"
           ? "online"
           : r.type === "book"
             ? "book"
-            : "incollection";
+            : "incollection");
     if (r.authors !== undefined) fields.push(["author", escapeAuthors(r.authors)]);
     fields.push(["title", `{${escapeBibtex(r.title)}}`]);
     if (!source.undated && r.year !== undefined) fields.push(["year", String(r.year)]);
@@ -392,6 +395,16 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
       if (r.publisher !== undefined && r.publisher !== NO_PUBLISHER)
         fields.push(["publisher", escapeBibtex(r.publisher)]);
     } else {
+      if (form?.named.includes("bibtex")) fields.push(["entrysubtype", r.type]);
+      for (const { slot, value } of ownFields(r)) {
+        const written =
+          typeof value !== "string"
+            ? value.map(personName).join(" and ")
+            : slot.field === "eli"
+              ? escapeRaw(value)
+              : escapeBibtex(value);
+        fields.push([slot.bibtex, written]);
+      }
       if (r.url !== undefined) fields.push(["url", escapeRaw(r.url)]);
       pages();
     }

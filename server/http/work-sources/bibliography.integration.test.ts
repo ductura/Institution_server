@@ -345,6 +345,17 @@ it("writes the list as a file of the format, empty list included, and refuses a 
   });
 });
 
+// ED-FAK-04-SRV: the list of the export is the one with every type.
+it("writes a source of a type only v5 has too", async () => {
+  const record = { id: uuidOf(1), type: "standard", title: "Norma", standardNumber: "HRN 690" };
+  const { download } = await fixture([stored(), stored({ id: uuidOf(1), record, undated: true })]);
+  const answer = await fetch(`${download}?format=ris`, { headers: { cookie: COOKIE } });
+  expect(await answer.json()).toMatchObject({
+    count: 2,
+    text: expect.stringMatching(/TY {2}- STAND\nTI {2}- Norma\nM1 {2}- HRN 690\nER/u),
+  });
+});
+
 it("two uploads of the same file at the same time add each source once", async () => {
   // The read of the list is slow, so without the queue both uploads would read an empty list.
   const { upload, calls } = await fixture([], undefined, 30);
