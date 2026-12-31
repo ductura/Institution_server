@@ -1,7 +1,7 @@
 // ED-POB-63-SRV (docs/contracts/document-schema-v5.md §11 t. 3): which version a new work begins
 // in, and that a browser which knows only v4 writes nothing over a v5 work. Through the real open,
-// commit and live routes, the real evidence service and the database: a client without
-// maxWorkSchemaVersion begins v4, one that sends 5 begins v5, and a work that exists keeps its
+// commit and live routes, the real evidence service and the database: every new
+// work begins as v5, only a client that names 4 begins a v4 one, and a work that exists keeps its
 // version. On the v5 document of a team, a v4 segment and a v4 live state of either member are
 // refused with 422, nothing is stored, and the v5 write that follows continues from the same
 // revision. Every person, text and id is invented.
@@ -251,8 +251,8 @@ async function stored(documentId: string) {
 }
 
 describe("the version a new work begins in", () => {
-  it("is v4 for a client that does not send maxWorkSchemaVersion, and stays v4 for one that later sends 5", async () => {
-    const started = await open("ana", { start: true });
+  it("is v4 only for a client that names 4, and stays v4 for one that later sends 5", async () => {
+    const started = await open("ana", { start: true, maxWorkSchemaVersion: 4 });
     expect(started).toMatchObject({
       status: 200,
       body: { workSchemaVersion: 4, revisionZeroHash: V4_ZERO, currentRevision: 0 },
@@ -271,7 +271,7 @@ describe("the version a new work begins in", () => {
 
 describe("a v5 work and a browser that knows only v4", () => {
   it("refuses each v4 write of its author and of a team member, stores nothing, and takes the v5 write after it", async () => {
-    const started = await open("dora", { start: true, maxWorkSchemaVersion: 5 });
+    const started = await open("dora", { start: true });
     expect(started).toMatchObject({
       status: 200,
       body: { workSchemaVersion: 5, revisionZeroHash: V5_ZERO },

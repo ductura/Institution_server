@@ -142219,6 +142219,137 @@
     }
   },
   {
+    "route": "student.assignment-rubric-scale.get",
+    "name": "points-and-weights",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 1,
+        "scale": [
+          {
+            "id": "tema",
+            "weight": 40,
+            "points": [
+              0,
+              2.5,
+              5
+            ]
+          },
+          {
+            "id": "izvori",
+            "weight": null,
+            "points": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-scale.get",
+    "name": "words-only",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 1,
+        "scale": []
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-scale.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000007b2901"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-scale.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000007b2902"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-rubric-scale.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000007b2903"
+      }
+    }
+  },
+  {
     "route": "student.assignment-rubric.get",
     "name": "default-criteria",
     "request": {
@@ -203161,6 +203292,162 @@
     }
   },
   {
+    "route": "teacher.assignment-rubric-scale.get",
+    "name": "points-and-weights",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 1,
+        "scale": [
+          {
+            "id": "tema",
+            "weight": 40,
+            "points": [
+              0,
+              2.5,
+              5
+            ]
+          },
+          {
+            "id": "izvori",
+            "weight": null,
+            "points": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-scale.get",
+    "name": "words-only",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 1,
+        "scale": []
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-scale.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000007b3001"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-scale.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000007b3002"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-scale.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000007b3003"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric-scale.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000007b3004",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
     "route": "teacher.assignment-rubric-stats.get",
     "name": "latest-version",
     "request": {
@@ -203490,6 +203777,130 @@
                 "label": "Vrlo dobro",
                 "descriptor": "Opis više razine."
               }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "version": 2,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Tema i cilj rada",
+            "levels": [
+              {
+                "label": "Treba doraditi",
+                "descriptor": "Opis niže razine."
+              },
+              {
+                "label": "Dobro",
+                "descriptor": "Opis srednje razine."
+              },
+              {
+                "label": "Vrlo dobro",
+                "descriptor": "Opis više razine."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Izvori i navođenje",
+            "levels": [
+              {
+                "label": "Treba doraditi",
+                "descriptor": "Opis niže razine."
+              },
+              {
+                "label": "Dobro",
+                "descriptor": "Opis srednje razine."
+              },
+              {
+                "label": "Vrlo dobro",
+                "descriptor": "Opis više razine."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-rubric.put",
+    "name": "replaced-with-scale",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000a1701"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+        "content-type": "application/json",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "criteria": [
+          {
+            "id": "tema",
+            "title": "Tema i cilj rada",
+            "levels": [
+              {
+                "label": "Treba doraditi",
+                "descriptor": "Opis niže razine."
+              },
+              {
+                "label": "Dobro",
+                "descriptor": "Opis srednje razine."
+              },
+              {
+                "label": "Vrlo dobro",
+                "descriptor": "Opis više razine."
+              }
+            ]
+          },
+          {
+            "id": "izvori",
+            "title": "Izvori i navođenje",
+            "levels": [
+              {
+                "label": "Treba doraditi",
+                "descriptor": "Opis niže razine."
+              },
+              {
+                "label": "Dobro",
+                "descriptor": "Opis srednje razine."
+              },
+              {
+                "label": "Vrlo dobro",
+                "descriptor": "Opis više razine."
+              }
+            ]
+          }
+        ],
+        "scale": [
+          {
+            "id": "tema",
+            "weight": 40,
+            "points": [
+              0,
+              2.5,
+              5
+            ]
+          },
+          {
+            "id": "izvori",
+            "weight": null,
+            "points": [
+              0,
+              1,
+              2
             ]
           }
         ]

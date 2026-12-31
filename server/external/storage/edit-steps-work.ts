@@ -31,9 +31,10 @@ type State = {
   readonly doc: PmNode;
   readonly sources: readonly object[];
   readonly cover: object | null;
+  readonly paragraphStyles: object | null;
 };
 
-// A node, a list of sources and a cover never change, so each is measured once.
+// A node, a list of sources or paragraph styles and a cover never change, so each is measured once.
 const documentSizes = new WeakMap<PmNode, number>();
 const blockSizes = new WeakMap<PmNode, Size>();
 const jsonSizes = new WeakMap<object, number>();
@@ -105,17 +106,19 @@ export function eventWork(before: State, after: State): number {
   };
   for (const block of now.slice(from, to)) if (!kept.has(block)) write(blockSize(block));
   // What stands around the blocks is written again, with the first of them,
-  // only when one of the three is another object.
+  // only when one of the four is another object.
   const first = now[0];
   if (
     first !== undefined &&
     (first !== before.doc.firstChild ||
       after.sources !== before.sources ||
-      after.cover !== before.cover)
+      after.cover !== before.cover ||
+      after.paragraphStyles !== before.paragraphStyles)
   ) {
     write(blockSize(first));
-    const { sources, cover } = after;
-    work += AROUND_PER_CHARACTER * (jsonSize(sources) + (cover === null ? 0 : jsonSize(cover)));
+    for (const beside of [after.sources, after.cover, after.paragraphStyles]) {
+      if (beside !== null) work += AROUND_PER_CHARACTER * jsonSize(beside);
+    }
   }
   return work;
 }

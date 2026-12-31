@@ -277,6 +277,8 @@ describe("route inventory", () => {
       "teacher.assignment-rubric.get: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "teacher.assignment-rubric.put: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "student.assignment-rubric.get: app/api/student/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
+      "teacher.assignment-rubric-scale.get: app/api/teacher/assignments/[assignmentId]/rubric/scale/route.ts is not in the inventory",
+      "student.assignment-rubric-scale.get: app/api/student/assignments/[assignmentId]/rubric/scale/route.ts is not in the inventory",
       "teacher.assignment-rubric-stats.get: app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts is not in the inventory",
       "teacher.assignment-rubric-changes.get: app/api/teacher/assignments/[assignmentId]/rubric/changes/route.ts is not in the inventory",
       "student.assignment-rubric-changes.get: app/api/student/assignments/[assignmentId]/rubric/changes/route.ts is not in the inventory",

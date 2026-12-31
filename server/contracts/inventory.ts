@@ -2505,6 +2505,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146991992",
   },
+  // OC-4: the points and weights a teacher may put beside the levels; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/rubric/scale/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/assignment-rubric.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/rubric/scale/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/assignment-rubric.ts",
+  },
   // RUBRIKA-STATISTIKA-SRV (Ductus#2074): counts per criterion and the record of rubric changes; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts": {
     methods: ["GET"],
