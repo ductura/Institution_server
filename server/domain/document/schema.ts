@@ -1021,8 +1021,8 @@ export type TableLook = {
   cellAligns?: TableCellAlign[];
 };
 
-/** The chart kinds of an image made from a table (v5 §2.7). */
-export const CHART_KINDS = ["bar", "line"] as const;
+/** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
+export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
 
 /**

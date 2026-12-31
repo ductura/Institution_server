@@ -450,7 +450,9 @@ describe("image wrap (§2.6)", () => {
 describe("image chartSource (§2.7)", () => {
   it("accepts each kind, a table the document does not hold and one changed since", () => {
     accepts(doc(table(2), image({ chartSource: chart })));
-    accepts(doc(image({ chartSource: { ...chart, kind: "line" } })));
+    for (const kind of ["line", "scatter", "pie"]) {
+      accepts(doc(image({ chartSource: { ...chart, kind } })));
+    }
     accepts(doc(image({ align: "right", alt: "Graf", wrap: true, chartSource: chart })));
   });
 
@@ -464,7 +466,7 @@ describe("image chartSource (§2.7)", () => {
       { tableId, tableSha256 },
       { kind, tableSha256 },
       { kind, tableId },
-      { ...chart, kind: "pie" },
+      { ...chart, kind: "area" },
       { ...chart, kind: "BAR" },
       { ...chart, tableId: "tablica-1" },
       { ...chart, tableId: "ABCDEFAB-2222-4222-8222-222222222222" },
