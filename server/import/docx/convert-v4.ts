@@ -668,6 +668,11 @@ export function convertDocumentV4(
   images?: ImageSink,
   lists = false,
   basic = false,
+  /**
+   * Only the text marks and paragraph fields the preview-lists and review routes publish: no
+   * `strike`, `sup`, `sub`, `align` or `indent` in the content; they are counted as left out.
+   */
+  narrow = false,
 ): ConvertedV4 | "CONTENT_TOO_LARGE" | null {
   const counts = new Map<ImportOmittedKindV2, number>();
   const omit: Omit = (kind) => counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -720,7 +725,8 @@ export function convertDocumentV4(
         take,
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
-    layout: lists,
+    layout: lists && !narrow,
+    narrow,
     paragraph: (kind, runs, layout) => {
       formatting?.text(kind, runs, "body");
       const nodes = paragraphNodes(kind, runs, reader, layout).map((node) =>
