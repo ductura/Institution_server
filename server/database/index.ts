@@ -1400,6 +1400,13 @@ export {
   createCourseWeeklyPlanPort,
 } from "./course-weekly-plan/index.ts";
 export {
+  createLateRulePort,
+  type LateRule,
+  type LateRulePort,
+  type LateRuleResult,
+  type LateRuleValue,
+} from "./late-rule/index.ts";
+export {
   createLateSubmissionPort,
   type LateSubmissionPort,
   type LateSubmissionSetting,
