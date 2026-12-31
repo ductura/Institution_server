@@ -1,4 +1,4 @@
--- FAK-4-SRV (20261231085000): the citation style somebody chose for a work, by
+-- FAK-4-SRV (20261231110000): the citation style somebody chose for a work, by
 -- the template of its assignment or by the setting of its institution, and
 -- 'nobody' where the older functions say 'fpzg'. The student and the teacher get
 -- the same answer; a submitted work keeps the choice of its moment. Otherwise it

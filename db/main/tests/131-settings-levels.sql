@@ -177,7 +177,7 @@ SELECT is_empty(
                                 WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 2
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 2)
-       -- FAK-4-SRV (20261231085000): the same style where nobody chose is NULL, not 'fpzg'; the
+       -- FAK-4-SRV (20261231110000): the same style where nobody chose is NULL, not 'fpzg'; the
        -- same one key in both tables, the same rights.
        AND NOT (p.oid = 'settings.institution_chosen_citation_style(uuid,timestamptz)'::regprocedure
                 AND p.provolatile = 's' AND p.proacl IS NOT NULL

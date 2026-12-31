@@ -485,6 +485,7 @@ ALTER TABLE collaboration.anonymous_work_label DISABLE TRIGGER anonymous_work_la
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 ALTER TABLE institution.assignment_late_rule_change DISABLE TRIGGER assignment_late_rule_change_no_truncate;
+ALTER TABLE institution.assignment_source_rule_change DISABLE TRIGGER assignment_source_rule_change_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',

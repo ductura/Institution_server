@@ -3085,6 +3085,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
   },
+  // ED-NOV-05-SRV: a second own work of the student against the submitted one.
+  "student.work-own-reuse.get": {
+    before: SUBMIT_STEPS,
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.works.push({
+        ...work,
+        documentId: "rad-demo-drugi",
+        state: "in_progress",
+        submittedAt: null,
+        submissionReceipt: null,
+        submittedDocument: null,
+      });
+    },
+    request: {
+      path: `/api/v1/student/works/rad-demo-drugi/own-reuse/${IDS.document}`,
+      as: "student",
+    },
+  },
   // NF-PORTFELJ: the owner's portfolio of the seeded, submitted work.
   "student.process-portfolio.post": {
     before: SUBMIT_STEPS,
@@ -7344,6 +7363,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/submission-reconstruction`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "teacher.assignment-source-rule.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "PUT",
+      body: { allowedTypes: ["web", "book"], note: "Izmišljena napomena." },
+    },
+  },
+  "teacher.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/source-rule`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "student.assignment-source-rule.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/source-rule`,
       as: "student",
       method: "GET",
     },

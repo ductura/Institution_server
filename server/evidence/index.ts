@@ -125,6 +125,13 @@ export {
   type CompareResult,
 } from "./compare/index.ts";
 export { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "./compare/index.ts";
+// ED-NOV-05-SRV: where a work repeats an earlier work of the same student.
+export {
+  type OwnReuseAnswer,
+  type OwnReuseDeps,
+  readOwnReuse,
+  type ShownReusePlace,
+} from "./own-reuse/index.ts";
 export {
   verifyCanonicalEvidencePayloadV2,
   holdsOnlyWrittenSources,

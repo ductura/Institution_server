@@ -330,6 +330,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'assignment_similarity_setting', '534-assignment-similarity-settings.sql'),
     ('institution', 'assignment_rubric_change', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_late_rule_change', '556-assignment-late-rule.sql'),
+    ('institution', 'assignment_source_rule_change', '558-assignment-source-rule.sql'),
     ('institution', 'assignment_team_setting', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_template_pin', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_template_pin_change', '030-institution-access-matrix.sql'),
