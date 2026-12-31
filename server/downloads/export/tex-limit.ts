@@ -13,7 +13,7 @@ type Expander = {
 };
 
 /** The tokens all commands of one formula may write together. */
-export const MAX_EXPANDED_TOKENS = 20_000;
+export const MAX_EXPANDED_TOKENS = 50_000;
 
 /** The tokens an expansion writes: its own, with every placeholder replaced by its argument. */
 function writtenBy(tokens: readonly Token[], args: readonly (readonly Token[])[]): number {
