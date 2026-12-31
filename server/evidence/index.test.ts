@@ -67,6 +67,7 @@ describe("server/evidence public interface", () => {
       "decodeSubmissionTimeStampGap",
       "diffBlocks",
       "handleSubmissionRequest",
+      "holdsOnlyWrittenSources",
       "isCheckpointOrigin",
       "isClientInterruption",
       "isReplayDocumentId",

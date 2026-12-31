@@ -283,6 +283,7 @@ const ANSWER_THE_LABEL = [
   "teacher.consultation-record-confirmations.get",
   "teacher.declaration-fourth.get",
   "teacher.defence-questions.get",
+  "teacher.late-submissions.get",
   "teacher.private-notes.get",
   "teacher.reading-progress.get",
   "teacher.source-guidance-records.get",

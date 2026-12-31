@@ -6,7 +6,13 @@ import type {
   PageSetup,
   SourceAuthor,
 } from "../../domain/index.ts";
-import { citedSourcesOf, missingSourceFields } from "../../domain/index.ts";
+import {
+  addedDetails,
+  citedSourcesOf,
+  isSourceType,
+  kindWordOf,
+  missingSourceFields,
+} from "../../domain/index.ts";
 import { printHeadingNumberer } from "./docx-pages.ts";
 import type { ExportLabels } from "./model.ts";
 
@@ -17,9 +23,16 @@ function author(a: SourceAuthor): string {
 }
 
 /** What is there of the details; a source without all of its fields has the mark after them. */
-function details(s: DocumentSourceV5): string {
+function details(s: DocumentSourceV5, words: ExportLabels["citations"]["sourceKinds"]): string {
+  const kindWord = kindWordOf(s, words);
+  const source = kindWord === undefined ? s : { ...s, kindWord };
+  const { type } = source;
+  if (!isSourceType(type)) {
+    const own = addedDetails(type, source, { date: (iso) => iso, person: author }).join(", ");
+    return [own, s.url, s.accessed && `(${s.accessed})`].filter(Boolean).join(" ");
+  }
   const where = [s.place, s.publisher].filter(Boolean).join(": ");
-  switch (s.type) {
+  switch (type) {
     case "book":
       return where;
     case "article":
@@ -54,7 +67,7 @@ export function referencesOf(
     if (n.type === "heading") {
       if (printed) {
         const text = n.children
-          .map((r) => r.text)
+          .map((r) => (r.type === "text" ? r.text : " "))
           .join("")
           .trim();
         targets.set(n.id, printed(n.level, text).reference);
@@ -95,7 +108,9 @@ export function referencesOf(
       const lead = [s.authors?.map(author).join("; "), s.year && `(${s.year})`]
         .filter(Boolean)
         .join(" ");
-      const parts = [lead, s.title, details(s)].filter(Boolean).join(". ");
+      const parts = [lead, s.title, details(s, labels.citations.sourceKinds)]
+        .filter(Boolean)
+        .join(". ");
       const mark = missingSourceFields(s).length > 0 ? ` ${labels.citations.incomplete}` : "";
       entries.push(`[${number}] ${parts}${mark}`);
     }

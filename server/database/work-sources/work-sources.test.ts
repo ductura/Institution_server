@@ -256,6 +256,7 @@ describe("listRecords and saveRecord", () => {
     expect(seen).toHaveLength(2);
     for (const input of [
       { assignmentId: ASSIGNMENT, record: { id: other, type: "book" } },
+      { assignmentId: ASSIGNMENT, record: { id: other, type: "dataset", title: "Podaci" } },
       { assignmentId: "zadatak", record: INCOMPLETE },
     ])
       expect(await port.importRecord(TOKEN, input)).toEqual({ status: "invalid_input" });
