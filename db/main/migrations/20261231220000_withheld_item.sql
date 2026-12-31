@@ -34,6 +34,9 @@ GRANT CREATE ON SCHEMA app TO ductus_identity;
 
 SET LOCAL ROLE ductus_evidence;
 
+-- The key a withheld item carries the institution of its hold with. The table holds
+-- a few rows per institution (administrator entries), so the lock is short.
+-- squawk-ignore disallowed-unique-constraint, constraint-missing-not-valid
 ALTER TABLE evidence.legal_hold ADD CONSTRAINT legal_hold_id_institution_key UNIQUE (id, institution_id);
 
 -- recorded_by carries no foreign key, as evidence.legal_hold.placed_by.
