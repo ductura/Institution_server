@@ -22,6 +22,11 @@
 // thresholds that held at the student's click on submission, and says so.
 // app.work_origin_comparison answers at least one row, each with the same rules;
 // a row without a kind says that nothing is compared.
+//
+// R-122 (20261231200000): a course may narrow which kinds its works are compared
+// for (app.course_origin_kinds_read, _put); only a teacher of it reads and writes
+// the list. null is "not narrowed", an empty list is "none". The comparison comes
+// from the database already narrowed.
 import type { WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
@@ -37,6 +42,15 @@ export type ThresholdOrigin = (typeof THRESHOLD_ORIGINS)[number];
 /** The kinds of the second version: the six, then unknown_input. */
 export const THRESHOLD_ORIGINS_WITH_UNKNOWN = [...THRESHOLD_ORIGINS, "unknown_input"] as const;
 export type ThresholdOriginWithUnknown = (typeof THRESHOLD_ORIGINS_WITH_UNKNOWN)[number];
+/** The kinds a course may name (R-122): those a faculty can hold a threshold for. */
+export const COURSE_THRESHOLD_KINDS = [
+  "assistant_inserted",
+  "assistant_match",
+  "imported_file",
+  "pasted_known",
+  "pasted_unknown",
+] as const satisfies readonly ThresholdOrigin[];
+export type CourseThresholdKind = (typeof COURSE_THRESHOLD_KINDS)[number];
 export type ThresholdStrictness = "hard" | "soft";
 export type ThresholdState = "in_line" | "for_review" | "exceeded";
 
@@ -84,6 +98,10 @@ export type ThresholdComparisonOutcome<Origin extends string = ThresholdOrigin> 
     }
   | Failure;
 
+/** The kinds a course compares, in the order of the list; null while it has not narrowed them. */
+export type CourseKindsOutcome =
+  { readonly status: "ok"; readonly kinds: readonly CourseThresholdKind[] | null } | Failure;
+
 export type FacultyThresholds = {
   /** An administrator reads the thresholds written so far, in the order of the kinds. */
   read(token: string): Promise<ThresholdsReadOutcome>;
@@ -103,6 +121,14 @@ export type FacultyThresholds = {
     token: string,
     documentId: string,
   ): Promise<ThresholdComparisonOutcome<ThresholdOriginWithUnknown>>;
+  /** A teacher of the course reads which kinds it compares (R-122). */
+  readCourseKinds(token: string, courseId: string): Promise<CourseKindsOutcome>;
+  /** A teacher of the course sets them; null compares every kind that has a threshold. */
+  putCourseKinds(
+    token: string,
+    courseId: string,
+    kinds: readonly CourseThresholdKind[] | null,
+  ): Promise<CourseKindsOutcome>;
 };
 
 class Malformed extends Error {}
@@ -230,6 +256,16 @@ function toAnswer<Origin extends string>(
   return { rules, comparison: toComparison(compared, order) };
 }
 
+/** Exactly one row, whose kinds are null or different kinds in the order of the list. */
+function toCourseKinds(rows: readonly Record<string, unknown>[]): CourseThresholdKind[] | null {
+  const kinds = rows[0]?.kinds;
+  if (rows.length !== 1 || (kinds !== null && !Array.isArray(kinds))) throw new Malformed();
+  if (kinds === null) return null;
+  const named = kinds.map((kind: unknown) => originOf(kind, COURSE_THRESHOLD_KINDS));
+  inOrder(named, COURSE_THRESHOLD_KINDS);
+  return named;
+}
+
 export function createFacultyThresholds(withActor: WithActor): FacultyThresholds {
   async function write(
     token: string,
@@ -290,6 +326,20 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
       return failureOf(thrown);
     }
   }
+  async function courseKinds(
+    token: string,
+    text: string,
+    values: readonly unknown[],
+  ): Promise<CourseKindsOutcome> {
+    try {
+      return await withActor(token, async (tx): Promise<CourseKindsOutcome> => {
+        const rows = (await tx.query<Record<string, unknown>>(text, values)).rows;
+        return { status: "ok", kinds: toCourseKinds(rows) };
+      });
+    } catch (thrown) {
+      return failureOf(thrown);
+    }
+  }
   return {
     async read(token) {
       return readWith(token, "app.origin_thresholds_read", THRESHOLD_ORIGINS);
@@ -312,6 +362,18 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
     },
     async compareSecond(token, documentId) {
       return compareWith(token, documentId, THRESHOLD_ORIGINS_WITH_UNKNOWN);
+    },
+    async readCourseKinds(token, courseId) {
+      return courseKinds(token, "SELECT kinds FROM app.course_origin_kinds_read($1::uuid)", [
+        courseId,
+      ]);
+    },
+    async putCourseKinds(token, courseId, kinds) {
+      return courseKinds(
+        token,
+        "SELECT kinds FROM app.course_origin_kinds_put($1::uuid, $2::text[])",
+        [courseId, kinds],
+      );
     },
   };
 }

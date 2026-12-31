@@ -4647,6 +4647,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { enabled: false },
     },
   },
+  "teacher.course-origin-threshold-kinds.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.course-origin-threshold-kinds.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { kinds: ["pasted_unknown"] },
+    },
+  },
   "institution.origin-thresholds.get": {
     request: { path: "/api/v1/institution/origin-thresholds", as: "administrator" },
   },

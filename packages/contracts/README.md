@@ -65,7 +65,8 @@ Glavno izdanje nakon `contracts-v6.0.0` (OpenAPI 1.444.0 → 1.452.0). API ostaj
   - `work.input-rhythm.delete` uvijek odgovara 404: ritam briše fakultet svojim rokom, a ne student (D-338);
   - `institution.origin-threshold.put` za `typed`, a `institution.origin-threshold-second.put` i za `unknown_input`, odgovara 422, jer te vrste više nemaju prag (D-343, D-345);
   - čitanja pragova te vrste više ne vraćaju, ni kad je prag prije bio postavljen: `institution.origin-thresholds.get` i `work.origin-thresholds.get` bez `typed`, a `institution.origin-thresholds-second.get` i `work.origin-thresholds-second.get` bez `typed` i `unknown_input`;
-  - u `work.origin-thresholds.get` `measuredPercent` za `pasted_unknown` više ne sadrži `unknown_input`, pa može biti manji od udjela iste vrste u `work.origin-composition.get`. Tko oba broja prikazuje zajedno, treba objasniti razliku.
+  - u `work.origin-thresholds.get` `measuredPercent` za `pasted_unknown` više ne sadrži `unknown_input`, pa može biti manji od udjela iste vrste u `work.origin-composition.get`. Tko oba broja prikazuje zajedno, treba objasniti razliku;
+  - usporedba rada (`work.origin-thresholds.get` i `work.origin-thresholds-second.get`) izostavlja vrste koje je kolegij isključio (`teacher.course-origin-threshold-kinds.put`, R-122), pa prazna usporedba više ne znači nužno da fakultet nema pragova.
 - **Nove rute:** `institution.admin-ai-records.get`, `institution.admin-ai-record.put`, `institution.admin-ai-record-check.post`, `institution.admin-rhythm-units.get`, `institution.admin-rhythm-unit.put`, `sources.hrcak-search.post`, `work.export-rules.get`, `work.export-text.get`.
 
 ## Izdanje 6.0.0

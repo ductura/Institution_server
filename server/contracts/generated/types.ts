@@ -4243,6 +4243,20 @@ export type Operations = {
     success: { status: 201; body: { "outcome": "created"; "courseId": string; "name": string; "academicYear": string; "enrollmentCode": string; "enrollmentCodeValidUntil": string }; headers: { "cache-control"?: string } } | { status: 200; body: { "outcome": "existing"; "courseId": string; "name": string; "academicYear": string; "isMember": boolean }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "unavailable";
   };
+  "teacher.course-origin-threshold-kinds.get": {
+    params: { "courseId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "courseId": string; "kinds": ("assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown")[] | null }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.course-origin-threshold-kinds.put": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "kinds": ("assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown")[] | null };
+    success: { status: 200; body: { "courseId": string; "kinds": ("assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown")[] | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden";
+  };
   "teacher.course-passing-rules.get": {
     params: { "courseId": string };
     query: undefined;
