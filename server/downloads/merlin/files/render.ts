@@ -33,6 +33,7 @@ import {
 } from "../../../domain/index.ts";
 import {
   buildExportModel,
+  type PrintedFacts,
   CHECKBOX_MARKERS,
   renderDocx,
   type ExportBlock,
@@ -61,6 +62,8 @@ export type WorkFilesInput = {
   readonly labels: WorkFileLabels;
   /** The style of the submission the document is of. */
   readonly citationStyle: PrintedStyleId;
+  /** When the work was handed in, an ISO instant: what a date field prints (v5 §2.24). */
+  readonly submittedAt?: string;
 };
 
 const FONT_BYTES = Buffer.from(DOCUMENT_FONT_BASE64, "base64");
@@ -79,11 +82,15 @@ export function exportModelOf(
   document: VersionedDocument,
   labels: ExportLabels,
   citationStyle: PrintedStyleId,
+  facts?: PrintedFacts,
 ): ExportModel {
-  return buildExportModel(document as RichDocument, labels, {
-    kind: "styled",
-    style: citationStyle,
-  });
+  return buildExportModel(
+    document as RichDocument,
+    labels,
+    { kind: "styled", style: citationStyle },
+    undefined,
+    facts,
+  );
 }
 
 const plain = (text: string): Piece[] => [{ text }];
@@ -490,9 +497,18 @@ export async function renderWorkPdf(
   return pdf.save();
 }
 
+const asksPageCount = (document: VersionedDocument): boolean =>
+  JSON.stringify(document).includes('"field":"pageCount"');
+
 /** Both files of one submitted work. */
 export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles> {
-  const model = exportModelOf(input.document, input.labels, input.citationStyle);
+  const facts: PrintedFacts = input.submittedAt === undefined ? {} : { savedAt: input.submittedAt };
+  const modelOf = (pageCount?: number) =>
+    exportModelOf(input.document, input.labels, input.citationStyle, {
+      ...facts,
+      ...(pageCount === undefined ? {} : { pageCount }),
+    });
+  const model = modelOf();
   const docx = renderDocx(model, {
     institution: "",
     unit: "",
@@ -500,5 +516,11 @@ export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles>
     student: input.student,
     mentor: "",
   });
-  return { pdf: await renderWorkPdf(model, input.student, input.labels.notes), docx };
+  let pdf = await renderWorkPdf(model, input.student, input.labels.notes);
+  // A PDF cannot count its own pages: a work that asks for the count is laid out once more.
+  if (asksPageCount(input.document)) {
+    const pages = (await PDFDocument.load(pdf)).getPageCount();
+    pdf = await renderWorkPdf(modelOf(pages), input.student, input.labels.notes);
+  }
+  return { pdf, docx };
 }

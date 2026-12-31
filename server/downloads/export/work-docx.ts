@@ -142,6 +142,8 @@ function renderFrozen(
     labels,
     citationsOf(snapshot),
     snapshot.pageSetup.layout,
+    // The stored time of the version, back from the end of the snapshot's life.
+    { savedAt: new Date(Date.parse(snapshot.expiresAt) - SNAPSHOT_TTL_MS).toISOString() },
   );
   return {
     status: "rendered",

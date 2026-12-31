@@ -9,6 +9,11 @@ import {
   LEVEL_LIST_STYLES,
   MAX_LIST_START,
   printedReferences,
+  DEFAULT_TIME_ZONE,
+  textBlocksOf,
+  wallDate,
+  type FieldKind,
+  type CanonicalDocumentV5,
 } from "../../domain/index.ts";
 import type {
   BoxKind,
@@ -85,7 +90,32 @@ export type ExportRun = {
   readonly ref?: string;
   /** v5 §2.23: a line break the student put in; `text` is "\n" and nothing else. */
   readonly lineBreak?: true;
+  /**
+   * v5 §2.24: a number only the finished file knows; `text` is what is printed until the
+   * program that opens it counts again. A date and a chapter are plain text.
+   */
+  readonly field?: "pageCount" | "wordCount";
 };
+
+/** What the fields of a work (v5 §2.24) print, as far as the writer knows it. */
+export type PrintedFacts = {
+  /** When the printed version was saved; a date field is empty without it. */
+  readonly savedAt?: string;
+  /** Known only to a writer that has already laid the pages out. */
+  readonly pageCount?: number;
+};
+
+function printedDate(savedAt: string | undefined): string {
+  const date = savedAt === undefined ? null : wallDate(Date.parse(savedAt), DEFAULT_TIME_ZONE);
+  return date === null ? "" : `${date.day}. ${date.month}. ${date.year}.`;
+}
+
+function fieldRun(field: FieldKind, notes: Notes): ExportRun {
+  if (field === "date") return runOf(notes.fields.date, []);
+  if (field === "chapter") return runOf(notes.fields.chapter, []);
+  const count = field === "wordCount" ? notes.fields.wordCount() : notes.fields.pageCount;
+  return { ...runOf(count === undefined ? "" : String(count), []), field };
+}
 
 /** The runs as text on one line, a line break as a space: a title, a heading to compare. */
 export const lineOf = (runs: readonly ExportRun[]): string =>
@@ -242,6 +272,13 @@ function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
 
 /** Footnotes of the work so far, numbered from 1 in order of appearance (§8). */
 type Notes = {
+  /** What a field prints where the walk stands (v5 §2.24). */
+  readonly fields: {
+    readonly date: string;
+    chapter: string;
+    readonly pageCount: number | undefined;
+    readonly wordCount: () => number;
+  };
   count: number;
   references: References | undefined;
   /** The citations of the whole work in its order, each taken once; none in a legacy export. */
@@ -303,6 +340,7 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
     else if (child.type === "hardBreak") runs.push({ ...runOf("\n", []), lineBreak: true });
+    else if (child.type === "field") runs.push(fieldRun(child.field, notes));
     else if (child.type === "citation" && notes.printed) {
       const { text, footnote } = nextCitation(notes.printed);
       if (footnote) {
@@ -489,6 +527,7 @@ export function buildExportModel(
   labels: ExportLabels,
   citations: ExportCitations,
   layout?: PageSetup["layout"],
+  facts: PrintedFacts = {},
 ): ExportModel {
   const v5 = doc.schemaVersion === 5;
   const uncited = listedUncited(doc, citations);
@@ -505,7 +544,20 @@ export function buildExportModel(
   // Positions in the current run of consecutive numbered-list items, one per
   // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
   const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
+  let words: number | undefined;
+  const fields = {
+    date: printedDate(facts.savedAt),
+    chapter: "",
+    pageCount: facts.pageCount,
+    // Counted only for a work that asks for it, over the text as textBlocksOf reads it.
+    wordCount: () =>
+      (words ??= textBlocksOf(doc as CanonicalDocumentV5).reduce(
+        (sum, block) => sum + block.text.split(/\s+/u).filter(Boolean).length,
+        0,
+      )),
+  };
   const notes: Notes = {
+    fields,
     count: 0,
     references: v5 ? referencesOf(doc, labels, layout) : undefined,
     printed: literature?.citations.values(),
@@ -531,9 +583,14 @@ export function buildExportModel(
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
         for (let i = node.level; i < 3; i += 1) counters[i] = 0;
         const runs = runsOf(node.children, notes);
-        if (node.level === 1 && !titleSeen) {
-          titleSeen = true;
-          title = lineOf(runs);
+        if (node.level === 1) {
+          // A heading's own fields are not part of its name, and "chapter" reads the one above.
+          const name = lineOf(runs.filter((_, i) => node.children[i]?.type !== "field"));
+          fields.chapter = name;
+          if (!titleSeen) {
+            titleSeen = true;
+            title = name;
+          }
         }
         blocks.push({
           kind: "heading",

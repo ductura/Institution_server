@@ -19,6 +19,8 @@ import {
   DOCUMENT_SCHEMA_VERSION_V5,
   EDIT_STEP_FORMAT_V5,
   GUTTER_BOUNDS,
+  FIELD_BLOCKS,
+  FIELD_KINDS,
   HARD_BREAK_BLOCKS,
   LAYOUT_BLOCKS,
   LAYOUT_BOUNDS,
@@ -247,6 +249,8 @@ describe("document/format-v5.json and the domain", () => {
         ],
       }).ok;
     expect(format.hardBreakBlocks).toEqual(HARD_BREAK_BLOCKS);
+    expect(format.fieldBlocks).toEqual(FIELD_BLOCKS);
+    expect(format.fieldKinds).toEqual(FIELD_KINDS);
     for (const type of [...format.hardBreakBlocks, "codeBlock"]) {
       const { ok } = validateDocumentV5({
         schemaVersion: 5,

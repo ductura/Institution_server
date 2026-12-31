@@ -89,7 +89,7 @@ export type ExportSnapshotInput = SnapshotFacts & {
 
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
 type CapabilityMap = Record<
-  Exclude<ExportNode["type"], "orderedItem" | "hardBreak">,
+  Exclude<ExportNode["type"], "orderedItem" | "hardBreak" | "field">,
   ExportCapability
 > &
   Partial<Record<string, ExportCapability>>;
@@ -130,13 +130,15 @@ const DOCX_CAPABILITIES = {
   footnote: "omitted",
   crossReference: "omitted",
   hardBreak: "exported",
+  field: "exported",
 } satisfies Record<ExportNode["type"], ExportCapability>;
 
-// `orderedItem` (v4 §2.2) and `hardBreak` (v5 §2.23) are listed only for a document that has one,
+// `orderedItem` (v4 §2.2), `hardBreak` (v5 §2.23) and `field` (v5 §2.24) are listed only for a document that has one,
 // so the frozen bytes and hash of every other export stay as they were.
 const {
   orderedItem: ORDERED_ITEM_CAPABILITY,
   hardBreak: HARD_BREAK_CAPABILITY,
+  field: FIELD_CAPABILITY,
   ...BASE_CAPABILITIES
 } = DOCX_CAPABILITIES;
 
@@ -150,6 +152,7 @@ function capabilityMapFor(
   let hasImage = false;
   let hasFootnote = false;
   let hasHardBreak = false;
+  let hasField = false;
   const pending: unknown[] = [...nodes];
   const visited = new WeakSet<object>();
   while (pending.length > 0) {
@@ -161,6 +164,7 @@ function capabilityMapFor(
     if ("type" in node && node.type === "image") hasImage = true;
     if ("type" in node && node.type === "footnote") hasFootnote = true;
     if ("type" in node && node.type === "hardBreak") hasHardBreak = true;
+    if ("type" in node && node.type === "field") hasField = true;
     if (
       "type" in node &&
       typeof node.type === "string" &&
@@ -194,6 +198,7 @@ function capabilityMapFor(
     // when there is one (v4 §3.3). Only a work with a footnote gets the new value.
     ...(hasFootnote ? { footnote: "exported" as const } : {}),
     ...(hasHardBreak ? { hardBreak: HARD_BREAK_CAPABILITY } : {}),
+    ...(hasField ? { field: FIELD_CAPABILITY } : {}),
     ...Object.fromEntries([...unknownTypes].map((type) => [type, "omitted"] as const)),
   };
 }
