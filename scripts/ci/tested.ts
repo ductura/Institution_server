@@ -19,7 +19,7 @@ export const RECORD = ".github/workflows/tested-commit.yml";
 /** The jobs the profile tested leaves out; each must have passed in the pull request. */
 export const LEFT_OUT: readonly string[] = [
   ...[1, 2, 3, 4].map((leg) => `Provjere i testovi (${leg}/4)`),
-  ...[1, 2, 3].map((leg) => `PostgreSQL i pgTAP (${leg}/3)`),
+  ...[1, 2, 3, 4, 5].map((leg) => `PostgreSQL i pgTAP (${leg}/5)`),
 ];
 
 type Commit = { tree: { sha: string }; parents: { sha: string }[] };
