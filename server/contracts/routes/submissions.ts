@@ -83,7 +83,7 @@ const History = Type.Array(Event, { maxItems: 2000 });
 // GR-23-SRV: and the members of the team at the click that asked to submit it,
 // each with the server time of the confirmation and who made that click; null
 // for a submission of one's own work. Only a current member of the team reads
-// it; the teacher's histories do not carry it (20261231160000).
+// it; the teacher's histories do not carry it (20261231213000).
 const TeamSubmissionMember = closed({
   /** Null when the person's name is not stored (any more). */
   givenName: Type.Union([PersonName, Type.Null()]),
