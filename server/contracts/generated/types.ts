@@ -2693,7 +2693,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "publication": { "id": string; "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "replaces": string | null; "publishedAt": string; "criteria": ({ "id": string; "title": string; "levels": ({ "label": string; "descriptor": string })[] })[] | null } | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "publication": { "id": string; "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "criterionExplanations"?: ({ "criterionId": string; "explanation": string; "notApplicable": boolean })[]; "replaces": string | null; "publishedAt": string; "criteria": ({ "id": string; "title": string; "levels": ({ "label": string; "descriptor": string })[] })[] | null } | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.assignment-assistant-requests.get": {
@@ -3896,15 +3896,15 @@ export type Operations = {
   "teacher.assessment-publication.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "expectedSubmissionId"?: string | null; "expectedPublicationId"?: string | null; "requestKey"?: string };
-    success: { status: 200; body: { "id": string; "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "replaces": string | null; "publishedAt": string }; headers: { "cache-control"?: string } };
+    body: { "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "criterionExplanations"?: ({ "criterionId": string; "explanation": string; "notApplicable": boolean })[]; "unassessedConfirmed"?: boolean; "expectedSubmissionId"?: string | null; "expectedPublicationId"?: string | null; "requestKey"?: string };
+    success: { status: 200; body: { "id": string; "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "criterionExplanations"?: ({ "criterionId": string; "explanation": string; "notApplicable": boolean })[]; "replaces": string | null; "publishedAt": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "teacher.assessment-publications.post": {
     params: { "assignmentId": string };
     query: undefined;
     body: { "requestKey"?: string; "rubricVersion": number; "works": ({ "documentId": string; "feedback": string | null })[]; "expectedSubmissionIds"?: (string | null)[] };
-    success: { status: 200; body: { "publications": ({ "documentId": string; "created": boolean; "publication": { "id": string; "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "replaces": string | null; "publishedAt": string } })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "publications": ({ "documentId": string; "created": boolean; "publication": { "id": string; "rubricVersion": number; "selectedLevels": ({ "criterionId": string; "level": 0 | 1 | 2 })[]; "feedback": string | null; "criterionExplanations"?: ({ "criterionId": string; "explanation": string; "notApplicable": boolean })[]; "replaces": string | null; "publishedAt": string } })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "teacher.assignment-code-tests.get": {
