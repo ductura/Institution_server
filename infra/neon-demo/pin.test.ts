@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { allowedTransition, requireDemoSource } from "./source-pin.ts";
 import { main } from "./osvjezi.ts";
 
-const blocked = "API 1.518.0";
+const blocked = "API 1.518.1";
 
-describe("isolated demo 1.518.0", () => {
+describe("isolated demo 1.518.1", () => {
   it("accepts the reviewed SQL and all three ledgers", () => {
     expect(requireDemoSource).not.toThrow();
   });

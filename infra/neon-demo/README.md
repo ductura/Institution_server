@@ -6,7 +6,8 @@ izgradnja i produkcijski Dockerfile ostaju nepromijenjeni.
 
 ## Kandidat za zasebno odobrenje
 
-Ovo je izdvojeni prijedlog na osnovi `02fbfbe7e5ce374e810a2e125a15b03df04d34dc`.
+Ovo je izdvojeni prijedlog na osnovi `f759080bb5e495d7dc4fd76c411d1096a47fe525`.
+API 1.518.1 koristi iste migracije kao a362f2c6. Za ovaj prijelaz ne pokreći osvježavanje ni migracije.
 Ranije odobrenje za 8511790c i API 1.511.0 ne vrijedi za ovaj prijedlog.
 Bez zasebne odluke vlasnika dopuštena je samo lokalna provjera.
 Za mrežni rad koristi isključivo čist izdvojeni primjerak s punim SHA-om

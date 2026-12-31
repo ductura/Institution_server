@@ -282,7 +282,7 @@ export async function main(
   if (onlyState) return 0;
   // A partial migration requires inspection before any further writes.
   if (!legal || !allowedTransition(primary.plan, legal.plan))
-    return refuse("stanje baza nije u odobrenom rasponu za API 1.518.0");
+    return refuse("stanje baza nije u odobrenom rasponu za API 1.518.1");
   const work = targets.filter((_, index) => (states[index]?.plan.pending.length ?? 0) > 0);
   if (work.length === 0) {
     write("Nema migracija koje čekaju.");

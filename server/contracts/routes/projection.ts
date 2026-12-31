@@ -46,7 +46,8 @@ const processSummaryDetailsPost = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the summary and its details",
+      description:
+        "The summary and its details. Active editing minutes count overlapping session spans once and exclude both record gaps and entire pauses longer than five minutes between observed segments. The session boundary is independent of this threshold.",
       body: closed({
         summary: ProcessSummaryV1,
         activeEditingMinutes: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
