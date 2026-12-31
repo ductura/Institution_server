@@ -6584,6 +6584,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
   -- OPORAVAK-SLANJA: every actor and case is in 533-evidence-steps-not-received.sql.
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
+  -- R-143: the same acceptance with what the client says interrupted it.
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean,text)'),
   ('app.consume_student_data_export(bytea)'), ('app.course_literature_delete(uuid,uuid)'),
   ('app.course_literature_put(uuid,jsonb,text,text,boolean)'), ('app.course_literature_read(uuid)'),
   ('app.create_qual_code(text,text)'), ('app.create_qual_material(text,text,text)'),

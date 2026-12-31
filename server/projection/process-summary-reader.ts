@@ -126,7 +126,7 @@ export async function readProcessSummary(
       payloads,
       head: source.head,
       thresholds: deps.thresholds,
-      stepsNotReceived: stated.marks.map((mark) => mark.segmentHash),
+      stepsNotReceived: stated.marks,
     });
     if (!result.ok) return unavailable(result.reason);
     // The verified segments must be of the document the source found: one that

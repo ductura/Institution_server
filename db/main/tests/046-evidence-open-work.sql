@@ -120,6 +120,8 @@ SELECT bag_eq(
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
             -- OPORAVAK-SLANJA: the overload that takes the mark of steps not received (533).
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
+            -- R-143: the overload that takes what the client says interrupted it (533).
+            ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean,text)'),
             ('app.attach_receipt_signature(uuid,text,jsonb)'),
             ('app.request_submission(text,bigint)'), ('app.record_submission(uuid,text)'),
             -- ED-OGL-6-SRV: the click with the student's message to the mentor (410).

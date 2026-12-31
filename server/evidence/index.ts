@@ -71,6 +71,7 @@ export type { PendingReceiptHold, SignPendingReceiptOutcome } from "./settle-att
 export {
   DUCTUS_ASYNC_COMMIT_PROTOCOL,
   DUCTUS_PROTOCOL_VERSION,
+  isClientInterruption,
   MAX_COMMIT_REQUEST_BYTES,
 } from "../domain/index.ts";
 // A student's submission (B-12 step 4b2, SRV-18): the request with the

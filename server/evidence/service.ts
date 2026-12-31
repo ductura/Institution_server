@@ -16,6 +16,7 @@ import type {
 } from "../database/index.ts";
 import {
   canonicalizeJcs,
+  type ClientInterruption,
   digestCanonicalDocumentV2,
   EVIDENCE_SEGMENT_SCHEMA_V4,
   type EvidenceStepReplayerV2,
@@ -25,6 +26,7 @@ import {
   type EvidenceSegmentDescriptorV2,
   evidenceTransactionFormatOfWork,
   exceedsEvidenceSegmentLimit,
+  isClientInterruption,
   isEvidenceSegmentDescriptorV2,
   isReceiptClientTransactionId,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
@@ -66,6 +68,8 @@ export type EvidenceCommitRequest = {
    * absent when it states nothing.
    */
   stepsNotReceived?: true;
+  /** R-143: what the client says interrupted it; only with stepsNotReceived, absent is unknown. */
+  interruption?: ClientInterruption;
 };
 
 export type EvidenceCommitRequestOutcome =
@@ -282,6 +286,7 @@ async function prepareAndCommit(
   // t. 3.1: the form and the size limits, before any state is read.
   const { documentId, clientTransactionId, baseRevision, segment, document } = request;
   const resolution = request.resolution ?? null;
+  const interruptionCause = request.interruption?.cause;
   if (
     typeof documentId !== "string" ||
     !isReceiptClientTransactionId(clientTransactionId) ||
@@ -291,7 +296,9 @@ async function prepareAndCommit(
     !(segment instanceof Uint8Array) ||
     !(document instanceof Uint8Array) ||
     !isRevisionResolution(resolution, baseRevision) ||
-    (request.stepsNotReceived !== undefined && request.stepsNotReceived !== true)
+    (request.stepsNotReceived !== undefined && request.stepsNotReceived !== true) ||
+    (request.interruption !== undefined &&
+      !(request.stepsNotReceived === true && isClientInterruption(request.interruption)))
   ) {
     return { status: "invalid" };
   }
@@ -548,6 +555,7 @@ async function prepareAndCommit(
           ? null
           : { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },
       stepsNotReceived,
+      ...(interruptionCause === undefined ? {} : { interruptionCause }),
     },
     signing,
   );
