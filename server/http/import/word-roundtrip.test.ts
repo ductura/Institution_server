@@ -115,3 +115,29 @@ describe("export, then import: a body paragraph of document v5", () => {
     }
   });
 });
+
+describe("export, then import: a numbered heading of document v5", () => {
+  const heading = (n: number, level: number, text: string) => ({
+    type: "heading",
+    id: id(n),
+    level,
+    children: [t(text)],
+  });
+  const nodes = [
+    heading(1, 1, "Uvod"),
+    paragraph(2, [t("Tekst.")]),
+    heading(3, 2, "1984. kao godina"),
+  ];
+  const expected = nodes.map((node) => without(node));
+
+  it("does not type the number the export added into the title", () => {
+    expect(last(imported(nodes), nodes.length)).toEqual(expected);
+    expect(last(imported(nodes, false), nodes.length)).toEqual(expected);
+  });
+
+  it("gives the same nodes after a second round", () => {
+    const first = last(imported(nodes), nodes.length);
+    const again = first.map((node, i) => ({ ...node, id: id(i + 1) }));
+    expect(last(imported(again), nodes.length)).toEqual(expected);
+  });
+});
