@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12188);
+SELECT plan(12201);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3475,6 +3475,20 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_ev
   'OPORAVAK-SLANJA: evidence.steps_not_received has forced RLS and only the evidence owner has access')
   FROM pg_class c WHERE c.oid = to_regclass('evidence.steps_not_received');
 
+-- R-169: the UTC offset of the device beside a revision
+-- (evidence.device_utc_offset) is written only through the 13-argument
+-- app.commit_evidence_segment; the table has forced RLS and no right for a
+-- runtime role (557-evidence-device-utc-offset.sql).
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND ARRAY(SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
+                                         'ductus_identity', 'public']) r
+               WHERE has_table_privilege(r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')) = '{}'
+    AND ARRAY(SELECT p.policyname || ' ' || p.cmd || ' ' || p.roles::text FROM pg_policies p
+      WHERE p.schemaname = 'evidence' AND p.tablename = c.relname)
+      = ARRAY['evidence_device_utc_offset_owner ALL {ductus_evidence}'],
+  'R-169: evidence.device_utc_offset has forced RLS and only the evidence owner has access')
+  FROM pg_class c WHERE c.oid = to_regclass('evidence.device_utc_offset');
+
 -- 1f-quater. REPRO-SESIJE-SRV: the writing sessions of a record (session and
 -- acceptance minute of evidence.segment) are read only through
 -- app.read_replay_sessions; no table and no right on one changes. This
@@ -3642,6 +3656,37 @@ SELECT is_empty(
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_steps_not_received('doc-nema') $$), 1, 9),
   c.outcome, format('OPORAVAK-SLANJA: %s reads the statements of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
+-- 1f-sexies-3. R-169: the UTC offset of the device of a segment
+-- (evidence.device_utc_offset) is read only through
+-- app.read_replay_device_offsets; no table and no right on one changes.
+-- This fixture has no work, so every signed-in actor reads no row; the owner,
+-- the teacher, a stranger and the cut are in 558-replay-device-offsets.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.read_replay_device_offsets(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.replay_device_offset_marks(text,text[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'R-169: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_device_offsets('doc-nema') $$), 1, 9),
+  c.outcome, format('R-169: %s reads the offsets of a missing work: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
@@ -6584,6 +6629,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
   -- OPORAVAK-SLANJA: every actor and case is in 533-evidence-steps-not-received.sql.
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean,integer)'),
   ('app.consume_student_data_export(bytea)'), ('app.course_literature_delete(uuid,uuid)'),
   ('app.course_literature_put(uuid,jsonb,text,text,boolean)'), ('app.course_literature_read(uuid)'),
   ('app.create_qual_code(text,text)'), ('app.create_qual_material(text,text,text)'),

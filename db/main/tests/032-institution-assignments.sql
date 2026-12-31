@@ -413,6 +413,8 @@ ALTER TABLE evidence.lekta_edit DISABLE TRIGGER lekta_edit_no_truncate;
 ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_truncate;
 -- The mark of steps not received before a revision (OPORAVAK-SLANJA) references the revisions and receipts; append only.
 ALTER TABLE evidence.steps_not_received DISABLE TRIGGER steps_not_received_no_truncate;
+-- The UTC offset of the device beside a revision (R-169) references the revisions and receipts; append only.
+ALTER TABLE evidence.device_utc_offset DISABLE TRIGGER device_utc_offset_no_truncate;
 -- The evidence of a team's shared document (NF-S-TIM-DOK-SRV-2) references the work; it is append only.
 ALTER TABLE evidence.team_document DISABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author DISABLE TRIGGER segment_author_no_truncate;
@@ -499,6 +501,7 @@ ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.lekta_edit ENABLE TRIGGER lekta_edit_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.steps_not_received ENABLE TRIGGER steps_not_received_no_truncate;
+ALTER TABLE evidence.device_utc_offset ENABLE TRIGGER device_utc_offset_no_truncate;
 ALTER TABLE evidence.team_document ENABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author ENABLE TRIGGER segment_author_no_truncate;
 ALTER TABLE evidence.team_submission ENABLE TRIGGER team_submission_no_truncate;
