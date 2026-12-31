@@ -230,6 +230,7 @@ it("A04: puni K-4 od stvaranja zadatka i upisa do istog sažetka za studenta i n
       const opened = await call(BORIS, "POST", "/api/v1/evidence/open", {
         assignmentId,
         start: true,
+        maxWorkSchemaVersion: 4,
       });
       expect(opened.status).toBe(200);
       const { documentId, documentHash, evidenceProfileId } = opened.body as {
