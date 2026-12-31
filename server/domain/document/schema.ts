@@ -1096,11 +1096,11 @@ export type TableLook = {
   cellAligns?: TableCellAlign[];
 };
 
-/** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 /** §2.7.1: on what right the picture is used, as the student says it. */
 export const IMAGE_USAGE_RIGHTS = ["own", "licence", "permission", "publicDomain"] as const;
 export type ImageUsageRight = (typeof IMAGE_USAGE_RIGHTS)[number];
 
+/** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
 

@@ -159,7 +159,11 @@ function plainBlockOf(value: unknown): CompareBlock | null {
       return typeof value.tex === "string" ? linesOf(value.tex) : null;
     case "image": {
       const block = linesOf(value.title, value.alt, value.source);
-      if (typeof value.attachmentSha256 === "string") IMAGES.set(block, value.attachmentSha256);
+      const { attachmentSha256, usageRight } = value;
+      if (typeof attachmentSha256 === "string") {
+        // What the student says about the picture is part of it, without becoming its text.
+        IMAGES.set(block, [attachmentSha256, ...(usageRight ? [usageRight] : [])].join("\n"));
+      }
       return block;
     }
     case "pageBreak":
