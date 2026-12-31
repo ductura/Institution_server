@@ -89,12 +89,12 @@ async function fixture(
       async query<R>(sql: string, values?: readonly unknown[]) {
         calls(sql, values);
         statements.push(sql);
-        if (/institution\.work_source(?:s|_records)\(/u.test(sql)) {
+        if (/institution\.work_source(?:s|_records|_entries)\(/u.test(sql)) {
           lists += 1;
           const other = beforeList?.(lists);
           if (other !== undefined) rows = [...rows, other];
           // The list as it was when the read began, however long the read takes.
-          const seen = sql.includes("work_source_records(")
+          const seen = /work_source_(?:records|entries)\(/u.test(sql)
             ? rows
             : rows.filter((row) => row.extended !== true);
           if (listDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, listDelayMs));
@@ -469,7 +469,7 @@ it("re-reads the list under the work's lock for each entry: another session's sa
     expect(statements[0]).toContain(
       "pg_advisory_xact_lock(pg_catalog.hashtextextended('work_source:' || $1::uuid || ':' || app.current_user_id(), 0))",
     );
-    expect(statements[1]).toContain("institution.work_source_records(");
+    expect(statements[1]).toContain("institution.work_source_entries(");
     expect(statements.slice(2).every((sql) => sql.includes("save_work_source("))).toBe(true);
   }
 });

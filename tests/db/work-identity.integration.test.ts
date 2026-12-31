@@ -285,6 +285,7 @@ const ANSWER_THE_LABEL = [
   "teacher.defence-questions.get",
   "teacher.private-notes.get",
   "teacher.reading-progress.get",
+  "teacher.source-guidance-entries.get",
   "teacher.source-guidance-records.get",
   "teacher.source-guidance.get",
   "teacher.studio.get",

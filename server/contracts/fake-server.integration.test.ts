@@ -375,6 +375,7 @@ describe("fake server over HTTP", () => {
     // STE-UPI-1-SRV: teacher.questionnaire-results.post and .delete five each.
     // IDN-1-SRV: institution.study-status.post five.
     // ED-POB-26-SRV: student.work-source-records.put and .import.post five each.
+    // ED-FAK-04-SRV: student.work-source-entries.put five.
     // OC-55: work.interview-question-close.post two (the two wrong lengths); OC-54: work.interview-question-criterion.put two.
     // PODUDARNOST-SRV: work.similarity.post five; PODUDARNOST-IZUZIMANJE-SRV: the exclusion and its restoration five each;
     // PODUDARNOST-POSTAVKE-SRV: teacher.assignment-similarity.put five.
@@ -383,7 +384,7 @@ describe("fake server over HTTP", () => {
     // UVOZ-PREGLED-BEZ-SLIKA-SRV: work.imports.review.post five.
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2213);
+    expect(VECTORS.length - overHttp.length).toBe(2218);
     expect(
       VECTORS.filter(
         (v) =>

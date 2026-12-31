@@ -15,8 +15,10 @@ import {
   isSourceDoi as isWorkSourceDoi,
   isSourceIsbn as isWorkSourceIsbn,
   isSourceType,
+  isWrittenSourceType,
   judgeCandidate,
   missingSourceFields,
+  SOURCE_TYPES_WITHOUT_STYLE_RULE,
   validateSources,
   type Duplicate,
   type DocumentSource,
@@ -61,12 +63,24 @@ export type WorkSourceRecordV5 = {
   readonly updatedAt: string;
 };
 
+/**
+ * ED-FAK-04-SRV, ED-FAK-05-SRV: a source of the list of any type v5 has. `hasStyleRule` is false
+ * for a type the citation styles have no rule for, so its reference follows none.
+ */
+export type WorkSourceEntry = WorkSourceRecordV5 & { readonly hasStyleRule: boolean };
+
 type Refusal = { readonly status: "unauthorized" | "not_found" };
 export type WorkSourceList = { readonly status: "read"; readonly sources: WorkSource[] } | Refusal;
 export type WorkSourceRecordList =
   { readonly status: "read"; readonly sources: WorkSourceRecordV5[] } | Refusal;
 export type WorkSourceRecordSave =
   | { readonly status: "saved"; readonly source: WorkSourceRecordV5 }
+  | Refusal
+  | { readonly status: "invalid_input" };
+export type WorkSourceEntryList =
+  { readonly status: "read"; readonly sources: WorkSourceEntry[] } | Refusal;
+export type WorkSourceEntrySave =
+  | { readonly status: "saved"; readonly source: WorkSourceEntry }
   | Refusal
   | { readonly status: "invalid_input" };
 export type WorkSourceSave =
@@ -89,6 +103,9 @@ const FIELDS =
 const LIST_SQL = `SELECT ${FIELDS} FROM institution.work_sources($1::uuid, $2::uuid)`;
 const RECORDS_SQL = `SELECT ${FIELDS} FROM institution.work_source_records($1::uuid)`;
 const RECORD_SAVE_SQL = `SELECT ${FIELDS} FROM institution.save_work_source_record($1::uuid, $2::jsonb, $3::text, $4::text, $5::boolean, $6::boolean)`;
+// Every type of v5; the two above leave the added ones out and do not write over them.
+const ENTRIES_SQL = `SELECT ${FIELDS} FROM institution.work_source_entries($1::uuid)`;
+const ENTRY_SAVE_SQL = `SELECT ${FIELDS} FROM institution.save_work_source_entry($1::uuid, $2::jsonb, $3::text, $4::text, $5::boolean, $6::boolean)`;
 const SAVE_SQL = `SELECT ${FIELDS} FROM institution.save_work_source($1::uuid, $2::jsonb, $3::text, $4::text, $5::boolean)`;
 const TEACHER_SAVE_SQL = `SELECT ${FIELDS}
   FROM institution.save_teacher_work_source($1::uuid, $2::uuid, $3::jsonb, $4::text, $5::text, $6::text, $7::boolean)`;
@@ -131,14 +148,21 @@ function recordOf(value: unknown): DocumentSource | undefined {
   return errors.length === 0 ? source : undefined;
 }
 
-/** The record checked as one entry of `sources` of a v5 document, or undefined. */
-function recordV5Of(value: unknown): DocumentSourceV5 | undefined {
+/** The record checked as one entry of `sources` of a v5 document, of any type, or undefined. */
+function entryOf(value: unknown): DocumentSourceV5 | undefined {
   if (!isPlainObject(value)) return undefined;
   const errors: ValidationError[] = [];
   const [source] = validateSources([value], errors, 5);
-  // The routes of today's client hold the four types it reads; the added ones (v5 §2.12.1) are
-  // neither saved nor listed here, and the database refuses them on this path too (ZD422).
-  return errors.length === 0 && isSourceType(source?.type) ? source : undefined;
+  return errors.length === 0 ? source : undefined;
+}
+
+/**
+ * The same for the routes that hold the first four types alone: the added ones (v5 §2.12.1) are
+ * neither saved nor listed there, and the database refuses them on that path too (ZD422).
+ */
+function recordV5Of(value: unknown): DocumentSourceV5 | undefined {
+  const source = entryOf(value);
+  return isSourceType(source?.type) ? source : undefined;
 }
 
 type Checked = {
@@ -199,10 +223,11 @@ function sourceOf(row: WorkSourceRow): WorkSource {
  */
 export function heldV5Of(
   row: Pick<WorkSourceRow, "id" | "record" | "doi" | "isbn" | "undated">,
+  check: typeof entryOf = recordV5Of,
 ): Pick<WorkSourceRecordV5, "id" | "record" | "missing"> {
   const held = isPlainObject(row.record) ? { ...row.record } : {};
   if (row.undated === true) delete held.year;
-  const record = recordV5Of({
+  const record = check({
     ...held,
     ...(row.doi === null ? {} : { doi: row.doi }),
     ...(row.isbn === null ? {} : { isbn: row.isbn }),
@@ -213,20 +238,34 @@ export function heldV5Of(
   return { id: record.id, record, missing: missingSourceFields(record) };
 }
 
-function sourceV5Of(row: WorkSourceRow): WorkSourceRecordV5 {
+/** The same for a source of any type, with whether the citation styles have a rule for it. */
+export function heldEntryOf(
+  row: Parameters<typeof heldV5Of>[0],
+): Pick<WorkSourceEntry, "id" | "record" | "missing" | "hasStyleRule"> {
+  const held = heldV5Of(row, entryOf);
+  return { ...held, hasStyleRule: !SOURCE_TYPES_WITHOUT_STYLE_RULE.includes(held.record.type) };
+}
+
+function listedOf<Held>(
+  row: WorkSourceRow,
+  held: Held,
+): Held & Pick<WorkSourceRecordV5, "requirement" | "createdAt" | "updatedAt"> {
   const { requirement } = row;
   if (requirement !== null && requirement !== "recommended" && requirement !== "required") {
     throw new Error("invalid work source row");
   }
   return {
-    ...heldV5Of(row),
+    ...held,
     requirement,
     createdAt: instantOf(row.createdAt),
     updatedAt: instantOf(row.updatedAt),
   };
 }
 
-/** What RECORD_SAVE_SQL takes for a checked v5 record; one v2 can hold too is not extended. */
+const sourceV5Of = (row: WorkSourceRow): WorkSourceRecordV5 => listedOf(row, heldV5Of(row));
+const sourceEntryOf = (row: WorkSourceRow): WorkSourceEntry => listedOf(row, heldEntryOf(row));
+
+/** What RECORD_SAVE_SQL and ENTRY_SAVE_SQL take for a checked v5 record; one v2 can hold too is not extended. */
 function recordParams(assignmentId: string, checked: DocumentSourceV5): unknown[] {
   const { doi = null, isbn = null, ...record } = checked;
   const extended = recordOf(record) === undefined;
@@ -280,7 +319,8 @@ export function createWorkSources(withActor: WithActor) {
   /**
    * SRV-LIT-UVOZ-ATOM: in one transaction under the list's lock the list is read again, the
    * candidate is checked against it for a repeat (DOI, else title) and for the bound, and only a
-   * new one that fits is saved. Two imports of the same work, from any session or server instance,
+   * new one that fits is saved. The list is that of every type, so the source a duplicate names (`of`)
+   * may be one the older routes leave out. Two imports of the same work, from any session or server instance,
    * so never both save one source, and the bound holds at commit.
    */
   async function importOne<Source>(
@@ -294,8 +334,8 @@ export function createWorkSources(withActor: WithActor) {
     try {
       return await withActor(token, async (tx): Promise<Import<Source>> => {
         await tx.query(IMPORT_LOCK_SQL, [assignmentId]);
-        const listed = await tx.query<WorkSourceRow>(RECORDS_SQL, [assignmentId]);
-        const existing = listed.rows.map(sourceV5Of);
+        const listed = await tx.query<WorkSourceRow>(ENTRIES_SQL, [assignmentId]);
+        const existing = listed.rows.map(sourceEntryOf);
         if (existing.some((source) => source.id === candidate.id))
           throw new Error("import candidate id already in the list");
         const verdict = judgeCandidate(
@@ -331,6 +371,26 @@ export function createWorkSources(withActor: WithActor) {
         if (rows.length !== 1 || typeof removed !== "boolean")
           throw new Error("unconfirmed work source removal");
         return { status: removed ? "removed" : "absent" };
+      });
+    } catch (error) {
+      const refusal = refusalOf(codeOf(error));
+      if (refusal !== undefined) return refusal;
+      throw error;
+    }
+  }
+
+  /** Every source of the caller's own work that `sql` lists. */
+  async function listOwn<Source>(
+    token: string,
+    assignmentId: string,
+    sql: string,
+    read: (row: WorkSourceRow) => Source,
+  ): Promise<{ readonly status: "read"; readonly sources: Source[] } | Refusal> {
+    if (!isId(assignmentId)) return { status: "not_found" };
+    try {
+      return await withActor(token, async (tx) => {
+        const { rows } = await tx.query<WorkSourceRow>(sql, [assignmentId]);
+        return { status: "read", sources: rows.map(read) };
       });
     } catch (error) {
       const refusal = refusalOf(codeOf(error));
@@ -406,22 +466,14 @@ export function createWorkSources(withActor: WithActor) {
       );
     },
     /**
-     * Every source of the caller's own work as v5 holds it, those `list` leaves out included
-     * (an incomplete one, or one with a field only v5 has).
+     * Every source of the caller's own work of the first four types as v5 holds it, those `list`
+     * leaves out included (an incomplete one, or one with a field only v5 has).
      */
-    async listRecords(token: string, assignmentId: string): Promise<WorkSourceRecordList> {
-      if (!isId(assignmentId)) return { status: "not_found" };
-      try {
-        return await withActor(token, async (tx) => {
-          const { rows } = await tx.query<WorkSourceRow>(RECORDS_SQL, [assignmentId]);
-          return { status: "read", sources: rows.map(sourceV5Of) };
-        });
-      } catch (error) {
-        const refusal = refusalOf(codeOf(error));
-        if (refusal !== undefined) return refusal;
-        throw error;
-      }
-    },
+    listRecords: (token: string, assignmentId: string): Promise<WorkSourceRecordList> =>
+      listOwn(token, assignmentId, RECORDS_SQL, sourceV5Of),
+    /** ED-FAK-04-SRV: every source of the caller's own work, whatever its type. */
+    listEntries: (token: string, assignmentId: string): Promise<WorkSourceEntryList> =>
+      listOwn(token, assignmentId, ENTRIES_SQL, sourceEntryOf),
     /**
      * The student of the work adds or changes an own source given as v5 holds it. One that v2
      * can hold too is stored as before, so `list` still reads it.
@@ -438,6 +490,25 @@ export function createWorkSources(withActor: WithActor) {
         recordParams(input.assignmentId, checked),
         checked.id,
         sourceV5Of,
+      );
+    },
+    /**
+     * ED-FAK-04-SRV: the same for a source of any type. One the web does not read yet
+     * (`SOURCE_TYPES_NOT_WRITTEN`) is refused, as in the text of a work.
+     */
+    async saveEntry(
+      token: string,
+      input: { readonly assignmentId: string; readonly record: unknown },
+    ): Promise<WorkSourceEntrySave> {
+      const checked = entryOf(input.record);
+      if (checked === undefined || !isWrittenSourceType(checked.type) || !isId(input.assignmentId))
+        return { status: "invalid_input" };
+      return save(
+        token,
+        ENTRY_SAVE_SQL,
+        recordParams(input.assignmentId, checked),
+        checked.id,
+        sourceEntryOf,
       );
     },
     /** A teacher of the work adds or changes a recommended or required source. */

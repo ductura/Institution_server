@@ -100,6 +100,11 @@ export {
   WorkSourceRecordV5,
   WorkSourceV5,
 } from "./student-sources.ts";
+export {
+  studentSourceEntriesRoutes,
+  WorkSourceEntry,
+  WorkSourceEntryRecord,
+} from "./student-source-entries.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {
   SourceAnnotation,

@@ -19,10 +19,14 @@ export {
 } from "./existence.ts";
 export {
   createWorkSources,
+  heldEntryOf,
   heldV5Of,
   isWorkSourceDoi,
   isWorkSourceIsbn,
   type WorkSource,
+  type WorkSourceEntry,
+  type WorkSourceEntryList,
+  type WorkSourceEntrySave,
   type WorkSourceImport,
   type WorkSourceRecordImport,
   type WorkSourceInput,
