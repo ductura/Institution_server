@@ -68,6 +68,7 @@ import {
 } from "./validate-image-v4.ts";
 import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
 import { validateLayout } from "./validate-layout-v5.ts";
+import { validateFormulaMacros } from "./validate-macros-v5.ts";
 import { validateSection } from "./validate-section-v5.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
@@ -87,7 +88,16 @@ export type RichValidationOutcome =
 
 type Raw = Record<string, unknown>;
 
-const DOCUMENT_FIELDS = new Set(["schemaVersion", "nodes", "sources", "cover"]);
+const DOCUMENT_FIELDS_V4: ReadonlySet<string> = new Set([
+  "schemaVersion",
+  "nodes",
+  "sources",
+  "cover",
+]);
+const DOCUMENT_FIELDS: ReadonlyMap<RichSchemaVersion, ReadonlySet<string>> = new Map([
+  [DOCUMENT_SCHEMA_VERSION_V4, DOCUMENT_FIELDS_V4],
+  [DOCUMENT_SCHEMA_VERSION_V5, new Set([...DOCUMENT_FIELDS_V4, "formulaMacros"])],
+]);
 const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["paragraph", new Set(["type", "id", "children", "variantGroup"])],
   ["heading", new Set(["type", "id", "level", "children"])],
@@ -170,7 +180,8 @@ export function validateRichDocument(
     return { ok: false, errors: [{ path: "$", code: "DOCUMENT_NOT_OBJECT" }] };
   }
   const errors: ValidationError[] = [];
-  checkUnknownFields(doc, DOCUMENT_FIELDS, "$", errors);
+  const fields = DOCUMENT_FIELDS.get(version)!;
+  checkUnknownFields(doc, fields, "$", errors);
   if (doc.schemaVersion !== version) {
     errors.push({ path: "$.schemaVersion", code: "SCHEMA_VERSION_INVALID" });
   }
@@ -180,6 +191,11 @@ export function validateRichDocument(
     version,
   );
   const cover = Object.hasOwn(doc, "cover") ? validateCover(doc.cover, errors) : null;
+  // v5 §2.25: in v4 the field is UNKNOWN_FIELD above.
+  const formulaMacros =
+    fields.has("formulaMacros") && Object.hasOwn(doc, "formulaMacros")
+      ? validateFormulaMacros(doc.formulaMacros, errors)
+      : null;
   if (!Array.isArray(doc.nodes)) {
     errors.push({ path: "$.nodes", code: "NODES_NOT_ARRAY" });
     return { ok: false, errors };
@@ -199,7 +215,13 @@ export function validateRichDocument(
   // Every field and mark of v5 was refused above under v4, so the nodes are of `version`.
   return {
     ok: true,
-    doc: { schemaVersion: version, nodes, sources, ...(cover ? { cover } : {}) } as RichDocument,
+    doc: {
+      schemaVersion: version,
+      nodes,
+      sources,
+      ...(cover ? { cover } : {}),
+      ...(formulaMacros ? { formulaMacros } : {}),
+    } as RichDocument,
   };
 }
 

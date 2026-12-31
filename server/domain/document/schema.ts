@@ -1027,6 +1027,27 @@ export type TableLook = {
   note?: string;
 };
 
+/** The macros of the formulas of a work (v5 §2.25): how many, and the bounds of one. */
+export const MAX_FORMULA_MACROS = 100;
+export const MAX_FORMULA_MACRO_NAME_LETTERS = 32;
+export const MAX_FORMULA_MACRO_ARGS = 9;
+export const MAX_FORMULA_MACRO_BODY_CODE_POINTS = 500;
+/**
+ * The commands no macro may call or be named after: those that define others,
+ * change how text is read, or reach a file, an address or the page around the
+ * formula. A closed list, without the leading backslash.
+ */
+export const REFUSED_MACRO_COMMANDS = [
+  ...["def", "edef", "gdef", "xdef", "let", "futurelet", "global", "long", "outer"],
+  ...["newcommand", "renewcommand", "providecommand", "newenvironment", "renewenvironment"],
+  ...["DeclareMathOperator", "DeclareRobustCommand", "DeclarePairedDelimiter"],
+  ...["csname", "endcsname", "expandafter", "noexpand", "makeatletter", "makeatother"],
+  ...["catcode", "char", "verb", "special", "directlua", "require", "usepackage"],
+  ...["input", "include", "immediate", "openin", "openout", "read", "write"],
+  ...["href", "url", "includegraphics", "htmlClass", "htmlData", "htmlId", "htmlStyle"],
+] as const;
+export type FormulaMacro = { name: string; args: number; body: string };
+
 /** The chart kinds of an image made from a table (v5 §2.7). */
 export const CHART_KINDS = ["bar", "line"] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
@@ -1154,4 +1175,5 @@ export type CanonicalDocumentV5 = {
   nodes: DocumentNodeV5[];
   sources: DocumentSourceV5[];
   cover?: DocumentCover;
+  formulaMacros?: FormulaMacro[];
 };

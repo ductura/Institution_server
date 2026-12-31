@@ -45,7 +45,12 @@ import {
   MAX_ROW_HEIGHT_PT,
   ORDERED_LIST_STYLES,
   MIN_COLUMN_WIDTH,
+  MAX_FORMULA_MACROS,
+  MAX_FORMULA_MACRO_ARGS,
+  MAX_FORMULA_MACRO_BODY_CODE_POINTS,
+  MAX_FORMULA_MACRO_NAME_LETTERS,
   MAX_TABLE_NOTE_CODE_POINTS,
+  REFUSED_MACRO_COMMANDS,
   MIN_TABLE_COLUMN_PERCENT,
   MIN_TABLE_WIDTH_PERCENT,
   TABLE_ALIGNS,
@@ -82,6 +87,13 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.maxRowHeightPt).toBe(MAX_ROW_HEIGHT_PT);
     expect(DOCUMENT_FORMAT_V5.tableLineStyles).toEqual(TABLE_LINE_STYLES);
     expect(DOCUMENT_FORMAT_V5.maxTableNoteCodePoints).toBe(MAX_TABLE_NOTE_CODE_POINTS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacros).toBe(MAX_FORMULA_MACROS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacroNameLetters).toBe(MAX_FORMULA_MACRO_NAME_LETTERS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacroArgs).toBe(MAX_FORMULA_MACRO_ARGS);
+    expect(DOCUMENT_FORMAT_V5.maxFormulaMacroBodyCodePoints).toBe(
+      MAX_FORMULA_MACRO_BODY_CODE_POINTS,
+    );
+    expect(DOCUMENT_FORMAT_V5.refusedMacroCommands).toEqual(REFUSED_MACRO_COMMANDS);
     expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments).toEqual(CELL_VERTICAL_ALIGNS);
     // The whole table takes any but the first, which is what absence means.

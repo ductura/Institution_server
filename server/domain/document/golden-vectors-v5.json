@@ -1897,6 +1897,34 @@
       },
       "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a2250726564676f766f72222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c6576656c223a312c2273656374696f6e223a7b22666f6f74657273223a7b2264656661756c74223a7b2263656e746572223a5b7b2274657874223a22537472616e69636120222c2274797065223a2274657874227d2c7b2274797065223a22706167654e756d626572227d2c7b2274657874223a22206f6420222c2274797065223a2274657874227d2c7b2274797065223a2270616765436f756e74227d5d7d7d2c22677574746572223a323236382c2268656164657273223a7b2264656661756c74223a7b226c656674223a5b7b2274797065223a2263686170746572227d5d2c227269676874223a5b7b2274657874223a22497a6d69c5a16c6a656e20726164222c2274797065223a2274657874227d5d7d2c226576656e223a7b226c656674223a5b7b2274797065223a22706167654e756d626572227d5d7d2c226669727374223a7b7d7d2c226f7269656e746174696f6e223a22706f727472616974222c22706167654e756d626572696e67223a7b22666f726d6174223a226c6f776572526f6d616e222c227374617274223a337d7d2c2274797065223a2268656164696e67227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a2255766f64222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c6576656c223a312c2273656374696f6e223a7b22666f6f74657273223a7b7d2c22677574746572223a302c226f7269656e746174696f6e223a226c616e647363617065222c22706167654e756d626572696e67223a7b22666f726d6174223a22646563696d616c222c227374617274223a317d7d2c2274797065223a2268656164696e67227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a225072696c6f7a69222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303033222c226c6576656c223a322c2273656374696f6e223a7b22706167654e756d626572696e67223a7b22666f726d6174223a227570706572526f6d616e227d7d2c2274797065223a2268656164696e67227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
       "sha256": "8751a1b6ce7a692c18bea72ffadd54d16499c969b61111b3e1dd423489d96f8e"
+    },
+    {
+      "name": "v5-formula-macros",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          },
+          {
+            "name": "\\norm",
+            "args": 1,
+            "body": "\\left\\| #1 \\right\\|"
+          }
+        ]
+      },
+      "utf8Hex": "7b22666f726d756c614d6163726f73223a5b7b2261726773223a302c22626f6479223a225c5c6d61746862627b527d222c226e616d65223a225c5c52227d2c7b2261726773223a312c22626f6479223a225c5c6c6566745c5c7c202331205c5c72696768745c5c7c222c226e616d65223a225c5c6e6f726d227d5d2c226e6f646573223a5b7b226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c22746578223a225c5c6e6f726d7b787d205c5c696e205c5c52222c2274797065223a22666f726d756c61227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "4e07981cd98ecd85e86cbda6eca953aa736eb3c2347e0871b9f360518afb63a6"
     }
   ],
   "rejectedDocumentsV5": [
@@ -3621,6 +3649,141 @@
         ]
       },
       "errors": [["$.nodes[0].note", "TABLE_NOTE_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macros-empty",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": []
+      },
+      "errors": [["$.formulaMacros", "FORMULA_MACROS_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-twice",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          },
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[1].name", "FORMULA_MACRO_NAME_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-without-args",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "body": "x"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[0].args", "FORMULA_MACRO_ARGS_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-calls-another",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          },
+          {
+            "name": "\\Rn",
+            "args": 0,
+            "body": "\\R^n"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[1].body", "FORMULA_MACRO_BODY_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-defines",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\def\\S{x}"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[0].body", "FORMULA_MACRO_BODY_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-argument-beyond-args",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\f",
+            "args": 1,
+            "body": "#1+#2"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[0].body", "FORMULA_MACRO_BODY_INVALID"]]
     }
   ],
   "rejectedAsV4": [
@@ -4101,6 +4264,28 @@
         ["$.nodes[0].lineStyle", "UNKNOWN_FIELD"],
         ["$.nodes[0].note", "UNKNOWN_FIELD"]
       ]
+    },
+    {
+      "name": "v4-formula-macros",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros", "UNKNOWN_FIELD"]]
     }
   ]
 }

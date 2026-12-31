@@ -59,6 +59,7 @@ import {
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   type DocumentCover,
+  type FormulaMacro,
   type DocumentSource,
   type DocumentSourceV5,
   type HeadingLevel,
@@ -74,6 +75,7 @@ import {
 import type { ValidationError, ValidationErrorCode } from "./validate.ts";
 import { validateSources } from "./validate-sources.ts";
 import { validateCover } from "./validate-image-v4.ts";
+import { validateFormulaMacros } from "./validate-macros-v5.ts";
 import { TABLE_ADDED_FIELDS_V5 } from "./validate-table-v4.ts";
 import { validateRichDocument } from "./validate-v4.ts";
 
@@ -1216,6 +1218,12 @@ export type EditStepCoverSet = {
   removedSha256?: string;
   stepType: "coverSet";
 };
+/** Sets the whole `formulaMacros` of a document v5 or, without them, removes the list (v5 §9). */
+export type EditStepFormulaMacrosSet = {
+  formulaMacros?: FormulaMacro[];
+  removedSha256?: string;
+  stepType: "formulaMacrosSet";
+};
 /** The steps of a rich format (v4, v5) over its own slice and mark. */
 type EditStepRichOf<Slice, StepMark, Source = DocumentSource> =
   | {
@@ -1261,7 +1269,8 @@ export type EditStepSliceV5 = {
   openEnd?: 1 | 2;
   openStart?: 1 | 2;
 };
-export type EditStepV5 = EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5>;
+export type EditStepV5 =
+  EditStepRichOf<EditStepSliceV5, EditStepMarkV5, DocumentSourceV5> | EditStepFormulaMacrosSet;
 export type EditStepsV5Result =
   { ok: true; steps: EditStepV5[] } | { ok: false; code: EditStepRejection; path: string };
 
@@ -1872,6 +1881,27 @@ function coverSetStep(value: unknown, path: string, budget: Budget): EditStepV5 
   };
 }
 
+/** As `coverSetStep`, for the macros of a document v5. */
+function formulaMacrosSetStep(value: unknown, path: string, budget: Budget): EditStepV5 {
+  const own = fields(value, path, ["stepType"], ["formulaMacros", "removedSha256"]);
+  const hash =
+    "removedSha256" in own ? removedHash(own.removedSha256, `${path}.removedSha256`) : null;
+  let formulaMacros: FormulaMacro[] | null = null;
+  if ("formulaMacros" in own) {
+    spend(budget, MIN_OBJECT_BYTES, `${path}.formulaMacros`);
+    const errors: ValidationError[] = [];
+    formulaMacros = validateFormulaMacros(own.formulaMacros, errors);
+    if (formulaMacros === null) {
+      reject("invalid_value", `${path}${errors[0]!.path.slice("$".length)}`);
+    }
+  }
+  return {
+    ...(formulaMacros === null ? {} : { formulaMacros }),
+    ...(hash === null ? {} : { removedSha256: hash }),
+    stepType: "formulaMacrosSet",
+  };
+}
+
 function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
   if (!isPlainObject(value)) {
     reject("not_object", path);
@@ -1894,6 +1924,11 @@ function stepShapeV4(value: unknown, path: string, budget: Budget): EditStepV5 {
       return sourceRemoveStep(value, path) as EditStepV5;
     case "coverSet":
       return coverSetStep(value, path, budget);
+    case "formulaMacrosSet":
+      // v5 §9: v4 has no such field, so no such step either.
+      return budget.version === 5
+        ? formulaMacrosSetStep(value, path, budget)
+        : unknownStep(value, path);
     default:
       return unknownStep(value, path);
   }

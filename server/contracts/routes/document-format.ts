@@ -40,6 +40,13 @@ export type DocumentFormatV5 = {
   readonly columnAlignments: readonly string[];
   /** Where the text of a cell stands; the whole table takes any but the first, which is what absence means. */
   readonly cellVerticalAlignments: readonly string[];
+  /** `formulaMacros` of the work: how many, the letters of a name, the arguments, the longest body. */
+  readonly maxFormulaMacros: number;
+  readonly maxFormulaMacroNameLetters: number;
+  readonly maxFormulaMacroArgs: number;
+  readonly maxFormulaMacroBodyCodePoints: number;
+  /** The commands no macro may call or be named after, without the leading backslash. */
+  readonly refusedMacroCommands: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
   /** The fields every source must have; all others may be absent (ED-POB-26-SRV). */
@@ -123,6 +130,10 @@ const KEYS = [
   "markOrder",
   "maxCitationAffixCodePoints",
   "maxCitationAlso",
+  "maxFormulaMacroArgs",
+  "maxFormulaMacroBodyCodePoints",
+  "maxFormulaMacroNameLetters",
+  "maxFormulaMacros",
   "maxImageAltCodePoints",
   "maxListStart",
   "maxParagraphIndent",
@@ -143,6 +154,7 @@ const KEYS = [
   "pageOrientations",
   "paragraphAlignments",
   "paragraphDefinitions",
+  "refusedMacroCommands",
   "schemaVersion",
   "sectionFields",
   "sectionPages",
@@ -178,9 +190,13 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
       new Set(list).size === list.length;
     return ok ? Object.freeze([...(list as string[])]) : fail(key);
   };
-  const names = (list: unknown, key: string): readonly string[] =>
+  const names = (
+    list: unknown,
+    key: string,
+    form = /^[a-z]+(?:[A-Z][a-z]+)*$/u,
+  ): readonly string[] =>
     Array.isArray(list) &&
-    list.every((name) => typeof name === "string" && /^[a-z]+(?:[A-Z][a-z]+)*$/u.test(name)) &&
+    list.every((name) => typeof name === "string" && form.test(name)) &&
     new Set(list).size === list.length
       ? Object.freeze([...(list as string[])])
       : fail(key);
@@ -252,6 +268,11 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxTableNoteCodePoints: count("maxTableNoteCodePoints", 1),
     columnAlignments: words("columnAlignments"),
     cellVerticalAlignments: words("cellVerticalAlignments"),
+    maxFormulaMacros: count("maxFormulaMacros", 1),
+    maxFormulaMacroNameLetters: count("maxFormulaMacroNameLetters", 1),
+    maxFormulaMacroArgs: count("maxFormulaMacroArgs", 1),
+    maxFormulaMacroBodyCodePoints: count("maxFormulaMacroBodyCodePoints", 1),
+    refusedMacroCommands: names(value.refusedMacroCommands, "refusedMacroCommands", /^[A-Za-z]+$/u),
     chartKinds: words("chartKinds"),
     sourceRequired: names(value.sourceRequired, "sourceRequired"),
     sourceOptional: names(value.sourceOptional, "sourceOptional"),
