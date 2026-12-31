@@ -18,4 +18,4 @@ Testovi grade izmišljene pakete u memoriji (`fixtures.test-support.ts`); u repo
 
 **Izostavljeno oblikovanje (UVOZ-IZOSTAVLJENO-SRV):** `formatting.ts` uz `withLists` broji po vrsti oblikovanje kojeg nema ni u sadržaju pregleda ni u dokumentu v2 koji sprema `work.imports.post` (`formattingOmitted`); sadržaj, `omitted` i manifest ne mijenja. Vrste su u [import-preview-v4](../../../docs/contracts/import-preview-v4.md).
 
-**Krug Ductura → Word → Ductura (WORD-KRUG):** uz `withLists` uvoz čita precrtano, eksponent i indeks teksta te poravnanje i uvlaku odlomka u tijelu rada; `server/http/import/word-roundtrip.test.ts` provjerava da izvoz pa uvoz daje iste odlomke.
+**Krug Ductura → Word → Ductura (WORD-KRUG):** uz `withLists` `readDocxV4` čita precrtano, eksponent i indeks teksta te poravnanje i uvlaku odlomka u tijelu rada (rute pregleda ih zasad ne šalju jer ih oblik njihova odgovora nema, nego ih broje kao izostavljene); `server/http/import/word-roundtrip.test.ts` provjerava da izvoz pa uvoz daje iste odlomke.
