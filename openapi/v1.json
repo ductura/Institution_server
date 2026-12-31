@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.547.0",
+    "version": "1.550.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -253196,7 +253196,7 @@
                     },
                     "comments": {
                       "maxItems": 200,
-                      "description": "Since API 1.547.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
+                      "description": "Since API 1.550.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
                       "type": "array",
                       "items": {
                         "additionalProperties": false,
@@ -253227,7 +253227,7 @@
                     },
                     "commentsUnread": {
                       "maxItems": 4,
-                      "description": "Since API 1.547.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
+                      "description": "Since API 1.550.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
                       "type": "array",
                       "items": {
                         "additionalProperties": false,
@@ -254877,7 +254877,7 @@
                     },
                     "comments": {
                       "maxItems": 200,
-                      "description": "Since API 1.547.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
+                      "description": "Since API 1.550.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
                       "type": "array",
                       "items": {
                         "additionalProperties": false,
@@ -254908,7 +254908,7 @@
                     },
                     "commentsUnread": {
                       "maxItems": 4,
-                      "description": "Since API 1.547.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
+                      "description": "Since API 1.550.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
                       "type": "array",
                       "items": {
                         "additionalProperties": false,
@@ -256507,7 +256507,7 @@
                     },
                     "comments": {
                       "maxItems": 200,
-                      "description": "Since API 1.547.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
+                      "description": "Since API 1.550.0: the open comments of the DOCX, in the order of the text, those without a block last. Without the author, the initials and the date, and not stored. Absent for a PDF and from an older server.",
                       "type": "array",
                       "items": {
                         "additionalProperties": false,
@@ -256538,7 +256538,7 @@
                     },
                     "commentsUnread": {
                       "maxItems": 4,
-                      "description": "Since API 1.547.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
+                      "description": "Since API 1.550.0: the comments of the DOCX not in comments, by reason, each at most once: without text, past a bound of the list or of a text, a reply, or marked as resolved in Word. Absent for a PDF and from an older server.",
                       "type": "array",
                       "items": {
                         "additionalProperties": false,
