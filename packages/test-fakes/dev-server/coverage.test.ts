@@ -939,6 +939,15 @@ const PARAGRAPH_NOTE_STEP: Step = {
     paragraphId: randomUUID(),
   },
 };
+// R-3: a note on one step of the replay.
+const STEP_NOTE_STEP: Step = {
+  ...NOTE_STEP,
+  body: {
+    text: "Bilješka uz korak reprodukcije.",
+    anchor: null,
+    step: { eventId: `step-note/${"0a1b2c3d".repeat(8)}/42/3` },
+  },
+};
 // SRV-PREDANO-2: a teacher's own question for the defence.
 const DEFENCE_QUESTION_STEP: Step = {
   path: `/api/v1/teacher/works/${IDS.document}/defence-questions`,
@@ -5492,7 +5501,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.teacher-notes.get": {
-    before: [NOTE_STEP, PARAGRAPH_NOTE_STEP],
+    before: [NOTE_STEP, PARAGRAPH_NOTE_STEP, STEP_NOTE_STEP],
     request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
   },
   "work.teacher-notes.post": { request: NOTE_STEP },

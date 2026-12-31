@@ -13,6 +13,9 @@
 // (paragraphId) or a comment thread of the work (threadId). The edge refuses a
 // body with more than one place (422) before the port; whether the thread is
 // one of this work the caller can see is the RPC's (422 for every other).
+//
+// R-3: or on one step of the replay (step.eventId), the fourth of the places.
+// A note in the answer has step only when it stands on one.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -51,12 +54,14 @@ type NoteBody = {
   anchor: Record<string, unknown> | null;
   paragraphId?: string | null;
   threadId?: string | null;
+  step?: { eventId: string };
 };
 
-/** At most one of anchor, paragraphId and threadId; none is the work as a whole. */
+/** At most one of anchor, paragraphId, threadId and step; none is the work as a whole. */
 const onePlace = (body: NoteBody) =>
-  [body.anchor, body.paragraphId ?? null, body.threadId ?? null].filter((v) => v !== null).length <=
-  1;
+  [body.anchor, body.paragraphId ?? null, body.threadId ?? null, body.step ?? null].filter(
+    (v) => v !== null,
+  ).length <= 1;
 
 /** Answers a closed refusal of the port with its status and problem code. */
 function refusalOf(response: ServerResponse, status: Status): void {
@@ -147,6 +152,7 @@ export function createTeacherNotesRoutes(notes: TeacherNotes): Route[] {
               anchor: note.anchor,
               paragraphId: note.paragraphId,
               threadId: note.threadId,
+              ...(note.eventId === null ? {} : { step: { eventId: note.eventId } }),
               createdAt: note.createdAt,
             })),
           });
@@ -168,7 +174,11 @@ export function createTeacherNotesRoutes(notes: TeacherNotes): Route[] {
             scope.documentId,
             body.text,
             body.anchor,
-            { paragraphId: body.paragraphId ?? null, threadId: body.threadId ?? null },
+            {
+              paragraphId: body.paragraphId ?? null,
+              threadId: body.threadId ?? null,
+              eventId: body.step?.eventId ?? null,
+            },
           );
           if (answer.status === "created") {
             return sendJson(response, 201, { id: answer.id, createdAt: answer.createdAt });
