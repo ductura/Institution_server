@@ -24,7 +24,7 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pipeline } from "node:stream/promises";
+import { finished, pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -137,7 +137,24 @@ export function ephemeralEncryptor(): Encryptor {
       );
     },
     async decrypt(source, plain) {
-      await pipeline(createReadStream(source), createDecipheriv("aes-256-ctr", key, iv), plain);
+      // As in the age adapter: when pg_restore stops early and closes its
+      // input, the rest is dropped and the restore reports its own failure.
+      const decipher = createDecipheriv("aes-256-ctr", key, iv);
+      const stop = (): void => {
+        decipher.unpipe(plain);
+        decipher.resume();
+      };
+      plain.on("error", stop);
+      plain.once("close", stop);
+      const read = pipeline(createReadStream(source), decipher);
+      const drained = finished(decipher);
+      decipher.pipe(plain);
+      try {
+        await Promise.all([read, drained]);
+      } catch (error) {
+        plain.end();
+        throw error;
+      }
     },
   };
 }

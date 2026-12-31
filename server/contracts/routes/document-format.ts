@@ -68,6 +68,8 @@ export type DocumentFormatV5 = {
   readonly citationAddedFields: readonly string[];
   /** The `locatorKind` of a cited source. */
   readonly citationLocatorKinds: readonly string[];
+  /** The `purpose` of a cited source (R-190). */
+  readonly citationPurposes: readonly string[];
   /** Longest `prefix` and `suffix` of a cited source, in code points. */
   readonly maxCitationAffixCodePoints: number;
   /** The most sources in `also`, beside the first. */
@@ -116,6 +118,7 @@ const KEYS = [
   "chartKinds",
   "citationAddedFields",
   "citationLocatorKinds",
+  "citationPurposes",
   "colors",
   "columnAlignments",
   "columnWidthUnit",
@@ -284,6 +287,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxSourceTranslators: count("maxSourceTranslators", 1),
     citationAddedFields: names(value.citationAddedFields, "citationAddedFields"),
     citationLocatorKinds: words("citationLocatorKinds"),
+    citationPurposes: words("citationPurposes"),
     maxCitationAffixCodePoints: count("maxCitationAffixCodePoints", 1),
     maxCitationAlso: count("maxCitationAlso", 1),
     colors: record("colors", shades),

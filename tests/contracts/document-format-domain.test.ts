@@ -12,6 +12,7 @@ import {
   CHART_KINDS,
   CITATION_ADDED_FIELDS_V5,
   CITATION_LOCATOR_KINDS,
+  CITATION_PURPOSES,
   COLUMN_WIDTH_UNIT,
   DOCUMENT_COLORS,
   DOCUMENT_COLOR_HEX,
@@ -92,6 +93,7 @@ describe("document/format-v5.json and the domain", () => {
     const format = DOCUMENT_FORMAT_V5;
     expect(format.citationAddedFields).toEqual(CITATION_ADDED_FIELDS_V5);
     expect(format.citationLocatorKinds).toEqual(CITATION_LOCATOR_KINDS);
+    expect(format.citationPurposes).toEqual(CITATION_PURPOSES);
     expect(format.maxCitationAffixCodePoints).toBe(MAX_CITATION_AFFIX_CODE_POINTS);
     expect(format.maxCitationAlso).toBe(MAX_CITATION_ALSO);
     const sourceId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
@@ -109,6 +111,7 @@ describe("document/format-v5.json and the domain", () => {
       }).ok;
     for (const locatorKind of format.citationLocatorKinds)
       expect(citing({ locatorKind }), locatorKind).toBe(true);
+    for (const purpose of format.citationPurposes) expect(citing({ purpose }), purpose).toBe(true);
     for (const field of ["prefix", "suffix"]) {
       expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints) })).toBe(true);
       expect(citing({ [field]: "č".repeat(format.maxCitationAffixCodePoints + 1) })).toBe(false);

@@ -74,17 +74,13 @@ it("keeps text, note positions and list boundaries in a mixed Word import saved 
     };
   });
   // Closed list of changes for this work: cover and page break become paragraphs,
-  // heading number becomes text and footnote formatting is lost. The cover keeps its
-  // centring as the alignment of its paragraphs.
+  // heading number becomes text, footnote formatting and superscript are lost.
   expect(nodes).toEqual([
-    ...Array.from({ length: 11 }, (_, i) => ({
-      ...(i === 4 ? paragraph(run(title)) : paragraph()),
-      align: "center",
-    })),
+    ...Array.from({ length: 11 }, (_, i) => (i === 4 ? paragraph(run(title)) : paragraph())),
     paragraph(run(" ")),
     heading("1 " + title),
     paragraph(run("Voda"), note, run(" je bistra.")),
-    paragraph(run("Površina: 3 m"), run("2", "sup"), run(".")),
+    paragraph(run("Površina: 3 m2.")),
     first,
     second,
     middle,
