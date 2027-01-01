@@ -44,7 +44,7 @@ export function seqField(
 export function bookmark(anchor: string | undefined, inner: string): string {
   if (anchor === undefined) return inner;
   const id = anchor.startsWith("_Chapter")
-    ? 200000 + Number(anchor.slice("_Chapter".length))
+    ? 300000 + Number(anchor.slice("_Chapter".length))
     : 100000 + Number(anchor.slice("_Ref".length));
   return `<w:bookmarkStart w:id="${id}" w:name="${anchor}"/>${inner}<w:bookmarkEnd w:id="${id}"/>`;
 }
