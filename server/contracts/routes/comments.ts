@@ -622,6 +622,12 @@ const StructuredChangeBlock = Type.Union([
     /** v5 §2.25 and §2.26: absent means every line, and no text under the table. */
     lineStyle: Type.Optional(Type.Literal("noVertical")),
     note: Type.Optional(Type.String()),
+    /** v5 §2.30: the formulas whose values stand in the cells. */
+    cellFormulas: Type.Optional(
+      Type.Array(closed({ column: TableCellIndex, formula: Type.String(), row: TableCellIndex }), {
+        minItems: 1,
+      }),
+    ),
     cellFills: Type.Optional(
       Type.Array(
         closed({
@@ -649,6 +655,17 @@ const StructuredChangeBlock = Type.Union([
     text: Type.String(),
     language: Type.Optional(Type.String()),
     caption: Type.Optional(Type.String()),
+    highlightLines: Type.Optional(Type.Array(closed({ from: Type.Integer(), to: Type.Integer() }))),
+    origin: Type.Optional(
+      closed({
+        fileName: Type.Optional(Type.String()),
+        fromLine: Type.Integer(),
+        toLine: Type.Integer(),
+      }),
+    ),
+    role: Type.Optional(
+      Type.Union([Type.Literal("output"), Type.Literal("before"), Type.Literal("after")]),
+    ),
     change: StructuredChange,
     blockId: BlockId,
   }),
