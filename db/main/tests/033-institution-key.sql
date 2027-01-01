@@ -124,6 +124,8 @@ SELECT is_empty(
 -- force), and the two private helpers of the exit reader take the
 -- institution of the running exit from the operator's reader alone: neither
 -- is executable by the web role.
+-- Internal helpers whose scope the caller function derives are listed one by one,
+-- by exact signature, owner and grants.
 SELECT is_empty(
   $$ SELECT p.proname || '(' || a.name || ')'
      FROM pg_proc p CROSS JOIN LATERAL unnest(p.proargnames) WITH ORDINALITY AS a (name, n)
@@ -256,6 +258,25 @@ SELECT is_empty(
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
+       )
+       -- 20270102090000 (ED-POB-132-SRV): the moment a printed version is read
+       -- as of, called only by app.print_fields_of.
+       AND NOT (
+         p.oid = 'app.submission_print_moment(uuid,uuid,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_evidence'::regrole AND p.prosecdef
+         AND NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
+       -- 20270102090000: the print fields of a work. Nobody but the owner may execute it.
+       AND NOT (
+         p.oid = 'app.print_fields_of(uuid,uuid,uuid,text,uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.prosecdef AND p.proacl IS NOT NULL
+         AND NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')
+         AND NOT has_function_privilege('ductus_worker', p.oid, 'EXECUTE')
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );
