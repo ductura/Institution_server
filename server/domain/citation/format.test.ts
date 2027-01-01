@@ -4,6 +4,7 @@ import {
   assignYearSuffixes,
   CitationInputError,
   CitationStyleError,
+  formatCitationInText,
   formatBibliographyEntry,
   formatInText,
   normalizePages,
@@ -300,5 +301,19 @@ describe("a page typed with its own word", () => {
   it("prints no word where the style has none", () => {
     const source = book([person("Horvat", "Ana")], 2010);
     expect(formatInText(source, style, "str. 12")).toBe("(Horvat, 2010: 12)");
+  });
+});
+
+// TEH-18: a standard is cited by its designation, with the point of it.
+describe("a standard in the text", () => {
+  const standard = { type: "standard", title: "Ogledna norma" } as const;
+  const shown = (source: Parameters<typeof formatCitationInText>[0]) =>
+    formatCitationInText(source, style, "4.2", "nepotpun", { locatorWord: "t." });
+
+  it("is named by its designation, and by its title when none is recorded", () => {
+    expect(shown({ ...standard, standardNumber: "HRN EN 1234:2020" })).toBe(
+      "(HRN EN 1234:2020: t. 4.2)",
+    );
+    expect(shown(standard)).toBe("(Ogledna norma: t. 4.2)");
   });
 });

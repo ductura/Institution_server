@@ -80,7 +80,7 @@ const ADDED_TYPE_FIELDS: Readonly<
   legislation: { complete: ["gazette"], optional: ["gazetteIssue", "celex", "eli"] },
   caseLaw: { complete: ["court", "caseNumber", "decisionDate"], optional: ["ecli"] },
   archival: { complete: [], optional: ["archive", "collection", "signature"] },
-  standard: { complete: [], optional: ["standardNumber", "publisher"] },
+  standard: { complete: ["standardNumber"], optional: ["publisher"] },
   patent: { complete: [], optional: ["patentNumber", "office"] },
   dataset: { complete: [], optional: ["repository", "version"] },
   software: { complete: [], optional: ["publisher", "version"] },

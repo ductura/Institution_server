@@ -212,7 +212,10 @@ function inText(
 ): string {
   fieldReader(source, incomplete);
   const t = style.inText;
-  const names = source.authors?.map(inTextName) ?? [source.title];
+  // TEH-18: a standard without authors is cited by its designation.
+  const names = source.authors?.map(inTextName) ?? [
+    ("standardNumber" in source && source.standardNumber) || source.title,
+  ];
   const noYear = source.year === undefined && !completeSourceFields(source.type).includes("year");
   const year = source.year === undefined ? incomplete : yearLabel(source);
   const authors =
