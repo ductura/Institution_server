@@ -5016,6 +5016,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  "work.export-pdf-print.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/assignments/${IDS.assignment}/works/${IDS.document}/export/pdf/print?mark=draft&pages=1`,
+      as: "student",
+    },
+  },
   "work.export-pdf-with-uncited.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {

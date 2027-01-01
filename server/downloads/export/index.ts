@@ -25,6 +25,12 @@ export {
   uncitedOf,
   type UncitedSources,
 } from "./uncited.ts";
+export {
+  printOptionsOf,
+  PRINT_PAGES_PATTERN,
+  type PageRange,
+  type PdfPrintQuery,
+} from "./print.ts";
 // The columns and the stripes of a table, for the PDF of the Merlin package.
 export { cellPlacesOf } from "./table-align.ts";
 export { gridOf, STRIPE_FILL, textsUnder } from "./docx-table.ts";

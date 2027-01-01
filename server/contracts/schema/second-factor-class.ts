@@ -68,6 +68,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["work.export-pdf.get", "teacher"],
   ["work.export-pdf-with-uncited.get", "teacher"],
   ["work.export-pdf-choice.get", "teacher"],
+  ["work.export-pdf-print.get", "teacher"],
 
   ["analysis.catalogue.get", "none"],
   ["analysis.runs.post", "none"],

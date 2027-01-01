@@ -535,6 +535,9 @@ const RAZ_4: readonly string[] = ["work.sentence-roles.get"];
 // HR-1 (D-340, Ductus#2085): the search of Hrcak, frozen the same way; the
 // handler follows with HR-4.
 const HR_1: readonly string[] = ["sources.hrcak-search.post"];
+// ED-POB-161-SRV (ductura/.github#383): the PDF for printing, frozen the same way;
+// the handler follows with the export for printing.
+const ED_POB_161: readonly string[] = ["work.export-pdf-print.get"];
 
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
@@ -546,6 +549,7 @@ const FROZEN: readonly string[] = [
   ...ARH_A3,
   ...RAZ_4,
   ...HR_1,
+  ...ED_POB_161,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be

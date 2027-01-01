@@ -62,6 +62,8 @@ ED-POB-106: popis literature u Wordu i PDF-u može imati i izvore koje rad ne na
 
 ED-POB-115: Word i PDF student može preuzeti s bojama markera ili bez njih, na rutama `work.export-choice.get` i `work.export-pdf-choice.get` (`highlights=keep|none`, uz neobavezni `uncited`); upit čita `highlightsOf` (`uncited.ts`). Bez parametra i s `keep` izvoz je isti kao prije. `none` miče samo oznake markera, tekst i ostalo oblikovanje ostaju. Izbor ulazi u izvozni zapis samo kad rad ima istaknuti tekst.
 
+ED-POB-161: `print.ts` čita upit rute `work.export-pdf-print.get` (`printOptionsOf`: oznaka nacrta, stranice, stranica na listu, komentari). Ima li rad tražene stranice provjerava sam ispis, jer se to zna tek iz gotovog PDF-a.
+
 Pozivatelj mora reći kako se navodi ispisuju (`ExportCitations`). `legacy` je dosadašnji ispis: do v4 bez navoda, u v5 brojčano. Smiju ga tražiti samo pozivatelji s popisa u `styled-citations.test.ts`: izvozna snimka zamrznuta bez stila i točan tekst, koji ne prati stil. Paket svih radova osobe (DAN-1679) ispisuje u stilu rada.
 
 ED-FAK-01: u DOCX-u rada v5 brojevi tablica, slika, ispisa koda, okvira i formula su polja `SEQ`, a unakrsne poveznice polja `REF` na skrivenu oznaku cilja (`docx-fields.ts`), pa ih Word može ponovno izbrojiti; ispisani broj ostaje isti. Cilj ispisan bez broja (naslov) ostaje običan tekst. Fusnote su prave Wordove fusnote; naslovi nose razinu strukture, a citat, ispis koda i oznaka fusnote imaju imenovane stilove. Rad v1 do v4 daje iste bajtove kao prije.
