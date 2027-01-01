@@ -8,7 +8,9 @@
 // driver's text.
 import type { Pool } from "pg";
 
+import type { SubmissionElement } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { submissionElementOf } from "../submission-contents/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** The shape evidence.submission_confirmation_code checks (e.g. DK7M-4Q9P-X2HT-R8VN). */
@@ -229,6 +231,8 @@ export type StudentDataExportSubmission = {
   receipt: { payload: string; payloadDigestSha256: string; signature: unknown } | null;
   /** Dizajn 1.1: the bound confirmation code of the receipt; null exactly when `receipt` is. */
   confirmationCode: string | null;
+  /** TEH-54: what it was made of; null when no list is stored. */
+  elements: readonly SubmissionElement[] | null;
 };
 
 export type StudentDataExportNote = {
@@ -313,6 +317,15 @@ function submissionOf(row: Record<string, unknown>): StudentDataExportSubmission
   } else {
     return undefined;
   }
+  let elements: StudentDataExportSubmission["elements"] = null;
+  if (row.elements !== null) {
+    if (!Array.isArray(row.elements)) return undefined;
+    try {
+      elements = row.elements.map(submissionElementOf);
+    } catch {
+      return undefined;
+    }
+  }
   return {
     submissionId: row.submissionId,
     assignmentId: row.assignmentId,
@@ -321,6 +334,7 @@ function submissionOf(row: Record<string, unknown>): StudentDataExportSubmission
     body: row.body,
     receipt,
     confirmationCode,
+    elements,
   };
 }
 
@@ -383,10 +397,12 @@ export function createStudentDataExportWorker(
           `SELECT s.submission_id::text AS "submissionId", s.assignment_id::text AS "assignmentId",
                   s.revision::text AS revision, s.requested_at AS "requestedAt", s.body,
                   s.receipt_payload AS payload, s.payload_digest_sha256 AS digest, s.signature,
-                  c.code AS "confirmationCode"
+                  c.code AS "confirmationCode", e.elements
              FROM app.worker_student_data_export_submissions($1::uuid) s
              LEFT JOIN app.worker_student_data_export_confirmation_codes($1::uuid) c
-               ON c.submission_id = s.submission_id`,
+               ON c.submission_id = s.submission_id
+             LEFT JOIN app.worker_student_data_export_submission_contents($1::uuid) e
+               ON e.submission_id = s.submission_id`,
           [exportId],
         ),
         rowsOf(

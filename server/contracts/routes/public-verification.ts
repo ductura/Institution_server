@@ -86,7 +86,34 @@ export const publicVerificationCodePost = defineRoute({
   errors: ERRORS,
 });
 
+// TEH-135: the same kind of check for a printed drawing. The print's QR carries
+// the id of the drawing's version and the SHA-256 of its file; the answer is
+// one boolean, so it has neither the text, the picture nor a name.
+export const publicDrawingVerificationPost = defineRoute({
+  id: "public.drawing-verification.post",
+  method: "POST",
+  path: "/api/v1/public/verification/drawing",
+  inventory: "app/api/public/verification/drawing/route.ts",
+  access: "anyone",
+  summary:
+    "Checks whether a printed drawing is the version its QR names (TEH-135). The body is the two values of the QR: the id of the drawing's version and the SHA-256 of that version's file, lowercase. Works without a login, never reads or sets a session cookie and is not a way to sign in (D-09); it shares the rate limit per address of public.verification.post. The answer is match alone: true when that version has exactly that file hash, and the same false in every other case, an unknown version included. It never carries the picture, the text, a name, a file name, a time or a version number, and a signed-in person gets the same answer as anyone.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 256,
+    body: closed({ versionId: LowerUuid, sha256: Sha256 }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "whether the version and the file hash belong together",
+      body: closed({ match: Type.Boolean() }),
+    },
+  ],
+  errors: ERRORS,
+});
+
 export const publicVerificationRoutes = [
   publicVerificationPost,
   publicVerificationCodePost,
+  publicDrawingVerificationPost,
 ] as const;

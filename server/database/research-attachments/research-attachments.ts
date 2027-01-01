@@ -256,19 +256,28 @@ function descriptionParams(description: ResearchAttachmentDescription): unknown[
   ];
 }
 
+async function submittedOf(
+  tx: ActorTransaction,
+  assignmentId: string,
+  studentId: string | null,
+): Promise<ResearchPackage> {
+  const { rows } = await tx.query<Row>(PACKAGE_SQL, [assignmentId, studentId]);
+  if (rows.length !== 1) throw new Error("invalid research attachment package");
+  return packageOf(rows[0]);
+}
+
+/** The files handed in with the caller's own work, in the transaction of the reader that asks. */
+export const readSubmittedAttachments = (tx: ActorTransaction, assignmentId: string) =>
+  submittedOf(tx, assignmentId, null);
+
 async function listOf(
   tx: ActorTransaction,
   assignmentId: string,
   studentId: string | null,
 ): Promise<ResearchAttachmentList> {
   const files = await tx.query<Row>(LIST_SQL, [assignmentId, studentId]);
-  const pack = await tx.query<Row>(PACKAGE_SQL, [assignmentId, studentId]);
-  if (pack.rows.length !== 1) throw new Error("invalid research attachment package");
-  return {
-    status: "read",
-    attachments: files.rows.map(attachmentOf),
-    submission: packageOf(pack.rows[0]),
-  };
+  const submission = await submittedOf(tx, assignmentId, studentId);
+  return { status: "read", attachments: files.rows.map(attachmentOf), submission };
 }
 
 export function createResearchAttachments(withActor: WithActor) {

@@ -31,6 +31,7 @@ export * from "./provenance-share/index.ts";
 // SRV-V19-DNEVNIK-RUTE: the digest and the input checks of the practice journal.
 export * from "./practice-journal/index.ts";
 export * from "./research-attachments/index.ts";
+export * from "./submission-contents/index.ts";
 // PRILOG-CRTEZ-VERZIJE-SRV: the file types and bounds of a work's drawings.
 export * from "./work-drawings/index.ts";
 // SRV-V19-GRUPA-RUTE: order of team members and assembly of the contribution.
@@ -113,6 +114,7 @@ export * from "./faculty-profiles/index.ts";
 
 // DAN-1678: what the exports print for the citations of a work, in every style of a faculty.
 export {
+  SOURCE_TYPES_WITHOUT_STYLE_RULE,
   addedDetails,
   hasCitations,
   kindWordOf,

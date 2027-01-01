@@ -164,7 +164,7 @@ SELECT is(pg_temp.ask_as('ductus_evidence', 'anon', $$ DELETE FROM evidence.lega
   'ZD403: append-only row', 'no hold is deleted');
 SELECT is(pg_temp.ask_as('ductus_evidence', 'anon', $$ DELETE FROM evidence.legal_hold WHERE false $$),
   'ZD403: append-only row', 'not even a delete that matches nothing');
-SELECT is(pg_temp.ask_as('ductus_evidence', 'anon', $$ TRUNCATE evidence.legal_hold $$),
+SELECT is(pg_temp.ask_as('ductus_evidence', 'anon', $$ TRUNCATE evidence.legal_hold CASCADE $$),
   'ZD403: append-only row', 'nor truncated');
 SELECT is(pg_temp.ask_as('ductus_evidence', 'anon',
   $$ UPDATE evidence.legal_hold SET case_reference = 'Drugi' WHERE id = {h3} $$),

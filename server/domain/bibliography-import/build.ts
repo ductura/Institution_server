@@ -2,8 +2,10 @@
 import {
   SOURCE_TEXT_FIELD_MAX,
   SOURCE_TEXT_FIELD_MAX_V5,
+  isWrittenSourceType,
   validateSources,
   type DocumentSource,
+  type SourceTypeV5,
   type ValidationError,
 } from "../document/index.ts";
 import { cleanText, normalizeDoi, normalizeIsbn } from "./text.ts";
@@ -166,20 +168,67 @@ const KEPT_IN_EVERY_RECORD = ["pages", "edition", "series"] as const;
 export function finishRecord(neutral: Neutral): Built<SourceRecordDraft> {
   const { kind } = neutral;
   if (kind === null) return refuse("unsupported_type");
-  if (neutral.lost === true || neutral.translatorLost === true) return refuse("invalid_record");
   const max = SOURCE_TEXT_FIELD_MAX_V5;
   const container = kind === "article" ? "journal" : kind === "chapter" ? "bookTitle" : undefined;
-  const texts: [field: keyof typeof max, value: string | undefined][] = [
-    ["title", neutral.title],
+  const texts: RecordText[] = [
     ...(container === undefined
       ? []
       : [[container, neutral.container] as [typeof container, string]]),
-    ...[...KEPT_IN_RECORD[kind], ...KEPT_IN_EVERY_RECORD].map(
-      (field): [typeof field, string | undefined] => [field, neutral[field]],
-    ),
+    ...KEPT_IN_RECORD[kind].map((field): RecordText => [field, neutral[field]]),
   ];
-  const kept: Record<string, unknown> = { type: kind };
-  for (const [field, value] of texts) {
+  const own: Record<string, unknown> = {};
+  if (kind === "chapter" && neutral.editors.length > 0) own.editors = neutral.editors;
+  const url = neutral.url?.trim();
+  if (kind === "web" && url !== undefined && url !== "") own.url = url;
+  return recordOf(neutral, kind, texts, own);
+}
+
+/**
+ * ED-FAK-04-SRV: as `finishRecord`, but an entry of a type only v5 has becomes a source of that
+ * type, once such sources may be written (`written`). Until then it is read as it is today.
+ */
+export function finishEntry(
+  neutral: Neutral,
+  written: (type: SourceTypeV5) => boolean = isWrittenSourceType,
+): Built<SourceRecordDraft> {
+  const { added } = neutral;
+  if (added === undefined || !written(added.type)) return finishRecord(neutral);
+  if (added.lost) return refuse("invalid_record");
+  const texts: RecordText[] = [];
+  const own: Record<string, unknown> = {};
+  for (const [field, value] of Object.entries(added.own)) {
+    if (typeof value === "string" && Object.hasOwn(SOURCE_TEXT_FIELD_MAX_V5, field))
+      texts.push([field as RecordText[0], value]);
+    else own[field] = value;
+  }
+  const url = neutral.url?.trim();
+  if (url !== undefined && url !== "") own.url = url;
+  const { datedYear } = added;
+  return recordOf(
+    datedYear === undefined ? neutral : { ...neutral, year: datedYear.year },
+    added.type,
+    texts,
+    own,
+  );
+}
+
+type RecordText = [field: keyof typeof SOURCE_TEXT_FIELD_MAX_V5, value: string | undefined];
+
+/** The record of the type: what every source may have, and the given texts and fields of its own. */
+function recordOf(
+  neutral: Neutral,
+  type: SourceTypeV5,
+  texts: readonly RecordText[],
+  own: Readonly<Record<string, unknown>>,
+): Built<SourceRecordDraft> {
+  if (neutral.lost === true || neutral.translatorLost === true) return refuse("invalid_record");
+  const max = SOURCE_TEXT_FIELD_MAX_V5;
+  const kept: Record<string, unknown> = { type };
+  for (const [field, value] of [
+    ["title", neutral.title] as RecordText,
+    ...texts,
+    ...KEPT_IN_EVERY_RECORD.map((one): RecordText => [one, neutral[one]]),
+  ]) {
     if (tooLong(value, max[field])) return refuse("invalid_record");
     const clean = text(value, max[field]);
     if (clean !== undefined) kept[field] = clean;
@@ -189,9 +238,7 @@ export function finishRecord(neutral: Neutral): Built<SourceRecordDraft> {
   if (neutral.year !== undefined) kept.year = neutral.year;
   if (neutral.translators.length > 0) kept.translator = neutral.translators;
   if (neutral.accessed !== undefined) kept.accessed = neutral.accessed;
-  if (kind === "chapter" && neutral.editors.length > 0) kept.editors = neutral.editors;
-  const url = neutral.url?.trim();
-  if (kind === "web" && url !== undefined && url !== "") kept.url = url;
+  Object.assign(kept, own);
   const doi = normalizeDoi(neutral.doi);
   if (doi !== null) kept.doi = doi;
   const isbn = normalizeIsbn(neutral.isbn ?? neutral.serial);

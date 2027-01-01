@@ -28,6 +28,7 @@ import {
   createDeadlineExtensions,
   createMySubmissionConfirmationCodeReader,
   createMySubmissionStateReader,
+  createSubmissionContentsPort,
   createSubmittedWorksReader,
   type MySubmissionConfirmationCodeReader,
   type WithActor,
@@ -51,6 +52,8 @@ import {
   sendProblem,
   showsReceiptOf,
   type Route,
+  type SubmissionElements,
+  type SubmissionElementsReader,
 } from "../index.ts";
 
 import { BULK_ZIP_FILENAME, buildSubmissionsZip, submittedStudents } from "./build.ts";
@@ -64,6 +67,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 type Answered = Extract<TeacherSubmissionAnswer, { status: 200 }>["body"];
 export type BulkReceipt = Extract<Answered, { state: "potvrdeno" }>["receipt"];
+
+type RenderReceipt = (
+  receipt: BulkReceipt,
+  code: string | null,
+  elements: SubmissionElements,
+) => Promise<Uint8Array>;
 
 export type TeacherSubmissionsBulkDeps = {
   /** Whether the caller teaches the assignment; reads no work. */
@@ -82,9 +91,10 @@ export type TeacherSubmissionsBulkDeps = {
    * read of teacher.receipt-pdf.get under the same session; null before it.
    */
   readonly code: MySubmissionConfirmationCodeReader["teacherRead"];
-  /** The receipt PDF with its code; null without APP_ORIGIN for its QR, which answers 503. */
-  readonly renderReceipt:
-    ((receipt: BulkReceipt, code: string | null) => Promise<Uint8Array>) | null;
+  /** TEH-54: what one student's submission was made of; null without a stored list. */
+  readonly elements: SubmissionElementsReader;
+  /** The receipt PDF with its code and elements; null without APP_ORIGIN for its QR, which answers 503. */
+  readonly renderReceipt: RenderReceipt | null;
   readonly now?: () => number;
 };
 
@@ -165,7 +175,7 @@ function linkRoute(deps: TeacherSubmissionsBulkDeps): Route {
 /** The receipt PDFs of the submitted students, or the status that ends the download. */
 async function receiptsOf(
   deps: TeacherSubmissionsBulkDeps,
-  render: (receipt: BulkReceipt, code: string | null) => Promise<Uint8Array>,
+  render: RenderReceipt,
   token: string,
   assignmentId: string,
   studentIds: readonly string[],
@@ -192,7 +202,13 @@ async function receiptsOf(
     if (!showsReceiptOf(again, receipt.payload.submissionId)) {
       return { codeError: "receipt_changed" };
     }
-    receipts.set(studentId, await render(receipt, code.value));
+    const elements = await deps.elements(
+      token,
+      assignmentId,
+      receipt.payload.submissionId,
+      studentId,
+    );
+    receipts.set(studentId, await render(receipt, code.value, elements));
   }
   return receipts;
 }
@@ -286,9 +302,11 @@ export function createTeacherSubmissionsBulkRoutesFor(
     receipt: (token, assignmentId, studentId) =>
       readTeacherSubmission(states, token, assignmentId, studentId),
     code: createMySubmissionConfirmationCodeReader(main.withActor).teacherRead,
+    elements: createSubmissionContentsPort(main.withActor).elementsOf,
     renderReceipt:
       origin === null
         ? null
-        : (receipt, code) => renderReceiptPdf(receipt, origin, receiptPdfHr, code),
+        : (receipt, code, elements) =>
+            renderReceiptPdf(receipt, origin, receiptPdfHr, code, elements),
   });
 }

@@ -7,7 +7,7 @@ import { xmlEscape } from "./xml.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { numberedText } from "./docx-fields.ts";
 import { cellPlacesOf } from "./table-align.ts";
-import { tableFitOf } from "./table-fit.ts";
+import { tableFitOf, type Sheet } from "./table-fit.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
@@ -82,13 +82,19 @@ const SIDES: Readonly<Record<DrawnLines, readonly string[]>> = {
  * where the faculty asks for it (NATPIS-SRV); the source is last. `whole`: a table that fits a page
  * is not divided (TABLICA-CIJELA).
  */
-export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup): string {
+export function tableXml(
+  b: TableBlock,
+  textWidthTwips: number,
+  page: PageSetup,
+  /** The page it stands on, where a section of the student changes it. */
+  sheet?: Sheet,
+): string {
   const captionBelow = page.captions?.table === "below";
   const lines = drawnLinesOf(b, page);
   const under = textsUnder(b);
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
-  const fit = tableFitOf(b, grid, page);
+  const fit = tableFitOf(b, grid, page, sheet);
   // Beside a row taller than a page LibreOffice can lose text of a table kept whole, too.
   const whole = page.tableWhole === true && fit.rows;
   // With an area merged over rows, LibreOffice can lose text for the sake of a repeated heading row,

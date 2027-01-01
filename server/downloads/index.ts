@@ -21,12 +21,18 @@ export {
   renderWorkDocx,
   hasListedSources,
   highlightsOf,
+  placeComments,
   styledCitations,
   uncitedOf,
+  printOptionsOf,
+  PRINT_PAGES_PATTERN,
+  type PdfPrintQuery,
   type UncitedSources,
   renderWorkDocxWithImages,
   type WorkImageLoader,
   renderWorkOdt,
+  abbreviationList,
+  type Abbreviation,
   captionLists,
   captionListsOf,
   type CaptionListKind,
@@ -48,6 +54,13 @@ export {
   verifyProcessPortfolio,
   type PortfolioEntry,
   type PortfolioLabels,
+} from "../domain/index.ts";
+// OC-83: the files of the record of a published grade, for the route that zips them.
+export {
+  buildGradeRecordFiles,
+  GRADE_RECORD_FILENAME,
+  verifyGradeRecord,
+  type GradeRecordLabels,
 } from "../domain/index.ts";
 // SRV-V13-RUTA-IZVOZ: the dev fake server writes the .pptx without the converter.
 export { renderSlidesPptx } from "./export/index.ts";

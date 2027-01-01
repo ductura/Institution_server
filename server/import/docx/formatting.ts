@@ -22,6 +22,8 @@ import {
   type ParagraphLayout,
   type Run,
 } from "./convert.ts";
+import type { OwnLook } from "./paragraph-styles.ts";
+import { markV5Type } from "../../domain/index.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 /** Every kind, in the order of the answer (code unit order). The meanings are in the docs. */
@@ -120,6 +122,25 @@ const hidingOf = ({ vanish, specVanish }: Look): Look => ({
 const alignmentOf = (pPr: XmlElement | undefined) =>
   valOf(pPr === undefined ? undefined : childW(pPr, "jc"));
 
+/** The property of a look that each mark of a paragraph style carries. */
+const CARRIED_BY: Partial<Record<string, Toggle | Value>> = {
+  bold: "b",
+  italic: "i",
+  smallCaps: "smallCaps",
+  textColor: "color",
+  underline: "underline",
+};
+
+/** A style without what the document keeps of it. */
+function without(style: Style, carried: OwnLook): Style {
+  const look = { ...style.look };
+  for (const mark of carried.marks ?? []) {
+    const name = CARRIED_BY[markV5Type(mark)];
+    if (name !== undefined) delete look[name];
+  }
+  return { look, alignment: carried.align === undefined ? style.alignment : undefined };
+}
+
 /** The styles of the file: each element is read once and each chain is resolved once. */
 function createStyles(root: XmlElement | null) {
   const elements = new Map<string, XmlElement>();
@@ -199,7 +220,8 @@ const PRIVATE_USE = /\p{Co}/gu;
  * paragraphs of a cell with their kind and marks, and has no footnotes.
  */
 export type Place = "body" | "cell" | "footnote";
-const hasText = (run: Run) => ("text" in run ? run.text.trim() !== "" : "formula" in run);
+const hasText = (run: Run) =>
+  "text" in run ? run.text.trim() !== "" : "formula" in run || "citation" in run;
 export type Formatting = ReturnType<typeof createFormatting>;
 
 export function createFormatting(root: XmlElement | null) {
@@ -216,12 +238,16 @@ export function createFormatting(root: XmlElement | null) {
     typed(text: string): void {
       lose("symbol", text.match(PRIVATE_USE)?.length ?? 0);
     },
-    /** Opens a paragraph; its runs are read next. A footnote has no quote to look like one. */
-    open(pPr: XmlElement | undefined, kind: BlockKind, footnote = false): void {
+    /**
+     * Opens a paragraph; its runs are read next. A footnote has no quote to look like one. What
+     * the paragraph's own style carries (`carried`) is not lost.
+     */
+    open(pPr: XmlElement | undefined, kind: BlockKind, footnote = false, carried?: OwnLook): void {
       const own = kind.kind === "heading" || (kind.kind === "quote" && !footnote);
       const id = valOf(pPr === undefined ? undefined : childW(pPr, "pStyle"));
       const named = styles.paragraph(id);
       style = own ? named && { look: hidingOf(named.look), alignment: undefined } : named;
+      if (carried !== undefined && style !== undefined) style = without(style, carried);
     },
     /** The formatting a run shows, carried or not. */
     run(rPr: XmlElement | undefined): readonly FormattingKind[] {
@@ -256,7 +282,9 @@ export function createFormatting(root: XmlElement | null) {
       carried: ParagraphLayout = {},
     ): void {
       if (pPr !== undefined) {
-        if (toggle(childW(pPr, "pageBreakBefore"))) lose("pageBreak");
+        // A style keeps the break in the layout of its paragraph, so it is not lost there.
+        const kept = carried.style !== undefined && carried.layout?.pageBreakBefore === true;
+        if (!kept && toggle(childW(pPr, "pageBreakBefore"))) lose("pageBreak");
         const section = childW(pPr, "sectPr");
         if (section !== undefined && valOf(childW(section, "type")) !== "continuous")
           lose("pageBreak");

@@ -28,7 +28,7 @@ type RevisionBody = Operations["collaboration.revision-requests.post"]["body"];
 type CommentBody = Operations["collaboration.comments.post"]["body"];
 
 /** The five-minute window of an instant, the only time a collaborator sees. */
-const windowOf = (iso: string): string => {
+export const windowOf = (iso: string): string => {
   const time = Date.parse(iso);
   return new Date(time - (time % 300_000)).toISOString();
 };

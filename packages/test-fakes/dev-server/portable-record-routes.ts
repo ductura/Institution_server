@@ -8,6 +8,7 @@
 import { createHash } from "node:crypto";
 
 import type { Context, Handlers } from "./server.ts";
+import { publishedGradesOf } from "./work-rubric-routes.ts";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
@@ -61,6 +62,30 @@ export const PORTABLE_RECORD_HANDLERS: Handlers = {
         "cache-control": "private, no-store",
         "x-content-sha256": createHash("sha256")
           .update(`evidencija-rada-${work.documentId}`)
+          .digest("hex"),
+      },
+    };
+  },
+  // OC-83: the record of a published grade, only for the student who owns the
+  // work; anyone else and a work without a published grade the same 404. The
+  // fake answers the headers of the ZIP without its bytes; the real ZIP is
+  // built by server/http/portable-record/grade-record.ts.
+  "student.grade-record.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (item) => item.documentId === params.documentId && item.studentId === account.id,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const grade = publishedGradesOf(state, work.documentId).at(-1);
+    if (grade === undefined) return { error: "not_found" };
+    return {
+      status: 200,
+      headers: {
+        "content-type": "application/zip",
+        "content-disposition": 'attachment; filename="zapis-ocjene.zip"',
+        "cache-control": "private, no-store",
+        "x-content-sha256": createHash("sha256")
+          .update(`zapis-ocjene-${work.documentId}-${grade.id}`)
           .digest("hex"),
       },
     };

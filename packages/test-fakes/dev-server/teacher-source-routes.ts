@@ -1,5 +1,5 @@
 // The guidance of a teacher on sources on the dev fake server (SRV-1605):
-// teacher.source-guidance.get, teacher.source-guidance-records.get,
+// teacher.source-guidance.get, teacher.source-guidance-records.get, teacher.source-guidance-entries.get,
 // teacher.source-recommendation.put and .delete,
 // teacher.source-proof-request.put and .delete, teacher.literature-seen.put,
 // teacher.source-proofs.get, teacher.source-proof-image.get,
@@ -14,7 +14,7 @@ import { Value } from "@sinclair/typebox/value";
 import { WorkSourceRecord } from "../../../server/contracts/index.ts";
 
 import type { Handlers } from "./server.ts";
-import { sourceRecords } from "./student-routes.ts";
+import { sourceEntries, sourceRecords } from "./student-routes.ts";
 import {
   courseOfWork,
   readerOf,
@@ -132,6 +132,15 @@ export const TEACHER_SOURCE_HANDLERS: Handlers = {
     if (found === undefined) return { error: "not_found" };
     const { work, canWrite } = found;
     const sources = sourceRecords(state, work.assignmentId, work.studentId);
+    return { status: 200, body: { canWrite, ...guidanceOf(state, work, sources) } };
+  },
+  // ED-FAK-04-SRV: the same with the sources of every type.
+  "teacher.source-guidance-entries.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const found = workOf(state, account, params.documentId);
+    if (found === undefined) return { error: "not_found" };
+    const { work, canWrite } = found;
+    const sources = sourceEntries(state, work.assignmentId, work.studentId);
     return { status: 200, body: { canWrite, ...guidanceOf(state, work, sources) } };
   },
   "teacher.source-recommendation.put": ({ state, account, params, body, now }) => {

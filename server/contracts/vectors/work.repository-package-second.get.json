@@ -1,0 +1,268 @@
+{
+  "route": "work.repository-package-second.get",
+  "vectors": [
+    {
+      "name": "pdfa-2u",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "standard": "dublin-core",
+          "metadata": {
+            "title": "Pamćenje pri učenju",
+            "creator": "Ivana Perić",
+            "advisor": "Marko Babić",
+            "committee": [
+              {
+                "name": {
+                  "givenName": "Marko",
+                  "familyName": "Babić"
+                },
+                "role": "chair"
+              },
+              {
+                "name": null,
+                "role": "member"
+              }
+            ],
+            "date": "2026-12-01T09:00:00.000Z",
+            "type": "master_thesis",
+            "publisher": "Fakultet urbanih studija",
+            "language": "hr",
+            "subject": ["pamćenje", "učenje"],
+            "description": "Kratak sažetak rada."
+          },
+          "details": {
+            "language": "hr",
+            "titles": [
+              {
+                "language": "hr",
+                "text": "Pamćenje pri učenju"
+              },
+              {
+                "language": "en",
+                "text": "Memory in learning"
+              }
+            ],
+            "abstracts": [
+              {
+                "language": "hr",
+                "text": "Kratak sažetak rada."
+              },
+              {
+                "language": "en",
+                "text": "A short abstract."
+              }
+            ],
+            "keywords": [
+              {
+                "language": "hr",
+                "words": ["pamćenje", "učenje"]
+              }
+            ],
+            "funding": null,
+            "statement": null,
+            "access": {
+              "kind": "embargo",
+              "until": "2028-02-29",
+              "licence": null
+            }
+          },
+          "pdf": {
+            "filename": "rad.pdf",
+            "revision": 3,
+            "format": "pdfa-2u",
+            "pdfBase64": "JVBERi0xLjcK",
+            "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "reportHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "attachments": [
+            {
+              "attachmentId": "00000000-0000-4000-8000-000000000a01",
+              "kind": "dataset",
+              "fileName": "odgovori.csv",
+              "mediaType": "text/csv",
+              "byteSize": 2048,
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "title": "Odgovori na upitnik",
+              "authors": ["Ivana Perić"],
+              "license": "CC BY 4.0"
+            }
+          ],
+          "gaps": []
+        }
+      }
+    },
+    {
+      "name": "plain-pdf",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "standard": "dublin-core",
+          "metadata": {
+            "title": "Tema završnog rada",
+            "creator": "Ivana Perić",
+            "advisor": "Marko Babić",
+            "committee": [
+              {
+                "name": {
+                  "givenName": "Marko",
+                  "familyName": "Babić"
+                },
+                "role": "chair"
+              },
+              {
+                "name": null,
+                "role": "member"
+              }
+            ],
+            "date": "2026-12-01T09:00:00.000Z",
+            "type": "master_thesis",
+            "publisher": "Fakultet urbanih studija",
+            "language": null,
+            "subject": [],
+            "description": "Sažetak teme."
+          },
+          "details": {
+            "language": null,
+            "titles": [],
+            "abstracts": [],
+            "keywords": [],
+            "funding": null,
+            "statement": null,
+            "access": null
+          },
+          "pdf": {
+            "filename": "rad.pdf",
+            "revision": 3,
+            "format": "pdf",
+            "pdfBase64": "JVBERi0xLjcK",
+            "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "reportHash": null
+          },
+          "attachments": [],
+          "gaps": ["abstract", "keywords", "language", "licence", "pdfa"]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000569001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-tudi"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000569002"
+        }
+      }
+    },
+    {
+      "name": "before-defense",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-000000569003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000569004"
+        }
+      }
+    }
+  ]
+}
