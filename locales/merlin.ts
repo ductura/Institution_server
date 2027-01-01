@@ -24,10 +24,11 @@ export const merlinHr = {
       figures: "Popis slika",
       listings: "Popis ispisa",
       formulas: "Popis jednadžbi",
+      appendices: "Popis priloga",
     },
     abbreviations: "Popis kratica",
     appendix: "Prilog",
-    // The forms of a cross reference (document v5 §2.32): "sl. 3", "bilješka 4", "na str. 12".
+    // The forms of a cross reference (document v5 §2.33): "sl. 3", "bilješka 4", "na str. 12".
     references: {
       footnote: "bilješka",
       page: "na str.",

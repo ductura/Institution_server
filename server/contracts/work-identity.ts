@@ -461,6 +461,7 @@ export const WORK_IDENTITY = {
     "work.export-choice.get",
     "work.export-comments.get",
     "work.export-with-abbreviations.get",
+    "work.export-with-all-lists.get",
     "work.export-with-lists.get",
     "work.export-with-uncited.get",
     "work.export.get",

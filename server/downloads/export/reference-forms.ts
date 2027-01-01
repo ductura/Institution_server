@@ -1,4 +1,4 @@
-// ED-POB-39-SRV, ED-POB-40-SRV: the forms of a cross reference (v5 §2.32) and references to
+// ED-POB-39-SRV, ED-POB-40-SRV: the forms of a cross reference (v5 §2.33) and references to
 // footnotes. The bookmarks here exist only when a reference of the work needs them, so a work
 // without the new fields keeps the bytes of its export.
 import type { CanonicalDocumentV5, CrossReferenceNodeV5 } from "../../domain/index.ts";

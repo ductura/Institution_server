@@ -67,7 +67,10 @@ export type CitationRenderingV5 = CitationRenderingV3 & {
  * a citation of an incomplete source is shown with `incompleteMark`. A line
  * break of v5 is a line feed.
  */
-export function textBlocksOf(document: CanonicalDocument): TextBlock[];
+/** Without a rendering a citation reads as nothing. */
+export function textBlocksOf(
+  document: CanonicalDocument | CanonicalDocumentV4 | CanonicalDocumentV5,
+): TextBlock[];
 export function textBlocksOf(
   document: CanonicalDocumentV2,
   rendering: CitationRendering,

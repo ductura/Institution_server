@@ -588,7 +588,19 @@ Blok s notama zapisanima kao tekst, jedini blok koji v4 nema:
 - **Poslužitelj zapis ne čita, ne izvršava i ne crta.** Ne provjerava je li valjan ABC ili MusicXML i ne dohvaća ništa na što zapis upućuje.
 - U dokumentu v4 i ranije blok je nepoznat (`NODE_TYPE_INVALID`). Granice su izbor ugovora.
 
-### 2.32 Oblik upućivanja (`form`) i fusnota kao cilj (`id`)
+### 2.32 Polje (`field`)
+
+`{ "type": "field", "field": "date" | "chapter" | "pageCount" | "wordCount" | "title" | "mentor" }` u `children` mjesto je na kojem gotov rad ispisuje vrijednost koju student ne upisuje.
+
+- Smije stajati u istim blokovima kao prijelom retka (`FIELD_BLOCKS`), pa i u odlomku okvira. Nema drugih ključeva ni oznaka (`UNKNOWN_FIELD`); nepoznata vrijednost daje `FIELD_KIND_INVALID`, u bloku koda `CODE_CONTENT_INVALID`, u `content` fusnote `FOOTNOTE_CONTENT_INVALID`, a u v4 i ranije `INLINE_TYPE_INVALID`.
+- U koraku `ductus-edit-steps-v5` zapis je `{ "field": "date", "type": "field" }`, bez `attrs` i `marks`. U hashu uklonjenog raspona (`removedSha256`) polje je, kao i ostali atomi s atributima, onakvo kakvo daje ProseMirror: `{ "attrs": { "field": "date" }, "type": "field" }`; u kodu, fusnoti i formatu v4 `invalid_node`, a nepoznata vrijednost `invalid_value`. Polje se ne uređuje: briše se i umeće.
+- `textBlocksOf`, usporedba, broj riječi i naslov poglavlja čitaju ga kao prazno, pa `wordCount` ne broji samog sebe.
+- `date` se ispisuje kao „31. 12. 2026.” u vremenskoj zoni Europe/Zagreb, iz vremena spremljene verzije (kod predanog rada iz vremena predaje), pa je ispis predanog rada stalan. Tekstualni izvoz (`rad.txt`) to vrijeme nema i datum ostavlja prazan. Dok su imena skrivena, ni jedan izvoz nastavniku ne ispisuje to vrijeme (ni paket za Merlin), jer vrijeme predaje može otkriti čiji je rad. PDF predanog rada uzima vrijeme samo iz spremljene verzije s istim tekstom; bez nje datum ostaje prazan.
+- `chapter` je naslov zadnjeg naslova 1. razine strogo iznad mjesta; prazan kad ga nema.
+- `pageCount` i `wordCount` ne čuvaju vrijednost: Word dobiva polja `NUMPAGES` i `NUMWORDS`, ODT `text:page-count` i `text:word-count`, a PDF broj koji izračuna poslužitelj.
+- `title` je naslov rada: tema koju je mentor odobrio, inače naslov zadatka. `mentor` je mentor rada, a kad ga rad nema, nositelj kolegija, kao na naslovnoj stranici. Predani rad ispisuje temu, inačicu zadatka i nositelja iz trenutka predaje, a nepredani rad današnje; ime je uvijek današnje. Nepoznata vrijednost i tekstualni izvoz (`rad.txt`) ostavljaju prazno, a tako i svaki izvoz nastavniku dok su imena skrivena, jer odobrena tema može otkriti čiji je rad.
+
+### 2.33 Oblik upućivanja (`form`) i fusnota kao cilj (`id`)
 
 | Polje  | Gdje             | Vrijednost                        | Odsutno                                   |
 | ------ | ---------------- | --------------------------------- | ----------------------------------------- |
@@ -713,7 +725,7 @@ Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:
 10. **Stilovi odlomka.** Korak `{ "stepType": "paragraphStylesSet", "paragraphStyles": […], "removedSha256": "…" }` postavlja cijeli popis. Bez `paragraphStyles` ga uklanja. `removedSha256` je hash kanonskog zapisa popisa koji se zamjenjuje i mora postojati točno kad rad već ima popis. Korak koji ništa ne mijenja je `not_canonical`, nevaljan popis `invalid_value` s putem polja, a u formatu v4 korak je `unknown_step_type`. `style` je atribut čvora `paragraph`, zadano `null`, i mijenja se kao `align`; u formatu v4 je `unknown_field`.
 11. **Makroi formula.** `{"stepType": "formulaMacrosSet", "formulaMacros": [...], "removedSha256": "..."}` postavlja cijeli popis, a bez `formulaMacros` ga uklanja, kao `coverSet` naslovnicu. `removedSha256` je SHA-256 bajtova JCS zapisa prijašnjeg popisa: obavezan kad ga rad ima, a zabranjen kad ga nema (`removed_range_record`). Korak koji ništa ne mijenja daje `not_canonical`, nevaljan popis `invalid_value` s putem polja (npr. `$[0].formulaMacros[1].body`). U formatu v4 takav korak je `unknown_step_type`.
 12. **Notni zapis.** `music` je atom bloka s atributima `notation`, `source` i `caption`, kao ostali atomi bloka. Odsutan `caption` se u koraku izostavlja, a `null` i nevaljana vrijednost daju `invalid_value`; drugo polje je `unknown_field`. Promjena zapisa je zamjena cijelog atoma. U hashu uklonjenog raspona odsutan `caption` je `null`. U formatu v4 blok je `invalid_node`.
-13. **Oblik upućivanja i `id` fusnote.** Polja iz 2.32 su u koraku polja atoma `crossReference` i `footnote`. Odsutno se izostavlja; `null` i nevaljan `form` daju `invalid_value` na `.form`, a nevaljan `id` `invalid_node_id` na `.id`. U koraku je `id` pisan malim slovima. Promjena polja je zamjena cijelog atoma; u formatu v4 oba su `unknown_field`.
+13. **Oblik upućivanja i `id` fusnote.** Polja iz 2.33 su u koraku polja atoma `crossReference` i `footnote`. Odsutno se izostavlja; `null` i nevaljan `form` daju `invalid_value` na `.form`, a nevaljan `id` `invalid_node_id` na `.id`. U koraku je `id` pisan malim slovima. Promjena polja je zamjena cijelog atoma; u formatu v4 oba su `unknown_field`.
 
 ## 10. v5 revizija nula i otvaranje rada kao v5
 
@@ -749,7 +761,7 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 8. **Raspon starijeg klijenta.** Replay prima uklonjeni raspon samo u oblicima koje je neka shema klijenta v5 stvarno pisala, a ne u svakoj kombinaciji polja. Polja su u klijenta ulazila ovim redom: `alt`; `wrap`, `chartSource` i `columnWidths`; izgled tablice (2.8 do 2.11). Polja navoda (2.13) i poravnanje ćelija (2.14 i 2.15) smiju ući bilo kojim redom. Oblik i početak popisa (2.16 i 2.17) ulaze zajedno, prije, između ili poslije tih dviju skupina. Uz svaku shemu `content` fusnote smije nedostajati. Raspon koji nosi vrijednost polja prima se samo od sheme koja to polje ima. `layout` (2.18) ulazi poslije svih njih: shema koja ga zna ima i sva ranija polja, a smiju joj nedostajati samo `content` fusnote i polja iz 2.19 do 2.22. Ta polja (`definition`, `section`, `checked`, `marker`) ulaze sva odjednom, zajedno s `layout` ili poslije njega. `purpose` navoda ulazi poslije ostalih polja navoda, poravnanja ćelija i polja 2.16 i 2.17, a prije, između ili poslije `layout` i polja iz 2.19 do 2.22. `style` odlomka (2.24) ulazi poslije svih njih: raspon bez njega prima se od svake ranije sheme, a shema koja ga zna ima i sva ranija polja, a smije joj nedostajati samo `purpose` navoda i `content` fusnote. `lineStyle` i `note` (2.25 i 2.26) ulaze zajedno, poslije polja 2.4 do 2.17 osim `purpose`; `layout`, polja iz 2.19 do 2.22, `style` i `purpose` smiju ući prije ili poslije njih. `group` slike (2.28) ušlo je neovisno o `style` i o poljima tablice, pa svaka shema s popisa vrijedi s njim i bez njega. `appendix` naslova (2.29) ulazi poslije svih njih, pa svaka shema s popisa vrijedi s njim i bez njega. `usageRight` (2.7.1) smije ući bilo kojim redom s ostalim poljima, pa svaka shema s popisa postoji s njim i bez njega. `license` (2.7.2) također smije ući bilo kojim redom. Buduće polje dobiva vlastite sheme na tom popisu.
 9. **ED-POB-120-SRV:** oblik i početak popisa (2.16 i 2.17). Redoslijed: web koji prima `formatting` u odgovoru usporedbe, poslužitelj, zatim web koji polja čita i čuva, pa tek onda web koji ih piše i koji zove novu rutu uvoza. Točka 7 (nepoznato polje) vrijedi i ovdje.
 
-10. **Polja iz 2.32.** U hashu uklonjenog raspona klijent svako od dva polja piše samo ako ga bar jedan takav atom u rasponu ima: tada ga pišu svi (ostali s `null`), inače nijedan. `form` i `id` se pritom gledaju svaki za sebe. Replay uz to prima i raspon u kojem su prazna polja napisana. Vrijednost koju dokument ima nikad se ne smije izostaviti.
+10. **Polja iz 2.33.** U hashu uklonjenog raspona klijent svako od dva polja piše samo ako ga bar jedan takav atom u rasponu ima: tada ga pišu svi (ostali s `null`), inače nijedan. `form` i `id` se pritom gledaju svaki za sebe. Replay uz to prima i raspon u kojem su prazna polja napisana. Vrijednost koju dokument ima nikad se ne smije izostaviti.
 
 ### 11.2 Nepotpun izvor: v5, bez v6
 
@@ -789,7 +801,7 @@ Odjeljak 2.28 dodaje blok, pa svaki ranije valjan dokument v5 i svaki zapis osta
 
 ### 11.7 Oblik upućivanja i fusnota kao cilj: v5, bez v6
 
-Odjeljak 2.32 samo dodaje neobavezna polja, pa ranije valjani dokumenti i zapisi ostaju valjani s istim bajtovima, hashem i potpisom. Baza se ne mijenja. Redoslijed: WEB polja prima i čuva, zatim ih prima poslužitelj (ugovor API-ja 1.644.0), zatim ih ispisuje izvoz, a tek onda ih sučelje upisuje.
+Odjeljak 2.33 samo dodaje neobavezna polja, pa ranije valjani dokumenti i zapisi ostaju valjani s istim bajtovima, hashem i potpisom. Baza se ne mijenja. Redoslijed: WEB polja prima i čuva, zatim ih prima poslužitelj (ugovor API-ja 1.644.0), zatim ih ispisuje izvoz, a tek onda ih sučelje upisuje.
 
 ## 12. Klase ulaza i obavezni testovi
 

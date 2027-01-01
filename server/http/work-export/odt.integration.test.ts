@@ -71,6 +71,7 @@ async function serve(answer: object[] | Error) {
     citationStyle: "fpzg",
     workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
   });
   running = await startServer({
     host: "127.0.0.1",

@@ -26,6 +26,7 @@ import {
   isKnownPrintVersion,
   type PrintedStyleId,
   type SubmissionElement,
+  type WorkFields,
 } from "../../domain/index.ts";
 import { renderWorkDocx, writeZip, type ExportLabels, type ZipEntry } from "../export/index.ts";
 import type { ConvertDocx } from "../export/pdf/index.ts";
@@ -70,6 +71,8 @@ export type OwnWorksPrint = {
   citationStyle: PrintedStyleId;
   /** null when the submission recorded none that can be read. */
   printVersion: number | null;
+  /** What the fields "title" and "mentor" of the text print. */
+  fields: WorkFields;
 };
 export type OwnWorksSubmission = {
   submissionId: string;
@@ -278,6 +281,7 @@ async function addDocxAndPdf(
     ...version,
     labels: options.docxLabels,
     citations: { kind: "styled", style: print.citationStyle },
+    fields: print.fields,
   });
   if (docx.status === "unreadable") {
     files.gaps.push("docx_unreadable");

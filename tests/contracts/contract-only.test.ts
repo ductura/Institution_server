@@ -652,7 +652,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "createStudentNotesRoutesFor(databases.main)",
-    ids: ["student.submission-notes.get", "student.submission-notes.post"],
+    ids: [
+      "student.submission-notes.get",
+      "student.submission-notes.post",
+      "student.source-self-reports.post",
+    ],
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -2141,6 +2145,7 @@ describe("routes the entry point mounts itself", () => {
       "student.materials.list.get",
       "student.submission-notes.get",
       "student.submission-notes.post",
+      "student.source-self-reports.post",
       "settings.values.put",
       "settings.catalogue.get",
       "settings.values.get",

@@ -239,6 +239,8 @@ describe("document/format-v5.json", () => {
       letterSpacingTwips: { min: -40, max: 200 },
       layoutBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
       hardBreakBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
+      fieldBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
+      fieldKinds: ["date", "chapter", "pageCount", "wordCount", "title", "mentor"],
       layoutNumbers: {
         lineSpacing: { min: 50, max: 500 },
         spaceBefore: { min: 0, max: 2880 },
@@ -351,6 +353,8 @@ describe("document/format-v5.json", () => {
     ["no style of a paragraph", (d) => (d.maxParagraphStyles = 0)],
     ["a mark of a style twice", (d) => (d.paragraphStyleMarks = ["bold", "bold"])],
     ["a line break block twice", (d) => (d.hardBreakBlocks = ["quote", "quote"])],
+    ["a field block twice", (d) => (d.fieldBlocks = ["quote", "quote"])],
+    ["a field kind twice", (d) => (d.fieldKinds = ["date", "date"])],
     ["a mark twice", (d) => (d.markOrder = ["bold", "bold"])],
     ["a mark that is not text", (d) => (d.markOrder = ["bold", 1])],
   ])("refuses %s", (_name, edit) => {

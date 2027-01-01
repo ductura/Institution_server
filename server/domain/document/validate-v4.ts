@@ -67,6 +67,7 @@ import {
   type RichSchemaVersion,
   type TextNodeV4,
   type TextNodeV5,
+  FIELD_KINDS,
 } from "./schema.ts";
 import { checkUnknownFields, validateSources } from "./validate-sources.ts";
 import {
@@ -168,6 +169,7 @@ const BLOCK_FIELDS: ReadonlyMap<
 const TEXT_FIELDS = new Set(["type", "text", "marks"]);
 const INLINE_FORMULA_FIELDS = new Set(["type", "tex"]);
 const HARD_BREAK_FIELDS = new Set(["type"]);
+const FIELD_ATOM_FIELDS = new Set(["type", "field"]);
 const FOOTNOTE_FIELDS = new Set(["type", "text", "content"]);
 
 /** The inline atoms of v4 and the code for one in a heading (§3.1 of v3, §4.1). */
@@ -213,7 +215,7 @@ export function validateRichDocument(
     version,
   );
   const cover = Object.hasOwn(doc, "cover") ? validateCover(doc.cover, errors) : null;
-  // v5 §2.24: in v4 the field is UNKNOWN_FIELD above.
+  // v5 §2.32: in v4 the field is UNKNOWN_FIELD above.
   const paragraphStyles =
     fields.has("paragraphStyles") && Object.hasOwn(doc, "paragraphStyles")
       ? validateParagraphStyles(doc.paragraphStyles, errors)
@@ -597,6 +599,16 @@ function validateInlineChildren(
       children.push({ type: "hardBreak" });
       return;
     }
+    if (atomType === "field" && version === DOCUMENT_SCHEMA_VERSION_V5) {
+      previous = null;
+      if (blockType === "codeBlock") errors.push({ path: childPath, code: "CODE_CONTENT_INVALID" });
+      checkUnknownFields(raw as Raw, FIELD_ATOM_FIELDS, childPath, errors);
+      const field = FIELD_KINDS.find((kind) => kind === (raw as Raw).field);
+      if (field === undefined) {
+        errors.push({ path: `${childPath}.field`, code: "FIELD_KIND_INVALID" });
+      } else children.push({ type: "field", field });
+      return;
+    }
     const text = validateText(raw, childPath, version, errors);
     if (!text) return;
     if (blockType === "codeBlock" && !text.marks.every(isProvenanceMark)) {
@@ -670,7 +682,7 @@ function validateText(
   return ok && marks ? { type: "text", text: raw.text as string, marks } : null;
 }
 
-/** A cross reference of v5 may also say how it reads (§2.32); in v4 `form` is an unknown field. */
+/** A cross reference of v5 may also say how it reads (§2.33); in v4 `form` is an unknown field. */
 function validateCrossReferenceV5(
   raw: Raw,
   path: string,
@@ -689,7 +701,7 @@ function validateCrossReferenceV5(
   return reference && { ...reference, form };
 }
 
-/** A footnote of v5 may also have an `id` (§2.32), unique among the ids of blocks and footnotes. */
+/** A footnote of v5 may also have an `id` (§2.33), unique among the ids of blocks and footnotes. */
 function validateFootnoteV5(
   raw: Raw,
   path: string,

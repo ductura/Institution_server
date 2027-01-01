@@ -201,7 +201,9 @@ export const VALIDATION_ERROR_CODES = [
   "MUSIC_NOTATION_INVALID",
   "MUSIC_SOURCE_INVALID",
   "MUSIC_CAPTION_INVALID",
-  // `form` of a cross reference (v5 §2.32), appended likewise.
+  // A value the printed work fills in (v5 §2.32), appended likewise.
+  "FIELD_KIND_INVALID",
+  // `form` of a cross reference (v5 §2.33), appended likewise.
   "CROSS_REFERENCE_FORM_INVALID",
 ] as const;
 

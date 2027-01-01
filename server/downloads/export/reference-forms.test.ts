@@ -245,3 +245,12 @@ describe("a caption inside an appendix", () => {
     expect(refs.map((name) => coveredInOdt(inOdt, name))).toEqual(["A1", "A1"]);
   });
 });
+
+it("prints a field of a work that also refers to a footnote", () => {
+  const doc = work(ref(NOTE), text(" "), { type: "field", field: "title" });
+  const facts = { title: "Naslov rada" };
+  const [first] = buildExportModel(doc, LABELS, { kind: "legacy" }, undefined, facts).blocks;
+  expect(first?.kind === "paragraph" && first.runs.map((run) => run.text).join("")).toBe(
+    "bilješka 2 Naslov rada",
+  );
+});
