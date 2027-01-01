@@ -1,5 +1,6 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
+import { boxCounter } from "./box-numbers.ts";
 import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
 import { appendixNumberer, captionCounter, type CaptionNumber } from "./appendix.ts";
@@ -886,7 +887,7 @@ function modelOf(
       : undefined;
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
-  const boxCounts = new Map<BoxKind, number>();
+  const boxNumber = boxCounter(labels.boxes);
   const captions = captionCounter();
   // The number of the figure at hand: the images of a group share it.
   let image: CaptionNumber | undefined;
@@ -1058,16 +1059,15 @@ function modelOf(
         break;
       }
       case "box": {
-        const count = (boxCounts.get(node.kind) ?? 0) + 1;
-        if (node.kind !== "proof") boxCounts.set(node.kind, count);
-        const label =
-          node.kind === "proof" ? labels.boxes.proof : `${labels.boxes[node.kind]} ${count}.`;
+        const box = boxNumber(node);
+        const place = node.kind === "proof" ? {} : anchored(node.id, box.word, box.number);
         blocks.push({
           kind: "box",
-          label,
+          label: box.label,
           paragraphs: node.children.map((p) => runsOf(p.children, notes)),
           ...(v5 ? { layouts: node.children.map((child) => layoutOf(child, styles)) } : {}),
-          ...(node.kind === "proof" ? {} : anchored(node.id, labels.boxes[node.kind], count)),
+          ...place,
+          ...(place.seq ? { seq: { ...place.seq, ...box.sequence } } : {}),
         });
         break;
       }

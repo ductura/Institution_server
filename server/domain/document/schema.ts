@@ -1410,7 +1410,19 @@ export type QuoteNodeV5 = {
   children: InlineNodeV5[];
 };
 /** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
-export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
+export const BOX_NUMBERINGS = ["shared", "none"] as const;
+export type BoxNumbering = (typeof BOX_NUMBERINGS)[number];
+export const BOX_TITLE_MAX = 200;
+export type BoxNodeV5 = {
+  type: "box";
+  id: NodeId;
+  kind: BoxKind;
+  children: ParagraphNodeV5[];
+  /** The name of the statement, printed in parentheses after its number. */
+  title?: string;
+  /** Absent: counted per kind. "shared": one counter of the work. "none": no number. */
+  numbering?: BoxNumbering;
+};
 
 /** The notations a music block is written in (§2.28). */
 export const MUSIC_NOTATIONS = ["abc", "musicxml"] as const;
