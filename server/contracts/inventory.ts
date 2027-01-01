@@ -2509,6 +2509,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // ED-POB-101-SRV, ED-POB-121-SRV: the same with line breaks, tab stops and horizontal rules; Ductus has no such routes.
+  "app/api/works/[documentId]/imports/review-file/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/works/[documentId]/imports/preview-file/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // PROC-KT-SRV kontrolne-tocke-uvoz-verzije (Daniel 8. 12. 2026., Ductus#2064 c.7529235211): versions of a work written outside Ductura against its milestones; Ductus has no such route.
   "app/api/works/[documentId]/milestones/[milestoneId]/versions/route.ts": {
     methods: ["POST"],

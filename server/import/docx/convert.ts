@@ -33,7 +33,12 @@ import type { ImportTraceV1 } from "../../contracts/index.ts";
 
 import type { CommentTracker } from "./comments.ts";
 import type { Formatting, FormattingKind } from "./formatting.ts";
-import { cancelsStyle, paragraphLookOf, type OwnStyles } from "./paragraph-styles.ts";
+import {
+  cancelsStyle,
+  paragraphLookOf,
+  type OwnStyles,
+  type StylesStops,
+} from "./paragraph-styles.ts";
 import { runMarksOf } from "./run-marks.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
@@ -70,7 +75,9 @@ export type FootnoteRun = { footnote: string };
 export type FormulaRun = { formula: string; display: boolean };
 /** A citation of Zotero or Mendeley in place of its text; only with `V4Sink.cite`. */
 export type CitationRun = { citation: CitationNodeV5 };
-export type Run = TextRun | FootnoteRun | FormulaRun | CitationRun;
+/** A line break inside the paragraph; only with `V4Sink.lines`. */
+export type BreakRun = { lineBreak: true };
+export type Run = TextRun | FootnoteRun | FormulaRun | CitationRun | BreakRun;
 export type StyleInfo = {
   /** The kind its name gives, read once per style. */
   heading: number | undefined;
@@ -184,11 +191,12 @@ function styleKind(
 }
 
 /** Text as document v2 takes it: control characters become a space, FORBIDDEN code points go, NFC. */
-export function cleanText(text: string, keepSoftHyphen = false): string {
+export function cleanText(text: string, keepSoftHyphen = false, keepTab = false): string {
   let out = "";
   for (const char of text) {
     const codePoint = char.codePointAt(0)!;
-    if (codePoint <= 0x1f || (codePoint >= 0x7f && codePoint <= 0x9f)) out += " ";
+    if (keepTab && char === "\t") out += char;
+    else if (codePoint <= 0x1f || (codePoint >= 0x7f && codePoint <= 0x9f)) out += " ";
     else if ((keepSoftHyphen && codePoint === 0x00ad) || !isForbiddenCodePoint(codePoint))
       out += char;
   }
@@ -218,6 +226,13 @@ export type V4Sink = {
   readonly layout?: boolean;
   /** The student's own styles of the file (paragraph-styles.ts); only with `layout`. */
   readonly ownStyles?: OwnStyles;
+  /**
+   * ED-POB-101-SRV, ED-POB-121-SRV: the text keeps its line breaks and tabs, the layout its tab
+   * stops. Without it a break and a tab are a space, and are counted.
+   */
+  readonly lines?: boolean;
+  /** A paragraph of the style of a horizontal rule, met before its `paragraph`; only with `lines`. */
+  readonly rule?: () => void;
   /** For a published answer that has no `strike`, `sup`, `sub` or `look`: they are counted instead. */
   readonly narrow?: boolean;
   /** Set where the text is read for a footnote, which has no blocks. */
@@ -272,6 +287,9 @@ export type Context = {
   ownNumber?: { readonly id: string | undefined; readonly from: number; to?: number };
 };
 
+/** The style of an empty paragraph that is a horizontal rule, in our export and in LibreOffice. */
+const RULE_STYLE = "HorizontalLine";
+
 /** The bookmark of the export around the number it adds before a heading. */
 const OWN_NUMBER = "_DucturaNum";
 
@@ -292,9 +310,11 @@ function dropOwnNumber(context: Context, runs: Run[]): void {
 /** Puts the citation in place of the text from `from` on, or counts the field as left out. */
 function settleField(context: Context, runs: Run[], from: number, code: string | null): void {
   const text = runs.slice(from);
-  const shown = text.map((run) => ("text" in run ? run.text : "")).join("");
+  const shown = text
+    .map((run) => ("text" in run ? run.text : "lineBreak" in run ? " " : ""))
+    .join("");
   const citation =
-    code !== null && shown.trim() !== "" && text.every((run) => "text" in run)
+    code !== null && shown.trim() !== "" && text.every((run) => "text" in run || "lineBreak" in run)
       ? (context.cite?.(code, shown) ?? null)
       : null;
   if (citation === null) context.v4?.omit("field");
@@ -467,16 +487,22 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         break;
       case "tab":
       case "br":
-      case "cr":
+      case "cr": {
         if (inInstruction()) break;
-        text += " ";
         context.comments?.typed(" ");
-        if (child.local === "tab") lost?.lose("tab");
-        else {
-          const type = attributeOf(child, W_NS, "type");
-          lost?.lose(type === "page" || type === "column" ? "pageBreak" : "lineBreak");
+        const lines = context.v4?.lines === true;
+        const type = attributeOf(child, W_NS, "type");
+        const turns = child.local !== "tab" && (type === "page" || type === "column");
+        if (lines && child.local === "tab") text += "\t";
+        else if (lines && !turns) {
+          flush();
+          runs.push({ lineBreak: true });
+        } else {
+          text += " ";
+          lost?.lose(turns ? "pageBreak" : child.local === "tab" ? "tab" : "lineBreak");
         }
         break;
+      }
       case "sym":
         // A character of a symbol font, named by its code there: it has no text to keep.
         if (!inInstruction()) lost?.lose("symbol");
@@ -572,7 +598,7 @@ const INDENT_TWIPS = 360;
  * so the look a file gets from its styles is not frozen into the text. An indent is taken only
  * when it is whole steps of the left side and nothing on the right.
  */
-function layoutOf(pPr: XmlElement | undefined): ParagraphLayout {
+function layoutOf(pPr: XmlElement | undefined, stops: StylesStops): ParagraphLayout {
   if (pPr === undefined) return {};
   const align = ALIGNMENTS.get(valOf(childW(pPr, "jc")) ?? "");
   const ind = childW(pPr, "ind");
@@ -587,7 +613,7 @@ function layoutOf(pPr: XmlElement | undefined): ParagraphLayout {
     !others && Number.isInteger(steps) && steps >= 1 && steps <= MAX_PARAGRAPH_INDENT
       ? (steps as ParagraphIndent)
       : undefined;
-  let { layout } = paragraphLookOf(pPr);
+  let { layout } = paragraphLookOf(pPr, stops);
   // A hanging first line without its indent would stand outside the margin.
   if (left !== 0 && indent === undefined && (layout?.firstLineIndent ?? 0) < 0)
     layout = without(layout, "firstLineIndent");
@@ -608,8 +634,8 @@ function without(layout: BlockLayout | undefined, key: keyof BlockLayout): Block
  * The layout of a heading, a list item or a quote, which have no indent of their own: a first line
  * set together with a left indent would be measured from a margin the block does not keep.
  */
-function formatOf(pPr: XmlElement | undefined): ParagraphLayout {
-  let { layout } = paragraphLookOf(pPr);
+function formatOf(pPr: XmlElement | undefined, stops: StylesStops): ParagraphLayout {
+  let { layout } = paragraphLookOf(pPr, stops);
   const ind = pPr === undefined ? undefined : childW(pPr, "ind");
   const left =
     ind !== undefined &&
@@ -646,16 +672,19 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   if (kind.kind === "heading") dropOwnNumber(context, runs);
   if (context.v4 !== undefined) {
     const listed = context.v4.lists?.(paragraph, kind, context.styles) ?? kind;
+    const stops = context.v4.lines === true ? (own?.layout?.tabStops ?? []) : undefined;
+    if (named === RULE_STYLE && listed.kind === "paragraph" && runs.length === 0)
+      context.v4.rule?.();
     // Only a block of the body keeps its layout, and only a paragraph its alignment and indent.
     // Over a style every key the paragraph sets counts, also one that takes the style's away.
     const layout =
       context.v4.layout !== true
         ? undefined
         : listed.kind !== "paragraph"
-          ? formatOf(pPr)
+          ? formatOf(pPr, stops)
           : own === undefined
-            ? layoutOf(pPr)
-            : { style: own.id, ...paragraphLookOf(pPr) };
+            ? layoutOf(pPr, stops)
+            : { style: own.id, ...paragraphLookOf(pPr, stops) };
     formatting?.paragraph(pPr, runs, layout);
     context.v4.paragraph(listed, runs, layout);
     return;

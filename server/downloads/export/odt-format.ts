@@ -93,6 +93,36 @@ export function formatProps(
   );
 }
 
+const ODF_LEADERS = {
+  dots: 'style:leader-style="dotted" style:leader-text="."',
+  dashes: 'style:leader-style="dash" style:leader-text="-"',
+  line: 'style:leader-style="solid" style:leader-text="_"',
+} as const;
+
+/**
+ * The tab stops (v5 §2.18). They stand in place of all stops of the style, as in the document.
+ * LibreOffice counts a position from the indent `left` of the paragraph, the document from the
+ * margin.
+ */
+export const tabStopsXml = (stops: BlockLayout["tabStops"], left = 0): string =>
+  stops === undefined
+    ? ""
+    : `<style:tab-stops>${stops
+        .map(
+          ({ align, leader, position }) =>
+            `<style:tab-stop style:position="${inches(position - left)}" style:type="${align === "decimal" ? "char" : align}"${align === "decimal" ? ' style:char=","' : ""}${leader ? ` ${ODF_LEADERS[leader]}` : ""}/>`,
+        )
+        .join("")}</style:tab-stops>`;
+
+/** The paragraph a horizontal rule is (v5 §2.36): the name LibreOffice gives its own. */
+export const RULE_PARENT = "Horizontal_20_Line";
+
+/** That style, only for a work that has a rule. */
+export const ruleStyleXml = (blocks: readonly ExportBlock[]): string =>
+  blocks.some((b) => b.kind === "horizontalRule")
+    ? `<style:style style:name="${RULE_PARENT}" style:display-name="Horizontal Line" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard" style:class="html"><style:paragraph-properties fo:border-bottom="0.75pt solid #000000" fo:padding-bottom="0.02in"/></style:style>`
+    : "";
+
 const widows = (control: boolean | undefined): string | undefined =>
   control === undefined ? undefined : control ? "2" : "0";
 

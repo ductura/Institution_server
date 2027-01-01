@@ -5581,6 +5581,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.imports.preview-cited.post": {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-cited` },
   },
+  "work.imports.review-file.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/review-file` } },
+  "work.imports.preview-file.post": {
+    request: { ...POST_IMPORT, path: `${IMPORTS}/preview-file` },
+  },
   "work.imports.studio.post": { request: STUDIO_POST },
   "work.imports.studio.get": {
     before: [STUDIO_POST],

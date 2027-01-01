@@ -82,6 +82,8 @@ const REVIEW_FULL_CONTRACT = find("work.imports.review-full.post");
 const PREVIEW_FULL_CONTRACT = find("work.imports.preview-full.post");
 const REVIEW_CITED_CONTRACT = find("work.imports.review-cited.post");
 const PREVIEW_CITED_CONTRACT = find("work.imports.preview-cited.post");
+const REVIEW_FILE_CONTRACT = find("work.imports.review-file.post");
+const PREVIEW_FILE_CONTRACT = find("work.imports.preview-file.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -355,6 +357,26 @@ export function createImportPreviewCitedRoute(
   return previewRoute(PREVIEW_CITED_CONTRACT, imports, sizes, images, true, true, true);
 }
 
+/**
+ * POST .../imports/review-file (work.imports.review-file.post, ED-POB-101-SRV, ED-POB-121-SRV):
+ * as review-cited, with the line breaks, tabs, tab stops and horizontal rules of the file.
+ */
+export function createImportReviewFileRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(REVIEW_FILE_CONTRACT, imports, sizes, undefined, true, true, true, true);
+}
+
+/** POST .../imports/preview-file (work.imports.preview-file.post): the same, pictures stored. */
+export function createImportPreviewFileRoute(
+  imports: Imports,
+  images?: ImportImageStore,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(PREVIEW_FILE_CONTRACT, imports, sizes, images, true, true, true, true);
+}
+
 function previewRoute(
   contract: typeof PREVIEW_CONTRACT | typeof REVIEW_CONTRACT,
   imports: Imports,
@@ -363,6 +385,7 @@ function previewRoute(
   withLists = false,
   full = false,
   cited = false,
+  lines = false,
 ): Route {
   return {
     contract,
@@ -394,6 +417,7 @@ function previewRoute(
           withLists,
           full,
           cited,
+          lines,
         };
         let prepared = prepareDocxImportV4(input4);
         if (!prepared.ok) return fail(prepared.code);
@@ -620,6 +644,8 @@ export function createImportRoutesFor(
     createImportPreviewFullRoute(imports, images, sizes),
     createImportReviewCitedRoute(imports, sizes),
     createImportPreviewCitedRoute(imports, images, sizes),
+    createImportReviewFileRoute(imports, sizes),
+    createImportPreviewFileRoute(imports, images, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }

@@ -114,6 +114,11 @@ export type DocumentFormatV5 = {
   readonly borderSides: readonly string[];
   readonly borderStyles: readonly string[];
   readonly borderWidthEighths: Bounds;
+  /** `tabStops` of a `layout`: the `align` and `leader` of a stop, its `position` in twips, how many stops. */
+  readonly tabStopAlignments: readonly string[];
+  readonly tabStopLeaders: readonly string[];
+  readonly tabStopPositionTwips: Bounds;
+  readonly maxTabStops: number;
   /** `definition` of a paragraph in a list of definitions. */
   readonly paragraphDefinitions: readonly string[];
   /** `paragraphStyles` of the document (§2.24): how many, how long a name is, and the marks a style may give. */
@@ -188,6 +193,7 @@ const KEYS = [
   "maxSourceInterviewers",
   "maxSourceSeriesCodePoints",
   "maxSourceTranslators",
+  "maxTabStops",
   "maxTableNoteCodePoints",
   "minColumnWidth",
   "minTableColumnPercent",
@@ -212,6 +218,9 @@ const KEYS = [
   "sourceTypesNotWritten",
   "sourceTypesWithoutStyleRule",
   "stepFormat",
+  "tabStopAlignments",
+  "tabStopLeaders",
+  "tabStopPositionTwips",
   "tableAlignments",
   "tableLineStyles",
   "thesisKinds",
@@ -369,6 +378,10 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     borderSides: words("borderSides"),
     borderStyles: words("borderStyles"),
     borderWidthEighths: bounds(value.borderWidthEighths, "borderWidthEighths"),
+    tabStopAlignments: words("tabStopAlignments"),
+    tabStopLeaders: words("tabStopLeaders"),
+    tabStopPositionTwips: bounds(value.tabStopPositionTwips, "tabStopPositionTwips"),
+    maxTabStops: count("maxTabStops", 1),
     paragraphDefinitions: words("paragraphDefinitions"),
     maxParagraphStyles: count("maxParagraphStyles", 1),
     maxParagraphStyleNameCodePoints: count("maxParagraphStyleNameCodePoints", 1),
