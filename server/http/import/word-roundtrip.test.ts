@@ -154,6 +154,67 @@ describe("export, then import: a numbered heading of document v5", () => {
   });
 });
 
+// ED-POB-113-SRV and ED-POB-118-SRV (DOCX): the line under a text and the layout of a block
+// come back as they were written.
+describe("export, then import: underline style and block layout of document v5", () => {
+  const underlined = (text: string, style: string, color?: string) => ({
+    type: "text",
+    text,
+    marks: [{ type: "underlineStyle", style, ...(color === undefined ? {} : { color }) }],
+  });
+  const layout = {
+    spaceBefore: 120,
+    spaceAfter: 240,
+    lineSpacing: 200,
+    firstLineIndent: 567,
+    keepWithNext: true,
+    keepTogether: true,
+    widowControl: false,
+    border: { sides: ["top", "bottom"], style: "double", width: 12, color: "blue" },
+    shading: "yellow",
+  };
+  const nodes = [
+    paragraph(1, [
+      underlined("jedna", "double"),
+      t(" dvije "),
+      underlined("valovita", "wavy", "blue"),
+      t(" "),
+      underlined("crtkana", "dashed"),
+      underlined(" plava", "single", "blue"),
+      t(" obična", "underline"),
+    ]),
+    paragraph(2, [t("Razmaci i obrub")], { align: "justify", layout }),
+    {
+      type: "heading",
+      id: id(3),
+      level: 2,
+      children: [t("Naslov s razmakom")],
+      layout: { spaceBefore: 360, pageBreakBefore: true },
+    },
+    { type: "quote", id: id(4), children: [t("Navod.")], layout: { lineSpacing: 100 } },
+    { type: "bulletItem", id: id(5), children: [t("Stavka")], layout: { spaceAfter: 60 } },
+  ];
+  const expected = nodes.map((node) => without(node));
+
+  it("keeps them", () => {
+    expect(last(imported(nodes), nodes.length)).toEqual(expected);
+  });
+
+  it("gives the same nodes after a second round", () => {
+    const first = last(imported(nodes), nodes.length);
+    const again = first.map((node, i) => ({ ...node, id: id(i + 1) }));
+    expect(last(imported(again), nodes.length)).toEqual(expected);
+  });
+
+  it("does not count as left out what it keeps", () => {
+    const kinds = imported(nodes).omitted.map(({ kind }) => kind);
+    // `pageBreak` stays: it is the break the export writes after the cover.
+    for (const kind of ["underlineStyle", "spacing", "border", "shading"]) {
+      expect(kinds).not.toContain(kind);
+    }
+  });
+});
+
 describe("export with comments, then import (ED-POB-58-SRV, ED-POB-36-SRV)", () => {
   it("gives each open comment back at its place, without its replies and the resolved ones", () => {
     const text = "Prva tvrdnja i druga tvrdnja.";

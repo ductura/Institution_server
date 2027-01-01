@@ -97,7 +97,7 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["link", p(`<w:hyperlink w:anchor="a">${r()}</w:hyperlink>`), p('<w:hyperlink r:id="rId9"/>')],
   ["listMarker", cell(p(r(), LISTED)), p(r(), LISTED), { numbering }],
   ["pageBreak", p(`${r()}<w:r><w:br w:type="page"/></w:r>`), p()],
-  ["pageBreak", p(r(), "<w:pageBreakBefore/>"), p(r(), '<w:pageBreakBefore w:val="0"/>')],
+  ["pageBreak", cell(p(r(), "<w:pageBreakBefore/>")), p(r(), "<w:pageBreakBefore/>")],
   ["pageBreak", p(r(), "<w:sectPr/>"), p(r(), '<w:sectPr><w:type w:val="continuous"/></w:sectPr>')],
   ["strikethrough", cell(p(r("<w:strike/>"))), p(r('<w:strike w:val="false"/>'))],
   ["strikethrough", p(r("<w:dstrike/>")), p()],
@@ -111,7 +111,9 @@ const CASES: [kind: string, having: string, without: string, parts?: Parts][] = 
   ["symbol", p(r('<w:rFonts w:ascii="Symbol"/>', "a&#xF061;b")), p(r("", "aαb"))],
   ["tab", p(`${r()}<w:r><w:tab/></w:r>${r()}`), p()],
   ["underline", cell(p(r('<w:u w:val="single"/>'))), p(r('<w:u w:val="single"/>'))],
-  ["underlineStyle", p(r('<w:u w:val="double"/>')), p(r('<w:u w:val="none"/>'))],
+  ["underlineStyle", cell(p(r('<w:u w:val="double"/>'))), p(r('<w:u w:val="double"/>'))],
+  // A line of Word the document has no name for.
+  ["underlineStyle", p(r('<w:u w:val="thick"/>')), p(r('<w:u w:val="none"/>'))],
 ];
 
 describe("the formatting a DOCX import leaves out", () => {
@@ -122,6 +124,22 @@ describe("the formatting a DOCX import leaves out", () => {
 
   // What the run has, the marks it gives besides `imported`, and what is counted as left out.
   const LOOKS: [rPr: string, marks: unknown[], omitted: string[]][] = [
+    ['<w:u w:val="single"/>', ["underline"], []],
+    ['<w:u w:val="double"/>', [{ type: "underlineStyle", style: "double" }], []],
+    ['<w:u w:val="dash"/>', [{ type: "underlineStyle", style: "dashed" }], []],
+    [
+      '<w:u w:val="single" w:color="1849DC"/>',
+      [{ type: "underlineStyle", style: "single", color: "blue" }],
+      [],
+    ],
+    [
+      '<w:u w:val="wave" w:color="1849DC"/>',
+      [{ type: "underlineStyle", style: "wavy", color: "blue" }],
+      [],
+    ],
+    // Another colour than the document's own is not approximated; the line stays.
+    ['<w:u w:val="single" w:color="FF0000"/>', ["underline"], []],
+    ['<w:u w:val="thick"/>', [], ["underlineStyle"]],
     ['<w:color w:val="1849DC"/>', [{ type: "textColor", color: "blue" }], []],
     ['<w:color w:val="FF0000"/>', [], ["color"]],
     ['<w:smallCaps/><w:caps w:val="0"/>', ["smallCaps"], []],
@@ -167,7 +185,7 @@ describe("the formatting a DOCX import leaves out", () => {
   it("lists several kinds at once, once each and in order", () => {
     const body =
       p(r("<w:dstrike/><w:b/>") + r('<w:color w:val="00B050"/>'), '<w:jc w:val="distribute"/>') +
-      p(r('<w:u w:val="wave"/>'), outline(4)) +
+      p(r('<w:u w:val="thick"/>'), outline(4)) +
       p(`<w:hyperlink r:id="rId9">${r("<w:dstrike/>")}</w:hyperlink>`);
     expect(read(body).formattingOmitted).toEqual([
       { kind: "alignment", count: 1 },

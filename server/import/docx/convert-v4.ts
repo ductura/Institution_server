@@ -433,6 +433,7 @@ function paragraphNode(
   const heading = kind.kind === "heading";
   const children = inlineNodes(runs, reader, !heading);
   const id = newNodeId(reader.uuid);
+  const formatted = layout.layout === undefined ? {} : { layout: layout.layout };
   // As in v2: an empty heading or list item says nothing; an empty paragraph keeps the spacing.
   if (children.length === 0 || kind.kind === "paragraph") {
     return {
@@ -443,12 +444,19 @@ function paragraphNode(
     };
   }
   if (kind.kind === "heading") {
-    return { type: "heading" as const, id, level: kind.level, children: children as TextNodeV4[] };
+    return {
+      type: "heading" as const,
+      id,
+      level: kind.level,
+      children: children as TextNodeV4[],
+      ...formatted,
+    };
   }
-  if (!("level" in kind)) return { type: kind.kind, id, children };
+  if (!("level" in kind)) return { type: kind.kind, id, children, ...formatted };
   const shown = {
     id,
     children,
+    ...formatted,
     ...(kind.level === 0 ? {} : { level: kind.level }),
   };
   // Two branches, so each item type keeps only the styles of its own.
