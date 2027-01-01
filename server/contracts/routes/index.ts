@@ -6,6 +6,8 @@ export {
 } from "./document-format.ts";
 export {
   attachmentRoutes,
+  workAttachmentBlurPost,
+  workAttachmentBlursGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,

@@ -1,6 +1,8 @@
 import { Value } from "@sinclair/typebox/value";
 
 import {
+  workAttachmentBlurPost,
+  workAttachmentBlursGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,
@@ -22,6 +24,7 @@ import {
   sendProblem,
 } from "../index.ts";
 
+import type { ExportImageFile } from "../../downloads/index.ts";
 import { checkImportSize } from "../../import/index.ts";
 import {
   CEILING_IMPORT_SIZE_LIMITER,
@@ -69,9 +72,10 @@ type Limit = (
   body: unknown,
 ) => Promise<"ok" | "unavailable" | "too_large">;
 
-/** POST of one image: the session, the work in the path, JSON within the bound, then `upload`. */
+/** POST of one image, or of the link of a blurred copy: the session, the work in the path, JSON within the bound, then `upload`. */
 function uploadRoute(
-  contract: typeof workAttachmentPost | typeof workAttachmentSvgPost,
+  contract:
+    typeof workAttachmentPost | typeof workAttachmentSvgPost | typeof workAttachmentBlurPost,
   attachments: Attachments,
   actors: Databases["main"]["actorReader"],
   upload: Upload,
@@ -121,7 +125,11 @@ function uploadRoute(
 
 /** GET of one image, or of what a work holds: the session cookie, the id in the path, then `read`. */
 function readRoute(
-  contract: typeof workAttachmentGet | typeof workAttachmentSvgGet | typeof workAttachmentsUsageGet,
+  contract:
+    | typeof workAttachmentGet
+    | typeof workAttachmentSvgGet
+    | typeof workAttachmentsUsageGet
+    | typeof workAttachmentBlursGet,
   attachments: Attachments,
   param: "attachmentId" | "assignmentId",
   read: Read,
@@ -188,6 +196,13 @@ export function createAttachmentRoutes(
     readRoute(workAttachmentsUsageGet, attachments, "assignmentId", (a, token, id) =>
       a.usage(token, id),
     ),
+    // ED-POB-142-SRV: the student's blurred copies of their own pictures.
+    uploadRoute(workAttachmentBlurPost, attachments, actors, (a, token, work, body) =>
+      a.addBlur(token, work, body as Parameters<Attachments["addBlur"]>[2]),
+    ),
+    readRoute(workAttachmentBlursGet, attachments, "assignmentId", (a, token, id) =>
+      a.blurs(token, id),
+    ),
   ];
 }
 
@@ -206,17 +221,21 @@ export function createAttachmentRoutesFor(
 /**
  * The bytes of one stored image the caller may read (the slides export, SRV-V13-RUTA-IZVOZ):
  * the same relation check and the same byte and hash check as GET of one attachment.
- * A refusal, a missing or an unreadable record is null; a store that fails throws.
+ * A refusal, a missing or an unreadable record is null; a store that fails throws. A blurred copy
+ * sent in place of the picture comes with its own recorded hash (ED-POB-142-SRV).
  */
 export function createAttachmentBytesReaderFor(
   main: Pick<Databases["main"], "withActor">,
   env: NodeJS.ProcessEnv,
   root: string,
-): (token: string, attachmentId: string) => Promise<Uint8Array | null> {
+): (token: string, attachmentId: string) => Promise<ExportImageFile | null> {
   const attachments = createAttachments(main.withActor, attachmentStorage(env, root));
   return async (token, attachmentId) => {
     const result = await attachments.read(token, attachmentId);
-    return result.status === "ok" ? Buffer.from(result.body.imageBase64, "base64") : null;
+    if (result.status !== "ok") return null;
+    const bytes = Buffer.from(result.body.imageBase64, "base64");
+    // The text names the picture the copy replaces, so the hash of the copy goes along.
+    return result.body.blurred ? { bytes, servedSha256: result.body.attachmentSha256 } : { bytes };
   };
 }
 

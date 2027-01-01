@@ -787,6 +787,16 @@ const ADD_ATTACHMENT: Step = {
   body: { imageBase64: PNG_BASE64 },
 };
 
+const MARK_BLURRED: Step = {
+  path: `${STUDENT_ASSIGNMENT}/attachments/blurs`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    copyAttachmentId: "00000000-0000-4000-8000-a00000000001",
+    originalAttachmentId: null,
+  },
+};
+
 // SLIKA-SVG-SRV: an invented drawing with a script the sanitizer leaves out.
 const ADD_SVG_ATTACHMENT: Step = {
   path: `${STUDENT_ASSIGNMENT}/attachments/svg`,
@@ -3297,6 +3307,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.attachments-usage.get": {
     before: [ADD_ATTACHMENT, ADD_SVG_ATTACHMENT],
     request: { path: `${STUDENT_ASSIGNMENT}/attachments/usage`, as: "student" },
+  },
+  // ED-POB-142-SRV: the first picture is marked as a blurred copy of one that stayed on the device.
+  "work.attachments-blurs.post": { before: [ADD_ATTACHMENT], request: MARK_BLURRED },
+  "work.attachments-blurs.get": {
+    before: [ADD_ATTACHMENT, MARK_BLURRED],
+    request: { path: `${STUDENT_ASSIGNMENT}/attachments/blurs`, as: "student" },
   },
   // SRV-PRILOZI-ISTR: the research attachments of a work.
   "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },

@@ -587,6 +587,8 @@ export type State = {
     }
   >;
   attachments: Attachment[];
+  /** ED-POB-142-SRV: the blurred copies their author marked, oldest first; never changed or removed. */
+  attachmentBlurs: { copyId: string; originalId: string | null; createdAt: string }[];
   /** Proofs attached so far, removed ones included: the next proof id never repeats. */
   sourceProofCount: number;
   /** Refused enrolment codes, by account id (too_many_attempts after five). */
@@ -936,6 +938,7 @@ export function createState(
     revisionPlans: [],
     workInterviews: new Map(),
     attachments: [],
+    attachmentBlurs: [],
     sourceProofCount: 0,
     enrollmentGuesses: new Map(),
     mentorshipRequests: [],

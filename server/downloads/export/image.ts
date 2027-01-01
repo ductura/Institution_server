@@ -5,7 +5,12 @@
 import { createHash } from "node:crypto";
 import { crc32 } from "./zip.ts";
 
-export type ExportImageFile = { readonly bytes: Uint8Array };
+export type ExportImageFile = {
+  readonly bytes: Uint8Array;
+  /** Set when the reader is served a blurred copy in place of the picture the text names: the
+   * SHA-256 recorded for that copy, which the bytes must then match instead. */
+  readonly servedSha256?: string;
+};
 /** Attachment id to its stored bytes; the caller supplies only the attachments of this work. */
 export type ExportImages = ReadonlyMap<string, ExportImageFile>;
 
@@ -75,6 +80,10 @@ function sizeOf(bytes: Uint8Array): Pick<VerifiedImage, "type" | "width" | "heig
   return null;
 }
 
+/** Whether the bytes are the ones recorded for the picture, or for the copy served in its place. */
+export const matchesRecord = (file: ExportImageFile, attachmentSha256: string): boolean =>
+  createHash("sha256").update(file.bytes).digest("hex") === (file.servedSha256 ?? attachmentSha256);
+
 export function verifyImage(
   images: ExportImages | undefined,
   attachmentId: string | undefined,
@@ -83,7 +92,7 @@ export function verifyImage(
   if (attachmentId === undefined || attachmentSha256 === undefined) return null;
   const file = images?.get(attachmentId);
   if (file === undefined) return null;
-  if (createHash("sha256").update(file.bytes).digest("hex") !== attachmentSha256) return null;
+  if (!matchesRecord(file, attachmentSha256)) return null;
   const size = sizeOf(file.bytes);
   return size === null ? null : { bytes: file.bytes, ...size };
 }

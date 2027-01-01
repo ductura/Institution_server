@@ -69,6 +69,12 @@ export const workAttachmentGet = defineRoute({
       headers: ["cache-control"],
       body: closed({
         ...AttachmentFields,
+        blurred: Type.Optional(
+          Type.Literal(true, {
+            description:
+              "When its author has marked a blurred copy of it, whoever else may read the work gets the newest copy under the same attachmentId, unless a version submitted before the first copy names the original; attachmentSha256, mediaType and the sizes then describe the bytes sent. blurred is present, and true, only on such a copy: it says what the author marked, the server does not check what the picture shows.",
+          }),
+        ),
         imageBase64: Type.String({ ...BASE64_OPTIONS, maxLength: MAX_BASE64_LENGTH }),
       }),
     },
@@ -171,10 +177,78 @@ export const workAttachmentsUsageGet = defineRoute({
   errors: ERRORS,
 });
 
+// ED-POB-142-SRV: the blurred copy is an ordinary attachment; these two routes only name it.
+const BlurFields = {
+  copyAttachmentId: AttachmentFields.attachmentId,
+  originalAttachmentId: Type.Union([AttachmentFields.attachmentId, Type.Null()]),
+};
+
+export const workAttachmentBlurPost = defineRoute({
+  id: "work.attachments-blurs.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/attachments/blurs",
+  inventory: "app/api/student/assignments/[assignmentId]/attachments/blurs/route.ts",
+  access: "student_owner",
+  summary:
+    "Mark one of the caller's own attachments as the blurred copy of another of their attachments in the same work, both PNG or JPEG. originalAttachmentId is null when the original stayed on the device; the server then holds only the copy. From then on whoever else may read the work gets the newest copy in place of the original, also in an export, except where a version submitted before the first copy names the original: a submitted version does not change. The same file uploaded again is the same attachment, so its readers keep getting the copy. Always name the first original, never a copy that has one. Repeating the same pair answers created false; the same copy with another original, or a pair that cannot be, is 422 invalid_input. An attachment that is not the caller's own in this work, and an unknown assignment, get the same 404.",
+  request: {
+    params: workAttachmentPost.request.params,
+    body: closed(BlurFields),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "The marked copy",
+      headers: ["cache-control"],
+      body: closed({ ...BlurFields, created: Type.Boolean() }),
+    },
+  ],
+  errors: [
+    ...ERRORS,
+    ...MUTATION_GUARD,
+    error(400, "invalid_json"),
+    error(415, "unsupported_media_type"),
+    error(422, "invalid_input"),
+  ],
+});
+
+export const workAttachmentBlursGet = defineRoute({
+  id: "work.attachments-blurs.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/attachments/blurs",
+  inventory: "app/api/student/assignments/[assignmentId]/attachments/blurs/route.ts",
+  access: "student_owner",
+  summary:
+    "The caller's own blurred copies in this work, oldest first. originalInSubmittedVersion is true when a version submitted before the first copy names the original, which its readers then keep seeing. In a shared document each member sees only the copies of their own pictures. Anyone but the student of the work, and an unknown assignment, get the same 404.",
+  request: { params: workAttachmentPost.request.params },
+  responses: [
+    {
+      status: 200,
+      description: "The caller's own blurred copies",
+      headers: ["cache-control"],
+      body: closed({
+        blurs: Type.Array(
+          closed({
+            ...BlurFields,
+            originalInSubmittedVersion: Type.Boolean(),
+            createdAt: Type.String({ format: "date-time" }),
+          }),
+          { maxItems: 200 },
+        ),
+      }),
+    },
+  ],
+  errors: ERRORS,
+});
+
 export const attachmentRoutes = [
   workAttachmentPost,
   workAttachmentGet,
   workAttachmentSvgPost,
   workAttachmentSvgGet,
   workAttachmentsUsageGet,
+  workAttachmentBlurPost,
+  workAttachmentBlursGet,
 ] as const;
