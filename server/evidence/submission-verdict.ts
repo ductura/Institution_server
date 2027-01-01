@@ -188,7 +188,11 @@ function recordFromRow(
   };
 }
 
-async function readRecord(deps: SubmissionVerdictDeps, submissionId: string): Promise<ReadRecord> {
+/** The record of one submission as the database gives it to the worker. Never throws. */
+export async function readRecord(
+  deps: Pick<SubmissionVerdictDeps, "query" | "evidenceDomainId">,
+  submissionId: string,
+): Promise<ReadRecord> {
   let rows: readonly unknown[];
   try {
     rows = (await deps.query(RECORD_SQL, [deps.evidenceDomainId, submissionId])).rows;

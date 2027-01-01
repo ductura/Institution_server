@@ -159,3 +159,10 @@ Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, n
 - **Tabulator** je `\t` u tekstu, a njegova mjesta `layout.tabStops` (§2.18), iz odlomka i iz stila. Mjesto izvan granica ugovora, okomita crta (`bar`) i sve iza dvadesetog mjesta se izostavlja.
 - **Vodoravna crta** je `horizontalRule` (§2.36): prazan odlomak sa stilom „Horizontal Line” ili crta koju Word nacrta nakon tri crtice (`o:hr`).
 - **Redoslijed za WEB**: rute zvati tek kad editor ta tri oblika prima i čuva; do tada ostati na `review-cited` i `preview-cited`.
+
+## Pregled ODT-a: `work.imports.review-odt.post` (ED-POB-114-SRV, ED-POB-116-SRV, ED-POB-117-SRV)
+
+`POST /api/v1/works/{documentId}/imports/review-odt` je kao `review-file` (isti ulaz, vrata, granice, greške i polja, ništa se ne sprema), ali prima samo ODT i `fileFormat` je `odt`. DOCX, PDF i svaka druga datoteka su 422 `invalid_document`; ostale rute ODT i dalje odbijaju.
+
+- **Sadržaj** je dokument v5 s istim oblicima kao iz Worda: boja i podloga, velika i mala slova, razmak slova, razmaci i uvlake, nazvani stilovi, tabulatori, prijelomi retka, vodoravna crta, popisi, tablice i fusnote.
+- **Ne donosi** komentare (samo broj u `traces` i `omitted`; `comments` je prazan), slike (broje se kao izostavljene) ni navode kao navode (ostaju tekst).

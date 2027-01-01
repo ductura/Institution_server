@@ -25,7 +25,7 @@ import { requestIds } from "../request-ids/index.ts";
 import type { ImportComments } from "./comments.ts";
 import type { ExtractedImage, ImageAttachment } from "./convert-v4.ts";
 import type { FormattingOmitted } from "./formatting.ts";
-import { readDocxV4 } from "./read-docx-v4.ts";
+import { readDocxV4, type DocxReadV4 } from "./read-docx-v4.ts";
 
 export type DocxImportPreviewV4 = {
   readonly importId: string;
@@ -93,6 +93,20 @@ export function prepareDocxImportV4(input: {
       : undefined,
     input.lines === true,
   );
+  return previewOf(read, input, "docx");
+}
+
+/** The preview of a read file with its manifest; the ODT reader shares it. */
+export function previewOf(
+  read: DocxReadV4,
+  input: {
+    readonly bytes: Uint8Array;
+    readonly documentId: string;
+    readonly fileName: string | null;
+    readonly importId?: string;
+  },
+  fileFormat: "docx" | "odt",
+): DocxImportPreparedV4 {
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();
   const recomputed = {
@@ -107,7 +121,7 @@ export function prepareDocxImportV4(input: {
     importId,
     documentId: input.documentId,
     importKind: "file-upload",
-    fileFormat: "docx",
+    fileFormat,
     contentSchemaVersion: read.content.schemaVersion,
     ...recomputed,
   };

@@ -2523,6 +2523,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // ED-POB-114-SRV, 116, 117: an ODT as document v5; Ductus has no such route.
+  "app/api/works/[documentId]/imports/review-odt/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // PROC-KT-SRV kontrolne-tocke-uvoz-verzije (Daniel 8. 12. 2026., Ductus#2064 c.7529235211): versions of a work written outside Ductura against its milestones; Ductus has no such route.
   "app/api/works/[documentId]/milestones/[milestoneId]/versions/route.ts": {
     methods: ["POST"],

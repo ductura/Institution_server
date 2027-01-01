@@ -421,6 +421,27 @@ export const workImportsPreviewFilePost = defineRoute({
   errors: workImportsPreviewPost.errors,
 });
 
+// ED-POB-114-SRV, 116 and 117: an ODT as document v5. Its own path, because the routes above are
+// published as routes that refuse an ODT.
+export const workImportsReviewOdtPost = defineRoute({
+  id: "work.imports.review-odt.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/review-odt",
+  inventory: "app/api/works/[documentId]/imports/review-odt/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.review-file.post (the same body, gate, limits, refusals and answer, nothing stored), but the file is an ODT and fileFormat is odt. Its comments are only counted, its pictures are left out and its citations stay text; any other file is 422 invalid_document.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description: "the review of an ODT as document v5, nothing stored",
+      body: fileAnswer,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
 export const importV5Routes = [
   workImportsReviewFullPost,
   workImportsPreviewFullPost,
@@ -428,4 +449,5 @@ export const importV5Routes = [
   workImportsPreviewCitedPost,
   workImportsReviewFilePost,
   workImportsPreviewFilePost,
+  workImportsReviewOdtPost,
 ] as const;

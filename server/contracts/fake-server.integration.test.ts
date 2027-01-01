@@ -390,6 +390,7 @@ describe("fake server over HTTP", () => {
     // ED-POB-120-SRV: work.imports.review-full.post and .preview-full.post five each.
     // ED-POB-34-SRV: work.imports.review-cited.post and .preview-cited.post five each.
     // ED-POB-101-SRV: work.imports.review-file.post and .preview-file.post five each.
+    // ED-POB-114-SRV: work.imports.review-odt.post five.
     // profile.appearance.put: five framing vectors.
     // collaboration.suggestions-list-reasons.post: five framing vectors.
     // EF-217: teacher.course-analytics.put five.
@@ -401,7 +402,7 @@ describe("fake server over HTTP", () => {
     // OC-60: teacher.change-criterion.put five.
     // TEH-135: public.drawing-verification.post four framing vectors.
     // ED-POB-10.a: work.editing-place.put five.
-    expect(VECTORS.length - overHttp.length).toBe(2332);
+    expect(VECTORS.length - overHttp.length).toBe(2337);
     expect(
       VECTORS.filter(
         (v) =>
