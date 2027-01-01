@@ -172,6 +172,8 @@ describe("createWorkerProcess", () => {
     expect(
       lines.find((l) => l.event === "worker.reconstruction_checkpoints.pass")?.fields,
     ).toMatchObject({ packages: 1 });
+    // The receipts that waited for a confirmed record are asked for in the same pass (R-203).
+    expect(asked("worker_submissions_awaiting_receipt")[0]?.values).toEqual([DOMAIN, 100, null]);
     // The verdict worker listed the submission and went on to read its record.
     expect(asked("worker_submission_record")[0]?.values).toEqual([DOMAIN, SUBMISSION]);
     expect(lines.find((l) => l.event === "worker.submission_verdict.pass")?.fields).toMatchObject({

@@ -92,6 +92,7 @@ describe("server/evidence public interface", () => {
       "registerNightlyChainCheck",
       "registerNightlyPartCheck",
       "restoreShaped",
+      "runSubmissionReceiptPass",
       "runSubmissionVerdictPass",
       "signatureRetryDelayMs",
       "stampSubmissionReceipt",
