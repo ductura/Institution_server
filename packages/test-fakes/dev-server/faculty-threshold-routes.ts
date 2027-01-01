@@ -12,6 +12,7 @@
 // 204), so none is ever kept here, and both versions compare with the shares of
 // the seven. R-155: a submitted work, also a returned one, is compared with the
 // thresholds that held at its submission; the fake keeps every set with its time.
+import { analyticsShown } from "./course-analytics-routes.ts";
 import {
   FAKE_ORIGIN_KINDS_WITH_UNKNOWN,
   FAKE_ORIGIN_SHARES,
@@ -126,6 +127,8 @@ function compareOf<Kind extends FakeOriginKind>(
   if (work === undefined || readerOf(state, work, account) === null) {
     return { error: "not_found" as const };
   }
+  // EF-217: the comparison is part of the composition the teacher may switch off.
+  if (!analyticsShown(state, work, "origin_composition")) return { error: "not_found" as const };
   const shares = fakeOriginShares(state, work.documentId, false);
   const now = kept.get(state) ?? [];
   const submittedAt =

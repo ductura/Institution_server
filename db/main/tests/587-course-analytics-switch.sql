@@ -177,5 +177,9 @@ FROM (VALUES
 SELECT matches(pg_temp.ask('vesna', format($$ SELECT count(*) FROM %s $$, t.name)), '^42501', 'the web role reads no row of ' || t.name)
 FROM (VALUES ('institution.course_analytics_setting'), ('audit.course_analytics_switch_event')) AS t (name);
 
+SELECT ok(NOT has_table_privilege('ductus_app', t.name, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE'),
+  'the web role holds no privilege on ' || t.name)
+FROM (VALUES ('institution.course_analytics_setting'), ('audit.course_analytics_switch_event')) AS t (name);
+
 SELECT * FROM finish();
 ROLLBACK;

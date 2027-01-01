@@ -84,6 +84,7 @@ import {
   lti13Problems,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
+  createCourseAnalyticsRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
@@ -735,6 +736,8 @@ async function main(): Promise<void> {
       ...createAiTransferRoutesFor(databases.main),
       // The rhythm of typing and the teacher's switch of it (PIL-P1-RITAM-SRV, P-1 rule 4).
       ...createInputRhythmRoutesFor(databases.main),
+      // EF-217: the teacher switches an analytic of a course off; the student reads which are shown.
+      ...createCourseAnalyticsRoutesFor(databases.main),
       // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
       createAutotyperFlagRouteFor(databases.main),
       // IDE-F3-SRV-ZASTAVICE-PRAGOVI: review flags against the institution's thresholds, class average from five.

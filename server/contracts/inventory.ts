@@ -1135,6 +1135,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7091841764",
   },
+  // EF-217: which analytics of a course are shown.
+  "app/api/teacher/courses/[courseId]/analytics/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github plan EF-217",
+  },
+  "app/api/student/assignments/[assignmentId]/analytics/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github plan EF-217",
+  },
   // PIL-K-IZJAVA-SRV (Ductus#2052 c.7090494988, owner decision of 23. 11. 2026): the teacher's
   // required declaration and the second major of the submission (409 declaration_required).
   "app/api/teacher/assignments/[assignmentId]/declaration-required/route.ts": {

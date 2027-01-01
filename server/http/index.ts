@@ -107,6 +107,7 @@ export { createWorkSimilarityRoutesFor } from "./work-similarity/index.ts";
 export { createLti13RoutesFor, lti13ConfigFrom, lti13Problems } from "./lti13/index.ts";
 export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
 export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
+export { createCourseAnalyticsRoutesFor } from "./course-analytics/index.ts";
 export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";

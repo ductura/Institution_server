@@ -4676,6 +4676,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { enabled: false },
     },
   },
+  "teacher.course-analytics.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/analytics`, as: "nastavnik" },
+  },
+  "teacher.course-analytics.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/analytics`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { kind: "review_flags", enabled: false },
+    },
+  },
+  "student.assignment-analytics.get": {
+    request: { path: `/api/v1/student/assignments/${IDS.assignment}/analytics`, as: "student" },
+  },
   "institution.origin-thresholds.get": {
     request: { path: "/api/v1/institution/origin-thresholds", as: "administrator" },
   },

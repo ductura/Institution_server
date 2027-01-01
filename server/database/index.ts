@@ -1446,6 +1446,13 @@ export {
   type CourseAssistantSwitch,
 } from "./course-assistant.ts";
 export {
+  createCourseAnalytics,
+  createWorkAnalyticsShown,
+  workAnalyticsShown,
+  type CourseAnalytic,
+  type CourseAnalytics,
+} from "./course-analytics/index.ts";
+export {
   createInputRhythm,
   RHYTHM_MAX_GAPS_PER_BURST,
   type InputRhythm,
