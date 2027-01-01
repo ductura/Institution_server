@@ -83,8 +83,13 @@ export function tableFitOf(b: TableBlock, grid: readonly number[], page: PageSet
       for (let at = r; at < r + rowSpan; at += 1) heights[at] = Math.max(heights[at]!, height);
     }
   const heading = b.header ? heights[0]! : 0;
+  // The caption and the source stand in `AROUND`; a note (v5) may be longer than both.
+  const text = b.landscape
+    ? page.heightTwips - sides.top - sides.bottom
+    : page.widthTwips - sides.left - sides.right;
+  const note = b.note === undefined ? 0 : linesOf(b.note, text / size) * line + PARAGRAPH_AFTER;
   return {
     rows: heights.every((height, r) => height + (r === 0 ? 0 : heading) <= full),
-    table: heights.reduce((all, height) => all + height, 0) + merged + AROUND <= full,
+    table: heights.reduce((all, height) => all + height, 0) + merged + note + AROUND <= full,
   };
 }

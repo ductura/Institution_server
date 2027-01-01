@@ -1095,6 +1095,10 @@ export const TABLE_LOOK_FIELDS = ["align", "columnAligns", "rowHeights", "widthP
 export const CELL_VERTICAL_ALIGNS = ["top", "center", "bottom"] as const;
 export const TABLE_VERTICAL_ALIGNS = ["center", "bottom"] as const;
 export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
+/** The lines of a table other than those of every row and column (§2.25), and the text under it (§2.26). */
+export const TABLE_LINE_STYLES = ["noVertical"] as const;
+export const MAX_TABLE_NOTE_CODE_POINTS = 1000;
+export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1109,7 +1113,30 @@ export type TableLook = {
   columnAligns?: (typeof COLUMN_ALIGNS)[number][];
   verticalAlign?: (typeof TABLE_VERTICAL_ALIGNS)[number];
   cellAligns?: TableCellAlign[];
+  lineStyle?: (typeof TABLE_LINE_STYLES)[number];
+  note?: string;
 };
+
+/** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */
+export const MAX_FORMULA_MACROS = 100;
+export const MAX_FORMULA_MACRO_NAME_LETTERS = 32;
+export const MAX_FORMULA_MACRO_ARGS = 9;
+export const MAX_FORMULA_MACRO_BODY_CODE_POINTS = 500;
+/**
+ * The commands no macro may call or be named after: those that define others,
+ * change how text is read, or reach a file, an address or the page around the
+ * formula. A closed list, without the leading backslash.
+ */
+export const REFUSED_MACRO_COMMANDS = [
+  ...["def", "edef", "gdef", "xdef", "let", "futurelet", "global", "long", "outer"],
+  ...["newcommand", "renewcommand", "providecommand", "newenvironment", "renewenvironment"],
+  ...["DeclareMathOperator", "DeclareRobustCommand", "DeclarePairedDelimiter"],
+  ...["csname", "endcsname", "expandafter", "noexpand", "makeatletter", "makeatother"],
+  ...["catcode", "char", "verb", "special", "directlua", "require", "usepackage"],
+  ...["input", "include", "immediate", "openin", "openout", "read", "write"],
+  ...["href", "url", "includegraphics", "htmlClass", "htmlData", "htmlId", "htmlStyle"],
+] as const;
+export type FormulaMacro = { name: string; args: number; body: string };
 
 /** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
@@ -1265,4 +1292,5 @@ export type CanonicalDocumentV5 = {
   sources: DocumentSourceV5[];
   cover?: DocumentCover;
   paragraphStyles?: ParagraphStyle[];
+  formulaMacros?: FormulaMacro[];
 };

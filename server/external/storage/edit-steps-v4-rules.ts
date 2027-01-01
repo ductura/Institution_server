@@ -34,6 +34,7 @@ import {
   type EditStepSliceV5,
   type EditStepV5,
   type EvidenceEventV5,
+  type FormulaMacro,
   type ParagraphStyle,
   type InlineNodeV5,
   type JcsJsonValue,
@@ -41,6 +42,7 @@ import {
   type RichSchemaVersion,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
+  TABLE_NOTE_FIELDS,
 } from "../../domain/index.ts";
 
 import { settleBlocks } from "./edit-steps-block-cache.ts";
@@ -89,19 +91,20 @@ import { hasLektaReplacementRange } from "./lekta-range.ts";
  *      v4, every block has an id and no id repeats (`toCanonical`).
  *
  * The cover changes only by `coverSet` (§9 t. 7), whose old cover is a claim
- * like a removed range, and the paragraph styles of v5 only by
- * `paragraphStylesSet` alike; sources change by `sourceSet`
+ * like a removed range, and the paragraph styles and the macros of v5 only by
+ * `paragraphStylesSet` and `formulaMacrosSet` alike; sources change by `sourceSet`
  * and `sourceRemove` as in v2. Marks never stay on an atom (v2 and v3 §3.1),
  * and a code block takes only `paste` and `imported` (§4.2), which ProseMirror
  * itself enforces.
  */
 
-/** The state a v4 replay carries: the ProseMirror document, the sources, the cover and the paragraph styles of v5. */
+/** The state a v4 replay carries: the ProseMirror document, the sources, the cover, and the paragraph styles and macros of v5. */
 export type EditStepsV4Document = {
   readonly doc: PmNode;
   readonly sources: readonly DocumentSourceV5[];
   readonly cover: DocumentCover | null;
   readonly paragraphStyles: readonly ParagraphStyle[] | null;
+  readonly formulaMacros: readonly FormulaMacro[] | null;
 };
 
 /**
@@ -136,7 +139,7 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
   image: ["alt", "chartSource", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
 };
 
 /** Fields that came into a client's schema together, all or none. */
@@ -148,6 +151,7 @@ const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
+const TABLE_NOTE: FieldGroup = [["table"], TABLE_NOTE_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
@@ -174,10 +178,18 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
- * `purpose`. A field added to v5 gets its own entries here, not a choice with every other one.
+ * `purpose`. The lines and the note of a table come after the fields of lists, and before or
+ * after any of `layout`, the fields of lists and sections, `style` and `purpose`. A field
+ * added to v5 gets its own entries here, not a choice with every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
+/** What a schema that has every earlier field may still lack beside `purpose`. */
+const WITHOUT_PURPOSE: readonly FieldGroup[][] = [
+  [LAYOUT, ...LISTS_AND_SECTIONS],
+  [...LISTS_AND_SECTIONS],
+  [],
+];
 const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
@@ -192,9 +204,16 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .map((lacked) => [...lacked, LAYOUT, ...LISTS_AND_SECTIONS])
     .concat([[...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, CITATION_PURPOSE])
-    .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
+    .concat(WITHOUT_PURPOSE)
     .map((lacked) => [...lacked, PARAGRAPH_STYLE])
     .concat([[CITATION_PURPOSE], []])
+    .map((lacked) => [...lacked, TABLE_NOTE])
+    .concat(
+      [...WITHOUT_PURPOSE.map((lacked) => [...lacked, PARAGRAPH_STYLE]), []].flatMap((lacked) => [
+        [...lacked, CITATION_PURPOSE],
+        lacked,
+      ]),
+    )
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
@@ -390,7 +409,9 @@ function sliceToPm(schema: Schema, slice: EditStepSliceV5): Record<string, unkno
 
 type ContentStep = Exclude<
   EditStepV5,
-  { stepType: "sourceSet" | "sourceRemove" | "coverSet" | "paragraphStylesSet" }
+  {
+    stepType: "sourceSet" | "sourceRemove" | "coverSet" | "paragraphStylesSet" | "formulaMacrosSet";
+  }
 >;
 
 /** The step in ProseMirror's JSON: without `removedSha256`, every attribute written. */
@@ -879,14 +900,14 @@ function* applySourceStep(
 }
 
 /**
- * §9 t. 7, and v5 §9 for the paragraph styles: the old value (a cover, a list of
- * paragraph styles) is a claim over its JCS, like a replaced source; a step that changes
+ * §9 t. 7, and v5 §9 for the paragraph styles and the macros: the old value (a cover, a
+ * list of paragraph styles or of macros) is a claim over its JCS, like a replaced source; a step that changes
  * nothing (the same value, or none removed) is refused.
  */
 function* applyWholeValueStep<TValue extends object>(
   current: TValue | null,
   next: TValue | null,
-  step: Extract<EditStepV5, { stepType: "coverSet" | "paragraphStylesSet" }>,
+  step: Extract<EditStepV5, { stepType: "coverSet" | "paragraphStylesSet" | "formulaMacrosSet" }>,
 ): Generator<RemovedRangeClaim, TValue | null, void> {
   if (current === null) {
     if ("removedSha256" in step) refuse("removed_range_record");
@@ -924,7 +945,7 @@ const TYPE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 /**
  * As in v1 to v3 (F-150): true when the refused steps name a node or mark type
  * this replayer knows nowhere, so the event uses content of a later format.
- * Attribute values, a source record, a cover and the paragraph styles are skipped.
+ * Attribute values, a source record, a cover, the paragraph styles and the macros are skipped.
  */
 function namesUnknownType(known: ReadonlySet<string>, steps: unknown): boolean {
   const pending: unknown[] = [steps];
@@ -939,6 +960,7 @@ function namesUnknownType(known: ReadonlySet<string>, steps: unknown): boolean {
         key === "source" ||
         key === "cover" ||
         key === "paragraphStyles" ||
+        key === "formulaMacros" ||
         own === undefined ||
         !("value" in own)
       )
@@ -984,7 +1006,7 @@ function* runRichEditSteps(
   if (event.source === "lekta" && !hasLektaReplacementRange(state.doc, parsed.steps)) {
     refuse("lekta_range");
   }
-  let { doc, sources, cover, paragraphStyles } = state;
+  let { doc, sources, cover, paragraphStyles, formulaMacros } = state;
   for (const step of parsed.steps) {
     yield null;
     if (step.stepType === "sourceSet" || step.stepType === "sourceRemove") {
@@ -997,13 +1019,15 @@ function* runRichEditSteps(
         step.paragraphStyles ?? null,
         step,
       );
+    } else if (step.stepType === "formulaMacrosSet") {
+      formulaMacros = yield* applyWholeValueStep(formulaMacros, step.formulaMacros ?? null, step);
     } else {
       const before = doc;
       doc = yield* applyContentStep(schema, before, step);
       yield stepWork(before, doc, step.stepType);
     }
   }
-  return { doc, sources, cover, paragraphStyles };
+  return { doc, sources, cover, paragraphStyles, formulaMacros };
 }
 
 // --- the document and ProseMirror's document --------------------------------
@@ -1066,8 +1090,14 @@ function loadRichDocument(version: RichSchemaVersion, canonical: JcsJsonValue) {
     content: (valid.doc.nodes as DocumentNodeV5[]).map((node) => documentBlockToPm(schema, node)),
   });
   doc.check();
-  const { sources, cover, paragraphStyles } = valid.doc as CanonicalDocumentV5;
-  return { doc, sources, cover: cover ?? null, paragraphStyles: paragraphStyles ?? null };
+  const { sources, cover, paragraphStyles, formulaMacros } = valid.doc as CanonicalDocumentV5;
+  return {
+    doc,
+    sources,
+    cover: cover ?? null,
+    paragraphStyles: paragraphStyles ?? null,
+    formulaMacros: formulaMacros ?? null,
+  };
 }
 
 /** A node's attributes in the document form: every `null` left out, keys sorted. */
@@ -1137,6 +1167,7 @@ function richCanonical(version: RichSchemaVersion, state: EditStepsV4Document): 
     sources: state.sources,
     ...(state.cover === null ? {} : { cover: state.cover }),
     ...(state.paragraphStyles === null ? {} : { paragraphStyles: state.paragraphStyles }),
+    ...(state.formulaMacros === null ? {} : { formulaMacros: state.formulaMacros }),
   });
   if (!valid.ok || valid.doc.schemaVersion !== version) {
     refuse("invalid_document");

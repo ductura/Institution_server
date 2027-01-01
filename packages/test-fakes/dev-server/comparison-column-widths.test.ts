@@ -64,6 +64,8 @@ describe("structured comparison of column widths", () => {
       columnAligns: ["left", "right"],
       verticalAlign: "center",
       cellAligns: [{ row: 0, column: 1, horizontal: "center", vertical: "top" }],
+      lineStyle: "noVertical",
+      note: "Podaci su izmišljeni.",
     };
     const other = JSON.parse(version()) as { nodes: object[] };
     other.nodes[0] = { ...other.nodes[0], ...look };

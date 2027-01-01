@@ -13,6 +13,7 @@ import {
   REVISION_ZERO_V5_SHA256,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
+  TABLE_NOTE_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
   type JcsJsonValue,
@@ -553,6 +554,8 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
     [{ row: 0, column: 1, horizontal: "center" }],
     [{ row: 0, column: 0, vertical: "top" }],
   ],
+  ["lineStyle", TABLE, "noVertical", undefined],
+  ["note", TABLE, "Podaci su izmišljeni.", "* p < 0,05"],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
   ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
@@ -608,9 +611,13 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS],
   },
-  "the schema with every field": {
+  "the schema with the alignment of cells": {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
+  "the schema with every field": {
+    image: ["alt", "chartSource", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
   },
 };
 /** The attributes of an image as the first v5 schema wrote them. */
@@ -1118,5 +1125,54 @@ describe("the paragraph styles of the student (§9, point 10)", () => {
     const v4 = createEditStepsV4Replayer();
     const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
     expect(() => v4.apply(state, event([set(styles("x"))]))).toThrow(/unknown_step_type/);
+  });
+});
+
+describe("the macros of the work (§9, point 11)", () => {
+  const macros = (body: string) => [{ args: 0, body, name: "\\R" }];
+  const set = (formulaMacros: unknown, old?: unknown) => ({
+    ...(formulaMacros === null ? {} : { formulaMacros }),
+    ...(old === undefined ? {} : { removedSha256: sha256(canonicalizeJcs(old as JcsJsonValue)) }),
+    stepType: "formulaMacrosSet",
+  });
+  const apply = (state: EditStepsV4Document, step: unknown) => replayer.apply(state, event([step]));
+
+  it("sets, replaces and removes the list with the old list's hash", () => {
+    const first = macros("\\mathbb{R}");
+    const second = macros("\\mathbf{R}");
+    const one = apply(zero(), set(first));
+    expect(replayer.toCanonical(one)).toMatchObject({ formulaMacros: first });
+    expect(() => apply(one, set(second))).toThrow(/removed_range_record/);
+    expect(() => apply(one, set(second, second))).toThrow(/removed_range_hash/);
+    expect(() => apply(one, set(first, first))).toThrow(/not_canonical/);
+    const two = apply(one, set(second, first));
+    expect(replayer.toCanonical(two)).toMatchObject({ formulaMacros: second });
+    const none = apply(two, set(null, second));
+    // Back to the bytes of a work that never had one.
+    expect(canonicalizeJcs(replayer.toCanonical(none))).toBe(REVISION_ZERO_V5_JCS);
+    expect(() => apply(none, set(null))).toThrow(/not_canonical/);
+    expect(() => apply(none, set(null, second))).toThrow(/removed_range_record/);
+  });
+
+  it("hashes the document in parts as it hashes it whole, and reads it back", () => {
+    const list = macros("\\mathbb{R}");
+    let state = apply(zero(), set(list));
+    state = play(state, (tr) => tr.insert(1, schema.text("abc"))).state;
+    const canonical = replayer.toCanonical(state);
+    expect(canonical).toMatchObject({ formulaMacros: list });
+    expect(replayer.digest(state).sha256).toBe(sha256(canonicalizeJcs(canonical)));
+    expect(replayer.toCanonical(replayer.load(canonical))).toEqual(canonical);
+    // The first block stays, so only the list tells the two texts apart.
+    const without = apply(state, set(null, list));
+    expect(replayer.digest(without).sha256).toBe(
+      sha256(canonicalizeJcs(replayer.toCanonical(without))),
+    );
+    expect(replayer.digest(without).sha256).not.toBe(replayer.digest(state).sha256);
+  });
+
+  it("is no step of a work v4", () => {
+    const v4 = createEditStepsV4Replayer();
+    const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
+    expect(() => v4.apply(state, event([set(macros("x"))]))).toThrow(/unknown_step_type/);
   });
 });
