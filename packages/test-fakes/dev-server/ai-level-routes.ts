@@ -107,6 +107,12 @@ const stored = (state: State): Level[] => {
   return levels;
 };
 
+/** R-9: the key and the name a level has now, as the server copies them into a transfer. */
+export const namedLevel = (state: State, key: string): Pick<Level, "key" | "nameHr"> | null => {
+  const level = (LEVELS.get(state) ?? TEMPLATE).find((l) => l.key === key);
+  return level === undefined ? null : { key: level.key, nameHr: level.nameHr };
+};
+
 export const AI_LEVEL_HANDLERS: Handlers = {
   "institution.ai-levels.get": ({ state, account, query }) => {
     if (account === null) return { error: "unauthorized" };
