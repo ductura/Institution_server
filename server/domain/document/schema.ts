@@ -774,6 +774,21 @@ export type CodeBlockNode = {
   language?: CodeLanguage;
   caption?: string;
 };
+/** v5 §2.31: what a code block says about itself besides its text. All optional. */
+export const CODE_ROLES = ["output", "before", "after"] as const;
+export type CodeRole = (typeof CODE_ROLES)[number];
+export const MAX_CODE_HIGHLIGHT_RANGES = 50;
+export const MAX_CODE_FILE_NAME_CODE_POINTS = 255;
+export const MAX_CODE_ORIGIN_LINE = 1_000_000;
+/** Lines of the block, from 1, both included. */
+export type CodeLineRange = { from: number; to: number };
+/** The lines of the student's file the block was taken from. */
+export type CodeOrigin = { fileName?: string; fromLine: number; toLine: number };
+export type CodeBlockNodeV5 = CodeBlockNode & {
+  highlightLines?: CodeLineRange[];
+  origin?: CodeOrigin;
+  role?: CodeRole;
+};
 /** The only nesting of v4: one or more paragraphs (§4.3). */
 export type BoxNode = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV4[] };
 export type FormulaNode = { type: "formula"; id: NodeId; tex: string };
@@ -1099,6 +1114,10 @@ export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
 export const TABLE_LINE_STYLES = ["noVertical"] as const;
 export const MAX_TABLE_NOTE_CODE_POINTS = 1000;
 export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
+/** Cells whose text is the value of a formula (§2.30). */
+export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
+/** `formula` begins with `=`; the text of the cell is what the client computed from it. */
+export type TableCellFormula = { row: number; column: number; formula: string };
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {
   row: number;
@@ -1115,6 +1134,7 @@ export type TableLook = {
   cellAligns?: TableCellAlign[];
   lineStyle?: (typeof TABLE_LINE_STYLES)[number];
   note?: string;
+  cellFormulas?: TableCellFormula[];
 };
 
 /** The macros of the formulas of a work (v5 §2.27): how many, and the bounds of one. */
@@ -1137,6 +1157,12 @@ export const REFUSED_MACRO_COMMANDS = [
   ...["href", "url", "includegraphics", "htmlClass", "htmlData", "htmlId", "htmlStyle"],
 ] as const;
 export type FormulaMacro = { name: string; args: number; body: string };
+/** §2.7.1: on what right the picture is used, as the student says it. */
+export const IMAGE_USAGE_RIGHTS = ["own", "licence", "permission", "publicDomain"] as const;
+export type ImageUsageRight = (typeof IMAGE_USAGE_RIGHTS)[number];
+
+/** §2.7.2: the licence of the picture as the student writes it, printed with its source. */
+export const MAX_IMAGE_LICENSE_CODE_POINTS = 100;
 
 /** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
@@ -1147,15 +1173,27 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  * its `{header, rows}` when the chart was drawn, and the kind of chart. A
  * reference like a cross reference: the table may be gone or changed since.
  */
-export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
+export type ChartSource = {
+  kind: ChartKind;
+  tableId: NodeId;
+  tableSha256: string;
+  /** Table columns holding the errors, in series order; bar, line and scatter only. */
+  errorColumns?: number[];
+  /** A regression line; scatter only. */
+  regression?: ChartRegression;
+};
+export const CHART_REGRESSIONS = ["linear"] as const;
+export type ChartRegression = (typeof CHART_REGRESSIONS)[number];
 
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
-/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource` and `group` (§2.4, §2.6, §2.7, §2.28). */
+/** The image of v5: that of v4, also with `alt`, `wrap`, `chartSource`, `group`, `usageRight` and `license` (§2.4, §2.6, §2.7, §2.28). */
 export type ImageNodeV5 = ImageNode & {
   alt?: string;
   wrap?: true;
   chartSource?: ChartSource;
+  usageRight?: ImageUsageRight;
+  license?: string;
   group?: ImageGroup;
 };
 
@@ -1331,7 +1369,7 @@ export type DocumentNodeV5 =
   | BulletItemNodeV5
   | OrderedItemNodeV5
   | QuoteNodeV5
-  | CodeBlockNode
+  | CodeBlockNodeV5
   | BoxNodeV5
   | FormulaNode
   | PageBreakNode

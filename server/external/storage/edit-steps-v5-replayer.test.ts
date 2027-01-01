@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 
 import { type Node as PmNode } from "@tiptap/pm/model";
-import { Transform } from "@tiptap/pm/transform";
+import { Step, Transform } from "@tiptap/pm/transform";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -13,6 +13,7 @@ import {
   REVISION_ZERO_V5_SHA256,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
+  TABLE_FORMULA_FIELDS,
   TABLE_NOTE_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
@@ -580,6 +581,8 @@ const CHART = { kind: "bar", tableId: A2, tableSha256: "0123456789abcdef".repeat
 type Atom = Record<string, unknown> & { type: string };
 /** Field, the atom without it, its value, another value. */
 const FIELDS: [string, Atom, unknown, unknown][] = [
+  ["usageRight", IMAGE, "own", "licence"],
+  ["license", IMAGE, "CC BY 4.0", "CC0 1.0"],
   ["alt", IMAGE, "Stupčasti grafikon po gradovima", "Drugi opis"],
   ["columnWidths", TABLE, [60, 140], [150, 50]],
   ["widthPercent", TABLE, 60, 45],
@@ -653,9 +656,23 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
     image: ["alt", "chartSource", "wrap"],
     table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
   },
+  "the schema with the usage right of an image": {
+    image: ["alt", "chartSource", "usageRight", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
+  "the schema with the licence of an image": {
+    image: ["alt", "chartSource", "license", "usageRight", "wrap"],
+    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS],
+  },
   "the schema with every field": {
-    image: ["alt", "chartSource", "wrap"],
-    table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
+    image: ["alt", "chartSource", "license", "usageRight", "wrap"],
+    table: [
+      "columnWidths",
+      ...TABLE_LOOK_FIELDS,
+      ...TABLE_CELL_ALIGN_FIELDS,
+      ...TABLE_NOTE_FIELDS,
+      ...TABLE_FORMULA_FIELDS,
+    ],
   },
 };
 /** The attributes of an image as the first v5 schema wrote them. */
@@ -794,6 +811,71 @@ describe("removed images and tables signed by an older schema (ED-POB-64-SRV-2)"
     expect(() => replayer.apply(state, event([remove(2, range(imageAttrs(image)))]))).toThrow(
       /removed_range_hash/,
     );
+  });
+
+  it("an image with the usage right and a paragraph lacking later fields go together", () => {
+    const after = {
+      type: "paragraph",
+      id: A2,
+      children: [{ type: "text", text: "Kraj.", marks: [] }],
+    };
+    const state = replayer.load(documentOf(image, after));
+    // The browser may bring `usageRight` before `style`, `layout` and the rest.
+    const known = CLIENTS["the schema with the usage right of an image"]!;
+    const removed = sha256(
+      canonicalizeJcs({
+        content: [
+          {
+            type: "image",
+            attrs: {
+              ...imageAttrs(image),
+              align: image.align,
+              widthPercent: image.widthPercent,
+              ...Object.fromEntries(known.image.map((name) => [name, null])),
+            },
+          },
+          {
+            type: "paragraph",
+            attrs: { align: null, indent: null, nodeId: A2, variantGroup: null },
+            content: [{ type: "text", text: "Kraj." }],
+          },
+        ],
+      } as unknown as JcsJsonValue),
+    );
+    const next = replayer.apply(state, event([remove(1 + 7, removed)]));
+    expect(replayer.toCanonical(next)).toEqual(documentOf());
+  });
+
+  it("so do an image with its licence and that paragraph", () => {
+    const after = {
+      type: "paragraph",
+      id: A2,
+      children: [{ type: "text", text: "Kraj.", marks: [] }],
+    };
+    const state = replayer.load(documentOf(image, after));
+    const known = CLIENTS["the schema with the licence of an image"]!;
+    const removed = sha256(
+      canonicalizeJcs({
+        content: [
+          {
+            type: "image",
+            attrs: {
+              ...imageAttrs(image),
+              align: image.align,
+              widthPercent: image.widthPercent,
+              ...Object.fromEntries(known.image.map((name) => [name, null])),
+            },
+          },
+          {
+            type: "paragraph",
+            attrs: { align: null, indent: null, nodeId: A2, variantGroup: null },
+            content: [{ type: "text", text: "Kraj." }],
+          },
+        ],
+      } as unknown as JcsJsonValue),
+    );
+    const next = replayer.apply(state, event([remove(1 + 7, removed)]));
+    expect(replayer.toCanonical(next)).toEqual(documentOf());
   });
 
   it("another atom's hash and a missing hash are refused", () => {
@@ -1212,5 +1294,63 @@ describe("the macros of the work (§9, point 11)", () => {
     const v4 = createEditStepsV4Replayer();
     const state = v4.load(JSON.parse(REVISION_ZERO_V4_JCS) as JcsJsonValue);
     expect(() => v4.apply(state, event([set(macros("x"))]))).toThrow(/unknown_step_type/);
+  });
+});
+
+describe("fields of a code block (v5 §2.31)", () => {
+  const withAttrs = (state: EditStepsV4Document, attrs: Record<string, unknown>) => {
+    const tr = new Transform(state.doc);
+    tr.setNodeMarkup(0, null, { ...tr.doc.nodeAt(0)!.attrs, ...attrs });
+    return { tr, steps: record(tr) };
+  };
+  const codeState = () => {
+    let state = play(zero(), (tr) => tr.insert(1, schema.text("a = 1\nb = 2\nc = 3"))).state;
+    state = play(state, (tr) => {
+      tr.setNodeMarkup(0, schema.nodes.codeBlock, { nodeId: P0, language: "python" });
+    }).state;
+    return replayer.apply(
+      state,
+      event(withAttrs(state, { highlightLines: [{ from: 2, to: 3 }] }).steps),
+    );
+  };
+
+  it("changes the language of a block that has highlighted lines", () => {
+    const next = replayer.apply(
+      codeState(),
+      event(withAttrs(codeState(), { language: "java" }).steps),
+    );
+    expect(replayer.toCanonical(next)).toMatchObject({
+      nodes: [{ language: "java", highlightLines: [{ from: 2, to: 3 }] }],
+    });
+  });
+
+  it("undoes a deletion from inside a highlighted block into the next paragraph", () => {
+    const before = play(codeState(), (tr) => {
+      const end = tr.doc.content.size;
+      tr.insert(end, schema.nodes.paragraph!.create({ nodeId: null }, schema.text("iza")));
+      tr.setNodeAttribute(end, "nodeId", P1);
+    }).state;
+    const tr = new Transform(before.doc);
+    tr.delete(9, tr.doc.content.size - 2);
+    markup(tr, P0, { highlightLines: [{ from: 2, to: 2 }] });
+    const deleted = replayer.apply(before, event(record(tr)));
+    const undo = new Transform(tr.doc);
+    undo.step(tr.steps[1]!.invert(tr.docs[1]!));
+    // The deletion is undone as a client does: the divided paragraph comes
+    // back without its id, which is set again afterwards. A copy, since the
+    // JSON of a step shares the attributes of the document's nodes.
+    const inserted = structuredClone(tr.steps[0]!.invert(tr.docs[0]!).toJSON()) as {
+      slice: { content: { attrs: { nodeId: string | null } }[] };
+    };
+    inserted.slice.content.at(-1)!.attrs.nodeId = null;
+    undo.step(Step.fromJSON(schema, inserted));
+    undo.setNodeAttribute(tr.docs[0]!.child(0).nodeSize, "nodeId", P1);
+    const restored = replayer.apply(deleted, event(record(undo)));
+    expect(replayer.toCanonical(restored)).toEqual(replayer.toCanonical(before));
+  });
+
+  it("still refuses a line past the text of the block", () => {
+    const { steps } = withAttrs(codeState(), { highlightLines: [{ from: 2, to: 4 }] });
+    expect(() => replayer.toCanonical(replayer.apply(codeState(), event(steps)))).toThrow();
   });
 });
