@@ -50,7 +50,73 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE') AND NOT h
 SELECT is((SELECT data_class::text FROM app.institution_exit_sources() WHERE source = 'evidence.submission_reflection'), '16',
   'it leaves with the institution, as the submission does');
 
--- 2. A submission with three threads: one the teacher published, a teacher's draft and one of another work.
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.signing_key
+  (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+VALUES ('key-a', '1', '00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'receipt', 'Ed25519',
+  'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('11', 32), 'hex'), 'base64'), '='), '+/', '-_'),
+  date_trunc('minute', now()) - interval '1 day');
+RESET ROLE;
+CREATE FUNCTION pg_temp.sig() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_build_object('algorithm', 'Ed25519', 'keyId', 'key-a', 'keyVersion', '1',
+    'signatureEncoding', 'raw', 'signatureBase64Url', repeat('A', 86)) $$;
+-- Ana's receipt of {s1} is issued, and she withdraws it.
+CREATE FUNCTION pg_temp.withdraw() RETURNS SETOF text LANGUAGE plpgsql AS $f$
+BEGIN
+  RETURN NEXT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.prepare_submission_receipt({s1}, 'key-a', '1') $$), 'prepared', 'fixture: her receipt is prepared');
+  RETURN NEXT is(pg_temp.ask('ana', format('SELECT outcome FROM app.attach_submission_receipt(%L::uuid, %L, %L::jsonb)',
+      (SELECT id FROM evidence.submission_receipt_issuance), (SELECT payload_digest_sha256 FROM evidence.submission_receipt_issuance),
+      pg_temp.sig()::text)), 'attached', 'fixture: and bound');
+  RETURN NEXT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.withdraw_submission({z1}, 'key-a', '1') $$), 'withdrawn', 'Ana withdraws');
+  RETURN NEXT is(pg_temp.ask('ana', format('SELECT outcome FROM app.attach_withdrawal_receipt(%L::uuid, %L, %L::jsonb)',
+      (SELECT id FROM evidence.submission_withdrawal), (SELECT payload_digest_sha256 FROM evidence.submission_withdrawal),
+      pg_temp.sig()::text)), 'attached', 'fixture: with a signed receipt');
+END
+$f$;
+
+-- 2. A team's submission: one reflection for the team, by any current member, read by all of them. Rolled back, so
+-- the rest of the file has Ana's own work.
+SAVEPOINT own_work;
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+SELECT pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id(s), 'student' FROM unnest(ARRAY['dora', 'boris', 'nina']) s
+ WHERE NOT EXISTS (SELECT 1 FROM institution.course_member m WHERE m.course_id = pg_temp.id('k1') AND m.user_id = pg_temp.id(s));
+INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+SELECT pg_temp.id('z1'), 2, pg_temp.id(s), pg_temp.id('fak_a') FROM unnest(ARRAY['dora', 'boris', 'nina']) s
+ WHERE NOT EXISTS (SELECT 1 FROM institution.notice_acknowledgment a
+                    WHERE a.assignment_id = pg_temp.id('z1') AND a.version_no = 2 AND a.student_id = pg_temp.id(s));
+SET LOCAL ROLE ductus_identity;
+INSERT INTO institution.assignment_team_setting
+  (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 3, 'student_choice', 'shared_document', pg_temp.id('vesna'));
+RESET ROLE;
+CREATE FUNCTION pg_temp.team(p_actor text, p_action text) RETURNS SETOF text LANGUAGE sql AS $$
+  SELECT doesnt_match(pg_temp.ask(p_actor, format('SELECT 1 FROM app.team_action({z1}, %L, %L)', p_action,
+      CASE p_action WHEN 'join' THEN (SELECT team_id FROM institution.work_team_members_now(pg_temp.id('z1'))
+                                       WHERE student_id = pg_temp.id('ana')) END)),
+    '^[0-9A-Z]{5}: ', format('fixture: %s, %s', p_actor, p_action)) $$;
+SELECT pg_temp.team('ana', 'create');
+SELECT pg_temp.team(s, 'join') FROM unnest(ARRAY['dora', 'nina']) s;
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.open_student_work({z1}, true) $$), 'opened', 'fixture: her work is the team''s document');
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), '{"schemaVersion":5,"content":[]}', repeat('b', 64)),
+  'reserved', 'fixture: Ana commits revision 1');
+SELECT pg_temp.team('nina', 'leave');
+SELECT pg_temp.submit(1);
+SELECT pg_temp.record(1);
+INSERT INTO ref SELECT 's1', id FROM evidence.submission;
+SELECT is(pg_temp.reflect(a, '{s1}', 'Nije moj tim.'), 'ZD403: forbidden', n)
+  FROM (VALUES ('nina', 'who left the team writes none'), ('boris', 'nor who was never in it')) q(a, n);
+SELECT is(pg_temp.reflect('dora', '{s1}', 'Skratili smo uvod.'), '1|1|Skratili smo uvod.|0', 'a member who does not hold the document writes it');
+SELECT matches(pg_temp.reflect(a, '{s1}', 'Drugi osvrt.'), '^ZD409:', format('then %s cannot write another', a)) FROM unnest(ARRAY['ana', 'dora']) a;
+SELECT is(pg_temp.mine(a), '1|1|Skratili smo uvod.|{}', a || ' reads the team''s reflection') FROM unnest(ARRAY['ana', 'dora']) a;
+SELECT is(pg_temp.read_as('vesna'), '1|1|Skratili smo uvod.|{}', 'the teacher reads it with the team''s work');
+SELECT is(pg_temp.mine(a), 'none', n) FROM (VALUES ('nina', 'who left does not read it'), ('boris', 'nor who was never in it')) q(a, n);
+SELECT pg_temp.withdraw();
+SELECT pg_temp.team('dora', 'leave');
+SELECT is(pg_temp.mine('dora'), 'none', 'its author, once out of the team, does not read it either');
+SELECT is(pg_temp.mine('ana'), '1|1|Skratili smo uvod.|{}', 'the member who stays does');
+ROLLBACK TO SAVEPOINT own_work;
+
+-- 3. A submission with three threads: one the teacher published, a teacher's draft and one of another work.
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), '{"schemaVersion":5,"content":[]}', repeat('b', 64)),
   'reserved', 'fixture: Ana commits revision 1');
 INSERT INTO ref VALUES ('t_ana', '00000000-0000-4000-8000-00000000e101'), ('t_draft', '00000000-0000-4000-8000-00000000e102'),
@@ -70,7 +136,7 @@ INSERT INTO ref SELECT 's1', id FROM evidence.submission;
 SELECT is(pg_temp.mine('ana'), 'none', 'a submission without a reflection is whole');
 SELECT is(pg_temp.read_as('vesna'), 'none', 'the teacher sees none either');
 
--- 3. What is refused leaves nothing behind.
+-- 4. What is refused leaves nothing behind.
 SELECT is(pg_temp.reflect(a, '{s1}', 'Tuđe.', p_assignment => z), 'ZD403: forbidden', format('%s is refused with %s', a, z))
   FROM (VALUES ('dora', '{z1}'), ('vesna', '{z1}'), ('marko', '{z1}'), ('tomo', '{z1}'), ('tomo', '{z3}'), ('ana', '{nobody}')) q(a, z);
 SELECT is(pg_temp.reflect('ana', s, 'Nepoznata predaja.'), 'ZD403: forbidden', 'a submission that is not hers: ' || s) FROM unnest(ARRAY['{nobody}', 'NULL']) s;
@@ -81,7 +147,7 @@ SELECT matches(pg_temp.reflect('ana', '{s1}', 'Preradila sam uvod.', t), '^ZD422
                     'ARRAY[NULL::uuid]', 'NULL', 'array_fill({t_ana}::uuid, ARRAY[51])']) t;
 SELECT is((SELECT count(*) FROM evidence.submission_reflection), 0::bigint, 'nothing is stored');
 
--- 4. One reflection of a submission.
+-- 5. One reflection of a submission.
 SAVEPOINT submitted;
 SELECT is(pg_temp.reflect('ana', '{s1}', repeat('č', 2000)), '1|1|' || repeat('č', 2000) || '|0', '2000 characters and no thread');
 ROLLBACK TO SAVEPOINT submitted;
@@ -108,25 +174,8 @@ SELECT throws_ok(format($$ INSERT INTO evidence.submission_reflection (submissio
   FROM (VALUES ('  ', '''{}''', 'a blank text'), (repeat('a', 2001), '''{}''', 'a long text'), ('Tekst.', 'ARRAY[NULL::uuid]', 'a thread that is NULL'),
                ('Tekst.', 'array_fill(gen_random_uuid(), ARRAY[51])', '51 threads')) q(t, a, n);
 
--- 5. Withdrawn: the student keeps it, the reader no longer sees it, and the next submission has its own.
-SET LOCAL ROLE ductus_evidence;
-INSERT INTO evidence.signing_key
-  (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
-VALUES ('key-a', '1', '00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'receipt', 'Ed25519',
-  'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('11', 32), 'hex'), 'base64'), '='), '+/', '-_'),
-  date_trunc('minute', now()) - interval '1 day');
-RESET ROLE;
-CREATE FUNCTION pg_temp.sig() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
-  SELECT jsonb_build_object('algorithm', 'Ed25519', 'keyId', 'key-a', 'keyVersion', '1',
-    'signatureEncoding', 'raw', 'signatureBase64Url', repeat('A', 86)) $$;
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.prepare_submission_receipt({s1}, 'key-a', '1') $$), 'prepared', 'fixture: her receipt is prepared');
-SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.attach_submission_receipt(%L::uuid, %L, %L::jsonb)',
-    (SELECT id FROM evidence.submission_receipt_issuance), (SELECT payload_digest_sha256 FROM evidence.submission_receipt_issuance),
-    pg_temp.sig()::text)), 'attached', 'fixture: and bound');
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.withdraw_submission({z1}, 'key-a', '1') $$), 'withdrawn', 'Ana withdraws');
-SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.attach_withdrawal_receipt(%L::uuid, %L, %L::jsonb)',
-    (SELECT id FROM evidence.submission_withdrawal), (SELECT payload_digest_sha256 FROM evidence.submission_withdrawal),
-    pg_temp.sig()::text)), 'attached', 'fixture: with a signed receipt');
+-- 6. Withdrawn: the student keeps it, the reader no longer sees it, and the next submission has its own.
+SELECT pg_temp.withdraw();
 SELECT is(pg_temp.mine('ana'), format('1|1|Preradila sam uvod.|{%s}', pg_temp.id('t_ana')), 'the student still sees it');
 SELECT is(pg_temp.read_as('vesna'), 'none', 'the teacher does not');
 SELECT pg_temp.submit(2);
