@@ -188,10 +188,10 @@ async function openBoth(rows: unknown[]) {
       publicVerificationLimiter(() => 0),
     ),
   });
-  const send = (path: string, body: unknown) =>
+  const send = (path: string, body: unknown, headers: Record<string, string> = {}) =>
     fetch(`http://127.0.0.1:${running?.port}/api/v1/public/verification${path}`, {
       method: "POST",
-      headers: { origin: ORIGIN, "content-type": "application/json" },
+      headers: { origin: ORIGIN, "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
     });
   return { send, reads };
@@ -255,6 +255,15 @@ describe("POST /api/v1/public/verification/drawing", () => {
     expect(await response.text()).toBe(JSON.stringify({ match }));
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(reads).toEqual([{ token: null, values: [DRAWING.versionId, DRAWING.sha256] }]);
+  });
+
+  it("never passes the session cookie on to the database (D-09)", async () => {
+    const { send, reads } = await openBoth([{ match: true }]);
+    const cookie = `__Host-ductus_session=${"T".repeat(43)}`;
+    const response = await send("/drawing", DRAWING, { cookie });
+    expect(await response.text()).toBe(JSON.stringify({ match: true }));
+    expect(response.headers.get("set-cookie")).toBeNull();
     expect(reads).toEqual([{ token: null, values: [DRAWING.versionId, DRAWING.sha256] }]);
   });
 
