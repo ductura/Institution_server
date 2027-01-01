@@ -32,7 +32,7 @@ const RulesVersion = Type.Union([
 ]);
 const Count = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
 
-/** The latest published working grade, as student.work-grade.get answers it. */
+/** The latest published grade, as student.work-grade.get answers it. */
 const PublishedGrade = closed({
   /** The official grade is entered in ISVU. */
   official: Type.Literal(false),
@@ -81,7 +81,7 @@ export const StudentWork = closed({
   publishedGrade: Type.Optional(
     Type.Union([PublishedGrade, Type.Null()], {
       description:
-        "The latest published working grade of the caller's own work, the one student.work-grade.get answers as grade; null while none is published. A draft is never told, nor that there is one: the value stays as before the draft. Absent for the shared document of a team that another member holds, whose grade that route does not answer the caller either, and from an older server.",
+        "The latest published grade of the caller's own work, the one student.work-grade.get answers as grade; null while none is published. A draft is never told, nor that there is one: the value stays as before the draft. Absent for the shared document of a team that another member holds, whose grade that route does not answer the caller either, and from an older server.",
     }),
   ),
 });
