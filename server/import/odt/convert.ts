@@ -36,9 +36,12 @@ export const PERSON_FIELDS: ReadonlySet<string> = new Set([
   "author-initials",
   "initial-creator",
   "creator",
+  "printed-by",
 ]);
 /** Text elements whose content is never document text. */
 export const SKIPPED_TEXT: ReadonlySet<string> = new Set([
+  // The number of a heading or an item as it was last shown (ODF 1.3, 6.1.10).
+  "number",
   "note",
   "tracked-changes",
   "change",

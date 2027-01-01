@@ -3,6 +3,7 @@
 // the DOCX one (../docx), so both formats give the same document and the same bounds. A length, a
 // colour or a value ODF allows and the document does not is passed on as written and refused or
 // counted there. Only names of styles and their properties are read, never a target or an author.
+import { MAX_TAB_STOPS } from "../../domain/index.ts";
 import { attributeOf, elementsOf, W_NS, type XmlElement } from "../docx/index.ts";
 
 import { FO_NS, OFFICE_NS, STYLE_NS, TEXT_NS } from "./convert.ts";
@@ -74,12 +75,44 @@ type Look = {
 };
 const NO_LOOK: Look = { paragraph: new Map(), text: new Map(), tabs: undefined };
 
-const PROPERTY_NS: ReadonlySet<string> = new Set([FO_NS, STYLE_NS]);
+/** The properties read below and no other: a style is copied for every span that names it. */
+const READ: ReadonlySet<string> = new Set([
+  ...["", "-top", "-right", "-bottom", "-left"].flatMap((side) => [
+    `margin${side}`,
+    `border${side}`,
+  ]),
+  "background-color",
+  "break-after",
+  "break-before",
+  "color",
+  "font-size",
+  "font-style",
+  "font-variant",
+  "font-weight",
+  "keep-together",
+  "keep-with-next",
+  "letter-spacing",
+  "line-height",
+  "line-height-at-least",
+  "orphans",
+  "text-align",
+  "text-indent",
+  "text-line-through-style",
+  "text-line-through-type",
+  "text-position",
+  "text-transform",
+  "text-underline-color",
+  "text-underline-style",
+  "text-underline-type",
+  "use-window-font-color",
+  "widows",
+]);
 
 function propsOf(element: XmlElement | undefined): Props {
   const props = new Map<string, string>();
   for (const { ns, local, value } of element?.attributes ?? [])
-    if (PROPERTY_NS.has(ns)) props.set(local, value);
+    if (ns === TEXT_NS ? local === "display" : (ns === FO_NS || ns === STYLE_NS) && READ.has(local))
+      props.set(local, value);
   return props;
 }
 
@@ -89,10 +122,11 @@ const TAB_KINDS: ReadonlyMap<string, string> = new Map([
   ["char", "decimal"],
 ]);
 
+/** The nearest stops, no more than the document keeps: every paragraph of the style repeats them. */
 function tabsOf(properties: XmlElement | undefined): readonly Tab[] | undefined {
   const list = childOf(properties, STYLE_NS, "tab-stops");
   if (list === undefined) return undefined;
-  return elementsOf(list).flatMap((stop) => {
+  const stops = elementsOf(list).flatMap((stop) => {
     const position = twipsOf(attributeOf(stop, STYLE_NS, "position"));
     if (!is(stop, STYLE_NS, "tab-stop") || position === undefined) return [];
     const line = attributeOf(stop, STYLE_NS, "leader-style") ?? "none";
@@ -113,6 +147,7 @@ function tabsOf(properties: XmlElement | undefined): readonly Tab[] | undefined 
       },
     ];
   });
+  return stops.toSorted((a, b) => a.position - b.position).slice(0, MAX_TAB_STOPS);
 }
 
 const lookOf = (style: XmlElement): Look => {

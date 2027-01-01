@@ -68,6 +68,14 @@ describe("a work without a level 1 heading", () => {
     expect(all.slice(0, all.indexOf("\f")).filter(Boolean)).toEqual(["Izmišljeni rad"]);
   });
 
+  it("leaves a chapter without a number out of the levels and off the cover", () => {
+    const unnumbered = { ...heading(2, 1, "Literatura"), unnumbered: true };
+    const all = paragraphs([heading(1, 2, "Uvod"), unnumbered], "Izmišljeni rad");
+    expect(all.slice(0, all.indexOf("\f")).filter(Boolean)).toEqual(["Izmišljeni rad"]);
+    expect(all).toContain("1 Uvod");
+    expect(all.join("\n")).not.toContain("0.1");
+  });
+
   it("keeps the numbering of a work with level 1 headings", () => {
     const text = paragraphs([heading(1, 1, "Uvod"), heading(2, 2, "Cilj")], "Naslov").join("\n");
     expect(text).toContain("1 Uvod");
