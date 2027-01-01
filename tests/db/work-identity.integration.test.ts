@@ -143,6 +143,8 @@ function urlOf(route: Route, course: Course, refs: Refs): string {
     "assignments/id": scene.assignment,
     "courses/id": world.course,
     "students/id": refs.student,
+    // A pair of versions: the first stays the filler's 1.
+    toRevision: "2",
   };
   const parameters = contract.paths[route.path]?.get?.parameters ?? [];
   const valueOf = (name: string) =>

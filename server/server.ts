@@ -321,6 +321,7 @@ import {
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
+  createChangeCriteriaRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createAssignmentTitlePageRoutesFor,
@@ -894,6 +895,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireRoutesFor(databases.main),
       // SRV-V17-RUBRIC-LEVEL: the teacher's mark of a level per rubric criterion on a work.
       ...createWorkRubricRoutesFor(databases.main, recordTeaching),
+      // OC-60: the teacher's links between the changes of two versions and the rubric's criteria.
+      ...createChangeCriteriaRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ADMIN: the work template of the institution per work type.
       ...createWorkTemplateRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ASSIGN: the work template frozen on an assignment.

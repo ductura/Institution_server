@@ -308,6 +308,8 @@ export const WORK_IDENTITY = {
     "teacher.assignment-submission-ids.post",
     "teacher.assignment-submissions-second.post",
     "teacher.assignment-submissions.post",
+    "teacher.change-criteria.get",
+    "teacher.change-criterion.put",
     "teacher.comments-publish.post",
     "teacher.consultation-minutes-export.get",
     "teacher.consultation-record-confirmation.post",

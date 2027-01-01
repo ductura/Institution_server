@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createAssistantMatch } from "../assistant-match/index.ts";
+import { createChangeCriteria } from "../change-criteria/index.ts";
 import { createConsultationSlotStore } from "../consultation-slots/index.ts";
 import { createDirectEdits } from "../direct-edit/index.ts";
 import { createEventDisputes } from "../event-disputes/index.ts";
@@ -86,6 +87,16 @@ const ACTS: readonly Act[] = [
     check: (s) => s.check("t", LABEL, ID, "Izmišljeni tekst."),
     list: (s) => s.list("t", LABEL),
     explain: (s) => s.explain("t", LABEL, ID, OTHER_ID, "Izmišljeno objašnjenje."),
+  }),
+  ...port("change criteria", createChangeCriteria, {
+    list: (s) => s.list("t", LABEL, 1, 2),
+    set: (s) =>
+      s.set("t", LABEL, {
+        fromRevision: 1,
+        toRevision: 2,
+        blockId: "blok-1",
+        criterionId: "sources",
+      }),
   }),
   ["citation style: read", (withActor) => readWorkCitationStyle(withActor, "t", LABEL)],
   [

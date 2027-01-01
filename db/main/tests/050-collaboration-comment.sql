@@ -275,6 +275,8 @@ SELECT bag_eq(
             ('collaboration.save_student_studio(text,bigint,text)'),
             ('collaboration.list_version_notes(text,bigint,integer)'),
             ('collaboration.set_version_note(text,bigint,text)'),
+            ('collaboration.list_change_criteria(text,bigint,bigint)'),
+            ('collaboration.save_change_criterion(text,bigint,bigint,text,text)'),
             ('collaboration.read_work_defence(text)'),
             ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
             ('collaboration.read_work_prep(text)'),

@@ -141,6 +141,7 @@ import {
   workRetentionRoutes,
   workRubricRoutes,
   workRubricAidRoutes,
+  changeCriteriaRoutes,
   teacherSourcesRoutes,
   teacherWorkRoutes,
   teacherWorkSubmittedVersionRoutes,
@@ -1064,6 +1065,7 @@ export {
 } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
 export { workRubricAidRoutes } from "./routes/index.ts";
+export { CHANGE_CRITERIA_MAX, changeCriteriaRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
 export {
   NotificationId,
@@ -1365,6 +1367,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workRetentionRoutes,
   ...workRubricRoutes,
   ...workRubricAidRoutes,
+  ...changeCriteriaRoutes,
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
