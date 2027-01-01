@@ -45,6 +45,7 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["work.ai-transfer.post", "422"],
   ["addin.records.post", "422"],
   ["institution.legal-holds.post", "422"],
+  ["institution.withheld-items.post", "409"],
   ["institution.thesis-forms.post", "409"],
   ["practice.placements.post", "422"],
   ["practice.entries.post", "409"],
@@ -347,6 +348,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
   [
     "says again that the same version was compared with its source; only the last time is shown, and it is true",
     ["institution.admin-ai-record-check.post"],
+  ],
+  [
+    "a second check of the same source is a true record of its own, with its own time, and changes no earlier one",
+    ["work.source-checks.post"],
   ],
   [
     "a count or a log of a run that no person's record depends on",

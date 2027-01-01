@@ -1,0 +1,183 @@
+{
+  "route": "work.source-checks.get",
+  "vectors": [
+    {
+      "name": "checks",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-kisni-vrt"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "documentId": "doc-izmisljeni-kisni-vrt",
+          "checks": [
+            {
+              "sourceId": "00000000-0000-4000-8000-00000000c0b1",
+              "checkedAt": "2026-11-20T10:15:00.000Z",
+              "outcome": "found",
+              "retraction": null
+            },
+            {
+              "sourceId": "00000000-0000-4000-8000-00000000c0b2",
+              "checkedAt": "2026-11-20T10:16:00.000Z",
+              "outcome": "found",
+              "retraction": "retracted"
+            },
+            {
+              "sourceId": "00000000-0000-4000-8000-00000000c0b3",
+              "checkedAt": "2026-11-20T10:17:00.000Z",
+              "outcome": "weak",
+              "retraction": null
+            },
+            {
+              "sourceId": "00000000-0000-4000-8000-00000000c0b4",
+              "checkedAt": "2026-11-20T10:18:00.000Z",
+              "outcome": "not_found",
+              "retraction": null
+            },
+            {
+              "sourceId": "00000000-0000-4000-8000-00000000c0b5",
+              "checkedAt": "2026-11-20T10:19:00.000Z",
+              "outcome": "not_indexed",
+              "retraction": null
+            },
+            {
+              "sourceId": "00000000-0000-4000-8000-00000000c0b1",
+              "checkedAt": "2026-11-20T10:20:00.000Z",
+              "outcome": "unavailable",
+              "retraction": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-kisni-vrt"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "documentId": "doc-izmisljeni-kisni-vrt",
+          "checks": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-kisni-vrt"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000002000"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-kisni-vrt"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000002009",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-kisni-vrt"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000002001"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-kisni-vrt"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000002002"
+        }
+      }
+    }
+  ]
+}

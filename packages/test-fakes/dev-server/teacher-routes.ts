@@ -328,6 +328,21 @@ export function taughtWork(state: State, account: Account | null, documentId: st
   // A teacher of one group reaches only the works of that group's students (C-7).
   return course !== undefined && visibleStudents(course, account).includes(work.studentId);
 }
+
+/** The invented PDF the export routes issue. */
+export function issuedPdf(): Buffer {
+  const body = successBody(
+    "work.export-pdf.get",
+  ) as Operations["work.export-pdf.get"]["success"]["body"];
+  return Buffer.from(body.pdfBase64, "base64");
+}
+
+/** SHA-256 of the files the dev server knows as the submitted work (R-94). */
+function submittedFileHashes(submittedDocument: string): string[] {
+  const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+  return [hash(Buffer.from(submittedDocument, "base64")), hash(issuedPdf())];
+}
+
 function criterionKey(state: State, account: Account, documentId: string, id: string): string {
   if (!WORKING_CRITERIA.has(state)) WORKING_CRITERIA.set(state, new Map());
   return `${account.id}:${documentId}:${id}`;
@@ -743,6 +758,36 @@ export const TEACHER_HANDLERS: Handlers = {
       };
     }
     return { status: 200, body: { revision, document: work.submittedDocument } };
+  },
+  // R-94: the canonical file of the submission and the invented PDF of the export
+  // routes are the known files; every other hash is another file.
+  "work.submitted-file.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!/^[0-9a-f]{64}$/.test(params.fileHash)) return { error: "invalid_input" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (
+      work === undefined ||
+      (work.studentId !== account.id && !taughtWork(state, account, params.documentId))
+    ) {
+      return { error: "not_found" };
+    }
+    if (
+      work.submittedAt === null ||
+      work.submittedDocument === null ||
+      !submittedFileHashes(work.submittedDocument).includes(params.fileHash)
+    ) {
+      return {
+        error: "not_found",
+        body: {
+          error: "not_found",
+          code: "not_found",
+          messageKey: "errors.notFound",
+          status: 404,
+          reason: "other_file",
+        },
+      };
+    }
+    return { status: 200, body: { revision: work.revision } };
   },
   "teacher.work.submission-version.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

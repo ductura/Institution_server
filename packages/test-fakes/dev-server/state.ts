@@ -467,6 +467,11 @@ export type State = {
   })[];
   /** SRV-1306: the institution's legal holds, oldest first. */
   legalHolds: Operations["institution.legal-holds.get"]["success"]["body"]["holds"];
+  /** The withheld items (R-152) by hold id. */
+  withheldItems: Map<
+    string,
+    Operations["institution.withheld-items.get"]["success"]["body"]["items"]
+  >;
   /** ARH-D3: the institution's legal addendum, every version with its text, oldest first. */
   legalAddenda: FakeAddendumVersion[];
   /** SRV-1308: the clerks of the registry office (account ids); the fake's clerk is the account without a role. */
@@ -519,6 +524,8 @@ export type State = {
   /** LM-POPRAVI-SRV: Lekta's repair in the editor of the one faculty; null while never switched. */
   lektaEditorRepair: { enabled: boolean; changedAt: string } | null;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
+  /** R-8: the recorded checks of the sources of a work by "assignmentId:studentId", oldest first. */
+  sourceChecks: Map<string, Operations["work.source-checks.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
   consultationSlots: {
@@ -896,6 +903,7 @@ export function createState(
     deadlineExtensions: [],
     lateExceptions: [],
     legalHolds: [],
+    withheldItems: new Map(),
     legalAddenda: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],
@@ -912,6 +920,7 @@ export function createState(
     lektaFacultyRequestQuota: new Map(),
     lektaEditorRepair: null,
     sourceNotes: new Map(),
+    sourceChecks: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
     consultationSlots: [],

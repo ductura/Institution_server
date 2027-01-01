@@ -82,6 +82,15 @@ export function recordVersionSaved(
   savedAtOf(state, documentId).set(revision, at);
 }
 
+/** Whether the versions list of this work names this revision. */
+export function listedRevision(state: State, work: Work, revision: number): boolean {
+  return revision === work.revision
+    ? revision > 0 && work.lastChangeAt !== null
+    : revision < work.revision &&
+        work.versionSnapshots.has(revision) &&
+        savedAtOf(state, work.documentId).has(revision);
+}
+
 type Checkpoint = {
   kind: "checkpoint";
   revision: number;

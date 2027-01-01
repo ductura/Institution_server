@@ -31,6 +31,7 @@ import { INSTITUTION_HANDLERS } from "./institution-routes.ts";
 import { SETTINGS_HANDLERS } from "./settings-routes.ts";
 import { STUDENT_HANDLERS } from "./student-routes.ts";
 import { STUDENT_WORK_HANDLERS } from "./student-work-routes.ts";
+import { SOURCE_CHECK_HANDLERS } from "./source-check-routes.ts";
 import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
 import { SOURCE_ANNOTATION_HANDLERS } from "./source-annotation-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
@@ -86,6 +87,7 @@ import { ASSIGNMENT_MILESTONES_HANDLERS } from "./assignment-milestones-routes.t
 import { ASSIGNMENT_CODE_TESTS_HANDLERS } from "./assignment-code-tests-routes.ts";
 import { QUESTIONNAIRE_HANDLERS } from "./questionnaire-routes.ts";
 import { WORK_RUBRIC_HANDLERS } from "./work-rubric-routes.ts";
+import { CHANGE_CRITERIA_HANDLERS } from "./change-criteria-routes.ts";
 import { MILESTONE_TEMPLATE_HANDLERS } from "./milestone-template-routes.ts";
 import { WORK_TEMPLATE_HANDLERS } from "./work-template-routes.ts";
 import { ASSIGNMENT_TEMPLATE_HANDLERS } from "./assignment-template-routes.ts";
@@ -249,6 +251,7 @@ export const DEV_HANDLERS: Handlers = {
   ...STUDENT_HANDLERS,
   ...STUDENT_WORK_HANDLERS,
   ...SOURCE_NOTE_HANDLERS,
+  ...SOURCE_CHECK_HANDLERS,
   ...SOURCE_ANNOTATION_HANDLERS,
   ...TEACHER_HANDLERS,
   ...SETTINGS_HANDLERS,
@@ -340,6 +343,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSIGNMENT_CODE_TESTS_HANDLERS,
   ...QUESTIONNAIRE_HANDLERS,
   ...WORK_RUBRIC_HANDLERS,
+  ...CHANGE_CRITERIA_HANDLERS,
   ...WORK_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_TITLE_PAGE_HANDLERS,

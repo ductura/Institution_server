@@ -144,6 +144,9 @@ function urlOf(route: Route, course: Course, refs: Refs): string {
     "assignments/id": scene.assignment,
     "courses/id": world.course,
     "students/id": refs.student,
+    // A pair of versions, the first before the second.
+    fromRevision: "1",
+    toRevision: "2",
   };
   const parameters = contract.paths[route.path]?.get?.parameters ?? [];
   const valueOf = (name: string) =>
@@ -356,6 +359,7 @@ const ANSWER_THE_LABEL = [
   "work.rules-at-start.get",
   "work.seen-by-student.get",
   "work.similarity.get",
+  "work.source-checks.get",
   "work.studio-assessments.get",
   "work.studio-exchange.get",
   "work.submission-acceptance.get",

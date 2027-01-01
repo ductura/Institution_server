@@ -100,6 +100,7 @@ export {
   WorkSourceRecordV5,
   WorkSourceV5,
 } from "./student-sources.ts";
+export { sourceCheckRoutes, workSourceCheckPost, workSourceChecksGet } from "./source-checks.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {
   SourceAnnotation,
@@ -532,6 +533,7 @@ export {
   teacherWorkSubmissionCitationStylesGet,
 } from "./teacher-work.ts";
 export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
+export { workFileRoutes } from "./work-file.ts";
 export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";
 export { assistantMatchRoutes } from "./assistant-match.ts";
 export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
@@ -737,6 +739,7 @@ export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRetentionRoutes } from "./work-retention.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export { workRubricAidRoutes } from "./work-rubric-aid.ts";
+export { CHANGE_CRITERIA_MAX, changeCriteriaRoutes } from "./change-criteria.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,
@@ -877,6 +880,7 @@ export {
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
+export { withheldItemRoutes } from "./withheld-item.ts";
 export { workDeletionRoutes } from "./work-deletion.ts";
 export {
   institutionLegalAddendumRoutes,

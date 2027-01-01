@@ -90,6 +90,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -156,11 +157,13 @@ import {
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
+  createChangeCriteriaRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
+  createSourceCheckRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createWorkVersionRouteFor,
@@ -1155,6 +1158,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createLegalHoldRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // R-152: the withheld items of a legal hold over the main database.
+    call: "...createWithheldItemRoutesFor(databases.main)",
+    ids: ["institution.withheld-items.get", "institution.withheld-items.post"],
+    routes: () => createWithheldItemRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // ARH-D2: the trash of drafts and the deletion requests over the main database.
     call: "...createWorkDeletionRoutesFor(databases.main)",
     ids: [
@@ -1710,6 +1719,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createWorkRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createChangeCriteriaRoutesFor(databases.main)",
+    ids: ["teacher.change-criteria.get", "teacher.change-criterion.put"],
+    routes: () => createChangeCriteriaRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createWorkTemplateRoutesFor(databases.main)",
     ids: [
       "institution.work-template.get",
@@ -1763,6 +1777,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.source-notes.delete",
     ],
     routes: () => createSourceNotebookRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "createSourceCheckRoutesFor(databases.main, process.env)",
+    ids: ["work.source-checks.post", "work.source-checks.get"],
+    routes: () => createSourceCheckRoutesFor(NO_ACTOR, {}).map((route) => route.contract.id),
   },
   {
     call: "createSourceAnnotationRoutesFor(databases.main)",
@@ -2273,6 +2292,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
+      "institution.withheld-items.get",
+      "institution.withheld-items.post",
       "student.work-trash.post",
       "student.work-restore.post",
       "student.trash.get",
@@ -2490,6 +2511,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.work-grade.put",
       "student.work-grade.get",
       "teacher.course-work-grades.get",
+      "teacher.change-criteria.get",
+      "teacher.change-criterion.put",
       "institution.work-template.get",
       "institution.work-template.put",
       "institution.work-template-second.get",
@@ -2511,6 +2534,8 @@ describe("routes the entry point mounts itself", () => {
       "work.source-notes.post",
       "work.source-notes.patch",
       "work.source-notes.delete",
+      "work.source-checks.post",
+      "work.source-checks.get",
       "work.source-annotations.get",
       "work.source-annotations.post",
       "work.source-annotations.patch",

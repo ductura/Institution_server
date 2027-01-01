@@ -87,6 +87,7 @@ export {
 export { createAssignmentCodeTestsRoutesFor } from "./assignment-code-tests/index.ts";
 export { createQuestionnaireRoutesFor } from "./questionnaires/index.ts";
 export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
+export { createChangeCriteriaRoutesFor } from "./change-criteria/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
 export { createAssignmentTitlePageRoutesFor } from "./assignment-title-page/index.ts";
@@ -97,6 +98,7 @@ export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts
 export { createTextCheckConfigRoute } from "./text-check-config/index.ts";
 export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
 export { createTeacherSubmittedVersionRoutesFor } from "./teacher-submitted-version/index.ts";
+export { createWorkFileRoutesFor } from "./work-file/index.ts";
 export { createTeacherSourceRoutesFor } from "./teacher-sources/index.ts";
 export { createFacultyThresholdRoutesFor } from "./faculty-thresholds/index.ts";
 export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";
@@ -112,6 +114,7 @@ export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
+export { createSourceCheckRoutesFor } from "./source-checks/index.ts";
 export { createReplayMomentsRoutes, createReplayMomentsRoutesFor } from "./replay-moments/index.ts";
 export {
   createWorkRulesAtStartRoutes,
@@ -763,6 +766,7 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export { createWithheldItemRoutes, createWithheldItemRoutesFor } from "./withheld-item/index.ts";
 export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
 export {
   createInstitutionLegalAddendumRoutes,

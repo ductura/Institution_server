@@ -204,6 +204,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'work_item_seen', '237-mentorship-self-note-overview.sql'),
     ('collaboration', 'work_message', '164-work-message-access.sql'),
     ('collaboration', 'voice_comment', '419-voice-comment.sql'),
+    ('collaboration', 'work_change_criterion', '581-change-criteria.sql'),
     ('collaboration', 'work_conclusion_draft', '356-work-conclusion.sql'),
     ('collaboration', 'work_conclusion_publication', '356-work-conclusion.sql'),
     ('collaboration', 'work_review', '201-comment-delay-bank.sql'),
@@ -259,6 +260,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'segment_author', '348-team-document-evidence.sql'),
     ('evidence', 'signing_key', '047-evidence-acceptance-signature.sql'),
     ('evidence', 'steps_not_received', '533-evidence-steps-not-received.sql'),
+    ('evidence', 'issued_work_file', '030-institution-access-matrix.sql'),
     ('evidence', 'submission', '061-submission.sql'),
     ('evidence', 'submission_confirmation_code', '067-submission-receipt.sql'),
     ('evidence', 'submission_note', '147-submission-note.sql'),
@@ -334,6 +336,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'assignment_similarity_setting', '534-assignment-similarity-settings.sql'),
     ('institution', 'assignment_rubric_change', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_late_rule_change', '556-assignment-late-rule.sql'),
+    ('institution', 'source_check', '577-source-check.sql'),
     ('institution', 'assignment_source_rule_change', '558-assignment-source-rule.sql'),
     ('institution', 'assignment_team_setting', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_template_pin', '030-institution-access-matrix.sql'),
@@ -461,6 +464,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'research_attachment_version', '030-institution-access-matrix.sql'),
     ('institution', 'work_drawing', '030-institution-access-matrix.sql'),
     ('institution', 'work_drawing_version', '030-institution-access-matrix.sql'),
+    ('evidence', 'withheld_item', '030-institution-access-matrix.sql'),
     ('evidence', 'work_deletion_event', '427-draft-trash-work-deletion.sql'),
     ('evidence', 'work_deletion_request', '427-draft-trash-work-deletion.sql'),
     ('evidence', 'work_drawing_record', '408-work-drawing.sql'),
@@ -523,7 +527,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 427, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 431, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

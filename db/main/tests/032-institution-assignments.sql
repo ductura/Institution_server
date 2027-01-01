@@ -432,6 +432,8 @@ ALTER TABLE evidence.submission_request_origin_rules DISABLE TRIGGER submission_
 ALTER TABLE evidence.submission_request_contents DISABLE TRIGGER submission_request_contents_no_truncate;
 -- A reflection on a submission (EF-14) references the submission; it is append only.
 ALTER TABLE evidence.submission_reflection DISABLE TRIGGER submission_reflection_no_truncate;
+-- The issued files of a submission (R-94) reference it; they are append only.
+ALTER TABLE evidence.issued_work_file DISABLE TRIGGER issued_work_file_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
@@ -488,6 +490,7 @@ ALTER TABLE collaboration.anonymous_grading_key DISABLE TRIGGER anonymous_gradin
 ALTER TABLE collaboration.anonymous_work_label DISABLE TRIGGER anonymous_work_label_no_truncate;
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
+ALTER TABLE institution.source_check DISABLE TRIGGER source_check_no_truncate;
 ALTER TABLE institution.assignment_late_rule_change DISABLE TRIGGER assignment_late_rule_change_no_truncate;
 ALTER TABLE institution.assignment_source_rule_change DISABLE TRIGGER assignment_source_rule_change_no_truncate;
 SELECT is(

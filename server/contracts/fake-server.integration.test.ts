@@ -274,6 +274,7 @@ describe("fake server over HTTP", () => {
     // PROC-DRIVE-SRV: work.cloud-imports.milestone-versions.post five.
     // KOL-SILABUS-SRV: teacher.course-syllabus.put five.
     // SRV-LEKTA-REFERENCA-RUTA: student.work-sources.existence.post five.
+    // R-8: work.source-checks.post five.
     // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
@@ -388,7 +389,9 @@ describe("fake server over HTTP", () => {
     // R-122: teacher.course-origin-threshold-kinds.put five.
     // EF-14: student.submission-reflection.post five.
     // ED-NOV-02-SRV: work.repository-details.put five.
-    expect(VECTORS.length - overHttp.length).toBe(2253);
+    // institution.withheld-items.post: five framing vectors.
+    // OC-60: teacher.change-criterion.put five.
+    expect(VECTORS.length - overHttp.length).toBe(2268);
     expect(
       VECTORS.filter(
         (v) =>

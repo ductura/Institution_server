@@ -76,6 +76,7 @@ import {
   createTextCheckConfigRoute,
   createTeacherWorkRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
+  createWorkFileRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
@@ -113,6 +114,7 @@ import {
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
+  createSourceCheckRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
@@ -241,6 +243,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
@@ -326,6 +329,7 @@ import {
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
+  createChangeCriteriaRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createAssignmentTitlePageRoutesFor,
@@ -716,6 +720,8 @@ async function main(): Promise<void> {
       // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
       createWorkSourceExistenceRouteFor(databases.main, process.env),
       ...createSourceNotebookRoutesFor(databases.main),
+      // R-8: the recorded checks of the sources of a work.
+      ...createSourceCheckRoutesFor(databases.main, process.env),
       // SRV-PDF-CITAC: the student's annotations on the PDF of an own source.
       ...createSourceAnnotationRoutesFor(databases.main),
       ...createSourceProofRoutesFor(databases.main),
@@ -723,6 +729,8 @@ async function main(): Promise<void> {
       // The teacher's read of one work by its document id (SRV-2003).
       ...createTeacherWorkRoutesFor(databases.main),
       ...createTeacherSubmittedVersionRoutesFor(databases.main),
+      // R-94: whether a file is the submitted work, by its SHA-256.
+      ...createWorkFileRoutesFor(databases.main),
       // The composition of a work by the kind of origin (SRV-0910, P-1).
       // ED-NEMOGUC-UNOS-SRV: the bound of typed ranges, from the settings.
       ...createOriginCompositionRoutesFor(
@@ -902,6 +910,8 @@ async function main(): Promise<void> {
       ...createQuestionnaireRoutesFor(databases.main),
       // SRV-V17-RUBRIC-LEVEL: the teacher's mark of a level per rubric criterion on a work.
       ...createWorkRubricRoutesFor(databases.main, recordTeaching),
+      // OC-60: the teacher's links between the changes of two versions and the rubric's criteria.
+      ...createChangeCriteriaRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ADMIN: the work template of the institution per work type.
       ...createWorkTemplateRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ASSIGN: the work template frozen on an assignment.
@@ -1292,6 +1302,7 @@ async function main(): Promise<void> {
       ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
+      ...createWithheldItemRoutesFor(databases.main),
       ...createWorkDeletionRoutesFor(databases.main),
       // ARH-D3: the institution's legal addendum.
       ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),

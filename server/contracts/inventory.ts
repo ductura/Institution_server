@@ -661,6 +661,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7213112541",
   },
+  // R-94: whether a file is the submitted work, by its SHA-256; Ductus has no such route.
+  "app/api/works/[documentId]/submitted-files/[fileHash]/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github:docs/plan/reprodukcija-i-editor/RED.jsonl#R-94",
+  },
   // SRV-1605 (Ductus#2052 c.7081590679, WEB-2133): the guidance of a teacher on sources (recommendations, required literature, proof requests, the literature mark, the proofs); Ductus has no such route.
   "app/api/teacher/works/[documentId]/source-guidance/route.ts": {
     methods: ["GET"],
@@ -1388,6 +1393,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/teacher-studio.ts",
   },
+  // R-8 (docs/contracts/source-checks-v1.md): the recorded checks of the sources of a work.
+  "app/api/works/[documentId]/sources/[sourceId]/checks/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/source-checks.ts",
+  },
+  "app/api/works/[documentId]/source-checks/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/source-checks.ts",
+  },
   // STUDIO-UGR-S7 (docs/contracts/student-studio-v1.md): the student's private notebook.
   "app/api/works/[documentId]/studio/route.ts": {
     methods: ["GET", "PUT"],
@@ -1411,6 +1425,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/checkpoints/[revision]/note/route.ts": {
     methods: ["PUT"],
     source: "server/contracts/routes/version-notes.ts",
+  },
+  // OC-60 (docs/contracts/change-criteria-v1.md): the teacher's links of changes to criteria.
+  "app/api/teacher/works/[documentId]/change-criteria/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/change-criteria.ts",
   },
   // STUDIO-15-SRV (Ductura Studio 60 functions 55-57, LAB-EDITOR c.7663626718): the
   // live defence of a work; Ductus has no such route.
@@ -3080,6 +3099,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/legal-holds/[holdId]/release/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052",
+  },
+  // R-152: the withheld items of a legal hold; Ductus has no such route.
+  "app/api/institution/legal-holds/[holdId]/withheld-items/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github:docs/plan/reprodukcija-i-editor/RED.jsonl#R-152",
   },
   // ARH-D2 (D-299): trash of drafts and deletion requests; Ductus has no such route.
   "app/api/student/works/[documentId]/trash/route.ts": {

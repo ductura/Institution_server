@@ -1149,6 +1149,11 @@ export {
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
 export {
+  createWithheldItems,
+  type WithheldItem,
+  type WithheldItems,
+} from "./withheld-item/index.ts";
+export {
   createWorkDeletion,
   type OwnDeletionRequest,
   type PendingDeletionRequest,
@@ -1280,6 +1285,7 @@ export {
   type SubmittedVersionOutcome,
   type TeacherSubmittedVersion,
 } from "./teacher-submitted-version/index.ts";
+export { createWorkFiles, type SubmittedFileOutcome, type WorkFiles } from "./work-file/index.ts";
 // PROC-RAZGOVOR-SRV: the suggested conversation questions of a submitted work.
 export {
   createInterviewQuestionSuggestions,
@@ -1504,6 +1510,13 @@ export {
   type VersionNote,
   type VersionNotes,
 } from "./version-notes/index.ts";
+export {
+  CHANGE_CRITERIA_LIMIT,
+  type ChangeCriteria,
+  type ChangeCriterionLink,
+  type ChangeCriterionWrite,
+  createChangeCriteria,
+} from "./change-criteria/index.ts";
 export {
   COURSE_ROLLOUT_STATES,
   COURSE_ROLLOUTS_MAX,
@@ -2435,3 +2448,10 @@ export {
   createUnknownPrintVersionsCount,
   type UnknownPrintVersionsCount,
 } from "./worker-print-versions/index.ts";
+export {
+  createSourceChecks,
+  type SourceCheckOutcome,
+  type SourceCheckRecord,
+  type SourceChecks,
+  type SourceRetraction,
+} from "./source-checks/index.ts";

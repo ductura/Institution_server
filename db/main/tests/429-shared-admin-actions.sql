@@ -185,7 +185,7 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.approve_student_data_export app.decide_mentor_substitution app.escalate_problem_report
     app.institution_report_activity app.institution_report_mentor_workload app.institution_report_totals
     app.offboard_person app.origin_threshold_clear app.origin_threshold_put app.publish_institution_config
-    app.place_legal_hold_with_key app.publish_milestone_template app.publish_thesis_form app.publish_thesis_form_with_key
+    app.place_legal_hold_with_key app.record_withheld_item app.publish_milestone_template app.publish_thesis_form app.publish_thesis_form_with_key
     app.publish_work_template app.publish_styled_work_template app.set_role_expiry app.confirm_study_status
     app.set_thesis_setting app.set_work_thesis_committee app.teacher_second_factor_put
     app.transfer_mentorships identity.appoint_network_engineer identity.revoke_network_engineer

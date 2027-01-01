@@ -1387,6 +1387,20 @@ export type Operations = {
     success: { status: 200; body: { "users": ({ "personId": string; "name": { "givenName": string; "familyName": string } | null; "roles": ("admin" | "network_engineer" | "teacher" | "student")[]; "state": "active" | "pending" | "left"; "lastSignInAt": string | null })[]; "page": number; "total": number }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.withheld-items.get": {
+    params: { "holdId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "items": ({ "itemId": string; "itemType": "private_note" | "adjustment_reason" | "other_student_material" | "other"; "basis": "student_privacy" | "other_person_rights" | "professional_secrecy" | "legal_provision" | "institution_rule"; "itemDate": string; "recordedBy": string; "recordedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "institution.withheld-items.post": {
+    params: { "holdId": string };
+    query: undefined;
+    body: { "itemType": "private_note" | "adjustment_reason" | "other_student_material" | "other"; "basis": "student_privacy" | "other_person_rights" | "professional_secrecy" | "legal_provision" | "institution_rule"; "itemDate": string; "requestKey"?: string };
+    success: { status: 201; body: { "itemId": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "institution.work-access.get": {
     params: undefined;
     query: { "documentId"?: string; "personId"?: string; "since"?: string; "until"?: string; "page"?: string };
@@ -4159,6 +4173,20 @@ export type Operations = {
     success: { status: 200; body: { "useInstitutionTemplate": boolean; "version": number | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "not_found" | "conflict" | "invalid_input" | "unavailable" | "forbidden";
   };
+  "teacher.change-criteria.get": {
+    params: { "documentId": string };
+    query: { "fromRevision": string; "toRevision": string };
+    body: undefined;
+    success: { status: 200; body: { "documentId": string; "fromRevision": number; "toRevision": number; "rubricVersion": number; "links": ({ "blockId": string; "criterionId": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "teacher.change-criterion.put": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "fromRevision": number; "toRevision": number; "blockId": string; "criterionId": string | null };
+    success: { status: 200; body: { "fromRevision": number; "toRevision": number; "rubricVersion": number; "blockId": string; "criterionId": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "teacher.comment-bank-entry.put": {
     params: { "entryId": string };
     query: undefined;
@@ -6665,6 +6693,20 @@ export type Operations = {
     success: { status: 201; body: { "id": string; "page": number; "paragraph": number | null; "textStart": number | null; "textEnd": number | null; "quote": string; "note": string | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
   };
+  "work.source-checks.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "documentId": string; "checks": ({ "sourceId": string; "checkedAt": string; "outcome": "found" | "weak" | "not_found" | "not_indexed" | "unavailable"; "retraction": "retracted" | "partial" | "concern" | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.source-checks.post": {
+    params: { "documentId": string; "sourceId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 201; body: { "sourceId": string; "checkedAt": string; "outcome": "found" | "weak" | "not_found" | "not_indexed" | "unavailable"; "retraction": "retracted" | "partial" | "concern" | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "forbidden" | "invalid_input";
+  };
   "work.source-notes.delete": {
     params: { "id": string; "sourceId": string };
     query: { "noteId": string };
@@ -6734,6 +6776,13 @@ export type Operations = {
     body: { "submissionId": string };
     success: { status: 200; body: { "submissionId": string; "revision": number; "acceptedAt": string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "invalid_json" | "forbidden" | "conflict" | "unsupported_media_type" | "invalid_input";
+  };
+  "work.submitted-file.get": {
+    params: { "documentId": string; "fileHash": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "work.submitted-round.get": {
     params: { "documentId": string };

@@ -42,6 +42,7 @@ import {
   seedReceivedReview,
 } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
+import { issuedPdf } from "./teacher-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
 import { FAKE_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
@@ -634,6 +635,12 @@ const ADD_NOTE: Step = {
   headers: ORIGIN,
   body: { note: "Bilješka." },
 };
+const CHECK_SOURCE: Step = {
+  path: `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/checks`,
+  as: "student",
+  method: "POST",
+  headers: ORIGIN,
+};
 const SOURCE_ANNOTATIONS = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/annotations`;
 const ADD_ANNOTATION: Step = {
   path: SOURCE_ANNOTATIONS,
@@ -816,6 +823,9 @@ const SUBMIT: Step = {
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
 
+/** R-94: the SHA-256 of the invented PDF the export routes issue. */
+const ISSUED_PDF_SHA256 = createHash("sha256").update(issuedPdf()).digest("hex");
+
 const DELETION_REQUEST_ID = "00000000-0000-4000-8000-0000000000c1";
 function seedPendingDeletion(state: State): void {
   seedDeletionRequest(state, {
@@ -839,6 +849,15 @@ const PENDING_REQUEST = {
   studentId: IDS.student,
   kind: "extension" as const,
   proposedAt: "2030-01-01T12:00:00.000Z",
+};
+/** The work at version 2 with the saved document of version 1. */
+const secondVersion = (state: State) => {
+  const work = state.works.find((w) => w.documentId === IDS.document);
+  const document = work?.versionSnapshots.get(1);
+  if (work !== undefined && document !== undefined) {
+    work.revision = 2;
+    work.versionSnapshots.set(2, document);
+  }
 };
 const pinPortableSubmission = (state: State) => {
   const receipt = state.works.find((work) => work.submissionReceipt !== null)?.submissionReceipt;
@@ -3300,6 +3319,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: SOURCE_NOTES, as: "student", method: "GET" },
   },
   "work.source-notes.post": { before: [SAVE_SOURCE], request: ADD_NOTE },
+  "work.source-checks.post": { before: [SAVE_SOURCE], request: CHECK_SOURCE },
+  "work.source-checks.get": {
+    before: [SAVE_SOURCE, CHECK_SOURCE],
+    request: { path: `/api/v1/works/${IDS.document}/source-checks`, as: "nastavnik" },
+  },
   "work.source-annotations.get": {
     before: [SAVE_SOURCE, ADD_ANNOTATION],
     request: { path: SOURCE_ANNOTATIONS, as: "student", method: "GET" },
@@ -5085,14 +5109,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "work.compare.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
-    prepare: (state) => {
-      const work = state.works.find((w) => w.documentId === IDS.document);
-      const document = work?.versionSnapshots.get(1);
-      if (work !== undefined && document !== undefined) {
-        work.revision = 2;
-        work.versionSnapshots.set(2, document);
-      }
-    },
+    prepare: secondVersion,
     request: { path: `/api/v1/works/${IDS.document}/compare?from=1&to=2`, as: "student" },
   },
   "work.messages.get": {
@@ -6110,6 +6127,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assignmentId: IDS.assignment },
     },
   },
+  // R-94: the invented PDF of the export route, once the work is submitted.
+  "work.submitted-file.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/works/${IDS.document}/submitted-files/${ISSUED_PDF_SHA256}`,
+      as: "nastavnik",
+    },
+  },
   "teacher.work.submitted-version.get": {
     before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
     request: {
@@ -6501,6 +6526,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: { level: 1, note: "Napomena." },
+    },
+  },
+  "teacher.change-criteria.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    prepare: secondVersion,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/change-criteria?fromRevision=1&toRevision=2`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.change-criterion.put": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    prepare: secondVersion,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/change-criteria`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { fromRevision: 1, toRevision: 2, blockId: "blok-1", criterionId: "sources" },
     },
   },
   "teacher.work-rubric-aids.get": {
@@ -7032,6 +7076,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       });
     },
     request: { path: `/api/v1/student/data-export/${EXPORT_LINK}` },
+  },
+  "institution.withheld-items.get": {
+    prepare: (state) => {
+      state.legalHolds.push({
+        holdId: "00000000-0000-4000-8000-0000000000b1",
+        subjectType: "assignment",
+        subjectId: IDS.assignment,
+        caseReference: "IZMISLJENI-SLUCAJ-2026-01",
+        placedBy: "00000000-0000-4000-8000-0000000000a2",
+        placedAt: "2026-11-20T08:00:00.000Z",
+        releasedBy: null,
+        releasedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-holds/00000000-0000-4000-8000-0000000000b1/withheld-items",
+      as: "administrator",
+    },
+  },
+  "institution.withheld-items.post": {
+    prepare: (state) => {
+      state.legalHolds.push({
+        holdId: "00000000-0000-4000-8000-0000000000b1",
+        subjectType: "assignment",
+        subjectId: IDS.assignment,
+        caseReference: "IZMISLJENI-SLUCAJ-2026-01",
+        placedBy: "00000000-0000-4000-8000-0000000000a2",
+        placedAt: "2026-11-20T08:00:00.000Z",
+        releasedBy: null,
+        releasedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-holds/00000000-0000-4000-8000-0000000000b1/withheld-items",
+      as: "administrator",
+      body: { itemType: "private_note", basis: "student_privacy", itemDate: "2026-11-20" },
+    },
   },
   "institution.legal-hold-release.post": {
     // A hold another administrator placed: the one who placed it may not release it.
