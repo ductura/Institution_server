@@ -16,6 +16,7 @@ import {
   EXPORT_FILE_NAMES,
   isSourceType,
   isWrittenSourceType,
+  hasUnwrittenSourceField,
   lektaProfileOf,
   MAX_IMPORT_TEXT_LENGTH,
   missingSourceFields,
@@ -680,6 +681,8 @@ export const STUDENT_HANDLERS: Handlers = {
     if (assignment === undefined) return { error: "not_found" };
     if (!Value.Check(WorkSourceRecordV5, body.record) || body.record.id !== params.sourceId)
       return { error: "invalid_input" };
+    // ED-NOV-15-SRV: a field the server does not take yet, as in its work source store.
+    if (hasUnwrittenSourceField(body.record)) return { error: "invalid_input" };
     const mine = sourceEntries(state, assignment.id, account.id);
     const old = mine.find((s) => s.id === params.sourceId);
     // A source of a type these routes do not know is not written over, as on the server.
