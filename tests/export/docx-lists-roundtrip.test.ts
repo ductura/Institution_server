@@ -22,7 +22,7 @@ import {
 import { A4_PAGE, renderWorkDocx } from "../../server/downloads/export/index.ts";
 import { prepareDocxImportV4 } from "../../server/import/docx/index.ts";
 
-/** Markers the import does not read yet (document v5, §11.4): it gives the usual one instead. */
+/** Markers `preview-lists` does not name (document v5, §11.4): it gives the usual one instead. */
 const NOT_READ = { lowerRomanParens: "lowerRomanDot", decimalMultilevel: "decimalDot" } as const;
 const READ = ORDERED_LIST_STYLES.filter((style) => !(style in NOT_READ));
 
@@ -68,8 +68,13 @@ describe("a list exported to Word and imported again", () => {
   const b = (level: number, own: List = {}): List => ({ ...o(level, own), type: "bulletItem" });
 
   it.each<[string, List[]]>([
-    ["every numbered marker", READ.map((listStyle) => o(1, { listStyle }))],
+    ["every numbered marker", ORDERED_LIST_STYLES.map((listStyle) => o(1, { listStyle }))],
     ["every bullet", BULLET_LIST_STYLES.map((listStyle) => b(2, { listStyle }))],
+    ["the levels of 1.1", [0, 1, 2, 1, 0].map((l) => o(l, { listStyle: "decimalMultilevel" }))],
+    [
+      "(i) under a number",
+      [o(0), o(1, { listStyle: "lowerRomanParens" }), o(1, { listStyle: "lowerRomanParens" })],
+    ],
     ["a start number", [o(0, { start: 5 }), o(0), o(1, { start: 3 }), o(1), o(0)]],
     ["nested levels", [o(0), o(1), b(2), o(1), ...[2, 3, 4, 5, 6, 7, 8].map((l) => o(l)), o(0)]],
     [
@@ -93,6 +98,7 @@ describe("a list exported to Word and imported again", () => {
       fileName: "Rad.docx",
       limits: IMPORT_READ_LIMITS,
       withLists: true,
+      full: true,
     });
     if (!prepared.ok) throw new Error(prepared.code);
     expect(prepared.preview.manifest.contentSchemaVersion).toBe(5);
@@ -123,36 +129,39 @@ describe("a list exported to Word and imported again", () => {
   });
 });
 
-describe("a list in a marker the import does not read yet", () => {
-  it.each(Object.entries(NOT_READ))("comes back from %s as %s, with its text", (own, read) => {
-    const id = "00000000-0000-4000-8000-000000000001";
-    const children = [{ type: "text", text: "Izmišljena stavka", marks: ["imported"] }];
-    const item = { type: "orderedItem", id, level: 1, listStyle: own, children };
-    const file = renderWorkDocx({
-      body: JSON.stringify({ schemaVersion: 5, nodes: [item], sources: [] }),
-      revision: 1,
-      savedAt: "2026-12-27T10:00:00.000Z",
-      labels: merlinHr.exportLabels,
-      pageSetup: A4_PAGE,
-      citations: { kind: "styled", style: "apa" },
-    });
-    if (file.status !== "rendered") throw new Error(file.status);
-    const prepared = prepareDocxImportV4({
-      bytes: file.bytes,
-      documentId: "izmisljeni-rad",
-      fileName: "Rad.docx",
-      limits: IMPORT_READ_LIMITS,
-      withLists: true,
-    });
-    if (!prepared.ok) throw new Error(prepared.code);
-    const { nodes } = JSON.parse(prepared.preview.contentCanonical) as { nodes: object[] };
-    expect(nodes.at(-1)).toMatchObject({
-      type: "orderedItem",
-      level: 1,
-      listStyle: read,
-      children,
-    });
-  });
+describe("a marker the answers published before it do not name", () => {
+  it.each(Object.entries(NOT_READ))(
+    "is %s in the file and %s in those answers, with the same text",
+    (own, published) => {
+      const id = "00000000-0000-4000-8000-000000000001";
+      const children = [{ type: "text", text: "Izmišljena stavka", marks: ["imported"] }];
+      const item = { type: "orderedItem", id, level: 1, listStyle: own, children };
+      const file = renderWorkDocx({
+        body: JSON.stringify({ schemaVersion: 5, nodes: [item], sources: [] }),
+        revision: 1,
+        savedAt: "2026-12-27T10:00:00.000Z",
+        labels: merlinHr.exportLabels,
+        pageSetup: A4_PAGE,
+        citations: { kind: "styled", style: "apa" },
+      });
+      if (file.status !== "rendered") throw new Error(file.status);
+      const prepared = prepareDocxImportV4({
+        bytes: file.bytes,
+        documentId: "izmisljeni-rad",
+        fileName: "Rad.docx",
+        limits: IMPORT_READ_LIMITS,
+        withLists: true,
+      });
+      if (!prepared.ok) throw new Error(prepared.code);
+      const imported = JSON.parse(prepared.preview.contentCanonical) as { nodes: object[] };
+      expect(imported.nodes.at(-1)).toMatchObject({
+        type: "orderedItem",
+        level: 1,
+        listStyle: published,
+        children,
+      });
+    },
+  );
 });
 
 describe("the contract of the preview with lists", () => {

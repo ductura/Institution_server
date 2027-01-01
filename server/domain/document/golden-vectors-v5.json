@@ -2360,6 +2360,59 @@
       },
       "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a224f676c65646e6920697374616b6e757469206f646c6f6d616b222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c227374796c65223a2237373737373737372d373737372d343737372d383737372d303030303030303030303031222c2274797065223a22706172616772617068227d2c7b22616c69676e223a226c656674222c226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a22566c61737469746f20706f7261766e616e6a65222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c22696e64656e74223a302c226c61796f7574223a7b2270616765427265616b4265666f7265223a66616c73657d2c227374796c65223a2237373737373737372d373737372d343737372d383737372d303030303030303030303031222c2274797065223a22706172616772617068227d2c7b226368696c6472656e223a5b7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a2255206f6b76697275222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303034222c227374796c65223a2237373737373737372d373737372d343737372d383737372d303030303030303030303032222c2274797065223a22706172616772617068227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303033222c226b696e64223a2272656d61726b222c2274797065223a22626f78227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a225374696c206b6f6a6567207669c5a165206e656d61222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303035222c227374796c65223a2237373737373737372d373737372d343737372d383737372d303030303030303030303039222c2274797065223a22706172616772617068227d5d2c227061726167726170685374796c6573223a5b7b22616c69676e223a2263656e746572222c226964223a2237373737373737372d373737372d343737372d383737372d303030303030303030303031222c22696e64656e74223a322c226c61796f7574223a7b2270616765427265616b4265666f7265223a747275652c2273686164696e67223a2279656c6c6f77222c2273706163654166746572223a3132307d2c226d61726b73223a5b22626f6c64222c22736d616c6c43617073222c7b22636f6c6f72223a22726564222c2274797065223a2274657874436f6c6f72227d5d2c226e616d65223a224d6f6a2069737469c48d616b227d2c7b226964223a2237373737373737372d373737372d343737372d383737372d303030303030303030303032222c226e616d65223a2253616d6f20696d65227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
       "sha256": "1b80f42a027662b98e7e6ff5f90b3b5c2df286705018ccaef125439acbba79b9"
+    },
+    {
+      "name": "v5-table-lines-and-note",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "right"],
+            "lineStyle": "noVertical",
+            "note": "* Podaci su izmi\u0161ljeni."
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22636f6c756d6e416c69676e73223a5b226c656674222c227269676874225d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c226c696e655374796c65223a226e6f566572746963616c222c226e6f7465223a222a20506f6461636920737520697a6d69c5a16c6a656e692e222c22726f7773223a5b5b2247726164222c225564696f225d2c5b224f73696a656b222c223132225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "dda99062c71f02e2b1df38d862057962bcb4c22adb0d04762cd3e0b922f3e13d"
+    },
+    {
+      "name": "v5-formula-macros",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          },
+          {
+            "name": "\\norm",
+            "args": 1,
+            "body": "\\left\\| #1 \\right\\|"
+          }
+        ]
+      },
+      "utf8Hex": "7b22666f726d756c614d6163726f73223a5b7b2261726773223a302c22626f6479223a225c5c6d61746862627b527d222c226e616d65223a225c5c52227d2c7b2261726773223a312c22626f6479223a225c5c6c6566745c5c7c202331205c5c72696768745c5c7c222c226e616d65223a225c5c6e6f726d227d5d2c226e6f646573223a5b7b226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c22746578223a225c5c6e6f726d7b787d205c5c696e205c5c52222c2274797065223a22666f726d756c61227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "4e07981cd98ecd85e86cbda6eca953aa736eb3c2347e0871b9f360518afb63a6"
     }
   ],
   "rejectedDocumentsV5": [
@@ -4257,6 +4310,185 @@
         ["$.nodes[0].style", "PARAGRAPH_STYLE_INVALID"],
         ["$.nodes[1].style", "PARAGRAPH_STYLE_INVALID"]
       ]
+    },
+    {
+      "name": "v5-table-full-lines-written",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "lineStyle": "all"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].lineStyle", "TABLE_LINE_STYLE_INVALID"]]
+    },
+    {
+      "name": "v5-table-note-of-two-lines",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "note": "Prvi\nDrugi"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].note", "TABLE_NOTE_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macros-empty",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": []
+      },
+      "errors": [["$.formulaMacros", "FORMULA_MACROS_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-twice",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          },
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[1].name", "FORMULA_MACRO_NAME_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-without-args",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "body": "x"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[0].args", "FORMULA_MACRO_ARGS_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-calls-another",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          },
+          {
+            "name": "\\Rn",
+            "args": 0,
+            "body": "\\R^n"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[1].body", "FORMULA_MACRO_BODY_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-defines",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\def\\S{x}"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[0].body", "FORMULA_MACRO_BODY_INVALID"]]
+    },
+    {
+      "name": "v5-formula-macro-argument-beyond-args",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\f",
+            "args": 1,
+            "body": "#1+#2"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros[0].body", "FORMULA_MACRO_BODY_INVALID"]]
     }
   ],
   "rejectedAsV4": [
@@ -4805,6 +5037,54 @@
         ["$.paragraphStyles", "UNKNOWN_FIELD"],
         ["$.nodes[0].style", "UNKNOWN_FIELD"]
       ]
+    },
+    {
+      "name": "v4-table-lines-and-note",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "lineStyle": "noVertical",
+            "note": "Podaci su izmi\u0161ljeni."
+          }
+        ]
+      },
+      "errors": [
+        ["$.nodes[0].lineStyle", "UNKNOWN_FIELD"],
+        ["$.nodes[0].note", "UNKNOWN_FIELD"]
+      ]
+    },
+    {
+      "name": "v4-formula-macros",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "formula",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "tex": "\\norm{x} \\in \\R"
+          }
+        ],
+        "formulaMacros": [
+          {
+            "name": "\\R",
+            "args": 0,
+            "body": "\\mathbb{R}"
+          }
+        ]
+      },
+      "errors": [["$.formulaMacros", "UNKNOWN_FIELD"]]
     }
   ]
 }
