@@ -136,9 +136,12 @@ export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
   );
 }
 
-/** A hidden date is no fact; otherwise the snapshot gives the time. */
-const factsOf = ({ dateHidden }: WorkDocxInput): PrintedFacts | undefined =>
-  dateHidden ? {} : undefined;
+/**
+ * A hidden date is no fact. All of the fields, not only those the snapshot keeps for the text:
+ * without a level 1 heading the cover has the title of the work.
+ */
+const factsOf = ({ dateHidden, savedAt, fields }: WorkDocxInput): PrintedFacts =>
+  dateHidden ? {} : { savedAt, ...fields };
 
 export type WorkImageLoader = (
   bindings: readonly { id: string; sha256: string }[],

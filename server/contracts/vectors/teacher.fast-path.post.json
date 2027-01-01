@@ -186,6 +186,58 @@
       }
     },
     {
+      "name": "record-unreadable",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "kind": "ok",
+          "students": [
+            {
+              "id": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
+              "givenName": null,
+              "surname": null,
+              "documentId": null,
+              "work": "notice_pending",
+              "lastChangeAt": null,
+              "record": null
+            }
+          ],
+          "unreadable": [
+            {
+              "id": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01",
+              "givenName": "Marija",
+              "surname": "Anić",
+              "documentId": "izmisljeni-rad-0001",
+              "work": "submitted",
+              "blocks": [
+                {
+                  "kind": "heading",
+                  "text": "Naslov"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Odlomak teksta."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "none-or-not-the-teacher",
       "kind": "success",
       "request": {
