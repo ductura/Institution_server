@@ -503,6 +503,7 @@ export const WORK_IDENTITY = {
     "work.page-shape.get",
     "work.prep.get",
     "work.reading-notes.get",
+    "work.record-state.get",
     "work.replay-drawing-versions.get",
     "work.replay-moments.get",
     "work.report-exclusion-restore.post",

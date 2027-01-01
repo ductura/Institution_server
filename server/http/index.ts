@@ -119,6 +119,10 @@ export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revisio
 export { createSourceCheckRoutesFor } from "./source-checks/index.ts";
 export { createReplayMomentsRoutes, createReplayMomentsRoutesFor } from "./replay-moments/index.ts";
 export {
+  createWorkRecordStateRoutes,
+  createWorkRecordStateRoutesFor,
+} from "./work-record-state/index.ts";
+export {
   createWorkRulesAtStartRoutes,
   createWorkRulesAtStartRoutesFor,
 } from "./work-rules-at-start/index.ts";

@@ -115,6 +115,7 @@ import {
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
+  createWorkRecordStateRoutesFor,
   createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
   createWorkExportOdtRouteFor,
@@ -1540,6 +1541,13 @@ const SESSION_ROUTES = {
   "work.replay-moments.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/replay-moments`,
+    body: () => undefined,
+    live: 404,
+  },
+  // R-203: the state of the record of a work it may not read is 404, as a missing work.
+  "work.record-state.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/record-state`,
     body: () => undefined,
     live: 404,
   },
@@ -7090,6 +7098,7 @@ const FACTORIES = [
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
   "createReplayMomentsRoutesFor",
+  "createWorkRecordStateRoutesFor",
   "createWorkRulesAtStartRoutesFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
@@ -7594,6 +7603,7 @@ const MOUNTED = [
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
   ...createReplayMomentsRoutesFor(databases.main),
+  ...createWorkRecordStateRoutesFor(databases.main),
   ...createWorkRulesAtStartRoutesFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportWithUncitedRouteFor(databases.main),
