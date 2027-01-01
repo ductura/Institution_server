@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.594.0",
+    "version": "1.596.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -252095,6 +252095,218 @@
               },
               "x-text-sha256": {
                 "schema": { "type": "string" }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "invalid_input", "type": "string" },
+                    "code": { "const": "invalid_input", "type": "string" },
+                    "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                    "status": { "const": 422, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      }
+    },
+    "/api/v1/works/{documentId}/export/with-lists": {
+      "get": {
+        "operationId": "work.export-with-lists.get",
+        "summary": "The DOCX (format=docx) of work.export.get or the ODT (format=odt) of work.export-odt.get, for the same readers and versions, with the lists of captions asked in lists (tables, figures, listings, formulas, separated by commas). Each is a real field the office program can update, under the student's own empty heading of that name, otherwise after the contents or before the text. A list with nothing to count is left out, and a work before document v5 has none. The lists do not enter the export snapshot, so X-Export-Snapshot-Sha256 is that of the same export without them. uncited is that of work.export-with-uncited.get and goes with format=docx only.",
+        "x-access": "owner_or_course_teacher",
+        "x-inventory": "app/api/works/[documentId]/export/with-lists/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                { "const": "docx", "type": "string" },
+                { "const": "odt", "type": "string" }
+              ]
+            }
+          },
+          {
+            "name": "lists",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "pattern": "^(?:tables|figures|listings|formulas)(?:,(?:tables|figures|listings|formulas)){0,3}$",
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "name": "uncited",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "pattern": "^(?:all|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:,[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}){0,99})$",
+              "maxLength": 3699,
+              "description": "ED-POB-106: the sources of the work that no citation names and the literature lists all the same: \"all\", or up to 100 source ids separated by commas. The id of a source the work cites changes nothing; the id of a source the work does not have is 422.",
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "pattern": "^[1-9][0-9]{0,15}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the DOCX or ODT bytes of the version",
+            "headers": {
+              "x-export-snapshot-sha256": {
+                "schema": { "type": "string" }
+              },
+              "content-disposition": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": { "type": "string", "contentMediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }
+              },
+              "application/vnd.oasis.opendocument.text": {
+                "schema": { "type": "string", "contentMediaType": "application/vnd.oasis.opendocument.text" }
               }
             }
           },

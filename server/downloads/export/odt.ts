@@ -5,6 +5,8 @@
 import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
+import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
+import { seqName, type Sequence } from "./docx-fields.ts";
 import { cellPlacesOf, type CellPlace } from "./table-align.ts";
 import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
 import {
@@ -32,6 +34,7 @@ export const ODT_TYPE = "application/vnd.oasis.opendocument.text";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
+type GroupBlock = Extract<ExportBlock, { kind: "imageGroup" }>;
 type Numbered = Pick<ExportBlock, "anchor" | "seq">;
 
 const NS =
@@ -86,6 +89,8 @@ type Context = {
   readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
   /** v5: the bookmarks this work prints; a reference to any other target stays plain text. */
   readonly anchors: ReadonlySet<string>;
+  /** ED-POB-129-SRV: the sequences a list collects; empty without lists. */
+  readonly sequences: ReadonlySet<string>;
   tableCount: number;
   imageCount: number;
 };
@@ -125,13 +130,35 @@ const bookmark = (anchor: string | undefined, inner: string): string =>
     ? inner
     : `<text:bookmark-start text:name="${anchor}"/>${inner}<text:bookmark-end text:name="${anchor}"/>`;
 
+function formulaNumber(ctx: Context, b: Numbered & { readonly number: number }): string {
+  const name = b.seq && seqName(b.seq.label);
+  return name && ctx.sequences.has(name)
+    ? `(${sequenceField(name, b.number)})`
+    : textParts(`(${b.number})`);
+}
+
+/** The number as a text:sequence when a list collects it; plain text otherwise. */
+function counted(ctx: Context, seq: Sequence, head: string, bold: boolean): string {
+  const name = seqName(seq.label);
+  if (!ctx.sequences.has(name)) return span(ctx, plainRun(head, bold));
+  return span(ctx, plainRun(`${seq.label} `, bold)) + sequenceField(name, seq.number);
+}
+
+const sequenceField = (name: string, number: number): string =>
+  `<text:sequence text:ref-name="ref${name}${number}" text:name="${name}" text:formula="ooow:${name}+1" style:num-format="1">${number}</text:sequence>`;
+
+const sequenceDecls = (names: ReadonlySet<string>): string =>
+  names.size === 0
+    ? ""
+    : `<text:sequence-decls>${[...names].map((name) => `<text:sequence-decl text:display-outline-level="0" text:name="${name}"/>`).join("")}</text:sequence-decls>`;
+
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
   if (b.anchor === undefined || b.seq === undefined) return span(ctx, plainRun(text, bold));
   const head = `${b.seq.label} ${b.seq.number}`;
   const rest = text.slice(head.length);
   return (
-    bookmark(b.anchor, span(ctx, plainRun(head, bold))) +
+    bookmark(b.anchor, counted(ctx, b.seq, head, bold)) +
     (rest === "" ? "" : span(ctx, plainRun(rest, bold)))
   );
 }
@@ -147,15 +174,24 @@ function span(ctx: Context, r: ExportRun): string {
 }
 
 function runs(ctx: Context, items: readonly ExportRun[], inNote = false): string {
+  const entryOf = (r: ExportRun | undefined) => r?.index && JSON.stringify(r.index);
   return items
-    .map((r) => {
+    .map((r, i) => {
       if (r.footnote !== undefined && !inNote) return note(ctx, r.footnote);
       const inner = span(ctx, r);
-      return r.href === undefined
-        ? inner
-        : `<text:a xlink:type="simple" xlink:href="${xmlEscape(r.href)}">${inner}</text:a>`;
+      const xml =
+        r.href === undefined
+          ? inner
+          : `<text:a xlink:type="simple" xlink:href="${xmlEscape(r.href)}">${inner}</text:a>`;
+      // The mark of the index follows the last run of a marked occurrence.
+      return r.index && entryOf(r) !== entryOf(items[i + 1]) ? xml + indexMark(r.index) : xml;
     })
     .join("");
+}
+
+function indexMark({ term, sub }: NonNullable<ExportRun["index"]>): string {
+  const key = sub === undefined ? "" : ` text:key1="${xmlEscape(term)}"`;
+  return `<text:alphabetical-index-mark text:string-value="${xmlEscape(sub ?? term)}"${key}/>`;
 }
 
 /** A footnote (document v4 §3.3) as an ODF note: the reference in the text, the note in its body. */
@@ -299,7 +335,12 @@ function tableCell(
 }
 
 /** The caption of a table or a picture; `keep`: something of the same block follows it. */
-const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lead: Lead = {}) =>
+const captionXml = (
+  ctx: Context,
+  b: TableBlock | ImageBlock | GroupBlock,
+  keep: boolean,
+  lead: Lead = {},
+) =>
   para(ctx, numbered(ctx, b, b.caption), {
     ...lead,
     parent: "Caption",
@@ -463,6 +504,52 @@ function imageXml(
   );
 }
 
+/** A group of images: a table without lines, one image and its own caption in a cell. */
+function imageGroupXml(
+  ctx: Context,
+  b: GroupBlock,
+  images: ExportImages | undefined,
+  widthTwips: number,
+  lead: Lead,
+  captionAbove: boolean,
+): string {
+  const column = Math.floor(widthTwips / b.columns);
+  const columnStyle = ctx.columns.get(
+    String(column),
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-column"><style:table-column-properties style:column-width="${inches(column)}"/></style:style>`,
+  );
+  const tableStyle = ctx.tables.get(
+    `group ${column * b.columns}`,
+    (name) =>
+      `<style:style style:name="${name}" style:family="table"><style:table-properties style:width="${inches(column * b.columns)}" table:align="left"/></style:style>`,
+  );
+  ctx.tableCount += 1;
+  const table = `Table${ctx.tableCount}`;
+  const rows: string[] = [];
+  for (let at = 0; at < b.items.length; at += b.columns) {
+    const cells = Array.from({ length: b.columns }, (_, i) => {
+      const item = b.items[at + i];
+      const content = item
+        ? imageXml(ctx, item, images, column - 216, {}, false)
+        : para(ctx, "", {});
+      return `<table:table-cell office:value-type="string">${content}</table:table-cell>`;
+    });
+    rows.push(`<table:table-row>${cells.join("")}</table:table-row>`);
+  }
+  // The page break or master page of a group stands before the table.
+  const before = captionAbove
+    ? captionXml(ctx, b, true, lead)
+    : lead.breakBefore || lead.master
+      ? para(ctx, "", lead)
+      : "";
+  return (
+    before +
+    `<table:table table:name="${table}" table:style-name="${tableStyle}"><table:table-column table:style-name="${columnStyle}" table:number-columns-repeated="${b.columns}"/>${rows.join("")}</table:table>` +
+    (captionAbove ? "" : captionXml(ctx, b, false))
+  );
+}
+
 function block(ctx: Context, b: ExportBlock, lead: Lead): string {
   switch (b.kind) {
     case "heading":
@@ -515,7 +602,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       // The TeX is printed as text with its number, as the DOCX does (open item: typeset formula).
       return para(
         ctx,
-        `${textParts(b.tex)}<text:tab/>${bookmark(b.anchor, textParts(`(${b.number})`))}`,
+        `${textParts(b.tex)}<text:tab/>${bookmark(b.anchor, formulaNumber(ctx, b))}`,
         {
           ...lead,
           props: ' fo:text-align="center"',
@@ -525,6 +612,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
       return para(ctx, "", { breakBefore: true });
     case "table":
     case "image":
+    case "imageGroup":
       // Written by renderOdt, which knows the text width and the attachments.
       return "";
   }
@@ -555,7 +643,7 @@ function coverXml(ctx: Context, cover: ExportCover, title: string): string {
 }
 
 const isLandscape = (b: ExportBlock): boolean =>
-  (b.kind === "table" || b.kind === "image") && b.landscape;
+  (b.kind === "table" || b.kind === "image" || b.kind === "imageGroup") && b.landscape;
 
 function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
   const [w, h] = landscape
@@ -640,6 +728,7 @@ export function renderOdt(
   cover: ExportCover,
   page: PageSetup = A4_PAGE,
   images?: ExportImages,
+  lists: readonly CaptionList[] = [],
 ): Uint8Array {
   const ctx: Context = {
     text: new StyleBook("T"),
@@ -653,8 +742,22 @@ export function renderOdt(
     anchors: printedAnchors(model.blocks),
     tableCount: 0,
     imageCount: 0,
+    sequences: new Set(lists.map((list) => list.sequence)),
   };
   const body: string[] = [coverXml(ctx, cover, model.title)];
+  const under = new Map<ExportBlock, string>();
+  let together = "";
+  for (const list of lists) {
+    const own = ownHeading(model.blocks, list);
+    if (own) under.set(own, odtList(list, false));
+    // The lists start a page of their own, after the cover.
+    else
+      together += odtList(
+        list,
+        (together === "" && paragraphStyle(ctx, { breakBefore: true })) || true,
+      );
+  }
+  body.push(together);
   let landscape = false;
   let first = true;
   for (const b of justifiedBlocks(model.blocks, page.justified)) {
@@ -669,20 +772,32 @@ export function renderOdt(
     landscape = isLandscape(b);
     first = false;
     const width = textWidthOf(page, landscape);
+    const line = b.kind === "paragraph" ? b.indexLine : undefined;
+    if (line === "first" || line === "only") {
+      body.push(
+        '<text:alphabetical-index text:name="Kazalo1"><text:alphabetical-index-source/><text:index-body>',
+      );
+    }
     body.push(
-      b.kind === "table"
-        ? tableXml(ctx, b, width, lead, page)
-        : b.kind === "image"
-          ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
-          : block(ctx, b, lead),
+      b.kind === "imageGroup"
+        ? imageGroupXml(ctx, b, images, width, lead, page.captions?.figure === "above")
+        : b.kind === "table"
+          ? tableXml(ctx, b, width, lead, page)
+          : b.kind === "image"
+            ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
+            : block(ctx, b, lead),
     );
+    if (line === "last" || line === "only") {
+      body.push("</text:index-body></text:alphabetical-index>");
+    }
+    body.push(under.get(b) ?? "");
   }
   const media = ctx.images;
   const content =
-    `${HEAD}<office:document-content ${NS}>` +
+    `${HEAD}<office:document-content ${NS}${lists.length ? ' xmlns:ooow="http://openoffice.org/2004/writer"' : ""}>` +
     '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
     `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.rows.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
-    `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
+    `<office:body><office:text>${sequenceDecls(ctx.sequences)}${body.join("")}</office:text></office:body></office:document-content>`;
   const manifest =
     `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +
     `<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${ODT_TYPE}"/>` +

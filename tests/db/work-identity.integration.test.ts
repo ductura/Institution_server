@@ -116,6 +116,7 @@ const fillers = (days: number, digit: string) => {
     "2026/2027",
     "a".repeat(64),
     `1.${"a".repeat(43)}`,
+    "tables",
   ];
 };
 /** A range starts before it ends, so `from` has its own values. */
