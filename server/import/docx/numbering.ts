@@ -83,16 +83,24 @@ function levelIndex(value: string | undefined): number | undefined {
 }
 
 /** `%1.%2`, and the written-out `3.%2` the export uses where Word cannot count the levels above. */
-const MULTILEVEL = /^(?:(?:%[1-9]|[0-9]+)\.)*%[1-9]$/u;
+const FIRST_LEVEL = /^(?:(?:%[1-9]|[0-9]+)\.)*%[1-9]$/u;
+/** Below the first level "1.1" shows the number above it: a lone `%2` prints as a plain number. */
+const LOWER_LEVEL = /^(?:(?:%[1-9]|[0-9]+)\.)+%[1-9]\.?$/u;
 
 /**
  * The marker of a numbered level. "(i)" and "1.1" came to document v5 later than the other
  * styles, so the answers published without them (`full` false) keep the nearest one.
  */
-function orderedStyle(format: string, text: string | undefined, full: boolean): OrderedListStyle {
+function orderedStyle(
+  format: string,
+  text: string | undefined,
+  index: number,
+  full: boolean,
+): OrderedListStyle {
   if (full && text !== undefined) {
     if (format === "lowerRoman" && /^\(%[1-9]\)$/u.test(text)) return "lowerRomanParens";
-    if (format === "decimal" && MULTILEVEL.test(text)) return "decimalMultilevel";
+    const multilevel = index === 0 ? FIRST_LEVEL : LOWER_LEVEL;
+    if (format === "decimal" && multilevel.test(text)) return "decimalMultilevel";
   }
   const decimal = text?.endsWith(")") === true ? "decimalParen" : "decimalDot";
   return LETTERS_AND_ROMAN.get(format) ?? decimal;
@@ -108,7 +116,7 @@ function readLevel(lvl: XmlElement, index: number, full: boolean): Level {
     const point = text?.length === 1 ? text.codePointAt(0) : undefined;
     marker = { kind: "bulletItem", style: point === undefined ? point : BULLETS.get(point) };
   } else {
-    marker = { kind: "orderedItem", style: orderedStyle(format, text, full) };
+    marker = { kind: "orderedItem", style: orderedStyle(format, text, index, full) };
   }
   const restart = valOf(childW(lvl, "lvlRestart"));
   return {
