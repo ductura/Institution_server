@@ -80,6 +80,9 @@ describe("title and numbering of a box", () => {
     expect(docx.match(/SEQ DucturaBox /gu)).toHaveLength(2);
     // The bookmark of a whole name closes after the title, before the full stop.
     expect(docx).toMatch(/\(Pitagora\)<\/w:t><\/w:r><w:bookmarkEnd/u);
-    expect(docx).toMatch(/<w:bookmarkStart [^>]*\/><w:r>.{0,60}Napomena \(Rub\)\.<\/w:t>/u);
+    expect(docx).toMatch(
+      /<w:bookmarkStart [^>]*\/><w:r>.{0,60}Napomena \(Rub\)<\/w:t><\/w:r><w:bookmarkEnd/u,
+    );
+    expect(odt).toMatch(/Napomena \(Rub\)<\/text:span><text:bookmark-end/u);
   });
 });

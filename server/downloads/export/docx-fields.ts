@@ -71,6 +71,12 @@ export function numberedText(
   return bookmark(anchor, named) + textRun(text.slice(head.length + title.length), bold);
 }
 
+/** The label of a box without a number: a reference shows it without its full stop. */
+export function namedText(label: string, anchor: string | undefined): string {
+  const name = anchor === undefined ? label : label.replace(/\.$/u, "");
+  return bookmark(anchor, textRun(name, true)) + textRun(label.slice(name.length), true);
+}
+
 export function refField(anchor: string, run: string): string {
   return `<w:fldSimple w:instr="REF ${anchor} \\h">${run}</w:fldSimple>`;
 }

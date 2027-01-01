@@ -172,8 +172,16 @@ function headingNumber(ctx: Context, text: string, anchor: string | undefined): 
 
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
-  if (b.seq === undefined) return bookmark(b.anchor, span(ctx, plainRun(text, bold)));
   if (b.anchor === undefined) return span(ctx, plainRun(text, bold));
+  if (b.seq === undefined) {
+    // A box without a number: a reference shows its name without the full stop.
+    const name = text.replace(/\.$/u, "");
+    const stop = text.slice(name.length);
+    return (
+      bookmark(b.anchor, span(ctx, plainRun(name, bold))) +
+      (stop === "" ? "" : span(ctx, plainRun(stop, bold)))
+    );
+  }
   const head = `${b.seq.label} ${sequenceText(b.seq)}`;
   const title = b.seq.title ?? "";
   const rest = text.slice(head.length + title.length);
