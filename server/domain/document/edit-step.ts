@@ -1414,6 +1414,11 @@ function markV4(value: unknown, path: string, version: Budget["version"]): EditS
     fields(value, path, ["type"]);
     return { type: type as MarkV5Type };
   }
+  // A mark whose attributes are all optional and absent is `{type}` (§9, end).
+  if (rule.required.length === 0 && isPlainObject(value) && !Object.hasOwn(value, "attrs")) {
+    fields(value, path, ["type"]);
+    return { type: type as MarkV5Type };
+  }
   const own = fields(value, path, ["attrs", "type"]);
   const attrs = fields(own.attrs, `${path}.attrs`, rule.required, rule.optional);
   for (const [key, attr] of Object.entries(attrs)) {
@@ -1668,7 +1673,8 @@ function placeholderIds(parsed: SliceV4): () => string {
 }
 
 function documentMark(mark: EditStepMarkV5): unknown {
-  return mark.attrs === undefined ? mark.type : { ...mark.attrs, type: mark.type };
+  if (mark.attrs !== undefined) return { ...mark.attrs, type: mark.type };
+  return MARK_ATTRS.has(mark.type) ? { type: mark.type } : mark.type;
 }
 
 function documentInline(node: InlineV4): unknown {

@@ -282,6 +282,19 @@ describe("ductus-edit-steps-v5 replay (ED-OGL-POPISI-SRV-2)", () => {
     expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
   });
 
+  it("an index term with no fields is deleted and restored (§3)", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("kompost"))).state;
+    const marked = play(start, (tr) => tr.addMark(1, 8, schema.marks.indexTerm!.create())).state;
+    expect(canonicalOf(marked).nodes[0]).toMatchObject({
+      children: [{ marks: [{ type: "indexTerm" }] }],
+    });
+    const removed = marked.doc.slice(1, 8);
+    const gone = play(marked, (tr) => tr.delete(1, 8)).state;
+    const back = play(gone, (tr) => tr.replace(1, 1, removed)).state;
+    expect(replayer.toCanonical(back)).toEqual(replayer.toCanonical(marked));
+    expect(validateDocumentV5(replayer.toCanonical(back)).ok).toBe(true);
+  });
+
   it("layout changes by replaceAround, and a schema without it signs its range (§2.18)", () => {
     const plain = withSecond("Odlomak.");
     const layout = {

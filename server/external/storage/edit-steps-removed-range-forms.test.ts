@@ -273,6 +273,18 @@ describe("the forms of a removed range signed by an older schema", () => {
     expect(new Set([range, ...forms]).size).toBe(count + 1);
   });
 
+  it("know `group` of an image and `style` of a paragraph independently", () => {
+    const range = (attrs: Attrs, picture: Attrs) =>
+      canonical(
+        { type: "paragraph", attrs: { nodeId: "p", ...attrs } },
+        { type: "image", attrs: { nodeId: "i", ...picture } },
+      );
+    const forms = [...olderRemovedRangeForms(5, range({ style: null }, { group: null }))];
+    expect(forms).toContain(range({ style: null }, {}));
+    expect(forms).toContain(range({}, { group: null }));
+    expect(forms).toContain(range({}, {}));
+  });
+
   it("write the range once, however many forms it has", () => {
     const range = canonical(
       ...Array.from({ length: 50 }, () => [

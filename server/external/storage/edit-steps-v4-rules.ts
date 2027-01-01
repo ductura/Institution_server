@@ -177,7 +177,8 @@ const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
- * `purpose`, and `appendix` of a heading comes after all of them, so each entry stands with
+ * `purpose`. `group` of an image came independently of `style`, so each entry stands with
+ * it and without it, and `appendix` of a heading comes after all of them, so each entry stands with
  * it and without it. A field added to v5 gets its own entries here, not a choice with every
  * other one.
  */
@@ -199,8 +200,8 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .map((lacked) => [...lacked, CITATION_PURPOSE])
     .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, PARAGRAPH_STYLE])
-    .map((lacked) => [...lacked, IMAGE_GROUP])
     .concat([[CITATION_PURPOSE], []])
+    .flatMap((lacked) => [[...lacked, IMAGE_GROUP], lacked])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked])
     .flatMap((lacked) => [[...lacked, APPENDIX], lacked]),
 };
