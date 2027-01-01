@@ -28,7 +28,7 @@ import {
   rulesInForce,
   type SubmittedRules,
 } from "../settings/index.ts";
-import { withWork, type ResolvedWorkId } from "../work-ref/index.ts";
+import { withWork, workNamesWithheld, type ResolvedWorkId } from "../work-ref/index.ts";
 
 /**
  * What an export takes from the faculty: the rules of the page, null without any, and the style; and
@@ -40,6 +40,8 @@ export type WorkExportFormat = {
   readonly printVersion: number;
   /** What the fields "title" and "mentor" of the text print, of the same submission. */
   readonly fields: WorkFields;
+  /** Set when the caller may not be told who wrote the work: no time of it is printed. */
+  readonly dateHidden?: true;
 };
 
 /**
@@ -180,7 +182,7 @@ export function createWorkExportFormatReader(
       throw error;
     }
     return async (text) => {
-      const { after, now, citationStyle, printVersion, fields } = await withWork(
+      const { after, now, citationStyle, printVersion, fields, withheld } = await withWork(
         withActor,
         token,
         documentId,
@@ -196,6 +198,8 @@ export function createWorkExportFormatReader(
             now: await readProfileNow(tx, id),
             citationStyle: await readStyle(tx, id, followed),
             fields: await readWorkFields(tx, id, followed),
+            // Asked last, so the answer holds for what was read.
+            withheld: await workNamesWithheld(tx, id),
           };
         },
       );
@@ -205,7 +209,13 @@ export function createWorkExportFormatReader(
         throw new Error("work export rules: not recorded");
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
       const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
-      return { faculty, citationStyle, printVersion, fields };
+      return {
+        faculty,
+        citationStyle,
+        printVersion,
+        fields,
+        ...(withheld && { dateHidden: true as const }),
+      };
     };
   };
 }

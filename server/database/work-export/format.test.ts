@@ -153,6 +153,25 @@ describe("createWorkExportFormatReader", () => {
     await expect(r.read()).rejects.toThrow("work export print fields");
   });
 
+  it("says the date is hidden only for a caller who may not be told who wrote the work", async () => {
+    expect(await reader(now).read()).not.toHaveProperty("dateHidden");
+    const withActor = (async (_token: string, run: (tx: { query: unknown }) => unknown) =>
+      run({
+        query: async (sql: string) => {
+          const rows = sql.includes("work_export_rules")
+            ? [NONE]
+            : sql.includes("work_export_format")
+              ? now
+              : sql.includes("work_export_print_fields")
+                ? [{ title: "Ogledna tema", mentor: null }]
+                : (styleOf(TEACHER, sql) ?? []);
+          return { rows, rowCount: rows.length };
+        },
+      })) as unknown as WithActor;
+    const hidden = createWorkExportFormatReader(withRefs(withActor, { "label-a": "doc-a" }));
+    expect(await (await hidden("t", "label-a", null))("saved")).toHaveProperty("dateHidden", true);
+  });
+
   // LEKTA-PRAVILA-PRI-PREDAJI: the submission decides, whatever the work would follow now.
   it.each([
     ["the recorded release and profile", held(), "aaaaaaaaaaaa"],

@@ -385,13 +385,14 @@ export function createWorkSimilarityRoutesFor(
     settings: createSimilaritySettings(main.withActor),
     async docx(token, documentId, work) {
       const rules = await format(token, documentId, null);
-      const { faculty, citationStyle, printVersion, fields } = await rules(
+      const { faculty, citationStyle, printVersion, fields, dateHidden } = await rules(
         work.submitted ? "submitted" : "saved",
       );
       const docx = await renderWorkDocxWithImages({
         body: work.body,
         revision: work.revision,
         savedAt: work.savedAt,
+        dateHidden,
         labels: WORK_DOCX_LABELS,
         pageSetup: pageSetupOf(faculty, "word", printVersion),
         citations: { kind: "styled", style: citationStyle },

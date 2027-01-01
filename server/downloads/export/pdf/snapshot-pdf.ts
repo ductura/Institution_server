@@ -17,6 +17,7 @@ import {
   pageSetupOf,
   renderSnapshotDocx,
   type ExportLabels,
+  type PrintedFacts,
   type WorkImageLoader,
 } from "../index.ts";
 
@@ -116,12 +117,20 @@ export async function createSnapshotPdf(
   convert: ConvertDocx,
   verify?: VerifyPdfA,
   load?: WorkImageLoader,
+  facts?: PrintedFacts,
 ) {
-  const { bytes } = await renderSnapshotDocx(snapshot, labels, load);
+  const { bytes, converterBytes } = await renderSnapshotDocx(
+    snapshot,
+    labels,
+    load,
+    "matrix",
+    facts,
+  );
   const docx = Buffer.from(bytes);
+  const input = converterBytes && !docx.equals(converterBytes) ? Buffer.from(converterBytes) : docx;
   if (verify !== undefined) {
     try {
-      const pdf = candidate2u(await convert(docx, "archive"));
+      const pdf = candidate2u(await convert(input, "archive"));
       const outputSha256 = sha256(pdf);
       const report = await verify(Buffer.from(pdf));
       if (report.outputSha256 === outputSha256 && reportPasses(report.xml)) {
@@ -137,6 +146,6 @@ export async function createSnapshotPdf(
       // The unverified candidate is discarded, including its XMP identification.
     }
   }
-  const pdf = await convert(docx, "plain");
+  const pdf = await convert(input, "plain");
   return { pdf, docx, format: "pdf", outputSha256: sha256(pdf), reportHash: null } as const;
 }

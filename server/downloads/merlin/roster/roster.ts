@@ -94,6 +94,7 @@ async function filesOf(
   student: SubmittedWorkSource,
   { revision, requestedMinute }: RosterSubmission,
   labels: WorkFileLabels,
+  withheld: boolean,
 ): Promise<WorkFiles> {
   const { work } = student;
   if (work === null || !work.submitted || work.revision !== revision) {
@@ -114,8 +115,8 @@ async function filesOf(
     student: cover,
     labels,
     citationStyle: work.submission.citationStyle,
-    submittedAt: requestedMinute,
-    fields: work.submission.fields,
+    // The time and the topic of a submission may say whose work it is: not printed while names are withheld.
+    ...(!withheld && { submittedAt: requestedMinute, fields: work.submission.fields }),
   });
 }
 
@@ -165,7 +166,7 @@ export async function buildMerlinRoster(
       });
       continue;
     }
-    const rendered = await filesOf(student, submission, labels);
+    const rendered = await filesOf(student, submission, labels, withheld);
     const base = baseOf(student);
     const pdf = { name: `${base}.pdf`, bytes: rendered.pdf };
     const docx = { name: `${base}.docx`, bytes: rendered.docx };

@@ -1,3 +1,4 @@
+import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
@@ -114,7 +115,10 @@ describe("fields in an export (§2.24)", () => {
       fields: FIELDS,
     };
     const { pdf, docx } = await renderWorkFiles(input);
-    expect(pdf.byteLength).toBeGreaterThan(1000);
+    const file = await getDocumentProxy(Uint8Array.from(pdf));
+    const { text } = await extractText(file, { mergePages: true });
+    // "5 od N", where N is the number of pages of the file itself.
+    expect(text.replace(/\s+/gu, " ")).toContain(`5 od ${file.numPages}`);
     expect(entries(docx).get("word/document.xml")).toContain("1. 1. 2027.");
     expect(entries(docx).get("word/document.xml")).toContain("Ogledna tema &lt;1&gt;");
   });
@@ -130,7 +134,7 @@ describe("fields in an export (§2.24)", () => {
     ["Word", renderWorkDocx, "word/document.xml"],
     ["ODT", renderWorkOdt, "content.xml"],
   ] as const)("reaches the %s file of a work", (_, render, part) => {
-    const printed = (fields?: WorkFields) => {
+    const printed = (fields?: WorkFields, dateHidden?: true) => {
       const file = render({
         body: canonicalizeJcs(DOCUMENT as never),
         revision: 1,
@@ -138,6 +142,7 @@ describe("fields in an export (§2.24)", () => {
         labels: merlinHr.exportLabels,
         citations: { kind: "styled", style: "apa" },
         ...(fields && { fields }),
+        ...(dateHidden && { dateHidden }),
       });
       if (file.status !== "rendered") throw new Error(file.status);
       return entries(file.bytes).get(part)!;
@@ -145,6 +150,8 @@ describe("fields in an export (§2.24)", () => {
     for (const value of ["Ogledna tema &lt;1&gt;", "Demo Mentor"]) {
       expect(printed(FIELDS)).toContain(value);
       expect(printed()).not.toContain(value);
+      // While the names are withheld a field prints nothing of the work.
+      expect(printed(FIELDS, true)).not.toContain(value);
     }
     expect(printed({ ...FIELDS, mentor: null })).toContain("Ogledna tema");
   });
