@@ -355,10 +355,12 @@ function tableCell(
       : (merge.columnSpan > 1 ? ` table:number-columns-spanned="${merge.columnSpan}"` : "") +
         (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
   const text = b.rows[r]?.[c] ?? "";
+  // ODT has no tab for the decimal separator here: such a number stands at the right.
+  const side = !inHeader && b.decimalColumns?.includes(c) ? "right" : horizontal;
   const inner = para(
     ctx,
     span(ctx, plainRun(text, inHeader)),
-    horizontal === "left" ? {} : layoutProps({ align: horizontal }),
+    side === "left" ? {} : layoutProps({ align: side }),
   );
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }

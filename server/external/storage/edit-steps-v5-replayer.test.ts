@@ -15,6 +15,7 @@ import {
   TABLE_LOOK_FIELDS,
   TABLE_FORMULA_FIELDS,
   TABLE_NOTE_FIELDS,
+  TABLE_DECIMAL_FIELDS,
   validateDocumentV5,
   type EvidenceEventV3,
   type JcsJsonValue,
@@ -597,6 +598,7 @@ const FIELDS: [string, Atom, unknown, unknown][] = [
   ],
   ["lineStyle", TABLE, "noVertical", undefined],
   ["note", TABLE, "Podaci su izmišljeni.", "* p < 0,05"],
+  ["decimalColumns", TABLE, [1], [0, 1]],
   ["wrap", IMAGE, true, undefined],
   ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
   ["chartSource", IMAGE, { ...CHART, kind: "scatter" }, { ...CHART, kind: "pie" }],
@@ -672,6 +674,7 @@ const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
       ...TABLE_CELL_ALIGN_FIELDS,
       ...TABLE_NOTE_FIELDS,
       ...TABLE_FORMULA_FIELDS,
+      ...TABLE_DECIMAL_FIELDS,
     ],
   },
 };
@@ -1385,7 +1388,7 @@ describe("fields of a code block (v5 §2.31)", () => {
   });
 });
 
-describe("form of a cross reference and id of a footnote (§2.33)", () => {
+describe("form of a cross reference and id of a footnote (§2.34)", () => {
   const atom = (type: string, attrs: object) => schema.nodes[type]!.create(attrs);
   const put = (state: EditStepsV4Document, pos: number, node: PmNode) =>
     play(state, (tr) => tr.insert(pos, node)).state;

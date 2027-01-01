@@ -307,6 +307,8 @@ type BlockShape =
       readonly align?: "center" | "right";
       readonly rowHeights?: readonly number[];
       readonly columnAligns?: readonly ("left" | "center" | "right")[];
+      /** Columns on the decimal separator; where there is no tab, their body cells stand right. */
+      readonly decimalColumns?: readonly number[];
       /** v5 §2.14, §2.15: read through table-align.ts. */
       readonly verticalAlign?: "center" | "bottom";
       readonly cellAligns?: readonly TableCellAlign[];
@@ -1069,6 +1071,9 @@ function modelOf(
             : {}),
           ...("columnAligns" in node && node.columnAligns !== undefined
             ? { columnAligns: node.columnAligns }
+            : {}),
+          ...("decimalColumns" in node && node.decimalColumns !== undefined
+            ? { decimalColumns: node.decimalColumns }
             : {}),
           ...("verticalAlign" in node && node.verticalAlign !== undefined
             ? { verticalAlign: node.verticalAlign }

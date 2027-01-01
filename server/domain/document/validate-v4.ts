@@ -682,7 +682,7 @@ function validateText(
   return ok && marks ? { type: "text", text: raw.text as string, marks } : null;
 }
 
-/** A cross reference of v5 may also say how it reads (§2.33); in v4 `form` is an unknown field. */
+/** A cross reference of v5 may also say how it reads (§2.34); in v4 `form` is an unknown field. */
 function validateCrossReferenceV5(
   raw: Raw,
   path: string,
@@ -701,7 +701,7 @@ function validateCrossReferenceV5(
   return reference && { ...reference, form };
 }
 
-/** A footnote of v5 may also have an `id` (§2.33), unique among the ids of blocks and footnotes. */
+/** A footnote of v5 may also have an `id` (§2.34), unique among the ids of blocks and footnotes. */
 function validateFootnoteV5(
   raw: Raw,
   path: string,
