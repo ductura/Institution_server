@@ -76,6 +76,18 @@ export type SubmissionHistoryEvent = {
    * server time of the caller's confirmation of a team's submission, else null.
    */
   readonly teamConfirmedAt?: string | null;
+  /**
+   * The caller's own history only (GR-23-SRV): on a submission of a team, its
+   * members at the click that asked to submit it; absent from any other.
+   */
+  readonly teamMembers?: readonly TeamSubmissionMember[];
+};
+export type TeamSubmissionMember = {
+  readonly givenName: string | null;
+  readonly familyName: string | null;
+  /** Whether this member submitted the work. */
+  readonly submitted: boolean;
+  readonly confirmedAt: string;
 };
 
 type Refusal = { readonly status: "unauthorized" | "not_found" };
@@ -122,6 +134,9 @@ const MY_HISTORY_SQL = `SELECT h.kind, h.event_id::text AS "eventId", h.attempt,
        after_deadline, receipt_payload, payload_digest_sha256, signature, n)
   LEFT JOIN app.my_team_submission_confirmations($1::uuid) c ON h.kind = 'submission' AND c.submission_id = h.submission_id
  ORDER BY h.n`;
+const TEAM_MEMBERS_SQL = `SELECT submission_id::text AS "submissionId", given_name AS "givenName",
+       family_name AS "familyName", submitted, confirmed_at AS "confirmedAt"
+  FROM app.my_team_submission_members($1::uuid)`;
 const TEACHER_HISTORY_SQL = `SELECT ${EVENT_FIELDS} FROM app.teacher_submission_history($1::uuid, $2::uuid)`;
 const SETTING_SQL = `SELECT allowed, changed_at AS "changedAt"
   FROM institution.submission_withdrawal_setting($1::uuid)`;
@@ -223,16 +238,48 @@ function eventOf(row: Row): SubmissionHistoryEvent {
   };
 }
 
-/** An event of the caller's own history: a submission adds the caller's team confirmation, or null. */
-function ownEventOf(row: Row): SubmissionHistoryEvent {
+const isName = (value: unknown): value is string | null =>
+  value === null || typeof value === "string";
+
+/** The members of every submission of the caller's team, by the submission. */
+function teamMembersOf(rows: readonly Row[]): ReadonlyMap<string, TeamSubmissionMember[]> {
+  const teams = new Map<string, TeamSubmissionMember[]>();
+  for (const { submissionId, givenName, familyName, submitted, confirmedAt } of rows) {
+    if (
+      !isId(submissionId) ||
+      !isName(givenName) ||
+      !isName(familyName) ||
+      typeof submitted !== "boolean"
+    ) {
+      throw new Error("invalid team submission member row");
+    }
+    const members = teams.get(submissionId) ?? [];
+    members.push({ givenName, familyName, submitted, confirmedAt: instantOf(confirmedAt) });
+    teams.set(submissionId, members);
+  }
+  for (const members of teams.values()) {
+    if (members.filter((member) => member.submitted).length !== 1) {
+      throw new Error("a team submission without the one who submitted it");
+    }
+  }
+  return teams;
+}
+
+/** An event of the caller's own history: a submission adds what is known of the team. */
+function ownEventOf(
+  row: Row,
+  teams: ReadonlyMap<string, TeamSubmissionMember[]>,
+): SubmissionHistoryEvent {
   const event = eventOf(row);
   if (event.kind !== "submission") {
     if (row.teamConfirmedAt !== null) throw new Error("invalid submission history row");
     return event;
   }
+  const teamMembers = teams.get(event.submissionId);
   return {
     ...event,
     teamConfirmedAt: row.teamConfirmedAt === null ? null : instantOf(row.teamConfirmedAt),
+    ...(teamMembers === undefined ? {} : { teamMembers }),
   };
 }
 
@@ -306,11 +353,12 @@ export function createSubmissionWithdrawals(withActor: WithActor) {
           if (terms.outcome !== "found" || typeof terms.allowed !== "boolean")
             throw new Error("invalid withdrawal terms row");
           const { rows } = await tx.query<Row>(MY_HISTORY_SQL, [assignmentId]);
+          const teams = teamMembersOf((await tx.query<Row>(TEAM_MEMBERS_SQL, [assignmentId])).rows);
           return {
             status: "read",
             withdrawalAllowed: terms.allowed,
             dueAt: instantOf(terms.dueAt),
-            events: rows.map(ownEventOf),
+            events: rows.map((row) => ownEventOf(row, teams)),
           };
         });
       } catch (error) {

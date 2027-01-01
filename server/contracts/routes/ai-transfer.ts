@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { AiTransferRecordV1 } from "../evidence-transfer/index.ts";
 import { SHA256_HEX_PATTERN, UUID_V4_PATTERN } from "../import/index.ts";
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { characters, closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
 import { RequestKeyWithoutConflict } from "./request-key.ts";
@@ -61,4 +61,44 @@ export const aiTransferPost = defineRoute({
   ],
 });
 
-export const aiTransferRoutes = [aiTransferPost] as const;
+/** The most transfers one work has: the bound of assistant.ai_transfer_limit. */
+export const AI_TRANSFERS_MAX = 5_000;
+
+// R-9: a reader of the replay sees which level of AI help applied when each text
+// was transferred. The level is a fact kept at the transfer
+// (assistant.ai_transfer, 20261231190000), never derived from today's settings.
+export const aiTransfersGet = defineRoute({
+  id: "work.ai-transfers.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/ai-transfers",
+  inventory: "app/api/works/[documentId]/ai-transfers/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The transfers from an answer of the assistant that the record of the work names, in order of time, each with the level of AI help that applied then: its key and its name as it was at that moment. aiLevel null means the level is not known, as for a transfer recorded before the level was kept; it does not mean that help was not allowed. A transfer that the record does not name is not listed, and after a submission the list ends at the submitted revision. The student of the work and its teacher read the same list, as the replay. No text, conversation, provider, count or score. Everyone else, an unknown and a malformed work get one 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the transfers the record names, possibly none",
+      body: closed({
+        transfers: Type.Array(
+          closed({
+            aiTransferId: Type.String({ pattern: UUID_V4_PATTERN }),
+            transferredAt: AiTransferRecordV1.properties.transferredAt,
+            aiLevel: Type.Union([
+              closed({
+                key: Type.String({ pattern: "^[a-z][a-z0-9_-]{0,39}$" }),
+                nameHr: characters(1, 80),
+              }),
+              Type.Null(),
+            ]),
+          }),
+          { maxItems: AI_TRANSFERS_MAX },
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const aiTransferRoutes = [aiTransferPost, aiTransfersGet] as const;

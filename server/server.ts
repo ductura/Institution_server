@@ -88,6 +88,7 @@ import {
   createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
+  createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
@@ -124,6 +125,7 @@ import {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportWithListsRouteFor,
   createWorkExportTextRouteFor,
   createWorkExportRulesRouteFor,
   createWorkPageShapeRouteFor,
@@ -742,6 +744,7 @@ async function main(): Promise<void> {
       createRevisionPointRouteFor(databases.main),
       ...createVersionNotesRoutesFor(databases.main),
       ...createReplayMomentsRoutesFor(databases.main),
+      ...createWorkRulesAtStartRoutesFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       ...createTeacherSecondFactorRoutesFor(databases.main),
@@ -936,6 +939,7 @@ async function main(): Promise<void> {
       createWorkExportWithUncitedRouteFor(databases.main, imageStore),
       // ED-POB-115: the DOCX with the student's choices (marker colors, uncited sources).
       createWorkExportChoiceRouteFor(databases.main, imageStore),
+      createWorkExportWithListsRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),

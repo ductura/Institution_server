@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { type AiTransferRecordV1, canonicalAiTransferRecordV1 } from "../../contracts/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
@@ -212,5 +213,78 @@ describe("the text and the record", () => {
     answer = rows(found === undefined ? [] : [found]);
     const got = await send(request);
     expect(got.status).toBe(503);
+  });
+});
+
+describe("the transfers the record names (R-9)", () => {
+  const READ = (
+    JSON.parse(
+      readFileSync(
+        new URL("../../contracts/vectors/work.ai-transfers.get.json", import.meta.url),
+        "utf8",
+      ),
+    ) as { vectors: Vector[] }
+  ).vectors // The refusal without the second factor belongs to the shared layer and its own tests.
+    .filter((v) => v.name !== "second-factor-required");
+  type Item = { aiLevel: { key: string; nameHr: string } | null };
+  const rowsOf = (v: Vector) =>
+    (v.response.body.transfers as Item[]).map(({ aiLevel, ...transfer }) => ({
+      ...transfer,
+      levelKey: aiLevel?.key ?? null,
+      levelNameHr: aiLevel?.nameHr ?? null,
+    }));
+  const LISTED = READ.find((v) => v.name === "known-and-unknown-level")!;
+  let running: Running;
+  beforeAll(async () => {
+    running = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      databases: createDatabases(),
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      routes: createAiTransferRoutesFor({ withActor: withRefs(withActor) }),
+    });
+  });
+  afterAll(async () => running.close());
+  const read = (v: Vector["request"]) =>
+    fetch(
+      `http://127.0.0.1:${running.port}/api/v1/works/${v.params.documentId}/ai-transfers`,
+      v.headers === undefined ? {} : { headers: v.headers },
+    );
+
+  it.each(READ.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
+    const { status } = v.response;
+    answer =
+      status === 200
+        ? rows(rowsOf(v))
+        : fails(status === 401 ? "ZD401" : status === 404 ? "ZD403" : "57014");
+    const got = await read(v.request);
+    expect(got.status).toBe(status);
+    const body = (await got.json()) as Record<string, unknown>;
+    if (status === 200) {
+      expect(body).toEqual(v.response.body);
+      expect(got.headers.get("cache-control")).toBe("no-store");
+    } else expect(body).toEqual({ ...v.response.body, requestId: got.headers.get("x-request-id") });
+    if (status === 401) expect(calls).toEqual([]);
+  });
+
+  it("a session that ended is 401", async () => {
+    answer = fails("ZD401");
+    expect((await read(LISTED.request)).status).toBe(401);
+  });
+
+  it("a malformed work is 404 and never reaches the database", async () => {
+    const got = await read({ ...LISTED.request, params: { documentId: "nije%00rad" } });
+    expect(got.status).toBe(404);
+    expect(calls).toEqual([]);
+  });
+
+  it.each([
+    ["a time that is not a whole UTC minute", { transferredAt: "2026-12-31 10:05" }],
+    ["a level key outside the contract", { levelKey: "Uz izjavu", levelNameHr: "AI uz izjavu" }],
+    ["half a level", { levelKey: "uz_izjavu", levelNameHr: null }],
+  ])("a row with %s is 503, never a shorter list", async (_name, change) => {
+    const [first, ...rest] = rowsOf(LISTED);
+    answer = rows([{ ...first, ...change }, ...rest]);
+    expect((await read(LISTED.request)).status).toBe(503);
   });
 });

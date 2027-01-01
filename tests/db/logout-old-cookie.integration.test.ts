@@ -112,6 +112,7 @@ import {
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
   createReplayMomentsRoutesFor,
+  createWorkRulesAtStartRoutesFor,
   createVersionNotesRoutesFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
@@ -121,6 +122,7 @@ import {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportWithListsRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createVerifiedSheetXlsxRouteFor,
@@ -1481,6 +1483,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // R-155: the rules at the start of a work it may not read are 404, as a missing work.
+  "work.rules-at-start.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/rules-at-start`,
+    body: () => undefined,
+    live: 404,
+  },
   // ED-POB-54-SRV: the notes on the versions of a work it does not own are 404, as a missing work.
   "work.version-notes.get": {
     method: "GET",
@@ -1523,6 +1532,13 @@ const SESSION_ROUTES = {
     live: 404,
   },
   // ED-POB-106: the DOCX with uncited sources of a work it may not read is 404, as a missing work.
+  // ED-POB-129-SRV: the export with lists of a work it may not read is 404, as a missing work.
+  "work.export-with-lists.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/with-lists?format=odt&lists=tables`,
+    body: () => undefined,
+    live: 404,
+  },
   "work.export-with-uncited.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/with-uncited?uncited=all`,
@@ -3404,6 +3420,12 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "work.ai-transfers.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/ai-transfers",
+    body: () => undefined,
+    live: 404,
+  },
   // PIL-P1-RITAM-SRV: a live session that has no such work or assignment gets 404 on each rhythm route.
   "work.input-rhythm.post": {
     method: "POST",
@@ -3458,6 +3480,19 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: `/api/v1/teacher/courses/${randomUUID()}/input-rhythm`,
     body: () => ({ enabled: false }),
+    live: 404,
+  },
+  // R-122: a live session that teaches no such course gets 404 and changes nothing.
+  "teacher.course-origin-threshold-kinds.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/origin-threshold-kinds`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-origin-threshold-kinds.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/origin-threshold-kinds`,
+    body: () => ({ kinds: [] }),
     live: 404,
   },
   // PIL-K-IZJAVA-SRV: a live session that teaches no such assignment gets 404 and changes nothing.
@@ -6807,6 +6842,7 @@ const FACTORIES = [
   "createRevisionPointRouteFor",
   "createVersionNotesRoutesFor",
   "createReplayMomentsRoutesFor",
+  "createWorkRulesAtStartRoutesFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
   "createAiLevelRoutesFor",
@@ -6912,6 +6948,7 @@ const FACTORIES = [
   "createWorkExportRouteFor",
   "createWorkExportWithUncitedRouteFor",
   "createWorkExportChoiceRouteFor",
+  "createWorkExportWithListsRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
   "createWorkExportRulesRouteFor",
@@ -7293,9 +7330,11 @@ const MOUNTED = [
   createRevisionPointRouteFor(databases.main),
   ...createVersionNotesRoutesFor(databases.main),
   ...createReplayMomentsRoutesFor(databases.main),
+  ...createWorkRulesAtStartRoutesFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportWithUncitedRouteFor(databases.main),
   createWorkExportChoiceRouteFor(databases.main),
+  createWorkExportWithListsRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
   createWorkExportRulesRouteFor(databases.main),

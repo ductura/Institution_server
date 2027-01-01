@@ -120,6 +120,8 @@ SELECT bag_eq(
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
             -- OPORAVAK-SLANJA: the overload that takes the mark of steps not received (533).
             ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
+            -- R-143: the overload that takes what the client says interrupted it (533).
+            ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean,text)'),
             ('app.attach_receipt_signature(uuid,text,jsonb)'),
             ('app.request_submission(text,bigint)'), ('app.record_submission(uuid,text)'),
             -- ED-OGL-6-SRV: the click with the student's message to the mentor (410).
@@ -168,6 +170,8 @@ SELECT bag_eq(
             ('app.my_team_work_state(uuid)'),
             -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
             ('app.my_team_submission_confirmations(uuid)'),
+            -- GR-23-SRV: the members of the team's submissions, for its current members.
+            ('app.my_team_submission_members(uuid)'),
             ('app.recorded_submission_for_receipt(uuid,uuid)'),
             ('app.my_hidden_submission_records()'), ('app.my_workspace_works()'),
             -- IDE-F3-SRV-PREDAJA-BLOK: what the word range of the third submission major counts.

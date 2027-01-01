@@ -25,12 +25,15 @@ import { workImageLoader, type ScopedImageLoader } from "./images.ts";
 import {
   hasListedSources,
   pageSetupOf,
+  captionListsOf,
   renderWorkDocxWithImages,
+  type CaptionListKind,
   styledCitations,
   uncitedOf,
   highlightsOf,
   type UncitedSources,
 } from "../../downloads/index.ts";
+import { createWorkExportOdtRoute } from "./odt.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -43,7 +46,11 @@ import {
 } from "../index.ts";
 
 function contractOf(
-  id: "work.export.get" | "work.export-with-uncited.get" | "work.export-choice.get",
+  id:
+    | "work.export.get"
+    | "work.export-with-uncited.get"
+    | "work.export-choice.get"
+    | "work.export-with-lists.get",
 ): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
   if (found === undefined) throw new Error(`no contract ${id}`);
@@ -73,6 +80,7 @@ type Asked =
       readonly revision: number | null;
       readonly uncited?: UncitedSources;
       readonly highlights?: "none";
+      readonly lists?: readonly CaptionListKind[];
     }
   | "invalid";
 
@@ -92,7 +100,8 @@ function askedOf(url: string | undefined): Asked {
 /** The closed query of ED-POB-106: the uncited sources to list, and versionId a revision. */
 function withUncitedOf(url: string | undefined): Asked {
   const query = queryOf(url);
-  if ([...query.keys()].some((key) => key !== "uncited" && key !== "versionId")) return "invalid";
+  const keys = [...query.keys()];
+  if (keys.some((key) => key !== "uncited" && key !== "versionId")) return "invalid";
   const uncited = uncitedOf(query);
   const asked = revisionOf(query);
   return uncited === "invalid" || asked === "invalid" ? "invalid" : { ...asked, uncited };
@@ -108,6 +117,22 @@ function choiceOf(url: string | undefined): Asked {
   const asked = revisionOf(query);
   if (highlights === "invalid" || uncited === "invalid" || asked === "invalid") return "invalid";
   return { ...asked, ...(uncited && { uncited }), ...(highlights && { highlights }) };
+}
+
+/** ED-POB-129-SRV: format and lists are required; uncited is for the DOCX alone. */
+function withListsOf(url: string | undefined): Asked {
+  const query = queryOf(url);
+  const known = ["format", "lists", "uncited", "versionId"];
+  if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
+  if (query.getAll("format").length !== 1) return "invalid";
+  const format = query.get("format");
+  if (format !== "docx" && format !== "odt") return "invalid";
+  const lists = captionListsOf(query);
+  if (lists === "invalid" || lists.length === 0) return "invalid";
+  const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+  if (uncited === "invalid" || (uncited !== undefined && format === "odt")) return "invalid";
+  const asked = revisionOf(query);
+  return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
 }
 
 function revisionOf(query: URLSearchParams): Asked {
@@ -135,6 +160,18 @@ export const createWorkExportWithUncitedRoute = (...deps: ExportDeps): Route =>
 /** ED-POB-115: the DOCX with the choices of the student. */
 export const createWorkExportChoiceRoute = (...deps: ExportDeps): Route =>
   exportRoute(contractOf("work.export-choice.get"), choiceOf, ...deps);
+
+/** ED-POB-129-SRV: the DOCX or the ODT, by format, with the lists of captions. */
+export function createWorkExportWithListsRoute(...deps: ExportDeps): Route {
+  const contract = contractOf("work.export-with-lists.get");
+  const docx = exportRoute(contract, withListsOf, ...deps);
+  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, withListsOf);
+  return {
+    contract,
+    handle: (request, response, params) =>
+      (queryOf(request.url).get("format") === "odt" ? odt : docx).handle(request, response, params),
+  };
+}
 
 function exportRoute(
   contract: Route["contract"],
@@ -167,16 +204,17 @@ function exportRoute(
         if (!hasListedSources(source.body, asked.uncited))
           return sendProblem(response, 422, "invalid_input");
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
+        const { faculty, citationStyle, citationSpec, printVersion } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "word", printVersion);
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,
             revision: source.revision,
             savedAt: source.savedAt,
+            ...(asked.lists && { lists: asked.lists }),
             labels: merlinHr.exportLabels,
             pageSetup,
-            citations: styledCitations(citationStyle, asked.uncited),
+            citations: styledCitations(citationStyle, asked.uncited, citationSpec),
             ...(asked.highlights && { highlights: asked.highlights }),
           },
           images?.(token, documentId),
@@ -226,6 +264,14 @@ const exportDepsFor = (
   createWorkExportFormatReader(main.withActor),
   storage && createWorkImageLoaderFor(main, storage),
 ];
+
+/** ED-POB-129-SRV: the route with the lists of captions, over the same readers. */
+export function createWorkExportWithListsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportWithListsRoute(...exportDepsFor(main, storage));
+}
 
 /** The route over main's application withActor. */
 export function createWorkExportRouteFor(

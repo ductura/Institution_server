@@ -289,6 +289,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
   },
+  // ED-POB-129-SRV: the DOCX or ODT with the lists of captions; Ductus has no such route.
+  "app/api/works/[documentId]/export/with-lists/route.ts": {
+    methods: ["GET"],
+    source: "docs/contracts/document-schema-v5.md",
+  },
   "app/api/works/[documentId]/export/with-uncited/route.ts": {
     methods: ["GET"],
     source: "docs/contracts/document-schema-v5.md",
@@ -704,7 +709,7 @@ export const SERVER_SOURCES: Readonly<
   },
   // SRV-1809 (Ductus#2059 c.7208831876, evidence-segment-v4 step 3): the record of a transfer from an answer of the assistant; Ductus has no such route.
   "app/api/works/[documentId]/ai-transfers/route.ts": {
-    methods: ["POST"],
+    methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7208831876",
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV (Ductus#2052 c.7092390512, P-1, rule 13): the student's explanation of a finding; Ductus has no such route.
@@ -1125,6 +1130,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
   },
+  // R-122: a teacher narrows which kinds of origin the works of the course are compared for; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/origin-threshold-kinds/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "R-122",
+  },
   // PIL-P1-RITAM-PREDMET-SRV (Ductus#2052 c.7091841764): the switch of the rhythm per course; Ductus has no such route.
   "app/api/teacher/courses/[courseId]/input-rhythm/route.ts": {
     methods: ["GET", "PUT"],
@@ -1358,6 +1368,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/replay-moments/route.ts": {
     methods: ["GET"],
     source: "server/contracts/routes/replay-moments.ts",
+  },
+  // R-155 (docs/contracts/work-rules-at-start-v1.md): the rules and the profile a work started under.
+  "app/api/works/[documentId]/rules-at-start/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/work-rules-at-start.ts",
   },
   // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's notes on named versions.
   "app/api/works/[documentId]/version-notes/route.ts": {

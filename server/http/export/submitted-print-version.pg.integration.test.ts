@@ -70,7 +70,7 @@ async function formatOf(name: string, revision: number | null, meanwhile?: () =>
 }
 const UNKNOWN = "work export print version: not known";
 /** The first version this code does not print (KNOWN_PRINT_VERSIONS). */
-const UNKNOWN_VERSION = "3";
+const UNKNOWN_VERSION = "4";
 /** What a work with no submission is printed under now (RECORDED_PRINT_VERSION). */
 const RECORDED = 1;
 
