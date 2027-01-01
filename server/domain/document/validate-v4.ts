@@ -14,6 +14,7 @@
 
 import { isPlainObject } from "../json/index.ts";
 import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
+import { validateCodeExtras } from "./validate-code-v5.ts";
 import {
   BOX_KINDS,
   CODE_LANGUAGES,
@@ -148,6 +149,10 @@ const BLOCK_FIELDS: ReadonlyMap<
       ["quote", new Set(["type", "id", "layout", "children"])],
       ["table", TABLE_FIELDS_V5],
       ["image", IMAGE_FIELDS_V5],
+      [
+        "codeBlock",
+        new Set([...BLOCK_FIELDS_V4.get("codeBlock")!, "highlightLines", "origin", "role"]),
+      ],
     ]),
   ],
 ]);
@@ -181,6 +186,8 @@ export function validateDocumentV5(doc: unknown): V5ValidationOutcome {
 export function validateRichDocument(
   doc: unknown,
   version: RichSchemaVersion,
+  /** `partialText`: the blocks of a slice, whose text does not bound `highlightLines`. */
+  { partialText = false }: { partialText?: boolean } = {},
 ): RichValidationOutcome {
   if (!isPlainObject(doc)) {
     return { ok: false, errors: [{ path: "$", code: "DOCUMENT_NOT_OBJECT" }] };
@@ -217,7 +224,7 @@ export function validateRichDocument(
   const seenIds = new Set<string>();
   const nodes: DocumentNodeV5[] = [];
   Array.from(doc.nodes).forEach((raw, index) => {
-    const node = validateBlock(raw, `$.nodes[${index}]`, version, seenIds, errors);
+    const node = validateBlock(raw, `$.nodes[${index}]`, version, seenIds, errors, partialText);
     if (node) nodes.push(node);
   });
   if (errors.length > 0) {
@@ -243,6 +250,7 @@ function validateBlock(
   version: RichSchemaVersion,
   seenIds: Set<string>,
   errors: ValidationError[],
+  partialText = false,
 ): DocumentNodeV5 | null {
   if (!isPlainObject(raw)) {
     errors.push({ path, code: "NODE_NOT_OBJECT" });
@@ -361,6 +369,21 @@ function validateBlock(
   const section = has("section")
     ? validateSection(raw.section, `${path}.section`, errors)
     : undefined;
+  // v5 §2.31, likewise: in v4 and on another block the fields are UNKNOWN_FIELD above.
+  const code =
+    type === "codeBlock" && fields.has("role")
+      ? validateCodeExtras(
+          raw,
+          path,
+          partialText
+            ? Number.MAX_SAFE_INTEGER
+            : (children as TextNodeV4[])
+                .map((child) => child.text)
+                .join("")
+                .split("\n").length,
+          errors,
+        )
+      : {};
   if (id === null || errors.length > before) {
     return null;
   }
@@ -383,6 +406,7 @@ function validateBlock(
         children: children as TextNodeV4[],
         ...(Object.hasOwn(raw, "language") ? { language: language as CodeLanguage } : {}),
         ...(caption !== undefined ? { caption } : {}),
+        ...code,
       };
     case "paragraph":
       return {
