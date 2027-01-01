@@ -2,7 +2,14 @@
 import type { ExportImageBlock } from "./model.ts";
 import type { PageSetup } from "../../domain/index.ts";
 import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
-import { closeSection, footerXml, pagedBody, sectionXml, textWidth } from "./docx-pages.ts";
+import {
+  closeSection,
+  footerXml,
+  pagedBody,
+  sectionSheet,
+  sectionXml,
+  textWidth,
+} from "./docx-pages.ts";
 import { sectionParts, sectionPlan, type SectionPlan } from "./docx-sections.ts";
 import { indexField, xeField, type IndexWords } from "./index-terms.ts";
 import { createNumbering } from "./numbering-v5.ts";
@@ -24,6 +31,7 @@ import {
   type ImagePart,
 } from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
+import type { Sheet } from "./table-fit.ts";
 import { xmlEscape } from "./xml.ts";
 import { MATH_NS, texToOmml } from "./omml.ts";
 import { workBudget, type WorkBudget } from "./tex-limit.ts";
@@ -342,7 +350,7 @@ function sectionedBody(
   blocks: readonly ExportBlock[],
   plan: SectionPlan,
   parts: ReturnType<typeof sectionParts>,
-  render: (b: ExportBlock, width: number) => string,
+  render: (b: ExportBlock, width: number, sheet: Sheet) => string,
   front: string,
 ): string {
   const margins = sidesOf(page);
@@ -360,7 +368,8 @@ function sectionedBody(
       const start = b.kind === "heading" ? b.section?.pageNumbering?.start : undefined;
       section = { landscape, counter, start, state, opens: opened !== undefined };
     }
-    body.push(render(b, textWidth(page, margins, landscape, state)));
+    const sheet = sectionSheet(page, margins, landscape, state, plan.longestChapter);
+    body.push(render(b, sheet.width, sheet));
   }
   return body.join("") + close(section);
 }
@@ -398,11 +407,11 @@ export function renderDocx(
   const captionAbove = page.captions?.figure === "above";
   const picture = (b: ExportImageBlock, width: number, above: boolean) =>
     imageXml(b, images, width, parts, cache, ++drawing, above);
-  const render = (b: ExportBlock, width: number): string =>
+  const render = (b: ExportBlock, width: number, sheet?: Sheet): string =>
     b.kind === "imageGroup"
       ? imageGroupXml(b, width, (item, cell) => picture(item, cell, false), captionAbove)
       : b.kind === "table"
-        ? tableXml(b, width, page)
+        ? tableXml(b, width, page, sheet)
         : b.kind === "image"
           ? picture(b, width, captionAbove)
           : block(b, links, notes, width, numbering);
@@ -444,7 +453,7 @@ export function renderDocx(
       blocks,
       sections.plan,
       sections.parts,
-      (b, width) => render(b, width) + (under.get(b) ?? ""),
+      (b, width, sheet) => render(b, width, sheet) + (under.get(b) ?? ""),
       cover0 + (together && together + pageEnd),
     );
   } else {

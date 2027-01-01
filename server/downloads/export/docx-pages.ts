@@ -1,6 +1,7 @@
 import type { DocumentSection, PageSetup } from "../../domain/index.ts";
-import type { SectionParts, SectionPlan } from "./docx-sections.ts";
+import { runningHeight, type SectionParts, type SectionPlan } from "./docx-sections.ts";
 import { lineOf, type ExportBlock } from "./model.ts";
+import type { Sheet } from "./table-fit.ts";
 import { xmlEscape } from "./xml.ts";
 
 type Layout = NonNullable<PageSetup["layout"]> & { margins: NonNullable<PageSetup["margins"]> };
@@ -37,6 +38,33 @@ export function textWidth(
     : page.widthTwips - m.left - m.right - guttersOf(false, state).side;
 }
 
+/** What the text has on a page of a section: a header or footer taller than its margin takes of it. */
+export function sectionSheet(
+  page: PageSetup,
+  m: Layout["margins"],
+  landscape: boolean,
+  state: DocumentSection,
+  longestChapter: string,
+): Sheet {
+  const width = textWidth(page, m, landscape, state);
+  const [top, bottom] = landscape
+    ? [m.left + guttersOf(true, state).top, m.right]
+    : [m.top, m.bottom];
+  const size = (page.text?.halfPoints ?? 24) * 10;
+  const taken = (margin: number, running: DocumentSection["headers"]) =>
+    Math.max(margin, edgeOf(margin) + runningHeight(running, width, size, longestChapter));
+  return {
+    width,
+    height:
+      (landscape ? page.widthTwips : page.heightTwips) -
+      taken(top, state.headers) -
+      taken(bottom, state.footers),
+  };
+}
+
+/** The place of a header or footer, from the edge of the page. */
+const edgeOf = (margin: number) => Math.min(709, Math.round(margin / 2));
+
 export function sectionXml(
   page: PageSetup,
   { margins: m }: Pick<Layout, "margins">,
@@ -59,7 +87,7 @@ export function sectionXml(
   const number = counter
     ? `<w:pgNumType w:fmt="${counter}"${start ? ` w:start="${start}"` : ""}/>`
     : "";
-  return `<w:sectPr>${running.xml}<w:pgSz w:w="${w}" w:h="${h}"${landscape ? ' w:orient="landscape"' : ""}/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="${Math.min(709, Math.round(top / 2))}" w:footer="${Math.min(709, Math.round(bottom / 2))}" w:gutter="${gutter.side}"/>${number}${running.titlePage}</w:sectPr>`;
+  return `<w:sectPr>${running.xml}<w:pgSz w:w="${w}" w:h="${h}"${landscape ? ' w:orient="landscape"' : ""}/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="${edgeOf(top)}" w:footer="${edgeOf(bottom)}" w:gutter="${gutter.side}"/>${number}${running.titlePage}</w:sectPr>`;
 }
 
 // Attach the boundary to the existing paragraph. A full preceding page must not
@@ -209,7 +237,7 @@ export function pagedBody(
   layout: Layout,
   cover: string,
   blocks: readonly ExportBlock[],
-  render: (block: ExportBlock, width: number) => string,
+  render: (block: ExportBlock, width: number, sheet?: Sheet) => string,
   /** ED-POB-129-SRV: the lists, each under its own heading of the student or together. */
   lists: ListsPlan = NO_LISTS,
   /** ED-POB-123-SRV: the sections of the student; without them the file is as before. */
@@ -252,7 +280,10 @@ export function pagedBody(
       if (breaks > 0) breaks--;
     }
     const width = textWidth(page, layout.margins, landscape, state);
-    let xml = render(plan.headings.get(b) ?? b, width);
+    const sheet =
+      sections &&
+      sectionSheet(page, layout.margins, landscape, state, sections.plan.longestChapter);
+    let xml = render(plan.headings.get(b) ?? b, width, sheet);
     const target = plan.targets.get(b);
     // TOC \u reads outline levels. Keep the contents title and any excluded
     // front matter out of the result when the reader refreshes it in Word.

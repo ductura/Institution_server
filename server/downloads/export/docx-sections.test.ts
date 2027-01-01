@@ -65,11 +65,10 @@ function printed(files: Map<string, string>, section: string, kind: string, page
   const rels = files.get("word/_rels/document.xml.rels")!;
   const target = new RegExp(`Id="${id[1]}"[^>]*Target="([^"]+)"`, "u").exec(rels)![1]!;
   expect(files.get("[Content_Types].xml")).toContain(`/word/${target}`);
-  return files
+  const parts = files
     .get(`word/${target}`)!
-    .replace(/<w:fldSimple w:instr="([^"]+)"\/>/gu, "{$1}")
-    .replace(/<w:tab\/>/gu, "|")
-    .replace(/<[^>]+>/gu, "");
+    .matchAll(/<w:fldSimple w:instr="([^"]+)"\/>|<w:tab\/>|<w:t(?: [^>]*)?>([^<]*)<\/w:t>/gu);
+  return [...parts].map(([, code, text]) => (code ? `{${code}}` : (text ?? "|"))).join("");
 }
 
 describe("a work without sections", () => {
@@ -238,4 +237,43 @@ it("keeps the footer of the faculty until the student sets another", () => {
       .slice(1)
       .map((s) => printed(files, s, "footer", "default")),
   ).toEqual(["{PAGE}", "{PAGE}", ""]);
+});
+
+describe.each([
+  ["with the faculty's page", LAYOUT],
+  ["without it", A4_PAGE],
+])("a row of a table %s", (_name, base) => {
+  const page = { ...base, text: { font: "Times New Roman", halfPoints: 24, line: 360 } } as const;
+  /** The most words, in steps of five, with which the row may not break over two pages. */
+  function kept(section?: object): number {
+    const whole = (words: number) =>
+      filesOf(page, heading(1, "Uvod"), heading(2, "Prilozi", section), {
+        ...wide(3),
+        rows: [
+          ["Ab", "Cd", "Ef", "Gh"],
+          Array.from({ length: 4 }, () => Array.from({ length: words }, () => "riječ").join(" ")),
+        ],
+        landscape: false,
+      })
+        .get("word/document.xml")!
+        .includes("<w:cantSplit/>");
+    let words = 0;
+    while (words < 160 && whole(words + 5)) words += 5;
+    return words;
+  }
+
+  it("is kept whole only when it fits the page of its section", () => {
+    // A taller row would lose the rest of its text in the PDF.
+    const long = [text("Zaglavlje u više redaka ".repeat(8).trim())];
+    const running = { default: { left: long, center: long, right: long } };
+    const landscape = { orientation: "landscape" };
+    const gutter = { ...landscape, gutter: 2268 };
+    // The page on its side is wider and lower; the gutter and a tall header take more of it.
+    const [plain, bound, tall] = [landscape, gutter, { ...landscape, headers: running }].map(kept);
+    expect(plain).toBeGreaterThan(0);
+    expect(plain).toBeLessThan(100);
+    expect(bound).toBeLessThan(plain!);
+    expect(tall).toBeLessThan(plain!);
+    expect(kept({ orientation: "portrait" })).toBe(kept());
+  });
 });
