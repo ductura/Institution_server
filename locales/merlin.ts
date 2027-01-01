@@ -25,6 +25,7 @@ export const merlinHr = {
       listings: "Popis ispisa",
       formulas: "Popis jednadžbi",
     },
+    abbreviations: "Popis kratica",
     appendix: "Prilog",
     // The forms of a cross reference (document v5 §2.32): "sl. 3", "bilješka 4", "na str. 12".
     references: {
@@ -44,6 +45,7 @@ export const merlinHr = {
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
     license: "Licencija:",
+    music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",
@@ -87,6 +89,15 @@ export const merlinHr = {
       heading: "Literatura",
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
     },
+  },
+  // ED-POB-58: the comments of a work in its Word file.
+  exportComments: {
+    student: "Student",
+    teacher: "Nastavnik",
+    deleted: "Komentar je obrisan.",
+    about: "O tekstu:",
+    suggestion: "Prijedlog:",
+    suggestedDeletion: "Prijedlog: obrisati označeni tekst.",
   },
   // In the readme of a person's package of all their works, by a work with a text under a version of the
   // printing the server does not know (DAN-1684).

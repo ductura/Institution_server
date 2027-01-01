@@ -9,7 +9,14 @@ export type Sequence = {
   readonly number: number;
   /** The bookmark of the number alone, when a cross reference shows only that. */
   readonly anchor?: string;
+  /** The letter of the appendix the number is counted in, printed before the field. */
+  readonly letter?: string;
+  /** The field is set to `number` here instead of counting on. */
+  readonly restart?: true;
 };
+
+/** "3", or "A3" in an appendix. */
+export const sequenceText = ({ letter, number }: Sequence): string => `${letter ?? ""}${number}`;
 
 const textRun = (text: string, bold = false): string =>
   text === ""
@@ -19,10 +26,15 @@ const textRun = (text: string, bold = false): string =>
 /** A SEQ identifier is one word: letters, digits and underscores. */
 export const seqName = (label: string): string => label.replace(/[^\p{L}\p{N}]+/gu, "_");
 
-export function seqField({ label, number, anchor }: Sequence, bold = false): string {
+export function seqField(
+  { label, number, anchor, letter, restart }: Sequence,
+  bold = false,
+): string {
+  const reset = restart ? ` \\r ${number}` : "";
   return bookmark(
     anchor,
-    `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC">${textRun(String(number), bold)}</w:fldSimple>`,
+    (letter ? textRun(letter, bold) : "") +
+      `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`,
   );
 }
 
@@ -49,7 +61,7 @@ export function numberedText(
   anchor: string | undefined,
   bold = false,
 ): string {
-  const head = `${seq.label} ${seq.number}`;
+  const head = `${seq.label} ${sequenceText(seq)}`;
   return (
     bookmark(anchor, textRun(`${seq.label} `, bold) + seqField(seq, bold)) +
     textRun(text.slice(head.length), bold)

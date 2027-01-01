@@ -21,6 +21,7 @@ const LABELS: ExportLabels = {
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
   license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {
@@ -260,6 +261,36 @@ describe("column widths and image description (contract v5)", () => {
     expect(numbers(doc, "tcW")).toEqual([...grid, ...grid, ...grid]);
   });
 
+  it("states the title of the work in the properties of the file, escaped", () => {
+    const heading = (text: string) => ({
+      type: "heading",
+      id: id(1),
+      level: 1,
+      numbering: "none",
+      children: text === "" ? [] : [{ type: "text", text, marks: [] }],
+    });
+    const parts = (version: number, text: string) =>
+      entries(
+        renderDocx(
+          buildExportModel({ ...v5(heading(text)), schemaVersion: version } as never, LABELS, {
+            kind: "legacy",
+          }),
+          COVER,
+        ),
+      );
+    const named = parts(5, 'Kompost "A" & <tlo>');
+    expect(named.get("docProps/core.xml")).toContain(
+      "<dc:title>Kompost &quot;A&quot; &amp; &lt;tlo&gt;</dc:title>",
+    );
+    expect(named.get("_rels/.rels")).toContain('Target="docProps/core.xml"');
+    expect(named.get("[Content_Types].xml")).toContain('PartName="/docProps/core.xml"');
+    // A work without a title, or from before v5, keeps the file it had.
+    for (const other of [parts(5, ""), parts(5, " "), parts(4, "Kompost")]) {
+      expect(other.has("docProps/core.xml")).toBe(false);
+      expect(other.get("_rels/.rels")).not.toContain("docProps");
+      expect(other.get("[Content_Types].xml")).not.toContain("docProps");
+    }
+  });
   it("gives a merged area the width of all its columns", () => {
     const doc = xml(
       table(1, {

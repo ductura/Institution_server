@@ -1,5 +1,5 @@
 import { continuesImageGroup } from "../../domain/index.ts";
-import { appendixNumberer } from "./appendix.ts";
+import { appendixNumberer, captionCounter } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
   CitationNodeV5,
@@ -70,16 +70,14 @@ export function referencesOf(
 ) {
   const use = referenceUse(doc);
   const targets = new Map<string, ReferenceTarget>();
-  const named = (kind: "box" | "table" | "image" | "listing", label: string, n: number) =>
-    ({ kind, full: `${label} ${n}`, number: String(n), apart: true }) as const;
+  const named = (kind: "box" | "table" | "image" | "listing", label: string, number: string) =>
+    ({ kind, full: `${label} ${number}`, number, apart: true }) as const;
   const boxCounts = new Map<string, number>();
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
   const appendixOf = appendixNumberer(labels.appendix ?? "");
-  let tables = 0,
-    images = 0,
-    formulas = 0,
-    listings = 0;
+  const captions = captionCounter();
+  let image = "";
   // A cross reference to any image of a group goes to the caption of the figure.
   const figureOf = new Map<string, string>();
   let figure = "";
@@ -87,6 +85,7 @@ export function referencesOf(
     const previous = doc.nodes[index - 1];
     if (n.type === "heading") {
       const appendix = appendixOf(n.level, n.appendix === true);
+      captions.heading(n.level, appendix);
       if (appendix !== undefined) {
         const letter = appendix.slice(appendix.lastIndexOf(" ") + 1);
         targets.set(n.id, {
@@ -116,25 +115,21 @@ export function referencesOf(
     } else if (n.type === "box" && n.kind !== "proof") {
       const count = (boxCounts.get(n.kind) ?? 0) + 1;
       boxCounts.set(n.kind, count);
-      targets.set(n.id, named("box", labels.boxes[n.kind], count));
-    } else if (n.type === "table") targets.set(n.id, named("table", labels.table, ++tables));
+      targets.set(n.id, named("box", labels.boxes[n.kind], String(count)));
+    } else if (n.type === "table")
+      targets.set(n.id, named("table", labels.table, captions.next("table").text));
     else if (n.type === "image") {
       if (continuesImageGroup(previous, n)) figureOf.set(n.id, figure);
       else {
-        images += 1;
+        image = captions.next("image").text;
         figure = n.id;
       }
-      targets.set(n.id, named("image", labels.image, images));
+      targets.set(n.id, named("image", labels.image, image));
     } else if (n.type === "formula") {
-      formulas += 1;
-      targets.set(n.id, {
-        kind: "formula",
-        full: `(${formulas})`,
-        number: String(formulas),
-        apart: true,
-      });
+      const number = captions.next("formula").text;
+      targets.set(n.id, { kind: "formula", full: `(${number})`, number, apart: true });
     } else if (n.type === "codeBlock")
-      targets.set(n.id, named("listing", labels.listing, ++listings));
+      targets.set(n.id, named("listing", labels.listing, captions.next("listing").text));
   }
   const anchors = new Map([...targets.keys()].map((id, i) => [id, `_Ref${i + 1}`]));
   /** The bookmark of a target in the DOCX; none for a missing target. */

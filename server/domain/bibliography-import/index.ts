@@ -12,7 +12,7 @@ export {
   type Duplicate,
   type KnownSource,
 } from "./duplicates.ts";
-export { parseBibliography, parseBibliographyRecords } from "./read.ts";
+export { parseBibliography, parseBibliographyEntries, parseBibliographyRecords } from "./read.ts";
 export { normalizeDoi, normalizeIsbn, titleKey } from "./text.ts";
 export {
   IMPORT_FORMATS,

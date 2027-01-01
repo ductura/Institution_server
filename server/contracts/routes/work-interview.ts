@@ -42,18 +42,20 @@ const Closing = closed({
   systemError: Type.Boolean(),
   reason: Text(2000),
 });
-const CriterionId = Type.String({ pattern: "^[a-z0-9][a-z0-9_-]{0,31}$" });
-const RubricVersion = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+export const CriterionId = Type.String({ pattern: "^[a-z0-9][a-z0-9_-]{0,31}$" });
+export const RubricVersion = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
 /**
  * The rubric criterion a teacher linked the question to by hand (OC-54). It says only which
  * criterion the question is about. At rubricVersion 0 the title is the message key
  * workingCriteria.<id>, as in the student's rubric.
  */
-const Criterion = closed({
+export const Criterion = closed({
   rubricVersion: RubricVersion,
   criterionId: CriterionId,
   title: Type.String({ minLength: 1, maxLength: 120 }),
 });
+/** A saved revision of the work: the moment of its record a question is about (EF-172, R-30). */
+const AtRevision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 const Question = closed({
   id: Id,
   /** The paragraph the question is about; null is a general question. */
@@ -66,6 +68,8 @@ const Question = closed({
   closing: Type.Optional(Closing),
   /** Present only on a linked question, and to the student only while the criterion is in the rubric they read. */
   criterion: Type.Optional(Criterion),
+  /** Present only on a question asked at a moment of the record. */
+  atRevision: Type.Optional(AtRevision),
 });
 const Explanation = closed({
   id: Id,
@@ -154,6 +158,8 @@ export const workInterviewRoutes = [
       body: closed({
         paragraphRef: Type.Optional(Type.Union([Text(256), Type.Null()])),
         questionText: Text(2000),
+        // The teacher must be able to see that revision, as for a comment (422); it does not change later.
+        atRevision: Type.Optional(Type.Union([AtRevision, Type.Null()])),
       }),
     },
     responses: [{ status: 201, description: "the question", body: Question }],

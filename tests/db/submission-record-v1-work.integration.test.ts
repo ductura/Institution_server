@@ -454,6 +454,18 @@ const submit = (
     },
   );
 
+/** What is submitted, and the receipts prepared for it. */
+async function submitted() {
+  const { rows } = await admin.query(
+    `SELECT s.artifact_hash AS "artifactHash", q.revision::text AS revision,
+            (SELECT count(*) FROM evidence.submission_receipt_issuance i WHERE i.submission_id = s.id)::text AS receipts
+       FROM evidence.submission s JOIN evidence.submission_request q ON q.id = s.submission_request_id
+      WHERE s.institution_id = $1`,
+    [institutionId],
+  );
+  return rows;
+}
+
 async function submissions() {
   const { rows } = await admin.query<{ n: string }>(
     "SELECT count(*)::text AS n FROM evidence.submission WHERE institution_id = $1",
@@ -463,7 +475,14 @@ async function submissions() {
 }
 
 describe("v1 work: POST /api/submission (B-12 step 4b2)", () => {
-  it("writes no submission for a record that does not reproduce, whatever the client knows (D-11, D1)", async () => {
+  it("answers an ended session with 401 and another student with 404, writing nothing", async () => {
+    expect((await submit(store, expiredToken)).status).toBe(401);
+    const other = await submit(store, classmateToken);
+    expect([other.status, await other.json()]).toEqual([404, { status: "not_found" }]);
+    expect(await submissions()).toBe("0");
+  });
+
+  it("records the saved text and signs nothing for a record that does not reproduce, two tabs at once (R-203, D-11, D1)", async () => {
     const tampered: InstitutionEvidencePayloadReader = {
       readImmutable: async (input) => {
         const read = await store.readImmutable(input);
@@ -472,27 +491,21 @@ describe("v1 work: POST /api/submission (B-12 step 4b2)", () => {
         return { status: "found", bytes: new TextEncoder().encode(text) };
       },
     };
-    const response = await submit(tampered);
-    expect([response.status, await response.json()]).toEqual([
-      409,
-      { status: "blocked", reason: "record_mismatch" },
-    ]);
     // The body has no hash to offer; a stored hash from the client is refused as an unknown key.
     expect(
       (await submit(store, token, { documentId, revision: 2, artifactSha256: contentHashes[2] }))
         .status,
     ).toBe(422);
     expect(await submissions()).toBe("0");
+    const responses = await Promise.all([submit(tampered), submit(tampered)]);
+    expect(responses.map((response) => response.status)).toEqual([503, 503]);
+    // One submission, of the text she saved: the changed bytes did not get into it.
+    expect(await submitted()).toEqual([
+      { artifactHash: contentHashes[2], revision: "2", receipts: "0" },
+    ]);
   });
 
-  it("answers an ended session with 401 and another student with 404, writing nothing", async () => {
-    expect((await submit(store, expiredToken)).status).toBe(401);
-    const other = await submit(store, classmateToken);
-    expect([other.status, await other.json()]).toEqual([404, { status: "not_found" }]);
-    expect(await submissions()).toBe("0");
-  });
-
-  it("answers a session closed while the record is reconstructed with 401, not 404, writing nothing", async () => {
+  it("answers a session closed while the record is reconstructed with 401, not 404, signing nothing", async () => {
     let closed = false;
     const closing: InstitutionEvidencePayloadReader = {
       readImmutable: async (input) => {
@@ -509,7 +522,9 @@ describe("v1 work: POST /api/submission (B-12 step 4b2)", () => {
     const response = await submit(closing, closingToken);
     expect(closed).toBe(true);
     expect([response.status, await response.json()]).toEqual([401, { status: "unauthenticated" }]);
-    expect(await submissions()).toBe("0");
+    expect(await submitted()).toEqual([
+      { artifactHash: contentHashes[2], revision: "2", receipts: "0" },
+    ]);
   });
 
   it("submits the matching revision with one bound v2 receipt: two tabs at once and a repeat get the same bytes (C1, A6, A7, E1, DAN-291)", async () => {

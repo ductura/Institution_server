@@ -6,7 +6,7 @@ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from 
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
-import { seqName, type Sequence } from "./docx-fields.ts";
+import { seqName, sequenceText, type Sequence } from "./docx-fields.ts";
 import { cellPlacesOf, type CellPlace } from "./table-align.ts";
 import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
 import {
@@ -133,10 +133,10 @@ const bookmark = (anchor: string | undefined, inner: string): string =>
 function formulaNumber(ctx: Context, b: Numbered & { readonly number: number }): string {
   const name = b.seq && seqName(b.seq.label);
   return name && ctx.sequences.has(name)
-    ? `(${bookmark(b.seq?.anchor, sequenceField(name, b.number))})`
+    ? `(${bookmark(b.seq?.anchor, sequenceField(ctx, b.seq!))})`
     : b.seq?.anchor === undefined
-      ? textParts(`(${b.number})`)
-      : `(${bookmark(b.seq.anchor, String(b.number))})`;
+      ? textParts(`(${b.seq ? sequenceText(b.seq) : b.number})`)
+      : `(${bookmark(b.seq.anchor, sequenceText(b.seq))})`;
 }
 
 /** The number as a text:sequence when a list collects it; plain text otherwise. */
@@ -144,14 +144,16 @@ function counted(ctx: Context, seq: Sequence, head: string, bold: boolean): stri
   const name = seqName(seq.label);
   const collected = ctx.sequences.has(name);
   if (!collected && seq.anchor === undefined) return span(ctx, plainRun(head, bold));
-  const number = collected
-    ? sequenceField(name, seq.number)
-    : span(ctx, plainRun(String(seq.number), bold));
+  const number = collected ? sequenceField(ctx, seq) : span(ctx, plainRun(sequenceText(seq), bold));
   return span(ctx, plainRun(`${seq.label} `, bold)) + bookmark(seq.anchor, number);
 }
 
-const sequenceField = (name: string, number: number): string =>
-  `<text:sequence text:ref-name="ref${name}${number}" text:name="${name}" text:formula="ooow:${name}+1" style:num-format="1">${number}</text:sequence>`;
+function sequenceField(ctx: Context, { label, number, letter, restart }: Sequence): string {
+  const name = seqName(label);
+  const formula = restart ? `ooow:${number}` : `ooow:${name}+1`;
+  const field = `<text:sequence text:ref-name="ref${name}${letter ?? ""}${number}" text:name="${name}" text:formula="${formula}" style:num-format="1">${number}</text:sequence>`;
+  return (letter ? span(ctx, plainRun(letter, false)) : "") + field;
+}
 
 const sequenceDecls = (names: ReadonlySet<string>): string =>
   names.size === 0
@@ -168,7 +170,7 @@ function headingNumber(ctx: Context, text: string, anchor: string | undefined): 
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
   if (b.anchor === undefined || b.seq === undefined) return span(ctx, plainRun(text, bold));
-  const head = `${b.seq.label} ${b.seq.number}`;
+  const head = `${b.seq.label} ${sequenceText(b.seq)}`;
   const rest = text.slice(head.length);
   return (
     bookmark(b.anchor, counted(ctx, b.seq, head, bold)) +
@@ -604,6 +606,13 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
         ...pageBreak(b.format),
         props: ` fo:margin-left="${inches(709)}" fo:margin-right="${inches(709)}"${formatProps(b.format)}`,
       });
+    case "music":
+      return (
+        para(ctx, textParts(b.label), { ...lead, parent: "Caption" }) +
+        b.lines
+          .map((line) => para(ctx, textParts(line), { parent: "Preformatted_20_Text" }))
+          .join("")
+      );
     case "code":
       return (
         b.lines

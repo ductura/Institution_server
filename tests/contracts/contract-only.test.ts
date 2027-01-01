@@ -25,6 +25,7 @@ import {
   createWorkPdfWithUncitedRouteFor,
   createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createPublicVerificationRoutesFor,
@@ -89,6 +90,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -129,6 +131,7 @@ import {
   createQualitativeSegmentsRoutesFor,
   createThesisRoutesFor,
   createThesisTopicRoutesFor,
+  createRepositoryDetailsRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createLiveRoutesFor,
@@ -154,11 +157,13 @@ import {
   createAssignmentCodeTestsRoutesFor,
   createQuestionnaireRoutesFor,
   createWorkRubricRoutesFor,
+  createChangeCriteriaRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
+  createSourceCheckRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createWorkVersionRouteFor,
@@ -486,6 +491,7 @@ const SRV_V16_TEMA = [
   "work.thesis-topic.put",
   "work.thesis-topic-decision.post",
 ];
+const ED_NOV_02 = ["work.repository-details.get", "work.repository-details.put"];
 const SRV_V16_POVJERENSTVO = ["work.thesis-committee.get", "work.thesis-committee.put"];
 const SRV_V16_POPIS = [
   // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
@@ -529,6 +535,9 @@ const RAZ_4: readonly string[] = ["work.sentence-roles.get"];
 // HR-1 (D-340, Ductus#2085): the search of Hrcak, frozen the same way; the
 // handler follows with HR-4.
 const HR_1: readonly string[] = ["sources.hrcak-search.post"];
+// ED-POB-161-SRV (ductura/.github#383): the PDF for printing, frozen the same way;
+// the handler follows with the export for printing.
+const ED_POB_161: readonly string[] = ["work.export-pdf-print.get"];
 
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
@@ -540,6 +549,7 @@ const FROZEN: readonly string[] = [
   ...ARH_A3,
   ...RAZ_4,
   ...HR_1,
+  ...ED_POB_161,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be
@@ -589,6 +599,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
     ids: ["work.repository-package.get"],
     routes: () => [createRepositoryPackageRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // ED-NOV-02-SRV: the second version of the package, with the record of the student.
+    call: [
+      "createRepositoryPackageSecondRouteFor(",
+      "        databases.main,",
+      "        process.env.DUCTURA_PDF_RENDERER_ORIGIN,",
+      "      )",
+    ].join("\n"),
+    ids: ["work.repository-package-second.get"],
+    routes: () => [createRepositoryPackageSecondRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     call: "createStudentAssignmentWorkRouteFor(databases.main)",
@@ -1141,6 +1162,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createLegalHoldRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // R-152: the withheld items of a legal hold over the main database.
+    call: "...createWithheldItemRoutesFor(databases.main)",
+    ids: ["institution.withheld-items.get", "institution.withheld-items.post"],
+    routes: () => createWithheldItemRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // ARH-D2: the trash of drafts and the deletion requests over the main database.
     call: "...createWorkDeletionRoutesFor(databases.main)",
     ids: [
@@ -1424,6 +1451,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createThesisTopicRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createRepositoryDetailsRoutesFor(databases.main)",
+    ids: ED_NOV_02,
+    routes: () => createRepositoryDetailsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createThesisCommitteeRoutesFor(databases.main)",
     ids: SRV_V16_POVJERENSTVO,
     routes: () => createThesisCommitteeRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1548,6 +1580,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.work-drawings.get",
       "work.work-drawing-preview.get",
       "work.work-drawing-file.get",
+      "work.replay-drawing-versions.get",
     ],
     routes: () =>
       createWorkDrawingRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
@@ -1691,6 +1724,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createWorkRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createChangeCriteriaRoutesFor(databases.main)",
+    ids: ["teacher.change-criteria.get", "teacher.change-criterion.put"],
+    routes: () => createChangeCriteriaRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createWorkTemplateRoutesFor(databases.main)",
     ids: [
       "institution.work-template.get",
@@ -1744,6 +1782,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.source-notes.delete",
     ],
     routes: () => createSourceNotebookRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "createSourceCheckRoutesFor(databases.main, process.env)",
+    ids: ["work.source-checks.post", "work.source-checks.get"],
+    routes: () => createSourceCheckRoutesFor(NO_ACTOR, {}).map((route) => route.contract.id),
   },
   {
     call: "createSourceAnnotationRoutesFor(databases.main)",
@@ -1837,7 +1880,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     // SRV-9B and design 1.1: the public check of a receipt, by pair and by
     // code, over the main database and one limiter.
     call: "createPublicVerificationRoutesFor(databases.main)",
-    ids: ["public.verification.post", "public.verification-code.post"],
+    ids: [
+      "public.verification.post",
+      "public.verification-code.post",
+      "public.drawing-verification.post",
+    ],
     routes: () => createPublicVerificationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -2082,6 +2129,7 @@ describe("routes the entry point mounts itself", () => {
       "work.export-pdf-with-uncited.get",
       "work.export-pdf-choice.get",
       "work.repository-package.get",
+      "work.repository-package-second.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
@@ -2253,6 +2301,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
+      "institution.withheld-items.get",
+      "institution.withheld-items.post",
       "student.work-trash.post",
       "student.work-restore.post",
       "student.trash.get",
@@ -2343,6 +2393,7 @@ describe("routes the entry point mounts itself", () => {
       ...SRV_F4_PLAN,
       ...SRV_MENTOR_2,
       ...SRV_V16_TEMA,
+      ...ED_NOV_02,
       ...SRV_V16_POVJERENSTVO,
       ...SRV_V16_POPIS,
       "live.document.get",
@@ -2396,6 +2447,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.work-drawings.get",
       "work.work-drawing-preview.get",
       "work.work-drawing-file.get",
+      "work.replay-drawing-versions.get",
       "push.status.get",
       "push.subscription.put",
       "push.subscription.delete",
@@ -2469,6 +2521,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.work-grade.put",
       "student.work-grade.get",
       "teacher.course-work-grades.get",
+      "teacher.change-criteria.get",
+      "teacher.change-criterion.put",
       "institution.work-template.get",
       "institution.work-template.put",
       "institution.work-template-second.get",
@@ -2490,6 +2544,8 @@ describe("routes the entry point mounts itself", () => {
       "work.source-notes.post",
       "work.source-notes.patch",
       "work.source-notes.delete",
+      "work.source-checks.post",
+      "work.source-checks.get",
       "work.source-annotations.get",
       "work.source-annotations.post",
       "work.source-annotations.patch",
@@ -2513,6 +2569,7 @@ describe("routes the entry point mounts itself", () => {
       "profile.isvu-sync.get",
       "public.verification.post",
       "public.verification-code.post",
+      "public.drawing-verification.post",
       "auth.webauthn-challenge.post",
       "auth.webauthn-registration.post",
       "auth.webauthn-assertion.post",

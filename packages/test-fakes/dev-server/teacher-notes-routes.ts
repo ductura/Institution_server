@@ -7,6 +7,9 @@
 // SRV-BILJESKE-RAD: a note may also stand on a paragraph (paragraphId) or a
 // comment thread (threadId), at most one place. The fake keeps no comments,
 // so it does not check that the thread is one of the work (the RPC does).
+//
+// R-3: or on one step of the replay (step.eventId). As the RPC, the fake does
+// not check that the work has the step.
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Handlers } from "./server.ts";
@@ -18,6 +21,7 @@ type Note = {
   readonly anchor: Operations["work.teacher-notes.post"]["body"]["anchor"];
   readonly paragraphId: string | null;
   readonly threadId: string | null;
+  readonly eventId: string | null;
   readonly createdAt: string;
   readonly authorId: string;
   readonly documentId: string;
@@ -46,12 +50,13 @@ export const TEACHER_NOTES_HANDLERS: Handlers = {
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
     const notes = notesOf(state)
       .filter((n) => n.authorId === account.id && n.documentId === params.documentId)
-      .map(({ id, text, anchor, paragraphId, threadId, createdAt }) => ({
+      .map(({ id, text, anchor, paragraphId, threadId, eventId, createdAt }) => ({
         id,
         text,
         anchor,
         paragraphId,
         threadId,
+        ...(eventId === null ? {} : { step: { eventId } }),
         createdAt,
       }));
     return { status: 200, body: { notes } };
@@ -64,7 +69,8 @@ export const TEACHER_NOTES_HANDLERS: Handlers = {
     const own = notes.filter((n) => n.authorId === account.id && n.documentId === work!.documentId);
     const paragraphId = body.paragraphId?.toLowerCase() ?? null;
     const threadId = body.threadId?.toLowerCase() ?? null;
-    const places = [body.anchor, paragraphId, threadId].filter((p) => p !== null).length;
+    const eventId = body.step?.eventId ?? null;
+    const places = [body.anchor, paragraphId, threadId, eventId].filter((p) => p !== null).length;
     if (body.text.trim() === "" || places > 1 || own.length >= 500) {
       return { error: "invalid_input" };
     }
@@ -74,6 +80,7 @@ export const TEACHER_NOTES_HANDLERS: Handlers = {
       anchor: body.anchor === null ? null : { ...body.anchor },
       paragraphId,
       threadId,
+      eventId,
       createdAt: now.toISOString(),
       authorId: account.id,
       documentId: work!.documentId,

@@ -100,6 +100,12 @@ export {
   WorkSourceRecordV5,
   WorkSourceV5,
 } from "./student-sources.ts";
+export { sourceCheckRoutes, workSourceCheckPost, workSourceChecksGet } from "./source-checks.ts";
+export {
+  studentSourceEntriesRoutes,
+  WorkSourceEntry,
+  WorkSourceEntryRecord,
+} from "./student-source-entries.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {
   SourceAnnotation,
@@ -190,8 +196,11 @@ export {
   WorkPlace,
 } from "./mentorship-follow.ts";
 export {
+  HOLE_NOTES_MAX,
   KDF_ITERATIONS,
   SEALED_LENGTHS,
+  SealedHoleNoteInput,
+  SealedHoleNoteParams,
   SealedSelfNoteInput,
   SealedSelfNoteState,
   SelfNoteKeyCheckedParams,
@@ -407,6 +416,12 @@ export {
   thesisTopicRoutes,
 } from "./thesis-topic.ts";
 export {
+  REPOSITORY_LICENCES,
+  RepositoryDetails,
+  RepositoryDetailsInput,
+  repositoryDetailsRoutes,
+} from "./repository-details.ts";
+export {
   THESIS_COMMITTEE_MAX_MEMBERS,
   THESIS_COMMITTEE_ROLES,
   ThesisCommitteeInput,
@@ -474,6 +489,7 @@ export {
 } from "./citation-check.ts";
 export {
   publicVerificationCodePost,
+  publicDrawingVerificationPost,
   publicVerificationPost,
   publicVerificationRoutes,
 } from "./public-verification.ts";
@@ -526,9 +542,11 @@ export {
   teacherWorkSubmissionCitationStylesGet,
 } from "./teacher-work.ts";
 export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
+export { workFileRoutes } from "./work-file.ts";
 export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";
 export { assistantMatchRoutes } from "./assistant-match.ts";
 export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
+export { courseAnalyticsRoutes } from "./course-analytics.ts";
 export { inputRhythmRoutes, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./input-rhythm.ts";
 export { autotyperFlagRoutes } from "./autotyper-flag.ts";
 export { reviewFlagsRoutes } from "./review-flags.ts";
@@ -551,6 +569,8 @@ export {
   ownReuseRoutes,
   studentWorkOwnReuseGet,
 } from "./own-reuse.ts";
+export { submissionContentsRoutes } from "./submission-contents.ts";
+export { submissionReflectionRoutes } from "./submission-reflections.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
 export {
@@ -632,6 +652,7 @@ export {
 } from "./research-attachments.ts";
 // PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work as versioned attachments.
 export {
+  replayDrawingVersionsGet,
   studentWorkDrawingsGet,
   studentWorkDrawingsPost,
   studentWorkDrawingVersionsPost,
@@ -729,6 +750,7 @@ export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRetentionRoutes } from "./work-retention.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export { workRubricAidRoutes } from "./work-rubric-aid.ts";
+export { CHANGE_CRITERIA_MAX, changeCriteriaRoutes } from "./change-criteria.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,
@@ -869,6 +891,7 @@ export {
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
+export { withheldItemRoutes } from "./withheld-item.ts";
 export { workDeletionRoutes } from "./work-deletion.ts";
 export {
   institutionLegalAddendumRoutes,

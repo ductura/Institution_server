@@ -1,7 +1,7 @@
 // ED-POB-129-SRV: the lists of tables, figures, listings and formulas of a work. Each is a
 // real field (Word: TOC \c over the SEQ captions; ODT: a caption index over text:sequence),
 // printed only when asked for, so every other export keeps its bytes.
-import { seqName } from "./docx-fields.ts";
+import { seqName, sequenceText } from "./docx-fields.ts";
 import type { ExportBlock, ExportLabels } from "./model.ts";
 import { xmlEscape } from "./xml.ts";
 
@@ -37,7 +37,8 @@ export function captionLists(
     const entries = blocks.flatMap((b) => {
       if (!KINDS[kind].includes(b.kind) || !b.seq || b.anchor === undefined) return [];
       sequence = seqName(b.seq.label);
-      const text = b.kind === "formula" ? `(${b.number})` : "caption" in b ? b.caption : "";
+      const text =
+        b.kind === "formula" ? `(${sequenceText(b.seq)})` : "caption" in b ? b.caption : "";
       return [{ text, anchor: b.anchor }];
     });
     return entries.length ? [{ kind, title: titles[kind], sequence, entries }] : [];
@@ -51,7 +52,10 @@ const fold = (text: string) =>
     .toLocaleLowerCase("hr");
 
 /** The empty heading the student wrote for a list: the list goes under it, without a title of its own. */
-export function ownHeading(blocks: readonly ExportBlock[], list: CaptionList): ExportBlock | null {
+export function ownHeading(
+  blocks: readonly ExportBlock[],
+  list: Pick<CaptionList, "title">,
+): ExportBlock | null {
   const at = blocks.findIndex(
     (b) => b.kind === "heading" && fold(b.runs.map((r) => r.text).join("")) === fold(list.title),
   );

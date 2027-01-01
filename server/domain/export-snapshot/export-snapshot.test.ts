@@ -105,6 +105,16 @@ describe("freezeExportSnapshot", () => {
     expect(freezeExportSnapshot(revision()).capabilityMap).not.toHaveProperty("hardBreak");
   });
 
+  it("lists music, printed as its source, only for a document that has some", () => {
+    const notes = { type: "music", id: PARAGRAPH_ID, notation: "abc", source: "X:1" } as const;
+    const { capabilityMap } = freezeExportSnapshot({
+      ...revision(),
+      document: { schemaVersion: 5, sources: [], nodes: [notes] },
+    });
+    expect(capabilityMap.music).toBe("degraded");
+    expect(freezeExportSnapshot(revision()).capabilityMap).not.toHaveProperty("music");
+  });
+
   it("lists the paragraph styles in the capability map only for a document that has some", () => {
     const { capabilityMap } = freezeExportSnapshot({
       ...revision(),

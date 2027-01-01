@@ -142,12 +142,14 @@ describe.each([
 });
 
 /** The removed range as today's editor signs it: no `content` of a footnote, no unused later field. */
-function asTodaysEditorSigns(range: unknown): string {
+function asTodaysEditorSigns(range: unknown, spelling: "as written" | "respelled"): string {
   const later = [
     "appendix",
     "cellFormulas",
+    "form",
     "group",
     "highlightLines",
+    "id",
     "license",
     "origin",
     "role",
@@ -157,6 +159,8 @@ function asTodaysEditorSigns(range: unknown): string {
     if (node.attrs) {
       for (const field of later) if (node.attrs[field] === null) delete node.attrs[field];
       if (node.type === "footnote") delete node.attrs.content;
+      // The browser writes the indent of an unindented paragraph as 0.
+      if (spelling === "respelled" && node.type === "paragraph") node.attrs.indent ??= 0;
     }
     node.content?.forEach((child) => strip(child as typeof node));
   };
@@ -167,12 +171,16 @@ function asTodaysEditorSigns(range: unknown): string {
 }
 
 describe("the work limit of a Studio import, v5, deleting a mixed range", () => {
-  it("takes the removed range as today's editor signs it", () => {
+  it.each([
+    [300, "as written"],
+    [900, "as written"],
+    [900, "respelled"],
+  ] as const)("takes %i paragraphs signed by today's editor, %s", (count, spelling) => {
     const replayer = createEditStepsV5Replayer();
     let n = 0;
     const nodeId = () => id("b", (n += 1));
     const text = { type: "text", text: "Izmisljena recenica govori o moru i kamenu.", marks: [] };
-    const paragraphs = Array.from({ length: 300 }, () => ({
+    const paragraphs = Array.from({ length: count }, () => ({
       type: "paragraph",
       id: nodeId(),
       children: [
@@ -181,7 +189,7 @@ describe("the work limit of a Studio import, v5, deleting a mixed range", () => 
         { type: "footnote", text: "Izmisljena biljeska." },
       ],
     }));
-    let state = replayer.load({
+    const document = {
       schemaVersion: 5,
       nodes: [
         { type: "paragraph", id: id("a", 0), children: [text] },
@@ -210,25 +218,29 @@ describe("the work limit of a Studio import, v5, deleting a mixed range", () => 
           publisher: "Izmisljena naklada",
         },
       ],
-    });
+    };
+    let state = replayer.load(document);
+    // What is left is the first paragraph.
+    const left = replayer.load({ ...document, nodes: document.nodes.slice(0, 1) });
 
     const from = state.doc.child(0).nodeSize;
     const to = state.doc.content.size;
-    const signed = asTodaysEditorSigns(state.doc.slice(from, to).toJSON());
+    const range = state.doc.slice(from, to).toJSON() as unknown;
+    const signed = asTodaysEditorSigns(range, spelling);
     expect(signed).not.toContain("cellFormulas");
     const removedSha256 = sha256(signed);
     const hash = "0".repeat(64);
     const event = {
       steps: [{ stepType: "replace", from, to, removedSha256 }],
       beforeDocumentHash: hash,
-      afterDocumentHash: hash,
+      afterDocumentHash: replayer.digest(left).sha256,
     };
     const run = replayer.applyInParts(state, event as unknown as EvidenceEventV5);
     let work = 0;
     let next = run.next();
     for (; !next.done; next = run.next()) work += next.value ?? 0;
     state = next.value;
-    expect(state.doc.content.size).toBe(from);
+    expect(replayer.digest(state).sha256).toBe(replayer.digest(left).sha256);
     expect(work * 5).toBeLessThan(studioStepCheckWorkLimit(5));
   });
 });

@@ -16,6 +16,7 @@ import {
   WorkSourceRecord,
   WorkSourceV5,
 } from "./student-sources.ts";
+import { WorkSourceEntry } from "./student-source-entries.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
 // SRV-1605 (Ductus#2052; WEB-2133, paritet-editor prijedlog 11): the guidance of
@@ -67,6 +68,12 @@ const GuidanceSource = closed({
 /** ED-POB-26-SRV: the same source as document v5 holds it, complete or not. */
 const GuidanceSourceV5 = closed({
   ...WorkSourceV5.properties,
+  proofCount: Type.Integer({ minimum: 0, maximum: 200 }),
+});
+
+/** ED-FAK-04-SRV: the same for a source of any type of document v5. */
+const GuidanceSourceEntry = closed({
+  ...WorkSourceEntry.properties,
   proofCount: Type.Integer({ minimum: 0, maximum: 200 }),
 });
 
@@ -153,6 +160,31 @@ export const teacherSourceGuidanceRecordsGet = defineRoute({
       body: closed({
         canWrite: Type.Boolean(),
         sources: Type.Array(GuidanceSourceV5, { maxItems: 500 }),
+        proofRequests: Type.Array(ProofRequest, { maxItems: 1000 }),
+        literatureSeenAt: Type.Union([Instant, Type.Null()]),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: READ_ERRORS,
+});
+
+export const teacherSourceGuidanceEntriesGet = defineRoute({
+  id: "teacher.source-guidance-entries.get",
+  method: "GET",
+  path: `${WORKS}/source-guidance-entries`,
+  inventory: `${WORKS_INV}/source-guidance-entries/route.ts`,
+  access: "course_teacher",
+  summary:
+    "The guidance of teacher.source-guidance-records.get with the sources of every type document v5 has, those that route leaves out (all beyond book, article, chapter and web) included. hasStyleRule is false for a type the citation styles have no rule for: its printed reference is a general description and follows no rule of a style or a faculty. Everything else, who reads it included, is as in that route.",
+  request: { params: workParams },
+  responses: [
+    {
+      status: 200,
+      description: "the guidance",
+      body: closed({
+        canWrite: Type.Boolean(),
+        sources: Type.Array(GuidanceSourceEntry, { maxItems: 500 }),
         proofRequests: Type.Array(ProofRequest, { maxItems: 1000 }),
         literatureSeenAt: Type.Union([Instant, Type.Null()]),
       }),
@@ -402,6 +434,7 @@ export const studentSourceProofRequestsGet = defineRoute({
 export const teacherSourcesRoutes = [
   teacherSourceGuidanceGet,
   teacherSourceGuidanceRecordsGet,
+  teacherSourceGuidanceEntriesGet,
   teacherSourceRecommendationPut,
   teacherSourceRecommendationDelete,
   teacherSourceProofRequestPut,

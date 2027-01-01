@@ -18,8 +18,10 @@ import type { ServerResponse } from "node:http";
 import {
   createMySubmissionConfirmationCodeReader,
   createMySubmissionStateReader,
+  createSubmissionContentsPort,
   type MySubmissionConfirmationCodeReader,
   type MySubmissionStateReader,
+  type SubmissionContentsPort,
   type WithActor,
 } from "../database/index.ts";
 import {
@@ -97,26 +99,43 @@ export function createSubmissionConfirmationCode(
   };
 }
 
+/** TEH-54: the elements of one submission of the caller; null without a stored list, throws on a failed read. */
+export type SubmissionElementsReader = SubmissionContentsPort["elementsOf"];
+export type SubmissionElements = Awaited<ReturnType<SubmissionElementsReader>>;
+
+/** What the receipt PDF of a record prints besides the receipt itself. */
+export type ReceiptAdditionsDeps = {
+  readonly code: SubmissionConfirmationCode;
+  readonly elements: SubmissionElementsReader;
+};
+
 /**
- * The code (or null, no code) for the PDF of a record the portable-record
- * reader found, or null after the 503 is sent: a failed read is reported, as
- * in receipt-pdf.ts.
+ * The code (or null, no code) and the elements (or null, no stored list) for the
+ * PDF of a record the portable-record reader found, or null after the 503 is
+ * sent: a failed read is reported, as in receipt-pdf.ts. The list is fixed per
+ * submission and read by its id, so it needs no second look at the state.
  */
-export async function codeForRecord(
-  code: SubmissionConfirmationCode,
+export async function additionsForRecord(
+  deps: ReceiptAdditionsDeps,
   token: string,
   submissionId: string,
   receiptPayload: string,
   response: ServerResponse,
   routeId: string,
-): Promise<{ readonly code: string | null } | null> {
+): Promise<{
+  readonly code: string | null;
+  readonly elements: SubmissionElements;
+} | null> {
   // The reader checked the payload as a v2 receipt of this very submission.
   const { assignmentId } = JSON.parse(receiptPayload) as { assignmentId: unknown };
   const read =
     typeof assignmentId === "string"
-      ? await code(token, assignmentId, submissionId)
+      ? await deps.code(token, assignmentId, submissionId)
       : ({ ok: false, reason: "code_unreadable" } as const);
-  if (read.ok) return { code: read.code };
+  if (read.ok) {
+    const elements = await deps.elements(token, assignmentId as string, submissionId);
+    return { code: read.code, elements };
+  }
   reportServerError("route", new Error(read.reason), requestIdOf(response), routeId);
   sendProblem(response, 503, "unavailable");
   return null;
@@ -128,4 +147,12 @@ export function createSubmissionConfirmationCodeFor(withActor: WithActor) {
     createMySubmissionConfirmationCodeReader(withActor),
     createMySubmissionStateReader(withActor),
   );
+}
+
+/** Both reads over main's application withActor, for the routes of a record. */
+export function createReceiptAdditionsFor(withActor: WithActor): ReceiptAdditionsDeps {
+  return {
+    code: createSubmissionConfirmationCodeFor(withActor),
+    elements: createSubmissionContentsPort(withActor).elementsOf,
+  };
 }

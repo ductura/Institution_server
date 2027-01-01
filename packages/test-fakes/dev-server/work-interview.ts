@@ -35,12 +35,24 @@ function entryOf(state: State, documentId: string): Entry {
 }
 
 /** The title of a criterion in the latest rubric of the assignment: the message key while the teacher set none. */
-function titleOf(state: State, assignmentId: string, criterionId: string): string | undefined {
+export function titleOf(
+  state: State,
+  assignmentId: string,
+  criterionId: string,
+): string | undefined {
   const rubric = latestRubricDefinition(state, assignmentId);
   if (rubric !== undefined) return rubric.criteria.find(({ id }) => id === criterionId)?.title;
   return latestRubricIds(state, assignmentId).ids.includes(criterionId)
     ? `workingCriteria.${criterionId}`
     : undefined;
+}
+
+/** A saved revision the teacher reads: at most the submitted one once there is one, as for a comment. */
+function teacherSees(state: State, documentId: string, revision: number): boolean {
+  const work = state.works.find((candidate) => candidate.documentId === documentId);
+  if (work === undefined || revision < 1) return false;
+  const submitted = work.state === "submitted" ? work.submittedRevisions?.at(-1) : undefined;
+  return revision <= (submitted ?? work.revision);
 }
 
 type Question = Interview["questions"][number];
@@ -112,6 +124,9 @@ export const WORK_INTERVIEW_HANDLERS: Handlers = {
     const entry = entryOf(state, params.documentId);
     if (entry.questions.length >= 50 || body.questionText.trim() === "")
       return { error: "invalid_input" };
+    const atRevision = body.atRevision ?? null;
+    if (atRevision !== null && !teacherSees(state, params.documentId, atRevision))
+      return { error: "invalid_input" };
     const sequence = String(entry.questions.length + 1).padStart(12, "0");
     const question = {
       id: `c0300000-0000-4000-8000-${sequence}`,
@@ -119,6 +134,7 @@ export const WORK_INTERVIEW_HANDLERS: Handlers = {
       questionText: body.questionText,
       createdAt: now.toISOString(),
       mine: true,
+      ...(atRevision === null ? {} : { atRevision }),
     };
     entry.questions.push({ authorId: account.id, question });
     return { status: 201, body: question };

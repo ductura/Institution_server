@@ -83,6 +83,7 @@ async function build(kind: "package" | "referada", text = TEXT) {
     origin: ORIGIN,
     labels: LABELS,
     confirmationCode: null,
+    elements: null,
   });
 }
 

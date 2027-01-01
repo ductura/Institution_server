@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ELEMENTS,
   listSigner,
   PAYLOAD,
   RECEIPT_KEY,
@@ -131,6 +132,7 @@ async function start(over: Partial<PortableRecordRouteDeps> = {}): Promise<strin
         dailyRoot: async () => ({ status: "pending" }),
         origin: ORIGIN,
         code: await fakeCode(),
+        elements: async () => null,
         ...over,
       }),
     ],
@@ -186,6 +188,31 @@ describe("student.portable-record.get", () => {
     expect(pdf.equals(Buffer.from(await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr)))).toBe(
       false,
     );
+  });
+
+  it("lists what the submission was made of, as student.receipt-pdf.get does (TEH-54)", async () => {
+    const elements = vi.fn(async () => ELEMENTS);
+    const host = await start({ elements });
+    const answer = await fetch(host + PATH(SUBMISSION_ID), { headers: cookie(TOKEN_A) });
+    expect(elements.mock.calls).toEqual([[TOKEN_A, PAYLOAD.assignmentId, SUBMISSION_ID]]);
+    const files = unzipStored(new Uint8Array(await answer.arrayBuffer()));
+    const receipt = JSON.parse(new TextDecoder().decode(files.get(PORTABLE_RECORD_FILES.receipt)));
+    expect(Buffer.from(files.get(PORTABLE_RECORD_FILES.pdf)!)).toEqual(
+      Buffer.from(await renderReceiptPdf(receipt, ORIGIN, receiptPdfHr, CODE, ELEMENTS)),
+    );
+  });
+
+  it("is 503, never a PDF without its list, when the list cannot be read (TEH-54)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const elements = async () => Promise.reject(new Error("down"));
+      const host = await start({ elements });
+      const answer = await fetch(host + PATH(SUBMISSION_ID), { headers: cookie(TOKEN_A) });
+      expect(answer.status).toBe(503);
+      expect(answer.headers.get("content-type")).not.toBe("application/zip");
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("keeps the PDF without a code for a submission that is not the live one", async () => {

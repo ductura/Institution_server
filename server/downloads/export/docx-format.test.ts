@@ -17,6 +17,7 @@ import {
   type ExportCover,
   type ExportLabels,
 } from "./index.ts";
+import { writeZip } from "./zip.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis koda",
@@ -36,6 +37,7 @@ const LABELS: ExportLabels = {
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
   license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
 };
@@ -581,7 +583,16 @@ describe("a work without the new fields", () => {
 
   it("keeps the bytes of its Word and OpenDocument files", () => {
     const model = modelOf(OLD);
-    expect(sha(renderDocx(model, COVER))).toBe(
+    // The title in the properties of the file (ED-NOV-02) is all that was added since.
+    const parts = entries(renderDocx(model, COVER));
+    expect(parts.delete("docProps/core.xml")).toBe(true);
+    const before = [...parts].map(([name, xml]) => ({
+      name,
+      data: new TextEncoder().encode(
+        xml.replace(/<(?:Override|Relationship) [^>]*docProps\/core\.xml[^>]*\/>/u, ""),
+      ),
+    }));
+    expect(sha(writeZip(before))).toBe(
       "d9bcf892a2feabbadcc736a57257214846818c9c95cf52c2667d70954f2addd5",
     );
     expect(sha(renderOdt(model, COVER))).toBe(

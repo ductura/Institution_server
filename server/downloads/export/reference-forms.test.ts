@@ -211,3 +211,37 @@ describe("forms of a cross reference in an export", () => {
     for (const xml of [word(full), odt(full)]) expect(xml).not.toMatch(/_Ref[579]\d{5}/u);
   });
 });
+
+describe("a caption inside an appendix", () => {
+  const work = (...references: object[]) =>
+    ({
+      schemaVersion: 5,
+      sources: [],
+      nodes: [
+        paragraph(1, ...references),
+        { type: "heading", id: id(2), level: 1, appendix: true, children: [text("Upitnik")] },
+        table(3),
+        { type: "formula", id: id(4), tex: "a+b" },
+      ],
+    }) as unknown as RichDocument;
+
+  it("keeps the letter of the appendix in every form", () => {
+    const print = (n: number, form: Form) => {
+      const [first] = model(work(ref(n, form))).blocks;
+      return first?.kind === "paragraph" ? first.runs.map((run) => run.text).join("") : "";
+    };
+    expect(FORMS.map((form) => print(3, form))).toEqual(["Tablica A1", "tab. A1", "A1"]);
+    expect(FORMS.map((form) => print(4, form))).toEqual(["(A1)", "(A1)", "A1"]);
+  });
+
+  it("covers the letter with the bookmark of the number", () => {
+    const doc = work(ref(3, "number"), ref(4, "number"));
+    const names = (xml: string, at: RegExp) => [...xml.matchAll(at)].map((m) => m[1]!);
+    const inWord = word(doc);
+    const fields = names(inWord, /w:instr="REF (_Ref\d+) /gu);
+    expect(fields.map((name) => covered(inWord, name))).toEqual(["A1", "A1"]);
+    const inOdt = odt(doc);
+    const refs = names(inOdt, /<text:bookmark-ref [^>]*text:ref-name="([^"]+)"/gu);
+    expect(refs.map((name) => coveredInOdt(inOdt, name))).toEqual(["A1", "A1"]);
+  });
+});

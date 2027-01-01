@@ -232,9 +232,11 @@ it("quotes every kind of node by one rule", () => {
       { type: "image", id: id(9), widthPercent: 50, align: "center", landscape: false },
       { type: "pageBreak", id: id(10) },
       { type: "paragraph", id: id(11), children: [text("😀".repeat(501))] },
+      { type: "music", id: id(13), notation: "abc", source: "X:1", caption: "Ljestvica" },
+      { type: "music", id: id(14), notation: "abc", source: "X:1\r\nK:C" },
     ],
   } as unknown as Parameters<typeof nodeQuote>[0];
-  const quotes = Array.from({ length: 12 }, (_, i) => nodeQuote(document, id(i + 1)));
+  const quotes = Array.from({ length: 14 }, (_, i) => nodeQuote(document, id(i + 1)));
   expect(quotes).toEqual([
     "Uvod",
     "Prije poslije",
@@ -248,6 +250,8 @@ it("quotes every kind of node by one rule", () => {
     undefined,
     "😀".repeat(500),
     undefined,
+    "Ljestvica",
+    "X:1\nK:C",
   ]);
 });
 

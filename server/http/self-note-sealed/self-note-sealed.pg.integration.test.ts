@@ -90,6 +90,38 @@ it("keeps the sealed note and the wrapped key byte for byte, for their owner alo
     );
     expect(columns.rows).toEqual([{ table: "work_self_note", column: "document_id" }]);
 
+    // IDE-R1: a note at a hole written by one port (device) is read by another,
+    // and by nobody else; the text columns of its table are only the work id.
+    const NOTE_ID = "7d3c2b1a-0f9e-4d8c-9b7a-665544332211";
+    const deviceB = createSelfNoteSealed(withActor);
+    const hole = { v: 1 as const, keyId: KEY_ID, iv: b64(12), ct: b64(4112) };
+    const keptHole = await sealed.writeHoleNote(STUDENT, WORK, NOTE_ID, hole);
+    expect(keptHole).toMatchObject({ status: "ok", note: { noteId: NOTE_ID, sealed: hole } });
+    expect(await deviceB.listHoleNotes(STUDENT, WORK)).toMatchObject({
+      status: "ok",
+      notes: [{ noteId: NOTE_ID, sealed: hole }],
+    });
+    for (const stranger of [TEACHER, OTHER_STUDENT]) {
+      const refused = { status: "not_found" };
+      expect(await sealed.listHoleNotes(stranger, WORK)).toEqual(refused);
+      expect(await sealed.writeHoleNote(stranger, WORK, NOTE_ID, hole)).toEqual(refused);
+      expect(await sealed.deleteHoleNote(stranger, WORK, NOTE_ID)).toEqual(refused);
+    }
+    const holeText = await db.query<{ column: string }>(
+      `SELECT column_name AS "column" FROM information_schema.columns
+        WHERE table_schema = 'collaboration' AND table_name = 'work_sealed_hole_note'
+          AND data_type IN ('text', 'character varying', 'json', 'jsonb')`,
+    );
+    expect(holeText.rows).toEqual([{ column: "document_id" }]);
+    expect(await deviceB.deleteHoleNote(STUDENT, WORK, NOTE_ID)).toEqual({
+      status: "ok",
+      deleted: true,
+    });
+    expect(await sealed.deleteHoleNote(STUDENT, WORK, NOTE_ID)).toEqual({
+      status: "ok",
+      deleted: false,
+    });
+
     // SRV-NF6-SIFRA-2 (S2): a stale version or another key deletes nothing.
     const OTHER_KEY = "6f1e2d3c-4b5a-4968-8776-6554433221a2";
     expect(await sealed.deleteKeyChecked(STUDENT, KEY_ID, 1)).toEqual({ status: "conflict" });

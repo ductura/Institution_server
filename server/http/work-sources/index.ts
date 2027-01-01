@@ -5,13 +5,18 @@ import { Value } from "@sinclair/typebox/value";
 import {
   ROUTES,
   workIdFromPath,
+  WorkSourceEntryRecord,
   WorkSourceRecord,
   WorkSourceRecordV5,
 } from "../../contracts/index.ts";
 import {
   createWorkSources,
   type WithActor,
+  type WorkSourceEntryList,
+  type WorkSourceEntrySave,
   type WorkSourceInput,
+  type WorkSourceList,
+  type WorkSourceRecordList,
   type WorkSourceRecordSave,
   type WorkSourceSave,
 } from "../../database/index.ts";
@@ -36,6 +41,8 @@ const LIST = ROUTES.find((route) => route.id === "student.work-sources.get")!;
 const SAVE = ROUTES.find((route) => route.id === "student.work-sources.put")!;
 const RECORDS = ROUTES.find((route) => route.id === "student.work-source-records.get")!;
 const SAVE_RECORD = ROUTES.find((route) => route.id === "student.work-source-records.put")!;
+const ENTRIES = ROUTES.find((route) => route.id === "student.work-source-entries.get")!;
+const SAVE_ENTRY = ROUTES.find((route) => route.id === "student.work-source-entries.put")!;
 const REMOVE = ROUTES.find((route) => route.id === "student.work-sources.delete")!;
 
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
@@ -61,11 +68,32 @@ function unavailable(response: ServerResponse, route: string, error: unknown): v
   sendProblem(response, 503, "unavailable");
 }
 
-type Saving = Promise<WorkSourceSave | WorkSourceRecordSave> | undefined;
+type Listing = Promise<WorkSourceList | WorkSourceRecordList | WorkSourceEntryList>;
+type Saving = Promise<WorkSourceSave | WorkSourceRecordSave | WorkSourceEntrySave> | undefined;
 
 export function createWorkSourceRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
   const workSources = createWorkSources(withActor);
-  /** The two PUT routes differ only in the record they take and the port method they call. */
+  /** The three GET routes differ only in the port method they call. */
+  const listing = (
+    contract: typeof LIST,
+    list: (token: string, assignmentId: string) => Listing,
+  ): Route => ({
+    contract,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return sendRefusal(response, "unauthorized");
+      const assignmentId = pathId(params?.assignmentId);
+      if (assignmentId === undefined) return sendRefusal(response, "not_found");
+      try {
+        const result = await list(token, assignmentId);
+        if (result.status !== "read") return sendRefusal(response, result.status);
+        sendJson(response, 200, { sources: result.sources });
+      } catch (error) {
+        unavailable(response, contract.id, error);
+      }
+    },
+  });
+  /** The three PUT routes differ only in the record they take and the port method they call. */
   const saving = (
     contract: typeof SAVE,
     save: (token: string, assignmentId: string, sourceId: string, body: unknown) => Saving,
@@ -108,48 +136,24 @@ export function createWorkSourceRoutesFor({ withActor }: { withActor: WithActor 
   });
 
   return [
-    {
-      contract: LIST,
-      async handle(request, response, params) {
-        const token = liveSessionTokenFromCookie(request.headers.cookie);
-        if (token === undefined) return sendRefusal(response, "unauthorized");
-        const assignmentId = pathId(params?.assignmentId);
-        if (assignmentId === undefined) return sendRefusal(response, "not_found");
-        try {
-          const result = await workSources.list(token, assignmentId, null);
-          if (result.status !== "read") return sendRefusal(response, result.status);
-          sendJson(response, 200, { sources: result.sources });
-        } catch (error) {
-          unavailable(response, LIST.id, error);
-        }
-      },
-    },
+    listing(LIST, (token, assignmentId) => workSources.list(token, assignmentId, null)),
     saving(SAVE, (token, assignmentId, sourceId, body) => {
       const input = body as Omit<WorkSourceInput, "assignmentId">;
       if (!Value.Check(WorkSourceRecord, input.record) || input.record.id !== sourceId)
         return undefined;
       return workSources.save(token, { ...input, assignmentId });
     }),
-    {
-      contract: RECORDS,
-      async handle(request, response, params) {
-        const token = liveSessionTokenFromCookie(request.headers.cookie);
-        if (token === undefined) return sendRefusal(response, "unauthorized");
-        const assignmentId = pathId(params?.assignmentId);
-        if (assignmentId === undefined) return sendRefusal(response, "not_found");
-        try {
-          const result = await workSources.listRecords(token, assignmentId);
-          if (result.status !== "read") return sendRefusal(response, result.status);
-          sendJson(response, 200, { sources: result.sources });
-        } catch (error) {
-          unavailable(response, RECORDS.id, error);
-        }
-      },
-    },
+    listing(RECORDS, workSources.listRecords),
     saving(SAVE_RECORD, (token, assignmentId, sourceId, body) => {
       const { record } = body as { record: unknown };
       if (!Value.Check(WorkSourceRecordV5, record) || record.id !== sourceId) return undefined;
       return workSources.saveRecord(token, { assignmentId, record });
+    }),
+    listing(ENTRIES, workSources.listEntries),
+    saving(SAVE_ENTRY, (token, assignmentId, sourceId, body) => {
+      const { record } = body as { record: unknown };
+      if (!Value.Check(WorkSourceEntryRecord, record) || record.id !== sourceId) return undefined;
+      return workSources.saveEntry(token, { assignmentId, record });
     }),
     {
       contract: REMOVE,

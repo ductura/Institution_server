@@ -59,7 +59,8 @@ Ovaj dio samo izjavljuje odredište. Tok prijave ga šalje od DAN-1081-Sb.
   - operatorsko čitanje događaja DAN-843-1 (`ops.events.get`; handler je montiran u DAN-843-2, pa ruta više nije na popisu);
   - ARH-A3: `institution.users.get` (ADM-KOR-1-SRV; handler je montiran u ARH-SRV-8, pa ruta više nije na popisu) i tri rute profila rada RAD-PROFIL (`student.work-profile.get`, `student.work-profile.patch`, `teacher.work-profile.get`);
   - RAZ-4-ULOGE-UGOVOR-SRV: `work.sentence-roles.get` ([ugovor](../../docs/contracts/sentence-roles-v1.md)); rukovatelj dolazi s RAZ-4-ULOGE-SRV;
-  - HR-1: `sources.hrcak-search.post` ([ugovor](../../docs/contracts/hrcak-search-v1.md)); handler dolazi s HR-4.
+  - HR-1: `sources.hrcak-search.post` ([ugovor](../../docs/contracts/hrcak-search-v1.md)); handler dolazi s HR-4;
+  - ED-POB-161-SRV: `work.export-pdf-print.get` ([ugovor](../../docs/contracts/document-schema-v5.md), „PDF za ispis”); rukovatelj dolazi s izvozom za ispis.
 
   Pada ako je na popisu ruta izvan tih popisa, ruta bez ugovora ili ruta montirana u nekom području, te ako ruta s tih popisa s ugovorom i bez handlera nije na popisu (Ductus#1836 c.6905207008, potvrda c.6905290513).
 

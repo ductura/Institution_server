@@ -31,8 +31,8 @@ import {
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
-  codeForRecord,
-  createSubmissionConfirmationCodeFor,
+  additionsForRecord,
+  createReceiptAdditionsFor,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -43,6 +43,7 @@ import {
   type Databases,
   type Route,
   type SubmissionConfirmationCode,
+  type SubmissionElementsReader,
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
@@ -80,6 +81,8 @@ export type SubmissionPackageRouteDeps = {
   readonly origin: string | null;
   /** The bound confirmation code of the submission, under the same session; none if not live (Dizajn 1.1). */
   readonly code: SubmissionConfirmationCode;
+  /** TEH-54: what the submission was made of, for the pages after the receipt. */
+  readonly elements: SubmissionElementsReader;
   readonly now?: () => number;
 };
 
@@ -162,8 +165,8 @@ function downloadRoute(deps: SubmissionPackageRouteDeps): Route {
           unavailable(response, read.reason);
           return sendProblem(response, 503, "unavailable");
         }
-        const confirmation = await codeForRecord(
-          deps.code,
+        const confirmation = await additionsForRecord(
+          deps,
           token,
           submissionId,
           read.rows.receiptPayload,
@@ -178,6 +181,7 @@ function downloadRoute(deps: SubmissionPackageRouteDeps): Route {
           origin: deps.origin,
           labels: receiptPdfHr,
           confirmationCode: confirmation.code,
+          elements: confirmation.elements,
         });
         if (built.status === "refused") {
           unavailable(response, built.reason);
@@ -217,6 +221,6 @@ export function createSubmissionPackageRoutesFor(
     read: createPortableRecordReader(main.withActor),
     dailyRoot: PENDING_DAILY_ROOT,
     origin,
-    code: createSubmissionConfirmationCodeFor(main.withActor),
+    ...createReceiptAdditionsFor(main.withActor),
   });
 }

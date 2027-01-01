@@ -263,3 +263,86 @@ it("refuses a checked start over without a session, with a body or from another 
   ).toBe(403);
   expect(query).not.toHaveBeenCalled();
 });
+
+// IDE-R1: the sealed notes at the holes of the work.
+const NOTE_ID = "7d3c2b1a-0f9e-4d8c-9b7a-665544332211";
+const HOLE_CT = bytes(52, 4112);
+const HOLE_SEALED = { ...SEALED, ct: HOLE_CT.toString("base64url") };
+const HOLE_ROW = { noteId: NOTE_ID, keyId: KEY_ID, iv: IV, ct: HOLE_CT, updatedAt: AT };
+const KEPT_HOLE = { noteId: NOTE_ID, sealed: HOLE_SEALED, updatedAt: AT.toISOString() };
+const holes = (id = "izmisljeni-rad") => `${base()}/works/${id}/sealed-hole-notes`;
+const hole = (id = NOTE_ID) => `${holes()}/${id}`;
+
+it("lists, writes and deletes the sealed notes at the holes, the bytes unchanged", async () => {
+  query.mockResolvedValueOnce({ rows: [HOLE_ROW], rowCount: 1 });
+  const written = await send("PUT", hole(), JSON.stringify({ sealed: HOLE_SEALED }));
+  expect(written.status).toBe(200);
+  expect(await written.json()).toEqual({ note: KEPT_HOLE });
+  const [sql, args] = query.mock.calls[0]!;
+  expect(sql).toMatch(
+    /put_work_sealed_hole_note\(\$1, \$2::uuid, \$3::uuid, \$4::bytea, \$5::bytea\)/,
+  );
+  expect(args).toEqual(["izmisljeni-rad", NOTE_ID, KEY_ID, IV, HOLE_CT]);
+
+  query.mockResolvedValueOnce({ rows: [HOLE_ROW], rowCount: 1 });
+  const read = await fetch(holes(), { headers: cookie });
+  expect(read.headers.get("cache-control")).toBe("no-store");
+  expect(await read.json()).toEqual({ notes: [KEPT_HOLE] });
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect(await (await fetch(holes(), { headers: cookie })).json()).toEqual({ notes: [] });
+
+  for (const deleted of [true, false]) {
+    query.mockResolvedValueOnce({ rows: [{ deleted }], rowCount: 1 });
+    const gone = await send("DELETE", hole());
+    expect(gone.status).toBe(200);
+    expect(await gone.json()).toEqual({ deleted });
+    expect(query.mock.calls.at(-1)![1]).toEqual(["izmisljeni-rad", NOTE_ID]);
+  }
+});
+
+it.each([
+  ["a short ciphertext", NOTE_ID, { sealed: SEALED }],
+  ["text in the clear next to it", NOTE_ID, { sealed: HOLE_SEALED, note: "Izmišljena bilješka." }],
+  [
+    "the hole in the clear inside it",
+    NOTE_ID,
+    { sealed: { ...HOLE_SEALED, context: "izmisljeno" } },
+  ],
+  ["an uppercase note id", NOTE_ID.toUpperCase(), { sealed: HOLE_SEALED }],
+  ["a note id that is not a UUID", "nije-uuid", { sealed: HOLE_SEALED }],
+])("refuses a sealed hole note with %s and never reaches the database", async (_name, id, body) => {
+  expect((await send("PUT", hole(id), JSON.stringify(body))).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it("closes the answers of the sealed hole notes", async () => {
+  const fail = (code: string) => Object.assign(new Error("x"), { code });
+  const put = () => send("PUT", hole(), JSON.stringify({ sealed: HOLE_SEALED }));
+  for (const [code, status] of [
+    ["ZD409", 409],
+    ["ZD403", 404],
+    ["ZD401", 401],
+  ] as const) {
+    query.mockRejectedValueOnce(fail(code));
+    expect((await put()).status).toBe(status);
+  }
+  query.mockRejectedValueOnce(fail("ZD403"));
+  expect((await fetch(holes(), { headers: cookie })).status).toBe(404);
+  query.mockRejectedValueOnce(fail("ZD403"));
+  expect((await send("DELETE", hole())).status).toBe(404);
+  query.mockResolvedValueOnce({ rows: [{ ...HOLE_ROW, ct: CT }], rowCount: 1 });
+  expect((await fetch(holes(), { headers: cookie })).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect((await put()).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [{ deleted: null }], rowCount: 1 });
+  expect((await send("DELETE", hole())).status).toBe(503);
+
+  const calls = query.mock.calls.length;
+  expect((await fetch(holes())).status).toBe(401);
+  expect((await send("DELETE", hole("nije-uuid"))).status).toBe(422);
+  expect((await send("DELETE", hole(), "{}")).status).toBe(413);
+  expect(
+    (await send("DELETE", hole(), undefined, { origin: "https://drugo.invalid" })).status,
+  ).toBe(403);
+  expect(query.mock.calls.length).toBe(calls);
+});

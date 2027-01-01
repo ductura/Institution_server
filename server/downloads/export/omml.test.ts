@@ -14,6 +14,7 @@ const LABELS: ExportLabels = {
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
   license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {

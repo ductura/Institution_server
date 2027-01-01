@@ -232,6 +232,11 @@ export function createTeacherSourceRoutes({
       const documentId = workIdFromPath(p.documentId ?? "");
       return documentId === null ? undefined : () => sources.guidanceRecords(token, documentId);
     }),
+    // ED-FAK-04-SRV: the same with the sources of every type.
+    reader("teacher.source-guidance-entries.get", (token, p) => {
+      const documentId = workIdFromPath(p.documentId ?? "");
+      return documentId === null ? undefined : () => sources.guidanceEntries(token, documentId);
+    }),
     putter("teacher.source-recommendation.put", (token, p, body) => {
       const documentId = workIdFromPath(p.documentId ?? "");
       const sourceId = pathId(p.sourceId, SOURCE_ID);

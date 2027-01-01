@@ -1,8 +1,10 @@
 import {
   facultyFormatOf,
   lektaRulesOf,
+  repositoryRequiredOf,
   type FacultyFormat,
   type LektaRulesOf,
+  type RepositoryRequired,
 } from "../../domain/index.ts";
 
 import type { WithActor } from "../index.ts";
@@ -37,17 +39,38 @@ export async function readFacultyFormat(
   return inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
 }
 
+/** The rules of the submission, and before one the rules the work follows now. */
+async function submittedRulesInForce(
+  withActor: WithActor,
+  token: string,
+  assignmentId: string,
+  rulesOf: LektaRulesOf,
+) {
+  const submitted = await withActor(token, (tx) => readSubmittedRules(tx, assignmentId));
+  // A submitted work needs no profile of now.
+  const now = submitted !== null ? null : await profileOf(withActor, token, assignmentId);
+  return rulesInForce(submitted, now, rulesOf);
+}
+
 export async function readSubmittedFacultyFormat(
   withActor: WithActor,
   token: string,
   assignmentId: string,
   rulesOf: LektaRulesOf = lektaRulesOf,
 ): Promise<FacultyFormat | null> {
-  const submitted = await withActor(token, (tx) => readSubmittedRules(tx, assignmentId));
-  // A submitted work needs no profile of now.
-  const now = submitted !== null ? null : await profileOf(withActor, token, assignmentId);
-  const inForce = rulesInForce(submitted, now, rulesOf);
+  const inForce = await submittedRulesInForce(withActor, token, assignmentId, rulesOf);
   return inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
+}
+
+/** ED-NOV-02-SRV: what those rules ask of the details for the repository; no rules ask for nothing. */
+export async function readRepositoryRequired(
+  withActor: WithActor,
+  token: string,
+  assignmentId: string,
+  rulesOf: LektaRulesOf = lektaRulesOf,
+): Promise<RepositoryRequired[]> {
+  const inForce = await submittedRulesInForce(withActor, token, assignmentId, rulesOf);
+  return inForce === null ? [] : repositoryRequiredOf(inForce.rules);
 }
 
 export type { FacultyFormat };
