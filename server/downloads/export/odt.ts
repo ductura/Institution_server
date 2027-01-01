@@ -27,7 +27,7 @@ import {
   underlineProps,
 } from "./odt-format.ts";
 import { sectionPages, type SectionPages } from "./odt-sections.ts";
-import { tableFitOf } from "./table-fit.ts";
+import { tableFitOf, type Sheet } from "./table-fit.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { xmlEscape } from "./xml.ts";
@@ -366,6 +366,8 @@ function tableXml(
   widthTwips: number,
   lead: Lead,
   page: PageSetup,
+  /** The page it stands on, where a section of the student changes it. */
+  sheet?: Sheet,
 ): string {
   const captionBelow = page.captions?.table === "below";
   const lines = drawnLinesOf(b, page);
@@ -375,7 +377,7 @@ function tableXml(
   ctx.tableCount += 1;
   const grid = gridOf(b, columns, widthTwips);
   const width = grid.reduce((all, column) => all + column, 0);
-  const fit = tableFitOf(b, grid, page);
+  const fit = tableFitOf(b, grid, page, sheet);
   // A taller table kept whole would leave its caption alone on the page before.
   const whole = page.tableWhole === true && fit.table;
   const columnXml = (column: number, repeated: number) => {
@@ -783,7 +785,7 @@ export function renderOdt(
           : {};
     landscape = side;
     first = false;
-    const width = place?.width ?? textWidthOf(page, landscape);
+    const width = place?.sheet.width ?? textWidthOf(page, landscape);
     const line = b.kind === "paragraph" ? b.indexLine : undefined;
     if (line === "first" || line === "only") {
       body.push(
@@ -794,7 +796,7 @@ export function renderOdt(
       b.kind === "imageGroup"
         ? imageGroupXml(ctx, b, images, width, lead, page.captions?.figure === "above")
         : b.kind === "table"
-          ? tableXml(ctx, b, width, lead, page)
+          ? tableXml(ctx, b, width, lead, page, place?.sheet)
           : b.kind === "image"
             ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
             : block(ctx, b, lead),

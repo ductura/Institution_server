@@ -9,15 +9,13 @@ import {
   type RunningPages,
   type RunningPart,
 } from "../../domain/index.ts";
-import { sidesOf, textWidthOf } from "./docx.ts";
+import { sidesOf } from "./docx.ts";
+import { edgeOf, sectionSheet } from "./docx-pages.ts";
 import type { SectionPlan } from "./docx-sections.ts";
 import type { ExportBlock } from "./model.ts";
 import { inches } from "./odt-format.ts";
 
 const NUMBER_FORMATS = { decimal: "1", lowerRoman: "i", upperRoman: "I" } as const;
-
-/** As in Word: a running line stands halfway in a narrow margin, otherwise 709 twips from the edge. */
-const edgeOf = (margin: number) => Math.min(709, Math.round(margin / 2));
 
 export type SectionPages = ReturnType<typeof sectionPages>;
 
@@ -122,8 +120,8 @@ export function sectionPages(
     );
   }
 
-  const width = (state: DocumentSection, landscape: boolean) =>
-    textWidthOf(page, landscape) - (landscape ? 0 : (state.gutter ?? 0));
+  const sheetOf = (state: DocumentSection, landscape: boolean) =>
+    sectionSheet(page, sidesOf(page), landscape, state, plan.longestChapter);
 
   function masterOf(state: DocumentSection, landscape: boolean, opens: boolean): string {
     const first =
@@ -136,7 +134,7 @@ export function sectionPages(
     const content = (kind: "header" | "footer", pages: RunningPages | undefined): string => {
       if (pages === undefined) return "";
       const line = (own: RunningLine | undefined) =>
-        runningXml(own ?? pages.default ?? {}, width(state, landscape));
+        runningXml(own ?? pages.default ?? {}, sheetOf(state, landscape).width);
       const element = (tag: string, xml: string) => `<style:${tag}>${xml}</style:${tag}>`;
       return first
         ? element(kind, line(pages.first))
@@ -164,7 +162,7 @@ export function sectionPages(
       const start = b.kind === "heading" ? b.section?.pageNumbering?.start : undefined;
       return {
         landscape,
-        width: width(state, landscape),
+        sheet: sheetOf(state, landscape),
         opens: opened !== undefined,
         master: masterOf(state, landscape, opened !== undefined),
         ...(start === undefined ? {} : { pageNumber: start }),

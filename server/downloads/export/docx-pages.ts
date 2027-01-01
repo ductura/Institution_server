@@ -63,7 +63,7 @@ export function sectionSheet(
 }
 
 /** The place of a header or footer, from the edge of the page. */
-const edgeOf = (margin: number) => Math.min(709, Math.round(margin / 2));
+export const edgeOf = (margin: number) => Math.min(709, Math.round(margin / 2));
 
 export function sectionXml(
   page: PageSetup,

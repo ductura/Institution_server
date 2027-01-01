@@ -81,12 +81,15 @@ function odtOf(...nodes: object[]) {
       )![0];
     },
     /** What a page style prints in its header, footer or their even pages; null without one. */
-    printed: (name: string, element: string) =>
-      new RegExp(`<style:${element}>(.*?)</style:${element}>`, "u")
-        .exec(master(name))?.[1]
-        ?.replace(/<text:(chapter|page-number|page-count)[^>]*\/>/gu, "{$1}")
-        .replace(/<text:tab\/>/gu, "|")
-        .replace(/<[^>]+>/gu, "") ?? null,
+    printed: (name: string, element: string) => {
+      const line = new RegExp(`<style:${element}>(.*?)</style:${element}>`, "u").exec(master(name));
+      const parts = line?.[1]?.matchAll(
+        /<text:(chapter|page-number|page-count)[^>]*\/>|<text:tab\/>|(?<=>)([^<>]+)/gu,
+      );
+      return parts
+        ? [...parts].map(([, field, text]) => (field ? `{${field}}` : (text ?? "|"))).join("")
+        : null;
+    },
   };
 }
 

@@ -1,6 +1,6 @@
 // ED-POB-123-SRV: every word of a table is in the PDF, whatever page its section gives it. LibreOffice
 // cuts the rest of a row that may not break and is taller than the page. CI makes the PDF with the
-// pinned converter (verapdf.yml); locally, SOFFICE=soffice. Every value is invented.
+// pinned converter (verapdf.yml), which takes only the DOCX; locally, SOFFICE=soffice also the ODT. Every value is invented.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { merlinHr } from "../../../locales/index.ts";
 import { convertDocx } from "../../../spikes/pdf-a/index.ts";
 import type { PageSetup } from "../../domain/index.ts";
-import { A4_PAGE, renderWorkDocx } from "../../downloads/index.ts";
+import { A4_PAGE, renderWorkDocx, renderWorkOdt } from "../../downloads/index.ts";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const text = (value: string) => ({ type: "text", text: value });
@@ -75,16 +75,16 @@ function work(section: object | undefined, landscape: boolean) {
   return { body: JSON.stringify({ schemaVersion: 5, sources: [], nodes }), words };
 }
 
-async function pdfOf(docx: Uint8Array): Promise<Buffer> {
+async function pdfOf(docx: Uint8Array, name: string): Promise<Buffer> {
   const soffice = process.env.SOFFICE;
   if (soffice === undefined) return (await convertDocx(Buffer.from(docx), "plain")).pdf;
   const dir = mkdtempSync(join(tmpdir(), "sections-"));
   try {
-    writeFileSync(join(dir, "a.docx"), docx);
+    writeFileSync(join(dir, name), docx);
     execFileSync(soffice, [
       "--headless",
       `-env:UserInstallation=file://${dir}/profile`,
-      ...["--convert-to", "pdf", "--outdir", dir, join(dir, "a.docx")],
+      ...["--convert-to", "pdf", "--outdir", dir, join(dir, name)],
     ]);
     return readFileSync(join(dir, "a.pdf"));
   } finally {
@@ -93,14 +93,19 @@ async function pdfOf(docx: Uint8Array): Promise<Buffer> {
 }
 
 const enabled = process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined;
-const CASES = [FACULTY, A4_PAGE].flatMap((page) =>
-  SECTIONS.flatMap(([name, section]) =>
-    [false, true].map((landscape) => ({
-      name: `${page === FACULTY ? "faculty" : "plain"}, ${name}, ${landscape ? "turned" : "upright"} table`,
-      page,
-      section,
-      landscape,
-    })),
+const FORMATS =
+  process.env.SOFFICE === undefined ? (["docx"] as const) : (["docx", "odt"] as const);
+const CASES = FORMATS.flatMap((format) =>
+  [FACULTY, A4_PAGE].flatMap((page) =>
+    SECTIONS.flatMap(([name, section]) =>
+      [false, true].map((landscape) => ({
+        format,
+        name: `${format}, ${page === FACULTY ? "faculty" : "plain"}, ${name}, ${landscape ? "turned" : "upright"} table`,
+        page,
+        section,
+        landscape,
+      })),
+    ),
   ),
 );
 
@@ -108,9 +113,9 @@ if (enabled) {
   describe("the words of a table in the PDF (ED-POB-123-SRV)", () => {
     it.each(CASES)(
       "all print: $name",
-      async ({ page, section, landscape }) => {
+      async ({ format, page, section, landscape }) => {
         const { body, words } = work(section, landscape);
-        const docx = renderWorkDocx({
+        const file = (format === "docx" ? renderWorkDocx : renderWorkOdt)({
           body,
           revision: 7,
           savedAt: "2027-01-01T10:00:00.000Z",
@@ -118,9 +123,9 @@ if (enabled) {
           labels: merlinHr.exportLabels,
           pageSetup: page,
         });
-        if (docx.status !== "rendered") throw new Error(docx.reason);
+        if (file.status !== "rendered") throw new Error(file.reason);
         const pdf = spawnSync("pdftotext", ["-enc", "UTF-8", "-raw", "-", "-"], {
-          input: await pdfOf(docx.bytes),
+          input: await pdfOf(file.bytes, `a.${format}`),
           encoding: "utf8",
           maxBuffer: 64 * 1024 * 1024,
         });
@@ -134,5 +139,5 @@ if (enabled) {
 }
 
 it("covers both pages, every kind of section and both tables", () => {
-  expect(CASES).toHaveLength(2 * SECTIONS.length * 2);
+  expect(CASES).toHaveLength(FORMATS.length * 2 * SECTIONS.length * 2);
 });
