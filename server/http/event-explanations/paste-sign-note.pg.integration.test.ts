@@ -188,6 +188,18 @@ it("keeps the note, exports it, refuses an empty one, and shows it to the teache
     expect(await list(TEACHER)).toEqual(all);
     expect(await list(GROUP_TEACHER)).toEqual(all);
     expect(await list(STUDENT)).toEqual(all);
+    // R-4: while the submission stands nothing is added or replaced.
+    const locked = await post(STUDENT, { eventId: "pastes/9", context: "own_notes" });
+    expect(locked.status).toBe(409);
+    expect(await locked.json()).toMatchObject({ code: "conflict" });
+    const latest = (
+      await db.query<{ id: string }>(
+        "SELECT e.id FROM evidence.event_explanation e WHERE e.event_id = $1 AND NOT EXISTS (SELECT 1 FROM evidence.event_explanation n WHERE n.supersedes = e.id)",
+        [SIGN],
+      )
+    ).rows[0]!.id;
+    expect((await post(STUDENT, { ...NOTE, supersedes: latest })).status).toBe(409);
+    expect(await list(STUDENT)).toEqual(all);
 
     // Withdrawn: the work is a draft again, and so are the notes beside its signs.
     await db.exec(`

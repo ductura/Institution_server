@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12252);
+SELECT plan(12268);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3003,13 +3003,23 @@ SELECT is(pg_temp.ask_as(c.role, 'anon', format('SELECT count(*)::text FROM app.
 FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data_export_submission_documents'),
              ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
              ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works'),
-             ('worker_own_student_data_export_citation_styles')) AS f (fn)
+             ('worker_own_student_data_export_citation_styles'), ('worker_own_student_data_export_pictures'),
+             ('worker_own_student_data_export_drawings'), ('worker_own_student_data_export_research_attachments')) AS f (fn)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_auth', f.fn, '42501: permission denied for schema app'),
   ('ductus_worker', f.fn, '0')
 ) AS c (role, fn, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon', $$ SELECT count(*)::text
+    FROM app.worker_own_student_data_export_versions('00000000-0000-4000-8000-0000000001ff', 1048576) $$),
+  c.result, format('TEH-140: %s reads the saved versions of an own export: %s', c.role, c.result))
+FROM (VALUES
+  ('ductus_app', '42501: permission denied for function worker_own_student_data_export_versions'),
+  ('ductus_retention', '42501: permission denied for function worker_own_student_data_export_versions'),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', '0')
+) AS c (role, result);
 SELECT is(pg_temp.ask_as(c.role, 'anon', 'SELECT count(*)::text FROM app.worker_own_student_data_exports_to_prepare()'),
   c.result, format('NF-S-IZVOZ-SVE-SRV: %s lists the own exports to prepare: %s', c.role, c.result))
 FROM (VALUES
@@ -6574,6 +6584,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_submitted_rules_origin(uuid)'),
   -- RITAM-ROK-SRV C3: each reader and transition is in 513-read-work-retention.sql.
   ('app.read_work_retention(text)'),
+  -- R-9: every relation and refusal is in 570-ai-transfer-level.sql.
+  ('app.read_work_ai_transfers(text)'),
   ('app.my_submitted_rules(uuid)'), ('app.work_submitted_rules(text)'), ('app.work_export_rules(text,bigint)'),
   ('app.work_export_rules_state(text,bigint)'),
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
@@ -6611,6 +6623,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb)'),
   -- OPORAVAK-SLANJA: every actor and case is in 533-evidence-steps-not-received.sql.
   ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean)'),
+  -- R-143: the same acceptance with what the client says interrupted it.
+  ('app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean,text)'),
   ('app.consume_student_data_export(bytea)'), ('app.course_literature_delete(uuid,uuid)'),
   ('app.course_literature_put(uuid,jsonb,text,text,boolean)'), ('app.course_literature_read(uuid)'),
   ('app.create_qual_code(text,text)'), ('app.create_qual_material(text,text,text)'),
