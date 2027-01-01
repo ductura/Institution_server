@@ -434,7 +434,7 @@ describe("evidence/team-changes through a real server over real PostgreSQL", () 
     for (const one of [holder, member, leaving]) {
       const answer = await post(
         "/api/v1/evidence/open",
-        { assignmentId: assignment, start: true },
+        { assignmentId: assignment, start: true, maxWorkSchemaVersion: 4 },
         one.token,
       );
       expect(answer.status).toBe(200);
@@ -557,7 +557,7 @@ describe("evidence/team-changes through a real server over real PostgreSQL", () 
       expect(saved.status, saved.text).toBe(200);
       const opened = await post(
         "/api/v1/evidence/open",
-        { assignmentId: assignment, start: true },
+        { assignmentId: assignment, start: true, maxWorkSchemaVersion: 4 },
         holder.token,
       );
       expect(opened.status, opened.text).toBe(200);

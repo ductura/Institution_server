@@ -294,9 +294,9 @@ describe("evidence/open over real PostgreSQL with RLS", () => {
       submitted: false,
       // SRV-7F: the version of a work is that of its revision 0, and at
       // revision 0 the server's record of revision 0 is the document the work
-      // opens with. KR-V4-SRV: a new text work is document v4, named only in
+      // opens with. A new text work is document v5, named only in
       // workSchemaVersion (schemaVersion takes 1 to 3).
-      workSchemaVersion: 4,
+      workSchemaVersion: 5,
       revisionZeroHash: first.body.documentHash,
     });
     expect(first.body).not.toHaveProperty("schemaVersion");

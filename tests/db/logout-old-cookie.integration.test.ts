@@ -127,6 +127,7 @@ import {
   createPortableRecordRouteFor,
   createSignedPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createOwnReuseRouteFor,
   createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
@@ -307,6 +308,7 @@ import {
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createLateRuleRoutesFor,
+  createSourceRuleRoutesFor,
   createSubmissionReconstructionRoutesFor,
   createCourseAssistantRoutesFor,
   createQuestionnaireResponsesRoutesFor,
@@ -1256,6 +1258,16 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  "work.imports.review-full.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/review-full`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
+  "work.imports.preview-full.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview-full`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.studio.post": {
     path: `/api/v1/works/${randomUUID()}/imports/studio`,
     body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),
@@ -1574,6 +1586,13 @@ const SESSION_ROUTES = {
   "student.evidence-export.get": {
     method: "GET",
     path: `/api/v1/student/works/${randomUUID()}/evidence-export`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-NOV-05-SRV: two works that are not the caller's are 404, as missing ones.
+  "student.work-own-reuse.get": {
+    method: "GET",
+    path: `/api/v1/student/works/${randomUUID()}/own-reuse/${randomUUID()}`,
     body: () => undefined,
     live: 404,
   },
@@ -2681,6 +2700,18 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.assignment-rubric-scale.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/scale`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-rubric-scale.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/rubric/scale`,
+    body: () => undefined,
+    live: 404,
+  },
   // RUBRIKA-STATISTIKA-SRV: an unknown assignment is 404 for a live session.
   "teacher.assignment-rubric-stats.get": {
     method: "GET",
@@ -3630,6 +3661,25 @@ const SESSION_ROUTES = {
   "teacher.assignment-late-submission.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/late-submission`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-NOV-16-SRV: the types of sources an assignment allows, the same.
+  "teacher.assignment-source-rule.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/source-rule`,
+    body: () => ({ allowedTypes: ["book"], note: "Izmišljena napomena." }),
+    live: 404,
+  },
+  "teacher.assignment-source-rule.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/source-rule`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-source-rule.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/source-rule`,
     body: () => undefined,
     live: 404,
   },
@@ -6840,6 +6890,7 @@ const FACTORIES = [
   "createPortableRecordRouteFor",
   "createSignedPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
+  "createOwnReuseRouteFor",
   "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
@@ -6881,6 +6932,7 @@ const FACTORIES = [
   "createDeclarationQuestionRoutesFor",
   "createLateSubmissionRoutesFor",
   "createLateRuleRoutesFor",
+  "createSourceRuleRoutesFor",
   "createSubmissionReconstructionRoutesFor",
   "createCourseAssistantRoutesFor",
   "createQuestionnaireResponsesRoutesFor",
@@ -7221,6 +7273,7 @@ const MOUNTED = [
   createPortableRecordRouteFor(databases.main, ORIGIN),
   createSignedPortableRecordRouteFor(databases.main, ORIGIN, evidenceDeps.signer),
   createEvidenceExportRouteFor(databases.main, evidenceDeps, SERVER_VERSION),
+  createOwnReuseRouteFor(databases.main, evidenceDeps),
   createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
@@ -7262,6 +7315,7 @@ const MOUNTED = [
   ...createDeclarationQuestionRoutesFor(databases.main),
   ...createLateSubmissionRoutesFor(databases.main),
   ...createLateRuleRoutesFor(databases.main),
+  ...createSourceRuleRoutesFor(databases.main),
   ...createSubmissionReconstructionRoutesFor(databases.main),
   ...createCourseAssistantRoutesFor(databases.main),
   ...createQuestionnaireResponsesRoutesFor(databases.main),

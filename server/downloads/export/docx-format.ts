@@ -2,7 +2,8 @@
 // Word properties. What the document leaves out is not written, so the faculty's defaults hold
 // and a work without these fields keeps its bytes.
 import { DOCUMENT_COLOR_HEX, type BlockLayout, type DocumentColor } from "../../domain/index.ts";
-import type { ExportRun, Layout } from "./model.ts";
+import type { ExportRun, ExportStyle, Layout } from "./model.ts";
+import { xmlEscape } from "./xml.ts";
 
 /** One step of `indent`, as the levels of a list. */
 const INDENT_STEP = 360;
@@ -48,15 +49,17 @@ const attribute = (name: string, value: number | undefined): string =>
 const element = (name: string, attributes: string): string =>
   attributes === "" ? "" : `<w:${name}${attributes}/>`;
 
-function borders(border: BlockLayout["border"]): string {
+/** `under` is the border of the paragraph's style: Word joins the two side by side, the document does not. */
+function borders(border: BlockLayout["border"], under: BlockLayout["border"]): string {
   if (border === undefined) return "";
   const color = border.color ? hex(border.color, "text") : "auto";
   // The order inside w:pBdr is fixed, and it is not that of the document.
   const sides = (["top", "left", "bottom", "right"] as const)
-    .filter((side) => border.sides.includes(side))
-    .map(
-      (side) =>
-        `<w:${side} w:val="${border.style}" w:sz="${border.width}" w:space="4" w:color="${color}"/>`,
+    .filter((side) => border.sides.includes(side) || under?.sides.includes(side))
+    .map((side) =>
+      border.sides.includes(side)
+        ? `<w:${side} w:val="${border.style}" w:sz="${border.width}" w:space="4" w:color="${color}"/>`
+        : `<w:${side} w:val="nil"/>`,
     );
   return `<w:pBdr>${sides.join("")}</w:pBdr>`;
 }
@@ -71,7 +74,7 @@ export function paragraphProperties(
   own: { readonly style?: string; readonly numbering?: string } = {},
 ): string {
   const { align, definition, format = {}, indent } = layout;
-  const style = own.style ?? (definition && DEFINITION_STYLES[definition]);
+  const style = own.style ?? layout.style?.key ?? (definition && DEFINITION_STYLES[definition]);
   const first = format.firstLineIndent;
   const left =
     indent === undefined
@@ -84,7 +87,7 @@ export function paragraphProperties(
     flag("pageBreakBefore", format.pageBreakBefore) +
     flag("widowControl", format.widowControl) +
     (own.numbering ?? "") +
-    borders(format.border) +
+    borders(format.border, layout.style?.layout.format?.border) +
     (format.shading
       ? `<w:shd w:val="clear" w:color="auto" w:fill="${hex(format.shading, "fill")}"/>`
       : "") +
@@ -107,6 +110,19 @@ export function paragraphProperties(
     (align ? `<w:jc w:val="${align === "justify" ? "both" : align}"/>` : "");
   return props === "" ? "" : `<w:pPr>${props}</w:pPr>`;
 }
+
+/** v5 §2.24: the student's own styles as styles of Word, so its list of styles has them all. */
+export const ownStyles = (styles: readonly ExportStyle[] = []): string =>
+  styles
+    .map(({ key, name, layout, run }) => {
+      const text =
+        (run.bold ? "<w:b/>" : "") +
+        (run.italic ? "<w:i/>" : "") +
+        runFormat(run) +
+        underlineOf(run);
+      return `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${key}"><w:name w:val="${xmlEscape(name)}"/><w:basedOn w:val="Normal"/><w:qFormat/>${paragraphProperties(layout)}${text ? `<w:rPr>${text}</w:rPr>` : ""}</w:style>`;
+    })
+    .join("");
 
 /** The styles of a list of definitions, only for a body that has one. */
 export function definitionStyles(body: string): string {

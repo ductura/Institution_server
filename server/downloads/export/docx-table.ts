@@ -6,6 +6,7 @@ import type { PageSetup } from "./docx.ts";
 import { xmlEscape } from "./xml.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { numberedText } from "./docx-fields.ts";
+import { cellPlacesOf } from "./table-align.ts";
 import { tableFitOf } from "./table-fit.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
@@ -83,6 +84,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
       (m) => r >= m.row && r < m.row + m.rowSpan && c >= m.column && c < m.column + m.columnSpan,
     );
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
+  const placeOf = cellPlacesOf(b);
   const rows = b.rows
     .map((row, r) => {
       const isHeader = b.header && r === 0;
@@ -112,6 +114,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
             : top !== undefined
               ? '<w:vMerge w:val="restart"/>'
               : "<w:vMerge/>";
+        const { horizontal, vertical } = placeOf(merge?.row ?? r, c);
         const props =
           (b.columnWidths || b.widthPercent !== undefined
             ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>`
@@ -119,10 +122,11 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
           (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
-          (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
+          (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "") +
+          (vertical === "top" ? "" : `<w:vAlign w:val="${vertical}"/>`);
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
         cells.push(
-          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep, b.columnAligns?.[c])}</w:tc>`,
+          `<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep, horizontal)}</w:tc>`,
         );
       }
       const minHeight = b.rowHeights?.[r] ?? 0;

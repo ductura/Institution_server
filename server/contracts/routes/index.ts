@@ -295,6 +295,7 @@ export {
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
+export { importV5Routes } from "./import-v5.ts";
 export { MAX_LISTED_MILESTONE_VERSIONS, milestoneVersionRoutes } from "./milestone-versions.ts";
 export {
   CLOUD_CONNECT_LIFETIME_MS,
@@ -531,6 +532,17 @@ export { declarationQuestionRoutes } from "./declaration-question.ts";
 export { workAccommodationRoutes } from "./work-accommodation.ts";
 export { lateSubmissionRoutes } from "./late-submission.ts";
 export { lateRuleRoutes } from "./late-rule.ts";
+export { ASSIGNMENT_SOURCE_TYPES, sourceRuleRoutes } from "./source-rule.ts";
+export {
+  OWN_REUSE_AT_ONCE,
+  OWN_REUSE_MAX_PLACES,
+  OWN_REUSE_MAX_WORDS,
+  OWN_REUSE_MIN_WORDS,
+  OWN_REUSE_PER_WINDOW,
+  OWN_REUSE_WINDOW_MINUTES,
+  ownReuseRoutes,
+  studentWorkOwnReuseGet,
+} from "./own-reuse.ts";
 export { submissionReconstructionRoutes } from "./submission-reconstruction.ts";
 export { courseAssistantRoutes } from "./course-assistant.ts";
 export {
