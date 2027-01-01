@@ -209,7 +209,7 @@ describe("export, then import: underline style and block layout of document v5",
   it("does not count as left out what it keeps", () => {
     const kinds = imported(nodes).omitted.map(({ kind }) => kind);
     // `pageBreak` stays: it is the break the export writes after the cover.
-    for (const kind of ["underlineStyle", "spacing", "border", "shading"]) {
+    for (const kind of ["underline", "underlineStyle", "indent"]) {
       expect(kinds).not.toContain(kind);
     }
   });

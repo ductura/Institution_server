@@ -490,3 +490,31 @@ it("counts a large document within the time the reader has", () => {
   });
   expect(Date.now() - started).toBeLessThan(2000);
 });
+
+describe("a page break before a paragraph with an equation or no text", () => {
+  const BREAK = "<w:pageBreakBefore/>";
+  const equation = "<m:oMathPara><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></m:oMathPara>";
+  const breaks = (body: string) =>
+    (read(body).content.nodes as { type: string; layout?: { pageBreakBefore?: boolean } }[]).map(
+      (node) => [node.type, node.layout?.pageBreakBefore],
+    );
+
+  it("starts one new page for the text around an equation", () => {
+    const body = p(r() + equation + r(), BREAK);
+    expect(breaks(body)).toEqual([
+      ["paragraph", true],
+      ["formula", undefined],
+      ["paragraph", false],
+    ]);
+    expect(lost(body)).toEqual({});
+  });
+
+  it.each([
+    ["only an equation", p(equation, BREAK)],
+    ["an equation before the text", p(equation + r(), BREAK)],
+    ["an empty heading", p("", outline(0) + BREAK)],
+  ])("counts it as left out on %s when no block carries it", (_, body) => {
+    const carried = breaks(body).some(([, value]) => value === true);
+    expect(lost(body)["pageBreak"] ?? 0).toBe(carried ? 0 : 1);
+  });
+});
