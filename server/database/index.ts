@@ -1562,9 +1562,11 @@ export {
   type RecordedAiTransfersOutcome,
 } from "./ai-transfer/index.ts";
 export {
+  COURSE_THRESHOLD_KINDS,
   createFacultyThresholds,
   THRESHOLD_ORIGINS,
   THRESHOLD_ORIGINS_WITH_UNKNOWN,
+  type CourseThresholdKind,
   type FacultyThresholds,
   type Threshold,
   type ThresholdComparison,

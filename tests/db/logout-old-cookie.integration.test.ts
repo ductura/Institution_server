@@ -3453,6 +3453,19 @@ const SESSION_ROUTES = {
     body: () => ({ enabled: false }),
     live: 404,
   },
+  // R-122: a live session that teaches no such course gets 404 and changes nothing.
+  "teacher.course-origin-threshold-kinds.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/origin-threshold-kinds`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-origin-threshold-kinds.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/origin-threshold-kinds`,
+    body: () => ({ kinds: [] }),
+    live: 404,
+  },
   // PIL-K-IZJAVA-SRV: a live session that teaches no such assignment gets 404 and changes nothing.
   "teacher.declaration-required.get": {
     method: "GET",

@@ -1125,6 +1125,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
   },
+  // R-122: a teacher narrows which kinds of origin the works of the course are compared for; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/origin-threshold-kinds/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "R-122",
+  },
   // PIL-P1-RITAM-PREDMET-SRV (Ductus#2052 c.7091841764): the switch of the rhythm per course; Ductus has no such route.
   "app/api/teacher/courses/[courseId]/input-rhythm/route.ts": {
     methods: ["GET", "PUT"],
