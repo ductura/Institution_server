@@ -160,6 +160,8 @@ export const WORK_IDENTITY = {
     "work.source-notes.patch",
     "work.source-notes.post",
     "work.submitted-round.get",
+    "work.editing-place.get",
+    "work.editing-place.put",
     "work.version-note.put",
     "work.version-notes.get",
   ],

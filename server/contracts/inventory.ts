@@ -1467,6 +1467,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "server/contracts/routes/work-rules-at-start.ts",
   },
+  // ED-POB-10.a (docs/contracts/editing-place-v1.md): where the student last edited the work.
+  "app/api/works/[documentId]/editing-place/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/editing-place.ts",
+  },
   // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's notes on named versions.
   "app/api/works/[documentId]/version-notes/route.ts": {
     methods: ["GET"],
