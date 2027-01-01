@@ -1,6 +1,8 @@
 // Word fields of a v5 work (ED-FAK-01): caption numbers are SEQ fields and cross
 // references are REF fields to a bookmark, so Word can renumber them after an
 // edit. The cached result of every field is the number the model derived.
+import type { FieldKind } from "../../domain/index.ts";
+import { FIELD_PROPERTIES } from "./model.ts";
 import { xmlEscape } from "./xml.ts";
 
 /** The number of a caption or a box label, counted per label. */
@@ -41,7 +43,9 @@ export function seqField(
 /** `anchor` is "_Ref<n>" (hidden in Word). Ids start high so they never meet those of the contents. */
 export function bookmark(anchor: string | undefined, inner: string): string {
   if (anchor === undefined) return inner;
-  const id = 100000 + Number(anchor.slice("_Ref".length));
+  const id = anchor.startsWith("_Chapter")
+    ? 300000 + Number(anchor.slice("_Chapter".length))
+    : 100000 + Number(anchor.slice("_Ref".length));
   return `<w:bookmarkStart w:id="${id}" w:name="${anchor}"/>${inner}<w:bookmarkEnd w:id="${id}"/>`;
 }
 
@@ -125,4 +129,24 @@ export function v5Styles(hasNotes: boolean): string {
         )
       : "")
   );
+}
+
+/** The instruction of the Word field that prints what a field of the work prints (v5 §2.32). */
+export function fieldInstruction(field: FieldKind, anchor: string | undefined): string {
+  switch (field) {
+    case "pageCount":
+      return "NUMPAGES";
+    case "wordCount":
+      return "NUMWORDS";
+    // The date the file was created, which is the date the printed version was saved; DATE and
+    // SAVEDATE would print the day the reader opens or saves the file.
+    case "date":
+      return 'CREATEDATE \\@ "d. M. yyyy."';
+    case "title":
+    case "mentor":
+      return `DOCPROPERTY "${FIELD_PROPERTIES[field]}"`;
+    // The name of the chapter without its number; a bookmark marks it.
+    case "chapter":
+      return `REF ${anchor} \\h`;
+  }
 }

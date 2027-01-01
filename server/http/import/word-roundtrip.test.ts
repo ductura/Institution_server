@@ -147,6 +147,15 @@ describe("export, then import: a numbered heading of document v5", () => {
     expect(last(imported(nodes, false), nodes.length)).toEqual(expected);
   });
 
+  it("does not type the number when a chapter field points at the heading", () => {
+    const withField = [
+      heading(1, 1, "Uvod"),
+      paragraph(2, [t("Poglavlje "), { type: "field", field: "chapter" }]),
+    ];
+    const [first] = last(imported(withField), withField.length);
+    expect(first).toEqual(without(heading(1, 1, "Uvod")));
+  });
+
   it("gives the same nodes after a second round", () => {
     const first = last(imported(nodes), nodes.length);
     const again = first.map((node, i) => ({ ...node, id: id(i + 1) }));

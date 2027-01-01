@@ -194,8 +194,14 @@ function reference(ctx: Context, r: ExportRun, anchor: string, text: string): st
 
 function span(ctx: Context, r: ExportRun): string {
   const style = runStyle(ctx, r);
-  const count = r.field === "pageCount" ? "text:page-count" : "text:word-count";
-  const text = r.field === undefined ? textParts(r.text) : `<${count}>${r.text || "1"}</${count}>`;
+  // Only the counts are ODF fields; the other fields of the work are written as their text.
+  const count =
+    r.field === "pageCount"
+      ? "text:page-count"
+      : r.field === "wordCount"
+        ? "text:word-count"
+        : undefined;
+  const text = count === undefined ? textParts(r.text) : `<${count}>${r.text || "1"}</${count}>`;
   const body = r.ref === undefined ? text : reference(ctx, r, r.ref, text);
   return style === undefined ? body : `<text:span text:style-name="${style}">${body}</text:span>`;
 }
