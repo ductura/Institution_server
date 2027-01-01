@@ -22,7 +22,7 @@ export function renderWorkOdt(input: WorkDocxInput): WorkOdt {
     citationsOf(snapshot),
     // No layout: the ODT numbers every heading, so a reference to one has to count them all too.
     undefined,
-    input.dateHidden ? {} : { savedAt: input.savedAt, ...snapshot.fields },
+    input.dateHidden ? {} : { savedAt: input.savedAt, ...input.fields },
   );
   return {
     status: "rendered",
