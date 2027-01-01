@@ -7120,6 +7120,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.add_work_event_dispute_with_key(text,uuid,text,text,text)'),
   ('app.lti_score_begin_with_key(uuid,uuid,uuid,integer,integer,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
+  -- IDE-R1: every role and relation is in 588-work-sealed-hole-note.sql.
+  ('collaboration.list_work_sealed_hole_notes(text)'), ('collaboration.delete_work_sealed_hole_note(text,uuid)'),
+  ('collaboration.put_work_sealed_hole_note(text,uuid,uuid,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
   ('collaboration.teacher_work_conclusion(text)'), ('collaboration.save_work_conclusion_draft(text,text)'),

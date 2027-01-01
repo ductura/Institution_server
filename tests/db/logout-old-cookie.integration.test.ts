@@ -801,6 +801,32 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // IDE-R1: the same for the sealed notes at the holes of the work.
+  "work.sealed-hole-notes.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/sealed-hole-notes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.sealed-hole-note.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/sealed-hole-notes/${randomUUID()}`,
+    body: () => ({
+      sealed: {
+        v: 1,
+        keyId: randomUUID(),
+        iv: Buffer.alloc(12, 1).toString("base64url"),
+        ct: Buffer.alloc(4112, 2).toString("base64url"),
+      },
+    }),
+    live: 404,
+  },
+  "work.sealed-hole-note.delete": {
+    method: "DELETE",
+    path: `/api/v1/works/${randomUUID()}/sealed-hole-notes/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   "profile.self-note-key.get": {
     method: "GET",
     path: "/api/v1/me/self-note-key",

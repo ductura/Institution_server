@@ -200,6 +200,7 @@ describe("fake server over HTTP", () => {
     // SRV-MENTOR-3: work.self-note.put/.delete, work.reading-place.put/.delete and work.seen.post five each.
     // SRV-NF6-SIFRA: work.sealed-self-note.put/.delete and profile.self-note-key.put/.delete five each.
     // SRV-NF6-SIFRA-2: profile.self-note-key-checked.delete five.
+    // IDE-R1: work.sealed-hole-note.put/.delete five each.
     // SRV-KARTA-RASPON-RUTA: work.origin-segments.post five.
     // SRV-V17-RUBRIC-DEF: teacher.assignment-rubric.put five.
     // SRV-V17-RUBRIC-LEVEL: teacher.work-rubric-mark.put five.
@@ -395,7 +396,7 @@ describe("fake server over HTTP", () => {
     // institution.withheld-items.post: five framing vectors.
     // OC-60: teacher.change-criterion.put five.
     // TEH-135: public.drawing-verification.post four framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(2292);
+    expect(VECTORS.length - overHttp.length).toBe(2302);
     expect(
       VECTORS.filter(
         (v) =>

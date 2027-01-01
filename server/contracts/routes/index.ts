@@ -196,8 +196,11 @@ export {
   WorkPlace,
 } from "./mentorship-follow.ts";
 export {
+  HOLE_NOTES_MAX,
   KDF_ITERATIONS,
   SEALED_LENGTHS,
+  SealedHoleNoteInput,
+  SealedHoleNoteParams,
   SealedSelfNoteInput,
   SealedSelfNoteState,
   SelfNoteKeyCheckedParams,

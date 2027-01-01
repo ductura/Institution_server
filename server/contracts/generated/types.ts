@@ -6651,6 +6651,27 @@ export type Operations = {
     success: { status: 200; body: { "documentId": string; "rulesVersion": number | null; "evidenceProfile": "basic" | "extended" }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
+  "work.sealed-hole-note.delete": {
+    params: { "documentId": string; "noteId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "deleted": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "not_found" | "unavailable";
+  };
+  "work.sealed-hole-note.put": {
+    params: { "documentId": string; "noteId": string };
+    query: undefined;
+    body: { "sealed": { "v": 1; "keyId": string; "iv": string; "ct": string } };
+    success: { status: 200; body: { "note": { "noteId": string; "sealed": { "v": 1; "keyId": string; "iv": string; "ct": string }; "updatedAt": string } }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
+  "work.sealed-hole-notes.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "notes": ({ "noteId": string; "sealed": { "v": 1; "keyId": string; "iv": string; "ct": string }; "updatedAt": string })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "work.sealed-self-note.delete": {
     params: { "documentId": string };
     query: undefined;
