@@ -113,6 +113,7 @@ describe("the printed PDF of a work", () => {
     image: "Figure",
     source: "Source:",
     imageUnavailable: "Image unavailable.",
+    music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
     citations: merlinHr.exportLabels.citations,
     literature: merlinHr.exportLabels.literature,
     codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },

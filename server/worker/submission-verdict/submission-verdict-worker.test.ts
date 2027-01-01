@@ -33,22 +33,36 @@ function make(rows: unknown[] = [], options: { fail?: boolean; intervalMs?: numb
   return { worker, log, timers };
 }
 
+const NOTHING = { listed: 0, complete: 0, incomplete: 0, unreadable: 0, unavailable: 0 };
+
 describe("the submission verdict worker (F4-PM2-R01)", () => {
   it("a pass writes one log line with counts only", async () => {
     const { worker, log } = make([]);
-    expect(await worker.runPass()).toEqual({ listed: 0, verified: 0, mismatch: 0, unavailable: 0 });
+    expect(await worker.runPass()).toEqual(NOTHING);
     expect(log).toHaveBeenCalledOnce();
-    expect(log).toHaveBeenCalledWith("info", SUBMISSION_VERDICT_PASS_EVENT, {
-      listed: 0,
-      verified: 0,
-      mismatch: 0,
-      unavailable: 0,
+    expect(log).toHaveBeenCalledWith("info", SUBMISSION_VERDICT_PASS_EVENT, NOTHING);
+  });
+
+  it.each([
+    ["complete", "info"],
+    ["incomplete", "info"],
+    ["unreadable", "warn"],
+    ["unavailable", "warn"],
+  ])("a record found %s is logged as %s, without its id", async (outcome, level) => {
+    const { worker, log } = make([
+      { submissionId: "00000000-0000-4000-8000-0000000000f1", outcome },
+    ]);
+    await worker.runPass();
+    expect(log).toHaveBeenCalledExactlyOnceWith(level, SUBMISSION_VERDICT_PASS_EVENT, {
+      ...NOTHING,
+      listed: 1,
+      [outcome]: 1,
     });
   });
 
   it("a list that fails is a quiet pass, never an exception or a leaked message", async () => {
     const { worker, log } = make([], { fail: true });
-    expect(await worker.runPass()).toEqual({ listed: 0, verified: 0, mismatch: 0, unavailable: 0 });
+    expect(await worker.runPass()).toEqual(NOTHING);
     expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
   });
 

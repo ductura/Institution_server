@@ -198,6 +198,9 @@ export const VALIDATION_ERROR_CODES = [
   "CODE_ROLE_INVALID",
   "IMAGE_USAGE_RIGHT_INVALID",
   "IMAGE_LICENSE_INVALID",
+  "MUSIC_NOTATION_INVALID",
+  "MUSIC_SOURCE_INVALID",
+  "MUSIC_CAPTION_INVALID",
   // A value the printed work fills in (v5 §2.32), appended likewise.
   "FIELD_KIND_INVALID",
 ] as const;

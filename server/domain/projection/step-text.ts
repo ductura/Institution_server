@@ -1,4 +1,4 @@
-import { BLOCK_ATOM_TYPES_V4 } from "../document/index.ts";
+import { BLOCK_ATOM_TYPES_V5 } from "../document/index.ts";
 import type { EvidenceSegment } from "../forensics/index.ts";
 import {
   add,
@@ -82,7 +82,7 @@ function charactersIn(node: TextNode): number {
 function sizeOf(node: TextNode): number {
   if (node.type === "text") return typeof node.text === "string" ? node.text.length : 0;
   // An atom has no `attrs`; a block one written with them is listed.
-  if (node.attrs === undefined || BLOCK_ATOM_TYPES_V4.has(String(node.type))) return 1;
+  if (node.attrs === undefined || BLOCK_ATOM_TYPES_V5.has(String(node.type))) return 1;
   return (node.content ?? []).reduce((sum, child) => sum + sizeOf(child), 0) + 2;
 }
 

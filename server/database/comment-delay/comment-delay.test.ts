@@ -51,6 +51,7 @@ const DRAFT = {
   state: "open",
   createdWindow: AT,
   kind: null,
+  criterion: null,
 };
 
 describe("createCommentDelay", () => {
@@ -83,6 +84,29 @@ describe("createCommentDelay", () => {
     expect(await scripted([]).port.createDraftWithKind("t", "d", "x", null, null)).toEqual({
       status: "unavailable",
     });
+  });
+
+  it("lists the linked criterion of a draft and refuses one of another shape or a missing one (OC-22)", async () => {
+    const criterion = {
+      rubricVersion: 0,
+      criterionId: "sources",
+      title: "workingCriteria.sources",
+    };
+    expect(await scripted([{ ...DRAFT, criterion }]).port.listDrafts("t", "d")).toMatchObject({
+      status: "ok",
+      drafts: [{ criterion }],
+    });
+    for (const bad of [
+      undefined,
+      "sources",
+      { ...criterion, rubricVersion: "0" },
+      { ...criterion, criterionId: null },
+      { ...criterion, title: undefined },
+    ]) {
+      expect(await scripted([{ ...DRAFT, criterion: bad }]).port.listDrafts("t", "d")).toEqual({
+        status: "unavailable",
+      });
+    }
   });
 
   it("lists the kind of a draft and refuses one outside the bank's kinds or a missing one", async () => {
@@ -313,7 +337,7 @@ describe("createCommentDelay", () => {
         "pg_advisory_xact_lock(hashtextextended('comment_draft:' || $1::uuid || app.current_user_id(), 0))",
       );
       expect(run.values[0]).toEqual(["doc-a"]);
-      expect(run.calls[1]).toContain("collaboration.list_comment_drafts($1)");
+      expect(run.calls[1]).toContain("collaboration.list_comment_drafts_v2($1)");
       expect(run.calls[2]).toContain("collaboration.publish_comments($1)");
     });
 

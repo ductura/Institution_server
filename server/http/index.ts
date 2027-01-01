@@ -21,6 +21,7 @@ export { createSourceAnnotationRoutesFor } from "./source-annotations/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
+export { createCommentCriterionRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentPlaceRouteFor } from "./collaboration-comments/index.ts";
 export { createPlacedCommentRouteFor } from "./collaboration-comments/index.ts";
 export {
@@ -110,6 +111,7 @@ export { createWorkSimilarityRoutesFor } from "./work-similarity/index.ts";
 export { createLti13RoutesFor, lti13ConfigFrom, lti13Problems } from "./lti13/index.ts";
 export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
 export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
+export { createCourseAnalyticsRoutesFor } from "./course-analytics/index.ts";
 export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
@@ -628,6 +630,7 @@ export {
   secondFactorReason,
   withSecondFactorGate,
 } from "./second-factor-gate.ts";
+export { withFreshSecondFactor } from "./fresh-second-factor.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
@@ -684,6 +687,7 @@ export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-pol
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
 export { cloudflareOperatorProblems } from "../traffic/index.ts";
 export {
+  createFreshSecondFactorReader,
   createDeviceLabelReader,
   createIdleMinutesFor,
   facultyRulesProblems,

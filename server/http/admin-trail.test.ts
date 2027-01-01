@@ -341,7 +341,7 @@ describe("server.ts", () => {
     expect(code.match(/withAdminTrail\(/gu)).toHaveLength(1);
     // IDE-2FA-SRV-PROVEDBA: the second-factor gate wraps the trail (second-factor-gate.test.ts).
     expect(code.replace(/\s+/gu, " ")).toContain(
-      "routes: limitAccount( withSecondFactorGate( withAdminTrail(options.routes, operatorTrail),",
+      "routes: limitAccount( withSecondFactorGate( withFreshSecondFactor( withAdminTrail(options.routes, operatorTrail), createFreshSecondFactorReader(databases.main.withActor), ),",
     );
   });
 });

@@ -41,6 +41,7 @@ import {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentConfirmationRouteFor,
+  createCommentCriterionRouteFor,
   createCommentPlaceRouteFor,
   createPlacedCommentRouteFor,
   createSuggestionRoutesFor,
@@ -315,6 +316,7 @@ import {
   lti13ConfigFrom,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
+  createCourseAnalyticsRoutesFor,
   createDeclarationRequiredRoutesFor,
   createProfileToolsRoutesFor,
   createDeclarationQuestionRoutesFor,
@@ -544,6 +546,16 @@ const SESSION_ROUTES = {
   "collaboration.comment-confirmation.post": {
     path: "/api/v1/comment-confirmation/confirm",
     body: () => ({ threadId: randomUUID() }),
+    live: 404,
+  },
+  // OC-22: a thread that is not the caller's is 404.
+  "collaboration.comment-criterion.post": {
+    path: "/api/v1/comment-criteria",
+    body: () => ({
+      criterion: { rubricVersion: 0, criterionId: "sources" },
+      documentId: randomUUID(),
+      threadId: randomUUID(),
+    }),
     live: 404,
   },
   // SRV-ED-KOM-VISE-MJESTA: a thread that is not the caller's is 404.
@@ -798,6 +810,32 @@ const SESSION_ROUTES = {
   "work.sealed-self-note.delete": {
     method: "DELETE",
     path: `/api/v1/works/${randomUUID()}/sealed-self-note`,
+    body: () => undefined,
+    live: 404,
+  },
+  // IDE-R1: the same for the sealed notes at the holes of the work.
+  "work.sealed-hole-notes.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/sealed-hole-notes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.sealed-hole-note.put": {
+    method: "PUT",
+    path: `/api/v1/works/${randomUUID()}/sealed-hole-notes/${randomUUID()}`,
+    body: () => ({
+      sealed: {
+        v: 1,
+        keyId: randomUUID(),
+        iv: Buffer.alloc(12, 1).toString("base64url"),
+        ct: Buffer.alloc(4112, 2).toString("base64url"),
+      },
+    }),
+    live: 404,
+  },
+  "work.sealed-hole-note.delete": {
+    method: "DELETE",
+    path: `/api/v1/works/${randomUUID()}/sealed-hole-notes/${randomUUID()}`,
     body: () => undefined,
     live: 404,
   },
@@ -3557,6 +3595,25 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: `/api/v1/teacher/courses/${randomUUID()}/input-rhythm`,
     body: () => ({ enabled: false }),
+    live: 404,
+  },
+  // EF-217: the same, and a student of no such assignment.
+  "teacher.course-analytics.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/analytics`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.course-analytics.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/courses/${randomUUID()}/analytics`,
+    body: () => ({ kind: "review_flags", enabled: false }),
+    live: 404,
+  },
+  "student.assignment-analytics.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/analytics`,
+    body: () => undefined,
     live: 404,
   },
   // R-122: a live session that teaches no such course gets 404 and changes nothing.
@@ -7001,6 +7058,7 @@ const FACTORIES = [
   "createLti13RoutesFor",
   "createAiTransferRoutesFor",
   "createInputRhythmRoutesFor",
+  "createCourseAnalyticsRoutesFor",
   "createAutotyperFlagRouteFor",
   "createReviewFlagsRouteFor",
   "createRevisionRestoreRouteFor",
@@ -7056,6 +7114,7 @@ const FACTORIES = [
   "createLiveRoutesFor",
   "createCollaborationCommentsRouteFor",
   "createCommentConfirmationRouteFor",
+  "createCommentCriterionRouteFor",
   "createCommentPlaceRouteFor",
   "createPlacedCommentRouteFor",
   "createRevisionRequestsRouteFor",
@@ -7372,6 +7431,7 @@ const MOUNTED = [
   ...createLti13RoutesFor(databases.main, { config: LTI13_CONFIG }),
   ...createAiTransferRoutesFor(databases.main),
   ...createInputRhythmRoutesFor(databases.main),
+  ...createCourseAnalyticsRoutesFor(databases.main),
   createAutotyperFlagRouteFor(databases.main),
   createReviewFlagsRouteFor(databases.main),
   ...createFacultyThresholdRoutesFor(databases.main),
@@ -7422,6 +7482,7 @@ const MOUNTED = [
   ...createLiveRoutesFor(databases.main),
   createCollaborationCommentsRouteFor(databases.main),
   createCommentConfirmationRouteFor(databases.main),
+  createCommentCriterionRouteFor(databases.main),
   createCommentPlaceRouteFor(databases.main),
   createPlacedCommentRouteFor(databases.main),
   createRevisionRequestsRouteFor(databases.main),

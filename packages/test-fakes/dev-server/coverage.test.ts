@@ -254,6 +254,16 @@ const SEAL_NOTE: Step = {
   headers: ORIGIN,
   body: { sealed: { v: 1, keyId: NOTE_KEY_ID, iv: B64(7, 12), ct: B64(8, 1296) } },
 };
+// IDE-R1: a sealed note at a hole of the work, under an id the device made.
+const HOLE_NOTES = `/api/v1/works/${IDS.document}/sealed-hole-notes`;
+const HOLE_NOTE = `${HOLE_NOTES}/${randomUUID()}`;
+const SEAL_HOLE_NOTE: Step = {
+  method: "PUT",
+  path: HOLE_NOTE,
+  as: "student",
+  headers: ORIGIN,
+  body: { sealed: { v: 1, keyId: NOTE_KEY_ID, iv: B64(7, 12), ct: B64(8, 4112) } },
+};
 // KOL-TJEDNI-SRV: an invented one-page pdf (only its first bytes matter to the fake) in week 2.
 const WEEK_PDF = {
   kind: "presentation",
@@ -964,6 +974,15 @@ const PARAGRAPH_NOTE_STEP: Step = {
     text: "Bilješka uz cijeli odlomak.",
     anchor: null,
     paragraphId: randomUUID(),
+  },
+};
+// R-3: a note on one step of the replay.
+const STEP_NOTE_STEP: Step = {
+  ...NOTE_STEP,
+  body: {
+    text: "Bilješka uz korak reprodukcije.",
+    anchor: null,
+    step: { eventId: `step-note/${"0a1b2c3d".repeat(8)}/42/3` },
   },
 };
 // SRV-PREDANO-2: a teacher's own question for the defence.
@@ -2028,6 +2047,32 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/comment-confirmation/confirm",
       as: "nastavnik",
       body: { threadId: "00000000-0000-4000-8000-0000000d4702" },
+    },
+  },
+  // OC-22: the teacher's own thread gets a criterion of the default rubric.
+  "collaboration.comment-criterion.post": {
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.comments.push({
+        id: "00000000-0000-4000-8000-0000000d2201",
+        threadId: "00000000-0000-4000-8000-0000000d2202",
+        documentId: work.documentId,
+        authorId: IDS.teacher,
+        body: "Komentar uz kriterij.",
+        anchor: null,
+        revision: 1,
+        at: "2026-12-03T10:00:00.000Z",
+        deletedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/comment-criteria",
+      as: "nastavnik",
+      body: {
+        criterion: { rubricVersion: 0, criterionId: "sources" },
+        documentId: IDS.document,
+        threadId: "00000000-0000-4000-8000-0000000d2202",
+      },
     },
   },
   // SRV-ED-KOM-VISE-MJESTA: the teacher's thread with a place; the teacher adds a second one.
@@ -4789,6 +4834,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { enabled: false },
     },
   },
+  "teacher.course-analytics.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/analytics`, as: "nastavnik" },
+  },
+  "teacher.course-analytics.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/analytics`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { kind: "review_flags", enabled: false },
+    },
+  },
+  "student.assignment-analytics.get": {
+    request: { path: `/api/v1/student/assignments/${IDS.assignment}/analytics`, as: "student" },
+  },
   "teacher.course-origin-threshold-kinds.get": {
     request: {
       path: `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`,
@@ -5211,6 +5271,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.sealed-self-note.delete": {
     before: [SET_NOTE_KEY, SEAL_NOTE],
     request: { method: "DELETE", path: SEALED_NOTE, as: "student", headers: ORIGIN },
+  },
+  "work.sealed-hole-notes.get": {
+    before: [SET_NOTE_KEY, SEAL_HOLE_NOTE],
+    request: { path: HOLE_NOTES, as: "student" },
+  },
+  "work.sealed-hole-note.put": { before: [SET_NOTE_KEY], request: SEAL_HOLE_NOTE },
+  "work.sealed-hole-note.delete": {
+    before: [SET_NOTE_KEY, SEAL_HOLE_NOTE],
+    request: { method: "DELETE", path: HOLE_NOTE, as: "student", headers: ORIGIN },
   },
   "profile.self-note-key.get": {
     before: [SET_NOTE_KEY],
@@ -5698,7 +5767,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.teacher-notes.get": {
-    before: [NOTE_STEP, PARAGRAPH_NOTE_STEP],
+    before: [NOTE_STEP, PARAGRAPH_NOTE_STEP, STEP_NOTE_STEP],
     request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
   },
   "work.teacher-notes.post": { request: NOTE_STEP },

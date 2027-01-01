@@ -156,6 +156,7 @@ import {
   assistantMatchRoutes,
   aiTransferRoutes,
   inputRhythmRoutes,
+  courseAnalyticsRoutes,
   autotyperFlagRoutes,
   reviewFlagsRoutes,
   sentenceRolesRoutes,
@@ -660,8 +661,11 @@ export {
   WorkPlace,
 } from "./routes/index.ts";
 export {
+  HOLE_NOTES_MAX,
   KDF_ITERATIONS,
   SEALED_LENGTHS,
+  SealedHoleNoteInput,
+  SealedHoleNoteParams,
   SealedSelfNoteInput,
   SealedSelfNoteState,
   SelfNoteKeyCheckedParams,
@@ -1361,6 +1365,7 @@ const ROUTE_GROUPS: readonly (RouteContract | readonly RouteContract[])[] = [
   assistantMatchRoutes,
   aiTransferRoutes,
   inputRhythmRoutes,
+  courseAnalyticsRoutes,
   autotyperFlagRoutes,
   reviewFlagsRoutes,
   sentenceRolesRoutes,

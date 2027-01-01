@@ -16,6 +16,7 @@ const LABELS: ExportLabels = {
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   codeLines: "redci",
   license: "License:",
   boxes: {

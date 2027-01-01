@@ -270,7 +270,7 @@ SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon',
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ DELETE FROM evidence.submission RETURNING 1 $$),
   '^ZD403:', 'the owner cannot delete a submission');
 SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', $$ TRUNCATE evidence.submission, evidence.submission_receipt_issuance, evidence.submission_receipt,
-    evidence.submission_withdrawal, evidence.submission_withdrawal_receipt, evidence.submission_return, evidence.submission_acceptance, evidence.submission_reconstruction,
+    evidence.submission_withdrawal, evidence.submission_withdrawal_receipt, evidence.submission_return, evidence.submission_acceptance, evidence.submission_reconstruction, evidence.submission_record_check,
     evidence.team_submission, evidence.team_submission_member, evidence.team_submission_withdrawal,
     evidence.submission_reflection, evidence.issued_work_file $$),
   '^ZD403:', 'the owner cannot truncate submissions');

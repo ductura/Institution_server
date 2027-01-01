@@ -81,6 +81,7 @@ INSERT INTO exit_excluded VALUES
     ('collaboration.self_note_key', 'salts of the private notes key: with the ciphertext they allow guessing the phrase'),
     ('collaboration.student_studio', 'the student''s private Studio notebook: no operator reads it (student-studio-v1, S-2); it is in the student''s own export'),
     ('collaboration.version_note', 'the student''s own note with a named version, never given to the institution: no teacher or operator reads it (version-note-v1); it is in the student''s own export'),
+    ('collaboration.work_sealed_hole_note', 'encrypted private notes of the student, unreadable to the institution'),
     ('collaboration.work_self_note', 'encrypted private notes of the student, unreadable to the institution'),
     ('evidence.domain', 'storage domain of the institution: operation, not data of the institution'),
     ('identity.app_admin', 'appointments of Ductura application administrators: operation of the platform'),

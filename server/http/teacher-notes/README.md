@@ -21,7 +21,13 @@ and `teacher.note.delete` on `/api/v1/teacher-notes/{noteId}`.
   their own draft) is decided by `collaboration.create_teacher_note_v2` (pgTAP
   `db/main/tests/367-teacher-note-anchor.sql`); every other thread is the same 422. The list
   answers each note with `paragraphId` and `threadId` (null for none) through
-  `list_teacher_notes_v2`.
+  `list_teacher_notes_v3`.
+- A note may also stand on one step of the replay (R-3): `step: { eventId }`, the id
+  `step-note/<hash of the segment>/<sequence of the event>/<step>`. It is the fourth place, so with
+  any other one it is 422. It is written by `collaboration.create_teacher_step_note` and read with
+  the rest by `list_teacher_notes_v3` (pgTAP `db/main/tests/576-teacher-step-note.sql`). A note has
+  `step` in the answer only when it stands on one. The form of the id is checked, not whether the
+  work has the step: the role that keeps the notes has no right on the evidence.
 - A throw from the port is 503 and is reported.
 
 Tests: `index.integration.test.ts` checks the edge over a fake port against the contract vectors.

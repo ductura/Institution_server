@@ -164,7 +164,11 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.operator_action_record app.operator_appoint_first_admin app.operator_aps_code_issue
     app.operator_infrastructure_grant app.put_institution_branding app.set_app_state'),
   -- my_journal_key initializes only the caller's own account, with no administrator privilege.
+  -- The put_work_grade functions name the administrator only through the caller's own second factor (OC-85), which
+  -- can refuse a grade and never allows one; the administrator without a relation to the work is refused as before.
   ('not_admin', '
+    collaboration.put_work_grade_for_rubric collaboration.put_work_grade_for_submission
+    collaboration.put_work_grade_with_key
     app.approve_mentorship_request_with_work app.consume_my_data_export app.decide_work_thesis_topic
     app.input_rhythm_course_switch app.input_rhythm_record app.input_rhythm_record_with_key
     app.input_rhythm_switch app.input_rhythm_switch_clear app.my_journal_key

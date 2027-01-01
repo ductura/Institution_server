@@ -12,23 +12,24 @@ import {
  * neutral message with the coordinator's contact (owner decision P7 on issue
  * 385); the code itself is never shown and says nothing about the student.
  *
- * - `segment_unsigned`: a segment of the record has no signed receipt. P3 of
- *   19 October 2026: the submission is blocked and the answer says so; there
- *   is no deferral and no "waiting for a signature" state (D-98).
+ * R-203: the state of the record refuses a submission only when the database
+ * has no saved text of the revision to record (submission.ts); otherwise the
+ * submission is recorded before this decision, and anything but `submit` only
+ * leaves its receipt waiting.
+ *
+ * - `segment_unsigned`: a segment of the record has no signed receipt.
  * - `record_mismatch`: the stored record is broken or does not reproduce the
  *   revision (D-11).
- * - `record_discontinuous`: the record has a break. P1 lets a recorded gap
- *   through, marked in the receipt, but the server records no gaps yet, so
- *   every break is an unrecorded one and blocks (plan item C5).
+ * - `record_discontinuous`: the record has a break.
  * - `no_evidence`: nothing was accepted for the work (plan item C3).
  */
 export type SubmissionBlockReason =
   "segment_unsigned" | "record_mismatch" | "record_discontinuous" | "no_evidence";
 
 /**
- * `submit` is the only decision that lets `record_submission` run. `retry`
- * is an outage, never a verdict on the record: the request and its
- * `requested_at` stay as they are (P5) and the same request is tried again.
+ * `submit` is the only decision the receipt is signed on. `retry` is an
+ * outage, never a verdict on the record: the request and its `requested_at`
+ * stay as they are (P5) and the same request is tried again.
  */
 export type SubmissionDecision =
   | {
@@ -53,8 +54,8 @@ export function decideSubmission(outcome: EvidenceReconstructionOutcome): Submis
         decision: "blocked",
         reason: outcome.reason === "receipt_missing" ? "segment_unsigned" : "record_mismatch",
       };
-    // A replay across gaps still has the gaps: the policy that would let a
-    // recorded gap through is not built yet, so it blocks like any break.
+    // A replay across gaps still has the gaps: the receipt v2 has no value for
+    // a continuity that is not confirmed, so it is a break like any other.
     case "discontinuity":
     case "match_across_gaps":
       return { decision: "blocked", reason: "record_discontinuous" };
