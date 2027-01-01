@@ -21,7 +21,7 @@ type Vector = {
 
 const golden = JSON.parse(
   readFileSync(new URL("./edit-steps-removed-range-image-golden.json", import.meta.url), "utf8"),
-) as { vectors: Vector[] };
+) as { vectors: Vector[]; omittedEmptyKeys: Vector[] };
 
 /** Golden removed ranges the web editor checks its own signing against. */
 describe("golden removed ranges of an image", () => {
@@ -35,6 +35,25 @@ describe("golden removed ranges of an image", () => {
       .digest("hex");
     expect(hash).toBe(removedSha256);
     expect(removedRangeSha256(state.doc, from, to)).toBe(removedSha256);
+    const event = {
+      sequence: 1,
+      source: "editor",
+      steps: [{ stepType: "replace", from, to, removedSha256 }],
+      beforeDocumentHash: "0".repeat(64),
+      afterDocumentHash: "0".repeat(64),
+    } as unknown as EvidenceEventV3;
+    expect(replayer.toCanonical(replayer.apply(state, event))).toEqual(vector.documentAfter);
+  });
+
+  // The web leaves an empty `usageRight` or `group` of an image out instead of writing null.
+  it.each(golden.omittedEmptyKeys)("$name", (vector) => {
+    const { from, to, removedSha256 } = vector;
+    const state = replayer.load(vector.document);
+    const hash = createHash("sha256")
+      .update(canonicalizeJcs(vector.removedRange), "utf8")
+      .digest("hex");
+    expect(hash).toBe(removedSha256);
+    expect(removedRangeSha256(state.doc, from, to)).not.toBe(removedSha256);
     const event = {
       sequence: 1,
       source: "editor",

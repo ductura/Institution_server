@@ -301,6 +301,219 @@
           }
         ]
       }
+    },
+    {
+      "name": "chart-with-error-columns-and-regression-and-paragraph",
+      "document": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+            "align": "left",
+            "landscape": false,
+            "widthPercent": 60,
+            "chartSource": {
+              "kind": "scatter",
+              "tableId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000074",
+              "tableSha256": "abababababababababababababababababababababababababababababababab",
+              "errorColumns": [2],
+              "regression": "linear"
+            }
+          },
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+            "children": [
+              {
+                "type": "text",
+                "text": "Poslije slike.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "from": 8,
+      "to": 25,
+      "removedRange": {
+        "content": [
+          {
+            "type": "image",
+            "attrs": {
+              "align": "left",
+              "landscape": false,
+              "widthPercent": 60,
+              "attachmentId": null,
+              "attachmentSha256": null,
+              "crop": null,
+              "source": null,
+              "title": null,
+              "alt": null,
+              "chartSource": {
+                "kind": "scatter",
+                "tableId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000074",
+                "tableSha256": "abababababababababababababababababababababababababababababababab",
+                "errorColumns": [2],
+                "regression": "linear"
+              },
+              "license": null,
+              "usageRight": null,
+              "wrap": null,
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+              "align": null,
+              "indent": null,
+              "variantGroup": null,
+              "layout": null,
+              "definition": null,
+              "style": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Poslije slike."
+              }
+            ]
+          }
+        ]
+      },
+      "removedSha256": "f8825cc5301a7eb21d318fe1b1be4835c0af044b3d655ca0d9b5c2b4e494dcea",
+      "documentAfter": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "omittedEmptyKeys": [
+    {
+      "name": "image-with-licence-only-signed-without-usage-right-and-group-keys",
+      "document": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072",
+            "align": "left",
+            "landscape": false,
+            "widthPercent": 60,
+            "license": "CC BY 4.0"
+          },
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+            "children": [
+              {
+                "type": "text",
+                "text": "Poslije slike.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      "from": 8,
+      "to": 25,
+      "removedRange": {
+        "content": [
+          {
+            "type": "image",
+            "attrs": {
+              "align": "left",
+              "landscape": false,
+              "widthPercent": 60,
+              "attachmentId": null,
+              "attachmentSha256": null,
+              "crop": null,
+              "source": null,
+              "title": null,
+              "alt": null,
+              "chartSource": null,
+              "license": "CC BY 4.0",
+              "wrap": null,
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000072"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "nodeId": "aaaaaaaa-aaaa-4aaa-8aaa-000000000073",
+              "align": null,
+              "indent": null,
+              "variantGroup": null,
+              "layout": null,
+              "definition": null,
+              "style": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Poslije slike."
+              }
+            ]
+          }
+        ]
+      },
+      "removedSha256": "dd0328abda3182a3e6fc66d20f33596bb070409377a75559890168386686faea",
+      "documentAfter": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "paragraph",
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000071",
+            "children": [
+              {
+                "type": "text",
+                "text": "Prije.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
