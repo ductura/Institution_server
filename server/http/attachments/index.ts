@@ -1,6 +1,8 @@
 import { Value } from "@sinclair/typebox/value";
 
 import {
+  workAttachmentBlurPost,
+  workAttachmentBlursGet,
   workAttachmentGet,
   workAttachmentPost,
   workAttachmentSvgGet,
@@ -69,9 +71,10 @@ type Limit = (
   body: unknown,
 ) => Promise<"ok" | "unavailable" | "too_large">;
 
-/** POST of one image: the session, the work in the path, JSON within the bound, then `upload`. */
+/** POST of one image, or of the link of a blurred copy: the session, the work in the path, JSON within the bound, then `upload`. */
 function uploadRoute(
-  contract: typeof workAttachmentPost | typeof workAttachmentSvgPost,
+  contract:
+    typeof workAttachmentPost | typeof workAttachmentSvgPost | typeof workAttachmentBlurPost,
   attachments: Attachments,
   actors: Databases["main"]["actorReader"],
   upload: Upload,
@@ -121,7 +124,11 @@ function uploadRoute(
 
 /** GET of one image, or of what a work holds: the session cookie, the id in the path, then `read`. */
 function readRoute(
-  contract: typeof workAttachmentGet | typeof workAttachmentSvgGet | typeof workAttachmentsUsageGet,
+  contract:
+    | typeof workAttachmentGet
+    | typeof workAttachmentSvgGet
+    | typeof workAttachmentsUsageGet
+    | typeof workAttachmentBlursGet,
   attachments: Attachments,
   param: "attachmentId" | "assignmentId",
   read: Read,
@@ -187,6 +194,13 @@ export function createAttachmentRoutes(
     // SL-1: how much of the bound of a work its images take.
     readRoute(workAttachmentsUsageGet, attachments, "assignmentId", (a, token, id) =>
       a.usage(token, id),
+    ),
+    // ED-POB-142-SRV: the student's blurred copies of their own pictures.
+    uploadRoute(workAttachmentBlurPost, attachments, actors, (a, token, work, body) =>
+      a.addBlur(token, work, body as Parameters<Attachments["addBlur"]>[2]),
+    ),
+    readRoute(workAttachmentBlursGet, attachments, "assignmentId", (a, token, id) =>
+      a.blurs(token, id),
     ),
   ];
 }

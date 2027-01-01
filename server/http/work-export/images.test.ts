@@ -9,6 +9,7 @@ const file = {
   pixelWidth: 1,
   pixelHeight: 1,
   createdAt: "now",
+  blurred: false,
 };
 const documentId = "work";
 const assignmentId = "task";
@@ -92,4 +93,18 @@ it("reads the images of a work asked for by the label it had before", async () =
   );
   expect((await load("session", "label")(bindings)).size).toBe(1);
   expect(list).toHaveBeenCalledWith("session", assignmentId, studentId);
+});
+
+it("exports the blurred copy a reader is served under the id and the hash the text names", async () => {
+  const copy = { ...file, byteSize: 3, blurred: true };
+  const load = workImageLoader(
+    {
+      assignmentOfWork: async () => null,
+      list: async () => ({ status: "read" as const, attachments: [copy] }),
+    },
+    teacher,
+    async () => Uint8Array.of(7, 8, 9),
+  );
+  const images = await load("session", documentId)(bindings);
+  expect(images.get("photo")).toEqual({ bytes: Uint8Array.of(7, 8, 9) });
 });

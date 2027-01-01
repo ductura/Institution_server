@@ -2447,6 +2447,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/.github#314",
   },
+  // ED-POB-142-SRV: the blurred copies a student marks among their own pictures; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/attachments/blurs/route.ts": {
+    methods: ["GET", "POST"],
+    source: "server/contracts/routes/attachments.ts",
+  },
   // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/research-attachments/route.ts": {
     methods: ["GET", "POST"],
