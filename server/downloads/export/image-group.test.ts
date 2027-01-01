@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
+import { canonicalizeJcs, validateVersionedDocument } from "../../domain/index.ts";
+import { unzipStored } from "../../../test-support/portable-record/index.ts";
+import { v5ReleaseDocument } from "../../../test-support/v5-release/index.ts";
+import { buildExportModel } from "./model.ts";
+import { referencesOf } from "./references-v5.ts";
+import { renderWorkDocx, renderWorkOdt } from "./index.ts";
+
+const GROUP = "22222222-2222-4222-8222-000000000001";
+const image = (n: number, extra: object = {}) => ({
+  type: "image",
+  id: `11111111-1111-4111-8111-0000000000e${n}`,
+  widthPercent: 100,
+  align: "center",
+  landscape: false,
+  ...extra,
+});
+const grouped = (n: number, title: string) =>
+  image(n, { title, group: { id: GROUP, columns: 2, title: "Tri pogleda" } });
+
+const base = v5ReleaseDocument(false);
+const doc = {
+  ...base,
+  nodes: [grouped(1, "Sprijeda"), grouped(2, "Straga"), grouped(3, "Odozgo"), image(4)],
+  sources: [],
+};
+const input = {
+  body: canonicalizeJcs(doc),
+  revision: 1,
+  savedAt: "2026-12-25T10:00:00.000Z",
+  citations: { kind: "styled", style: "fpzg" },
+  labels: merlinHr.exportLabels,
+} as const;
+const part = (result: ReturnType<typeof renderWorkDocx>, name: string) => {
+  if (result.status !== "rendered") throw new Error("export refused");
+  return Buffer.from(unzipStored(result.bytes).get(name)!).toString("utf8");
+};
+const codes = (node: object) => {
+  const result = validateVersionedDocument({ ...doc, nodes: [node] });
+  return result.ok ? [] : result.errors.map((error) => error.code);
+};
+const label = merlinHr.exportLabels.image;
+
+describe("a group of images (ED-POB-141-SRV)", () => {
+  it("accepts a group and refuses an unknown layout or text beside the image", () => {
+    expect(codes(grouped(1, "a"))).toEqual([]);
+    expect(codes(image(1, { group: { id: GROUP, columns: 4 } }))).toEqual(["IMAGE_GROUP_INVALID"]);
+    expect(codes(image(1, { group: { id: "x", columns: 2 } }))).toEqual(["IMAGE_GROUP_INVALID"]);
+    expect(
+      codes(image(1, { align: "left", wrap: true, group: { id: GROUP, columns: 2 } })),
+    ).toEqual(["IMAGE_WRAP_INVALID"]);
+  });
+
+  it("is one numbered figure, lettered in the order of the document", () => {
+    const made = buildExportModel(doc as never, merlinHr.exportLabels, input.citations);
+    const [group, after] = made.blocks;
+    if (group?.kind !== "imageGroup" || after?.kind !== "image") throw new Error("shape");
+    expect(group.caption).toBe(`${label} 1. Tri pogleda`);
+    expect(group.items.map((item) => item.caption)).toEqual([
+      "(a) Sprijeda",
+      "(b) Straga",
+      "(c) Odozgo",
+    ]);
+    expect(after.caption).toBe(`${label} 2.`);
+    const references = referencesOf(doc as never, merlinHr.exportLabels, undefined as never);
+    expect(references.target(image(3).id)).toBe(`${label} 1`);
+    expect(references.anchor(image(3).id)).toBe(references.anchor(image(1).id));
+    expect(references.target(image(4).id)).toBe(`${label} 2`);
+  });
+
+  it("is a grid of two columns in Word and in ODT", () => {
+    const word = part(renderWorkDocx(input), "word/document.xml");
+    expect(word.match(/<w:gridCol /g)).toHaveLength(2);
+    expect(word.match(/<w:tr>/g)).toHaveLength(2);
+    expect(word).toContain("(c) Odozgo");
+    const odt = part(renderWorkOdt(input), "content.xml");
+    expect(odt).toContain('table:number-columns-repeated="2"');
+    expect(odt.match(/<table:table-row>/g)).toHaveLength(2);
+    expect(odt).toContain("(c) Odozgo");
+  });
+});

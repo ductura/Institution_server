@@ -11,6 +11,7 @@ import {
   type ExportSnapshot,
   type RichDocument,
 } from "../../domain/index.ts";
+import { captionLists, type CaptionListKind } from "./caption-lists.ts";
 import type { ExportImages } from "./image.ts";
 import { A4_PAGE, renderDocx, type PageSetup } from "./docx.ts";
 import { buildExportModel, type ExportLabels } from "./model.ts";
@@ -31,6 +32,8 @@ export type WorkDocxInput = {
   readonly citations: ExportCitations;
   /** ED-POB-115: "none" leaves out the colors of the marker. */
   readonly highlights?: "none";
+  /** ED-POB-129-SRV: the lists of captions to print; none when absent. */
+  readonly lists?: readonly CaptionListKind[];
 };
 
 export type WorkDocx =
@@ -106,7 +109,7 @@ export function citationsOf({
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderFrozen(frozen.snapshot, input.labels);
+  return renderFrozen(frozen.snapshot, input.labels, undefined, input.lists);
 }
 
 export type WorkImageLoader = (
@@ -119,7 +122,7 @@ export async function renderWorkDocxWithImages(
 ): Promise<WorkDocx> {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  return renderSnapshotDocx(frozen.snapshot, input.labels, load);
+  return renderSnapshotDocx(frozen.snapshot, input.labels, load, input.lists);
 }
 
 /** One validated snapshot and one set of verified bindings for DOCX and PDF. */
@@ -127,6 +130,7 @@ export async function renderSnapshotDocx(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   load?: WorkImageLoader,
+  lists?: readonly CaptionListKind[],
   aligns?: "matrix",
 ): Promise<Extract<WorkDocx, { status: "rendered" }>> {
   const bindings = snapshot.document.nodes.flatMap((n) =>
@@ -135,16 +139,20 @@ export async function renderSnapshotDocx(
       : [],
   );
   const images = bindings.length ? await load?.(bindings) : undefined;
-  const rendered = renderFrozen(snapshot, labels, images);
+  const rendered = renderFrozen(snapshot, labels, images, lists);
   if (!aligns) return rendered;
   // The same images and snapshot; only how aligned formulas are written differs.
-  return { ...rendered, converterBytes: renderFrozen(snapshot, labels, images, aligns).bytes };
+  return {
+    ...rendered,
+    converterBytes: renderFrozen(snapshot, labels, images, lists, aligns).bytes,
+  };
 }
 
 function renderFrozen(
   snapshot: ReturnType<typeof freezeExportSnapshot>,
   labels: ExportLabels,
   images?: ExportImages,
+  asked: readonly CaptionListKind[] = [],
   aligns?: "matrix",
 ): Extract<WorkDocx, { status: "rendered" }> {
   const stored = snapshot.document as RichDocument;
@@ -157,7 +165,15 @@ function renderFrozen(
   );
   return {
     status: "rendered",
-    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images, undefined, aligns),
+    bytes: renderDocx(
+      model,
+      snapshot.cover,
+      snapshot.pageSetup,
+      images,
+      undefined,
+      captionLists(model.blocks, asked, labels.lists),
+      aligns,
+    ),
     snapshotSha256: snapshot.sha256,
   };
 }

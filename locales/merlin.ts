@@ -17,6 +17,14 @@ export const merlinHr = {
   no: "ne",
   exportLabels: {
     listing: "Ispis",
+    lists: {
+      tables: "Popis tablica",
+      figures: "Popis slika",
+      listings: "Popis ispisa",
+      formulas: "Popis jednadžbi",
+    },
+    appendix: "Prilog",
+    index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
     image: "Slika",
     source: "Izvor:",
