@@ -11,7 +11,6 @@ import {
 import {
   buildSlidesExportModel,
   renderSlidesPptx,
-  type ExportImageFile,
   type SlidesExportLabels,
   type SlidesPptx,
 } from "./index.ts";
@@ -100,10 +99,10 @@ const SLIDES: Slide[] = [
   { id: id(5), layout: "titleContent", blocks: [] },
 ];
 const DOC: SlidesDocument = { documentKind: "slides", schemaVersion: 1, slides: SLIDES };
-const IMAGES = new Map<string, ExportImageFile>([
-  [id(1023), { bytes: PNG }],
-  [id(1032), { bytes: JPEG }],
-  [id(1040), { bytes: PNG }],
+const IMAGES = new Map<string, Uint8Array>([
+  [id(1023), PNG],
+  [id(1032), JPEG],
+  [id(1040), PNG],
 ]);
 const snapshotOf = (doc: SlidesDocument): Uint8Array =>
   new TextEncoder().encode(slidesSnapshotText(doc));
@@ -293,7 +292,7 @@ describe("renderSlidesPptx", () => {
       reason: "image_missing",
       attachmentId: id(1040),
     });
-    const replaced = new Map(IMAGES).set(id(1040), { bytes: new Uint8Array([...PNG, 1]) });
+    const replaced = new Map(IMAGES).set(id(1040), new Uint8Array([...PNG, 1]));
     expect(renderSlidesPptx({ ...input, images: replaced })).toMatchObject({
       status: "image_problem",
       reason: "image_hash_mismatch",
@@ -308,7 +307,7 @@ describe("renderSlidesPptx", () => {
       renderSlidesPptx({
         ...input,
         snapshot: snapshotOf(doc),
-        images: new Map([[id(1090), { bytes: junk }]]),
+        images: new Map([[id(1090), junk]]),
       }),
     ).toMatchObject({ status: "image_problem", reason: "image_unsupported" });
   });
@@ -335,7 +334,7 @@ describe("renderSlidesPptx", () => {
       const out = renderSlidesPptx({
         ...input,
         snapshot: snapshotOf(doc),
-        images: new Map([[id(1090), { bytes }]]),
+        images: new Map([[id(1090), bytes]]),
       });
       expect(out, name).toMatchObject({ status: "image_problem", reason: "image_unsupported" });
     }

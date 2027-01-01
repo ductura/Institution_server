@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase, exclusive, settled } from "../../../test-support/database/index.ts";
-import { createStudentWorksReader, type WithActor } from "../../database/index.ts";
+import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 
 import { createWorkRubricRoutesFor } from "./index.ts";
@@ -141,28 +141,6 @@ it("keeps a working grade with its history and shows the student only what was p
       get(`/teacher/works/${documentId}/grade`, token);
     const read = (token: string, documentId = "doc-a") => get(`/works/${documentId}/grade`, token);
 
-    // "Moji radovi" names the grade exactly as the work's own read does, a draft never.
-    const works = createStudentWorksReader(withActor);
-    const listed = async () => {
-      const list = await works.works(OWNER);
-      expect(list.map(({ workId }) => workId)).toEqual(["doc-a"]);
-      expect(list[0]).toHaveProperty("publishedGrade");
-      const own = ((await (await read(OWNER)).json()) as { grade: Entry | null }).grade;
-      expect(list[0]!.publishedGrade).toEqual(
-        own === null
-          ? null
-          : {
-              official: false,
-              grade: own.grade,
-              points: own.points,
-              publishedAt: own.publishedAt,
-            },
-      );
-      expect(draftTraces(list)).toEqual([]);
-      return list[0]!.publishedGrade?.grade ?? null;
-    };
-    expect(await listed()).toBeNull();
-
     // A rubric mark on the work: it never becomes a grade.
     expect(
       (await send("PUT", "/teacher/works/doc-a/rubric/topic", TEACHER, { level: 2, note: null }))
@@ -287,8 +265,6 @@ it("keeps a working grade with its history and shows the student only what was p
       firstBody,
     );
     expect(await (await read(OWNER)).json()).toEqual({ official: false, grade: null, history: [] });
-
-    expect(await listed()).toBeNull();
 
     // A change needs a reason; a publication needs the published justification.
     expect((await put(TEACHER, { grade: "3", reason: null, publish: false })).status).toBe(422);
@@ -424,8 +400,6 @@ it("keeps a working grade with its history and shows the student only what was p
     };
     expect(await ownerRead.json()).toEqual({ official: false, grade: shown, history: [shown] });
     expect(draftTraces(await (await read(OWNER)).json())).toEqual([]);
-    expect(await listed()).toBe("3");
-    expect(await works.works(OTHER_STUDENT)).toEqual([]);
 
     // The grade was never computed from the rubric mark, and no submission changed.
     expect(

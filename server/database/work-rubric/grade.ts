@@ -129,7 +129,7 @@ export { Malformed as WorkGradeMalformed };
 
 type Row = Record<string, unknown>;
 
-export function isGrade(value: unknown): value is WorkGradeValue {
+function isGrade(value: unknown): value is WorkGradeValue {
   return typeof value === "string" && (WORK_GRADES as readonly string[]).includes(value);
 }
 

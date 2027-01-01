@@ -937,25 +937,19 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
     type: "dataset",
     title: "Izmišljeni podaci",
   };
-  const ARCHIVED = { ...ADDED, type: "web", archiveUrl: "https://arhiva.invalid/a" };
-  const ARCHIVED_DOCUMENT = canonicalizeJcs({
-    ...(JSON.parse(V5_DOCUMENT) as Record<string, unknown>),
-    sources: [ARCHIVED],
-  });
   const ADDED_TYPE_DOCUMENT = canonicalizeJcs({
     ...(JSON.parse(V5_DOCUMENT) as Record<string, unknown>),
     sources: [ADDED],
   });
 
-  it("takes a source of the four types in a step, and refuses an added type or field", async () => {
-    for (const text of [ADDED_TYPE_DOCUMENT, ARCHIVED_DOCUMENT]) {
-      const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(text));
-      expect(verified.ok).toBe(true);
-    }
-    for (const [label, source, status] of [
-      ["book", { ...ADDED, type: "book" }, "stale_base"],
-      ["dataset", ADDED, "invalid"],
-      ["web with an archive link", ARCHIVED, "invalid"],
+  it("takes a source of the four types in a step, and refuses one of an added type", async () => {
+    const verified = await verifyVersionedDocumentSnapshot(
+      new TextEncoder().encode(ADDED_TYPE_DOCUMENT),
+    );
+    expect(verified.ok).toBe(true);
+    for (const [type, status] of [
+      ["book", "stale_base"],
+      ["dataset", "invalid"],
     ] as const) {
       const { document } = ending(V5_DOCUMENT, V5_STEPS);
       const hash = createHash("sha256").update(document).digest("hex");
@@ -966,7 +960,7 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
           i === last
             ? {
                 ...event,
-                steps: [{ stepType: "sourceSet", source }],
+                steps: [{ stepType: "sourceSet", source: { ...ADDED, type } }],
                 afterDocumentHash: hash,
               }
             : event,
@@ -974,7 +968,7 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
         captureContext: { editorModel: "prosemirror", transactionFormat: V5_STEPS },
       });
       const { run } = setup(CONTEXT_ROW, V1_ZERO, 5);
-      expect((await run({ segment, document })).status, label).toBe(status);
+      expect((await run({ segment, document })).status, type).toBe(status);
     }
   });
 
@@ -1008,7 +1002,6 @@ describe("createEvidenceService().commit by the version of the work, v5", () => 
     ["v5 steps and a v4 snapshot on a v5 work", 5, V4_DOCUMENT, V5_STEPS],
     ["v5 steps on a work of version 6", 6, V5_DOCUMENT, V5_STEPS],
     ["a source of a type not written yet on a v5 work", 5, ADDED_TYPE_DOCUMENT, V5_STEPS],
-    ["a source with an archive link on a v5 work", 5, ARCHIVED_DOCUMENT, V5_STEPS],
   ])("refuses %s as invalid before anything is stored", async (_, version, text, format) => {
     const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, version);
     expect(await run(ending(text, format))).toEqual({ status: "invalid" });

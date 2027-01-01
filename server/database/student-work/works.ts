@@ -1,11 +1,5 @@
 import { isExamTermDay, isExamTermName, isExamTermSource } from "../faculty-exam-terms/index.ts";
 import type { WithActor } from "../index.ts";
-import {
-  isGrade,
-  pointsOf,
-  type WorkGradeValue,
-  type WorkPointsValue,
-} from "../work-rubric/index.ts";
 
 import { languageOf, StudentWorkRowError } from "./start.ts";
 
@@ -14,7 +8,7 @@ import { languageOf, StudentWorkRowError } from "./start.ts";
 // student memberships and own work), with the caller's due time
 // (app.student_effective_due_at), the submission state of SRV-20
 // (app.my_submission_state) and the language of the work
-// (institution.work_language). Of a teacher only the published grade is read. Instants are
+// (institution.work_language). Nothing of a teacher is read. Instants are
 // formatted by the database in UTC, never by a driver's time zone.
 //
 // F4 val 2 #4 (1.6): notice_changed asks whether the notice changed since the
@@ -34,14 +28,6 @@ import { languageOf, StudentWorkRowError } from "./start.ts";
 // SRV-ED-ROK-FAKULTETA: the faculty's nearest exam term that has not passed
 // (institution.student_nearest_faculty_exam_term, a definer that answers only
 // a student of the own institution) is joined once; no row is null.
-//
-// The published grade comes from collaboration.read_work_grade, the function of
-// student.work-grade.get, which answers published entries only. It refuses
-// (ZD403) everyone but the student who holds the work, and a practice work, and
-// one refusal would take the whole list away. So it is asked only where it
-// answers: grade_told is false for the shared document another member of the team
-// holds, and a practice work is never graded. CASE keeps the call from running
-// before its condition.
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
 const iso = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', ${ISO})`;
 const WORKS_SQL = `SELECT w.document_id, w.assignment_id::text AS assignment_id, w.title,
@@ -54,23 +40,10 @@ const WORKS_SQL = `SELECT w.document_id, w.assignment_id::text AS assignment_id,
                 < w.current_version, false) AS notice_changed,
        w.after_deadline,
        t.name AS exam_term_name, to_char(t.starts_on, 'YYYY-MM-DD') AS exam_term_starts_on,
-       t.source_url AS exam_term_source,
-       h.told AS grade_told,
-       CASE WHEN h.told AND NOT h.is_practice THEN (
-         SELECT jsonb_build_object('grade', g.grade, 'points', g.points::text,
-                  'maxPoints', g.max_points::text, 'publishedAt', ${iso("g.published_at")})
-           FROM collaboration.read_work_grade(w.document_id) WITH ORDINALITY AS g
-          ORDER BY g.ordinality DESC LIMIT 1) END AS published_grade
+       t.source_url AS exam_term_source
   FROM app.student_workspace() w
   LEFT JOIN LATERAL app.my_submission_state(w.assignment_id) s ON true
   LEFT JOIN institution.student_nearest_faculty_exam_term() t ON true
- CROSS JOIN LATERAL (
-   SELECT a.is_practice,
-          EXISTS (SELECT 1 FROM evidence.document d
-                   WHERE d.id = w.document_id AND d.principal_id = app.current_user_id())
-          AND institution.actor_assignment_role(a.id) IS NOT DISTINCT FROM 'student' AS told
-     FROM institution.assignment a WHERE a.id = w.assignment_id
- ) h
  WHERE w.document_id IS NOT NULL`;
 
 export type StudentWorkRow = {
@@ -91,15 +64,6 @@ export type StudentWorkRow = {
   readonly afterDeadline?: boolean;
   /** The faculty's nearest exam term that has not passed, with its source; null when none. */
   readonly facultyExamTerm: FacultyExamTermRow | null;
-  /** The latest published grade, null while none is; absent where another member holds the work. */
-  readonly publishedGrade?: PublishedGradeRow | null;
-};
-
-export type PublishedGradeRow = {
-  readonly official: false;
-  readonly grade: WorkGradeValue;
-  readonly points: WorkPointsValue | null;
-  readonly publishedAt: string;
 };
 
 export type FacultyExamTermRow = {
@@ -157,7 +121,6 @@ export function workOf(row: unknown): StudentWorkRow {
     noticeChangedSinceSeen: flag(row, "notice_changed"),
     ...afterDeadlineOf(own(row, "after_deadline")),
     facultyExamTerm: examTermOf(row),
-    ...publishedGradeOf(flag(row, "grade_told"), own(row, "published_grade")),
   };
 }
 
@@ -177,19 +140,6 @@ function examTermOf(row: object): FacultyExamTermRow | null {
     throw new StudentWorkRowError("exam_term");
   }
   return { name, startsOn, sourceUrl };
-}
-
-function publishedGradeOf(
-  told: boolean,
-  value: unknown,
-): { publishedGrade?: PublishedGradeRow | null } {
-  if (value === null) return told ? { publishedGrade: null } : {};
-  if (!told || typeof value !== "object") throw new StudentWorkRowError("published_grade");
-  const grade = own(value, "grade");
-  if (!isGrade(grade)) throw new StudentWorkRowError("published_grade");
-  const points = pointsOf(own(value, "points"), own(value, "maxPoints"));
-  const publishedAt = text(value, "publishedAt");
-  return { publishedGrade: { official: false, grade, points, publishedAt } };
 }
 
 function afterDeadlineOf(value: unknown): { afterDeadline?: boolean } {

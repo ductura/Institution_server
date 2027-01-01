@@ -253,11 +253,10 @@ export type SourceProof = {
   readonly image: Buffer;
 };
 
-export type SubmissionNote =
-  Operations["student.submission-notes.get"]["success"]["body"]["notes"][number] & {
-    readonly assignmentId: string;
-    readonly studentId: string;
-  };
+type SubmissionNote = Operations["student.submission-notes.post"]["success"]["body"] & {
+  readonly assignmentId: string;
+  readonly studentId: string;
+};
 
 /** An empty document of one paragraph, as base64 of its JSON bytes. */
 export const EMPTY_DOCUMENT = Buffer.from(
@@ -587,8 +586,6 @@ export type State = {
     }
   >;
   attachments: Attachment[];
-  /** ED-POB-142-SRV: the blurred copies their author marked, oldest first; never changed or removed. */
-  attachmentBlurs: { copyId: string; originalId: string | null; createdAt: string }[];
   /** Proofs attached so far, removed ones included: the next proof id never repeats. */
   sourceProofCount: number;
   /** Refused enrolment codes, by account id (too_many_attempts after five). */
@@ -938,7 +935,6 @@ export function createState(
     revisionPlans: [],
     workInterviews: new Map(),
     attachments: [],
-    attachmentBlurs: [],
     sourceProofCount: 0,
     enrollmentGuesses: new Map(),
     mentorshipRequests: [],

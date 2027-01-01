@@ -354,16 +354,6 @@ function saveExamples(
   return { status: 200 as const, body: { criterionId: params.criterionId, ...aid } };
 }
 
-/** The latest published grade of a work, as the student's list of works names it. */
-export function publishedGradeOf(state: State, documentId: string) {
-  const shown = (grades.get(state.assignments)?.get(documentId) ?? []).findLast(
-    ({ published }) => published,
-  );
-  if (shown === undefined) return null;
-  const { grade, points, recordedAt } = shown;
-  return { official: false as const, grade, points: points ?? null, publishedAt: recordedAt };
-}
-
 export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.work-rubric.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

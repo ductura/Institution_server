@@ -2516,11 +2516,6 @@ const SESSION_ROUTES = {
     body: () => ({ assignmentId: ASSIGNMENT, text: "Izmišljena napomena o radu." }),
     live: 404,
   },
-  "student.source-self-reports.post": {
-    path: "/api/v1/student/source-self-reports",
-    body: () => ({ assignmentId: ASSIGNMENT, text: "Izmišljen izostavljeni izvor." }),
-    live: 404,
-  },
   // Faza 3: the student's assignment list, own access log of a work that is not
   // theirs (404), enrolment by code (503: this institution is inserted without
   // provisioning, so it has no institution_settings row and the RPC raises ZD503)
@@ -2681,19 +2676,6 @@ const SESSION_ROUTES = {
   "work.attachments-usage.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/usage`,
-    body: () => undefined,
-    live: 404,
-  },
-  // ED-POB-142-SRV: the blurred copies of a student's pictures; a live session that is no student of the work gets 404.
-  "work.attachments-blurs.post": {
-    method: "POST",
-    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/blurs`,
-    body: () => ({ copyAttachmentId: randomUUID(), originalAttachmentId: null }),
-    live: 404,
-  },
-  "work.attachments-blurs.get": {
-    method: "GET",
-    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/blurs`,
     body: () => undefined,
     live: 404,
   },

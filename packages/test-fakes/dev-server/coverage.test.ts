@@ -602,7 +602,6 @@ const NOTE: Step = {
   headers: ORIGIN,
   body: { assignmentId: IDS.assignment, text: "Napomena." },
 };
-const SELF_REPORT: Step = { ...NOTE, path: "/api/v1/student/source-self-reports" };
 
 const WORK_SOURCE = {
   id: "00000000-0000-4000-8000-00000000c0a1",
@@ -785,16 +784,6 @@ const ADD_ATTACHMENT: Step = {
   as: "student",
   headers: ORIGIN,
   body: { imageBase64: PNG_BASE64 },
-};
-
-const MARK_BLURRED: Step = {
-  path: `${STUDENT_ASSIGNMENT}/attachments/blurs`,
-  as: "student",
-  headers: ORIGIN,
-  body: {
-    copyAttachmentId: "00000000-0000-4000-8000-a00000000001",
-    originalAttachmentId: null,
-  },
 };
 
 // SLIKA-SVG-SRV: an invented drawing with a script the sanitizer leaves out.
@@ -3291,7 +3280,6 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${STUDENT_ASSIGNMENT}/submission-notes`, as: "student" },
   },
   "student.submission-notes.post": { request: NOTE },
-  "student.source-self-reports.post": { before: SUBMIT_STEPS, request: SELF_REPORT },
   "student.text-check-config.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/text-check-config`, as: "student" },
   },
@@ -3307,12 +3295,6 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.attachments-usage.get": {
     before: [ADD_ATTACHMENT, ADD_SVG_ATTACHMENT],
     request: { path: `${STUDENT_ASSIGNMENT}/attachments/usage`, as: "student" },
-  },
-  // ED-POB-142-SRV: the first picture is marked as a blurred copy of one that stayed on the device.
-  "work.attachments-blurs.post": { before: [ADD_ATTACHMENT], request: MARK_BLURRED },
-  "work.attachments-blurs.get": {
-    before: [ADD_ATTACHMENT, MARK_BLURRED],
-    request: { path: `${STUDENT_ASSIGNMENT}/attachments/blurs`, as: "student" },
   },
   // SRV-PRILOZI-ISTR: the research attachments of a work.
   "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
@@ -8456,32 +8438,6 @@ describe("student submission on the dev fake server", () => {
     );
     expect(JSON.parse((await run(state, read)).body)).toEqual({ reflections: [reflection] });
     expect(JSON.parse((await run(state, teacherRead)).body)).toEqual({ reflections: [] });
-  });
-
-  it("marks a self-report of an omitted source only after the submission (R-146)", async () => {
-    const state = createState();
-    const own = SCENARIOS["student.submission-notes.get"].request;
-    const teacher = SCENARIOS["teacher.submission-notes.get"].request;
-    expect((await run(state, SELF_REPORT)).status).toBe(409);
-    expect((await run(state, { ...SELF_REPORT, as: "student-2" })).status).toBe(404);
-    expect(JSON.parse((await run(state, teacher)).body)).toEqual({ notes: [] });
-    for (const step of SUBMIT_STEPS) await run(state, step);
-    const added = await run(state, SELF_REPORT);
-    expect(added.status).toBe(201);
-    const note = JSON.parse(added.body);
-    expect(contractProblems("student.source-self-reports.post", added)).toEqual([]);
-    expect(note.selfReport).toEqual({ revision: state.works[0]!.revision });
-    for (const read of [own, teacher])
-      expect(JSON.parse((await run(state, read)).body)).toEqual({ notes: [note] });
-
-    const requestKey = randomUUID();
-    const keyed = (text: string) => ({
-      ...SELF_REPORT,
-      body: { assignmentId: IDS.assignment, text, requestKey },
-    });
-    const first = await run(state, keyed("Izvor."));
-    expect(JSON.parse((await run(state, keyed("Izvor."))).body)).toEqual(JSON.parse(first.body));
-    expect((await run(state, keyed("Drugi izvor."))).status).toBe(409);
   });
 
   it("lets the teacher read a student's notes, and no one else (SRV-F4-NAS-R11)", async () => {

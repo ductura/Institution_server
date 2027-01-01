@@ -26,16 +26,7 @@ it("keeps the rubric version of each grade", async () => {
     );
   };
 
-  /** What "Moji radovi" says of the grade: published only, a draft never. */
-  const listed = async () => {
-    const list = await send(state, "/api/v1/student/works", { headers: student });
-    expect(contractProblems("student-work.works.get", list)).toEqual([]);
-    const { works } = list.json as { works: { workId: string; publishedGrade: unknown }[] };
-    return works.find(({ workId }) => workId === IDS.document)!.publishedGrade;
-  };
-
   expect((await grade({})).status).toBe(200);
-  expect(await listed()).toBeNull();
   const levels = ["Slabo", "Dobro", "Izvrsno"].map((label) => ({ label, descriptor: "" }));
   const criteria = [{ id: "tema", title: "Izmišljena tema", levels }];
   const rubric = await put(`assignments/${IDS.assignment}/rubric`, {
@@ -57,7 +48,6 @@ it("keeps the rubric version of each grade", async () => {
   expect((await grade({ rubricVersion: 1 })).status).toBe(200);
   expect((await grade({ rubricVersion: 1 })).status).toBe(200);
   expect(await versions()).toEqual([0, 0, 1]);
-  expect(await listed()).toMatchObject({ official: false, grade: "4", points: null });
 
   const shown = await send(state, `/api/v1/works/${IDS.document}/grade`, { headers: student });
   expect(contractProblems("student.work-grade.get", shown)).toEqual([]);

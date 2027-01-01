@@ -24,7 +24,6 @@ import {
   renderSlidesExport,
   slidesBodyKind,
   type ConvertPptx,
-  type ExportImageFile,
   type SlidesExportFormat,
 } from "../../downloads/index.ts";
 import { messagesHr } from "../../../locales/index.ts";
@@ -47,11 +46,8 @@ const CONTRACT = (() => {
 
 const REVISION = /^[1-9][0-9]{0,15}$/;
 
-/** One stored image the caller may read, or null for a refusal or a missing one. */
-export type SlideImageReader = (
-  token: string,
-  attachmentId: string,
-) => Promise<ExportImageFile | null>;
+/** The bytes of one stored image the caller may read, or null for a refusal or a missing one. */
+export type SlideImageReader = (token: string, attachmentId: string) => Promise<Uint8Array | null>;
 
 /** One line on stderr: a closed reason code and the request id, never an id or work content. */
 function unavailable(response: ServerResponse, reason: string): void {
@@ -127,10 +123,10 @@ export function createWorkExportSlidesRoute(
           converting = true;
           holding = true;
         }
-        const images = new Map<string, ExportImageFile>();
+        const images = new Map<string, Uint8Array>();
         for (const attachmentId of kind.attachmentIds) {
-          const file = await readImage(token, attachmentId);
-          if (file !== null) images.set(attachmentId, file);
+          const bytes = await readImage(token, attachmentId);
+          if (bytes !== null) images.set(attachmentId, bytes);
         }
         const exported = await renderSlidesExport({
           body: source.body,

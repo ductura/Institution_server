@@ -426,14 +426,6 @@ export type SourceTypeV5 = (typeof SOURCE_TYPES_V5)[number];
  */
 export const SOURCE_TYPES_NOT_WRITTEN: readonly SourceTypeV5[] = ADDED_SOURCE_TYPES;
 
-/**
- * The fields of a source the server reads but does not take in a new state of a work or in the
- * list of sources yet; one leaves the list as a type leaves `SOURCE_TYPES_NOT_WRITTEN`.
- */
-export const SOURCE_FIELDS_NOT_WRITTEN = [
-  "archiveUrl",
-] as const satisfies readonly (keyof DocumentSourceV5)[];
-
 /** What a thesis was written for (v5 §2.12.1). */
 export const THESIS_KINDS = ["undergraduate", "graduate", "specialist", "doctoral"] as const;
 export type ThesisKind = (typeof THESIS_KINDS)[number];
@@ -462,8 +454,6 @@ export type DocumentSourceV5 = {
   bookTitle?: string;
   /** Of a web page and every added type. */
   url?: string;
-  /** The kept copy of what `url` shows, in a web archive; of the types with a `url`. */
-  archiveUrl?: string;
   /** Of a thesis. */
   institution?: string;
   thesisKind?: ThesisKind;
@@ -1139,7 +1129,7 @@ export const TABLE_NOTE_FIELDS = ["lineStyle", "note"] as const;
 export const TABLE_FORMULA_FIELDS = ["cellFormulas"] as const;
 /** `formula` begins with `=`; the text of the cell is what the client computed from it. */
 export type TableCellFormula = { row: number; column: number; formula: string };
-/** Columns whose numbers stand on their decimal separator (§2.23). */
+/** Columns whose numbers stand on their decimal separator (§2.32). */
 export const TABLE_DECIMAL_FIELDS = ["decimalColumns"] as const;
 /** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
 export type TableCellAlign = {

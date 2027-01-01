@@ -30,16 +30,6 @@ async function fixture() {
       stored.push(row);
       return [row];
     }
-    if (sql.includes("app.add_source_self_report")) {
-      const row = {
-        id: NOTE_ID,
-        text: values?.[2],
-        createdAt: new Date(INSTANT),
-        revision: "4",
-      };
-      stored.push(row);
-      return [row];
-    }
     if (sql.includes("app.submission_notes")) return stored;
     return [];
   });
@@ -63,7 +53,6 @@ async function fixture() {
   return {
     get: `${base}/assignments/${ASSIGNMENT}/submission-notes`,
     post: `${base}/submission-notes`,
-    report: `${base}/source-self-reports`,
     query,
   };
 }
@@ -112,38 +101,6 @@ it("refuses bad origin, oversized bodies, bad JSON and invalid note input before
     (await fetch(get.replace(ASSIGNMENT, "%zz"), { headers: { cookie: COOKIE } })).status,
   ).toBe(404);
   expect(query).not.toHaveBeenCalled();
-});
-
-it("R-146: records a self-report after the submission; 409 without one", async () => {
-  const { get, report, query } = await fixture();
-  const send = (headers: Record<string, string> = POST_HEADERS, text = "Izostavljen izvor") =>
-    fetch(report, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ assignmentId: ASSIGNMENT, text }),
-    });
-  expect((await send({ ...POST_HEADERS, origin: "https://other.invalid" })).status).toBe(403);
-  expect((await send({ origin: ORIGIN, "content-type": "application/json" })).status).toBe(401);
-  expect((await send({ ...POST_HEADERS, "content-type": "text/plain" })).status).toBe(415);
-  expect((await send(POST_HEADERS, " ")).status).toBe(422);
-  expect(query).not.toHaveBeenCalled();
-
-  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD410" }));
-  const early = await send();
-  expect(early.status).toBe(409);
-  expect(await early.json()).toMatchObject({ code: "work_not_submitted" });
-
-  const added = await send();
-  const note = {
-    id: NOTE_ID,
-    text: "Izostavljen izvor",
-    createdAt: INSTANT,
-    selfReport: { revision: 4 },
-  };
-  expect(added.status).toBe(201);
-  expect(await added.json()).toEqual(note);
-  const read = await fetch(get, { headers: { cookie: COOKIE } });
-  expect(await read.json()).toEqual({ notes: [note] });
 });
 
 it("ARH-S9b: passes the request key lower-cased; other content under it is 422", async () => {
