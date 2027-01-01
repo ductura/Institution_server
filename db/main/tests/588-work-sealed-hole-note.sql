@@ -106,9 +106,10 @@ SELECT is(pg_temp.ask('ana', format($$ SELECT count(*) FROM collaboration.put_wo
 SELECT is(pg_temp.notes('ana', 'doc-a'), '001:20 002:30', 'no refused write changed a note');
 
 -- 3. Nobody else: another student, the teacher, the mentor, the administrator, another institution, no session.
-SELECT is(pg_temp.notes(a, 'doc-a'), 'ZD403: forbidden', a || ' reads nothing of Ana''s notes'),
+SELECT unnest(ARRAY[
+       is(pg_temp.notes(a, 'doc-a'), 'ZD403: forbidden', a || ' reads nothing of Ana''s notes'),
        is(pg_temp.seal(a, 'doc-a', pg_temp.nid(1), pg_temp.id('key_d'), 50), 'ZD403: forbidden', a || ' writes none'),
-       is(pg_temp.remove(a, 'doc-a', pg_temp.nid(1)), 'ZD403: forbidden', a || ' deletes none')
+       is(pg_temp.remove(a, 'doc-a', pg_temp.nid(1)), 'ZD403: forbidden', a || ' deletes none')])
   FROM (VALUES ('dora'), ('vesna'), ('marko'), ('petra'), ('iva'), ('tomo')) AS t (a);
 SELECT matches(pg_temp.notes('anon', 'doc-a'), '^ZD401', 'reading needs a session');
 SELECT matches(pg_temp.seal('anon', 'doc-a', pg_temp.nid(1), pg_temp.id('key_a'), 50), '^ZD401', 'writing needs a session');
