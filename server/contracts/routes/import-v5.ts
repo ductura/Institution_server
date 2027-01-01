@@ -85,34 +85,32 @@ const Text = closed({
 });
 const inline = Type.Array(Type.Union([Text, FootnoteV4, InlineFormulaV5]));
 
-const layout = Type.Optional(
-  Type.Object(
-    {
-      lineSpacing: Type.Optional(integer(50, 500)),
-      spaceBefore: Type.Optional(integer(0, 2880)),
-      spaceAfter: Type.Optional(integer(0, 2880)),
-      firstLineIndent: Type.Optional(integer(-2835, 2835)),
-      keepTogether: flag,
-      keepWithNext: flag,
-      pageBreakBefore: flag,
-      widowControl: flag,
-      border: Type.Optional(
-        closed({
-          sides: Type.Array(literalsOf(["top", "right", "bottom", "left"]), {
-            minItems: 1,
-            maxItems: 4,
-            uniqueItems: true,
-          }),
-          style: literalsOf(["single", "double", "dotted", "dashed"]),
-          width: integer(2, 48),
-          color: Type.Optional(Color),
-        }),
-      ),
-      shading: Type.Optional(Color),
-    },
-    { additionalProperties: false, minProperties: 1 },
+const layoutFields = {
+  lineSpacing: Type.Optional(integer(50, 500)),
+  spaceBefore: Type.Optional(integer(0, 2880)),
+  spaceAfter: Type.Optional(integer(0, 2880)),
+  firstLineIndent: Type.Optional(integer(-2835, 2835)),
+  keepTogether: flag,
+  keepWithNext: flag,
+  pageBreakBefore: flag,
+  widowControl: flag,
+  border: Type.Optional(
+    closed({
+      sides: Type.Array(literalsOf(["top", "right", "bottom", "left"]), {
+        minItems: 1,
+        maxItems: 4,
+        uniqueItems: true,
+      }),
+      style: literalsOf(["single", "double", "dotted", "dashed"]),
+      width: integer(2, 48),
+      color: Type.Optional(Color),
+    }),
   ),
-);
+  shading: Type.Optional(Color),
+};
+const layoutOf = (fields: Record<string, TSchema>) =>
+  Type.Optional(Type.Object(fields, { additionalProperties: false, minProperties: 1 }));
+const layoutV5 = layoutOf(layoutFields);
 
 const RunningPart = Type.Union([
   closed({ type: Type.Literal("text"), text: Type.String({ minLength: 1, maxLength: 400 }) }),
@@ -145,26 +143,39 @@ const section = Type.Optional(
 );
 
 // ED-POB-117-SRV: the custom paragraph styles of the DOCX (document-schema-v5.md §2.24).
-const paragraphStyle = closed({
-  id: NodeId,
-  name: Type.String({ minLength: 1, maxLength: 60 }),
-  align: Type.Optional(literalsOf(["left", "center", "right", "justify"])),
-  indent: Type.Optional(integer(0, 5)),
-  layout,
-  marks: Type.Optional(
-    Type.Array(
-      Type.Union([
-        literalsOf(["bold", "italic", "underline", "smallCaps"]),
-        closed({ type: Type.Literal("textColor"), color: Color }),
-        closed({ type: Type.Literal("letterSpacing"), twips: integer(-40, 200) }),
-      ]),
-      { minItems: 1, uniqueItems: true },
+const paragraphStyleOf = (layout: TSchema) =>
+  closed({
+    id: NodeId,
+    name: Type.String({ minLength: 1, maxLength: 60 }),
+    align: Type.Optional(literalsOf(["left", "center", "right", "justify"])),
+    indent: Type.Optional(integer(0, 5)),
+    layout,
+    marks: Type.Optional(
+      Type.Array(
+        Type.Union([
+          literalsOf(["bold", "italic", "underline", "smallCaps"]),
+          closed({ type: Type.Literal("textColor"), color: Color }),
+          closed({ type: Type.Literal("letterSpacing"), twips: integer(-40, 200) }),
+        ]),
+        { minItems: 1, uniqueItems: true },
+      ),
     ),
-  ),
-});
+  });
+
+/** What the file routes add to the content of the cited ones. */
+type Form = {
+  /** What stands in a heading beside its text. */
+  readonly heading: TSchema;
+  readonly layout: TSchema;
+  readonly blocks: readonly TSchema[];
+};
 
 /** The content with what stands in a line of the body and its sources. */
-function contentOf<I extends TSchema, S extends TSchema>(inline: I, sources: S) {
+function contentOf<I extends TSchema, S extends TSchema>(
+  inline: I,
+  sources: S,
+  { heading, layout, blocks }: Form = { heading: Text, layout: layoutV5, blocks: [] },
+) {
   const paragraph = closed({
     type: Type.Literal("paragraph"),
     id: NodeId,
@@ -187,7 +198,7 @@ function contentOf<I extends TSchema, S extends TSchema>(inline: I, sources: S) 
           level: Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3)]),
           layout,
           section,
-          children: Type.Array(Text),
+          children: Type.Array(heading),
         }),
         closed({
           ...listItem,
@@ -217,23 +228,26 @@ function contentOf<I extends TSchema, S extends TSchema>(inline: I, sources: S) 
         closed({ type: Type.Literal("formula"), id: NodeId, tex: Type.String({ minLength: 1 }) }),
         TableV4,
         ImageV4,
+        ...blocks,
       ]),
       { minItems: 1 },
     ),
     sources,
-    paragraphStyles: Type.Optional(Type.Array(paragraphStyle, { minItems: 1, maxItems: 50 })),
+    paragraphStyles: Type.Optional(
+      Type.Array(paragraphStyleOf(layout), { minItems: 1, maxItems: 50 }),
+    ),
   });
 }
 
 export const ImportContentV5 = contentOf(inline, Type.Array(closed({}), { maxItems: 0 }));
 
-const answerOf = <C extends TSchema>(content: C) =>
+const answerOf = <C extends TSchema>(content: C, fileFormat: TSchema = Type.Literal("docx")) =>
   closed({
     importId: ImportId,
     manifestSha256: Sha256,
     source: Type.Literal("import"),
     evidenceKind: Type.Literal("imported"),
-    fileFormat: Type.Literal("docx"),
+    fileFormat,
     content,
     traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
     omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
@@ -343,9 +357,75 @@ export const workImportsPreviewCitedPost = defineRoute({
   errors: workImportsPreviewPost.errors,
 });
 
+// ED-POB-101-SRV and ED-POB-121-SRV: the same with the line breaks, tabs, tab stops and horizontal
+// rules of the file (document-schema-v5.md §2.1, §2.18 and §2.36).
+
+const HardBreak = closed({ type: Type.Literal("hardBreak") });
+const tabStops = Type.Optional(
+  Type.Array(
+    closed({
+      position: integer(1, 31_680),
+      align: literalsOf(["left", "center", "right", "decimal"]),
+      leader: Type.Optional(literalsOf(["dots", "dashes", "line"])),
+    }),
+    { minItems: 1, maxItems: 20 },
+  ),
+);
+
+export const ImportContentFileV5 = contentOf(
+  Type.Array(Type.Union([Text, FootnoteV4, InlineFormulaV5, Citation, HardBreak])),
+  Type.Array(WorkSourceRecordV5, { maxItems: 500 }),
+  {
+    heading: Type.Union([Text, HardBreak]),
+    layout: layoutOf({ ...layoutFields, tabStops }),
+    blocks: [closed({ type: Type.Literal("horizontalRule"), id: NodeId })],
+  },
+);
+const fileAnswer = answerOf(ImportContentFileV5, literalsOf(["docx", "odt"]));
+
+export const workImportsReviewFilePost = defineRoute({
+  id: "work.imports.review-file.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/review-file",
+  inventory: "app/api/works/[documentId]/imports/review-file/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.review-cited.post (the same body, gate, limits and refusals, nothing stored), but a line break in the text of the body is a hardBreak node, a tab stays a tab character, layout.tabStops holds the tab stops of a paragraph or of a custom style, and an empty paragraph of the style Horizontal Line or the line Word draws is a horizontalRule block. Page and column breaks inside a paragraph, and breaks in a cell or a footnote, are still a space and are counted in traces. fileFormat names the format of the file; the server reads only DOCX so far and answers 422 invalid_document for an ODT.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description: "the review of a file as document v5, nothing stored",
+      body: fileAnswer,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
+export const workImportsPreviewFilePost = defineRoute({
+  id: "work.imports.preview-file.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/preview-file",
+  inventory: "app/api/works/[documentId]/imports/preview-file/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.review-file.post, but the PNG and JPEG pictures of the file are stored as attachments of the work and come back as image blocks, as work.imports.preview-lists.post does.",
+  request: previewRequest,
+  responses: [
+    {
+      status: 200,
+      description: "the review of a file as document v5, its pictures stored as attachments",
+      body: fileAnswer,
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
+});
+
 export const importV5Routes = [
   workImportsReviewFullPost,
   workImportsPreviewFullPost,
   workImportsReviewCitedPost,
   workImportsPreviewCitedPost,
+  workImportsReviewFilePost,
+  workImportsPreviewFilePost,
 ] as const;

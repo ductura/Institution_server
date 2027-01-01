@@ -211,7 +211,9 @@ export const VALIDATION_ERROR_CODES = [
   // `title` and `numbering` of a box (v5 §2.35), appended likewise.
   "BOX_TITLE_INVALID",
   "BOX_NUMBERING_INVALID",
-  // A chapter without a number (v5 §2.36), appended likewise.
+  // `tabStops` of a layout (v5 §2.18), appended likewise.
+  "LAYOUT_TAB_STOPS_INVALID",
+  // A chapter without a number (v5 §2.37), appended likewise.
   "HEADING_UNNUMBERED_INVALID",
 ] as const;
 

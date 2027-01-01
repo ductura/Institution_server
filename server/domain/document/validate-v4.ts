@@ -139,6 +139,7 @@ const BLOCK_FIELDS: ReadonlyMap<
     new Map([
       ...BLOCK_FIELDS_V4,
       ["music", new Set(["type", "id", "notation", "source", "caption"])],
+      ["horizontalRule", new Set(["type", "id"])],
       [
         "paragraph",
         new Set([
@@ -284,7 +285,7 @@ function validateBlock(
   const before = errors.length;
   const id = validateId(raw, path, seenIds, errors);
 
-  if (type === "pageBreak") {
+  if (type === "pageBreak" || type === "horizontalRule") {
     return id === null ? null : { type, id };
   }
   if (type === "formula") {

@@ -74,6 +74,8 @@ export function prepareDocxImportV4(input: {
    * of a source is read from the work and the record, so the same file gives the same sources.
    */
   readonly cited?: boolean;
+  /** ED-POB-101-SRV, ED-POB-121-SRV: line breaks, tabs, tab stops and horizontal rules. */
+  readonly lines?: boolean;
 }): DocxImportPreparedV4 {
   const read = readDocxV4(
     input.bytes,
@@ -89,6 +91,7 @@ export function prepareDocxImportV4(input: {
     input.cited === true
       ? (record) => requestIds(["docx-source", input.documentId], record).id
       : undefined,
+    input.lines === true,
   );
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();

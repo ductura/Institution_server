@@ -206,7 +206,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "pageBreak",
     ]),
   ],
-  // v5 has the blocks of v4 and `music` (contract v5 §1 and §2.28).
+  // v5 has the blocks of v4, `music` and `horizontalRule` (contract v5 §1, §2.28 and §2.36).
   [
     DOCUMENT_SCHEMA_VERSION_V5,
     new Set<string>([
@@ -220,6 +220,7 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "formula",
       "pageBreak",
       "music",
+      "horizontalRule",
     ]),
   ],
 ]);
@@ -1073,12 +1074,27 @@ export type BlockBorder = {
   width: number;
   color?: DocumentColor;
 };
+/**
+ * The tab stops of a text block (v5 §2.18): the tab itself stays `\t` in the text. Positions are
+ * whole twips from the left margin of the page, each above the one before; `decimal` aligns at the
+ * decimal comma, and a stop without `leader` leaves the space before the text empty.
+ */
+export const TAB_STOP_ALIGNMENTS = ["left", "center", "right", "decimal"] as const;
+export const TAB_STOP_LEADERS = ["dots", "dashes", "line"] as const;
+export const TAB_STOP_POSITION_BOUNDS = { min: 1, max: 31_680 } as const;
+export const MAX_TAB_STOPS = 20;
+export type TabStop = {
+  position: number;
+  align: (typeof TAB_STOP_ALIGNMENTS)[number];
+  leader?: (typeof TAB_STOP_LEADERS)[number];
+};
 /** At least one key; the blocks that may hold it are `LAYOUT_BLOCKS`. */
 export type BlockLayout = {
   [Key in keyof typeof LAYOUT_BOUNDS]?: number;
 } & { [Key in (typeof LAYOUT_FLAGS)[number]]?: boolean } & {
   border?: BlockBorder;
   shading?: DocumentColor;
+  tabStops?: TabStop[];
 };
 export const LAYOUT_BLOCKS = [
   "paragraph",
@@ -1380,7 +1396,7 @@ export type HeadingNodeV5 = {
   section?: DocumentSection;
   /** The chapter is an appendix (v5 §2.29); only on level 1. */
   appendix?: true;
-  /** The chapter and its subheadings have no number (v5 §2.36); only on level 1, never an appendix. */
+  /** The chapter and its subheadings have no number (v5 §2.37); only on level 1, never an appendix. */
   unnumbered?: true;
   children: (TextNodeV5 | HardBreakNode | FieldNode)[];
 };
@@ -1440,6 +1456,9 @@ export type MusicNode = {
   caption?: string;
 };
 
+/** A line across the text (§2.36), only on the top level of the document; its look is the export's. */
+export type HorizontalRuleNode = { type: "horizontalRule"; id: NodeId };
+
 export type DocumentNodeV5 =
   | ParagraphNodeV5
   | HeadingNodeV5
@@ -1452,7 +1471,8 @@ export type DocumentNodeV5 =
   | PageBreakNode
   | TableNodeV5
   | ImageNodeV5
-  | MusicNode;
+  | MusicNode
+  | HorizontalRuleNode;
 
 export type CanonicalDocumentV5 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;

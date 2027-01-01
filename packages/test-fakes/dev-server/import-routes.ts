@@ -136,6 +136,7 @@ function previewOf(
   review = false,
   full = false,
   cited = false,
+  lines = false,
 ): ReviewReply {
   if (account === null) return { error: "unauthorized" };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -158,6 +159,7 @@ function previewOf(
     withLists,
     full,
     cited,
+    lines,
   });
   if (!prepared.ok) {
     return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
@@ -356,6 +358,11 @@ export const IMPORT_HANDLERS: Handlers = {
     previewOf(context, true, true, true, true) as Reply<"work.imports.review-cited.post">,
   "work.imports.preview-cited.post": (context) =>
     previewOf(context, true, true, true, true) as Reply<"work.imports.preview-cited.post">,
+  // ED-POB-101-SRV, ED-POB-121-SRV: the same with line breaks, tab stops and horizontal rules.
+  "work.imports.review-file.post": (context) =>
+    previewOf(context, true, true, true, true, true) as Reply<"work.imports.review-file.post">,
+  "work.imports.preview-file.post": (context) =>
+    previewOf(context, true, true, true, true, true) as Reply<"work.imports.preview-file.post">,
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };

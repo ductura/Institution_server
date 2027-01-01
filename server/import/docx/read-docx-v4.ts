@@ -66,6 +66,8 @@ export function readDocxV4(
   narrow = false,
   /** ED-POB-34-SRV: read the Zotero and Mendeley citations; see convert-v4.ts. */
   sourceId?: (record: string) => string,
+  /** Line breaks, tabs, tab stops and horizontal rules; see convert-v4.ts. */
+  lines = false,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -92,6 +94,7 @@ export function readDocxV4(
     basic,
     narrow,
     sourceId,
+    lines,
   );
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };

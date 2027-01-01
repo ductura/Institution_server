@@ -48,6 +48,10 @@ import {
   MAX_LIST_START,
   MAX_ROW_HEIGHT_PT,
   MAX_PARAGRAPH_STYLES,
+  MAX_TAB_STOPS,
+  TAB_STOP_ALIGNMENTS,
+  TAB_STOP_LEADERS,
+  TAB_STOP_POSITION_BOUNDS,
   MAX_PARAGRAPH_STYLE_NAME_CODE_POINTS,
   ORDERED_LIST_STYLES,
   PARAGRAPH_STYLE_MARKS,
@@ -281,6 +285,10 @@ describe("document/format-v5.json and the domain", () => {
     expect(format.borderSides).toEqual(BORDER_SIDES);
     expect(format.borderStyles).toEqual(BORDER_STYLES);
     expect(format.borderWidthEighths).toEqual(BORDER_WIDTH_BOUNDS);
+    expect(format.tabStopAlignments).toEqual(TAB_STOP_ALIGNMENTS);
+    expect(format.tabStopLeaders).toEqual(TAB_STOP_LEADERS);
+    expect(format.tabStopPositionTwips).toEqual(TAB_STOP_POSITION_BOUNDS);
+    expect(format.maxTabStops).toBe(MAX_TAB_STOPS);
 
     const takes = (type: string, layout: object | null, marks: unknown[] = []) =>
       validateDocumentV5({
@@ -338,6 +346,22 @@ describe("document/format-v5.json and the domain", () => {
     const width = format.borderWidthEighths;
     expect(takes("paragraph", { border: { ...border, width: width.max } })).toBe(true);
     expect(takes("paragraph", { border: { ...border, width: width.max + 1 } })).toBe(false);
+    const stop = { position: format.tabStopPositionTwips.max, align: format.tabStopAlignments[0] };
+    const stops = (...tabStops: object[]) => takes("paragraph", { tabStops });
+    for (const align of format.tabStopAlignments)
+      expect(stops({ ...stop, align }), align).toBe(true);
+    for (const leader of format.tabStopLeaders) {
+      expect(stops({ ...stop, leader }), leader).toBe(true);
+    }
+    const { min: left, max: right } = format.tabStopPositionTwips;
+    expect(
+      [left - 1, left, right, right + 1].map((position) => stops({ ...stop, position })),
+    ).toEqual([false, true, true, false]);
+    const row = Array.from({ length: format.maxTabStops + 1 }, (_, i) => ({
+      ...stop,
+      position: i + 1,
+    }));
+    expect([stops(...row.slice(1)), stops(...row)]).toEqual([true, false]);
     for (const color of Object.keys(format.colors)) {
       expect(takes("paragraph", { shading: color }, [{ type: "textColor", color }])).toBe(true);
     }

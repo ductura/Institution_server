@@ -23,6 +23,8 @@
 // With `sourceId` (ED-POB-34-SRV) a Zotero or Mendeley citation in the text of the body becomes a
 // citation atom and its records the sources (citations.ts); elsewhere, or when it cannot be read
 // whole, its text stays and the field is counted.
+// With `lines` (ED-POB-101-SRV, ED-POB-121-SRV) the text keeps its line breaks and tabs, the layout
+// its tab stops, and a horizontal rule is a block.
 // With `basic` the content keeps to the blocks and marks the two document v4 routes publish: the
 // underline is not marked, and an equation stays as LaTeX text and is counted.
 import { createHash } from "node:crypto";
@@ -31,6 +33,7 @@ import {
   type DocumentNodeV4,
   type DocumentNodeV5,
   type DocumentSourceV5,
+  type HorizontalRuleNode,
   type ImageNode,
   type InlineNodeV5,
   isAllowedText,
@@ -97,6 +100,7 @@ import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 const MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const VML_NS = "urn:schemas-microsoft-com:vml";
+const OFFICE_NS = "urn:schemas-microsoft-com:office:office";
 const WPS_NS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
 const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
@@ -154,6 +158,11 @@ const isGraphic = (e: XmlElement) =>
   e.ns === W_NS && (e.local === "drawing" || e.local === "pict" || e.local === "object");
 const isEquation = (e: XmlElement) =>
   e.ns === MATH_NS && (e.local === "oMath" || e.local === "oMathPara");
+/** The line Word draws for three hyphens: a rectangle of VML that says it is a rule. */
+const isRule = (e: XmlElement) =>
+  e.ns === VML_NS &&
+  e.local === "rect" &&
+  ["t", "true", "1"].includes(attributeOf(e, OFFICE_NS, "hr") ?? "");
 const isAlternate = (e: XmlElement) => e.ns === MC_NS && e.local === "AlternateContent";
 
 function alternateBranch(element: XmlElement): XmlElement | undefined {
@@ -315,7 +324,8 @@ function plainText(runs: readonly Run[], omit: Omit): string {
       if (next === "") continue;
       text += afterTex(tex, next);
       tex = next;
-    } else omit("footnote");
+    } else if ("lineBreak" in run) text += " ";
+    else omit("footnote");
   }
   return text;
 }
@@ -344,6 +354,8 @@ type Reader = {
   readonly charge: Charge;
   /** Only bold, italic and imported marks, and no formula nodes. */
   readonly basic: boolean;
+  /** The text keeps its tabs (V4Sink.lines). */
+  readonly lines: boolean;
 };
 
 function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): InlineNodeV5[] {
@@ -388,6 +400,11 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
       lastTex = "";
       emit(item.citation);
       continue;
+    } else if ("lineBreak" in item) {
+      flush();
+      lastTex = "";
+      emit({ type: "hardBreak" });
+      continue;
     } else if (!("text" in item)) {
       const text = atoms ? reader.footnote(item.footnote) : null;
       if (text === null) reader.omit("footnote");
@@ -399,7 +416,7 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
       continue;
     } else run = item;
     // Only inline text allows discretionary hyphens. Cells, footnotes and formulas stay strict.
-    const clean = cleanText(run.text, true);
+    const clean = cleanText(run.text, true, reader.lines);
     if (clean === "") continue;
     const text = afterTex(lastTex, clean);
     lastTex = ownTex;
@@ -424,6 +441,10 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
 
 type Kind = BlockKind | ListKind;
 
+/** Whether the block says something: line breaks alone do not. */
+const says = (children: readonly InlineNodeV5[]) =>
+  children.some((child) => child.type !== "hardBreak");
+
 function paragraphNode(
   kind: Kind,
   runs: readonly Run[],
@@ -435,7 +456,7 @@ function paragraphNode(
   const id = newNodeId(reader.uuid);
   const formatted = layout.layout === undefined ? {} : { layout: layout.layout };
   // As in v2: an empty heading or list item says nothing; an empty paragraph keeps the spacing.
-  if (children.length === 0 || kind.kind === "paragraph") {
+  if (!says(children) || kind.kind === "paragraph") {
     return {
       type: "paragraph" as const,
       id,
@@ -497,7 +518,7 @@ function paragraphNodes(
     // Only the first block starts on the new page; an equation before it cannot carry the break.
     const node = paragraphNode(own, buffer, reader, nodes.length === 0 ? layout : goingOn(layout));
     buffer = [];
-    if (node.type === "paragraph" && node.children.length === 0) return;
+    if (node.type === "paragraph" && !says(node.children)) return;
     nodes.push(node);
     // Text after an equation is no new list item or heading.
     if (own.kind !== "quote") own = { kind: "paragraph" };
@@ -732,6 +753,8 @@ export function convertDocumentV4(
   narrow = false,
   /** Reads the citations; the id of a source by its record (citations.ts). */
   sourceId?: (record: string) => string,
+  /** Line breaks, tabs, tab stops and horizontal rules (V4Sink.lines); only with `lists`. */
+  lines = false,
 ): ConvertedV4 | "CONTENT_TOO_LARGE" | null {
   const counts = new Map<ImportOmittedKindV2, number>();
   const omit: Omit = (kind) => counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -757,6 +780,7 @@ export function convertDocumentV4(
     uuid,
     charge,
     basic,
+    lines,
     footnote: footnoteReader(
       parts.footnotes,
       parts.styles,
@@ -766,13 +790,19 @@ export function convertDocumentV4(
     ),
   };
 
-  // Pictures met while a paragraph is read follow it as image blocks (main body only).
-  const pending: ImageNode[] = [];
+  // Pictures and rules met while a paragraph is read follow it as blocks (main body only).
+  const pending: (ImageNode | HorizontalRuleNode)[] = [];
+  const rule = () => void pending.push({ type: "horizontalRule", id: newNodeId(uuid) });
   const hashes: PictureHashes = { references: 0, byPart: new WeakMap() };
   const take =
-    images === undefined
+    images === undefined && !lines
       ? undefined
       : (graphic: XmlElement): boolean => {
+          if (lines && contains(graphic, isRule)) {
+            rule();
+            return true;
+          }
+          if (images === undefined) return false;
           const node = takePicture(graphic, parts, images, uuid, hashes);
           if (node === null) return false;
           pending.push(node);
@@ -783,7 +813,7 @@ export function convertDocumentV4(
   };
 
   const listed = lists ? createLists(parts.numbering, !narrow) : undefined;
-  const ownStyles = lists && !narrow ? createOwnStyles(parts.styles, uuid) : undefined;
+  const ownStyles = lists && !narrow ? createOwnStyles(parts.styles, uuid, lines) : undefined;
   const comments = lists ? commentsOf(parts) : undefined;
   const sink: V4Sink = {
     omit,
@@ -798,6 +828,7 @@ export function convertDocumentV4(
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
     layout: lists && !narrow,
+    ...(lines ? { lines, rule } : {}),
     ...(ownStyles === undefined ? {} : { ownStyles }),
     narrow,
     paragraph: (kind, runs, layout) => {

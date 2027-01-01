@@ -92,6 +92,7 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
           [linesOf(item), ...(i === block.items.length - 1 ? [block.caption] : [])].join("\n"),
         );
       case "pageBreak":
+      case "horizontalRule":
         return "";
     }
   };

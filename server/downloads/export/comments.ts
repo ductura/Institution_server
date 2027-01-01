@@ -59,8 +59,9 @@ function spotsOf(model: ExportModel, document: RichDocument): Map<string, Spot> 
   for (const node of document.nodes) {
     const place = model.places?.get(node.id.toLowerCase());
     const block = place && order.get(place.block);
-    // A page break prints nothing a comment could stand on.
-    if (block === undefined || node.type === "pageBreak") continue;
+    // A page break and a rule print nothing a comment could stand on.
+    if (block === undefined || node.type === "pageBreak" || node.type === "horizontalRule")
+      continue;
     const prose = "children" in node && node.type !== "box" && node.type !== "codeBlock";
     spots.set(node.id.toLowerCase(), {
       block,

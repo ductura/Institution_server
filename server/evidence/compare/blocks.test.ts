@@ -34,6 +34,13 @@ describe("a music block of v5 (§2.28)", () => {
   });
 });
 
+it("reads a horizontal rule of v5 (§2.36) as an empty line, like a page break", () => {
+  const work = (type: string) =>
+    JSON.stringify({ schemaVersion: 5, sources: [], nodes: [{ type, id: ID }] });
+  expect(blocksOf(work("horizontalRule"))).toStrictEqual(blocksOf(work("pageBreak")));
+  expect(blocksOf(work("horizontalRule"))).toStrictEqual([p("")]);
+});
+
 describe("blocksOf", () => {
   it("reads every block kind in order, text children joined", () => {
     expect(
