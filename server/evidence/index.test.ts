@@ -69,6 +69,7 @@ describe("server/evidence public interface", () => {
       "handleSubmissionRequest",
       "holdsOnlyWrittenSources",
       "isCheckpointOrigin",
+      "isClientInterruption",
       "isReplayDocumentId",
       "isRevisionResolution",
       "nightlyChainCheckJob",

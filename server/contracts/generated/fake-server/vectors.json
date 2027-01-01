@@ -17872,6 +17872,79 @@
   },
   {
     "route": "evidence.commit.post",
+    "name": "committed-interruption",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-evidencije-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "ductus-protocol": "1"
+      },
+      "body": {
+        "documentId": "dokument-izmisljeni-zv-1",
+        "clientTransactionId": "izmisljena-transakcija-0001",
+        "baseRevision": 4,
+        "segments": [
+          "eyJjYW5vbmljYWxpemF0aW9uIjoiUkZDODc4NS1KQ1MiLCJjYXB0dXJlQ29udGV4dCI6eyJlZGl0b3JNb2RlbCI6InByb3NlbWlycm9yIiwidHJhbnNhY3Rpb25Gb3JtYXQiOiJkdWN0dXMtZWRpdC1zdGVwcy12MSJ9LCJkb2N1bWVudElkIjoiZG9rdW1lbnQtaXptaXNsamVuaS16di0xIiwiZXZlbnRzIjpbeyJhZnRlckRvY3VtZW50SGFzaCI6ImQ1MTU2MzQ2OGZmNGRmMmFmYjJhNmY3OTA5Yzc0MjYxMDhhN2UwYjE0MjVmYTdlNjg0N2Q3MWYzZTU0MTlkMWUiLCJiZWZvcmVEb2N1bWVudEhhc2giOiJkZjg5Njc5ZjRhNzdhMjdmNGM2NjlhMTJjNDQzYTcyODQyM2QzNmYxMjQ3YjY5MzczM2M5NmI0NTVmMTcyNTM1Iiwic2VxdWVuY2UiOjksInNvdXJjZSI6ImVkaXRvciIsInN0ZXBzIjpbeyJmcm9tIjoxLCJzbGljZSI6eyJjb250ZW50IjpbeyJ0ZXh0IjoiSXptacWhbGplbmkgcG/EjWV0YWsgbyDEjWFqdSBpIMWhdW1pLiAiLCJ0eXBlIjoidGV4dCJ9XX0sInN0ZXBUeXBlIjoicmVwbGFjZSIsInRvIjoxfV0sInRvdWNoZWROb2RlSWRzIjpbIjVmMGMxZThhLTNiN2QtNGMyZS05YTYxLTBkNGU4YjJmN2MxMyJdfSx7ImFmdGVyRG9jdW1lbnRIYXNoIjoiYzQ2NTNhMzQ1ZGMyYjY5ZTE5MmUxY2NjYzYzYzZiZGFlYzIxMGMxZDgwNmRhNDQ2ZDIxNTBiZGYzOGUxMTExZiIsImJlZm9yZURvY3VtZW50SGFzaCI6ImQ1MTU2MzQ2OGZmNGRmMmFmYjJhNmY3OTA5Yzc0MjYxMDhhN2UwYjE0MjVmYTdlNjg0N2Q3MWYzZTU0MTlkMWUiLCJzZXF1ZW5jZSI6MTAsInNvdXJjZSI6InBhc3RlIiwic3RlcHMiOlt7ImZyb20iOjM1LCJzbGljZSI6eyJjb250ZW50IjpbeyJ0ZXh0IjoiWmFsaWplcGxqZW5pIGRpbyDwn5iALiAiLCJ0eXBlIjoidGV4dCJ9XX0sInN0ZXBUeXBlIjoicmVwbGFjZSIsInRvIjozNX0seyJmcm9tIjoxLCJzbGljZSI6eyJjb250ZW50IjpbeyJ0ZXh0IjoixJA6ICIsInR5cGUiOiJ0ZXh0In1dfSwic3RlcFR5cGUiOiJyZXBsYWNlIiwidG8iOjF9XSwidG91Y2hlZE5vZGVJZHMiOlsiNWYwYzFlOGEtM2I3ZC00YzJlLTlhNjEtMGQ0ZThiMmY3YzEzIl19XSwiZXZpZGVuY2VQcm9maWxlSWQiOiJzdGFuZGFyZC12MSIsImV2aWRlbmNlU2NoZW1hIjoiZHVjdHVzLWV2aWRlbmNlLXNlZ21lbnQtdjIiLCJmaW5hbERvY3VtZW50SGFzaCI6ImM0NjUzYTM0NWRjMmI2OWUxOTJlMWNjY2M2M2M2YmRhZWMyMTBjMWQ4MDZkYTQ0NmQyMTUwYmRmMzhlMTExMWYiLCJoYXNoQWxnb3JpdGhtIjoic2hhMjU2IiwiaW5pdGlhbERvY3VtZW50SGFzaCI6ImRmODk2NzlmNGE3N2EyN2Y0YzY2OWExMmM0NDNhNzI4NDIzZDM2ZjEyNDdiNjkzNzMzYzk2YjQ1NWYxNzI1MzUiLCJvYnNlcnZlZEVuZGVkQXQiOiIyMDI2LTEwLTEyVDA4OjAyOjAwLjAwMFoiLCJvYnNlcnZlZFN0YXJ0ZWRBdCI6IjIwMjYtMTAtMTJUMDg6MDE6MDAuMDAwWiIsInByZWRlY2Vzc29yU2VnbWVudEhhc2giOiJjYTdjODdlZjUyY2M3NzBhODJhMzdjYTgzYzNiMmUyODJhZWQzZTA4NzZjYjI2OGNiYTA2ZTkwZDE4ZWU1ZWIzIiwic2VnbWVudElkIjoib2RzamVjYWstenYtNSIsInNlcXVlbmNlRnJvbSI6OSwic2VxdWVuY2VUbyI6MTAsInNlc3Npb25JZCI6InNlc2lqYS1pem1pc2xqZW5hLXp2LTEifQ=="
+        ],
+        "document": "eyJub2RlcyI6W3siY2hpbGRyZW4iOlt7Im1hcmtzIjpbXSwidGV4dCI6IsSQOiBJem1pxaFsamVuaSBwb8SNZXRhayBvIMSNYWp1IGkgxaF1bWkuIFphbGlqZXBsamVuaSBkaW8g8J+YgC4gIiwidHlwZSI6InRleHQifV0sImlkIjoiNWYwYzFlOGEtM2I3ZC00YzJlLTlhNjEtMGQ0ZThiMmY3YzEzIiwidHlwZSI6InBhcmFncmFwaCJ9LHsiY2hpbGRyZW4iOltdLCJpZCI6IjhiM2UyZDcxLTZjNGYtNGE5MC1iNWQyLWUxN2YwYTljM2I0NiIsInR5cGUiOiJwYXJhZ3JhcGgifV0sInNjaGVtYVZlcnNpb24iOjF9",
+        "stepsNotReceived": true,
+        "interruption": {
+          "cause": "offline",
+          "statedBy": "client"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "status": "committed",
+        "revision": 5,
+        "receipt": {
+          "status": "signed",
+          "signedReceipt": {
+            "payload": {
+              "receiptSchema": "ductus-evidence-receipt-v2",
+              "receiptId": "potvrda-izmisljena-v2-5",
+              "evidencePackageId": "paket-izmisljeni-zv-1",
+              "documentId": "dokument-izmisljeni-zv-1",
+              "sessionId": "sesija-izmisljena-zv-1",
+              "segmentId": "odsjecak-zv-5",
+              "segmentHash": "c7de4139133700a24212a6dbca17d61fb6f2cc2e40b6bbf616475a9e7d631a37",
+              "predecessorSegmentHash": "ca7c87ef52cc770a82a37ca83c3b2e282aed3e0876cb268cba06e90d18ee5eb3",
+              "previousReceiptId": "potvrda-izmisljena-v2-4",
+              "evidenceSchema": "ductus-evidence-segment-v2",
+              "evidenceProfileId": "standard-v1",
+              "sequenceFrom": 9,
+              "sequenceTo": 10,
+              "eventCount": 2,
+              "payloadBytes": 1618,
+              "acceptedAt": "2026-11-15T10:00:00.000Z",
+              "revision": 5,
+              "clientTransactionId": "izmisljena-transakcija-0001",
+              "evidenceDomainId": "d21fe0a3-103c-42e5-a29e-c102f9030af5",
+              "principalId": "72cd1705-85fc-4754-a382-c2500d038368"
+            },
+            "payloadDigestSha256": "60d3d4898495f5a1e60d0fe0974b3f036bfb4ad9be027a9e2483f034a7eca953",
+            "signature": {
+              "algorithm": "Ed25519",
+              "keyId": "ductus-golden-rfc8032-test-1",
+              "keyVersion": "1",
+              "signatureEncoding": "raw",
+              "signatureBase64Url": "MQiOECViL_ebnBP5QrQkp-WDXaFcqRdC4T1DVsYBnjx3EUNnXsMGIor17MgXs2axp_euBLQjov03wmfJ2dgsDw"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "route": "evidence.commit.post",
     "name": "duplicate",
     "request": {
       "headers": {
@@ -18440,6 +18513,43 @@
         ],
         "document": "eyJub2RlcyI6W3siY2hpbGRyZW4iOlt7Im1hcmtzIjpbXSwidGV4dCI6IsSQOiBJem1pxaFsamVuaSBwb8SNZXRhayBvIMSNYWp1IGkgxaF1bWkuIFphbGlqZXBsamVuaSBkaW8g8J+YgC4gIiwidHlwZSI6InRleHQifV0sImlkIjoiNWYwYzFlOGEtM2I3ZC00YzJlLTlhNjEtMGQ0ZThiMmY3YzEzIiwidHlwZSI6InBhcmFncmFwaCJ9LHsiY2hpbGRyZW4iOltdLCJpZCI6IjhiM2UyZDcxLTZjNGYtNGE5MC1iNWQyLWUxN2YwYTljM2I0NiIsInR5cGUiOiJwYXJhZ3JhcGgifV0sInNjaGVtYVZlcnNpb24iOjF9",
         "stepsNotReceived": false
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "status": "invalid"
+      }
+    }
+  },
+  {
+    "route": "evidence.commit.post",
+    "name": "invalid-interruption",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-evidencije-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "ductus-protocol": "1"
+      },
+      "body": {
+        "documentId": "dokument-izmisljeni-zv-1",
+        "clientTransactionId": "izmisljena-transakcija-0001",
+        "baseRevision": 0,
+        "segments": [
+          "eyJjYW5vbmljYWxpemF0aW9uIjoiUkZDODc4NS1KQ1MiLCJjYXB0dXJlQ29udGV4dCI6eyJlZGl0b3JNb2RlbCI6InByb3NlbWlycm9yIiwidHJhbnNhY3Rpb25Gb3JtYXQiOiJkdWN0dXMtZWRpdC1zdGVwcy12MSJ9LCJkb2N1bWVudElkIjoiZG9rdW1lbnQtaXptaXNsamVuaS16di0xIiwiZXZlbnRzIjpbeyJhZnRlckRvY3VtZW50SGFzaCI6ImQ1MTU2MzQ2OGZmNGRmMmFmYjJhNmY3OTA5Yzc0MjYxMDhhN2UwYjE0MjVmYTdlNjg0N2Q3MWYzZTU0MTlkMWUiLCJiZWZvcmVEb2N1bWVudEhhc2giOiJkZjg5Njc5ZjRhNzdhMjdmNGM2NjlhMTJjNDQzYTcyODQyM2QzNmYxMjQ3YjY5MzczM2M5NmI0NTVmMTcyNTM1Iiwic2VxdWVuY2UiOjEsInNvdXJjZSI6ImVkaXRvciIsInN0ZXBzIjpbeyJmcm9tIjoxLCJzbGljZSI6eyJjb250ZW50IjpbeyJ0ZXh0IjoiSXptacWhbGplbmkgcG/EjWV0YWsgbyDEjWFqdSBpIMWhdW1pLiAiLCJ0eXBlIjoidGV4dCJ9XX0sInN0ZXBUeXBlIjoicmVwbGFjZSIsInRvIjoxfV0sInRvdWNoZWROb2RlSWRzIjpbIjVmMGMxZThhLTNiN2QtNGMyZS05YTYxLTBkNGU4YjJmN2MxMyJdfSx7ImFmdGVyRG9jdW1lbnRIYXNoIjoiYzQ2NTNhMzQ1ZGMyYjY5ZTE5MmUxY2NjYzYzYzZiZGFlYzIxMGMxZDgwNmRhNDQ2ZDIxNTBiZGYzOGUxMTExZiIsImJlZm9yZURvY3VtZW50SGFzaCI6ImQ1MTU2MzQ2OGZmNGRmMmFmYjJhNmY3OTA5Yzc0MjYxMDhhN2UwYjE0MjVmYTdlNjg0N2Q3MWYzZTU0MTlkMWUiLCJzZXF1ZW5jZSI6Miwic291cmNlIjoicGFzdGUiLCJzdGVwcyI6W3siZnJvbSI6MzUsInNsaWNlIjp7ImNvbnRlbnQiOlt7InRleHQiOiJaYWxpamVwbGplbmkgZGlvIPCfmIAuICIsInR5cGUiOiJ0ZXh0In1dfSwic3RlcFR5cGUiOiJyZXBsYWNlIiwidG8iOjM1fSx7ImZyb20iOjEsInNsaWNlIjp7ImNvbnRlbnQiOlt7InRleHQiOiLEkDogIiwidHlwZSI6InRleHQifV19LCJzdGVwVHlwZSI6InJlcGxhY2UiLCJ0byI6MX1dLCJ0b3VjaGVkTm9kZUlkcyI6WyI1ZjBjMWU4YS0zYjdkLTRjMmUtOWE2MS0wZDRlOGIyZjdjMTMiXX1dLCJldmlkZW5jZVByb2ZpbGVJZCI6InN0YW5kYXJkLXYxIiwiZXZpZGVuY2VTY2hlbWEiOiJkdWN0dXMtZXZpZGVuY2Utc2VnbWVudC12MiIsImZpbmFsRG9jdW1lbnRIYXNoIjoiYzQ2NTNhMzQ1ZGMyYjY5ZTE5MmUxY2NjYzYzYzZiZGFlYzIxMGMxZDgwNmRhNDQ2ZDIxNTBiZGYzOGUxMTExZiIsImhhc2hBbGdvcml0aG0iOiJzaGEyNTYiLCJpbml0aWFsRG9jdW1lbnRIYXNoIjoiZGY4OTY3OWY0YTc3YTI3ZjRjNjY5YTEyYzQ0M2E3Mjg0MjNkMzZmMTI0N2I2OTM3MzNjOTZiNDU1ZjE3MjUzNSIsIm9ic2VydmVkRW5kZWRBdCI6IjIwMjYtMTAtMTJUMDg6MDI6MDAuMDAwWiIsIm9ic2VydmVkU3RhcnRlZEF0IjoiMjAyNi0xMC0xMlQwODowMTowMC4wMDBaIiwicHJlZGVjZXNzb3JTZWdtZW50SGFzaCI6bnVsbCwic2VnbWVudElkIjoib2RzamVjYWstenYtMSIsInNlcXVlbmNlRnJvbSI6MSwic2VxdWVuY2VUbyI6Miwic2Vzc2lvbklkIjoic2VzaWphLWl6bWlzbGplbmEtenYtMSJ9"
+        ],
+        "document": "eyJub2RlcyI6W3siY2hpbGRyZW4iOlt7Im1hcmtzIjpbXSwidGV4dCI6IsSQOiBJem1pxaFsamVuaSBwb8SNZXRhayBvIMSNYWp1IGkgxaF1bWkuIFphbGlqZXBsamVuaSBkaW8g8J+YgC4gIiwidHlwZSI6InRleHQifV0sImlkIjoiNWYwYzFlOGEtM2I3ZC00YzJlLTlhNjEtMGQ0ZThiMmY3YzEzIiwidHlwZSI6InBhcmFncmFwaCJ9LHsiY2hpbGRyZW4iOltdLCJpZCI6IjhiM2UyZDcxLTZjNGYtNGE5MC1iNWQyLWUxN2YwYTljM2I0NiIsInR5cGUiOiJwYXJhZ3JhcGgifV0sInNjaGVtYVZlcnNpb24iOjF9",
+        "stepsNotReceived": true,
+        "interruption": {
+          "cause": "crash",
+          "statedBy": "client"
+        }
       }
     },
     "response": {
@@ -20526,6 +20636,72 @@
         "startDocument": "{\"nodes\":[{\"children\":[],\"id\":\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\",\"type\":\"paragraph\"},{\"children\":[],\"id\":\"8b3e2d71-6c4f-4a90-b5d2-e17f0a9c3b46\",\"type\":\"paragraph\"}],\"schemaVersion\":1}",
         "stepsNotReceived": {
           "453277d4e93ede5c10c1e3606911a74867d62ee38b33d68f87ef52ef472c5f71": {
+            "statedBy": "client"
+          }
+        },
+        "suggestions": {}
+      }
+    }
+  },
+  {
+    "route": "evidence.replay.post",
+    "name": "first-page-interruption",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-evidencije-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "ductus-protocol": "1"
+      },
+      "body": {
+        "documentId": "dokument-izmisljeni-zv-7",
+        "from": 0
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "arrivals": {
+          "1a205129956076e5e105b7ed9a6cd90edb19f7f231453280de3e10368f557a31": {
+            "late": false,
+            "receivedAt": "2026-10-12T08:03:00.000Z"
+          }
+        },
+        "from": 0,
+        "head": {
+          "segmentCount": 1,
+          "segmentHash": "1a205129956076e5e105b7ed9a6cd90edb19f7f231453280de3e10368f557a31"
+        },
+        "next": null,
+        "replayFormat": "ductus-evidence-replay-v1",
+        "resolutions": {},
+        "restores": {},
+        "resumeDocuments": {},
+        "segmentCount": 1,
+        "segments": [
+          "{\"canonicalization\":\"RFC8785-JCS\",\"captureContext\":{\"editorModel\":\"prosemirror\",\"transactionFormat\":\"ductus-edit-steps-v1\"},\"documentId\":\"dokument-izmisljeni-zv-7\",\"events\":[{\"afterDocumentHash\":\"d51563468ff4df2afb2a6f7909c7426108a7e0b1425fa7e6847d71f3e5419d1e\",\"beforeDocumentHash\":\"df89679f4a77a27f4c669a12c443a728423d36f1247b693733c96b455f172535\",\"sequence\":1,\"source\":\"unattributed\",\"steps\":[{\"from\":1,\"slice\":{\"content\":[{\"text\":\"Izmišljeni početak o čaju i šumi. \",\"type\":\"text\"}]},\"stepType\":\"replace\",\"to\":1}],\"touchedNodeIds\":[\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\"]},{\"afterDocumentHash\":\"c4653a345dc2b69e192e1cccc63c6bdaec210c1d806da446d2150bdf38e1111f\",\"beforeDocumentHash\":\"d51563468ff4df2afb2a6f7909c7426108a7e0b1425fa7e6847d71f3e5419d1e\",\"sequence\":2,\"source\":\"unattributed\",\"steps\":[{\"from\":35,\"slice\":{\"content\":[{\"text\":\"Zalijepljeni dio 😀. \",\"type\":\"text\"}]},\"stepType\":\"replace\",\"to\":35},{\"from\":1,\"slice\":{\"content\":[{\"text\":\"Đ: \",\"type\":\"text\"}]},\"stepType\":\"replace\",\"to\":1}],\"touchedNodeIds\":[\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\"]}],\"evidenceProfileId\":\"standard-v1\",\"evidenceSchema\":\"ductus-evidence-segment-v2\",\"finalDocumentHash\":\"c4653a345dc2b69e192e1cccc63c6bdaec210c1d806da446d2150bdf38e1111f\",\"hashAlgorithm\":\"sha256\",\"initialDocumentHash\":\"df89679f4a77a27f4c669a12c443a728423d36f1247b693733c96b455f172535\",\"observedEndedAt\":\"2026-10-12T08:02:00.000Z\",\"observedStartedAt\":\"2026-10-12T08:01:00.000Z\",\"predecessorSegmentHash\":null,\"segmentId\":\"odsjecak-zv-1\",\"sequenceFrom\":1,\"sequenceTo\":2,\"sessionId\":\"sesija-izmisljena-zv-1\"}"
+        ],
+        "sessions": [
+          {
+            "endedAt": "2026-10-12T08:03:00.000Z",
+            "firstIndex": 0,
+            "lastIndex": 0,
+            "number": 1,
+            "startedAt": "2026-10-12T08:03:00.000Z"
+          }
+        ],
+        "startDocument": "{\"nodes\":[{\"children\":[],\"id\":\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\",\"type\":\"paragraph\"},{\"children\":[],\"id\":\"8b3e2d71-6c4f-4a90-b5d2-e17f0a9c3b46\",\"type\":\"paragraph\"}],\"schemaVersion\":1}",
+        "stepsNotReceived": {
+          "1a205129956076e5e105b7ed9a6cd90edb19f7f231453280de3e10368f557a31": {
+            "interruption": {
+              "cause": "offline",
+              "statedBy": "client"
+            },
             "statedBy": "client"
           }
         },
@@ -127053,6 +127229,14 @@
             {
               "previousEndedAt": "2026-11-02T09:30:00.000Z",
               "nextStartedAt": "2026-11-02T09:41:00.000Z"
+            },
+            {
+              "previousEndedAt": "2026-11-02T09:50:00.000Z",
+              "nextStartedAt": "2026-11-02T10:05:00.000Z",
+              "interruption": {
+                "cause": "unclean_close",
+                "statedBy": "client"
+              }
             }
           ]
         }
@@ -278813,6 +278997,155 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000002003"
+      }
+    }
+  },
+  {
+    "route": "work.ai-transfers.get",
+    "name": "none",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-prijenos-0"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000002"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "transfers": []
+      }
+    }
+  },
+  {
+    "route": "work.ai-transfers.get",
+    "name": "known-and-unknown-level",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-prijenos-1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000002"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "transfers": [
+          {
+            "aiTransferId": "00000000-0000-4000-8000-0000000019f1",
+            "transferredAt": "2026-12-31T10:05:00.000Z",
+            "aiLevel": null
+          },
+          {
+            "aiTransferId": "00000000-0000-4000-8000-0000000019f2",
+            "transferredAt": "2026-12-31T10:20:00.000Z",
+            "aiLevel": {
+              "key": "uz_izjavu",
+              "nameHr": "AI uz izjavu"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.ai-transfers.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-003809000002"
+      }
+    }
+  },
+  {
+    "route": "work.ai-transfers.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-nema"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000002"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-003809000003"
+      }
+    }
+  },
+  {
+    "route": "work.ai-transfers.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000002"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-003809000004"
+      }
+    }
+  },
+  {
+    "route": "work.ai-transfers.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000002"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f3809",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
       }
     }
   },

@@ -6,7 +6,9 @@
 -- that knows no mark writes none; (4) the row is a statement of the client,
 -- append only, and no runtime role reaches the table; (5) a row that cannot be
 -- written undoes the commit; (6) the receipt and the revision cannot be removed
--- while the mark stays, and the institution's exit names the table. Every person,
+-- while the mark stays, and the institution's exit names the table; (7) R-143:
+-- the 13-argument acceptance stores what the client says interrupted it, only
+-- with the mark, and a retry must send the same. Every person,
 -- document and text below is invented; the documents are those of the shared
 -- fixture.
 BEGIN;
@@ -90,7 +92,7 @@ SELECT results_eq(
   $$ SELECT attname::text COLLATE "default" FROM pg_attribute
       WHERE attrelid = 'evidence.steps_not_received'::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attnum $$,
   ARRAY['receipt_id', 'evidence_package_id', 'institution_id', 'principal_id', 'document_id', 'revision',
-        'stated_by', 'created_at'], 'no column for a cause, a number of steps or a text');
+        'stated_by', 'created_at', 'interruption_cause'], 'no column for a number of steps, a device or a text');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE')
   AND NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE')
   AND NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'), 'the migration leaves no schema right behind');
@@ -192,6 +194,66 @@ SELECT results_eq(
   $$ VALUES ('evidence.document_revision', 'a'), ('evidence.receipt', 'a') $$,
   'no receipt and no revision is removed while its mark stays');
 SELECT is(pg_temp.marked(), 'doc-a:2,doc-a:3', 'nothing changed');
+
+-- 9. R-143: the cause of the interruption, of the 13-argument acceptance.
+CREATE FUNCTION pg_temp.f13() RETURNS regprocedure LANGUAGE sql STABLE AS $$
+  SELECT 'app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb,jsonb,boolean,text)'::regprocedure
+$$;
+SELECT is((SELECT format('%s|%s|%s|%s|%s', proowner::regrole, prosecdef, provolatile, 'search_path=""' = ANY (proconfig),
+      pronargdefaults) FROM pg_proc WHERE oid = pg_temp.f13()),
+  'ductus_evidence|t|v|t|0', 'the acceptance: evidence owner, SECURITY DEFINER, VOLATILE, empty search_path, no default');
+SELECT is(pg_get_function_result(pg_temp.f13()), pg_get_function_result(pg_temp.f12()),
+  'it returns what the 12-argument acceptance returns');
+SELECT set_eq(
+  $$ SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_identity',
+                                'ductus_evidence', 'ductus_test_stranger', 'public']) r
+      WHERE has_function_privilege(r, pg_temp.f13(), 'EXECUTE') $$,
+  ARRAY['ductus_app', 'ductus_evidence'], 'only the web role executes it; the owner besides');
+SELECT is((SELECT convalidated FROM pg_constraint WHERE conname = 'steps_not_received_interruption_cause_check'
+              AND conrelid = 'evidence.steps_not_received'::regclass), true, 'the check of the cause is validated');
+-- Ana's revision p_n of doc-a on the head p_n - 1, with the mark and the cause.
+CREATE FUNCTION pg_temp.caused(p_request text, p_n integer, p_hash text, p_predecessor text, p_initial text, p_final text,
+  p_mark boolean, p_cause text, p_actor text DEFAULT 'ana', p_column text DEFAULT 'outcome') RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT %I::text FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb, %L::boolean, %L::text)',
+    p_column, 'pkg-a', p_request, p_n - 1, pg_temp.sha(repeat(p_initial, 64)), pg_temp.sha(repeat(p_final, 64)),
+    pg_temp.seg(p_n, p_hash, p_predecessor)::text, repeat(p_hash, 64), 'synthetic://pkg-a/' || p_request,
+    repeat(p_final, 64), p_mark, p_cause))
+$$;
+CREATE FUNCTION pg_temp.four(p_request text, p_mark boolean, p_cause text, p_actor text DEFAULT 'ana',
+  p_column text DEFAULT 'outcome') RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.caused(p_request, 4, '7', '9', 'f', 'd', p_mark, p_cause, p_actor, p_column)
+$$;
+CREATE FUNCTION pg_temp.causes() RETURNS text LANGUAGE sql VOLATILE AS $$
+  SELECT pg_temp.owner_reads($q$ SELECT string_agg(revision || ':' || coalesce(interruption_cause, '-'), ','
+    ORDER BY revision) FROM evidence.steps_not_received WHERE document_id = 'doc-a' $q$)
+$$;
+SELECT is(pg_temp.causes(), '2:-,3:-', 'the 12-argument acceptance states no cause');
+SELECT is(pg_temp.four('no-cause', c.mark, c.cause), 'invalid', c.label)
+FROM (VALUES (false, 'offline', 'a cause without the mark is invalid'),
+             (true, 'crash', 'an unknown cause is invalid'),
+             (true, '', 'an empty cause is invalid')) AS c (mark, cause, label);
+SELECT is(pg_temp.four('no-cause', true, 'crash', 'anon'), 'unauthorized', 'no session is unauthorized before the cause is looked at');
+SELECT is(pg_temp.receipts('no-cause') || ' ' || pg_temp.head(), '0 3', 'none of them leaves a receipt or a revision');
+SELECT is(pg_temp.four('r-4', true, 'offline'), 'reserved', 'a commit with the mark and a cause is accepted');
+SELECT is(pg_temp.causes(), '2:-,3:-,4:offline', 'and the cause is stored beside the mark');
+SELECT is(pg_temp.four('r-4', true, 'offline'), 'duplicate_pending', 'a retry with the same cause returns the receipt');
+SELECT is(pg_temp.four('r-4', true, c.cause), 'idempotency_conflict', c.label)
+FROM (VALUES ('unclean_close', 'a retry with another cause is an idempotency conflict'),
+             (NULL, 'and so is one that states none')) AS c (cause, label);
+SELECT is(pg_temp.four('r-4', true, NULL, 'ana', 'receipt_id'), NULL, 'and returns no receipt');
+SELECT is(pg_temp.send('ana', 'pkg-a', 'r-4', pg_temp.seg(4, '7', '9'), 3, repeat('f', 64), repeat('d', 64), repeat('7', 64), true),
+  'idempotency_conflict', 'a retry through the 12-argument acceptance states none and is one too');
+SELECT is(pg_temp.caused('r-5', 5, '6', '7', 'd', 'e', true, NULL), 'reserved', 'the mark without a cause is accepted');
+SELECT is(pg_temp.caused('r-5', 5, '6', '7', 'd', 'e', true, 'offline'), 'idempotency_conflict',
+  'a retry that adds a cause is an idempotency conflict');
+SELECT is(pg_temp.caused('r-5', 5, '6', '7', 'd', 'e', true, NULL), 'duplicate_pending', 'and the same retry returns the receipt');
+SELECT is(pg_temp.caused('r-6', 6, '5', '6', 'e', 'f', true, 'unclean_close'), 'reserved', 'the other cause is accepted');
+SELECT is(pg_temp.caused('r-7', 7, '4', '5', 'f', 'd', false, NULL), 'reserved', 'and a commit with neither');
+SELECT is(pg_temp.causes(), '2:-,3:-,4:offline,5:-,6:unclean_close', 'each revision keeps its own statement');
+SELECT matches(pg_temp.owner_reads($$ INSERT INTO evidence.steps_not_received
+    SELECT receipt_id, evidence_package_id, institution_id, principal_id, document_id, revision, stated_by, created_at, 'crash'
+      FROM evidence.steps_not_received LIMIT 1 RETURNING 'x' $$), '^23514:', 'the table holds no other cause');
 
 SELECT * FROM finish();
 ROLLBACK;

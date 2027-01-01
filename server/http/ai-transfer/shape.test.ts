@@ -34,3 +34,17 @@ describe("ai transfer contract", () => {
     expect(record.filter((key) => /^(text|content|quote|excerpt)$/i.test(key))).toEqual([]);
   });
 });
+
+describe("ai transfers read contract (R-9)", () => {
+  const get = ROUTES.find((route) => route.id === "work.ai-transfers.get")!;
+
+  it("a transfer is its id, its time and the level, and nothing else", () => {
+    expect(get.access).toBe("owner_or_course_teacher");
+    const body = get.responses.find((response) => response.status === 200)!.body as unknown as {
+      properties: { transfers: { items: { properties: Record<string, unknown> } } };
+    };
+    expect(Object.keys(body.properties)).toEqual(["transfers"]);
+    const item = body.properties.transfers.items.properties;
+    expect(Object.keys(item).sort()).toEqual(["aiLevel", "aiTransferId", "transferredAt"]);
+  });
+});

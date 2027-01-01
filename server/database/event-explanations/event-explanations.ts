@@ -12,7 +12,14 @@
 // The input is checked by the HTTP layer (server/domain/declaration) and again
 // by the database. Refusals are outcomes, never thrown: ZD401 unauthorized,
 // ZD403 not_found (one answer for every refusal, C-23), ZD409 conflict (the
-// trail moved on), ZD422 invalid_input. Anything else is thrown.
+// trail moved on, or a submission of the work stands), ZD422 invalid_input.
+// Anything else is thrown.
+//
+// R-4: what the student explained is part of what they submitted, so while a
+// submission stands nothing is added or replaced; one that was withdrawn or
+// returned for revision no longer stands. The answer is the existing conflict:
+// a new code beside it would break the contract of the route, and the student's
+// page knows from the work itself that it is submitted.
 //
 // ZNAK-BILJESKA-IZVOZ-SRV: the notes beside a sign (event ids paste-sign/...)
 // are the student's alone until the work is submitted; a reader gets the trail
