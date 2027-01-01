@@ -89,12 +89,14 @@ export function renderSpecTemplate(
       [...group.matchAll(/\{(\w+)\}/g)].some((m) => has(m[1]!)) ? group : "",
     )
     .replace(/\{(\w+)\}/g, (_m, key: string) => (has(key) ? full(key) : none(key)));
+  // The fields are still marks here, so only the text of the template is tidied.
   return (
-    dropEmptyFields(marked)
-      // A title that ends in "?" or "!" gets no full stop on top of it.
-      .replace(re(`([${FULL}])(\\.?)`, "g"), (_m, token: string, dot: string) => {
+    tidy(dropEmptyFields(marked))
+      // A value that ends a sentence gets no full stop on top of it, nor a comma a second one.
+      .replace(re(`([${FULL}])([.,]?)`, "g"), (_m, token: string, mark: string) => {
         const value = values[TEMPLATE_KEYS[FULL.indexOf(token)]!]!.trim();
-        return value + (/[?!…]$/.test(value) ? "" : dot);
+        const doubled = mark === "." ? /[.?!…]$/.test(value) : value.endsWith(mark);
+        return value + (mark && doubled ? "" : mark);
       })
   );
 }
@@ -123,7 +125,7 @@ export function withWorkKind(text: string, kind: string): string {
   });
 }
 
-export function tidy(text: string): string {
+function tidy(text: string): string {
   return text
     .replace(/\s+/g, " ")
     .replace(/\s+([.,])/g, "$1")

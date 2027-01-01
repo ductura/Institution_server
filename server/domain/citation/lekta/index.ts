@@ -4,7 +4,7 @@
 // packages carry no template for the citation in the text, so this module prints none. Pure.
 import type { DocumentSourceV5 } from "../../document/index.ts";
 import type { Author, IncompleteSource } from "../index.ts";
-import { namesWorkKind, renderSpecTemplate, tidy, withWorkKind } from "./render.ts";
+import { namesWorkKind, renderSpecTemplate, withWorkKind } from "./render.ts";
 
 export type LektaAuthorFormat = {
   readonly order: "family-first" | "given-first";
@@ -183,7 +183,7 @@ export function specEntry(
   const workKind = source.type === "thesis" ? (source.kindWord ?? "") : "";
   // Without the kind the template would call every thesis what its example was.
   if (source.type === "thesis" && !workKind && namesWorkKind(type.predlozak)) return null;
-  const entry = tidy(renderSpecTemplate(withWorkKind(type.predlozak, workKind), values));
+  const entry = renderSpecTemplate(withWorkKind(type.predlozak, workKind), values);
   if (number === undefined) return entry;
   const marker = spec.numeriranje?.referenceMarker;
   return marker ? `${marker.replace("{n}", String(number))} ${entry}` : null;

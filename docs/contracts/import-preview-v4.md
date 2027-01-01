@@ -123,3 +123,7 @@ Od ugovora API-ja 1.511.0 odgovor ove rute ima i `formattingOmitted: [{ kind, co
 Dio teksta je neprekinut niz istog oblikovanja unutar odlomka, koliko god ga Word razlomio. Izgled se čita kao u Wordu: iz samog teksta, pa stila znaka, stila odlomka i zadanih postavki datoteke; veličina, uvlaka i prijelom broje se samo kad su zadani izravno. Izgled koji naslovu, citatu i poveznici daje njihov stil ne broji se, osim kad stil skriva tekst; u fusnoti se izgled citata broji, jer ondje citata nema. Fusnota ili tablica izostavljena u cijelosti ostaje u `omitted` i njezino se oblikovanje ne broji dvaput.
 
 Na popisu nisu vrsta slova (font), prored i razmaci, izgled tablice (obrubi, boje, stil tablice) i oblik oznake popisa sveden na najbliži.
+
+## Pregledi s oblikom teksta: `work.imports.review-full.post` i `work.imports.preview-full.post` (ED-POB-120-SRV)
+
+`POST /api/v1/works/{documentId}/imports/review-full` i `.../imports/preview-full` (ugovor API-ja 1.526.0): `review-full` je kao `review` (ništa se ne sprema), a `preview-full` kao `preview-lists` (slike se spremaju); ulaz, vrata, granice i greške su isti. `content` je dokument v5 koji uz popise nosi i oblik teksta koji čitač nalazi u DOCX-u: `align` i `indent` odlomka te oznake `strike`, `sup` i `sub`, u oblicima iz [document-schema-v5](document-schema-v5.md) §2 i §3. Polje koje čitač još ne čita ne šalje se. Obje rute javljaju `formattingOmitted`, popis oblikovanja koje sadržaj nema. Starije rute ostaju nepromijenjene: WEB prelazi na nove kad ih njegov uređivač zna prikazati.
