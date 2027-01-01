@@ -9,7 +9,6 @@ const file = {
   pixelWidth: 1,
   pixelHeight: 1,
   createdAt: "now",
-  blurred: false,
 };
 const documentId = "work";
 const assignmentId = "task";
@@ -40,7 +39,7 @@ it.each([true, false])("reads only matching PNG/JPEG from the exact work (own=%s
       { ...file, id: "wrong" },
     ],
   }));
-  const read = vi.fn(async () => ({ bytes: Uint8Array.of(1) }));
+  const read = vi.fn(async () => Uint8Array.of(1));
   const load = workImageLoader(
     { assignmentOfWork: async () => (own ? assignmentId : null), list },
     teacher,
@@ -53,7 +52,7 @@ it.each([true, false])("reads only matching PNG/JPEG from the exact work (own=%s
 });
 
 it("never loads bytes on scope mismatch, refusal, or missing bindings", async () => {
-  const read = vi.fn(async () => ({ bytes: Uint8Array.of(1) }));
+  const read = vi.fn(async () => Uint8Array.of(1));
   const list = vi.fn(async () => ({ status: "not_found" as const }));
   const ports = { list, assignmentOfWork: async () => null };
   // The teacher port answers for exactly the work asked for, or not at all.
@@ -81,33 +80,16 @@ it.each([
       list: async () => ({ status: "read" as const, attachments: [{ ...file, byteSize: 2 }] }),
     },
     teacher,
-    async () => ({ bytes }),
+    async () => bytes,
   );
   expect((await load("session", documentId)(bindings)).size).toBe(kept);
 });
 
 it("reads the images of a work asked for by the label it had before", async () => {
   const list = vi.fn(async () => ({ status: "read" as const, attachments: [file] }));
-  const load = workImageLoader({ assignmentOfWork: async () => null, list }, teacher, async () => ({
-    bytes: Uint8Array.of(1),
-  }));
+  const load = workImageLoader({ assignmentOfWork: async () => null, list }, teacher, async () =>
+    Uint8Array.of(1),
+  );
   expect((await load("session", "label")(bindings)).size).toBe(1);
   expect(list).toHaveBeenCalledWith("session", assignmentId, studentId);
-});
-
-it("gives the export the blurred copy a reader is served, with the hash recorded for the copy", async () => {
-  const copy = { ...file, byteSize: 3, blurred: true };
-  const load = workImageLoader(
-    {
-      assignmentOfWork: async () => null,
-      list: async () => ({ status: "read" as const, attachments: [copy] }),
-    },
-    teacher,
-    async () => ({ bytes: Uint8Array.of(7, 8, 9), servedSha256: "copy" }),
-  );
-  const images = await load("session", documentId)(bindings);
-  expect(images.get("photo")).toEqual({
-    bytes: Uint8Array.of(7, 8, 9),
-    servedSha256: "copy",
-  });
 });

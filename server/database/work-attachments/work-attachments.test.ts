@@ -38,7 +38,6 @@ const ROW = {
   storageRef: "privitci/izmisljeno",
   createdAt: AT,
 };
-const LISTED_ROW = { ...ROW, blurred: false };
 const ATTACHMENT_OUT = { ...ROW, createdAt: AT.toISOString() };
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 
@@ -188,10 +187,10 @@ describe("add", () => {
 
 describe("list", () => {
   it("reads the caller's own list with a null student", async () => {
-    const { port, seen } = fake([LISTED_ROW]);
+    const { port, seen } = fake([ROW]);
     expect(await port.list(TOKEN, ASSIGNMENT, null)).toEqual({
       status: "read",
-      attachments: [{ ...ATTACHMENT_OUT, blurred: false }],
+      attachments: [ATTACHMENT_OUT],
     });
     expect(seen[0]?.sql).toContain("institution.work_attachments(");
     expect(seen[0]?.values).toEqual([ASSIGNMENT, null]);
@@ -211,7 +210,7 @@ describe("list", () => {
 
   it("reads the list of the student a label stands for", async () => {
     const label = "0c8a5a52-6f0e-4c57-9d0e-3c1f5f6f7a81";
-    const { port, seen } = fake([{ id: STUDENT, shown_id: label }], [LISTED_ROW]);
+    const { port, seen } = fake([{ id: STUDENT, shown_id: label }], [ROW]);
     expect(await port.list(TOKEN, ASSIGNMENT, label)).toMatchObject({ status: "read" });
     expect(seen.map(({ values }) => values)).toEqual([
       [ASSIGNMENT, label],
@@ -234,13 +233,13 @@ describe("list", () => {
       status: "unauthorized",
     });
     await expect(
-      fake([{ ...LISTED_ROW, byteSize: 0 }]).port.list(TOKEN, ASSIGNMENT, null),
+      fake([{ ...ROW, byteSize: 0 }]).port.list(TOKEN, ASSIGNMENT, null),
     ).rejects.toThrow("invalid work attachment row");
   });
 });
 
 describe("read", () => {
-  const RECORD_ROW = { ...LISTED_ROW, assignmentId: ASSIGNMENT, studentId: STUDENT };
+  const RECORD_ROW = { ...ROW, assignmentId: ASSIGNMENT, studentId: STUDENT };
 
   it.each([true, false])(
     "reads one attachment with its work (names withheld: %s)",
@@ -250,7 +249,6 @@ describe("read", () => {
         status: "read",
         attachment: {
           ...ATTACHMENT_OUT,
-          blurred: false,
           assignmentId: ASSIGNMENT,
           studentId: STUDENT,
           namesWithheld: withheld,
@@ -281,112 +279,5 @@ describe("read", () => {
     await expect(fake([other]).port.read(TOKEN, ATTACHMENT)).rejects.toThrow(
       "invalid work attachment row",
     );
-  });
-});
-
-// ED-POB-142-SRV: which picture is a blurred copy, and of which original.
-describe("blurred copies", () => {
-  const COPY = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
-  const LINK = { assignmentId: ASSIGNMENT, copyId: COPY, originalId: ATTACHMENT };
-  const ANSWER = { copyId: COPY, originalId: ATTACHMENT, created: true };
-
-  it("says of every attachment whether the file served is such a copy", async () => {
-    const row = { ...ROW, blurred: true, assignmentId: ASSIGNMENT, studentId: STUDENT };
-    expect(await fake([row]).port.list(TOKEN, ASSIGNMENT, null)).toMatchObject({
-      attachments: [{ id: ATTACHMENT, blurred: true }],
-    });
-    expect(await fake([row], [{ withheld: false }]).port.read(TOKEN, ATTACHMENT)).toMatchObject({
-      attachment: { id: ATTACHMENT, blurred: true },
-    });
-  });
-
-  it("throws when the database does not say whether the file is a copy", async () => {
-    const row = { ...ROW, assignmentId: ASSIGNMENT, studentId: STUDENT };
-    await expect(fake([ROW]).port.list(TOKEN, ASSIGNMENT, null)).rejects.toThrow(
-      "invalid work attachment row",
-    );
-    await expect(fake([row], [{ withheld: false }]).port.read(TOKEN, ATTACHMENT)).rejects.toThrow(
-      "invalid work attachment row",
-    );
-  });
-
-  it.each([
-    ["an original the server holds", ATTACHMENT, true],
-    ["an original that stayed on the device", null, true],
-    ["a pair already marked", ATTACHMENT, false],
-  ])("marks a copy of %s", async (_label, originalId, created) => {
-    const { port, seen } = fake([{ copyId: COPY, originalId, created }]);
-    expect(await port.addBlur(TOKEN, { ...LINK, originalId })).toEqual({
-      status: "added",
-      created,
-    });
-    expect(seen).toHaveLength(1);
-    expect(seen[0]?.sql).toContain("institution.add_attachment_blur(");
-    expect(seen[0]?.values).toEqual([ASSIGNMENT, COPY, originalId]);
-  });
-
-  it.each([
-    ["no row", []],
-    ["another copy", [{ ...ANSWER, copyId: ATTACHMENT }]],
-    ["another original", [{ ...ANSWER, originalId: null }]],
-    ["no created flag", [{ copyId: COPY, originalId: ATTACHMENT }]],
-  ])("rolls back on an unconfirmed answer: %s", async (_label, rows) => {
-    const { port, rolledBack } = fake(rows);
-    await expect(port.addBlur(TOKEN, LINK)).rejects.toThrow("unconfirmed work attachment blur");
-    expect(rolledBack()).toBe(1);
-  });
-
-  it.each([
-    ["ZD401", { status: "unauthorized" }],
-    ["ZD403", { status: "not_found" }],
-    ["ZD422", { status: "invalid_input" }],
-  ])("turns %s into an outcome", async (code, outcome) => {
-    expect(await fake(coded(code)).port.addBlur(TOKEN, LINK)).toEqual(outcome);
-  });
-
-  it("answers not_found for a malformed id without asking the database, and throws other errors", async () => {
-    const { port, seen } = fake();
-    for (const change of [{ assignmentId: "zadatak" }, { copyId: "kopija" }, { originalId: "" }]) {
-      expect(await port.addBlur(TOKEN, { ...LINK, ...change })).toEqual({ status: "not_found" });
-    }
-    expect(await port.listBlurs(TOKEN, "zadatak")).toEqual({ status: "not_found" });
-    expect(seen).toHaveLength(0);
-    await expect(fake(coded("40001")).port.addBlur(TOKEN, LINK)).rejects.toThrow("izmišljeno");
-    await expect(fake(coded("40001")).port.listBlurs(TOKEN, ASSIGNMENT)).rejects.toThrow();
-  });
-
-  it("lists the caller's own copies", async () => {
-    const row = {
-      copyId: COPY,
-      originalId: ATTACHMENT,
-      originalInSubmission: true,
-      createdAt: AT,
-    };
-    const device = { ...row, originalId: null, originalInSubmission: false };
-    const { port, seen } = fake([row, device]);
-    const createdAt = AT.toISOString();
-    expect(await port.listBlurs(TOKEN, ASSIGNMENT)).toEqual({
-      status: "read",
-      blurs: [
-        { ...row, createdAt },
-        { ...device, createdAt },
-      ],
-    });
-    expect(seen[0]?.values).toEqual([ASSIGNMENT]);
-    for (const broken of [
-      { ...row, copyId: null },
-      { ...row, originalId: "x" },
-      { ...row, originalInSubmission: null },
-    ]) {
-      await expect(fake([broken]).port.listBlurs(TOKEN, ASSIGNMENT)).rejects.toThrow(
-        "invalid work attachment blur row",
-      );
-    }
-    expect(await fake(coded("ZD401")).port.listBlurs(TOKEN, ASSIGNMENT)).toEqual({
-      status: "unauthorized",
-    });
-    expect(await fake(coded("ZD403")).port.listBlurs(TOKEN, ASSIGNMENT)).toEqual({
-      status: "not_found",
-    });
   });
 });

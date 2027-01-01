@@ -1556,8 +1556,6 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.attachments-svg.post",
       "work.attachments-svg.get",
       "work.attachments-usage.get",
-      "work.attachments-blurs.post",
-      "work.attachments-blurs.get",
     ],
     routes: () =>
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
@@ -2442,8 +2440,6 @@ describe("routes the entry point mounts itself", () => {
       "work.attachments-svg.post",
       "work.attachments-svg.get",
       "work.attachments-usage.get",
-      "work.attachments-blurs.post",
-      "work.attachments-blurs.get",
       "student.research-attachments.post",
       "student.research-attachments.get",
       "student.research-attachment.put",

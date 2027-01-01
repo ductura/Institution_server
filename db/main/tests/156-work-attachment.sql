@@ -125,8 +125,7 @@ SELECT is(substr(pg_temp.ask_as('ductus_identity', 'anon', format(
 -- 4. Append-only, even for the owner role.
 SELECT throws_ok($$ UPDATE institution.work_attachment SET byte_size = 1 $$, 'ZD403', NULL, 'no row is changed');
 SELECT throws_ok($$ DELETE FROM institution.work_attachment $$, 'ZD403', NULL, 'no row is removed');
--- CASCADE: the blurred copies (ED-POB-142-SRV) reference the table.
-SELECT throws_ok($$ TRUNCATE institution.work_attachment CASCADE $$, 'ZD403', NULL, 'the table is not truncated');
+SELECT throws_ok($$ TRUNCATE institution.work_attachment $$, 'ZD403', NULL, 'the table is not truncated');
 
 -- 5. Who reads besides the student: teacher, seminar group teacher, mentor.
 INSERT INTO ref VALUES ('g1', pg_temp.ask('vesna', $$ SELECT institution.create_seminar_group({k1}, 'Grupa 1') $$));

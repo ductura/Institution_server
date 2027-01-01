@@ -10,12 +10,7 @@
 import { randomUUID } from "node:crypto";
 
 import { SLIDES_DOCUMENT_KIND } from "../../../domain/index.ts";
-import {
-  type ExportImages,
-  renderSlidesPptx,
-  type SlidesExportLabels,
-  type SlidesPptx,
-} from "../index.ts";
+import { renderSlidesPptx, type SlidesExportLabels, type SlidesPptx } from "../index.ts";
 
 export const PPTX_TYPE =
   "application/vnd.openxmlformats-officedocument.presentationml.presentation";
@@ -120,7 +115,7 @@ export type SlidesExportInput = {
   /** The exact stored bytes of the text of the revision. */
   readonly body: string;
   /** Stored image bytes by attachment id; each is checked against the SHA-256 in the document. */
-  readonly images: ExportImages;
+  readonly images: ReadonlyMap<string, Uint8Array>;
   readonly labels: SlidesExportLabels;
   readonly format: SlidesExportFormat;
   /** Absent when the deployment has no local converter; a PDF is then unavailable. */

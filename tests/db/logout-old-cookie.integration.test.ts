@@ -2684,19 +2684,6 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
-  // ED-POB-142-SRV: the blurred copies of a student's pictures; a live session that is no student of the work gets 404.
-  "work.attachments-blurs.post": {
-    method: "POST",
-    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/blurs`,
-    body: () => ({ copyAttachmentId: randomUUID(), originalAttachmentId: null }),
-    live: 404,
-  },
-  "work.attachments-blurs.get": {
-    method: "GET",
-    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/blurs`,
-    body: () => undefined,
-    live: 404,
-  },
   // SRV-PRILOZI-ISTR: the research attachments of a work; a live session that is no party to the work gets 404.
   "student.research-attachments.post": {
     method: "POST",

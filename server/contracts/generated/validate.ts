@@ -10759,41 +10759,6 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
-  "work.attachments-blurs.get:params": (() => {
-  const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-  return function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (typeof value['assignmentId'] === 'string') &&
-      local0.test(value['assignmentId']) &&
-      Object.getOwnPropertyNames(value).length === 1
-    )
-  }
-  })(),
-  "work.attachments-blurs.post:params": (() => {
-  const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-  return function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (typeof value['assignmentId'] === 'string') &&
-      local0.test(value['assignmentId']) &&
-      Object.getOwnPropertyNames(value).length === 1
-    )
-  }
-  })(),
-  "work.attachments-blurs.post:body": (() => {
-  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-  return function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (typeof value['copyAttachmentId'] === 'string') &&
-      local0.test(value['copyAttachmentId']) &&
-      (((typeof value['originalAttachmentId'] === 'string') && local1.test(value['originalAttachmentId'])) || ((value['originalAttachmentId'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 2
-    )
-  }
-  })(),
   "work.attachments-svg.get:params": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
