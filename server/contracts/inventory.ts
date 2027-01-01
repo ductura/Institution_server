@@ -2008,6 +2008,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2083:issuecomment-8053547479",
   },
+  // FAK-4-SRV (ED-FAK-02): the citation style of a work from its faculty; Ductus has no such route.
+  "app/api/works/[documentId]/citation-style/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "docs/plan/PLAN.md: FAK-4-SRV",
+  },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
     methods: ["GET"],

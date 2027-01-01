@@ -127,7 +127,12 @@ beforeEach(async () => {
   read.mockReset();
   upload.mockReset();
   format.mockReset().mockResolvedValue(formatOf);
-  formatOf.mockReset().mockResolvedValue({ faculty: null, citationStyle: "fpzg", printVersion: 1 });
+  formatOf.mockReset().mockResolvedValue({
+    faculty: null,
+    citationStyle: "fpzg",
+    workCitationStyle: { id: null, family: null, confirmed: false },
+    printVersion: 1,
+  });
   read.mockResolvedValue({
     status: "found",
     revision: 3,
@@ -233,7 +238,12 @@ it("prints the citations in the style of the submission the export follows, as W
     body: JSON.stringify(document),
     savedAt: SAVED,
   });
-  formatOf.mockResolvedValue({ faculty: null, citationStyle: "ieee", printVersion: 1 });
+  formatOf.mockResolvedValue({
+    faculty: null,
+    citationStyle: "ieee",
+    workCitationStyle: { id: null, family: null, confirmed: false },
+    printVersion: 1,
+  });
   expect((await exportWork({ versionId: "3" })).status).toBe(200);
   expect(format).toHaveBeenCalledWith(TOKEN, "izmisljeni-rad", 3);
   expect(format.mock.invocationCallOrder[0]!).toBeLessThan(read.mock.invocationCallOrder[0]!);
@@ -283,6 +293,7 @@ it("gives the Google document the page of the faculty, as Word has it", async ()
       ],
     },
     citationStyle: "fpzg" as const,
+    workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
   };
   formatOf.mockResolvedValue(shaped);
