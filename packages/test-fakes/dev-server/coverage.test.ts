@@ -976,6 +976,15 @@ const PARAGRAPH_NOTE_STEP: Step = {
     paragraphId: randomUUID(),
   },
 };
+// R-3: a note on one step of the replay.
+const STEP_NOTE_STEP: Step = {
+  ...NOTE_STEP,
+  body: {
+    text: "Bilješka uz korak reprodukcije.",
+    anchor: null,
+    step: { eventId: `step-note/${"0a1b2c3d".repeat(8)}/42/3` },
+  },
+};
 // SRV-PREDANO-2: a teacher's own question for the defence.
 const DEFENCE_QUESTION_STEP: Step = {
   path: `/api/v1/teacher/works/${IDS.document}/defence-questions`,
@@ -2038,6 +2047,32 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/comment-confirmation/confirm",
       as: "nastavnik",
       body: { threadId: "00000000-0000-4000-8000-0000000d4702" },
+    },
+  },
+  // OC-22: the teacher's own thread gets a criterion of the default rubric.
+  "collaboration.comment-criterion.post": {
+    prepare: (state) => {
+      const work = state.works.find((w) => w.documentId === IDS.document)!;
+      state.comments.push({
+        id: "00000000-0000-4000-8000-0000000d2201",
+        threadId: "00000000-0000-4000-8000-0000000d2202",
+        documentId: work.documentId,
+        authorId: IDS.teacher,
+        body: "Komentar uz kriterij.",
+        anchor: null,
+        revision: 1,
+        at: "2026-12-03T10:00:00.000Z",
+        deletedAt: null,
+      });
+    },
+    request: {
+      path: "/api/v1/comment-criteria",
+      as: "nastavnik",
+      body: {
+        criterion: { rubricVersion: 0, criterionId: "sources" },
+        documentId: IDS.document,
+        threadId: "00000000-0000-4000-8000-0000000d2202",
+      },
     },
   },
   // SRV-ED-KOM-VISE-MJESTA: the teacher's thread with a place; the teacher adds a second one.
@@ -5732,7 +5767,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.teacher-notes.get": {
-    before: [NOTE_STEP, PARAGRAPH_NOTE_STEP],
+    before: [NOTE_STEP, PARAGRAPH_NOTE_STEP, STEP_NOTE_STEP],
     request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
   },
   "work.teacher-notes.post": { request: NOTE_STEP },

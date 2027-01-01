@@ -41,6 +41,7 @@ import {
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentConfirmationRouteFor,
+  createCommentCriterionRouteFor,
   createCommentPlaceRouteFor,
   createPlacedCommentRouteFor,
   createSuggestionRoutesFor,
@@ -545,6 +546,16 @@ const SESSION_ROUTES = {
   "collaboration.comment-confirmation.post": {
     path: "/api/v1/comment-confirmation/confirm",
     body: () => ({ threadId: randomUUID() }),
+    live: 404,
+  },
+  // OC-22: a thread that is not the caller's is 404.
+  "collaboration.comment-criterion.post": {
+    path: "/api/v1/comment-criteria",
+    body: () => ({
+      criterion: { rubricVersion: 0, criterionId: "sources" },
+      documentId: randomUUID(),
+      threadId: randomUUID(),
+    }),
     live: 404,
   },
   // SRV-ED-KOM-VISE-MJESTA: a thread that is not the caller's is 404.
@@ -7103,6 +7114,7 @@ const FACTORIES = [
   "createLiveRoutesFor",
   "createCollaborationCommentsRouteFor",
   "createCommentConfirmationRouteFor",
+  "createCommentCriterionRouteFor",
   "createCommentPlaceRouteFor",
   "createPlacedCommentRouteFor",
   "createRevisionRequestsRouteFor",
@@ -7470,6 +7482,7 @@ const MOUNTED = [
   ...createLiveRoutesFor(databases.main),
   createCollaborationCommentsRouteFor(databases.main),
   createCommentConfirmationRouteFor(databases.main),
+  createCommentCriterionRouteFor(databases.main),
   createCommentPlaceRouteFor(databases.main),
   createPlacedCommentRouteFor(databases.main),
   createRevisionRequestsRouteFor(databases.main),

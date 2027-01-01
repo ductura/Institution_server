@@ -8,7 +8,7 @@ const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
   body, anchor, state, created_window AS "createdWindow", deleted_window AS "deletedWindow",
   revision, kind, confirmed, also, suggestion_id AS "suggestionId", suggestion_text AS "suggestionText",
-  suggestion_state AS "suggestionState", place FROM collaboration.list_comments_v3($1)`;
+  suggestion_state AS "suggestionState", place, criterion FROM collaboration.list_comments_v4($1)`;
 // INT-15-SRV: every new thread names a revision (the teacher must, the
 // student may); the RPC checks that it exists and that the caller may read it.
 const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, $4) AS id";
@@ -353,6 +353,9 @@ export async function execute(
         // ED-OGL-18-MJESTO-SRV (20261227280000): the title or the node the
         // thread stands on, on the opening comment; its anchor is then null.
         place: row.place ?? null,
+        // OC-22 (20270102030000): the linked rubric criterion, on the opening
+        // comment; null for a student who does not read it in the rubric.
+        criterion: row.criterion ?? null,
         // ED-D-PRIJEDLOG-SRV (20261221710000): the suggestion written with the
         // thread, on the opening comment; also after the student decided it.
         suggestion:
