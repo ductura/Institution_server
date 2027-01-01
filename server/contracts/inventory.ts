@@ -593,11 +593,6 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: STUDENT_SUBMISSION_SOURCE,
   },
-  // R-146: a source left out, reported after the submission.
-  "app/api/student/source-self-reports/route.ts": {
-    methods: ["POST"],
-    source: "ductura/.github plan R-146 (3-R08, 3-R28)",
-  },
   // ED-POB-26-SRV (document-schema-v5.md 2.12): the same list with the records of v5; Ductus has no such routes.
   "app/api/student/assignments/[assignmentId]/source-records/route.ts": {
     methods: ["GET"],

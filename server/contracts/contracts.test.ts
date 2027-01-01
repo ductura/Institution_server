@@ -143,7 +143,6 @@ describe("route inventory", () => {
       "student.submission-confirmation-code.get: app/api/student/assignments/[assignmentId]/submission/confirmation-code/route.ts is not in the inventory",
       "student.submission-notes.get: app/api/student/assignments/[assignmentId]/submission-notes/route.ts is not in the inventory",
       "student.submission-notes.post: app/api/student/submission-notes/route.ts is not in the inventory",
-      "student.source-self-reports.post: app/api/student/source-self-reports/route.ts is not in the inventory",
       "student.archive.get: app/api/student/archive/route.ts is not in the inventory",
       "student.work-sources.get: app/api/student/assignments/[assignmentId]/sources/route.ts is not in the inventory",
       "student.work-sources.put: app/api/student/assignments/[assignmentId]/sources/[sourceId]/route.ts is not in the inventory",

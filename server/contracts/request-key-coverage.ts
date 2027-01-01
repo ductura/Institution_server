@@ -35,7 +35,6 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["teacher.assessment-publications.post", "409"],
   ["work.milestone-plan.add.post", "409"],
   ["student.submission-notes.post", "422"],
-  ["student.source-self-reports.post", "409"],
   ["student.source-proofs.post", "422"],
   ["work.origin-changes.post", "422"],
   ["work.imports.post", "422"],

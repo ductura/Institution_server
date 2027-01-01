@@ -96,7 +96,7 @@ describe("student notes over the caller's transaction", () => {
       notes: [NOTE, { ...NOTE, id: second.id }],
     });
     expect(query).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("FROM app.submission_notes($1::uuid)"),
+      expect.stringContaining("FROM app.submission_notes($1::uuid) ORDER BY created_at, id"),
       [ASSIGNMENT],
     );
     await expect(fixture([]).notes.read(TOKEN, ASSIGNMENT)).resolves.toEqual({
@@ -171,69 +171,6 @@ describe("student notes over the caller's transaction", () => {
     const { notes, finish } = fixture(rows);
     await expect(notes.add(TOKEN, { assignmentId: ASSIGNMENT, text: NOTE.text })).rejects.toThrow();
     expect(finish).toHaveBeenCalledExactlyOnceWith("rollback");
-  });
-
-  it("R-146: only the note that is a self-report carries the submitted revision", async () => {
-    const { notes, query } = fixture([
-      { ...ROW, revision: null },
-      { ...ROW, revision: "4" },
-    ]);
-    await expect(notes.read(TOKEN, ASSIGNMENT)).resolves.toEqual({
-      status: "read",
-      notes: [NOTE, { ...NOTE, selfReport: { revision: 4 } }],
-    });
-    expect(query.mock.calls[0]![0]).toContain("JOIN app.source_self_reports($1::uuid)");
-  });
-
-  it.each([
-    [undefined, null],
-    [KEY.toUpperCase(), KEY],
-  ])("R-146: records a self-report with the request key %s", async (requestKey, sent) => {
-    const { notes, query, finish } = fixture([{ ...ROW, revision: "4" }]);
-    const body = { assignmentId: ASSIGNMENT, text: NOTE.text };
-    await expect(
-      notes.report(TOKEN, requestKey === undefined ? body : { ...body, requestKey }),
-    ).resolves.toEqual({ status: "added", note: { ...NOTE, selfReport: { revision: 4 } } });
-    expect(query).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("app.add_source_self_report($1::uuid, $2::uuid, $3::text)"),
-      [ASSIGNMENT, sent, NOTE.text],
-    );
-    expect(finish).toHaveBeenCalledExactlyOnceWith("commit");
-  });
-
-  it.each([
-    ["ZD401", "unauthorized"],
-    ["ZD403", "not_found"],
-    ["ZD409", "conflict"],
-    ["ZD410", "work_not_submitted"],
-    ["ZD422", "invalid_input"],
-  ])("R-146: maps self-report refusal %s after rollback", async (code, status) => {
-    const { notes, query, finish } = fixture();
-    query.mockRejectedValue({ code });
-    const body = { assignmentId: ASSIGNMENT, text: NOTE.text };
-    await expect(notes.report(TOKEN, body)).resolves.toEqual({ status });
-    expect(finish).toHaveBeenCalledExactlyOnceWith("rollback");
-  });
-
-  it.each([
-    ["no row", []],
-    ["another text", [{ ...ROW, text: "Drugi izvor", revision: "4" }]],
-    ["no revision", [ROW]],
-    ["a revision that is not a number", [{ ...ROW, revision: "x" }]],
-    ["revision 0", [{ ...ROW, revision: "0" }]],
-  ])("R-146: rolls back a self-report with %s", async (_label, rows) => {
-    const { notes, finish } = fixture(rows);
-    const body = { assignmentId: ASSIGNMENT, text: NOTE.text };
-    await expect(notes.report(TOKEN, body)).rejects.toThrow();
-    expect(finish).toHaveBeenCalledExactlyOnceWith("rollback");
-  });
-
-  it("R-146: refuses an empty self-report before the database call", async () => {
-    const { notes, query } = fixture();
-    await expect(notes.report(TOKEN, { assignmentId: ASSIGNMENT, text: " " })).resolves.toEqual({
-      status: "invalid_input",
-    });
-    expect(query).not.toHaveBeenCalled();
   });
 
   it("rejects the whole read when one row is malformed", async () => {

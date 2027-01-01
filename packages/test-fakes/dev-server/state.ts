@@ -253,11 +253,10 @@ export type SourceProof = {
   readonly image: Buffer;
 };
 
-export type SubmissionNote =
-  Operations["student.submission-notes.get"]["success"]["body"]["notes"][number] & {
-    readonly assignmentId: string;
-    readonly studentId: string;
-  };
+type SubmissionNote = Operations["student.submission-notes.post"]["success"]["body"] & {
+  readonly assignmentId: string;
+  readonly studentId: string;
+};
 
 /** An empty document of one paragraph, as base64 of its JSON bytes. */
 export const EMPTY_DOCUMENT = Buffer.from(
