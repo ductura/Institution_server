@@ -421,13 +421,13 @@ describe("PUT: the order before the body", () => {
       '{"nodes":[{"children":[],"id":"11111111-1111-4111-8111-000000000001","type":"paragraph"}],' +
       '"schemaVersion":5,"sources":[{"id":"cccccccc-cccc-4ccc-8ccc-000000000001",' +
       '"title":"Podaci","type":"SOURCE"}]}';
-    const put = (type: string) =>
+    const put = (type: string, source = text) =>
       send(
         raw(
           "PUT",
           PATH("rad"),
           headers.filter(([k]) => k !== "content-length"),
-          text.replace("SOURCE", type),
+          source.replace("SOURCE", type),
         ),
       );
     const refused = await put("map");
@@ -436,6 +436,10 @@ describe("PUT: the order before the body", () => {
     expect(calls.filter((c) => c[0] === "publish")).toEqual([]);
     // The same document with an added type goes on to the port.
     await put("dataset");
+    expect(calls.filter((c) => c[0] === "publish")).toHaveLength(1);
+    // A valid document with a field the web does not read yet (`archiveUrl`) does not.
+    const archived = text.replace('{"id":"c', '{"archiveUrl":"https://arhiva.invalid/a","id":"c');
+    expect((await put("web", archived)).status).toBe(422);
     expect(calls.filter((c) => c[0] === "publish")).toHaveLength(1);
   });
 
