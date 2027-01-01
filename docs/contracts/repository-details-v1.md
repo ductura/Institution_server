@@ -53,7 +53,7 @@ ED-NOV-02-SRV. Student uz mentorirani završni, diplomski ili doktorski rad spre
 
 ## Paket za repozitorij, druga inačica
 
-`GET /api/v1/works/{documentId}/repository-package/v2` (`work.repository-package-second.get`, API 1.601.0) vraća paket obranjenog rada kao `work.repository-package.get`, uz ove razlike; prva inačica ostaje ista.
+`GET /api/v1/works/{documentId}/repository-package/v2` (`work.repository-package-second.get`, API 1.600.0) vraća paket obranjenog rada kao `work.repository-package.get`, uz ove razlike; prva inačica ostaje ista.
 
 - `metadata.language` je odabrani jezik rada. `title`, `subject` i `description` su naslov, ključne riječi i sažetak na tom jeziku. Dok ih nema, naslov i opis dolaze iz odobrene teme (ili naslova rada), a `subject` je prazan. `description` ima do 5000 znakova.
 - `details` je cijeli zapis studenta, sa svim jezicima, financiranjem, izjavom i otvorenošću. Zamjenjuje polje `licence`.
