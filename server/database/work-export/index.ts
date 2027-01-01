@@ -14,6 +14,12 @@ export {
   type WorkExportFormatReader,
 } from "./format.ts";
 export {
+  createWorkCitationStyleWriter,
+  createWorkFacultyStyleReader,
+  type WorkCitationStyleWriter,
+  type WorkFacultyStyleReader,
+} from "./citation-style.ts";
+export {
   createWorkExportRulesStateReader,
   type WorkExportRulesState,
   type WorkExportRulesStateReader,

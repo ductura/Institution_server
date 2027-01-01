@@ -54,3 +54,11 @@ export {
 } from "./format.ts";
 export { THREE_LINES, tableLinesOf, type TableLines } from "./table-lines.ts";
 export { WHOLE_TABLES, tableWholeOf, type TableWhole } from "./table-whole.ts";
+// FAK-4-SRV: the citation style of a work from its faculty.
+export {
+  LEKTA_CITATION_SPECS,
+  lektaCitationStyleOf,
+  workCitationStyleOf,
+  type LektaCitationSpec,
+  type WorkCitationStyle,
+} from "./citation-style.ts";

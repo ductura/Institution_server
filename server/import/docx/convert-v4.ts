@@ -713,7 +713,7 @@ export function convertDocumentV4(
     for (const node of pending.splice(0)) emit(node, jsonBytes(node));
   };
 
-  const listed = lists ? createLists(parts.numbering) : undefined;
+  const listed = lists ? createLists(parts.numbering, !narrow) : undefined;
   const sink: V4Sink = {
     omit,
     ...(listed === undefined ? {} : { lists: listed }),

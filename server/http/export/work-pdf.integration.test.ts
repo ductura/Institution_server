@@ -82,6 +82,8 @@ function sourceReader(
         expect(args).toEqual(["demo-work", "s1"]);
         return [{ printVersion: 1 }];
       }
+      if (sql.includes("app.work_chosen_citation_style("))
+        return [{ outcome: "found", style: "ieee", own: null }];
       expect(args).toEqual(["demo-work"]);
       // The style of the citations, as a teacher reads it; the student's is in format.test.ts.
       if (sql.includes("app.work_submission_citation_styles("))
@@ -122,6 +124,7 @@ it("uses the owner's assignment profile for saved and submitted work", async () 
     kind: "submitted",
     faculty: { profileId: "agr-diplomski" },
     citationStyle: "apa",
+    workCitationStyle: { id: null, family: "ieee", confirmed: true },
   });
 });
 
@@ -187,6 +190,7 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       student: "Demo Student",
       faculty: null,
       citationStyle: "fpzg",
+      workCitationStyle: { id: null, family: null, confirmed: false },
       printVersion: 1,
     };
   });
@@ -277,6 +281,8 @@ function teacherReader(
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
     if (sql.includes("app.work_citation_style(")) return [{ style }];
+    if (sql.includes("app.work_chosen_citation_style("))
+      return [{ outcome: "found", style: null, own: null }];
     expect(sql).toContain("app.work_export_format(");
     return [{ outcome: "found", mode: "free", profileId: null }];
   }
@@ -302,6 +308,7 @@ it("gives the teacher the stored version, without a name", async () => {
     student: "",
     faculty: null,
     citationStyle: "apa",
+    workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
   });
 });
@@ -418,6 +425,7 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
           student: "Demo Student",
           faculty: null,
           citationStyle: "apa",
+          workCitationStyle: { id: null, family: null, confirmed: false },
           printVersion: 1,
         },
   );
@@ -480,6 +488,7 @@ it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB
     faculty: null,
     citationStyle: "apa",
     printVersion: 1,
+    workCitationStyle: { id: null, family: null, confirmed: false },
   }));
   const convert = vi.fn(async (_docx: Buffer) => PDF);
   const running = await startServer({
