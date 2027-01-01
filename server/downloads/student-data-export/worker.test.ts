@@ -223,7 +223,10 @@ describe("createStudentDataExportJobWorker with own exports", () => {
       ownToPrepare: vi.fn(async () => ({ status: "ok" as const, exportIds: [EXPORT_OWN] })),
       ownReads: vi.fn(async () => ({
         status: "ok" as const,
-        reads: { works: [], submissionDocuments: [], declarations: [], keys: [] },
+        reads: {
+          ...{ works: [], submissionDocuments: [], declarations: [], keys: [] },
+          ...NOTHING_ELSE,
+        },
       })),
       markOwnReady: vi.fn(async () => ({ status: "ok" as const, expiresAt: EXPIRES })),
       ...overrides,
@@ -234,7 +237,9 @@ describe("createStudentDataExportJobWorker with own exports", () => {
     convertPdf: null,
     readme: "Izmišljena obavijest.",
     notPrinted: "Izmišljena oznaka.",
+    files: null,
   };
+  const NOTHING_ELSE = { pictures: [], drawings: [], researchAttachments: [], versions: [] };
 
   it("prepares, stores and marks ready an own export without a delivery channel", async () => {
     const own = ownPort();
@@ -321,6 +326,7 @@ describe("createStudentDataExportJobWorker with own exports", () => {
           ],
           declarations: [],
           keys: [],
+          ...NOTHING_ELSE,
         },
       })),
     });
