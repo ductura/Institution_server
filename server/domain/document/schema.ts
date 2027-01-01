@@ -1396,6 +1396,8 @@ export type HeadingNodeV5 = {
   section?: DocumentSection;
   /** The chapter is an appendix (v5 §2.29); only on level 1. */
   appendix?: true;
+  /** The chapter and its subheadings have no number (v5 §2.37); only on level 1, never an appendix. */
+  unnumbered?: true;
   children: (TextNodeV5 | HardBreakNode | FieldNode)[];
 };
 export type BulletItemNodeV5 = {
