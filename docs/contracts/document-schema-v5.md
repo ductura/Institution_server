@@ -470,7 +470,7 @@ Tri izborna polja na `codeBlock`. Bez njih zapis i otisci ostaju isti; u v4 i na
 - Raspon `origin` ne mora odgovarati broju redaka bloka.
 - Usporedba su susjedni blokovi `before` pa `after`. Dodani i uklonjeni retci računaju se iz teksta i ne spremaju se.
 - U izvozu natpis dobiva npr. „ (Poslije; zbroj.py, redci 10–12)”. Istaknuti redak u DOCX-u i ODT-u ima crtu slijeva i sivu podlogu, a u PDF-u oznaku `> ` na početku, pa se vidi i u crno-bijelom ispisu.
-- Korak koji mijenja polja bloka ne nosi njegov tekst, pa gornju granicu `highlightLines` provjerava nastali dokument. Zlatni primjer brisanja bloka s ovim poljima: `server/external/storage/edit-steps-removed-range-golden.json`.
+- Isječak koraka nosi samo dio teksta bloka ili ništa od njega, pa gornju granicu `highlightLines` provjerava nastali dokument. Zlatni primjer brisanja bloka s ovim poljima: `server/external/storage/edit-steps-removed-range-golden.json`.
 
 ## 3. Oznake teksta koje dodaje v5
 

@@ -171,6 +171,8 @@ export function validateDocumentV5(doc: unknown): V5ValidationOutcome {
 export function validateRichDocument(
   doc: unknown,
   version: RichSchemaVersion,
+  /** `partialText`: the blocks of a slice, whose text does not bound `highlightLines`. */
+  { partialText = false }: { partialText?: boolean } = {},
 ): RichValidationOutcome {
   if (!isPlainObject(doc)) {
     return { ok: false, errors: [{ path: "$", code: "DOCUMENT_NOT_OBJECT" }] };
@@ -196,7 +198,7 @@ export function validateRichDocument(
   const seenIds = new Set<string>();
   const nodes: DocumentNodeV5[] = [];
   Array.from(doc.nodes).forEach((raw, index) => {
-    const node = validateBlock(raw, `$.nodes[${index}]`, version, seenIds, errors);
+    const node = validateBlock(raw, `$.nodes[${index}]`, version, seenIds, errors, partialText);
     if (node) nodes.push(node);
   });
   if (errors.length > 0) {
@@ -215,6 +217,7 @@ function validateBlock(
   version: RichSchemaVersion,
   seenIds: Set<string>,
   errors: ValidationError[],
+  partialText = false,
 ): DocumentNodeV5 | null {
   if (!isPlainObject(raw)) {
     errors.push({ path, code: "NODE_NOT_OBJECT" });
@@ -332,10 +335,12 @@ function validateBlock(
       ? validateCodeExtras(
           raw,
           path,
-          (children as TextNodeV4[])
-            .map((child) => child.text)
-            .join("")
-            .split("\n").length,
+          partialText
+            ? Number.MAX_SAFE_INTEGER
+            : (children as TextNodeV4[])
+                .map((child) => child.text)
+                .join("")
+                .split("\n").length,
           errors,
         )
       : {};
