@@ -265,6 +265,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
@@ -5621,6 +5622,17 @@ const SESSION_ROUTES = {
     body: () => ({ reason: "Izmišljeni razlog." }),
     live: 403,
   },
+  "institution.withheld-items.get": {
+    method: "GET",
+    path: `/api/v1/institution/legal-holds/${randomUUID()}/withheld-items`,
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.withheld-items.post": {
+    path: `/api/v1/institution/legal-holds/${randomUUID()}/withheld-items`,
+    body: () => ({ itemType: "private_note", basis: "student_privacy", itemDate: "2026-12-01" }),
+    live: 403,
+  },
   // ARH-D2: a live session has no such work (404) and reads its own empty lists (200); it is no
   // administrator of the institution, so the decisions are 403 (ZD403 before the lookup).
   "student.work-trash.post": {
@@ -7099,6 +7111,7 @@ const FACTORIES = [
   "createDeadlineExtensionRoutesFor",
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
+  "createWithheldItemRoutesFor",
   "createWorkDeletionRoutesFor",
   "createInstitutionLegalAddendumRoutesFor",
   "createStudentDataExportRoutesFor",
@@ -7507,6 +7520,7 @@ const MOUNTED = [
   ...createDeadlineExtensionRoutesFor(databases.main),
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
+  ...createWithheldItemRoutesFor(databases.main),
   ...createWorkDeletionRoutesFor(databases.main),
   ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),

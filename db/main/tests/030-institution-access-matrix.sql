@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12357);
+SELECT plan(12365);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2874,6 +2874,19 @@ FROM (VALUES
   ('ductus_auth', '42501: permission denied for schema app'),
   ('ductus_retention', 'false')
 ) AS c (role, result);
+-- R-152: the withheld items of a legal hold. The table has forced RLS and only
+-- its owner reaches it; the web role runs the two administrator RPCs. The rest
+-- is in 573-withheld-item.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),
+  'R-152: withheld_item has forced RLS and no privilege outside its owner')
+  FROM pg_class c WHERE c.oid = 'evidence.withheld_item'::regclass;
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.withheld_items(gen_random_uuid())'), c.result,
+  format('R-152: %s lists the withheld items of an unknown hold: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'ZD404: not found'), ('lea', 'ZD404: not found'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-1307 (M10.5): the export of a student's own data. Both tables have
 -- forced RLS and only their owner reaches them; no application role runs the
 -- operator's clerk procedures; the fixture has no clerk, so nobody requests,
@@ -6945,6 +6958,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.record_institution_announcement_emails(uuid,integer)'),
   -- ARH-S9b: actor-level cases are in 451-request-key-records.sql.
   ('app.place_legal_hold_with_key(uuid,text,text,text)'),
+  -- R-152: the withheld items of a legal hold.
+  ('app.record_withheld_item(uuid,text,text,date,uuid)'), ('app.withheld_items(uuid)'),
   ('app.publish_thesis_form_with_key(uuid,text,text,text[],boolean)'),
   ('app.open_practice_placement_with_key(uuid,uuid,text,date,date)'),
   ('app.add_practice_entry_with_key(uuid,uuid,date,numeric,text,uuid)'),

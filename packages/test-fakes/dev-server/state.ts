@@ -467,6 +467,11 @@ export type State = {
   })[];
   /** SRV-1306: the institution's legal holds, oldest first. */
   legalHolds: Operations["institution.legal-holds.get"]["success"]["body"]["holds"];
+  /** The withheld items (R-152) by hold id. */
+  withheldItems: Map<
+    string,
+    Operations["institution.withheld-items.get"]["success"]["body"]["items"]
+  >;
   /** ARH-D3: the institution's legal addendum, every version with its text, oldest first. */
   legalAddenda: FakeAddendumVersion[];
   /** SRV-1308: the clerks of the registry office (account ids); the fake's clerk is the account without a role. */
@@ -898,6 +903,7 @@ export function createState(
     deadlineExtensions: [],
     lateExceptions: [],
     legalHolds: [],
+    withheldItems: new Map(),
     legalAddenda: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],

@@ -459,6 +459,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'research_attachment_version', '030-institution-access-matrix.sql'),
     ('institution', 'work_drawing', '030-institution-access-matrix.sql'),
     ('institution', 'work_drawing_version', '030-institution-access-matrix.sql'),
+    ('evidence', 'withheld_item', '030-institution-access-matrix.sql'),
     ('evidence', 'work_deletion_event', '427-draft-trash-work-deletion.sql'),
     ('evidence', 'work_deletion_request', '427-draft-trash-work-deletion.sql'),
     ('evidence', 'work_drawing_record', '408-work-drawing.sql'),
@@ -521,7 +522,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 425, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 426, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

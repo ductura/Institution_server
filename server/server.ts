@@ -240,6 +240,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWithheldItemRoutesFor,
   createWorkDeletionRoutesFor,
   createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
@@ -1282,6 +1283,7 @@ async function main(): Promise<void> {
       ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
+      ...createWithheldItemRoutesFor(databases.main),
       ...createWorkDeletionRoutesFor(databases.main),
       // ARH-D3: the institution's legal addendum.
       ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),

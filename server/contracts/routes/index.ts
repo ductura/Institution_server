@@ -870,6 +870,7 @@ export {
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
+export { withheldItemRoutes } from "./withheld-item.ts";
 export { workDeletionRoutes } from "./work-deletion.ts";
 export {
   institutionLegalAddendumRoutes,

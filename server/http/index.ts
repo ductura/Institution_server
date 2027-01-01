@@ -755,6 +755,7 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export { createWithheldItemRoutes, createWithheldItemRoutesFor } from "./withheld-item/index.ts";
 export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
 export {
   createInstitutionLegalAddendumRoutes,

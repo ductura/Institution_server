@@ -44,6 +44,7 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["work.ai-transfer.post", "422"],
   ["addin.records.post", "422"],
   ["institution.legal-holds.post", "422"],
+  ["institution.withheld-items.post", "409"],
   ["institution.thesis-forms.post", "409"],
   ["practice.placements.post", "422"],
   ["practice.entries.post", "409"],
