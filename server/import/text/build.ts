@@ -46,6 +46,15 @@ const LINK_PATTERN = /^(?:https?:\/\/|mailto:)[\u0021-\u007e]+$/;
 const MAX_LINK_LENGTH = 2048;
 const CODE_LANGUAGE_ALIASES: ReadonlyMap<string, CodeLanguage> = new Map([
   ["js", "javascript"],
+  ["ts", "typescript"],
+  ["c#", "csharp"],
+  ["cs", "csharp"],
+  ["sh", "bash"],
+  ["shell", "bash"],
+  ["golang", "go"],
+  ["rs", "rust"],
+  ["kt", "kotlin"],
+  ["asm", "assembly"],
   ["py", "python"],
   ["python3", "python"],
   ["htm", "html"],
