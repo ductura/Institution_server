@@ -704,7 +704,7 @@ export const SERVER_SOURCES: Readonly<
   },
   // SRV-1809 (Ductus#2059 c.7208831876, evidence-segment-v4 step 3): the record of a transfer from an answer of the assistant; Ductus has no such route.
   "app/api/works/[documentId]/ai-transfers/route.ts": {
-    methods: ["POST"],
+    methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7208831876",
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV (Ductus#2052 c.7092390512, P-1, rule 13): the student's explanation of a finding; Ductus has no such route.
