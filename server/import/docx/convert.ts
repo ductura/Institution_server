@@ -17,6 +17,7 @@ import {
   type InlineNode,
   isForbiddenCodePoint,
   type ListLevelV5,
+  type BlockLayout,
   type Mark,
   MAX_PARAGRAPH_INDENT,
   type ParagraphAlignment,
@@ -28,6 +29,7 @@ import {
 import type { ImportTraceV1 } from "../../contracts/index.ts";
 
 import type { Formatting, FormattingKind } from "./formatting.ts";
+import { paragraphLookOf, type OwnStyles } from "./paragraph-styles.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 export const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -202,6 +204,8 @@ export type V4Sink = {
   readonly formatting?: Formatting;
   /** The paragraphs of this sink keep `align` and `indent` (the body of document v5). */
   readonly layout?: boolean;
+  /** The student's own styles of the file (paragraph-styles.ts); only with `layout`. */
+  readonly ownStyles?: OwnStyles;
   /** For a published answer that has no `strike`, `sup` or `sub`: they are counted instead. */
   readonly narrow?: boolean;
   /** Set where the text is read for a footnote, which has no blocks. */
@@ -443,6 +447,9 @@ export function blockKind(paragraph: XmlElement, styles: Map<string, StyleInfo>)
 export type ParagraphLayout = {
   readonly align?: ParagraphAlignment;
   readonly indent?: ParagraphIndent;
+  /** The id of the paragraph's own style, and what it sets over it (v5 §2.24). */
+  readonly style?: string;
+  readonly layout?: BlockLayout;
 };
 
 const ALIGNMENTS: ReadonlyMap<string, ParagraphAlignment> = new Map([
@@ -461,6 +468,15 @@ const INDENT_TWIPS = 360;
  * style's are not taken, so the look a file gets from its styles is not frozen into the text.
  * An indent is taken only when it is whole steps of the left side and nothing else.
  */
+function directLookOf(pPr: XmlElement | undefined): ParagraphLayout {
+  const { align, indent, layout } = paragraphLookOf(pPr);
+  return {
+    ...(align === undefined ? {} : { align }),
+    ...(indent === undefined ? {} : { indent }),
+    ...(layout === undefined ? {} : { layout }),
+  };
+}
+
 function layoutOf(pPr: XmlElement | undefined): ParagraphLayout {
   if (pPr === undefined) return {};
   const align = ALIGNMENTS.get(valOf(childW(pPr, "jc")) ?? "");
@@ -486,15 +502,26 @@ function readParagraph(paragraph: XmlElement, context: Context): void {
   const kind = blockKind(paragraph, context.styles);
   const formatting = context.v4?.formatting;
   const pPr = formatting === undefined ? undefined : childW(paragraph, "pPr");
-  formatting?.open(pPr, kind, context.v4?.footnote);
+  const named = valOf(pPr === undefined ? undefined : childW(pPr, "pStyle"));
+  // A heading, a list item and a quote have their look from the document's type, not from a style.
+  const own =
+    context.v4?.layout === true && kind.kind === "paragraph"
+      ? context.v4.ownStyles?.of(named)
+      : undefined;
+  formatting?.open(pPr, kind, context.v4?.footnote, own);
   delete context.ownNumber;
   collectRuns(paragraph, context, runs);
   if (kind.kind === "heading") dropOwnNumber(context, runs);
   if (context.v4 !== undefined) {
     const listed = context.v4.lists?.(paragraph, kind, context.styles) ?? kind;
     // Only a paragraph of the body keeps its own alignment and indent (document v5).
+    // Over a style every key the paragraph sets counts, also one that takes the style's away.
     const layout =
-      context.v4.layout === true && listed.kind === "paragraph" ? layoutOf(pPr) : undefined;
+      context.v4.layout === true && listed.kind === "paragraph"
+        ? own === undefined
+          ? layoutOf(pPr)
+          : { style: own.id, ...directLookOf(pPr) }
+        : undefined;
     formatting?.paragraph(pPr, runs, layout);
     context.v4.paragraph(listed, runs, layout);
     return;

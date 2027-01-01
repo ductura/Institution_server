@@ -45,6 +45,7 @@ import {
   type TextNodeV4,
   TextOutOfBounds,
   validateDocumentV4,
+  type ParagraphStyle,
 } from "../../domain/index.ts";
 import {
   IMPORT_OMITTED_KINDS_V2,
@@ -78,6 +79,7 @@ import {
   type Place,
 } from "./formatting.ts";
 import { createListRun, createLists } from "./numbering.ts";
+import { createOwnStyles } from "./paragraph-styles.ts";
 import { MATH_NS, ommlToTex } from "./omml-to-tex.ts";
 import { IMPORT_IMAGE_MAX_BYTES, type DocxParts, type DocxImagePart } from "./package.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
@@ -112,6 +114,8 @@ export type ConvertedV4 = {
   readonly nodes: DocumentNodeV5[];
   readonly traces: ImportTraceV1[];
   readonly omitted: ImportOmittedV2[];
+  /** The student's own styles (v5 §2.24); read only for the full answer with lists, else empty. */
+  readonly paragraphStyles: ParagraphStyle[];
   /** The formatting left out here and by the import, by kind; only counted with `lists`, else empty. */
   readonly formattingOmitted: FormattingOmitted[];
 };
@@ -714,6 +718,7 @@ export function convertDocumentV4(
   };
 
   const listed = lists ? createLists(parts.numbering) : undefined;
+  const ownStyles = lists && !narrow ? createOwnStyles(parts.styles, uuid) : undefined;
   const sink: V4Sink = {
     omit,
     ...(listed === undefined ? {} : { lists: listed }),
@@ -726,6 +731,7 @@ export function convertDocumentV4(
         runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
       ),
     layout: lists && !narrow,
+    ...(ownStyles === undefined ? {} : { ownStyles }),
     narrow,
     paragraph: (kind, runs, layout) => {
       formatting?.text(kind, runs, "body");
@@ -800,6 +806,7 @@ export function convertDocumentV4(
     if (parts.headersFooters > 0) counts.set("headerFooter", parts.headersFooters);
     return {
       nodes: blocks,
+      paragraphStyles: ownStyles?.all() ?? [],
       traces: walked.traces,
       omitted: IMPORT_OMITTED_KINDS_V2.filter((kind) => counts.has(kind)).map((omittedKind) => ({
         omittedKind,

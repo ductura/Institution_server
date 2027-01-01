@@ -148,10 +148,30 @@ const paragraph = closed({
   align: Type.Optional(literalsOf(["left", "center", "right", "justify"])),
   indent: Type.Optional(integer(0, 5)),
   layout,
+  style: Type.Optional(NodeId),
   definition: Type.Optional(literalsOf(["term", "description"])),
   children: inline,
 });
 const listItem = { id: NodeId, level: Type.Optional(integer(0, 8)), layout, children: inline };
+
+// ED-POB-117-SRV: the custom paragraph styles of the DOCX (document-schema-v5.md §2.24).
+const paragraphStyle = closed({
+  id: NodeId,
+  name: Type.String({ minLength: 1, maxLength: 60 }),
+  align: Type.Optional(literalsOf(["left", "center", "right", "justify"])),
+  indent: Type.Optional(integer(0, 5)),
+  layout,
+  marks: Type.Optional(
+    Type.Array(
+      Type.Union([
+        literalsOf(["bold", "italic", "underline", "smallCaps"]),
+        closed({ type: Type.Literal("textColor"), color: Color }),
+        closed({ type: Type.Literal("letterSpacing"), twips: integer(-40, 200) }),
+      ]),
+      { minItems: 1, uniqueItems: true },
+    ),
+  ),
+});
 
 export const ImportContentV5 = closed({
   schemaVersion: Type.Literal(5),
@@ -198,6 +218,7 @@ export const ImportContentV5 = closed({
     { minItems: 1 },
   ),
   sources: Type.Array(closed({}), { maxItems: 0 }),
+  paragraphStyles: Type.Optional(Type.Array(paragraphStyle, { minItems: 1, maxItems: 50 })),
 });
 
 const answer = closed({
