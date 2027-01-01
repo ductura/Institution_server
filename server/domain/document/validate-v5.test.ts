@@ -22,6 +22,7 @@ import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
 import { documentWordCount } from "./word-count.ts";
 import {
   ADDED_SOURCE_TYPES,
+  SOURCE_FIELDS_NOT_WRITTEN,
   DOCUMENT_COLOR_HEX,
   HARD_BREAK_BLOCKS,
   LAYOUT_BOUNDS,
@@ -1237,6 +1238,10 @@ describe("the source types only v5 has (§2.12.1)", () => {
       const written = (SOURCE_TYPES as readonly string[]).includes(type);
       expect(isWrittenSourceType(type)).toBe(written);
       expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [{ type }] })).toBe(written);
+      for (const field of SOURCE_FIELDS_NOT_WRITTEN) {
+        const source = { type, [field]: "https://arhiva.invalid/a" };
+        expect(holdsOnlyWrittenSources({ schemaVersion: 5, sources: [source] })).toBe(false);
+      }
     }
     expect(holdsOnlyWrittenSources({ schemaVersion: 1 })).toBe(true);
   });

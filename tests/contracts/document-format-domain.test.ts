@@ -178,6 +178,7 @@ describe("document/format-v5.json and the domain", () => {
       editors: person,
       translator: person,
       url: "https://primjer.invalid/a",
+      archiveUrl: "https://arhiva.invalid/2026/https://primjer.invalid/a",
       accessed: "2026-01-02",
       doi: "10.1234/primjer",
       isbn: "9780000000002",

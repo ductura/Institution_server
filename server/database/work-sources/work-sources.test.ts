@@ -257,6 +257,10 @@ describe("listRecords and saveRecord", () => {
     ["no title", { id: SOURCE, type: "book" }],
     ["a field of another type", { ...INCOMPLETE, journal: "Vrt" }],
     ["a stored mark", { ...INCOMPLETE, missing: ["authors"] }],
+    [
+      "an archive link, until the client reads it",
+      { id: SOURCE, type: "web", title: "Vrt", archiveUrl: "https://arhiva.invalid/a" },
+    ],
     ["an empty author list", { ...INCOMPLETE, authors: [] }],
     ["an ISBN with a wrong check digit", { ...INCOMPLETE, isbn: "9789530000000" }],
   ])("refuses %s before the database", async (_label, record) => {
