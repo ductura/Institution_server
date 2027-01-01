@@ -36,6 +36,7 @@ import type {
   UnderlineStyleMark,
   PageSetup,
   PrintedCitation,
+  TableCellAlign,
   TableCellFill,
   TableMerge,
 } from "../../domain/index.ts";
@@ -225,6 +226,9 @@ type BlockShape =
       readonly align?: "center" | "right";
       readonly rowHeights?: readonly number[];
       readonly columnAligns?: readonly ("left" | "center" | "right")[];
+      /** v5 §2.14, §2.15: read through table-align.ts. */
+      readonly verticalAlign?: "center" | "bottom";
+      readonly cellAligns?: readonly TableCellAlign[];
       readonly source?: string;
     }
   | {
@@ -771,6 +775,12 @@ export function buildExportModel(
             : {}),
           ...("columnAligns" in node && node.columnAligns !== undefined
             ? { columnAligns: node.columnAligns }
+            : {}),
+          ...("verticalAlign" in node && node.verticalAlign !== undefined
+            ? { verticalAlign: node.verticalAlign }
+            : {}),
+          ...("cellAligns" in node && node.cellAligns !== undefined
+            ? { cellAligns: node.cellAligns }
             : {}),
           ...anchored(node.id, labels.table, tables),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),

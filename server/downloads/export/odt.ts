@@ -6,6 +6,7 @@ import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from 
 import { DESCRIPTION_LEFT, formatOnly } from "./docx-format.ts";
 import type { TableLines } from "../../domain/index.ts";
 import { gridOf } from "./docx-table.ts";
+import { cellPlacesOf, type CellPlace } from "./table-align.ts";
 import {
   justifiedBlocks,
   type ExportBlock,
@@ -250,6 +251,7 @@ function tableCell(
   bodyIndex: number,
   fills: ReadonlyMap<string, string>,
   drawn: TableLines,
+  { horizontal, vertical }: CellPlace,
 ): string {
   const merge = b.merges.find(
     (m) => r >= m.row && r < m.row + m.rowSpan && c >= m.column && c < m.column + m.columnSpan,
@@ -272,10 +274,14 @@ function tableCell(
     drawn === "grid"
       ? ' fo:border="0.5pt solid #000000"'
       : ` fo:border="none"${lines.map((side) => ` fo:border-${side}="0.5pt solid #000000"`).join("")}`;
+  const upright =
+    vertical === "top"
+      ? ""
+      : ` style:vertical-align="${vertical === "center" ? "middle" : "bottom"}"`;
   const style = ctx.cells.get(
-    `${fill ?? ""}${border}`,
+    `${fill ?? ""}${border}${upright}`,
     (name) =>
-      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" ${border.trimStart()}${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}/></style:style>`,
+      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" ${border.trimStart()}${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}${upright}/></style:style>`,
   );
   const spans =
     merge === undefined
@@ -283,11 +289,10 @@ function tableCell(
       : (merge.columnSpan > 1 ? ` table:number-columns-spanned="${merge.columnSpan}"` : "") +
         (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
   const text = b.rows[r]?.[c] ?? "";
-  const align = b.columnAligns?.[c];
   const inner = para(
     ctx,
     span(ctx, plainRun(text, inHeader)),
-    align && align !== "left" ? layoutProps({ align }) : {},
+    horizontal === "left" ? {} : layoutProps({ align: horizontal }),
   );
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }
@@ -350,12 +355,13 @@ function tableXml(
   );
   // A row stays whole on a page, unless one may be taller than a page (table-fit.ts).
   const keep = fit.rows ? "always" : "auto";
+  const placeOf = cellPlacesOf(b);
   const rows = b.rows
     .map((_row, r) => {
       const inHeader = b.header && r === 0;
       const bodyIndex = r - (b.header ? 1 : 0);
       const cells = Array.from({ length: columns }, (_, c) =>
-        tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines),
+        tableCell(ctx, b, r, c, inHeader, bodyIndex, fills, lines, placeOf(r, c)),
       ).join("");
       const minHeight = b.rowHeights?.[r] ?? 0;
       const height = minHeight > 0 ? ` style:min-row-height="${minHeight}pt"` : "";
