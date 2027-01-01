@@ -106,11 +106,13 @@ function post(body: string, headers: Record<string, string> = HEADERS): Promise<
 
 const OK = SUMMARY.response.body as { kind: "ok"; students: unknown[] };
 const STEPS_NOT_RECEIVED = VECTORS.find((v) => v.name === "students-steps-not-received")!;
+const RECORD_UNREADABLE = VECTORS.find((v) => v.name === "record-unreadable")!;
 const EMPTY = VECTORS.find((v) => v.name === "none-or-not-the-teacher")!;
 const UNREACHABLE = new Set(["content-length-mismatch", "body-stream-error"]);
 const REACHES_READER: Record<string, FastPathRead> = {
   students: OK as FastPathRead,
   "students-steps-not-received": STEPS_NOT_RECEIVED.response.body as FastPathRead,
+  "record-unreadable": RECORD_UNREADABLE.response.body as FastPathRead,
   "none-or-not-the-teacher": { kind: "ok", students: [] },
   unavailable: { kind: "unavailable" },
 };

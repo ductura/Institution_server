@@ -30,6 +30,7 @@ import { createMilestoneTemplate } from "../milestone-template/index.ts";
 import { createMilestoneVersions } from "../milestone-versions/index.ts";
 import { createOriginKind } from "../origin-kind/index.ts";
 import { readReplayDrawingVersions } from "../replay-drawing-versions/index.ts";
+import { createWorkRecordState } from "../work-record-state/index.ts";
 import { createReplayRestoreReader } from "../replay-restores/index.ts";
 import {
   createReplayStepsNotReceivedReader,
@@ -190,6 +191,7 @@ const ACTS: readonly Act[] = [
     segments: (s) => s.segments("t", LABEL, null),
   }),
   ["replay drawing versions: read", (w) => readReplayDrawingVersions(w, "t", LABEL)],
+  ["work record state: read", (w) => createWorkRecordState(w)("t", LABEL)],
   ...port("replay restores", (w) => createReplayRestoreReader(w, "t"), {
     read: (s) => s.readRestores(LABEL),
   }),

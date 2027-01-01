@@ -1,6 +1,9 @@
 import { isInstitutionId } from "../domain/evidence/object-key.ts";
 import type { InstitutionEvidencePayloadReader } from "../application/ports/evidence-reconstruction.ts";
-import { readProcessSummary } from "../projection/process-summary-reader.ts";
+import {
+  readProcessSummary,
+  type ProcessSummaryUnavailableReason,
+} from "../projection/process-summary-reader.ts";
 import { isDocumentId } from "../domain/collaboration/index.ts";
 import { parseCitationStyle } from "../domain/citation/index.ts";
 import fpzgCitation from "../domain/citation/fpzg/citation.json" with { type: "json" };
@@ -30,9 +33,11 @@ import { workExportHr } from "../../locales/index.ts";
  * that row, so the summary is the one the student is shown (PRODUCT §5 rule
  * 5, D-80 point 6) and the text, head and segments are of one revision.
  *
- * Every failure is whole: a malformed row, an unreadable record or a head
- * that does not match twice gives `unavailable`, never a partial list. The
- * log names closed codes only, never a name, a text or an id.
+ * A record that cannot be read takes nothing from the other students (R-203):
+ * that work is named in `unreadable`, with its text and nothing of the record.
+ * Every other failure is whole: a malformed row or text, storage that does not
+ * answer or a head that does not match twice gives `unavailable`, never a
+ * partial list. The log names closed codes only, never a name, a text or an id.
  */
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -101,8 +106,21 @@ export type FastPathStudent = {
   record: FastPathRecord | null;
 };
 
+/** A work whose record cannot be read (R-203): its text, and nothing that only the record says. */
+export type FastPathUnreadable = Pick<FastPathStudent, "id" | "givenName" | "surname"> & {
+  documentId: string;
+  work: "writing" | "submitted";
+  blocks: TextBlock[];
+};
+
 export type FastPathRead =
-  { kind: "ok"; students: FastPathStudent[] } | { kind: "unauthorized" | "unavailable" };
+  | {
+      kind: "ok";
+      students: FastPathStudent[];
+      /** Left out when every record was read. */
+      unreadable?: FastPathUnreadable[];
+    }
+  | { kind: "unauthorized" | "unavailable" };
 
 export type FastPathDeps = {
   /** Storage of every institution; bound to the institution the row names. */
@@ -114,9 +132,22 @@ export type FastPathDeps = {
 
 type Row = Record<string, unknown>;
 type Attempt =
-  | { status: "ok"; students: FastPathStudent[] }
+  | { status: "ok"; students: FastPathStudent[]; unreadable: FastPathUnreadable[]; codes: string[] }
   | { status: "retry" }
   | { status: "failed"; code: string };
+
+/**
+ * What the reader says about the bytes of one record. Storage that does not
+ * answer, a configuration fault and a head that moved are not among them:
+ * they say nothing about that student's record.
+ */
+const RECORD_FAULTS: ReadonlySet<ProcessSummaryUnavailableReason> = new Set([
+  "payload_missing",
+  "too_large",
+  "invalid_segment",
+  "predecessor_mismatch",
+  "document_mismatch",
+]);
 
 function codeOf(error: unknown): string | undefined {
   const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
@@ -129,7 +160,10 @@ function isName(value: unknown): value is string {
 }
 
 /** Named students by surname, given name and id; then the unnamed by id (#757 D1). */
-export function compareStudents(a: FastPathStudent, b: FastPathStudent): number {
+export function compareStudents(
+  a: Pick<FastPathStudent, "id" | "givenName" | "surname">,
+  b: Pick<FastPathStudent, "id" | "givenName" | "surname">,
+): number {
   const byId = a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   if (a.surname === null || b.surname === null) {
     if (a.surname !== b.surname) return a.surname === null ? 1 : -1;
@@ -157,7 +191,11 @@ function fastPathTextBlocks(document: VersionedDocument): TextBlock[] {
 async function studentOf(
   row: Row,
   deps: FastPathDeps,
-): Promise<FastPathStudent | Exclude<Attempt, { status: "ok" }>> {
+): Promise<
+  | FastPathStudent
+  | { status: "unreadable"; code: string; entry: FastPathUnreadable }
+  | Exclude<Attempt, { status: "ok" }>
+> {
   const malformed = { status: "failed", code: "row_malformed" } as const;
   const {
     shown_student_id: id,
@@ -196,6 +234,8 @@ async function studentOf(
     head_segment_hash: head,
   } = row;
   const hashes = row.segment_hashes;
+  // The database names no package, head or segment of a record that cannot be read.
+  const withheld = packageId === null && head === null && hashes === null;
   const stated = row.steps_not_received;
   if (
     !isDocumentId(documentId) ||
@@ -204,13 +244,34 @@ async function studentOf(
     typeof row.revision !== "string" ||
     !REVISION.test(row.revision) ||
     !isInstitutionId(institutionId) ||
+    !Array.isArray(stated) ||
+    typeof row.body !== "string"
+  ) {
+    return malformed;
+  }
+  const work = row.submitted ? ("submitted" as const) : ("writing" as const);
+  const body = new TextEncoder().encode(row.body);
+  const unreadable = (code: string, document: VersionedDocument) => ({
+    status: "unreadable" as const,
+    code,
+    entry: {
+      ...person,
+      documentId: shownDocumentId,
+      work,
+      blocks: fastPathTextBlocks(document),
+    },
+  });
+  if (withheld) {
+    const text = await verifyVersionedDocumentSnapshot(body);
+    if (!text.ok) return { status: "failed", code: "text_malformed" };
+    return unreadable("record_withheld", text.document);
+  }
+  if (
     typeof packageId !== "string" ||
     !PACKAGE_ID.test(packageId) ||
     !(head === null || (typeof head === "string" && HASH.test(head))) ||
     !Array.isArray(hashes) ||
-    !hashes.every((hash) => typeof hash === "string" && HASH.test(hash)) ||
-    !Array.isArray(stated) ||
-    typeof row.body !== "string"
+    !hashes.every((hash) => typeof hash === "string" && HASH.test(hash))
   ) {
     return malformed;
   }
@@ -219,7 +280,7 @@ async function studentOf(
   // be of two revisions, so the read is tried once more (#757 invariant 2).
   if ((segmentHashes.at(-1) ?? null) !== head) return { status: "retry" };
 
-  const text = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(row.body));
+  const text = await verifyVersionedDocumentSnapshot(body);
   if (!text.ok) return { status: "failed", code: "text_malformed" };
 
   const read = await readProcessSummary(
@@ -244,6 +305,8 @@ async function studentOf(
   if (read.status !== "ok") {
     if (read.status === "unavailable" && read.reason === "head_mismatch")
       return { status: "retry" };
+    if (read.status === "unavailable" && RECORD_FAULTS.has(read.reason))
+      return unreadable(read.reason, text.document);
     return {
       status: "failed",
       code: read.status === "unavailable" ? read.reason : "record_unreadable",
@@ -255,7 +318,7 @@ async function studentOf(
   return {
     ...person,
     documentId: shownDocumentId,
-    work: row.submitted ? "submitted" : "writing",
+    work,
     lastChangeAt: lines.lastChangeAt,
     record: {
       pastesWithoutSource: lines.pastesWithoutSource,
@@ -277,12 +340,22 @@ async function rowsOf(tx: ActorTransaction, assignmentId: string): Promise<Row[]
  */
 async function attempt(rows: readonly Row[], deps: FastPathDeps): Promise<Attempt> {
   const students: FastPathStudent[] = [];
+  const unreadable: FastPathUnreadable[] = [];
+  const codes: string[] = [];
   for (const row of rows) {
     const student = await studentOf(row, deps);
-    if ("status" in student) return student;
-    students.push(student);
+    if (!("status" in student)) students.push(student);
+    else if (student.status === "unreadable") {
+      unreadable.push(student.entry);
+      codes.push(student.code);
+    } else return student;
   }
-  return { status: "ok", students: students.sort(compareStudents) };
+  return {
+    status: "ok",
+    students: students.sort(compareStudents),
+    unreadable: unreadable.sort(compareStudents),
+    codes,
+  };
 }
 
 export async function readFastPath(
@@ -306,7 +379,11 @@ export async function readFastPath(
       log("fast path read failed", code !== undefined && SQLSTATE.test(code) ? code : "unknown");
       return { kind: "unavailable" };
     }
-    if (outcome.status === "ok") return { kind: "ok", students: outcome.students };
+    if (outcome.status === "ok") {
+      for (const code of outcome.codes) log("fast path record unreadable", code);
+      const { students, unreadable } = outcome;
+      return { kind: "ok", students, ...(unreadable.length > 0 ? { unreadable } : {}) };
+    }
     if (outcome.status === "failed") {
       log("fast path read failed", outcome.code);
       return { kind: "unavailable" };
