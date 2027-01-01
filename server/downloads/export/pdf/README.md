@@ -19,3 +19,10 @@ LibreOffice dobiva samo izrađeni DOCX. U CI-ju pretvorba radi u jednokratnom ko
 ## Što ne smije uvoziti
 
 Vrijede rubovi područja preuzimanja iz [karte servera](../../../../docs/server-map.md).
+
+## Ispis (ED-POB-161)
+
+`createPrintPdf` od običnog PDF-a radi kopiju za ispis: oznaka preko svake stranice (predana verzija je
+nikad ne dobiva), odabrane stranice (fizičke, od 1; izvan rada je `PdfPageRangeError`) i dvije
+stranice po listu. Takva se datoteka nikad ne označava kao PDF/A. Izbor stranica i dvije po listu ne
+čuvaju strukturne oznake za čitače zaslona ni poveznice; sama oznaka ih čuva.
