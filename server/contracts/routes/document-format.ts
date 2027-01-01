@@ -5,7 +5,7 @@ import data from "./document-format-v5.json" with { type: "json" };
  * docs/contracts/document-schema-v5.md): the version, the step format, the
  * paragraph alignments, the deepest paragraph indent, the number of list
  * levels, the bounds of the optional table and image fields (ED-POB-64-SRV),
- * the fields of a source (ED-POB-26-SRV), what a citation adds (ED-POB-29-SRV),
+ * the fields and types of a source (ED-POB-26-SRV, ED-FAK-04-SRV), what a citation adds (ED-POB-29-SRV),
  * the colours, the marks with attributes and the `layout` of a block
  * (ED-POB-113-SRV) and the canonical mark order. The data @ductura/contracts publishes
  * as document/format-v5.json; read strictly here, so a stray key or a value
@@ -24,6 +24,7 @@ export type DocumentFormatV5 = {
   readonly maxListStart: number;
   /** Longest `alt` of an image, in code points. */
   readonly maxImageAltCodePoints: number;
+  readonly maxImageLicenseCodePoints: number;
   /** One column of equal width in `columnWidths`; the widths add up to this times the columns. */
   readonly columnWidthUnit: number;
   readonly minColumnWidth: number;
@@ -33,11 +34,25 @@ export type DocumentFormatV5 = {
   readonly tableAlignments: readonly string[];
   /** The largest of `rowHeights`, in points. */
   readonly maxRowHeightPt: number;
+  /** `lineStyle` of a table; without it the table has the lines of every row and column. */
+  readonly tableLineStyles: readonly string[];
+  /** Longest `note` under a table, in code points. */
+  readonly maxTableNoteCodePoints: number;
   readonly columnAlignments: readonly string[];
   /** Where the text of a cell stands; the whole table takes any but the first, which is what absence means. */
   readonly cellVerticalAlignments: readonly string[];
+  /** `formulaMacros` of the work: how many, the letters of a name, the arguments, the longest body. */
+  readonly maxFormulaMacros: number;
+  readonly maxFormulaMacroNameLetters: number;
+  readonly maxFormulaMacroArgs: number;
+  readonly maxFormulaMacroBodyCodePoints: number;
+  /** The commands no macro may call or be named after, without the leading backslash. */
+  readonly refusedMacroCommands: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
+  readonly imageUsageRights: readonly string[];
+  /** The `regression` of a scatter `chartSource` (ED-POB-140). */
+  readonly chartRegressions: readonly string[];
   /** The fields every source must have; all others may be absent (ED-POB-26-SRV). */
   readonly sourceRequired: readonly string[];
   /** The optional fields of every source, whatever its type. */
@@ -47,6 +62,19 @@ export type DocumentFormatV5 = {
    * any is shown as incomplete), `other` its own fields that are never missed.
    */
   readonly sourceTypeFields: Readonly<Record<string, SourceTypeFields>>;
+  /**
+   * The types the server reads and prints but refuses in a new state of a work
+   * (ED-FAK-04-SRV, v5 §2.12.1). An editor does not offer them; the list only
+   * shrinks and may be empty.
+   */
+  readonly sourceTypesNotWritten: readonly string[];
+  /** The types printed by no rule of a style: their entry must not be called one by a rule. */
+  readonly sourceTypesWithoutStyleRule: readonly string[];
+  /** The `thesisKind` of a thesis. */
+  readonly thesisKinds: readonly string[];
+  /** The longest text of every text field of a source, in code points. */
+  readonly sourceTextMaxCodePoints: Readonly<Record<string, number>>;
+  readonly maxSourceInterviewers: number;
   readonly maxSourceEditionCodePoints: number;
   readonly maxSourceSeriesCodePoints: number;
   readonly maxSourceDoiLength: number;
@@ -71,7 +99,7 @@ export type DocumentFormatV5 = {
   readonly layoutBlocks: readonly string[];
   /** The blocks whose text may hold a `hardBreak` (§2.23). */
   readonly hardBreakBlocks: readonly string[];
-  /** The blocks whose text may hold a `field` (§2.24), and the values it may name. */
+  /** The blocks whose text may hold a `field` (§2.32), and the values it may name. */
   readonly fieldBlocks: readonly string[];
   readonly fieldKinds: readonly string[];
   readonly layoutNumbers: Readonly<Record<string, Bounds>>;
@@ -112,6 +140,7 @@ const KEYS = [
   "bulletListStyles",
   "cellVerticalAlignments",
   "chartKinds",
+  "chartRegressions",
   "citationAddedFields",
   "citationLocatorKinds",
   "citationPurposes",
@@ -123,6 +152,7 @@ const KEYS = [
   "format",
   "gutterTwips",
   "hardBreakBlocks",
+  "imageUsageRights",
   "layoutBlocks",
   "layoutFlags",
   "layoutNumbers",
@@ -131,7 +161,12 @@ const KEYS = [
   "markOrder",
   "maxCitationAffixCodePoints",
   "maxCitationAlso",
+  "maxFormulaMacroArgs",
+  "maxFormulaMacroBodyCodePoints",
+  "maxFormulaMacroNameLetters",
+  "maxFormulaMacros",
   "maxImageAltCodePoints",
+  "maxImageLicenseCodePoints",
   "maxListStart",
   "maxParagraphIndent",
   "maxParagraphStyleNameCodePoints",
@@ -141,8 +176,10 @@ const KEYS = [
   "maxSectionTextCodePoints",
   "maxSourceDoiLength",
   "maxSourceEditionCodePoints",
+  "maxSourceInterviewers",
   "maxSourceSeriesCodePoints",
   "maxSourceTranslators",
+  "maxTableNoteCodePoints",
   "minColumnWidth",
   "minTableColumnPercent",
   "minTableWidthPercent",
@@ -153,15 +190,21 @@ const KEYS = [
   "paragraphAlignments",
   "paragraphDefinitions",
   "paragraphStyleMarks",
+  "refusedMacroCommands",
   "schemaVersion",
   "sectionFields",
   "sectionPages",
   "sectionSlots",
   "sourceOptional",
   "sourceRequired",
+  "sourceTextMaxCodePoints",
   "sourceTypeFields",
+  "sourceTypesNotWritten",
+  "sourceTypesWithoutStyleRule",
   "stepFormat",
   "tableAlignments",
+  "tableLineStyles",
+  "thesisKinds",
   "underlineStyles",
 ].join(",");
 
@@ -187,9 +230,13 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
       new Set(list).size === list.length;
     return ok ? Object.freeze([...(list as string[])]) : fail(key);
   };
-  const names = (list: unknown, key: string): readonly string[] =>
+  const names = (
+    list: unknown,
+    key: string,
+    form = /^[a-z]+(?:[A-Z][a-z]+)*$/u,
+  ): readonly string[] =>
     Array.isArray(list) &&
-    list.every((name) => typeof name === "string" && /^[a-z]+(?:[A-Z][a-z]+)*$/u.test(name)) &&
+    list.every((name) => typeof name === "string" && form.test(name)) &&
     new Set(list).size === list.length
       ? Object.freeze([...(list as string[])])
       : fail(key);
@@ -211,6 +258,12 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
         }),
       ),
     );
+  };
+  /** Some of the source types, each once; may be none. */
+  const typesOf = (key: string): readonly string[] => {
+    const known = typeFields("sourceTypeFields");
+    const types = names(value[key], key);
+    return types.every((type) => Object.hasOwn(known, type)) ? types : fail(key);
   };
   const count = (key: string, min: number): number => {
     const n = value[key];
@@ -251,18 +304,37 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     bulletListStyles: words("bulletListStyles"),
     maxListStart: count("maxListStart", 1),
     maxImageAltCodePoints: count("maxImageAltCodePoints", 1),
+    maxImageLicenseCodePoints: count("maxImageLicenseCodePoints", 1),
     columnWidthUnit: count("columnWidthUnit", 1),
     minColumnWidth: count("minColumnWidth", 1),
     minTableWidthPercent: count("minTableWidthPercent", 1),
     minTableColumnPercent: count("minTableColumnPercent", 1),
     tableAlignments: words("tableAlignments"),
     maxRowHeightPt: count("maxRowHeightPt", 1),
+    tableLineStyles: names(value.tableLineStyles, "tableLineStyles"),
+    maxTableNoteCodePoints: count("maxTableNoteCodePoints", 1),
     columnAlignments: words("columnAlignments"),
     cellVerticalAlignments: words("cellVerticalAlignments"),
+    maxFormulaMacros: count("maxFormulaMacros", 1),
+    maxFormulaMacroNameLetters: count("maxFormulaMacroNameLetters", 1),
+    maxFormulaMacroArgs: count("maxFormulaMacroArgs", 1),
+    maxFormulaMacroBodyCodePoints: count("maxFormulaMacroBodyCodePoints", 1),
+    refusedMacroCommands: names(value.refusedMacroCommands, "refusedMacroCommands", /^[A-Za-z]+$/u),
     chartKinds: words("chartKinds"),
+    imageUsageRights: names(value.imageUsageRights, "imageUsageRights"),
+    chartRegressions: words("chartRegressions"),
     sourceRequired: names(value.sourceRequired, "sourceRequired"),
     sourceOptional: names(value.sourceOptional, "sourceOptional"),
     sourceTypeFields: typeFields("sourceTypeFields"),
+    sourceTypesNotWritten: typesOf("sourceTypesNotWritten"),
+    sourceTypesWithoutStyleRule: typesOf("sourceTypesWithoutStyleRule"),
+    thesisKinds: words("thesisKinds"),
+    sourceTextMaxCodePoints: record("sourceTextMaxCodePoints", (most) =>
+      Number.isSafeInteger(most) && Number(most) >= 1
+        ? (most as number)
+        : fail("sourceTextMaxCodePoints"),
+    ),
+    maxSourceInterviewers: count("maxSourceInterviewers", 1),
     maxSourceEditionCodePoints: count("maxSourceEditionCodePoints", 1),
     maxSourceSeriesCodePoints: count("maxSourceSeriesCodePoints", 1),
     maxSourceDoiLength: count("maxSourceDoiLength", 1),

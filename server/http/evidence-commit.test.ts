@@ -273,4 +273,39 @@ describe("parseCommitEnvelope with the mark of steps not received (OPORAVAK-SLAN
   ])("is no envelope with %s (422 invalid)", (_, tail) => {
     expect(parseCommitEnvelope(raw(tail))).toBeNull();
   });
+
+  // R-143: what the client says interrupted it, only beside the mark.
+  it.each(["offline", "unclean_close"])("reads the interruption %s beside the mark", (cause) => {
+    const stated = { stepsNotReceived: true, interruption: { cause, statedBy: "client" } };
+    for (const body of [
+      { ...envelope, ...stated },
+      { ...envelope, resolution, ...stated },
+    ]) {
+      expect(parseCommitEnvelope(text(body))).toMatchObject(stated);
+    }
+    expect(parseCommitEnvelope(text({ ...envelope, stepsNotReceived: true }))).not.toHaveProperty(
+      "interruption",
+    );
+  });
+
+  it.each([
+    ["no mark beside it", `"interruption":{"cause":"offline","statedBy":"client"}`],
+    [
+      "no mark beside it and a resolution",
+      `"resolution":{"kind":"keep_local","conflictBaseRevision":2},"interruption":{"cause":"offline","statedBy":"client"}`,
+    ],
+    ...[
+      ["null", `null`],
+      ["a text", `"offline"`],
+      ["an array", `["offline","client"]`],
+      ["an unknown cause", `{"cause":"crash","statedBy":"client"}`],
+      ["no cause", `{"statedBy":"client"}`],
+      ["no word of who stated it", `{"cause":"offline"}`],
+      ["a statement of the server", `{"cause":"offline","statedBy":"server"}`],
+      ["the device beside it", `{"cause":"offline","statedBy":"client","device":"x"}`],
+      ["a cause written twice", `{"cause":"offline","cause":"offline","statedBy":"client"}`],
+    ].map(([name, value]) => [name, `"stepsNotReceived":true,"interruption":${value}`]),
+  ])("is no envelope with an interruption that has %s (422 invalid)", (_, tail) => {
+    expect(parseCommitEnvelope(raw(tail as string))).toBeNull();
+  });
 });

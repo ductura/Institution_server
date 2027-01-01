@@ -14,6 +14,7 @@ import {
   type EvidenceCommitRequest,
   type EvidenceCommitRequestOutcome,
   type EvidenceService,
+  isClientInterruption,
   isRevisionResolution,
   MAX_COMMIT_REQUEST_BYTES,
   objectKeysWritten,
@@ -49,11 +50,20 @@ const KEYS = ["documentId", "clientTransactionId", "baseRevision", "segments", "
 const RESOLVED_KEYS = [...KEYS, "resolution"];
 /** OPORAVAK-SLANJA: either envelope with the mark that earlier steps were not received. */
 const MARK_KEY = "stepsNotReceived";
+/** R-143: what the client says interrupted it; only beside the mark. */
+const INTERRUPTION_KEY = "interruption";
 const ENVELOPES = [
-  { keys: KEYS, resolved: false, marked: false },
-  { keys: RESOLVED_KEYS, resolved: true, marked: false },
-  { keys: [...KEYS, MARK_KEY], resolved: false, marked: true },
-  { keys: [...RESOLVED_KEYS, MARK_KEY], resolved: true, marked: true },
+  { keys: KEYS, resolved: false, marked: false, explained: false },
+  { keys: RESOLVED_KEYS, resolved: true, marked: false, explained: false },
+  { keys: [...KEYS, MARK_KEY], resolved: false, marked: true, explained: false },
+  { keys: [...RESOLVED_KEYS, MARK_KEY], resolved: true, marked: true, explained: false },
+  { keys: [...KEYS, MARK_KEY, INTERRUPTION_KEY], resolved: false, marked: true, explained: true },
+  {
+    keys: [...RESOLVED_KEYS, MARK_KEY, INTERRUPTION_KEY],
+    resolved: true,
+    marked: true,
+    explained: true,
+  },
 ] as const;
 // Linear on purpose: the grouped pattern of Ductus backtracks in V8 and throws
 // on a string of some 4.5 M characters, which the body limit still admits (a
@@ -93,6 +103,8 @@ function strictBase64(value: unknown): Uint8Array | null {
  * `resolution` (F4-EDI-R05-SRV B3) it is exactly {kind: "keep_local",
  * conflictBaseRevision: M}, 0 <= M < baseRevision, each key written once. With
  * `stepsNotReceived` (OPORAVAK-SLANJA) it is exactly true; no mark is no key.
+ * `interruption` (R-143) comes only with the mark, exactly {cause, statedBy:
+ * "client"}, each key written once.
  */
 export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | null {
   let body: Record<string, unknown> | null = null;
@@ -117,6 +129,13 @@ export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | 
   const snapshot = strictBase64(document);
   if (segment === null || snapshot === null) return null;
   if (form.marked && body[MARK_KEY] !== true) return null;
+  const interruption = form.explained ? body[INTERRUPTION_KEY] : undefined;
+  if (form.explained && !isClientInterruption(interruption)) return null;
+  // The keys of the envelope, two of the resolution and two of the
+  // interruption, and no other object: a key written twice inside either,
+  // which JSON.parse drops, is refused.
+  const inner = (form.resolved ? 2 : 0) + (form.explained ? 2 : 0);
+  if (inner > 0 && objectKeysWritten(bytes) !== form.keys.length + inner) return null;
   const request = {
     documentId,
     clientTransactionId,
@@ -124,13 +143,11 @@ export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | 
     segment,
     document: snapshot,
     ...(form.marked ? { stepsNotReceived: true as const } : {}),
+    ...(isClientInterruption(interruption) ? { interruption } : {}),
   };
   if (!form.resolved) return request;
   const resolution = body.resolution;
   if (resolution === null || !isRevisionResolution(resolution, baseRevision)) return null;
-  // The keys of the envelope and two of the resolution, and no other object:
-  // a key written twice inside the resolution, which JSON.parse drops, is refused.
-  if (objectKeysWritten(bytes) !== form.keys.length + 2) return null;
   return {
     ...request,
     resolution: { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },

@@ -16,10 +16,13 @@ import {
   lektaRulesOf,
   PRINTED_STYLE_IDS,
   RECORDED_PRINT_VERSION,
+  FACULTY_STYLE_SINCE,
+  workCitationStyleOf,
   type FacultyFormat,
   type LektaRulesOf,
   type PrintedStyleId,
   type WorkFields,
+  type WorkCitationStyle,
 } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import {
@@ -29,14 +32,20 @@ import {
   type SubmittedRules,
 } from "../settings/index.ts";
 import { withWork, workNamesWithheld, type ResolvedWorkId } from "../work-ref/index.ts";
+import { readChosenStyle } from "./chosen-style.ts";
 
 /**
  * What an export takes from the faculty: the rules of the page, null without any, and the style; and
  * the version of our printing: the one of the submission it follows, or the recorded one without any.
+ * `workCitationStyle` (FAK-4-SRV): the style the faculty has, as work.citation-style.get answers it;
+ * `citationStyle` is what the files are printed in: its family once it is confirmed or the student chose it.
  */
 export type WorkExportFormat = {
   readonly faculty: FacultyFormat | null;
   readonly citationStyle: PrintedStyleId;
+  readonly workCitationStyle: WorkCitationStyle;
+  /** The faculty's spec whose templates write the literature; absent: the entries of the family. */
+  readonly citationSpec?: string;
   readonly printVersion: number;
   /** What the fields "title" and "mentor" of the text print, of the same submission. */
   readonly fields: WorkFields;
@@ -97,7 +106,7 @@ export async function readFollowed(
 }
 
 /** The profile the work follows now; null without one, and for a work the caller may not export. */
-async function readProfileNow(tx: Transaction, id: string): Promise<string | null> {
+export async function readProfileNow(tx: Transaction, id: string): Promise<string | null> {
   const { rows } = await tx.query<Row>(FORMAT_SQL, [id]);
   const row = rows[0];
   if (rows.length !== 1 || row === undefined) throw new Error("work export format: rows");
@@ -182,7 +191,7 @@ export function createWorkExportFormatReader(
       throw error;
     }
     return async (text) => {
-      const { after, now, citationStyle, printVersion, fields, withheld } = await withWork(
+      const { after, now, citationStyle, chosen, printVersion, fields, withheld } = await withWork(
         withActor,
         token,
         documentId,
@@ -198,6 +207,7 @@ export function createWorkExportFormatReader(
             now: await readProfileNow(tx, id),
             citationStyle: await readStyle(tx, id, followed),
             fields: await readWorkFields(tx, id, followed),
+            chosen: await readChosenStyle(tx, id, followed?.submissionId ?? null),
             // Asked last, so the answer holds for what was read.
             withheld: await workNamesWithheld(tx, id),
           };
@@ -207,13 +217,24 @@ export function createWorkExportFormatReader(
         throw new Error("work export rules: another submission meanwhile");
       if (after !== null && after.rules === null)
         throw new Error("work export rules: not recorded");
+      if (chosen === "not_found") throw new Error("work export format: chosen style refused");
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
       const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
+      const workCitationStyle = workCitationStyleOf(chosen.style, inForce, chosen.own);
+      // The confirmed style of the faculty, or the one the student chose where none is confirmed.
+      // A style chosen by the template or the setting is already the one the database prints.
+      // A submitted work changes only from the version that records the style of the work.
+      const applies =
+        chosen.style === null &&
+        (workCitationStyle.confirmed || chosen.own !== null) &&
+        (after === null || printVersion >= FACULTY_STYLE_SINCE);
       return {
         faculty,
-        citationStyle,
+        citationStyle: (applies ? workCitationStyle.family : null) ?? citationStyle,
+        workCitationStyle,
         printVersion,
         fields,
+        ...(applies && workCitationStyle.id !== null && { citationSpec: workCitationStyle.id }),
         ...(withheld && { dateHidden: true as const }),
       };
     };

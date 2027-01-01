@@ -4,21 +4,30 @@
 // each submitted revision as its exact text, a DOCX, a PDF when a converter is
 // given, the portable record (the same bytes student.portable-record.get
 // gives) and the confirmed declaration; for a work never submitted, only its
-// last saved version and the evidence segments with their receipts. Never the
-// work history or any time per change; the only time is the submission time.
+// last saved version and the evidence segments with their receipts. TEH-140:
+// also everything the person put into the work, their pictures, drawings and
+// research attachments, and every saved version of an individual work
+// (own-contents.ts). A version has its time to the minute; nothing says how
+// much it changed or how it was written.
 // A team's shared document (C-23): the shared text and the person's own
 // contribution. Its evidence is always listed, but a segment another member
 // wrote is only its hash, which the chain of the person's own receipts needs.
-// What is left out for that reason is a named gap in the manifest.
+// What is left out for that reason is a named gap in the manifest; so is the
+// history of the shared text, which the others wrote too.
 // The DOCX and PDF print the citations in the style of the work, as its own
 // export does (D-332): a submission in the style of its moment, a last version
 // in that of now. A submission under a version of the printing this code does
 // not know has neither file, only its exact text (DAN-1684).
-// Nothing here reads a clock, the network or a database; the PDF converter is
-// injected. A missing file is a named gap in the manifest, never a failure.
+// Nothing here reads a clock, the network or a database; the PDF converter and
+// the storage of uploaded files are injected. A missing file is a named gap in the manifest, never a failure.
 import { createHash } from "node:crypto";
 
-import { isKnownPrintVersion, type PrintedStyleId, type WorkFields } from "../../domain/index.ts";
+import {
+  isKnownPrintVersion,
+  type PrintedStyleId,
+  type SubmissionElement,
+  type WorkFields,
+} from "../../domain/index.ts";
 import { renderWorkDocx, writeZip, type ExportLabels, type ZipEntry } from "../export/index.ts";
 import type { ConvertDocx } from "../export/pdf/index.ts";
 import {
@@ -27,14 +36,26 @@ import {
   type PortableRecordSource,
 } from "../portable-record/index.ts";
 
+import {
+  assignmentsWithFiles,
+  OWN_WORKS_FILES_MAX_BYTES,
+  ownWorksFilesOf,
+  ownWorksFileWriter,
+  ownWorksHistoryOf,
+  type OwnWorksFiles,
+  type OwnWorksFileStorage,
+  type OwnWorksVersion,
+} from "./own-contents.ts";
 import type { PackageNote, StudentDataExportLabels } from "./package.ts";
 
 /**
  * v2 added the shared document of a team: `sharedWork` and `evidenceFile` of a
  * work, and segments of other members in evidencija.json. A v1 package stays
  * readable: its evidencija.json is the same form without such segments.
+ * v3 added `pictures`, `drawings`, `researchAttachments` and `history` of a
+ * work, and `filesWithoutWork` of the package.
  */
-export const OWN_WORKS_EXPORT_FORMAT = "ductura-own-works-export-v2";
+export const OWN_WORKS_EXPORT_FORMAT = "ductura-own-works-export-v3";
 
 export type OwnWorksKey = {
   keyId: string;
@@ -64,6 +85,8 @@ export type OwnWorksSubmission = {
   print: OwnWorksPrint;
   receipt: { payload: string; payloadDigestSha256: string; signature: unknown } | null;
   confirmationCode: string | null;
+  /** What it was made of; null when no list is stored. */
+  elements: readonly SubmissionElement[] | null;
 };
 export type OwnWorksDeclaration = {
   documentId: string;
@@ -100,7 +123,9 @@ export type OwnWorksPackageContents = {
   declarations: readonly OwnWorksDeclaration[];
   notes: readonly PackageNote[];
   keys: readonly OwnWorksKey[];
-};
+  /** The saved versions of the individual works. */
+  versions: readonly OwnWorksVersion[];
+} & OwnWorksFiles;
 export type OwnWorksPackageOptions = {
   origin: string;
   receiptLabels: StudentDataExportLabels;
@@ -109,10 +134,17 @@ export type OwnWorksPackageOptions = {
   readme: string;
   /** Said in the readme of every work with a text that cannot be printed now (DAN-1684). */
   notPrinted: string;
+  /** null: no storage of uploaded files is configured, each is a named gap. */
+  files: OwnWorksFileStorage | null;
+  /** The limit of the uploaded files in bytes; OWN_WORKS_FILES_MAX_BYTES when not given. */
+  maxFileBytes?: number;
 };
 
 export type OwnWorksPackageRefusal =
-  "submission_without_work" | "declaration_malformed" | "evidence_malformed";
+  | "submission_without_work"
+  | "version_without_work"
+  | "declaration_malformed"
+  | "evidence_malformed";
 
 export type OwnWorksPackageBuild =
   | {
@@ -133,6 +165,7 @@ export const OWN_WORKS_FILES = {
 } as const;
 
 const PRINT_VERSION_UNKNOWN = "print_version_unknown";
+const NO_FILES: OwnWorksFiles = { pictures: [], drawings: [], researchAttachments: [] };
 
 const encoder = new TextEncoder();
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -284,10 +317,20 @@ export async function buildOwnWorksPackage(
   if (contents.submissions.some((s) => !known.has(s.documentId))) {
     return { status: "refused", reason: "submission_without_work" };
   }
+  const individual = new Set(works.filter((w) => w.team === null).map((w) => w.workId));
+  if (contents.versions.some((v) => !individual.has(v.documentId))) {
+    return { status: "refused", reason: "version_without_work" };
+  }
   const keys = [...contents.keys].sort(byKey((k) => `${k.keyId}\u0000${k.keyVersion}`));
 
   const all: ZipEntry[] = [];
   const listed: unknown[] = [];
+  const put = ownWorksFileWriter(
+    all,
+    options.files,
+    options.maxFileBytes ?? OWN_WORKS_FILES_MAX_BYTES,
+  );
+  const assignments = new Set(assignmentsWithFiles(contents));
   const readme = [options.readme];
   for (const [index, work] of works.entries()) {
     const folder = `radovi/${pad(index + 1, 3)}`;
@@ -347,6 +390,7 @@ export async function buildOwnWorksPackage(
             origin: options.origin,
             labels: options.receiptLabels,
             confirmationCode: submission.confirmationCode,
+            elements: submission.elements,
           });
           if (built.status === "built") add(files, `${sub}/prenosivi-zapis.zip`, built.bytes);
           else files.gaps.push(`portable_record_unavailable:${built.reason}`);
@@ -414,6 +458,20 @@ export async function buildOwnWorksPackage(
       if (work.evidence.segments.some((segment) => !segment.own))
         workGaps.push("segments_of_other_members");
     }
+    const history = ownWorksHistoryOf(
+      contents.versions.filter((v) => v.documentId === work.workId),
+      folder,
+      all,
+      textFileOf,
+    );
+    if (work.team !== null) workGaps.push("history_of_shared_work");
+    // Two works of one assignment share its files: they are under the first.
+    const files = await ownWorksFilesOf(
+      assignments.delete(work.assignmentId) ? contents : NO_FILES,
+      work.assignmentId,
+      folder,
+      put,
+    );
     if (work.team?.submissionLeftOut === true) workGaps.push("submission_without_this_person");
     if ([...workGaps, ...listedSubmissions.flatMap((s) => s.gaps)].includes(PRINT_VERSION_UNKNOWN))
       readme.push(`${folder}: ${options.notPrinted}`);
@@ -429,7 +487,20 @@ export async function buildOwnWorksPackage(
       submissions: listedSubmissions,
       latestVersion,
       evidenceFile,
+      ...files,
+      history,
       gaps: workGaps,
+    });
+  }
+
+  // Files of an assignment whose text the person has not saved yet, or no longer has.
+  const filesWithoutWork: unknown[] = [];
+  for (const [index, assignmentId] of [...assignments].entries()) {
+    const folder = `ostali-prilozi/${pad(index + 1, 3)}`;
+    filesWithoutWork.push({
+      folder,
+      assignmentId,
+      ...(await ownWorksFilesOf(contents, assignmentId, folder, put)),
     });
   }
 
@@ -448,6 +519,7 @@ export async function buildOwnWorksPackage(
   const manifest = {
     format: OWN_WORKS_EXPORT_FORMAT,
     works: listed,
+    filesWithoutWork,
     files: all.map((entry) => ({
       name: entry.name,
       bytes: entry.data.byteLength,

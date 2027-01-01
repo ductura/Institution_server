@@ -1,13 +1,17 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { IMPORT_READ_LIMITS } from "../../server/contracts/index.ts";
 import { createWithActor } from "../../server/database/index.ts";
+import { prepareDocxImportV4 } from "../../server/import/index.ts";
 import {
   createDatabases,
   createLayers,
   createWorkSourceBibliographyRoutesFor,
+  createWorkSourceRoutesFor,
   startServer,
   type Running,
 } from "../../server/http/index.ts";
@@ -61,9 +65,14 @@ const ris = (title: string, doi?: string) =>
 const bibtex = (title: string) =>
   `@book{synthetic, author={Izmišljeni, Autor}, title={${title}}, year={2020}, publisher={Naklada}, address={Grad}}`;
 
-async function importFile(session: number, format: string, text: string): Promise<Answer> {
+async function importFile(
+  session: number,
+  format: string,
+  text: string,
+  route: "bibliography" | "bibliography-entries" = "bibliography",
+): Promise<Answer> {
   const answer = await fetch(
-    `http://127.0.0.1:${running!.port}/api/v1/student/assignments/${assignment}/bibliography`,
+    `http://127.0.0.1:${running!.port}/api/v1/student/assignments/${assignment}/${route}`,
     {
       method: "POST",
       headers: {
@@ -170,7 +179,10 @@ beforeAll(async () => {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkSourceBibliographyRoutesFor({ withActor: createWithActor(app) }),
+    routes: [
+      ...createWorkSourceBibliographyRoutesFor({ withActor: createWithActor(app) }),
+      ...createWorkSourceRoutesFor({ withActor: createWithActor(app) }),
+    ],
   });
 });
 
@@ -218,6 +230,54 @@ afterAll(async () => {
   }
 });
 
+describe("the sources of an imported DOCX (ED-POB-34-SRV)", () => {
+  it("are saved once, also when the file is read and its sources are sent again", async () => {
+    const { vectors } = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../server/contracts/vectors/work.imports.review-cited.post.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ) as { vectors: { request: { body: { fileBase64: string } } }[] };
+    const { request } = vectors[0]!;
+    const readAndSave = async () => {
+      const read = prepareDocxImportV4({
+        bytes: new Uint8Array(Buffer.from(request.body.fileBase64, "base64")),
+        documentId: assignment,
+        fileName: null,
+        limits: IMPORT_READ_LIMITS,
+        withLists: true,
+        full: true,
+        cited: true,
+      });
+      if (!read.ok) throw new Error(read.code);
+      const { sources } = read.preview.content;
+      for (const record of sources) {
+        const answer = await fetch(
+          `http://127.0.0.1:${running!.port}/api/v1/student/assignments/${assignment}/source-records/${record.id}`,
+          {
+            method: "PUT",
+            headers: {
+              cookie: `__Host-ductus_session=${tokens[0]}`,
+              origin: ORIGIN,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({ record }),
+          },
+        );
+        expect(answer.status).toBe(200);
+      }
+      return sources.map(({ id }) => id);
+    };
+    const ids = await readAndSave();
+    expect(ids).toHaveLength(2);
+    expect(await readAndSave()).toEqual(ids);
+    expect((await listed()).map(({ id }) => id).sort()).toEqual([...ids].sort());
+  });
+});
+
 describe("atomic bibliography import over real transactions", () => {
   it("two simultaneous uploads from two sessions converge on one persisted source", async () => {
     const results = await Promise.all([
@@ -262,6 +322,20 @@ describe("atomic bibliography import over real transactions", () => {
     expect(second.imported).toEqual([]);
     expect(second.duplicates).toEqual([{ index: 0, of: first.imported[0]?.id, by: "title" }]);
     expect(rows[0]).toMatchObject({ id: first.imported[0]?.id, title: TITLE });
+  });
+
+  // ED-FAK-04-SRV: the import to the list of all types keeps to the same lock and list.
+  it("two simultaneous uploads through the two routes converge on one persisted source", async () => {
+    const results = await Promise.all([
+      importFile(0, "ris", ris(TITLE, DOI)),
+      importFile(1, "ris", ris(TITLE, DOI), "bibliography-entries"),
+    ]);
+    const rows = await listed();
+    expect(rows).toHaveLength(1);
+    expect(results.flatMap((r) => r.imported).map((r) => r.id)).toEqual([rows[0]?.id]);
+    expect(results.flatMap((r) => r.duplicates)).toEqual([
+      { index: 0, of: rows[0]?.id, by: "doi" },
+    ]);
   });
 
   describe("capacity is authoritative at commit, with no phantom import", () => {

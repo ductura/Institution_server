@@ -39,6 +39,9 @@ const LABELS: ExportLabels = {
     heading: "Literatura",
     ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
   },
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
+  license: "License:",
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",
@@ -81,7 +84,7 @@ if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
         kind: "styled",
         style: "apa",
       });
-      const docx = renderDocx(model, COVER, A4_PAGE, undefined, undefined, "matrix");
+      const docx = renderDocx(model, COVER, A4_PAGE, undefined, undefined, [], "matrix");
       const text = spawnSync("pdftotext", ["-enc", "UTF-8", "-raw", "-", "-"], {
         input: await pdfOf(docx),
         encoding: "utf8",

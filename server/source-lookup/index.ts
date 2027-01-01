@@ -27,3 +27,4 @@ export {
   isDoi,
   normalizeDoi,
 } from "./citation-check.ts";
+export { storedSourceReference } from "./stored-source-reference.ts";

@@ -15,8 +15,12 @@ import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createTeacherWork,
   createWorkAttachments,
+  createWorkCommentsReader,
   createWorkExportFormatReader,
   createWorkExportReader,
+  type WorkCommentsReader,
+  createWorkPlanStore,
+  type WorkPlanStore,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -25,12 +29,15 @@ import { workImageLoader, type ScopedImageLoader } from "./images.ts";
 import {
   hasListedSources,
   pageSetupOf,
+  captionListsOf,
   renderWorkDocxWithImages,
+  type CaptionListKind,
   styledCitations,
   uncitedOf,
   highlightsOf,
   type UncitedSources,
 } from "../../downloads/index.ts";
+import { createWorkExportOdtRoute } from "./odt.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -43,7 +50,13 @@ import {
 } from "../index.ts";
 
 function contractOf(
-  id: "work.export.get" | "work.export-with-uncited.get" | "work.export-choice.get",
+  id:
+    | "work.export.get"
+    | "work.export-with-uncited.get"
+    | "work.export-choice.get"
+    | "work.export-comments.get"
+    | "work.export-with-lists.get"
+    | "work.export-with-abbreviations.get",
 ): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
   if (found === undefined) throw new Error(`no contract ${id}`);
@@ -73,6 +86,7 @@ type Asked =
       readonly revision: number | null;
       readonly uncited?: UncitedSources;
       readonly highlights?: "none";
+      readonly lists?: readonly CaptionListKind[];
     }
   | "invalid";
 
@@ -92,7 +106,8 @@ function askedOf(url: string | undefined): Asked {
 /** The closed query of ED-POB-106: the uncited sources to list, and versionId a revision. */
 function withUncitedOf(url: string | undefined): Asked {
   const query = queryOf(url);
-  if ([...query.keys()].some((key) => key !== "uncited" && key !== "versionId")) return "invalid";
+  const keys = [...query.keys()];
+  if (keys.some((key) => key !== "uncited" && key !== "versionId")) return "invalid";
   const uncited = uncitedOf(query);
   const asked = revisionOf(query);
   return uncited === "invalid" || asked === "invalid" ? "invalid" : { ...asked, uncited };
@@ -108,6 +123,35 @@ function choiceOf(url: string | undefined): Asked {
   const asked = revisionOf(query);
   if (highlights === "invalid" || uncited === "invalid" || asked === "invalid") return "invalid";
   return { ...asked, ...(uncited && { uncited }), ...(highlights && { highlights }) };
+}
+
+/** ED-POB-129-SRV: format and lists are required; uncited is for the DOCX alone. */
+function withListsOf(url: string | undefined): Asked {
+  const query = queryOf(url);
+  const known = ["format", "lists", "uncited", "versionId"];
+  if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
+  if (query.getAll("format").length !== 1) return "invalid";
+  const format = query.get("format");
+  if (format !== "docx" && format !== "odt") return "invalid";
+  const lists = captionListsOf(query);
+  if (lists === "invalid" || lists.length === 0) return "invalid";
+  const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+  if (uncited === "invalid" || (uncited !== undefined && format === "odt")) return "invalid";
+  const asked = revisionOf(query);
+  return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
+}
+
+/** ED-POB-51-SRV: format is required, as for the lists; the DOCX is the only one. */
+function withAbbreviationsOf(url: string | undefined): Asked {
+  const query = queryOf(url);
+  const known = ["format", "lists", "uncited", "versionId"];
+  if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
+  if (query.getAll("format").length !== 1 || query.get("format") !== "docx") return "invalid";
+  const lists = captionListsOf(query);
+  const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+  if (lists === "invalid" || uncited === "invalid") return "invalid";
+  const asked = revisionOf(query);
+  return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
 }
 
 function revisionOf(query: URLSearchParams): Asked {
@@ -136,10 +180,49 @@ export const createWorkExportWithUncitedRoute = (...deps: ExportDeps): Route =>
 export const createWorkExportChoiceRoute = (...deps: ExportDeps): Route =>
   exportRoute(contractOf("work.export-choice.get"), choiceOf, ...deps);
 
+/** ED-POB-58: the same DOCX with the comments the reader of the work sees in the editor. */
+export const createWorkExportCommentsRoute = (
+  comments: WorkCommentsReader,
+  [read, format, images]: ExportDeps,
+): Route =>
+  exportRoute(
+    contractOf("work.export-comments.get"),
+    choiceOf,
+    read,
+    format,
+    images ?? undefined,
+    comments,
+  );
+
+/** ED-POB-129-SRV: the DOCX or the ODT, by format, with the lists of captions. */
+export function createWorkExportWithListsRoute(...deps: ExportDeps): Route {
+  const contract = contractOf("work.export-with-lists.get");
+  const docx = exportRoute(contract, withListsOf, ...deps);
+  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, withListsOf);
+  return {
+    contract,
+    handle: (request, response, params) =>
+      (queryOf(request.url).get("format") === "odt" ? odt : docx).handle(request, response, params),
+  };
+}
+
+/** ED-POB-51-SRV: the DOCX with the list of the abbreviations the plan of the work keeps. */
+export function createWorkExportWithAbbreviationsRoute(
+  plan: Pick<WorkPlanStore, "read">,
+  ...deps: ExportDeps
+): Route {
+  const contract = contractOf("work.export-with-abbreviations.get");
+  return exportRoute(contract, withAbbreviationsOf, deps[0], deps[1], deps[2], undefined, plan);
+}
+
 function exportRoute(
   contract: Route["contract"],
   askedOf: (url: string | undefined) => Asked,
-  ...[read, format, images]: ExportDeps
+  read: WorkExportReader,
+  format: WorkExportFormatReader,
+  images?: ScopedImageLoader,
+  commentsOf?: WorkCommentsReader,
+  plan?: Pick<WorkPlanStore, "read">,
 ): Route {
   return {
     contract,
@@ -167,21 +250,41 @@ function exportRoute(
         if (!hasListedSources(source.body, asked.uncited))
           return sendProblem(response, 422, "invalid_input");
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const { faculty, citationStyle, printVersion, fields, dateHidden } = await formatOf(
-          source.kind,
-        );
+        const { faculty, citationStyle, citationSpec, printVersion, fields, dateHidden } =
+          await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "word", printVersion);
+        const comments = await commentsOf?.(token, documentId);
+        if (comments && comments.status !== "found") {
+          if (comments.status === "unauthenticated")
+            return sendProblem(response, 401, "unauthorized");
+          if (comments.status === "not_found") return sendProblem(response, 404, "not_found");
+          unavailable(response, comments.reason);
+          return sendProblem(response, 503, "unavailable");
+        }
+        // The plan is the owner's alone: another reader's export has no list.
+        const kept = await plan?.read(token, documentId);
+        if (kept && kept.status !== "ok" && kept.status !== "not_found") {
+          if (kept.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+          return sendProblem(response, 503, "unavailable");
+        }
+        const abbreviations =
+          kept?.status === "ok" ? kept.plan.terms.filter((t) => t.kind === "abbreviation") : [];
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,
             revision: source.revision,
             savedAt: source.savedAt,
             dateHidden,
+            ...(asked.lists && { lists: asked.lists }),
+            ...(abbreviations.length > 0 && { abbreviations }),
             labels: merlinHr.exportLabels,
             pageSetup,
-            citations: styledCitations(citationStyle, asked.uncited),
+            citations: styledCitations(citationStyle, asked.uncited, citationSpec),
             fields,
             ...(asked.highlights && { highlights: asked.highlights }),
+            ...(comments && {
+              comments: { list: comments.comments, labels: merlinHr.exportComments },
+            }),
           },
           images?.(token, documentId),
         );
@@ -231,6 +334,25 @@ const exportDepsFor = (
   storage && createWorkImageLoaderFor(main, storage),
 ];
 
+/** ED-POB-129-SRV: the route with the lists of captions, over the same readers. */
+export function createWorkExportWithListsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportWithListsRoute(...exportDepsFor(main, storage));
+}
+
+/** ED-POB-51-SRV: the route with the abbreviations, over the same readers and the plan. */
+export function createWorkExportWithAbbreviationsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportWithAbbreviationsRoute(
+    createWorkPlanStore(main.withActor),
+    ...exportDepsFor(main, storage),
+  );
+}
+
 /** The route over main's application withActor. */
 export function createWorkExportRouteFor(
   main: Pick<Databases["main"], "withActor">,
@@ -255,10 +377,23 @@ export function createWorkExportChoiceRouteFor(
   return createWorkExportChoiceRoute(...exportDepsFor(main, storage));
 }
 
+/** ED-POB-58: the DOCX with the comments of the work, over the same readers and the list of comments. */
+export function createWorkExportCommentsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportCommentsRoute(
+    createWorkCommentsReader(main.withActor),
+    exportDepsFor(main, storage),
+  );
+}
+
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {
   createRepositoryPackageRoute,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRoute,
+  createRepositoryPackageSecondRouteFor,
 } from "./repository-package.ts";
 
 /** NF-S-IZVOZ-SVE-SRV: the words of the DOCX, for the worker's package of all of a person's works. */
@@ -270,4 +405,9 @@ export const PACKAGE_NOT_PRINTED_NOTICE = merlinHr.packageNotPrinted;
 export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";
 export { createWorkExportRulesRoute, createWorkExportRulesRouteFor } from "./rules.ts";
 export { createWorkPageShapeRoute, createWorkPageShapeRouteFor } from "./page-shape.ts";
+export {
+  createWorkCitationStylePutRoute,
+  createWorkCitationStyleRoute,
+  createWorkCitationStyleRoutesFor,
+} from "./citation-style.ts";
 export { createWorkExportTextRoute, createWorkExportTextRouteFor } from "./text.ts";

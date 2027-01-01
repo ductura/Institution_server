@@ -48,6 +48,7 @@ describe("the routes outside the check", () => {
       "lti.launch.post",
       "me.pins.put",
       "student.source-proofs.post",
+      "student.work-source-entries.import.post",
       "student.work-source-records.import.post",
       "student.work-sources.import.post",
       "submission.submit-fourth.post",

@@ -16,7 +16,7 @@ Cijela aplikacija na jednom računalu: PostgreSQL s migracijama i seedom, Instit
 | `pnpm stog:zdravlje` | Pita svaki servis; izlaz 0 samo ako svi odgovaraju                                                          |
 | `pnpm stog:dolje`    | Gasi front, server i simulator te zaustavlja PostgreSQL (podaci ostaju u Docker volumenu)                   |
 
-Nakon `stog:gore` otvori `http://localhost:3000`; prijava je `http://localhost:3000/api/v1/auth/login?returnTo=/`, računi simulatora su iz seeda (`db/main/local/lazni-oidc-racuni.json`, README „Lokalni računi”). Ctrl+C u terminalu gasi front, server i simulator (PostgreSQL ostaje; `pnpm stog:dolje` ga zaustavlja).
+Nakon `stog:gore` otvori `http://localhost:3000`; prijava je `http://localhost:3000/api/v1/auth/login?returnTo=/aplikacija/`, računi simulatora su iz seeda (`db/main/local/lazni-oidc-racuni.json`, README „Lokalni računi”). Ctrl+C u terminalu gasi front, server i simulator (PostgreSQL ostaje; `pnpm stog:dolje` ga zaustavlja).
 
 ## Kako su servisi spojeni
 
@@ -30,7 +30,7 @@ Preglednik govori samo s frontom (`http://localhost:3000`). Front sve `/api/v1/*
 | Spremište dokaza (lokalni S3) | `127.0.0.1:4192`                      |
 | PostgreSQL (Docker)           | `127.0.0.1:54329`, baza `ductura`     |
 
-Front se pokreće skriptom `next:dev` iz njegova `package.json`; dok je nema (prije WEB-01), koristi se `dev`.
+Front se pokreće skriptom `next:dev` iz njegova `package.json`; dok je nema (prije WEB-01), koristi se `dev`. Port ide skripti i kao `--port`, jer skripta s vlastitim `-p` ne čita `PORT`.
 
 ## Spremište dokaza i ključ za potpis (INT-08)
 
@@ -43,11 +43,12 @@ Serveru se u `serverEnv` dodaju `EVIDENCE_STORAGE_DOMAINS`, `EVIDENCE_S3_VS1_KEY
 
 ## Postavke (varijable okoline)
 
-| Varijabla         | Zadano                            | Značenje                                                               |
-| ----------------- | --------------------------------- | ---------------------------------------------------------------------- |
-| `STOG_FRONT_DIR`  | `../Institution_front_web_chrome` | Put do fronta (relativno na ovaj repo ili apsolutno)                   |
-| `STOG_FRONT_PORT` | `3000`                            | Port fronta (1024 do 65535, ne `4000` ni `8090`)                       |
-| `STOG_BAZA`       | `docker`                          | `vanjska`: ne dira Docker, koristi `DATABASE_URL` (kao `pnpm lokalno`) |
+| Varijabla              | Zadano                            | Značenje                                                                           |
+| ---------------------- | --------------------------------- | ---------------------------------------------------------------------------------- |
+| `STOG_FRONT_DIR`       | `../Institution_front_web_chrome` | Put do fronta (relativno na ovaj repo ili apsolutno)                               |
+| `STOG_FRONT_PORT`      | `3000`                            | Port fronta (1024 do 65535, ne `4000` ni `8090`)                                   |
+| `STOG_FRONT_BASE_PATH` | `/aplikacija`                     | `basePath` fronta; provjera zdravlja pita tu putanju (prazno: front je u korijenu) |
+| `STOG_BAZA`            | `docker`                          | `vanjska`: ne dira Docker, koristi `DATABASE_URL` (kao `pnpm lokalno`)             |
 
 PostgreSQL iz `compose.yaml` (`postgres-main`, lokalne vrijednosti, port vezan na `127.0.0.1`) i `pnpm lokalno` rade migracije, prijave `ductus_app_local` i `ductus_auth_local` te seed; ponovno pokretanje je sigurno.
 

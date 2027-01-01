@@ -30,6 +30,7 @@ import {
   type EvidenceSegmentDescriptorV2,
   isEvidenceReceiptPayloadV2,
   isSha256Hex,
+  type InterruptionCause,
   isSignatureEnvelope,
   type Result,
   type SignatureEnvelope,
@@ -83,6 +84,11 @@ export type EvidenceCommitInput = {
    * an accepted revision only, and a retry must send the same value.
    */
   stepsNotReceived?: boolean;
+  /**
+   * R-143: the cause the client states beside stepsNotReceived; absent is
+   * unknown. Kept with the mark, and a retry must send the same value.
+   */
+  interruptionCause?: InterruptionCause;
 };
 
 /** The resolution of a conflict, as the RPC takes it: the local text was kept over that base. */
@@ -146,7 +152,7 @@ export type EvidenceCommitter = CommitContextReader & {
 
 const COMMIT_SQL = `SELECT outcome, committed_revision, receipt_payload, receipt_id, signature,
        current_revision, document_hash, head_segment_hash, last_sequence_to, resolution
-  FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::jsonb, $11::jsonb, $12::boolean)`;
+  FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::jsonb, $11::jsonb, $12::boolean, $13::text)`;
 const ATTACH_SQL = "SELECT outcome FROM app.attach_receipt_signature($1::uuid, $2, $3::jsonb)";
 const BIND_SQL = "SELECT collaboration.bind_suggestion_application($1, $2) AS bound";
 type Row = Record<string, unknown>;
@@ -393,6 +399,7 @@ async function runCommit(
           conflictBaseRevision: input.resolution.conflictBaseRevision,
         }),
     input.stepsNotReceived === true,
+    input.interruptionCause ?? null,
   ]);
   const row = rows.length === 1 ? rows[0] : undefined;
   if (row === undefined) return fault("repository", "commit_rows");

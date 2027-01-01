@@ -182,7 +182,23 @@ export const VALIDATION_ERROR_CODES = [
   "PARAGRAPH_STYLE_NAME_INVALID",
   "PARAGRAPH_STYLE_MARKS_INVALID",
   "PARAGRAPH_STYLE_INVALID",
-  // A value the printed work fills in (v5 §2.24), appended likewise.
+  "TABLE_LINE_STYLE_INVALID",
+  "TABLE_NOTE_INVALID",
+  "FORMULA_MACROS_INVALID",
+  "FORMULA_MACRO_NAME_INVALID",
+  "FORMULA_MACRO_ARGS_INVALID",
+  "FORMULA_MACRO_BODY_INVALID",
+  "IMAGE_GROUP_INVALID",
+  // A chapter that is an appendix (§2.29), appended likewise.
+  "HEADING_APPENDIX_INVALID",
+  "TABLE_CELL_FORMULAS_INVALID",
+  // ED-POB-46 and ED-POB-148: the further fields of a code block (v5 §2.31).
+  "CODE_HIGHLIGHT_INVALID",
+  "CODE_ORIGIN_INVALID",
+  "CODE_ROLE_INVALID",
+  "IMAGE_USAGE_RIGHT_INVALID",
+  "IMAGE_LICENSE_INVALID",
+  // A value the printed work fills in (v5 §2.32), appended likewise.
   "FIELD_KIND_INVALID",
 ] as const;
 

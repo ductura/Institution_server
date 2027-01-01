@@ -15,6 +15,8 @@ import {
 import { printVersionOf, type PrintVersion } from "../settings/index.ts";
 import { printedStyleOf, workFieldsOf } from "../work-export/index.ts";
 
+import { ownExportContents, type OwnExportContents } from "./own-contents.ts";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
@@ -80,7 +82,7 @@ export type OwnExportReads = {
   submissionDocuments: OwnExportSubmissionDocument[];
   declarations: OwnExportDeclaration[];
   keys: OwnExportKey[];
-};
+} & OwnExportContents;
 
 type Fail = { status: "unavailable" };
 const FAIL: Fail = { status: "unavailable" };
@@ -350,6 +352,7 @@ export function createOwnStudentDataExportWorker(
         teamRows,
         styleRows,
         keyRows,
+        contents,
       ] = await Promise.all([
         rowsOf(db, WORKS_SQL, exportId),
         rowsOf(db, SUBMISSIONS_SQL, exportId),
@@ -358,6 +361,7 @@ export function createOwnStudentDataExportWorker(
         rowsOf(db, TEAM_WORKS_SQL, exportId),
         rowsOf(db, STYLES_SQL, exportId),
         rowsOf(db, KEYS_SQL, exportId),
+        ownExportContents(db, exportId),
       ]);
       if (
         workRows === undefined ||
@@ -366,7 +370,8 @@ export function createOwnStudentDataExportWorker(
         evidenceRows === undefined ||
         teamRows === undefined ||
         styleRows === undefined ||
-        keyRows === undefined
+        keyRows === undefined ||
+        contents === undefined
       ) {
         return FAIL;
       }
@@ -419,11 +424,15 @@ export function createOwnStudentDataExportWorker(
         prints.works.size !== works.length ||
         prints.submissions.size !== submissionDocuments.length ||
         !withTeams(works, teamRows) ||
-        !withEvidence(works, evidenceRows)
+        !withEvidence(works, evidenceRows) ||
+        contents.versions.some((v) => !prints.works.has(v.documentId))
       ) {
         return FAIL;
       }
-      return { status: "ok", reads: { works, submissionDocuments, declarations, keys } };
+      return {
+        status: "ok",
+        reads: { works, submissionDocuments, declarations, keys, ...contents },
+      };
     },
     async markOwnReady(exportId) {
       if (!UUID.test(exportId)) return FAIL;

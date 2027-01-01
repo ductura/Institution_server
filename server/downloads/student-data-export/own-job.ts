@@ -2,7 +2,7 @@
 // worker. For each approved self export, oldest first: read the person's
 // works (the clerk's reads for the submitted texts, receipts, codes and
 // notes, the self reads for the works, their last saved version, evidence,
-// declarations and keys), build the package of all the works, store it, then
+// declarations, keys, uploaded files and saved versions), build the package of all the works, store it, then
 // mark the export ready. The person already holds the link (the web process
 // made it and returned it once; only its hash is in the database), so nothing
 // is delivered and no token is made here. The package is stored before the
@@ -12,6 +12,7 @@
 // One export failing does not stop the others; the pass reports closed
 // reasons only, never an id, a token or content.
 import type { StudentDataExportJobPort } from "./job.ts";
+import type { OwnWorksFiles, OwnWorksVersion } from "./own-contents.ts";
 import {
   buildOwnWorksPackage,
   type OwnWork,
@@ -40,7 +41,8 @@ export type OwnStudentDataExportJobPort = Pick<StudentDataExportJobPort, "conten
           }[];
           declarations: readonly OwnWorksDeclaration[];
           keys: readonly OwnWorksKey[];
-        };
+          versions: readonly OwnWorksVersion[];
+        } & OwnWorksFiles;
       }
     | { status: "unavailable" }
   >;
@@ -113,6 +115,7 @@ async function prepare(
       print: document.print,
       receipt: submission.receipt,
       confirmationCode: submission.confirmationCode,
+      elements: submission.elements,
     });
   }
   if (submissions.length !== documents.size) return "own_submission_unmatched";
@@ -123,6 +126,10 @@ async function prepare(
       declarations: own.reads.declarations,
       notes: read.contents.notes,
       keys: own.reads.keys,
+      pictures: own.reads.pictures,
+      drawings: own.reads.drawings,
+      researchAttachments: own.reads.researchAttachments,
+      versions: own.reads.versions,
     },
     deps.options,
   );

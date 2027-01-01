@@ -53,12 +53,14 @@ const TEACHER: Record<string, Row[]> = {
     { assignmentId: "a1", submissionId: "s2", style: "ieee", printVersion: 1 },
   ],
   "app.work_citation_style": [{ style: "vancouver" }],
+  "app.work_chosen_citation_style": [{ outcome: "found", style: "vancouver", own: null }],
 };
 const STUDENT: Record<string, Row[]> = {
   "app.work_submission_citation_styles": [],
   "evidence.document": [{ assignmentId: "a1" }],
   "app.my_submission_citation_styles": TEACHER["app.work_submission_citation_styles"]!,
   "app.my_citation_style": [{ style: "vancouver" }],
+  "app.work_chosen_citation_style": [{ outcome: "found", style: null, own: null }],
 };
 const styleOf = (styles: Record<string, Row[]>, sql: string): Row[] | undefined =>
   Object.entries(styles).find(([name]) => new RegExp(`${name}\\b`, "u").test(sql))?.[1];
@@ -107,6 +109,52 @@ function reader(
 describe("createWorkExportFormatReader", () => {
   const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
 
+  // FAK-4-SRV: a confirmed faculty style decides the print of a work, and of a submitted one only
+  // from the version that records it.
+  const efos = [{ outcome: "found", mode: "unit", profileId: "efos-diplomski" }];
+  const submitted = held({ profileId: "efos-diplomski" });
+  const unchosen = {
+    ...TEACHER,
+    "app.work_chosen_citation_style": [{ outcome: "found", style: null, own: null }],
+  };
+
+  it("prints a work that is not submitted by the confirmed spec of its faculty", async () => {
+    expect(await reader(efos, "efos-diplomski", [[NONE]], unchosen).read()).toMatchObject({
+      citationStyle: "apa",
+      citationSpec: "hr:efos",
+    });
+  });
+
+  it.each([
+    [1, { citationStyle: "apa" }, false],
+    [3, { citationStyle: "apa", citationSpec: "hr:efos" }, true],
+  ])("reads a submission of print version %i by its own print", async (version, want, spec) => {
+    const r = reader(efos, "efos-diplomski", [[submitted]], unchosen, [{ printVersion: version }]);
+    const format = await r.read();
+    expect(format).toMatchObject(want);
+    expect("citationSpec" in format).toBe(spec);
+  });
+
+  it.each([
+    [1, [[NONE]], "ieee"],
+    [3, [[submitted]], "ieee"],
+    [1, [[submitted]], "apa"],
+  ] as const)(
+    "prints the style the student chose where none is confirmed (print version %i)",
+    async (version, followed, style) => {
+      const chose = {
+        ...TEACHER,
+        "app.work_chosen_citation_style": [{ outcome: "found", style: null, own: "ieee" }],
+      };
+      const r = reader(now, null, [followed[0] as unknown as Row[]], chose, [
+        { printVersion: version },
+      ]);
+      const format = await r.read();
+      expect(format.citationStyle).toBe(style);
+      expect("citationSpec" in format).toBe(false);
+    },
+  );
+
   it("asks under the caller's token before and after the text and returns the format of the work's profile", async () => {
     const r = reader(now);
     const format = await r.read("saved", 7);
@@ -119,6 +167,7 @@ describe("createWorkExportFormatReader", () => {
         ["app.work_submission_citation_styles", ["doc-a"]],
         ["app.work_citation_style", ["doc-a"]],
         ["app.work_export_print_fields", ["doc-a", null]],
+        ["app.work_chosen_citation_style", ["doc-a", null]],
       ],
     );
     expect(r.packageOf.mock.calls).toEqual([["demo-profil"]]);
@@ -291,6 +340,29 @@ describe("the citation style of an export", () => {
       expect.stringContaining("app.my_submission_citation_styles("),
       ["a1"],
     ]);
+  });
+
+  // FAK-4-SRV: beside the style the files are printed in, the style of the faculty.
+  it.each([
+    ["the chosen one", "ieee", { id: null, family: "ieee", confirmed: true }],
+    ["none of a server newer than this one", "novi", { id: null, family: null, confirmed: false }],
+    [
+      "none without a choice and a style of the faculty",
+      null,
+      { id: null, family: null, confirmed: false },
+    ],
+  ])("names %s as the style of the work, for the submission it follows", async (_, style, work) => {
+    const chosen = { "app.work_chosen_citation_style": [{ outcome: "found", style, own: null }] };
+    const r = reader(now, "demo-profil", [[held()]], { ...TEACHER, ...chosen });
+    expect(await r.read()).toMatchObject({ citationStyle: "apa", workCitationStyle: work });
+    expect(r.query.mock.calls.at(-1)?.[1]).toEqual(["doc-a", "s1"]);
+  });
+
+  it("makes no file when the chosen style is refused", async () => {
+    const refused = {
+      "app.work_chosen_citation_style": [{ outcome: "not_found", style: null, own: null }],
+    };
+    await expect(styleWith(NONE, { ...TEACHER, ...refused })).rejects.toThrow("chosen style");
   });
 
   it("is FPZG only for a style this server does not know", async () => {

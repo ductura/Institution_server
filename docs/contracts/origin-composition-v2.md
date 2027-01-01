@@ -105,3 +105,10 @@ WEB (`ductura/Institution_front_web_chrome`) prelazi na nove rute zasebnim zadat
 - Retci `unknown_input` u rasponima i u promjenama nisu povezani: raspon `unknown_input` i dalje ne nosi `changeId` (422 na žici).
 
 Migracija `20261229270000_submission_origin_rules.sql` (R-155, API 1.514.0): klik na predaju u istoj transakciji sprema pragove koji tada vrijede (`evidence.submission_request_origin_rules`), i poslije se ne mijenjaju. Obje verzije usporedbe čitaju `app.work_origin_comparison` i u polju `rules` kažu po kojim se pravilima uspoređuje: `current`, `submission` ili `unknown`. Za ranije predane radove skup se vraća iz `audit.origin_threshold_event` samo ako je trag potpun i jasan; inače je `unknown` i usporedba je prazna.
+
+Migracija `20261231200000_course_origin_kinds.sql` (R-122): nastavnik kolegija može suziti koje se vrste uspoređuju (`institution.course_origin_kinds`, trag `audit.course_origin_kinds_event`; rute `teacher.course-origin-threshold-kinds.get` i `.put`).
+
+- Kolegij bez retka nije ništa suzio (`kinds: null`); prazan popis znači da se ne uspoređuje nijedna vrsta.
+- Popis ne postavlja prag: vrsta bez praga fakulteta ne uspoređuje se ni kad je na popisu. `typed` i `unknown_input` ne mogu biti na popisu.
+- Vrsta izvan popisa izostaje iz usporedbe jednako studentu i nastavniku. Izmjereni udjeli u sastavu rada ostaju vidljivi.
+- Klik na predaju sprema pragove već sužene popisom kolegija, pa kasnija promjena popisa ne mijenja predani rad; `changedSince` tada kaže da danas vrijedi drugo.

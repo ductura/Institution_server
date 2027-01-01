@@ -16,11 +16,15 @@ const TOKEN = "izmisljeni-token-citatelja-0000000000000001";
 const DOCUMENT = "izmisljeni-rad-0001";
 const HASH = "a".repeat(64);
 const OTHER = "b".repeat(64);
-const row = (hash: unknown, statedBy: unknown = "client") =>
+const row = (hash: unknown, statedBy: unknown = "client", cause: unknown = null) =>
   Object.fromEntries([
     ["segment_hash", hash],
     ["stated_by", statedBy],
+    ["interruption_cause", cause],
   ]);
+const withoutCause = Object.fromEntries(
+  Object.entries(row(HASH)).filter(([column]) => column !== "interruption_cause"),
+);
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 
 function fake(answer: unknown[] | Error) {
@@ -100,7 +104,29 @@ describe("stepsNotReceivedResult", () => {
     expect(stepsNotReceivedResult([])).toStrictEqual({ status: "found", marks: [] });
   });
 
+  it("the cause the client stated is with its segment, and no key where it stated none (R-143)", () => {
+    const rows = [row(HASH, "client", "offline"), row(OTHER, "client", "unclean_close")];
+    expect(stepsNotReceivedResult([...rows, row("c".repeat(64))])).toStrictEqual({
+      status: "found",
+      marks: [
+        {
+          segmentHash: HASH,
+          statedBy: "client",
+          interruption: { cause: "offline", statedBy: "client" },
+        },
+        {
+          segmentHash: OTHER,
+          statedBy: "client",
+          interruption: { cause: "unclean_close", statedBy: "client" },
+        },
+        { segmentHash: "c".repeat(64), statedBy: "client" },
+      ],
+    });
+  });
+
   it.each([
+    ["a cause this server does not know", [row(HASH, "client", "crash")]],
+    ["a row without the column of the cause", [withoutCause]],
     ["a hash of another form", [row("A".repeat(64))]],
     ["no hash", [row(null)]],
     ["the same segment twice", [row(HASH), row(HASH)]],

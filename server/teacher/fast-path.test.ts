@@ -203,8 +203,8 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
   // OS-2: the statement comes with the row, so one query still answers the class.
   it("shows the client's statement that earlier steps were not received, only on its own work", async () => {
     const { store, hashes } = await record("doc-1");
-    const statement = { segment_hash: hashes[1], stated_by: "client" };
-    const past = { segment_hash: "e".repeat(64), stated_by: "client" };
+    const statement = { segment_hash: hashes[1], stated_by: "client", interruption_cause: null };
+    const past = { segment_hash: "e".repeat(64), stated_by: "client", interruption_cause: null };
     const ask = async (steps: unknown) => {
       const db = database([work(1, hashes, { steps_not_received: steps })]);
       const { lines, log } = logger();
@@ -425,7 +425,7 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     const { store, hashes } = await record("doc-1");
     // The statement of steps not received reads the same in all three (OS-2).
     const marks = [{ segmentHash: hashes[1]!, statedBy: "client" as const }];
-    const rows = [{ segment_hash: hashes[1], stated_by: "client" }];
+    const rows = [{ segment_hash: hashes[1], stated_by: "client", interruption_cause: null }];
     const fast = await readFastPath(
       VESNA,
       ASSIGNMENT,

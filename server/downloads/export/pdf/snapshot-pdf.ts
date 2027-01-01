@@ -123,7 +123,10 @@ export async function createSnapshotPdf(
     snapshot,
     labels,
     load,
+    undefined,
     "matrix",
+    undefined,
+    undefined,
     facts,
   );
   const docx = Buffer.from(bytes);

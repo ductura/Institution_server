@@ -325,6 +325,7 @@ ALTER TABLE institution.research_attachment DISABLE TRIGGER research_attachment_
 ALTER TABLE institution.research_attachment_version DISABLE TRIGGER research_attachment_version_no_truncate;
 -- A drawing and its versions (PRILOG-CRTEZ-VERZIJE-SRV) reference the assignment and are append-only.
 ALTER TABLE institution.work_drawing DISABLE TRIGGER work_drawing_no_truncate;
+ALTER TABLE institution.work_citation_style_choice DISABLE TRIGGER work_citation_style_choice_no_truncate;
 ALTER TABLE institution.work_drawing_version DISABLE TRIGGER work_drawing_version_no_truncate;
 -- A deadline extension (SRV-1108) references the assignment and is append-only.
 ALTER TABLE institution.deadline_extension DISABLE TRIGGER deadline_extension_no_truncate;
@@ -427,6 +428,12 @@ ALTER TABLE evidence.submission_request_message DISABLE TRIGGER submission_reque
 ALTER TABLE evidence.submission_request_retention DISABLE TRIGGER submission_request_retention_no_truncate;
 -- The rules of origin bound at the click (R-155) reference the request; they are append only.
 ALTER TABLE evidence.submission_request_origin_rules DISABLE TRIGGER submission_request_origin_rules_no_truncate;
+-- The contents of a submission fixed at the click (TEH-54) reference the request; they are append only.
+ALTER TABLE evidence.submission_request_contents DISABLE TRIGGER submission_request_contents_no_truncate;
+-- A reflection on a submission (EF-14) references the submission; it is append only.
+ALTER TABLE evidence.submission_reflection DISABLE TRIGGER submission_reflection_no_truncate;
+-- The issued files of a submission (R-94) reference it; they are append only.
+ALTER TABLE evidence.issued_work_file DISABLE TRIGGER issued_work_file_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
@@ -483,6 +490,7 @@ ALTER TABLE collaboration.anonymous_grading_key DISABLE TRIGGER anonymous_gradin
 ALTER TABLE collaboration.anonymous_work_label DISABLE TRIGGER anonymous_work_label_no_truncate;
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
+ALTER TABLE institution.source_check DISABLE TRIGGER source_check_no_truncate;
 ALTER TABLE institution.assignment_late_rule_change DISABLE TRIGGER assignment_late_rule_change_no_truncate;
 ALTER TABLE institution.assignment_source_rule_change DISABLE TRIGGER assignment_source_rule_change_no_truncate;
 SELECT is(
@@ -509,6 +517,8 @@ ALTER TABLE evidence.team_submission_request ENABLE TRIGGER team_submission_requ
 ALTER TABLE evidence.submission_request_message ENABLE TRIGGER submission_request_message_no_truncate;
 ALTER TABLE evidence.submission_request_retention ENABLE TRIGGER submission_request_retention_no_truncate;
 ALTER TABLE evidence.submission_request_origin_rules ENABLE TRIGGER submission_request_origin_rules_no_truncate;
+ALTER TABLE evidence.submission_request_contents ENABLE TRIGGER submission_request_contents_no_truncate;
+ALTER TABLE evidence.submission_reflection ENABLE TRIGGER submission_reflection_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
@@ -528,6 +538,7 @@ ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_trunca
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
 ALTER TABLE institution.work_drawing ENABLE TRIGGER work_drawing_no_truncate;
+ALTER TABLE institution.work_citation_style_choice ENABLE TRIGGER work_citation_style_choice_no_truncate;
 ALTER TABLE institution.work_drawing_version ENABLE TRIGGER work_drawing_version_no_truncate;
 ALTER TABLE institution.deadline_extension ENABLE TRIGGER deadline_extension_no_truncate;
 ALTER TABLE institution.late_submission_exception ENABLE TRIGGER late_submission_exception_no_truncate;

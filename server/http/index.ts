@@ -44,6 +44,7 @@ export { createPeerReviewRoutesFor } from "./peer-review/index.ts";
 export { createQualitativeCodesRoutesFor } from "./qualitative-codes.ts";
 export { createThesisRoutesFor } from "./thesis/index.ts";
 export { createThesisTopicRoutesFor } from "./thesis-topic/index.ts";
+export { createRepositoryDetailsRoutesFor } from "./repository-details/index.ts";
 export { createThesisCommitteeRoutesFor } from "./thesis-committee/index.ts";
 export { createThesisOverviewRoutesFor } from "./thesis-overview/index.ts";
 export {
@@ -86,6 +87,7 @@ export {
 export { createAssignmentCodeTestsRoutesFor } from "./assignment-code-tests/index.ts";
 export { createQuestionnaireRoutesFor } from "./questionnaires/index.ts";
 export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
+export { createChangeCriteriaRoutesFor } from "./change-criteria/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
 export { createAssignmentTitlePageRoutesFor } from "./assignment-title-page/index.ts";
@@ -96,6 +98,7 @@ export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts
 export { createTextCheckConfigRoute } from "./text-check-config/index.ts";
 export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
 export { createTeacherSubmittedVersionRoutesFor } from "./teacher-submitted-version/index.ts";
+export { createWorkFileRoutesFor } from "./work-file/index.ts";
 export { createTeacherSourceRoutesFor } from "./teacher-sources/index.ts";
 export { createFacultyThresholdRoutesFor } from "./faculty-thresholds/index.ts";
 export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";
@@ -111,7 +114,12 @@ export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
+export { createSourceCheckRoutesFor } from "./source-checks/index.ts";
 export { createReplayMomentsRoutes, createReplayMomentsRoutesFor } from "./replay-moments/index.ts";
+export {
+  createWorkRulesAtStartRoutes,
+  createWorkRulesAtStartRoutesFor,
+} from "./work-rules-at-start/index.ts";
 export { createVersionNotesRoutes, createVersionNotesRoutesFor } from "./version-notes/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
@@ -505,6 +513,14 @@ export {
 export { createLateRuleRoutes, createLateRuleRoutesFor } from "./late-rule/index.ts";
 export { createSourceRuleRoutes, createSourceRuleRoutesFor } from "./source-rule/index.ts";
 export { createOwnReuseRoute, createOwnReuseRouteFor } from "./own-reuse/index.ts";
+export {
+  createSubmissionContentsRoutes,
+  createSubmissionContentsRoutesFor,
+} from "./submission-contents/index.ts";
+export {
+  createSubmissionReflectionRoutes,
+  createSubmissionReflectionRoutesFor,
+} from "./submission-reflections/index.ts";
 export { createLateSubmissionRoutes, createLateSubmissionRoutesFor } from "./late-submission.ts";
 export {
   createSubmissionReconstructionRoutes,
@@ -750,6 +766,7 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export { createWithheldItemRoutes, createWithheldItemRoutesFor } from "./withheld-item/index.ts";
 export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
 export {
   createInstitutionLegalAddendumRoutes,
@@ -831,17 +848,25 @@ export {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportCommentsRouteFor,
+  createWorkExportWithListsRouteFor,
+  createWorkExportWithAbbreviationsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,
   createWorkExportTextRouteFor,
   createWorkPageShapeRoute,
   createWorkPageShapeRouteFor,
+  createWorkCitationStylePutRoute,
+  createWorkCitationStyleRoute,
+  createWorkCitationStyleRoutesFor,
 } from "./work-export/index.ts";
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {
   createRepositoryPackageRoute,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRoute,
+  createRepositoryPackageSecondRouteFor,
 } from "./work-export/index.ts";
 export {
   createWorkExportSlidesRoute,
@@ -857,6 +882,7 @@ export {
   createEvidenceExportRoute,
   createEvidenceExportRouteFor,
 } from "./portable-record/index.ts";
+export { createGradeRecordRoute, createGradeRecordRouteFor } from "./portable-record/index.ts";
 export {
   createProcessPortfolioRoute,
   createProcessPortfolioRouteFor,
@@ -940,12 +966,14 @@ export {
 export { createStudentNoticeRoute, createStudentNoticeRouteFor } from "./student-notice.ts";
 export { createReceiptPdfRoutesFor } from "./receipt-pdf.ts";
 export {
-  codeForRecord,
+  additionsForRecord,
   createSubmissionConfirmationCode,
-  createSubmissionConfirmationCodeFor,
+  createReceiptAdditionsFor,
   showsReceiptOf,
   type SubmissionConfirmationCode,
   type SubmissionConfirmationCodeRefusal,
+  type SubmissionElements,
+  type SubmissionElementsReader,
 } from "./submission-confirmation-code.ts";
 export {
   createStudentConversationsRoute,

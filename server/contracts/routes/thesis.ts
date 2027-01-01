@@ -11,7 +11,9 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RepositoryDetails } from "./repository-details.ts";
 import { RequestKeyWithConflict } from "./request-key.ts";
+import { RepositoryAttachment } from "./research-attachments.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name } from "./teacher.ts";
 
@@ -480,4 +482,55 @@ export const workRepositoryPackageGet = defineRoute({
   ],
 });
 
-export const thesisRepositoryRoutes = [workRepositoryPackageGet] as const;
+// ED-NOV-02-SRV: the second version of the package, with what the student keeps for the repository
+// (work.repository-details.put) and the files handed in with the work. The first version stays.
+/** What is still missing; a field the student filled in is not in the list. */
+export const REPOSITORY_PACKAGE_SECOND_GAPS = [
+  "abstract",
+  "keywords",
+  "language",
+  "licence",
+  "pdfa",
+] as const;
+const RepositoryPackageSecond = closed({
+  standard: RepositoryPackage.properties.standard,
+  metadata: closed({
+    ...RepositoryPackage.properties.metadata.properties,
+    /** dc:description: the student's abstract in the language of the work, else the summary of the approved topic, else "". At most 5000 code points (the validator counts UTF-16 units). */
+    description: Type.String({ maxLength: 10_000 }),
+  }),
+  /** The whole record of the student: every language, the funding, the statement and how open the work is. */
+  details: RepositoryDetails,
+  pdf: RepositoryPackage.properties.pdf,
+  /** The files the student handed in with the work, oldest first. */
+  attachments: Type.Array(RepositoryAttachment, { maxItems: 50 }),
+  /** Closed list of what is missing from this package; see REPOSITORY_PACKAGE_SECOND_GAPS. */
+  gaps: Type.Array(Type.Union(REPOSITORY_PACKAGE_SECOND_GAPS.map((gap) => Type.Literal(gap))), {
+    maxItems: REPOSITORY_PACKAGE_SECOND_GAPS.length,
+  }),
+});
+
+export const workRepositoryPackageSecondGet = defineRoute({
+  id: "work.repository-package-second.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/repository-package/v2",
+  inventory: "app/api/works/[documentId]/repository-package/v2/route.ts",
+  access: "student_owner",
+  summary:
+    "The package for the repository of a defended thesis as work.repository-package.get, and with it what the student keeps for the repository and the list of files handed in with the work. The title, the abstract, the keywords and the language are the student's own where they are filled in; gaps names only what is missing. Before the defense, or while the newest saved text is not the submitted one, it is 409. The mentor, the administrator, another student, a work that is not a mentored thesis and a mentorship that has ended read 404. Nothing states who wrote the work, and it is not a deposit.",
+  request: { params: work },
+  responses: [
+    {
+      status: 200,
+      description: "The package",
+      body: RepositoryPackageSecond,
+      headers: noStore,
+    },
+  ],
+  errors: workRepositoryPackageGet.errors,
+});
+
+export const thesisRepositoryRoutes = [
+  workRepositoryPackageGet,
+  workRepositoryPackageSecondGet,
+] as const;
