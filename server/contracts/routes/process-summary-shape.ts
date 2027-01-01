@@ -2,6 +2,8 @@ import { Type } from "@sinclair/typebox";
 
 import { closed } from "../schema/index.ts";
 
+import { ClientInterruption, INTERRUPTION_READ } from "./interruption-shape.ts";
+
 // ProcessSummaryV1 of Ductus 078c780 (src/domain/projection/process-summary.ts,
 // B-13): the one summary built from the accepted evidence, the same for the
 // student and the teacher (PRODUCT §5 rule 5). No total of pasted text, no
@@ -39,7 +41,11 @@ export const ProcessSummaryV1 = closed({
       {
         evidenceKind: Type.Literal("declared"),
         items: Type.Array(
-          closed({ previousEndedAt: Type.Optional(Minute), nextStartedAt: Minute }),
+          closed({
+            previousEndedAt: Type.Optional(Minute),
+            nextStartedAt: Minute,
+            interruption: Type.Optional(ClientInterruption(INTERRUPTION_READ)),
+          }),
           { minItems: 1 },
         ),
       },
@@ -48,7 +54,7 @@ export const ProcessSummaryV1 = closed({
         description:
           "Where the client stated that earlier steps were not received, in the order of the " +
           "record: the last recorded minute before (absent before the first segment) and the " +
-          "first after. It names no cause, no number of steps and nothing of the writer. " +
+          "first after. It names no number of steps and nothing of the writer. " +
           "Present only when the record has such a statement; `recordState` is then " +
           "`has_gaps`. The same for owner and teacher. Since 1.509.0.",
       },

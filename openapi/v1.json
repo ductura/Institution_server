@@ -13530,7 +13530,22 @@
                       "conflictBaseRevision": { "minimum": 0, "maximum": 9007199254740989, "type": "integer" }
                     }
                   },
-                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" }
+                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" },
+                  "interruption": {
+                    "additionalProperties": false,
+                    "description": "Only with `stepsNotReceived` (422 invalid otherwise): what the client says interrupted the recording before this commit, being offline or a page closed uncleanly. The client's statement, not proof; left out, the cause is unknown. A retry sends the same value, or none if the first had none (409 txid_reused otherwise).",
+                    "type": "object",
+                    "required": ["cause", "statedBy"],
+                    "properties": {
+                      "cause": {
+                        "anyOf": [
+                          { "const": "offline", "type": "string" },
+                          { "const": "unclean_close", "type": "string" }
+                        ]
+                      },
+                      "statedBy": { "const": "client", "type": "string" }
+                    }
+                  }
                 }
               }
             }
@@ -14076,7 +14091,22 @@
                       "conflictBaseRevision": { "minimum": 0, "maximum": 9007199254740989, "type": "integer" }
                     }
                   },
-                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" }
+                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" },
+                  "interruption": {
+                    "additionalProperties": false,
+                    "description": "Only with `stepsNotReceived` (422 invalid otherwise): what the client says interrupted the recording before this commit, being offline or a page closed uncleanly. The client's statement, not proof; left out, the cause is unknown. A retry sends the same value, or none if the first had none (409 txid_reused otherwise).",
+                    "type": "object",
+                    "required": ["cause", "statedBy"],
+                    "properties": {
+                      "cause": {
+                        "anyOf": [
+                          { "const": "offline", "type": "string" },
+                          { "const": "unclean_close", "type": "string" }
+                        ]
+                      },
+                      "statedBy": { "const": "client", "type": "string" }
+                    }
+                  }
                 }
               }
             }
@@ -14622,7 +14652,22 @@
                       "conflictBaseRevision": { "minimum": 0, "maximum": 9007199254740989, "type": "integer" }
                     }
                   },
-                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" }
+                  "stepsNotReceived": { "description": "Only when earlier steps from this device were not received before this commit: the client states it and the record keeps it beside the new revision as the client's statement. Every event of such a segment is unattributed (422 invalid otherwise). A retry sends the same mark, or none if the first had none (409 txid_reused otherwise).", "const": true, "type": "boolean" },
+                  "interruption": {
+                    "additionalProperties": false,
+                    "description": "Only with `stepsNotReceived` (422 invalid otherwise): what the client says interrupted the recording before this commit, being offline or a page closed uncleanly. The client's statement, not proof; left out, the cause is unknown. A retry sends the same value, or none if the first had none (409 txid_reused otherwise).",
+                    "type": "object",
+                    "required": ["cause", "statedBy"],
+                    "properties": {
+                      "cause": {
+                        "anyOf": [
+                          { "const": "offline", "type": "string" },
+                          { "const": "unclean_close", "type": "string" }
+                        ]
+                      },
+                      "statedBy": { "const": "client", "type": "string" }
+                    }
+                  }
                 }
               }
             }
@@ -16684,7 +16729,7 @@
                     },
                     "stepsNotReceived": {
                       "additionalProperties": false,
-                      "description": "Per segment hash on this page whose commit carried `stepsNotReceived`: the client stated that earlier steps from the device were not received. It is the client's own statement and names no cause, no number of steps and nothing of the writer. Present only when a segment of the page has it; the same for owner and teacher. Since 1.505.0.",
+                      "description": "Per segment hash on this page whose commit carried `stepsNotReceived`: the client stated that earlier steps from the device were not received. It is the client's own statement and names no number of steps and nothing of the writer. Present only when a segment of the page has it; the same for owner and teacher. Since 1.505.0.",
                       "type": "object",
                       "patternProperties": {
                         "^[0-9a-f]{64}$": {
@@ -16692,7 +16737,22 @@
                           "type": "object",
                           "required": ["statedBy"],
                           "properties": {
-                            "statedBy": { "const": "client", "type": "string" }
+                            "statedBy": { "const": "client", "type": "string" },
+                            "interruption": {
+                              "additionalProperties": false,
+                              "description": "What the client said interrupted the recording before this commit: it was offline, or the page was closed uncleanly. The client's statement, not proof; absent means the cause is unknown. It names nothing of the device.",
+                              "type": "object",
+                              "required": ["cause", "statedBy"],
+                              "properties": {
+                                "cause": {
+                                  "anyOf": [
+                                    { "const": "offline", "type": "string" },
+                                    { "const": "unclean_close", "type": "string" }
+                                  ]
+                                },
+                                "statedBy": { "const": "client", "type": "string" }
+                              }
+                            }
                           }
                         }
                       }
@@ -101173,7 +101233,7 @@
                         },
                         "stepsNotReceived": {
                           "additionalProperties": false,
-                          "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                          "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
                           "type": "object",
                           "required": ["evidenceKind", "items"],
                           "properties": {
@@ -101193,6 +101253,21 @@
                                   "nextStartedAt": {
                                     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
                                     "type": "string"
+                                  },
+                                  "interruption": {
+                                    "additionalProperties": false,
+                                    "description": "What the client said interrupted the recording before this commit: it was offline, or the page was closed uncleanly. The client's statement, not proof; absent means the cause is unknown. It names nothing of the device.",
+                                    "type": "object",
+                                    "required": ["cause", "statedBy"],
+                                    "properties": {
+                                      "cause": {
+                                        "anyOf": [
+                                          { "const": "offline", "type": "string" },
+                                          { "const": "unclean_close", "type": "string" }
+                                        ]
+                                      },
+                                      "statedBy": { "const": "client", "type": "string" }
+                                    }
                                   }
                                 }
                               }
@@ -101746,7 +101821,7 @@
                     },
                     "stepsNotReceived": {
                       "additionalProperties": false,
-                      "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                      "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
                       "type": "object",
                       "required": ["evidenceKind", "items"],
                       "properties": {
@@ -101766,6 +101841,21 @@
                               "nextStartedAt": {
                                 "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
                                 "type": "string"
+                              },
+                              "interruption": {
+                                "additionalProperties": false,
+                                "description": "What the client said interrupted the recording before this commit: it was offline, or the page was closed uncleanly. The client's statement, not proof; absent means the cause is unknown. It names nothing of the device.",
+                                "type": "object",
+                                "required": ["cause", "statedBy"],
+                                "properties": {
+                                  "cause": {
+                                    "anyOf": [
+                                      { "const": "offline", "type": "string" },
+                                      { "const": "unclean_close", "type": "string" }
+                                    ]
+                                  },
+                                  "statedBy": { "const": "client", "type": "string" }
+                                }
                               }
                             }
                           }
@@ -192924,7 +193014,7 @@
                                       },
                                       "stepsNotReceived": {
                                         "additionalProperties": false,
-                                        "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                                        "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
                                         "type": "object",
                                         "required": ["evidenceKind", "items"],
                                         "properties": {
@@ -192944,6 +193034,21 @@
                                                 "nextStartedAt": {
                                                   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
                                                   "type": "string"
+                                                },
+                                                "interruption": {
+                                                  "additionalProperties": false,
+                                                  "description": "What the client said interrupted the recording before this commit: it was offline, or the page was closed uncleanly. The client's statement, not proof; absent means the cause is unknown. It names nothing of the device.",
+                                                  "type": "object",
+                                                  "required": ["cause", "statedBy"],
+                                                  "properties": {
+                                                    "cause": {
+                                                      "anyOf": [
+                                                        { "const": "offline", "type": "string" },
+                                                        { "const": "unclean_close", "type": "string" }
+                                                      ]
+                                                    },
+                                                    "statedBy": { "const": "client", "type": "string" }
+                                                  }
                                                 }
                                               }
                                             }
@@ -193133,7 +193238,7 @@
                                       },
                                       "stepsNotReceived": {
                                         "additionalProperties": false,
-                                        "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no cause, no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
+                                        "description": "Where the client stated that earlier steps were not received, in the order of the record: the last recorded minute before (absent before the first segment) and the first after. It names no number of steps and nothing of the writer. Present only when the record has such a statement; `recordState` is then `has_gaps`. The same for owner and teacher. Since 1.509.0.",
                                         "type": "object",
                                         "required": ["evidenceKind", "items"],
                                         "properties": {
@@ -193153,6 +193258,21 @@
                                                 "nextStartedAt": {
                                                   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
                                                   "type": "string"
+                                                },
+                                                "interruption": {
+                                                  "additionalProperties": false,
+                                                  "description": "What the client said interrupted the recording before this commit: it was offline, or the page was closed uncleanly. The client's statement, not proof; absent means the cause is unknown. It names nothing of the device.",
+                                                  "type": "object",
+                                                  "required": ["cause", "statedBy"],
+                                                  "properties": {
+                                                    "cause": {
+                                                      "anyOf": [
+                                                        { "const": "offline", "type": "string" },
+                                                        { "const": "unclean_close", "type": "string" }
+                                                      ]
+                                                    },
+                                                    "statedBy": { "const": "client", "type": "string" }
+                                                  }
                                                 }
                                               }
                                             }

@@ -252,6 +252,7 @@ describe("createEvidenceService().commit", () => {
       null,
       // OPORAVAK-SLANJA: the client stated nothing about steps not received.
       false,
+      null,
     ]);
   });
 
@@ -290,6 +291,16 @@ describe("createEvidenceService().commit", () => {
       const { run, queries } = setup({ ...CONTEXT_ROW, transactionKnown: true });
       await run({ segment: unattributed, stepsNotReceived: true });
       expect(queries.find((q) => q.kind === "commit")?.values[11]).toBe(true);
+    });
+
+    it("passes the stated cause of the interruption on, and null without one (R-143)", async () => {
+      const { run, queries } = setup();
+      const marked = { segment: unattributed, stepsNotReceived: true } as const;
+      await run({ ...marked, interruption: { cause: "offline", statedBy: "client" } });
+      await run({ ...marked, interruption: { cause: "unclean_close", statedBy: "client" } });
+      await run(marked);
+      const commits = queries.filter((q) => q.kind === "commit").map((q) => q.values[12]);
+      expect(commits).toEqual(["offline", "unclean_close", null]);
     });
 
     it("refuses the mark when any change of the segment names another source", async () => {
@@ -485,6 +496,21 @@ describe("createEvidenceService().commit", () => {
       `a mark of steps not received that is ${JSON.stringify(mark)}`,
       { stepsNotReceived: mark as unknown as true },
     ]),
+    [
+      "an interruption without the mark (R-143)",
+      { interruption: { cause: "offline", statedBy: "client" } },
+    ],
+    ...[null, "offline", { cause: "crash", statedBy: "client" }].map(
+      (interruption): [string, Partial<EvidenceCommitRequest>] => [
+        `an interruption that is ${JSON.stringify(interruption)}`,
+        {
+          stepsNotReceived: true,
+          interruption: interruption as unknown as NonNullable<
+            EvidenceCommitRequest["interruption"]
+          >,
+        },
+      ],
+    ),
   ] as [string, Partial<EvidenceCommitRequest>][])(
     "refuses %s as invalid before reading any state",
     async (_, change) => {
