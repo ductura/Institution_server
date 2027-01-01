@@ -239,3 +239,51 @@ describe("POST /api/v1/public/verification/code", () => {
     expect(reads).toHaveLength(PUBLIC_VERIFICATION_PER_MINUTE);
   });
 });
+
+// TEH-135: POST /api/v1/public/verification/drawing, the third route of the
+// same limiter. The id and the hash are invented.
+describe("POST /api/v1/public/verification/drawing", () => {
+  const DRAWING = {
+    versionId: "00000000-0000-4000-8000-0000000d4a11",
+    sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  };
+
+  it.each([true, false])("answers only match %s, without a login", async (match) => {
+    const { send, reads } = await openBoth([{ match, title: "Tlocrt", studentName: "Ana" }]);
+    const response = await send("/drawing", DRAWING);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(JSON.stringify({ match }));
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(reads).toEqual([{ token: null, values: [DRAWING.versionId, DRAWING.sha256] }]);
+  });
+
+  it.each([
+    ["an upper-case id", { ...DRAWING, versionId: DRAWING.versionId.toUpperCase() }],
+    ["an upper-case hash", { ...DRAWING, sha256: DRAWING.sha256.toUpperCase() }],
+    ["a short hash", { ...DRAWING, sha256: DRAWING.sha256.slice(1) }],
+    ["a missing hash", { versionId: DRAWING.versionId }],
+    ["an unknown field", { ...DRAWING, drawingId: DRAWING.versionId }],
+  ])("refuses %s as 422 without a read", async (_name, body) => {
+    const { send, reads } = await openBoth([{ match: true }]);
+    expect((await send("/drawing", body)).status).toBe(422);
+    expect(reads).toEqual([]);
+  });
+
+  it("answers 503 when the database gives no boolean", async () => {
+    const { send } = await openBoth([]);
+    const response = await send("/drawing", DRAWING);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: "unavailable" });
+  });
+
+  it("counts against the one limit of the public checks", async () => {
+    const { send, reads } = await openBoth([{ match: false }]);
+    for (let i = 0; i < PUBLIC_VERIFICATION_PER_MINUTE; i += 1) {
+      expect((await send("/drawing", DRAWING)).status).toBe(200);
+    }
+    expect((await send("", BODY)).status).toBe(429);
+    expect((await send("/drawing", DRAWING)).status).toBe(429);
+    expect(reads).toHaveLength(PUBLIC_VERIFICATION_PER_MINUTE);
+  });
+});

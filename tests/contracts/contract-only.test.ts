@@ -1837,7 +1837,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     // SRV-9B and design 1.1: the public check of a receipt, by pair and by
     // code, over the main database and one limiter.
     call: "createPublicVerificationRoutesFor(databases.main)",
-    ids: ["public.verification.post", "public.verification-code.post"],
+    ids: [
+      "public.verification.post",
+      "public.verification-code.post",
+      "public.drawing-verification.post",
+    ],
     routes: () => createPublicVerificationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -2513,6 +2517,7 @@ describe("routes the entry point mounts itself", () => {
       "profile.isvu-sync.get",
       "public.verification.post",
       "public.verification-code.post",
+      "public.drawing-verification.post",
       "auth.webauthn-challenge.post",
       "auth.webauthn-registration.post",
       "auth.webauthn-assertion.post",
