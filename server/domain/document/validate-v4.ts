@@ -436,10 +436,6 @@ function validateId(
   return raw.id;
 }
 
-/**
- * An optional tidy text field: `undefined` when absent or invalid. With
- * `required`, absence is the field's own error code too.
- */
 /** v5 §2.28: the notation is closed, the source is kept as written and the caption is optional. */
 function validateMusic(
   raw: Raw,
@@ -473,6 +469,10 @@ function validateMusic(
   };
 }
 
+/**
+ * An optional tidy text field: `undefined` when absent or invalid. With
+ * `required`, absence is the field's own error code too.
+ */
 function optionalText(
   raw: Raw,
   key: string,
