@@ -390,7 +390,7 @@ export const workImportsReviewFilePost = defineRoute({
   inventory: "app/api/works/[documentId]/imports/review-file/route.ts",
   access: "student_owner",
   summary:
-    "As work.imports.review-cited.post (the same body, gate, limits and refusals, nothing stored), but a line break in the text of the body is a hardBreak node, a tab stays a tab character, layout.tabStops holds the tab stops of a paragraph or of a custom style, and an empty paragraph of the style Horizontal Line or the line Word draws is a horizontalRule block. Page and column breaks inside a paragraph, and breaks in a cell or a footnote, are still a space and are counted in traces. fileFormat names the format of the file; the server reads only DOCX so far and answers 422 invalid_document for an ODT.",
+    "As work.imports.review-cited.post (the same body, gate, limits and refusals, nothing stored), but a line break in the text of the body is a hardBreak node, a tab stays a tab character, layout.tabStops holds the tab stops of a paragraph or of a custom style, and an empty paragraph of the style Horizontal Line or the line Word draws is a horizontalRule block. Page and column breaks inside a paragraph, and breaks in a cell or a footnote, are still a space and are counted in traces. fileFormat names the format of the file, DOCX or ODT. The comments of an ODT are only counted, its pictures are left out and its citations stay text; any other file is 422 invalid_document.",
   request: previewRequest,
   responses: [
     {

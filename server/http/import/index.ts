@@ -40,6 +40,7 @@ import {
   importFormatOf,
   prepareDocxImport,
   prepareDocxImportV4,
+  prepareOdtImportV5,
   preparePdfImport,
   requestIds,
   seededUuid,
@@ -399,8 +400,10 @@ function previewRoute(
         if (gate.status !== "allowed") return refusalOf(response, gate.status, "not_found");
         if (await refusedBySize(sizes, response, token, documentId, bytes.length)) return;
         const input = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        // Only a DOCX: a PDF or an ODT is a reader refusal of this route.
-        if (importFormatOf(input) !== "docx") return sendProblem(response, 422, "invalid_document");
+        // A DOCX, and an ODT where the contract names it; any other file is a reader refusal.
+        const format = importFormatOf(input);
+        if (format !== "docx" && !(lines && format === "odt"))
+          return sendProblem(response, 422, "invalid_document");
         const fail = (
           code: Exclude<ReturnType<typeof prepareDocxImportV4>, { ok: true }>["code"],
         ) => {
@@ -419,7 +422,7 @@ function previewRoute(
           cited,
           lines,
         };
-        let prepared = prepareDocxImportV4(input4);
+        let prepared = format === "odt" ? prepareOdtImportV5(input4) : prepareDocxImportV4(input4);
         if (!prepared.ok) return fail(prepared.code);
         // UVOZ-SLIKA: the pictures of the file become attachments of the work (the same path,
         // checks and bounds as an upload), then the file is read again with their ids. A picture
@@ -441,7 +444,7 @@ function previewRoute(
           manifestSha256: preview.manifestSha256,
           source: "import",
           evidenceKind: "imported",
-          fileFormat: "docx",
+          fileFormat: format,
           content: preview.content,
           traces: preview.traces,
           omitted: preview.omitted,
