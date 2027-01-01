@@ -22,6 +22,7 @@ import {
   ODT_TYPE,
   pageSetupOf,
   renderWorkOdt,
+  styledCitations,
   type CaptionListKind,
 } from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
@@ -103,7 +104,7 @@ export function createWorkExportOdtRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // ED-PAPIR-WORD-SRV: the faculty's page, read after the text as for the DOCX.
-        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
+        const { faculty, citationStyle, citationSpec, printVersion } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "general", printVersion);
         const odt = renderWorkOdt({
           body: source.body,
@@ -112,7 +113,7 @@ export function createWorkExportOdtRoute(
           ...(asked.lists && { lists: asked.lists }),
           labels: merlinHr.exportLabels,
           pageSetup,
-          citations: { kind: "styled", style: citationStyle },
+          citations: styledCitations(citationStyle, undefined, citationSpec),
         });
         if (odt.status === "unreadable") {
           unavailable(response, odt.reason);

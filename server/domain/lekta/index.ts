@@ -19,6 +19,7 @@ export {
   type LektaSkipped,
   type LektaSkipReason,
 } from "./catalog.ts";
+export { citationPackageOf, LEKTA_CITATION_PACKAGE_IDS } from "./citation-packages.ts";
 // LEKTA-PRAVILA-PRI-PREDAJI: the rules of the releases served before the one in paketi/.
 export {
   LEKTA_FIRST_RELEASE,

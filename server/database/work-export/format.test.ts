@@ -106,6 +106,52 @@ function reader(
 describe("createWorkExportFormatReader", () => {
   const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
 
+  // FAK-4-SRV: a confirmed faculty style decides the print of a work, and of a submitted one only
+  // from the version that records it.
+  const efos = [{ outcome: "found", mode: "unit", profileId: "efos-diplomski" }];
+  const submitted = held({ profileId: "efos-diplomski" });
+  const unchosen = {
+    ...TEACHER,
+    "app.work_chosen_citation_style": [{ outcome: "found", style: null, own: null }],
+  };
+
+  it("prints a work that is not submitted by the confirmed spec of its faculty", async () => {
+    expect(await reader(efos, "efos-diplomski", [[NONE]], unchosen).read()).toMatchObject({
+      citationStyle: "apa",
+      citationSpec: "hr:efos",
+    });
+  });
+
+  it.each([
+    [1, { citationStyle: "apa" }, false],
+    [3, { citationStyle: "apa", citationSpec: "hr:efos" }, true],
+  ])("reads a submission of print version %i by its own print", async (version, want, spec) => {
+    const r = reader(efos, "efos-diplomski", [[submitted]], unchosen, [{ printVersion: version }]);
+    const format = await r.read();
+    expect(format).toMatchObject(want);
+    expect("citationSpec" in format).toBe(spec);
+  });
+
+  it.each([
+    [1, [[NONE]], "ieee"],
+    [3, [[submitted]], "ieee"],
+    [1, [[submitted]], "apa"],
+  ] as const)(
+    "prints the style the student chose where none is confirmed (print version %i)",
+    async (version, followed, style) => {
+      const chose = {
+        ...TEACHER,
+        "app.work_chosen_citation_style": [{ outcome: "found", style: null, own: "ieee" }],
+      };
+      const r = reader(now, null, [followed[0] as unknown as Row[]], chose, [
+        { printVersion: version },
+      ]);
+      const format = await r.read();
+      expect(format.citationStyle).toBe(style);
+      expect("citationSpec" in format).toBe(false);
+    },
+  );
+
   it("asks under the caller's token before and after the text and returns the format of the work's profile", async () => {
     const r = reader(now);
     const format = await r.read("saved", 7);
