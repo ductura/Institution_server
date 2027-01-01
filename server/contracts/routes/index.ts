@@ -399,6 +399,12 @@ export {
   thesisTopicRoutes,
 } from "./thesis-topic.ts";
 export {
+  REPOSITORY_LICENCES,
+  RepositoryDetails,
+  RepositoryDetailsInput,
+  repositoryDetailsRoutes,
+} from "./repository-details.ts";
+export {
   THESIS_COMMITTEE_MAX_MEMBERS,
   THESIS_COMMITTEE_ROLES,
   ThesisCommitteeInput,

@@ -128,6 +128,8 @@ export const WORK_IDENTITY = {
     "work.plan.state.put",
     "work.reading-place.delete",
     "work.reading-place.put",
+    "work.repository-details.get",
+    "work.repository-details.put",
     "work.repository-package.get",
     "work.restore.post",
     "work.revision-plan-review.post",

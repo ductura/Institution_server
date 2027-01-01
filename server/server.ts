@@ -157,6 +157,7 @@ import {
   createQualitativeCodesRoutesFor,
   createThesisRoutesFor,
   createThesisTopicRoutesFor,
+  createRepositoryDetailsRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createSourceLookupRoutesFor,
@@ -1013,6 +1014,7 @@ async function main(): Promise<void> {
       ...createThesisRoutesFor(databases.main),
       // SRV-V16-TEMA-PRIJEDLOG: the student proposes the topic of a thesis, the mentor decides.
       ...createThesisTopicRoutesFor(databases.main),
+      ...createRepositoryDetailsRoutesFor(databases.main),
       // SRV-V16-POVJERENSTVO-ZAPIS: the committee of a thesis as a list, named by the administrator.
       ...createThesisCommitteeRoutesFor(databases.main),
       // SRV-V16-POPIS-FAKULTET: the theses of the faculty for the registrar, read only.

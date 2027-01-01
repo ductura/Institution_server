@@ -1481,6 +1481,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { stage: "defense_scheduled", defenseAt: "2027-06-15T09:00:00Z" },
     },
   },
+  // ED-NOV-02-SRV: what a student adds to a thesis for the repository.
+  "work.repository-details.get": {
+    request: { path: `/api/v1/works/${IDS.document}/repository-details`, as: "student" },
+  },
+  "work.repository-details.put": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/repository-details`,
+      as: "student",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        expectedVersion: 0,
+        language: "hr",
+        titles: [],
+        abstracts: [],
+        keywords: [],
+        funding: null,
+        statement: null,
+        access: null,
+      },
+    },
+  },
   // SRV-V16-TEMA-PRIJEDLOG: the topic of a thesis, proposed by the student and decided by the mentor.
   "work.thesis-topic.get": {
     request: { path: `/api/v1/works/${IDS.document}/thesis-topic`, as: "student" },

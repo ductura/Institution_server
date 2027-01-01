@@ -859,6 +859,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173074345",
   },
+  // ED-NOV-02-SRV: what a student adds to a thesis for the repository.
+  "app/api/works/[documentId]/repository-details/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   // SRV-V16-POVJERENSTVO-ZAPIS (val16-razlika): the committee of a thesis as a list kept with the work.
   "app/api/works/[documentId]/thesis-committee/route.ts": {
     methods: ["GET", "PUT"],

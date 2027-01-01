@@ -94,6 +94,10 @@ export {
   type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
+export {
+  createRepositoryDetailsStore,
+  type RepositoryDetailsStore,
+} from "./repository-details/index.ts";
 // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
 export {
   createPersonOffboardingStore,

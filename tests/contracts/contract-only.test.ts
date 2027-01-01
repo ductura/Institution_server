@@ -129,6 +129,7 @@ import {
   createQualitativeSegmentsRoutesFor,
   createThesisRoutesFor,
   createThesisTopicRoutesFor,
+  createRepositoryDetailsRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createLiveRoutesFor,
@@ -486,6 +487,7 @@ const SRV_V16_TEMA = [
   "work.thesis-topic.put",
   "work.thesis-topic-decision.post",
 ];
+const ED_NOV_02 = ["work.repository-details.get", "work.repository-details.put"];
 const SRV_V16_POVJERENSTVO = ["work.thesis-committee.get", "work.thesis-committee.put"];
 const SRV_V16_POPIS = [
   // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
@@ -1424,6 +1426,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createThesisTopicRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createRepositoryDetailsRoutesFor(databases.main)",
+    ids: ED_NOV_02,
+    routes: () => createRepositoryDetailsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createThesisCommitteeRoutesFor(databases.main)",
     ids: SRV_V16_POVJERENSTVO,
     routes: () => createThesisCommitteeRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -2342,6 +2349,7 @@ describe("routes the entry point mounts itself", () => {
       ...SRV_F4_PLAN,
       ...SRV_MENTOR_2,
       ...SRV_V16_TEMA,
+      ...ED_NOV_02,
       ...SRV_V16_POVJERENSTVO,
       ...SRV_V16_POPIS,
       "live.document.get",

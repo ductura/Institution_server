@@ -54,3 +54,9 @@ export {
 } from "./format.ts";
 export { THREE_LINES, tableLinesOf, type TableLines } from "./table-lines.ts";
 export { WHOLE_TABLES, tableWholeOf, type TableWhole } from "./table-whole.ts";
+export {
+  REPOSITORY_REQUIRED_MAX,
+  REPOSITORY_REQUIRED_TEXT_MAX,
+  repositoryRequiredOf,
+  type RepositoryRequired,
+} from "./repository-required.ts";

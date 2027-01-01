@@ -177,6 +177,7 @@ import { STUDY_CONFIRMATION_HANDLERS } from "./study-confirmation-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
+import { REPOSITORY_DETAILS_HANDLERS } from "./repository-details-routes.ts";
 import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
 import { THESIS_COMMITTEE_HANDLERS } from "./thesis-committee-routes.ts";
 import { THESIS_OVERVIEW_HANDLERS } from "./thesis-overview-routes.ts";
@@ -273,6 +274,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ANALYSIS_HANDLERS,
   ...THESIS_HANDLERS,
   ...THESIS_TOPIC_HANDLERS,
+  ...REPOSITORY_DETAILS_HANDLERS,
   ...THESIS_COMMITTEE_HANDLERS,
   ...REPOSITORY_PACKAGE_HANDLERS,
   ...THESIS_OVERVIEW_HANDLERS,

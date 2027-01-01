@@ -12899,6 +12899,63 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.repository-details.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.repository-details.put:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.repository-details.put:body": (() => {
+  const local0 = /^[a-z]{2,3}(?![\s\S])/;
+  const local1 = /^[a-z]{2,3}(?![\s\S])/;
+  const local2 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,512}(?![\s\S])/;
+  const local3 = /^[a-z]{2,3}(?![\s\S])/;
+  const local4 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u0008\u000b-\u001f\u007f-\u009f\uD800-\uDFFF]){1,5000}(?![\s\S])/;
+  const local5 = /^[a-z]{2,3}(?![\s\S])/;
+  const local6 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,100}(?![\s\S])/;
+  const local7 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u0008\u000b-\u001f\u007f-\u009f\uD800-\uDFFF]){1,1000}(?![\s\S])/;
+  const local8 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u0008\u000b-\u001f\u007f-\u009f\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local9 = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedAccess = (typeof value === 'object' && value !== null ? value['access'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['expectedVersion'] === 'number' && Number.isInteger(value['expectedVersion'])) &&
+      value['expectedVersion'] <= 9007199254740991 &&
+      value['expectedVersion'] >= 0 &&
+      (((typeof value['language'] === 'string') && local0.test(value['language'])) || ((value['language'] === null))) &&
+      Array.isArray(value['titles']) &&
+      value['titles'].length <= 5 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['language'] === 'string') && local1.test(value['language']) && (typeof value['text'] === 'string') && local2.test(value['text']) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['titles']) &&
+      Array.isArray(value['abstracts']) &&
+      value['abstracts'].length <= 5 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['language'] === 'string') && local3.test(value['language']) && (typeof value['text'] === 'string') && local4.test(value['text']) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['abstracts']) &&
+      Array.isArray(value['keywords']) &&
+      value['keywords'].length <= 5 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['language'] === 'string') && local5.test(value['language']) && Array.isArray(value['words']) && value['words'].length <= 20 && value['words'].length >= 1 && ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local6.test(value)))) { return false }; return true; })(value['words']) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['keywords']) &&
+      (((typeof value['funding'] === 'string') && local7.test(value['funding'])) || ((value['funding'] === null))) &&
+      (((typeof value['statement'] === 'string') && local8.test(value['statement'])) || ((value['statement'] === null))) &&
+      (((typeof value['access'] === 'object' && value['access'] !== null && !Array.isArray(value['access'])) && (nestedAccess['kind'] === 'open') && (((nestedAccess['licence'] === 'cc-by')) || ((nestedAccess['licence'] === 'cc-by-sa')) || ((nestedAccess['licence'] === 'cc-by-nc')) || ((nestedAccess['licence'] === 'cc-by-nc-sa')) || ((nestedAccess['licence'] === 'cc-by-nd')) || ((nestedAccess['licence'] === 'cc-by-nc-nd'))) && Object.getOwnPropertyNames(value['access']).length === 2) || ((typeof value['access'] === 'object' && value['access'] !== null && !Array.isArray(value['access'])) && (nestedAccess['kind'] === 'embargo') && (typeof nestedAccess['until'] === 'string') && local9.test(nestedAccess['until']) && (((((nestedAccess['licence'] === 'cc-by')) || ((nestedAccess['licence'] === 'cc-by-sa')) || ((nestedAccess['licence'] === 'cc-by-nc')) || ((nestedAccess['licence'] === 'cc-by-nc-sa')) || ((nestedAccess['licence'] === 'cc-by-nd')) || ((nestedAccess['licence'] === 'cc-by-nc-nd')))) || ((nestedAccess['licence'] === null))) && Object.getOwnPropertyNames(value['access']).length === 3) || ((value['access'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 8
+    )
+  }
+  })(),
   "work.repository-package.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
