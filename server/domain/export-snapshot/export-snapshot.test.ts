@@ -115,6 +115,19 @@ describe("freezeExportSnapshot", () => {
     expect(freezeExportSnapshot(revision()).capabilityMap).not.toHaveProperty("music");
   });
 
+  it("lists a horizontal rule only for a document that has one", () => {
+    const { capabilityMap } = freezeExportSnapshot({
+      ...revision(),
+      document: {
+        schemaVersion: 5,
+        sources: [],
+        nodes: [{ type: "horizontalRule", id: PARAGRAPH_ID }],
+      },
+    });
+    expect(capabilityMap.horizontalRule).toBe("exported");
+    expect(freezeExportSnapshot(revision()).capabilityMap).not.toHaveProperty("horizontalRule");
+  });
+
   it("lists the paragraph styles in the capability map only for a document that has some", () => {
     const { capabilityMap } = freezeExportSnapshot({
       ...revision(),

@@ -211,6 +211,8 @@ export const VALIDATION_ERROR_CODES = [
   // `title` and `numbering` of a box (v5 §2.35), appended likewise.
   "BOX_TITLE_INVALID",
   "BOX_NUMBERING_INVALID",
+  // `tabStops` of a layout (v5 §2.18), appended likewise.
+  "LAYOUT_TAB_STOPS_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
