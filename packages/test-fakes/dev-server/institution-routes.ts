@@ -281,6 +281,7 @@ export const INSTITUTION_HANDLERS: Handlers = {
       return { error: "invalid_input" };
     if (!validPurposeReasons(content)) return { error: "invalid_input" };
     if (tightens(assignment.content, content)) return { error: "invalid_input" };
+    assignment.profileAtStart ??= assignment.content.evidenceProfile;
     assignment.version += 1;
     assignment.content = content;
     return { status: 201, body: { assignmentId: assignment.id, versionNo: assignment.version } };

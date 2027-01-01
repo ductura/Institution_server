@@ -4694,6 +4694,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-analytics.get": {
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/analytics`, as: "student" },
   },
+  "teacher.course-origin-threshold-kinds.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.course-origin-threshold-kinds.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { kinds: ["pasted_unknown"] },
+    },
+  },
   "institution.origin-thresholds.get": {
     request: { path: "/api/v1/institution/origin-thresholds", as: "administrator" },
   },
@@ -4880,6 +4895,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "work.replay-moments.get": {
     request: { path: `/api/v1/works/${IDS.document}/replay-moments`, as: "nastavnik" },
+  },
+  "work.rules-at-start.get": {
+    request: { path: `/api/v1/works/${IDS.document}/rules-at-start`, as: "nastavnik" },
   },
   "work.version-notes.get": {
     request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },

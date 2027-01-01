@@ -221,3 +221,63 @@ describe("faculty thresholds port", () => {
     },
   );
 });
+
+// R-122: which kinds a course compares.
+describe("the kinds of a course", () => {
+  const COURSE = "00000000-0000-4000-8000-0000000000c1";
+  const ask = (
+    answer: unknown,
+    kinds: Parameters<ReturnType<typeof createFacultyThresholds>["putCourseKinds"]>[2] = null,
+  ) => {
+    const { port: thresholds, seen } = port(answer);
+    return {
+      seen,
+      get: () => thresholds.readCourseKinds(TOKEN, COURSE),
+      put: () => thresholds.putCourseKinds(TOKEN, COURSE, kinds),
+    };
+  };
+
+  it.each([[null], [[]], [["assistant_match", "pasted_unknown"]]])(
+    "keeps not narrowed, none and a list apart: %j",
+    async (kinds) => {
+      const { get, put, seen } = ask([{ kinds }], kinds as null);
+      expect(await get()).toEqual({ status: "ok", kinds });
+      expect(await put()).toEqual({ status: "ok", kinds });
+      expect(seen).toEqual([
+        {
+          text: expect.stringContaining("app.course_origin_kinds_read(") as string,
+          values: [COURSE],
+        },
+        {
+          text: expect.stringContaining("app.course_origin_kinds_put(") as string,
+          values: [COURSE, kinds],
+        },
+      ]);
+    },
+  );
+
+  it.each([
+    ["ZD401", "unauthenticated"],
+    ["ZD403", "forbidden"],
+    ["ZD422", "invalid"],
+    ["XX000", "unavailable"],
+  ])("%s is %s", async (code, status) => {
+    const { get, put } = ask(sqlError(code));
+    expect(await get()).toEqual({ status });
+    expect(await put()).toEqual({ status });
+  });
+
+  it.each([
+    ["no row", []],
+    ["two rows", [{ kinds: [] }, { kinds: [] }]],
+    ["no column", [{}]],
+    ["not a list", [{ kinds: "pasted_unknown" }]],
+    ["a kind that holds no threshold", [{ kinds: ["typed"] }]],
+    ["a kind twice", [{ kinds: ["pasted_known", "pasted_known"] }]],
+    ["another order", [{ kinds: ["pasted_unknown", "assistant_match"] }]],
+  ])("an answer of an unexpected shape is unavailable: %s", async (_name, rows) => {
+    const { get, put } = ask(rows);
+    expect(await get()).toEqual({ status: "unavailable" });
+    expect(await put()).toEqual({ status: "unavailable" });
+  });
+});

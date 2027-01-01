@@ -1130,6 +1130,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2083:issuecomment-8084580025",
   },
+  // R-122: a teacher narrows which kinds of origin the works of the course are compared for; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/origin-threshold-kinds/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "R-122",
+  },
   // PIL-P1-RITAM-PREDMET-SRV (Ductus#2052 c.7091841764): the switch of the rhythm per course; Ductus has no such route.
   "app/api/teacher/courses/[courseId]/input-rhythm/route.ts": {
     methods: ["GET", "PUT"],
@@ -1372,6 +1377,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/replay-moments/route.ts": {
     methods: ["GET"],
     source: "server/contracts/routes/replay-moments.ts",
+  },
+  // R-155 (docs/contracts/work-rules-at-start-v1.md): the rules and the profile a work started under.
+  "app/api/works/[documentId]/rules-at-start/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/work-rules-at-start.ts",
   },
   // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's notes on named versions.
   "app/api/works/[documentId]/version-notes/route.ts": {

@@ -5,6 +5,7 @@ import {
   createFacultyThresholds,
   THRESHOLD_ORIGINS,
   THRESHOLD_ORIGINS_WITH_UNKNOWN,
+  type CourseThresholdKind,
   type ThresholdOrigin,
   type ThresholdOriginWithUnknown,
   type WithActor,
@@ -41,6 +42,11 @@ import {
 // and typed hold no threshold any more, but the lists here keep them: a kind outside is
 // refused before the role is known, so a teacher would get 422 instead of 403,
 // and removing a threshold from before would be 422 instead of 204.
+//
+// R-122: GET and PUT /api/v1/teacher/courses/{courseId}/origin-threshold-kinds, which
+// kinds a course compares. Only a teacher of the course; everyone else, an unknown
+// and a malformed course are 404. null (not narrowed) and [] (none) stay apart.
+const COURSE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const BODY_TIMEOUT_MS = 5_000;
 
 function contractOf(id: string) {
@@ -97,7 +103,108 @@ export type FacultyThresholdRoutesOptions = {
 };
 
 export function createFacultyThresholdRoutes(options: FacultyThresholdRoutesOptions): Route[] {
-  return [...routesOf(options, FIRST), ...routesOf(options, SECOND)];
+  return [...routesOf(options, FIRST), ...routesOf(options, SECOND), ...courseRoutesOf(options)];
+}
+
+function unavailable(
+  response: Parameters<typeof sendProblem>[0],
+  id: string,
+  error: unknown,
+): void {
+  reportServerError("route", error, requestIdOf(response), id);
+  sendProblem(response, 503, "unavailable");
+}
+
+type Read = { readonly ok: true; readonly value: unknown } | { readonly ok: false };
+
+/** The JSON of a write; otherwise the request is already refused. */
+async function jsonOf(
+  request: Parameters<Route["handle"]>[0],
+  response: Parameters<Route["handle"]>[1],
+  maxBodyBytes: number,
+): Promise<Read> {
+  const types = request.headersDistinct["content-type"];
+  if (types?.length !== 1 || types[0]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+    refuse(response, 415, "unsupported_media_type");
+    return { ok: false };
+  }
+  const raw = await readBodyWithLimit(request, maxBodyBytes, BODY_TIMEOUT_MS);
+  if (!raw.ok) {
+    refuse(response, raw.status, raw.reason);
+    return { ok: false };
+  }
+  const json = parseJson(raw.bytes);
+  if (json.ok) return { ok: true, value: json.value };
+  sendProblem(response, 400, "invalid_json");
+  return { ok: false };
+}
+
+function courseRoutesOf({
+  withActor,
+  recordActivity: touch,
+}: FacultyThresholdRoutesOptions): Route[] {
+  const thresholds = createFacultyThresholds(withActor);
+  const get = contractOf("teacher.course-origin-threshold-kinds.get");
+  const put = contractOf("teacher.course-origin-threshold-kinds.put");
+  const input = put.contract.request.body;
+  if (input === undefined) throw new Error(`no request body of ${put.contract.id}`);
+
+  type Outcome = Awaited<ReturnType<typeof thresholds.readCourseKinds>>;
+  /** Answers the outcome; true only when it was sent as a success. */
+  function answer(
+    response: Parameters<Route["handle"]>[1],
+    { contract, body: schema }: typeof get,
+    courseId: string,
+    result: Outcome,
+  ): boolean {
+    if (result.status === "unauthenticated") sendProblem(response, 401, "unauthorized");
+    else if (result.status === "forbidden") sendProblem(response, 404, "not_found");
+    else if (result.status === "invalid" && contract.method === "PUT") {
+      sendProblem(response, 422, "invalid_input");
+    } else if (result.status !== "ok") {
+      unavailable(response, contract.id, new Error(result.status));
+    } else {
+      const body = { courseId, kinds: result.kinds };
+      if (Value.Check(schema, body)) {
+        sendJson(response, 200, body);
+        return true;
+      }
+      unavailable(response, contract.id, new Error("answer outside the contract"));
+    }
+    return false;
+  }
+
+  const read: Route = {
+    contract: get.contract,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return sendProblem(response, 401, "unauthorized");
+      const courseId = params?.courseId ?? "";
+      if (!COURSE_ID.test(courseId)) return sendProblem(response, 404, "not_found");
+      answer(response, get, courseId, await thresholds.readCourseKinds(token, courseId));
+    },
+  };
+  const replace: Route = {
+    contract: put.contract,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return refuse(response, 401, "unauthorized");
+      const json = await jsonOf(request, response, put.contract.request.maxBodyBytes!);
+      if (!json.ok) return;
+      const courseId = params?.courseId ?? "";
+      if (!COURSE_ID.test(courseId)) return sendProblem(response, 404, "not_found");
+      if (!Value.Check(input, json.value)) return sendProblem(response, 422, "invalid_input");
+      const { kinds } = json.value as { kinds: CourseThresholdKind[] | null };
+      if (new Set(kinds).size !== (kinds?.length ?? 0)) {
+        return sendProblem(response, 422, "invalid_input");
+      }
+      const result = await thresholds.putCourseKinds(token, courseId, kinds);
+      if (answer(response, put, courseId, result) && touch !== undefined) {
+        void touch(token).catch(() => undefined);
+      }
+    },
+  };
+  return [read, replace];
 }
 
 function routesOf(
@@ -111,11 +218,6 @@ function routesOf(
   const compare = contractOf(version.compare);
   const input = put.contract.request.body;
   if (input === undefined) throw new Error(`no request body of ${version.put}`);
-
-  function unavailable(response: Parameters<typeof sendProblem>[0], id: string, error: unknown) {
-    reportServerError("route", error, requestIdOf(response), id);
-    sendProblem(response, 503, "unavailable");
-  }
 
   const read: Route = {
     contract: get.contract,
@@ -147,21 +249,8 @@ function routesOf(
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return refuse(response, 401, "unauthorized");
-      const types = request.headersDistinct["content-type"];
-      if (
-        types?.length !== 1 ||
-        types[0]?.split(";")[0]?.trim().toLowerCase() !== "application/json"
-      ) {
-        return refuse(response, 415, "unsupported_media_type");
-      }
-      const raw = await readBodyWithLimit(
-        request,
-        put.contract.request.maxBodyBytes!,
-        BODY_TIMEOUT_MS,
-      );
-      if (!raw.ok) return refuse(response, raw.status, raw.reason);
-      const json = parseJson(raw.bytes);
-      if (!json.ok) return sendProblem(response, 400, "invalid_json");
+      const json = await jsonOf(request, response, put.contract.request.maxBodyBytes!);
+      if (!json.ok) return;
       const origin = originOf(params?.origin, version.origins);
       if (origin === null || !Value.Check(input, json.value)) {
         return sendProblem(response, 422, "invalid_input");

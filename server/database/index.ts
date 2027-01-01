@@ -1479,6 +1479,11 @@ export {
   type ReplayMoments,
 } from "./replay-moments/index.ts";
 export {
+  createWorkRulesAtStart,
+  type ReadWorkRulesAtStart,
+  type WorkRulesAtStart,
+} from "./work-rules-at-start/index.ts";
+export {
   createVersionNotes,
   isVersionNote,
   VERSION_NOTE_LIMIT,
@@ -1569,9 +1574,11 @@ export {
   type RecordedAiTransfersOutcome,
 } from "./ai-transfer/index.ts";
 export {
+  COURSE_THRESHOLD_KINDS,
   createFacultyThresholds,
   THRESHOLD_ORIGINS,
   THRESHOLD_ORIGINS_WITH_UNKNOWN,
+  type CourseThresholdKind,
   type FacultyThresholds,
   type Threshold,
   type ThresholdComparison,

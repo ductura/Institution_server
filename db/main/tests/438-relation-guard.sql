@@ -174,7 +174,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
   ('the caller''s own work, requests, notes or notices', $$
     app.my_assistant_available app.my_assistant_requests app.my_lekta_profile app.my_practice_feedback_available app.my_session_actor
     app.student_assignment_analytics
-    app.my_submission_reconstruction app.my_team_submission_confirmations app.my_work_deletion_requests app.work_submitted
+    app.my_submission_reconstruction app.my_team_submission_confirmations app.my_team_submission_members app.my_work_deletion_requests app.work_submitted
     app.work_document_in_assignment app.read_my_access_log app.open_student_work app.student_workspace app.student_effective_due_at
     app.student_late_exception_until app.student_withdrawal_terms app.request_work_deletion app.read_assignment_rubric_student
     app.read_assignment_title_page app.trash_draft app.trashed_drafts app.restore_draft
