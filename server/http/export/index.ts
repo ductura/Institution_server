@@ -1,5 +1,6 @@
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
+  type PrintedFacts,
   createSnapshotPdf,
   freezePdfSource,
   hasListedSources,
@@ -15,7 +16,7 @@ import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { sendJson, sendProblem, type Databases, type Route } from "../index.ts";
 import { MERLIN_LABELS } from "../merlin-roster/index.ts";
 import { createWorkImageLoaderFor, type ScopedImageLoader } from "../work-export/index.ts";
-import { readPdfSource, type ReadPdfSource } from "./read-source.ts";
+import { readPdfSource, type PdfSource, type ReadPdfSource } from "./read-source.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -62,6 +63,17 @@ export const createWorkPdfChoiceRoute = (...deps: PdfDeps): Route =>
     },
     ...deps,
   );
+
+/** The time a PDF prints; undefined: the snapshot's own, the moment a draft was asked for. */
+function printedTime({
+  kind,
+  savedAt,
+  dateHidden,
+}: Extract<PdfSource, { status: "found" }>): PrintedFacts | undefined {
+  if (dateHidden) return {};
+  if (savedAt !== undefined) return { savedAt };
+  return kind === "submitted" ? {} : undefined;
+}
 
 type PdfChoice = {
   readonly uncited?: UncitedSources | undefined;
@@ -120,6 +132,7 @@ function pdfRoute(
           convert,
           undefined,
           images?.(token, document),
+          printedTime(source),
         );
         return sendJson(response, 200, {
           filename: "rad.pdf",

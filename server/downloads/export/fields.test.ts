@@ -1,3 +1,4 @@
+import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
@@ -106,7 +107,10 @@ describe("fields in an export (§2.24)", () => {
       submittedAt: SAVED_AT,
     };
     const { pdf, docx } = await renderWorkFiles(input);
-    expect(pdf.byteLength).toBeGreaterThan(1000);
+    const file = await getDocumentProxy(Uint8Array.from(pdf));
+    const { text } = await extractText(file, { mergePages: true });
+    // "5 od N", where N is the number of pages of the file itself.
+    expect(text.replace(/\s+/gu, " ")).toContain(`5 od ${file.numPages}`);
     expect(entries(docx).get("word/document.xml")).toContain("1. 1. 2027.");
   });
 

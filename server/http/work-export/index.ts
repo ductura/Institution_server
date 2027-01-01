@@ -167,13 +167,14 @@ function exportRoute(
         if (!hasListedSources(source.body, asked.uncited))
           return sendProblem(response, 422, "invalid_input");
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const { faculty, citationStyle, printVersion } = await formatOf(source.kind);
+        const { faculty, citationStyle, printVersion, dateHidden } = await formatOf(source.kind);
         const pageSetup = pageSetupOf(faculty, "word", printVersion);
         const docx = await renderWorkDocxWithImages(
           {
             body: source.body,
             revision: source.revision,
             savedAt: source.savedAt,
+            dateHidden,
             labels: merlinHr.exportLabels,
             pageSetup,
             citations: styledCitations(citationStyle, asked.uncited),
