@@ -253,6 +253,25 @@ export const RubricChangeNotificationsPage = closed({
   notifications: Type.Array(RubricChangeNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
+// OC-28 and OC-16 (Ductus#2094): grade_published and grade_changed (the student of the work is told
+// that a grade was published, or that a published one was changed). Not in notifications.list.get nor
+// in NOTIFICATION_KINDS(_ALL) (a wider enum breaks clients): their own list. Identifiers only: the
+// assignment and the work; the grade itself is read with the work.
+const GradeNotification = closed({
+  id: NotificationId,
+  kind: Type.Union([Type.Literal("grade_published"), Type.Literal("grade_changed")]),
+  /** The assignment; it carries no access to it. */
+  targetId: NotificationId,
+  /** The student's own work the grade is of. */
+  documentId: DocumentId,
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const GradeNotificationsPage = closed({
+  notifications: Type.Array(GradeNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
 // NF-A-OBAVIJEST-SRV (Ductus#2071): an administrator's announcement to the whole institution or to
 // part of it. Text only (no attachment), at most INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT an institution
 // in 24 hours; the audience is computed from membership, never from a list of addresses. The kind
@@ -529,6 +548,26 @@ export const notificationsRubricChangesGet = defineRoute({
       status: 200,
       description: "one page of notifications",
       body: RubricChangeNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const notificationsGradesGet = defineRoute({
+  id: "notifications.grades.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/grades",
+  inventory: "app/api/notifications/grades/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in student's notifications that a grade of their work was published (grade_published) or that a published grade was changed (grade_changed), newest first: each with the assignment and the work it opens; never the grade, the points, the reason, a comment or a name. One notification for each published grade or change of it; a working grade and publishing the same grade again tell nobody. Only the owner of the work is told, and only while they are its student. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of these kinds returns 404, a malformed one 422). Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: GradeNotificationsPage,
       headers: ["cache-control"],
     },
   ],
@@ -857,6 +896,7 @@ export const notificationsRoutes = [
   notificationsRetentionWarningsGet,
   notificationsDeadlineRequestsGet,
   notificationsRubricChangesGet,
+  notificationsGradesGet,
   notificationsInstitutionAnnouncementsGet,
   institutionAnnouncementPost,
   notificationsDigestGet,
