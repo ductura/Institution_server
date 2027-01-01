@@ -1364,6 +1364,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "server/contracts/routes/replay-moments.ts",
   },
+  // R-155 (docs/contracts/work-rules-at-start-v1.md): the rules and the profile a work started under.
+  "app/api/works/[documentId]/rules-at-start/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/work-rules-at-start.ts",
+  },
   // ED-POB-54-SRV (docs/contracts/version-note-v1.md): the student's notes on named versions.
   "app/api/works/[documentId]/version-notes/route.ts": {
     methods: ["GET"],

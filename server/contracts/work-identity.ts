@@ -496,6 +496,7 @@ export const WORK_IDENTITY = {
     "work.revision-plan-steps.post",
     "work.revision-plans.get",
     "work.revision-plans.post",
+    "work.rules-at-start.get",
     "work.seen-by-student.get",
     "work.seen.post",
     "work.similarity-exclusion-restore.post",
