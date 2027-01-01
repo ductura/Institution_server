@@ -41,7 +41,14 @@ describe("codeql.yml", () => {
     expect(pull).toEqual({
       branches: ["main"],
       types: ["opened", "synchronize", "reopened", "ready_for_review"],
-      paths: ["server/**", "scripts/**", "infra/**", "db/main/local/**", ".github/**"],
+      paths: [
+        "server/**",
+        "scripts/**",
+        "infra/**",
+        "packages/**",
+        "db/main/local/**",
+        ".github/**",
+      ],
     });
     // CodeQL reads no SQL and no Markdown.
     const code = CRITICAL_PATHS.filter((path) => !/^db\/|\.md$/.test(path));

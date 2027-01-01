@@ -10,6 +10,8 @@ import { shellViolations } from "./index.ts";
 const ROOT = resolve(import.meta.dirname, "../..");
 // Left to ductura/server#148, which changes both; nothing else may be exempt.
 const EXEMPT = new Set([".github/workflows/release.yml", ".github/workflows/publish.yml"]);
+// Only `uses:` steps, so there is no shell to set.
+const NO_RUN = new Set([".github/workflows/codeql.yml"]);
 // As the publish.yml test reads it: GitHub applies no `<<` merge key.
 const read = (text: string): unknown => parse(text, { uniqueKeys: true, merge: false });
 
@@ -135,13 +137,19 @@ describe("the workflows and composite actions of this repository", () => {
     expect(shellViolations(read(readFileSync(resolve(ROOT, file), "utf8")))).not.toEqual([]);
   });
 
+  it.each([...NO_RUN])("%s has no run step", (file) => {
+    expect(files).toContain(file);
+    expect(readFileSync(resolve(ROOT, file), "utf8")).not.toMatch(/^\s*(?:- )?run:/m);
+  });
+
   // The defaults are what makes them pass: without them each one fails.
-  it.each(files.filter((file) => !EXEMPT.has(file) && file.startsWith(".github/workflows/")))(
-    "%s without its defaults is a violation",
-    (file) => {
-      const doc = read(readFileSync(resolve(ROOT, file), "utf8")) as Record<string, unknown>;
-      delete doc["defaults"];
-      expect(shellViolations(doc)).not.toEqual([]);
-    },
-  );
+  it.each(
+    files.filter(
+      (file) => !EXEMPT.has(file) && !NO_RUN.has(file) && file.startsWith(".github/workflows/"),
+    ),
+  )("%s without its defaults is a violation", (file) => {
+    const doc = read(readFileSync(resolve(ROOT, file), "utf8")) as Record<string, unknown>;
+    delete doc["defaults"];
+    expect(shellViolations(doc)).not.toEqual([]);
+  });
 });

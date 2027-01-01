@@ -17,6 +17,7 @@ on:
       - "server/**"
       - "scripts/**"
       - "infra/**"
+      - "packages/**"
       - "db/main/local/**"
       - ".github/**"
   schedule:
