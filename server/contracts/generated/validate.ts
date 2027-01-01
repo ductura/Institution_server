@@ -12155,7 +12155,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local0.test(value['fileBase64']) &&
       (((typeof value['fileName'] === 'string') && value['fileName'].length <= 1024) || ((value['fileName'] === null))) &&
       (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['fileBase64', 'fileName', 'requestKey'].includes(key))
+      (value['citations'] !== undefined ? ((typeof value['citations'] === 'boolean')) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['fileBase64', 'fileName', 'requestKey', 'citations'].includes(key))
     )
   }
   })(),

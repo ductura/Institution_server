@@ -794,6 +794,29 @@ describe("the citations of Zotero and Mendeley (ED-POB-34-SRV)", () => {
     },
   );
 
+  it("stay text in the file prepared for confirmation when the student wants so", async () => {
+    store.mockResolvedValue(STORED);
+    const answer = (wanted?: boolean) => {
+      query.mockImplementation((sql) =>
+        Promise.resolve({
+          rows: [
+            sql.includes("prepare_import")
+              ? { outcome: "prepared", baseRevision: 1, preparedAt: new Date() }
+              : { outcome: "allowed" },
+          ] as never[],
+          rowCount: 1,
+        }),
+      );
+      const body = { fileBase64: CITED, fileName: null, citations: wanted };
+      return send("file", CITED, { body: JSON.stringify(body) });
+    };
+    const kept = (await (await answer()).json()) as Cited;
+    expect([citations(kept).length, kept.content.sources.length]).toEqual([1, 1]);
+    const plain = (await (await answer(false)).json()) as Cited;
+    expect([citations(plain).length, plain.content.sources.length]).toEqual([0, 0]);
+    expect(JSON.stringify(plain.content.nodes).split(SHOWN)).toHaveLength(3);
+  });
+
   it("stay text on the routes published before, whose answer has no sources", async () => {
     store.mockResolvedValue(STORED);
     for (const route of ["review", "preview-lists", "review-full", "preview-full"]) {

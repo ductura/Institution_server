@@ -269777,7 +269777,7 @@
     "/api/v1/works/{documentId}/imports/file": {
       "post": {
         "operationId": "work.imports.file.post",
-        "summary": "As work.imports.preview-file.post (the same body, gate, limits, refusals and content, the pictures stored as attachments), but the import waits for the student's confirmation, as the one of work.imports.post does: the answer is 201 with baseRevision and expiresAt (60 minutes) too, and work.imports.confirm.post confirms it with its importId and manifestSha256. A repeat with the same requestKey gives the same import and the same content. Only a DOCX; any other file is 422 invalid_document.",
+        "summary": "As work.imports.preview-file.post (the same body, gate, limits, refusals and content, the pictures stored as attachments), but the import waits for the student's confirmation, as the one of work.imports.post does: the answer is 201 with baseRevision and expiresAt (60 minutes) too, and work.imports.confirm.post confirms it with its importId and manifestSha256. A repeat with the same requestKey gives the same import and the same content. citations: false leaves every citation as the text Word shows, without sources. Only a DOCX; any other file is 422 invalid_document.",
         "x-access": "student_owner",
         "x-inventory": "app/api/works/[documentId]/imports/file/route.ts",
         "parameters": [
@@ -269816,7 +269816,8 @@
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept as long as the record it stored, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
-                  }
+                  },
+                  "citations": { "type": "boolean" }
                 }
               }
             }

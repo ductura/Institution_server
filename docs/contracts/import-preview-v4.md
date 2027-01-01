@@ -174,4 +174,5 @@ Autor, inicijali i datum se ne čitaju, pa ih nema ni u odgovoru, ni u zapisu, n
 - **Kada**: tek kad student potvrdi uvoz, jer slike tada postaju privici rada. Prije toga pregled daje `review-file`, koji ne sprema ništa.
 - **Redoslijed**: `imports/file`, pa `work.imports.confirm.post` s `importId` i `manifestSha256` iz odgovora, pa `content` u rad. Oznaka `imported` je na svakom tekstu.
 - **Ponovljeni zahtjev** s istim `requestKey` daje isti uvoz i isti sadržaj, a ponovljena potvrda isti `eventId`. Isti ključ s drugom datotekom je 422 `invalid_input`.
+- **Navodi kao tekst**: uz `citations: false` navodi iz Zotera i Mendeleya ostaju tekst kakav se vidi u Wordu, a `content.sources` je prazan. Bez polja su navodi, kao u `preview-file`.
 - **Zastarjela osnovna verzija**: ako je rad nakon pripreme dobio novu verziju, potvrda je 409 `import_revision_changed` i uvoz se priprema ponovno.

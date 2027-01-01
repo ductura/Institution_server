@@ -384,10 +384,20 @@ export const IMPORT_HANDLERS: Handlers = {
       params.documentId,
       body.fileBase64,
       body.fileName,
+      body.citations !== false,
     ]);
     const kept = key.outcomeId === null ? undefined : importsOf(state).get(key.outcomeId);
     const number = kept === undefined ? undefined : Number.parseInt(key.outcomeId!.slice(-12), 16);
-    const read = previewOf(context, true, true, true, true, true, "docx", number);
+    const read = previewOf(
+      context,
+      true,
+      true,
+      true,
+      body.citations !== false,
+      true,
+      "docx",
+      number,
+    );
     if ("error" in read) return read;
     if (key.use === "other") return { error: "invalid_input" };
     const { importId, manifestSha256, rawByteLength, fileName } = read.body;

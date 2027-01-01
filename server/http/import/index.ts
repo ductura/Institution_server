@@ -112,6 +112,8 @@ type ReceivedFile = {
   readonly bytes: Buffer;
   readonly fileName: string | null;
   readonly requestKey: string | undefined;
+  /** False when the student keeps the citations of the file as text (work.imports.file.post). */
+  readonly citations: boolean;
 };
 
 /**
@@ -138,16 +140,22 @@ async function receiveFile(
   if (!json.ok) return sendProblem(response, 400, "invalid_json");
   if (!Value.Check(contract.request.body!, json.value))
     return sendProblem(response, 422, "invalid_input");
-  const { fileBase64, fileName, requestKey } = json.value as {
+  const {
+    fileBase64,
+    fileName,
+    requestKey,
+    citations = true,
+  } = json.value as {
     fileBase64: string;
     fileName: string | null;
     requestKey?: string;
+    citations?: boolean;
   };
   const bytes = Buffer.from(fileBase64, "base64");
   // Standard Base64 only: the bytes must give back exactly the text sent.
   if (bytes.toString("base64") !== fileBase64) return sendProblem(response, 422, "invalid_input");
   if (bytes.length > MAX_IMPORT_RAW_BYTES) return sendProblem(response, 413, "body_too_large");
-  return { token, documentId, bytes, fileName, requestKey: requestKey?.toLowerCase() };
+  return { token, documentId, bytes, fileName, requestKey: requestKey?.toLowerCase(), citations };
 }
 
 /**
@@ -418,7 +426,7 @@ function previewRoute(
     async handle(request, response, params) {
       const received = await receiveFile(contract, request, response, params);
       if (!received) return;
-      const { token, documentId, bytes, fileName, requestKey } = received;
+      const { token, documentId, bytes, fileName, requestKey, citations } = received;
       try {
         const gate = await imports.gate(token, documentId);
         if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
@@ -448,7 +456,7 @@ function previewRoute(
           withImages: images !== undefined,
           withLists,
           full,
-          cited,
+          cited: cited && citations,
           lines,
         };
         let prepared =

@@ -456,10 +456,14 @@ export const workImportsFilePost = defineRoute({
   inventory: "app/api/works/[documentId]/imports/file/route.ts",
   access: "student_owner",
   summary:
-    "As work.imports.preview-file.post (the same body, gate, limits, refusals and content, the pictures stored as attachments), but the import waits for the student's confirmation, as the one of work.imports.post does: the answer is 201 with baseRevision and expiresAt (60 minutes) too, and work.imports.confirm.post confirms it with its importId and manifestSha256. A repeat with the same requestKey gives the same import and the same content. Only a DOCX; any other file is 422 invalid_document.",
+    "As work.imports.preview-file.post (the same body, gate, limits, refusals and content, the pictures stored as attachments), but the import waits for the student's confirmation, as the one of work.imports.post does: the answer is 201 with baseRevision and expiresAt (60 minutes) too, and work.imports.confirm.post confirms it with its importId and manifestSha256. A repeat with the same requestKey gives the same import and the same content. citations: false leaves every citation as the text Word shows, without sources. Only a DOCX; any other file is 422 invalid_document.",
   request: {
     ...previewRequest,
-    body: closed({ ...previewRequest.body.properties, requestKey: RequestKeyKeptWithRecord }),
+    body: closed({
+      ...previewRequest.body.properties,
+      requestKey: RequestKeyKeptWithRecord,
+      citations: flag,
+    }),
   },
   responses: [
     {
