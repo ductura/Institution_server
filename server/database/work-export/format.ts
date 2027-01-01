@@ -16,9 +16,11 @@ import {
   lektaRulesOf,
   PRINTED_STYLE_IDS,
   RECORDED_PRINT_VERSION,
+  workCitationStyleOf,
   type FacultyFormat,
   type LektaRulesOf,
   type PrintedStyleId,
+  type WorkCitationStyle,
 } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import {
@@ -28,14 +30,18 @@ import {
   type SubmittedRules,
 } from "../settings/index.ts";
 import { withWork, type ResolvedWorkId } from "../work-ref/index.ts";
+import { readChosenStyle } from "./chosen-style.ts";
 
 /**
  * What an export takes from the faculty: the rules of the page, null without any, and the style; and
  * the version of our printing: the one of the submission it follows, or the recorded one without any.
+ * `workCitationStyle` (FAK-4-SRV): the style the faculty has, as work.citation-style.get answers it;
+ * the files are printed in `citationStyle` until they can print it.
  */
 export type WorkExportFormat = {
   readonly faculty: FacultyFormat | null;
   readonly citationStyle: PrintedStyleId;
+  readonly workCitationStyle: WorkCitationStyle;
   readonly printVersion: number;
 };
 
@@ -91,7 +97,7 @@ export async function readFollowed(
 }
 
 /** The profile the work follows now; null without one, and for a work the caller may not export. */
-async function readProfileNow(tx: Transaction, id: string): Promise<string | null> {
+export async function readProfileNow(tx: Transaction, id: string): Promise<string | null> {
   const { rows } = await tx.query<Row>(FORMAT_SQL, [id]);
   const row = rows[0];
   if (rows.length !== 1 || row === undefined) throw new Error("work export format: rows");
@@ -158,7 +164,7 @@ export function createWorkExportFormatReader(
       throw error;
     }
     return async (text) => {
-      const { after, now, citationStyle, printVersion } = await withWork(
+      const { after, now, citationStyle, chosen, printVersion } = await withWork(
         withActor,
         token,
         documentId,
@@ -173,6 +179,7 @@ export function createWorkExportFormatReader(
             after: followed,
             now: await readProfileNow(tx, id),
             citationStyle: await readStyle(tx, id, followed),
+            chosen: await readChosenStyle(tx, id, followed?.submissionId ?? null),
           };
         },
       );
@@ -180,9 +187,11 @@ export function createWorkExportFormatReader(
         throw new Error("work export rules: another submission meanwhile");
       if (after !== null && after.rules === null)
         throw new Error("work export rules: not recorded");
+      if (chosen === "not_found") throw new Error("work export format: chosen style refused");
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
       const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
-      return { faculty, citationStyle, printVersion };
+      const workCitationStyle = workCitationStyleOf(chosen.style, inForce, chosen.own);
+      return { faculty, citationStyle, workCitationStyle, printVersion };
     };
   };
 }

@@ -5510,6 +5510,20 @@ export type Operations = {
     success: { status: 200; body: { "outcome": "saved" | "already_saved"; "revision": number } | { "outcome": "no_saved_revision" }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
+  "work.citation-style.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "id": string | null; "family": "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote" | null; "confirmed": boolean }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.citation-style.put": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "style": "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote" | null };
+    success: { status: 200; body: { "id": string | null; "family": "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote" | null; "confirmed": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "work.cloud-imports.connect.post": {
     params: { "documentId": string; "provider": "microsoft" | "google" };
     query: undefined;
