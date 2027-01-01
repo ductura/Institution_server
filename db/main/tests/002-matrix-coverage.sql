@@ -107,6 +107,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'faculty_rule_event', '105-faculty-rule-version.sql'),
     ('audit', 'infrastructure_permission_event', '334-infrastructure-permission.sql'),
     ('audit', 'input_rhythm_course_switch_event', '030-institution-access-matrix.sql'),
+    ('audit', 'course_analytics_switch_event', '587-course-analytics-switch.sql'),
     ('audit', 'input_rhythm_switch_event', '226-input-rhythm-switch.sql'),
     ('audit', 'input_rhythm_unit_event', '498-faculty-rhythm-switch.sql'),
     ('audit', 'retention_rule_event', '499-faculty-retention-rule.sql'),
@@ -147,6 +148,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'work_grade', '337-work-grade.sql'),
     ('collaboration', 'comment_thread', '050-collaboration-comment.sql'),
     ('collaboration', 'comment_thread_place', '313-comment-places.sql'),
+    ('collaboration', 'comment_thread_state_change', '591-comment-state-history.sql'),
     ('collaboration', 'consultation_addition', '163-consultation-record-access.sql'),
     ('collaboration', 'consultation_confirmation', '163-consultation-record-access.sql'),
     ('collaboration', 'consultation_record', '163-consultation-record-access.sql'),
@@ -212,6 +214,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'work_plan_version', '261-work-plan.sql'),
     ('collaboration', 'work_rubric_aid', '384-work-rubric-aid.sql'),
     ('collaboration', 'work_rubric_level', '251-work-rubric-level.sql'),
+    ('collaboration', 'work_sealed_hole_note', '588-work-sealed-hole-note.sql'),
     ('collaboration', 'work_self_note', '237-mentorship-self-note-overview.sql'),
     ('declaration', 'conversation_attachment', '030-institution-access-matrix.sql'),
     ('declaration', 'external_attachment', '030-institution-access-matrix.sql'),
@@ -249,6 +252,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'origin_change', '223-origin-rhythm.sql'),
     ('evidence', 'origin_segment', '246-origin-segments.sql'),
     ('evidence', 'package', '040-evidence-schema.sql'),
+    ('evidence', 'paragraph_restore', '589-paragraph-restore.sql'),
     ('evidence', 'project', '040-evidence-schema.sql'),
     ('evidence', 'receipt', '040-evidence-schema.sql'),
     ('evidence', 'reconstruction_checkpoint', '195-reconstruction-checkpoint.sql'),
@@ -273,6 +277,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_request_retention', '500-submission-retention.sql'),
     ('evidence', 'submission_reconstruction', '262-submission-reconstruction.sql'),
     ('evidence', 'submission_reflection', '568-submission-reflection.sql'),
+    ('evidence', 'submission_record_check', '590-submission-recorded-first.sql'),
     ('evidence', 'submission_return', '206-work-return-for-revision.sql'),
     ('evidence', 'submission_acceptance', '206-work-return-for-revision.sql'),
     ('evidence', 'submission_withdrawal', '205-submission-withdrawal.sql'),
@@ -350,6 +355,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'course_assessment', '030-institution-access-matrix.sql'),
     ('institution', 'course_assessment_element', '030-institution-access-matrix.sql'),
     ('institution', 'course_assistant_setting', '030-institution-access-matrix.sql'),
+    ('institution', 'course_analytics_setting', '587-course-analytics-switch.sql'),
     ('institution', 'course_copy_request', '030-institution-access-matrix.sql'),
     ('institution', 'course_editor', '030-institution-access-matrix.sql'),
     ('institution', 'course_enrollment_code', '030-institution-access-matrix.sql'),
@@ -527,7 +533,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 431, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 437, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

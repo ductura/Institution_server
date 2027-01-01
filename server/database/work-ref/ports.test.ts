@@ -279,7 +279,7 @@ const ACTS: readonly Act[] = [
   }),
   ...port("work interview", createWorkInterviewStore, {
     get: (s) => s.get("t", LABEL),
-    "add a question": (s) => s.addQuestion("t", LABEL, null, "Izmišljeno pitanje?"),
+    "add a question": (s) => s.addQuestion("t", LABEL, null, "Izmišljeno pitanje?", null),
     "remove a question": (s) => s.removeQuestion("t", LABEL, ID),
     "close a question": (s) => s.closeQuestion("t", LABEL, ID, false, "Izmišljeni razlog."),
     "link a question to a criterion": (s) => s.setCriterion("t", LABEL, ID, null),

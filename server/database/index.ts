@@ -1115,8 +1115,15 @@ export type {
   OperatorApsCodes,
   OperatorApsRedeemed,
 } from "./operator-aps-code.ts";
-export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp.ts";
+export {
+  createFreshSecondFactorReader,
+  createSecondFactorStatusReader,
+  createTotpAuth,
+  TOTP_SQL,
+} from "./totp.ts";
 export type {
+  FreshSecondFactorReader,
+  FreshSecondFactorRefusal,
   SecondFactorStatus,
   SecondFactorStatusReader,
   TotpUnavailableReason,
@@ -1493,6 +1500,13 @@ export {
   type CourseAssistantPort,
   type CourseAssistantSwitch,
 } from "./course-assistant.ts";
+export {
+  createCourseAnalytics,
+  createWorkAnalyticsShown,
+  workAnalyticsShown,
+  type CourseAnalytic,
+  type CourseAnalytics,
+} from "./course-analytics/index.ts";
 export {
   createInputRhythm,
   RHYTHM_MAX_GAPS_PER_BURST,

@@ -14,6 +14,7 @@
 // thresholds that held at its submission; the fake keeps every set with its time.
 // R-122: a teacher of a course narrows which kinds its works are compared for; a
 // submitted work keeps the list of its submission.
+import { analyticsShown } from "./course-analytics-routes.ts";
 import {
   FAKE_ORIGIN_KINDS_WITH_UNKNOWN,
   FAKE_ORIGIN_SHARES,
@@ -147,6 +148,8 @@ function compareOf<Kind extends FakeOriginKind>(
   if (work === undefined || readerOf(state, work, account) === null) {
     return { error: "not_found" as const };
   }
+  // EF-217: the comparison is part of the composition the teacher may switch off.
+  if (!analyticsShown(state, work, "origin_composition")) return { error: "not_found" as const };
   const shares = fakeOriginShares(state, work.documentId, false);
   const courseId = state.assignments.find((entry) => entry.id === work.assignmentId)?.courseId;
   const now = narrowed(kept.get(state) ?? [], courseKindsOf(state, courseId));

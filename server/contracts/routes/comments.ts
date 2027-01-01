@@ -10,6 +10,7 @@ import {
 } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
+import { Criterion } from "./work-interview.ts";
 
 // SRV-1703 (M6.7, Ductus#2052; D-51, N-03, N-05, D-246): delayed publishing of
 // a teacher's comments, the teacher's comment bank and the changes of a work
@@ -87,6 +88,12 @@ const Draft = closed({
   createdWindow: Instant,
   /** Optional in the schema only so older clients stay valid; the server always sends it (null = no kind). */
   kind: Type.Optional(Type.Union([TEMPLATE_KIND, Type.Null()])),
+  /**
+   * Optional in the schema only so older clients stay valid; the server always sends it. The rubric
+   * criterion linked to the thread (OC-22, collaboration.comment-criterion.post), on the draft that
+   * opens it; null for none and on a reply. The comment keeps it when it is published.
+   */
+  criterion: Type.Optional(Type.Union([Criterion, Type.Null()])),
 });
 
 export const workCommentDraftsGet = defineRoute({

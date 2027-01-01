@@ -33,6 +33,9 @@ it("links a question for its teacher only and hides a criterion the student no l
         VALUES ('doc-a', pg_temp.id('fak_a'), 'project-a', pg_temp.id('ana'), repeat('a', 64));
       INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
         VALUES ('doc-a', pg_temp.id('fak_a'), 0, pg_temp.id('ana'), repeat('a', 64));
+      INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+        VALUES ('doc-a', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), repeat('b', 64));
+      UPDATE evidence.document SET current_revision = 1, current_content_hash = repeat('b', 64) WHERE id = 'doc-a';
       SET CONSTRAINTS ALL IMMEDIATE;
       RESET ROLE;`);
 
@@ -111,6 +114,22 @@ it("links a question for its teacher only and hides a criterion the student no l
         RESET ROLE;`);
       expect((await questions(VESNA))[0]).toMatchObject({ id, criterion });
       expect((await questions(ANA))[0]).not.toHaveProperty("criterion");
+
+      // EF-172, R-30: a question at a saved revision; the student reads the same moment.
+      const at = (token: string, atRevision: number) =>
+        call("POST", `${PATH}/questions`, token, {
+          questionText: "Što se ovdje dogodilo?",
+          atRevision,
+        });
+      const asked = await at(VESNA, 1);
+      expect(asked.status).toBe(201);
+      expect(await asked.json()).toMatchObject({ atRevision: 1 });
+      expect((await at(VESNA, 2)).status).toBe(422);
+      expect((await at(ANA, 1)).status).toBe(403);
+      expect((await at(DORA, 1)).status).toBe(403);
+      for (const reader of [VESNA, ANA]) {
+        expect((await questions(reader)).map((q) => q["atRevision"])).toEqual([undefined, 1]);
+      }
 
       expect((await link(VESNA, id, null)).status).toBe(200);
       expect((await questions(VESNA))[0]).not.toHaveProperty("criterion");

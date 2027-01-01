@@ -91,6 +91,99 @@ describe("publish", () => {
     ]);
   });
 
+  // OC-8, OC-133
+  const EXPLANATIONS = [
+    { criterionId: "ton", explanation: "Izmišljeni tekst.", notApplicable: false },
+    { criterionId: "izvori", explanation: "Izmišljeni razlog.", notApplicable: true },
+  ];
+  const EXPLAINED = { ...ROW, explanations: EXPLANATIONS };
+
+  it.each([
+    ["texts", { criterionExplanations: EXPLANATIONS }, undefined, null, EXPLANATIONS, false],
+    [
+      "texts, a key and an unconfirmed gap",
+      { criterionExplanations: EXPLANATIONS, unassessedConfirmed: false },
+      KEY,
+      KEY,
+      EXPLANATIONS,
+      true,
+    ],
+    ["a confirmed gap alone", { unassessedConfirmed: true }, undefined, null, null, false],
+    [
+      "an empty list and an unconfirmed gap",
+      { criterionExplanations: [], unassessedConfirmed: false },
+      undefined,
+      null,
+      null,
+      true,
+    ],
+  ] as const)("passes on %s", async (_name, extra, key, sent, texts, all) => {
+    const { store, seen } = fake([texts === null ? { ...ROW, explanations: null } : EXPLAINED]);
+    expect(await store.publish(TOKEN, DOCUMENT, { ...INPUT, ...extra }, key)).toEqual({
+      kind: "ok",
+      value: {
+        ...INPUT,
+        id: ID,
+        replaces: LAST,
+        publishedAt: AT.toISOString(),
+        ...(texts === null ? {} : { criterionExplanations: texts }),
+      },
+    });
+    expect(seen).toEqual([
+      {
+        token: TOKEN,
+        sql: expect.stringContaining(`${FN}_explained($1,`),
+        values: [
+          DOCUMENT,
+          sent,
+          false,
+          null,
+          false,
+          null,
+          ...CONTENT,
+          texts === null ? null : JSON.stringify(texts),
+          all,
+        ],
+      },
+    ]);
+  });
+
+  it("an empty list alone is a publication without texts", async () => {
+    const { store, seen } = fake([ROW]);
+    await store.publish(TOKEN, DOCUMENT, { ...INPUT, criterionExplanations: [] });
+    expect(seen[0]!.sql).toContain(`${FN}($1,`);
+  });
+
+  it("accepts texts alone, and no row whose texts have another shape", async () => {
+    const alone = { ...EXPLAINED, levels: [], feedback: null };
+    const input = {
+      rubricVersion: 3,
+      selectedLevels: [],
+      feedback: null,
+      criterionExplanations: EXPLANATIONS,
+    };
+    expect(await fake([alone]).store.publish(TOKEN, DOCUMENT, input)).toMatchObject({
+      kind: "ok",
+      value: input,
+    });
+    const [first] = EXPLANATIONS;
+    for (const explanations of [
+      [],
+      {},
+      [first, first],
+      [null],
+      [{ ...first, criterionId: "Nije Id" }],
+      [{ ...first, explanation: "" }],
+      [{ ...first, explanation: "a".repeat(2001) }],
+      [{ ...first, notApplicable: null }],
+      [{ criterionId: "ton", explanation: "Izmišljeno." }],
+    ]) {
+      expect(
+        await fake([{ ...EXPLAINED, explanations }]).store.publish(TOKEN, DOCUMENT, input),
+      ).toEqual({ kind: "unavailable" });
+    }
+  });
+
   it("does not pass on a missing row or a row of another shape", async () => {
     for (const answer of [
       [],

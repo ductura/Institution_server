@@ -22,7 +22,7 @@ import { marksV4Key } from "./validate-marks-v4.ts";
 /** A v4 or v5 block that holds inline nodes. */
 export type TextBlockNodeV4 = Extract<DocumentNodeV5, { children: InlineNodeV5[] }>;
 
-const BLOCK_ATOMS = new Set(["table", "image", "formula", "pageBreak"]);
+const BLOCK_ATOMS = new Set(["table", "image", "formula", "pageBreak", "music"]);
 
 /**
  * The text blocks of a v4 document in order: a box gives its paragraphs in

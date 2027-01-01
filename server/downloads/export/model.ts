@@ -2,7 +2,7 @@
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
-import { appendixNumberer } from "./appendix.ts";
+import { appendixNumberer, captionCounter, type CaptionNumber } from "./appendix.ts";
 import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
@@ -37,6 +37,7 @@ import type {
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
+  MusicNotation,
   OrderedListStyle,
   ParagraphStyle,
   BlockLayout,
@@ -73,6 +74,8 @@ export type ExportLabels = {
   readonly imageUnavailable: string;
   /** Printed before the licence of an image, after its source. */
   readonly license: string;
+  /** What stands above the source of a music block (v5 §2.28), by its notation. */
+  readonly music: Readonly<Record<MusicNotation, string>>;
   /** DAN-1678: the words around a citation, and the title of the list of literature. */
   readonly citations: CitationWords;
   readonly literature: {
@@ -250,12 +253,24 @@ type BlockShape =
       readonly highlighted?: ReadonlySet<number>;
     }
   | {
+      /** A music block: its source as text under a line that says so; not numbered. */
+      readonly kind: "music";
+      readonly label: string;
+      readonly lines: readonly string[];
+    }
+  | {
       readonly kind: "box";
       readonly label: string;
       readonly paragraphs: readonly (readonly ExportRun[])[];
       readonly layouts?: readonly Layout[];
     }
-  | { readonly kind: "formula"; readonly tex: string; readonly number: number }
+  | {
+      readonly kind: "formula";
+      readonly tex: string;
+      readonly number: number;
+      /** The letter of the appendix the formula is counted in. */
+      readonly letter?: string;
+    }
   | {
       readonly kind: "table";
       readonly caption: string;
@@ -610,7 +625,7 @@ const subCaption = (index: number, title: string | undefined): string => {
   return `(${letter})${title ? ` ${title}` : ""}`;
 };
 
-const captionOf = (label: string, n: number, title: string | undefined): string =>
+const captionOf = (label: string, n: string, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
 /** The source line of an image, with its licence after it (§2.7.2). */
@@ -766,6 +781,16 @@ function indexBlocks(blocks: readonly ExportBlock[], words: IndexWords | undefin
   ];
 }
 
+const sequenceOf = (label: string, counted: number | CaptionNumber): Sequence =>
+  typeof counted === "number"
+    ? { label, number: counted }
+    : {
+        label,
+        number: counted.number,
+        ...(counted.letter ? { letter: counted.letter } : {}),
+        ...(counted.restart ? { restart: true as const } : {}),
+      };
+
 export function buildExportModel(
   doc: RichDocument,
   labels: ExportLabels,
@@ -789,10 +814,9 @@ export function buildExportModel(
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
   const boxCounts = new Map<BoxKind, number>();
-  let formulas = 0;
-  let listings = 0;
-  let tables = 0;
-  let images = 0;
+  const captions = captionCounter();
+  // The number of the figure at hand: the images of a group share it.
+  let image: CaptionNumber | undefined;
   // Positions in the current run of consecutive numbered-list items, one per
   // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
   const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
@@ -817,12 +841,12 @@ export function buildExportModel(
     printed: literature?.citations.values(),
   };
   // Only v5 has bookmarks and counted captions; older exports keep their bytes.
-  const anchored = (id: string, label?: string, number?: number): Anchored => {
+  const anchored = (id: string, label?: string, counted?: number | CaptionNumber): Anchored => {
     if (!notes.references) return {};
     const anchor = notes.references.anchor(id);
     return {
       ...(anchor ? { anchor } : {}),
-      ...(label !== undefined && number !== undefined ? { seq: { label, number } } : {}),
+      ...(label !== undefined && counted !== undefined ? { seq: sequenceOf(label, counted) } : {}),
     };
   };
   let title = "";
@@ -837,6 +861,7 @@ export function buildExportModel(
     switch (node.type) {
       case "heading": {
         const appendix = appendixOf(node.level, "appendix" in node && node.appendix === true);
+        captions.heading(node.level, appendix);
         if (appendix === undefined) {
           counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
           for (let i = node.level; i < 3; i += 1) counters[i] = 0;
@@ -913,9 +938,9 @@ export function buildExportModel(
         blocks.push({ kind: "quote", runs: runsOf(node.children, notes), ...formatOf(node) });
         break;
       case "codeBlock": {
-        listings += 1;
+        const listing = captions.next("listing");
         const about = codeAbout(node, labels);
-        const caption = `${labels.listing} ${listings}.${node.caption ? ` ${node.caption}` : ""}${about}`;
+        const caption = `${labels.listing} ${listing.text}.${node.caption ? ` ${node.caption}` : ""}${about}`;
         const lines = node.children
           .map((c) => c.text)
           .join("")
@@ -926,7 +951,7 @@ export function buildExportModel(
           ...(node.language ? { language: node.language } : {}),
           ...highlightedOf(node),
           caption,
-          ...anchored(node.id, labels.listing, listings),
+          ...anchored(node.id, labels.listing, listing),
         });
         break;
       }
@@ -944,20 +969,22 @@ export function buildExportModel(
         });
         break;
       }
-      case "formula":
-        formulas += 1;
+      case "formula": {
+        const formula = captions.next("formula");
         blocks.push({
           kind: "formula",
           tex: node.tex,
-          number: formulas,
-          ...anchored(node.id, "Jednadzba", formulas),
+          number: formula.number,
+          ...(formula.letter ? { letter: formula.letter } : {}),
+          ...anchored(node.id, "Jednadzba", formula),
         });
         break;
+      }
       case "table": {
-        tables += 1;
+        const table = captions.next("table");
         blocks.push({
           kind: "table",
-          caption: captionOf(labels.table, tables, node.title),
+          caption: captionOf(labels.table, table.text, node.title),
           rows: node.rows,
           header: node.header,
           stripes: node.stripes,
@@ -986,7 +1013,7 @@ export function buildExportModel(
             : {}),
           ...("lineStyle" in node && node.lineStyle ? { lineStyle: node.lineStyle } : {}),
           ...("note" in node && node.note ? { note: node.note } : {}),
-          ...anchored(node.id, labels.table, tables),
+          ...anchored(node.id, labels.table, table),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
@@ -995,12 +1022,12 @@ export function buildExportModel(
         const group = v5 && "group" in node ? node.group : undefined;
         const last = blocks.at(-1);
         const joins = continuesImageGroup(previous, node) && last?.kind === "imageGroup";
-        if (!joins) images += 1;
+        if (!joins || !image) image = captions.next("image");
         const item: ExportImageBlock = {
           kind: "image",
           caption: group
             ? subCaption(joins ? last.items.length : 0, node.title)
-            : captionOf(labels.image, images, node.title),
+            : captionOf(labels.image, image.text, node.title),
           ...(node.attachmentId ? { attachmentId: node.attachmentId } : {}),
           ...(node.attachmentSha256 ? { attachmentSha256: node.attachmentSha256 } : {}),
           ...(node.crop ? { crop: node.crop } : {}),
@@ -1014,7 +1041,7 @@ export function buildExportModel(
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
           // A group is numbered once, by its own caption.
-          ...(group ? {} : anchored(node.id, labels.image, images)),
+          ...(group ? {} : anchored(node.id, labels.image, image)),
           ...imageSource(labels, node),
         };
         if (!group) blocks.push(item);
@@ -1023,13 +1050,20 @@ export function buildExportModel(
           blocks.push({
             kind: "imageGroup",
             columns: group.columns,
-            caption: captionOf(labels.image, images, group.title),
+            caption: captionOf(labels.image, image.text, group.title),
             items: [item],
             landscape: node.landscape,
-            ...anchored(node.id, labels.image, images),
+            ...anchored(node.id, labels.image, image),
           });
         break;
       }
+      case "music":
+        blocks.push({
+          kind: "music",
+          label: `${labels.music[node.notation]}${node.caption === undefined ? "" : `: ${node.caption}`}`,
+          lines: node.source.split(/\r\n|\r|\n/u),
+        });
+        break;
       case "pageBreak":
         blocks.push({ kind: "pageBreak" });
         break;

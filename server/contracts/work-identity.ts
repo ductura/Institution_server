@@ -139,6 +139,9 @@ export const WORK_IDENTITY = {
     "work.repository-package.get",
     "work.restore.post",
     "work.revision-plan-review.post",
+    "work.sealed-hole-note.delete",
+    "work.sealed-hole-note.put",
+    "work.sealed-hole-notes.get",
     "work.sealed-self-note.delete",
     "work.sealed-self-note.get",
     "work.sealed-self-note.put",
@@ -280,6 +283,7 @@ export const WORK_IDENTITY = {
   ],
   /** While the assignment hides the names it speaks the label, or an older version answers 503. */
   label: [
+    "collaboration.comment-criterion.post",
     "collaboration.comment-place.post",
     "collaboration.comments.post",
     "collaboration.placed-comment.post",

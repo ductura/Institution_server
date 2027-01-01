@@ -161,6 +161,8 @@ function blockText(block: ExportBlock): BlockText {
       return { size: BODY_SIZE, lines: [piecesOf(block.runs)], indent: 24 };
     case "code":
       return { size: BODY_SIZE - 1, lines: codeLines(block), indent: 12 };
+    case "music":
+      return { size: BODY_SIZE - 1, lines: [block.label, ...block.lines].map(plain), indent: 12 };
     case "box":
       return {
         size: BODY_SIZE,
@@ -169,7 +171,11 @@ function blockText(block: ExportBlock): BlockText {
         layouts: [undefined, ...(block.layouts ?? [])],
       };
     case "formula":
-      return { size: BODY_SIZE, lines: [plain(`${block.tex} (${block.number})`)], indent: 24 };
+      return {
+        size: BODY_SIZE,
+        lines: [plain(`${block.tex} (${block.letter ?? ""}${block.number})`)],
+        indent: 24,
+      };
     case "pageBreak":
       return { size: BODY_SIZE, lines: [], indent: 0 };
     case "imageGroup":

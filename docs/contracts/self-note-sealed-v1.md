@@ -150,6 +150,34 @@ Nije dio odluke; ne gradi se.
 
 Dok vlasnik ne odluči, ništa se ne mijenja: ključ se ne briše automatski.
 
+### 4.6 Bilješke o rupama (IDE-R1, od 1.643.0)
+
+Bilješka uz prazno mjesto u radu („ovdje treba izvor”) dolazi i na drugi uređaj studenta. Zaštita je ista kao za poruku sebi: isti ključ poruka (§4.2), šifriranje na uređaju, poslužitelj ne vidi ni bilješku, ni poveznicu, ni mjesto rupe.
+
+| Ruta                                                           | Operacija                      | Tijelo                | Odgovor 200                           |
+| -------------------------------------------------------------- | ------------------------------ | --------------------- | ------------------------------------- |
+| `GET /api/v1/works/{documentId}/sealed-hole-notes`             | `work.sealed-hole-notes.get`   | —                     | `{notes: [HoleNote]}`, najviše 100    |
+| `PUT /api/v1/works/{documentId}/sealed-hole-notes/{noteId}`    | `work.sealed-hole-note.put`    | `{sealed}` (do 8 KiB) | `{note: HoleNote}`                    |
+| `DELETE /api/v1/works/{documentId}/sealed-hole-notes/{noteId}` | `work.sealed-hole-note.delete` | prazno                | `{deleted}`; `false` kad je nije bilo |
+
+```text
+HoleNote = {noteId, sealed: {v: 1, keyId, iv, ct}, updatedAt}
+  noteId  UUID (malim slovima) koji nasumično napravi uređaj
+  iv      točno 12 bajtova, nov i slučajan za svako spremanje
+  ct      točno 4112 bajtova: 4096 nadopunjenih + 16 oznake GCM
+Čisti tekst = JCS({context, link, note}), nadopunjen nulama do 4096 bajtova
+AAD         = UTF-8("ductura-hole-note-v1") ‖ 0x0A ‖ UTF-8(documentId) ‖ 0x0A ‖ UTF-8(noteId)
+```
+
+- **Pristup:** samo student vlasnik rada; mentor, nastavnici zadatka, administrator, drugi studenti i nepostojeći rad dobivaju 404.
+- **`PUT`** s `keyId` koji student sada ne drži je 409; nova bilješka preko 100 po radu, drukčija duljina i `noteId` koji nije UUID su 422. Izmjena postojeće prolazi i kad ih je 100. Zadnji zapis vrijedi; poslužitelj ne spaja izmjene s dva uređaja.
+- **Na uređaju:** granice teksta (bilješka i poveznica do 500 znakova), da JCS stane u 4096 bajtova (predugačak `context` uređaj skrati) i provjera nakon dešifriranja. Dva uređaja mogu za istu rupu napraviti dva `noteId`; uređaj ih spaja po `context`.
+- **Stare lokalne bilješke:** uređaj ih nakon otključavanja ključa šifrira i pošalje, a lokalni zapis briše tek kad dobije 200.
+- **Brisanje:** nestaju s ključem poruka („počni ispočetka”), s porukama sebi koje se brišu s radom i u čišćenju radova bez vlasnika. Nisu u izvozu podataka ni u izvozu rada, jednako kao poruka sebi (§4.4).
+- **Što poslužitelj vidi:** koliko bilješki rad ima i kad je koja spremljena.
+
+Kod: migracija `20270102050000_work_sealed_hole_note.sql`, pgTAP `588-work-sealed-hole-note.sql`, iste datoteke ruta, priključka i ruba kao u §6.
+
 ## 5. Odluke
 
 1. **Varijanta: B2** (vlasnik, 24. 11. 2026.). Ključ poruka je slučajan i omotan dvaput: generiranom frazom i generiranim kodom za oporavak (PBKDF2-SHA-256 iz WebCrypto, bez nove ovisnosti). Varijanta C nije dio odluke.

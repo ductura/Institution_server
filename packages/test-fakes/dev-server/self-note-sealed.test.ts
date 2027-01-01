@@ -136,3 +136,56 @@ describe("checked start over", () => {
     expect(again.status).toBe(409);
   });
 });
+
+// IDE-R1: the sealed notes at the holes of the work.
+describe("sealed notes at the holes of the work", () => {
+  const NOTES = `/api/v1/works/${IDS.document}/sealed-hole-notes`;
+  const noteId = (n: number) => `7d3c2b1a-0f9e-4d8c-9b7a-${String(n).padStart(12, "0")}`;
+  const HOLE = { v: 1, keyId: KEY_ID, iv: B64(7, 12), ct: B64(8, 4112) };
+
+  it("written on one device are read on another, by their owner alone", async () => {
+    const state = createState();
+    const deviceA = { ...(await signIn(state, "student")), ...ORIGIN };
+    const deviceB = { ...(await signIn(state, "student")), ...ORIGIN };
+    const other = { ...(await signIn(state, "student-2")), ...ORIGIN };
+    const teacher = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    const put = (n: number, sealed: object = HOLE, headers: Record<string, string> = deviceA) =>
+      send(state, `${NOTES}/${noteId(n)}`, { method: "PUT", headers, body: { sealed } });
+    const remove = (n: number, headers: Record<string, string> = deviceB) =>
+      send(state, `${NOTES}/${noteId(n)}`, { method: "DELETE", headers });
+
+    expect((await put(1)).status).toBe(409);
+    await send(state, KEY, {
+      method: "PUT",
+      headers: deviceA,
+      body: { ...KEY_BODY, ifVersion: null },
+    });
+    const written = await put(1);
+    expect(contractProblems("work.sealed-hole-note.put", written)).toEqual([]);
+    expect(written.json).toMatchObject({ note: { noteId: noteId(1), sealed: HOLE } });
+    const read = await send(state, NOTES, { headers: deviceB });
+    expect(contractProblems("work.sealed-hole-notes.get", read)).toEqual([]);
+    expect(read.json).toMatchObject({ notes: [{ noteId: noteId(1), sealed: HOLE }] });
+
+    for (const stranger of [teacher, other]) {
+      expect((await send(state, NOTES, { headers: stranger })).status).toBe(404);
+      expect((await put(1, HOLE, stranger)).status).toBe(404);
+      expect((await remove(1, stranger)).status).toBe(404);
+    }
+    const foreignKey = { ...HOLE, keyId: "6f1e2d3c-4b5a-4968-8776-6554433221d1" };
+    expect((await put(1, foreignKey)).status).toBe(409);
+
+    for (let n = 2; n <= 100; n += 1) expect((await put(n)).status).toBe(200);
+    expect((await put(101)).status).toBe(422);
+    expect((await put(1, { ...HOLE, ct: B64(9, 4112) })).status).toBe(200);
+
+    const gone = await remove(1);
+    expect(contractProblems("work.sealed-hole-note.delete", gone)).toEqual([]);
+    expect(gone.json).toEqual({ deleted: true });
+    expect((await remove(1)).json).toEqual({ deleted: false });
+    expect((await put(101)).status).toBe(200);
+
+    await send(state, KEY, { method: "DELETE", headers: deviceA });
+    expect((await send(state, NOTES, { headers: deviceB })).json).toEqual({ notes: [] });
+  });
+});

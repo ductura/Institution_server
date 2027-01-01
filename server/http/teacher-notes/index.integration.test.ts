@@ -36,6 +36,7 @@ const POST = load("work.teacher-notes.post");
 const DELETE = load("teacher.note.delete");
 const ORIGIN = "https://ductura.example.invalid";
 const WORK = "izmisljeni-rad-0001";
+const STEP = `step-note/${"0a1b2c3d".repeat(8)}/42/3`;
 const NOTE = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21";
 // The vectors show an illustrative token; the edge takes only the 43 characters of a real one.
 const TOKEN = "A".repeat(43);
@@ -113,6 +114,7 @@ describe("work.teacher-notes.get", () => {
       anchor: unknown;
       paragraphId?: string | null;
       threadId?: string | null;
+      step?: { eventId: string };
       createdAt: string;
     }[];
     port.listNotes = async () => ({
@@ -123,6 +125,7 @@ describe("work.teacher-notes.get", () => {
         anchor: n.anchor as Record<string, unknown> | null,
         paragraphId: n.paragraphId ?? null,
         threadId: n.threadId ?? null,
+        eventId: n.step?.eventId ?? null,
         createdAt: n.createdAt,
       })),
     });
@@ -187,7 +190,7 @@ describe("work.teacher-notes.post", () => {
           WORK,
           "Bilješka: provjeriti izvor.",
           null,
-          { paragraphId: null, threadId: null },
+          { paragraphId: null, threadId: null, eventId: null },
         ],
       },
     ]);
@@ -196,9 +199,13 @@ describe("work.teacher-notes.post", () => {
   it.each([
     [
       "created-on-paragraph",
-      { paragraphId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03", threadId: null },
+      { paragraphId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03", threadId: null, eventId: null },
     ],
-    ["created-on-thread", { paragraphId: null, threadId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31" }],
+    [
+      "created-on-thread",
+      { paragraphId: null, threadId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31", eventId: null },
+    ],
+    ["created-on-step", { paragraphId: null, threadId: null, eventId: STEP }],
   ])("answers vector %s and hands the port the place of the note", async (name, place) => {
     const v = vector(POST, name);
     const answer = v.response.body as { id: string; createdAt: string };
@@ -214,13 +221,16 @@ describe("work.teacher-notes.post", () => {
     ]);
   });
 
-  it("vector invalid-input-two-places is 422 before the port", async () => {
-    const v = vector(POST, "invalid-input-two-places");
-    const got = await post(await start(), v);
-    expect(got.status).toBe(422);
-    expect(await problem(got)).toBe("invalid_input");
-    expect(calls).toEqual([]);
-  });
+  it.each(["invalid-input-two-places", "invalid-input-step-and-paragraph"])(
+    "vector %s is 422 before the port",
+    async (name) => {
+      const v = vector(POST, name);
+      const got = await post(await start(), v);
+      expect(got.status).toBe(422);
+      expect(await problem(got)).toBe("invalid_input");
+      expect(calls).toEqual([]);
+    },
+  );
 
   it("passes a text anchor as it came", async () => {
     const v = vector(POST, "created");
@@ -293,6 +303,32 @@ describe("work.teacher-notes.post", () => {
     ],
     ["a thread id that is not an id", { text: "x", anchor: null, threadId: "komentar-1" }],
     ["a thread id that is a number", { text: "x", anchor: null, threadId: 7 }],
+    [
+      "a thread and a step",
+      {
+        text: "x",
+        anchor: null,
+        threadId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31",
+        step: { eventId: STEP },
+      },
+    ],
+    ["a step without an id", { text: "x", anchor: null, step: {} }],
+    ["a step that is null", { text: "x", anchor: null, step: null }],
+    ["a step that is its bare id", { text: "x", anchor: null, step: STEP }],
+    ["a step with another key", { text: "x", anchor: null, step: { eventId: STEP, text: "y" } }],
+    [
+      "a step of another kind of event",
+      { text: "x", anchor: null, step: { eventId: STEP.replace("step-note", "paste") } },
+    ],
+    [
+      "a step with a leading zero",
+      { text: "x", anchor: null, step: { eventId: STEP.replace("/42/", "/042/") } },
+    ],
+    [
+      "a step with an uppercase hash",
+      { text: "x", anchor: null, step: { eventId: STEP.replace("0a1b", "0A1B") } },
+    ],
+    ["a step with a line after it", { text: "x", anchor: null, step: { eventId: `${STEP}\n` } }],
   ])("422 for %s, before the port", async (_name, body) => {
     const v = vector(POST, "created");
     const got = await post(await start(), v, JSON.stringify(body));

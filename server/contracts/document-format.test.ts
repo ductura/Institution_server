@@ -47,6 +47,9 @@ describe("document/format-v5.json", () => {
       maxFormulaMacroNameLetters: 32,
       maxFormulaMacroArgs: 9,
       maxFormulaMacroBodyCodePoints: 500,
+      musicNotations: ["abc", "musicxml"],
+      maxMusicSourceCodePoints: 20000,
+      maxMusicCaptionCodePoints: 500,
       refusedMacroCommands: [
         "def",
         "edef",

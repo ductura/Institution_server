@@ -106,6 +106,21 @@ describe("work grade port", () => {
     }
   });
 
+  it("names the second factor a change of a published grade waits for, and no other message", async () => {
+    for (const [message, kind] of [
+      ["second_factor_required", "second_factor_required"],
+      ["second_factor_enrolment_required", "second_factor_enrolment_required"],
+      ["anything else", "unavailable"],
+    ] as const) {
+      const port = createWorkGrade(
+        actor(() => Object.assign(new Error(message), { code: "ZD428" })),
+      );
+      expect(await port.put("t", "doc", { grade: "4", reason: "r", publish: true })).toEqual({
+        kind,
+      });
+    }
+  });
+
   it("answers the history after a write, oldest first", async () => {
     const port = createWorkGrade(
       actor((text) =>

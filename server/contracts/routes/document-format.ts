@@ -48,6 +48,10 @@ export type DocumentFormatV5 = {
   readonly maxFormulaMacroBodyCodePoints: number;
   /** The commands no macro may call or be named after, without the leading backslash. */
   readonly refusedMacroCommands: readonly string[];
+  /** A music block (§2.28): its notations, the longest source and the longest caption. */
+  readonly musicNotations: readonly string[];
+  readonly maxMusicSourceCodePoints: number;
+  readonly maxMusicCaptionCodePoints: number;
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
   readonly imageUsageRights: readonly string[];
@@ -168,6 +172,8 @@ const KEYS = [
   "maxImageAltCodePoints",
   "maxImageLicenseCodePoints",
   "maxListStart",
+  "maxMusicCaptionCodePoints",
+  "maxMusicSourceCodePoints",
   "maxParagraphIndent",
   "maxParagraphStyleNameCodePoints",
   "maxParagraphStyles",
@@ -183,6 +189,7 @@ const KEYS = [
   "minColumnWidth",
   "minTableColumnPercent",
   "minTableWidthPercent",
+  "musicNotations",
   "orderedListStyles",
   "pageNumberFormats",
   "pageNumberStart",
@@ -320,6 +327,9 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxFormulaMacroArgs: count("maxFormulaMacroArgs", 1),
     maxFormulaMacroBodyCodePoints: count("maxFormulaMacroBodyCodePoints", 1),
     refusedMacroCommands: names(value.refusedMacroCommands, "refusedMacroCommands", /^[A-Za-z]+$/u),
+    musicNotations: names(value.musicNotations, "musicNotations"),
+    maxMusicSourceCodePoints: count("maxMusicSourceCodePoints", 1),
+    maxMusicCaptionCodePoints: count("maxMusicCaptionCodePoints", 1),
     chartKinds: words("chartKinds"),
     imageUsageRights: names(value.imageUsageRights, "imageUsageRights"),
     chartRegressions: words("chartRegressions"),

@@ -52,6 +52,9 @@ import {
   PARAGRAPH_STYLE_MARKS,
   MIN_COLUMN_WIDTH,
   MAX_FORMULA_MACROS,
+  MAX_MUSIC_CAPTION_CODE_POINTS,
+  MAX_MUSIC_SOURCE_CODE_POINTS,
+  MUSIC_NOTATIONS,
   MAX_FORMULA_MACRO_ARGS,
   MAX_FORMULA_MACRO_BODY_CODE_POINTS,
   MAX_FORMULA_MACRO_NAME_LETTERS,
@@ -107,6 +110,9 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.maxFormulaMacroBodyCodePoints).toBe(
       MAX_FORMULA_MACRO_BODY_CODE_POINTS,
     );
+    expect(DOCUMENT_FORMAT_V5.musicNotations).toEqual(MUSIC_NOTATIONS);
+    expect(DOCUMENT_FORMAT_V5.maxMusicSourceCodePoints).toBe(MAX_MUSIC_SOURCE_CODE_POINTS);
+    expect(DOCUMENT_FORMAT_V5.maxMusicCaptionCodePoints).toBe(MAX_MUSIC_CAPTION_CODE_POINTS);
     expect(DOCUMENT_FORMAT_V5.refusedMacroCommands).toEqual(REFUSED_MACRO_COMMANDS);
     expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.cellVerticalAlignments).toEqual(CELL_VERTICAL_ALIGNS);
