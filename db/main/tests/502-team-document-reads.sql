@@ -54,6 +54,7 @@ INSERT INTO read_path (label, call) VALUES
   ('read_replay_paragraph_restores', $$app.read_replay_paragraph_restores('doc-a')$$),
   ('read_replay_steps_not_received', $$app.read_replay_steps_not_received('doc-a')$$),
   ('read_replay_moments', $$app.read_replay_moments('doc-a')$$),
+  ('read_replay_comment_states', $$app.read_replay_comment_states('doc-a')$$),
   ('read_process_summary_restores', $$app.read_process_summary_restores('doc-a')$$),
   ('read_process_summary_steps_not_received', $$app.read_process_summary_steps_not_received('doc-a', 'process_summary')$$),
   ('read_replay_sessions_with_arrivals', $$app.read_replay_sessions_with_arrivals('doc-a')$$),
@@ -140,6 +141,7 @@ SELECT matches(pg_temp.ask('vesna', $$ SELECT collaboration.create_comment_draft
   '{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "quote": "a", "prefix": "", "suffix": "", "startHint": 0, "endHint": 1}')::text $$), '^[0-9a-f-]{36}$', 'the teacher drafts a comment');
 SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora'), 'f f, f f', 'a draft is no feedback');
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM collaboration.publish_comments('doc-a') $$), '1', 'and publishes it');
+SELECT is(coalesce(pg_temp.ask('vesna', format('SELECT collaboration.resolve_thread(%L::uuid)::text', (SELECT thread_id FROM collaboration.comment))), ''), '', 'and resolves its thread');
 
 -- An individual work of one revision, with its text kept: doc-<key>, the name
 -- of its writer when no key is given.
