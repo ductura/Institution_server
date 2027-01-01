@@ -12,6 +12,8 @@
 // look counts. Hidden text always counts, for the content shows it. Size, indent and breaks count
 // only when set in the text itself. The font, the spacing and the look of a table (borders,
 // shading, its style) are not listed.
+import { markV5Type } from "../../domain/index.ts";
+
 import {
   childW,
   toggle,
@@ -21,9 +23,9 @@ import {
   type ListKind,
   type ParagraphLayout,
   type Run,
+  type TextRun,
 } from "./convert.ts";
 import type { OwnLook } from "./paragraph-styles.ts";
-import { markV5Type } from "../../domain/index.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 /** Every kind, in the order of the answer (code unit order). The meanings are in the docs. */
@@ -220,6 +222,8 @@ const PRIVATE_USE = /\p{Co}/gu;
  * paragraphs of a cell with their kind and marks, and has no footnotes.
  */
 export type Place = "body" | "cell" | "footnote";
+const carries = ({ look = [] }: TextRun, type: string) =>
+  look.some((mark) => markV5Type(mark) === type);
 const hasText = (run: Run) =>
   "text" in run ? run.text.trim() !== "" : "formula" in run || "citation" in run;
 export type Formatting = ReturnType<typeof createFormatting>;
@@ -327,6 +331,9 @@ export function createFormatting(root: XmlElement | null) {
               (place === "body" &&
                 ((one === "underline" && run.underline === true) ||
                   (one === "strikethrough" && run.strike === true) ||
+                  (one === "caps" && run.look?.includes("smallCaps")) ||
+                  (one === "color" && carries(run, "textColor")) ||
+                  (one === "highlight" && carries(run, "highlight")) ||
                   (one === "superscript" && run.script === "sup") ||
                   (one === "subscript" && run.script === "sub")))
             ),

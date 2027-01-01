@@ -39,7 +39,14 @@ const signer: SigningKeyProvider = {
   publicVerificationKey: () => Promise.reject(new Error("unused")),
 };
 
-function setup(rows: { actor?: unknown; request?: unknown[]; record?: () => unknown[] } = {}) {
+function setup(
+  rows: {
+    actor?: unknown;
+    request?: unknown[];
+    record?: () => unknown[];
+    recorded?: unknown[];
+  } = {},
+) {
   const queries: string[] = [];
   const withActor = vi.fn(
     async (_token: string | null, fn: (tx: ActorTransaction) => Promise<unknown>) => {
@@ -52,7 +59,9 @@ function setup(rows: { actor?: unknown; request?: unknown[]; record?: () => unkn
           }
           const result = text.includes("current_user_id")
             ? [{ user_id: "actor" in rows ? rows.actor : "00000000-0000-4000-8000-0000000000e1" }]
-            : (rows.request ?? []);
+            : text.includes("record_requested_submission") && rows.recorded
+              ? rows.recorded
+              : (rows.request ?? []);
           return { rows: result as never[], rowCount: result.length };
         },
       };
@@ -163,11 +172,11 @@ describe("POST /api/submission", () => {
     const { deps, queries, log } = setup({ request: [row] });
     const response = await handleSubmissionRequest(post(BODY), deps);
     expect([response.status, await response.json()]).toEqual([status, body]);
-    expect(queries.some((text) => text.includes("record_submission"))).toBe(false);
+    expect(queries.some((text) => /record_(requested_)?submission/.test(text))).toBe(false);
     expect(JSON.stringify(log.mock.calls)).not.toContain("dokument-1");
   });
 
-  it("3-R07: a first request and retries cannot submit while the record is unreadable", async () => {
+  it("R-203: a first request and retries record the submission while the record is unreadable, and sign nothing", async () => {
     const row = { outcome: "requested", submission_request_id: REQUEST_ID, revision: "2" };
     const record = vi
       .fn<() => unknown[]>()
@@ -176,7 +185,11 @@ describe("POST /api/submission", () => {
       })
       .mockReturnValueOnce([{ outcome: "found", segment_count: 1, segments: [] }])
       .mockReturnValueOnce([{ outcome: "unavailable" }]);
-    const { deps, queries, log } = setup({ request: [row], record });
+    const { deps, queries, log } = setup({
+      request: [row],
+      record,
+      recorded: [{ outcome: "recorded", submission_id: REQUEST_ID }],
+    });
     const sign = vi.fn(signer.sign);
     for (const outcome of ["requested", "existing", "existing"]) {
       row.outcome = outcome;
@@ -186,11 +199,11 @@ describe("POST /api/submission", () => {
       });
       expect([response.status, await response.json()]).toEqual([
         503,
-        { status: "unavailable", stage: "record" },
+        { status: "unavailable", stage: "signing" },
       ]);
     }
     expect(record).toHaveBeenCalledTimes(3);
-    expect(queries.some((sql) => sql.includes("record_submission"))).toBe(false);
+    expect(queries.filter((sql) => sql.includes("record_requested_submission"))).toHaveLength(3);
     expect(sign).not.toHaveBeenCalled();
     expect(JSON.stringify(log.mock.calls)).not.toContain("offline");
   });
@@ -284,7 +297,7 @@ describe("a request the database refuses for a missing declaration", () => {
       { status: "declaration_required" },
     ]);
     expect(response.headers.get("retry-after")).toBeNull();
-    expect(queries.some((text) => text.includes("record_submission"))).toBe(false);
+    expect(queries.some((text) => /record_(requested_)?submission/.test(text))).toBe(false);
   });
 
   it("another database error stays 503 request", async () => {

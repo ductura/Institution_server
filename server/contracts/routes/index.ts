@@ -196,8 +196,11 @@ export {
   WorkPlace,
 } from "./mentorship-follow.ts";
 export {
+  HOLE_NOTES_MAX,
   KDF_ITERATIONS,
   SEALED_LENGTHS,
+  SealedHoleNoteInput,
+  SealedHoleNoteParams,
   SealedSelfNoteInput,
   SealedSelfNoteState,
   SelfNoteKeyCheckedParams,
@@ -543,6 +546,7 @@ export { workFileRoutes } from "./work-file.ts";
 export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";
 export { assistantMatchRoutes } from "./assistant-match.ts";
 export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
+export { courseAnalyticsRoutes } from "./course-analytics.ts";
 export { inputRhythmRoutes, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./input-rhythm.ts";
 export { autotyperFlagRoutes } from "./autotyper-flag.ts";
 export { reviewFlagsRoutes } from "./review-flags.ts";

@@ -17,6 +17,23 @@ const text = (value: string) => ({ type: "text", text: value, marks: [] });
 const doc = (nodes: unknown[]) => JSON.stringify({ schemaVersion: 1, nodes });
 const p = (value: string): CompareBlock => ({ kind: "paragraph", text: value });
 
+describe("a music block of v5 (§2.28)", () => {
+  const work = (fields: object) =>
+    JSON.stringify({
+      schemaVersion: 5,
+      sources: [],
+      nodes: [{ type: "music", id: ID, notation: "abc", source: "X:1\nK:C", ...fields }],
+    });
+
+  it("is shown as its caption, notation and source, so a change of any is a difference", () => {
+    const before = blocksOf(work({}))!;
+    expect(before).toStrictEqual([p("abc\nX:1\nK:C")]);
+    expect(blocksOf(work({ caption: "Ljestvica" }))).toStrictEqual([p("Ljestvica\nabc\nX:1\nK:C")]);
+    for (const fields of [{ caption: "A" }, { notation: "musicxml" }, { source: "X:2" }])
+      expect(JSON.stringify(diffBlocks(before, blocksOf(work(fields))!))).toContain('"added"');
+  });
+});
+
 describe("blocksOf", () => {
   it("reads every block kind in order, text children joined", () => {
     expect(

@@ -27,3 +27,29 @@ function lettersOf(index: number): string {
   }
   return out;
 }
+
+/**
+ * Numbers of captions: "1", "2" in the work, "A1", "A2" in appendix A (ED-POB-130). `restart` marks
+ * the first of its kind on either side of an appendix, where a counting field has to be set anew.
+ */
+export function captionCounter() {
+  let letter = "";
+  const counts = new Map<string, number>();
+  const last = new Map<string, string>();
+  return {
+    /** Every heading, with what `appendixNumberer` answered for it. */
+    heading(level: 1 | 2 | 3, appendix: string | undefined): void {
+      if (level === 1) letter = appendix?.slice(appendix.lastIndexOf(" ") + 1) ?? "";
+    },
+    next(kind: "table" | "image" | "formula" | "listing") {
+      const key = `${letter} ${kind}`;
+      const number = (counts.get(key) ?? 0) + 1;
+      counts.set(key, number);
+      const restart = (last.get(kind) ?? "") !== letter;
+      last.set(kind, letter);
+      return { text: `${letter}${number}`, letter, number, restart };
+    },
+  };
+}
+
+export type CaptionNumber = ReturnType<ReturnType<typeof captionCounter>["next"]>;

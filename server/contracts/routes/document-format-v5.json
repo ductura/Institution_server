@@ -79,6 +79,9 @@
     "htmlId",
     "htmlStyle"
   ],
+  "musicNotations": ["abc", "musicxml"],
+  "maxMusicSourceCodePoints": 20000,
+  "maxMusicCaptionCodePoints": 500,
   "chartKinds": ["bar", "line", "scatter", "pie"],
   "imageUsageRights": ["own", "licence", "permission", "publicDomain"],
   "chartRegressions": ["linear"],

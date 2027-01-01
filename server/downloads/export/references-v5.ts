@@ -1,5 +1,5 @@
 import { continuesImageGroup } from "../../domain/index.ts";
-import { appendixNumberer } from "./appendix.ts";
+import { appendixNumberer, captionCounter } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
   CitationNodeV5,
@@ -62,10 +62,8 @@ export function referencesOf(
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
   const appendixOf = appendixNumberer(labels.appendix ?? "");
-  let tables = 0,
-    images = 0,
-    formulas = 0,
-    listings = 0;
+  const captions = captionCounter();
+  let image = "";
   // A cross reference to any image of a group goes to the caption of the figure.
   const figureOf = new Map<string, string>();
   let figure = "";
@@ -73,6 +71,7 @@ export function referencesOf(
     const previous = doc.nodes[index - 1];
     if (n.type === "heading") {
       const appendix = appendixOf(n.level, n.appendix === true);
+      captions.heading(n.level, appendix);
       if (appendix !== undefined) {
         targets.set(n.id, appendix);
       } else if (printed) {
@@ -90,16 +89,18 @@ export function referencesOf(
       const count = (boxCounts.get(n.kind) ?? 0) + 1;
       boxCounts.set(n.kind, count);
       targets.set(n.id, `${labels.boxes[n.kind]} ${count}`);
-    } else if (n.type === "table") targets.set(n.id, `${labels.table} ${++tables}`);
+    } else if (n.type === "table")
+      targets.set(n.id, `${labels.table} ${captions.next("table").text}`);
     else if (n.type === "image") {
       if (continuesImageGroup(previous, n)) figureOf.set(n.id, figure);
       else {
-        images += 1;
+        image = captions.next("image").text;
         figure = n.id;
       }
-      targets.set(n.id, `${labels.image} ${images}`);
-    } else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
-    else if (n.type === "codeBlock") targets.set(n.id, `${labels.listing} ${++listings}`);
+      targets.set(n.id, `${labels.image} ${image}`);
+    } else if (n.type === "formula") targets.set(n.id, `(${captions.next("formula").text})`);
+    else if (n.type === "codeBlock")
+      targets.set(n.id, `${labels.listing} ${captions.next("listing").text}`);
   }
   const anchors = new Map([...targets.keys()].map((id, i) => [id, `_Ref${i + 1}`]));
   const sources = new Map(doc.sources.map((s) => [s.id, s]));

@@ -51,8 +51,10 @@ INSERT INTO read_path (label, call) VALUES
   ('read_replay_checkpoints', $$app.read_replay_checkpoints('doc-a', (SELECT array_agg(pg_temp.sha(b)) FROM unnest(ARRAY['prvi','prvi drugi','prvi treći','prvi']) b))$$),
   ('read_replay_resolutions', $$app.read_replay_resolutions('doc-a')$$),
   ('read_replay_restores', $$app.read_replay_restores('doc-a')$$),
+  ('read_replay_paragraph_restores', $$app.read_replay_paragraph_restores('doc-a')$$),
   ('read_replay_steps_not_received', $$app.read_replay_steps_not_received('doc-a')$$),
   ('read_replay_moments', $$app.read_replay_moments('doc-a')$$),
+  ('read_replay_comment_states', $$app.read_replay_comment_states('doc-a')$$),
   ('read_process_summary_restores', $$app.read_process_summary_restores('doc-a')$$),
   ('read_process_summary_steps_not_received', $$app.read_process_summary_steps_not_received('doc-a', 'process_summary')$$),
   ('read_replay_sessions_with_arrivals', $$app.read_replay_sessions_with_arrivals('doc-a')$$),
@@ -80,6 +82,9 @@ SELECT is(pg_temp.commit('dora', 'r-2', 'seg-2', 2, 'prvi', 'prvi drugi', repeat
 SELECT is(pg_temp.commit('ana', 'r-3', 'seg-3', 3, 'prvi drugi', 'prvi treći', repeat('3', 64), repeat('2', 64), NULL, true), 'reserved', 'Ana writes revision 3');
 SELECT is(pg_temp.commit('ana', 'r-4', 'seg-4', 4, 'prvi treći', 'prvi', repeat('4', 64), repeat('3', 64)), 'reserved', 'Ana goes back to the text of revision 1');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.record_revision_restore('doc-a', 1) $$), 'recorded', 'and it is recorded as a restore');
+-- The texts here are no documents, so the record of a restored paragraph is a fixture row (589 records through the RPC).
+INSERT INTO evidence.paragraph_restore (document_id, institution_id, revision, block_id, restored_from_revision, principal_id)
+VALUES ('doc-a', pg_temp.id('fak_a'), 4, '0f1e2d3c-4b5a-4968-8776-655443322110', 1, pg_temp.id('ana'));
 SELECT is(pg_temp.ask('ana', $$ SELECT 'ok' FROM collaboration.publish_live_state('doc-a', NULL, 'prvi') $$), 'ok', 'live');
 INSERT INTO collaboration.suggestion
   (id, institution_id, assignment_id, owner_id, author_id, document_id, anchor, text, base_hash, state, decided_at)
@@ -136,6 +141,7 @@ SELECT matches(pg_temp.ask('vesna', $$ SELECT collaboration.create_comment_draft
   '{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "quote": "a", "prefix": "", "suffix": "", "startHint": 0, "endHint": 1}')::text $$), '^[0-9a-f-]{36}$', 'the teacher drafts a comment');
 SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora'), 'f f, f f', 'a draft is no feedback');
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM collaboration.publish_comments('doc-a') $$), '1', 'and publishes it');
+SELECT is(coalesce(pg_temp.ask('vesna', format('SELECT collaboration.resolve_thread(%L::uuid)::text', (SELECT thread_id FROM collaboration.comment))), ''), '', 'and resolves its thread');
 
 -- An individual work of one revision, with its text kept: doc-<key>, the name
 -- of its writer when no key is given.
@@ -206,6 +212,8 @@ SELECT is(pg_temp.own('dora') || ' ' || pg_temp.own_progress('dora'), '- | - | -
 SELECT matches(pg_temp.lekta('dora'), '^ZD403:', 'nor the text of a revision');
 SELECT is(pg_temp.feedback('dora'), 'f f', 'nor the feedback on it');
 SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.record_revision_restore('doc-a', 2) $$), 'not_found', 'nor a restore');
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.record_paragraph_restore('doc-a', 1, 4, '0f1e2d3c-4b5a-4968-8776-655443322110') $$),
+  'not_found', 'nor a restored paragraph');
 SELECT is(pg_temp.read('ana', label), answer, format('and the holder still reads %s', label)) FROM holder_reads ORDER BY label;
 
 SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora joins again');

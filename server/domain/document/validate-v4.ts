@@ -13,7 +13,7 @@
  */
 
 import { isPlainObject } from "../json/index.ts";
-import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
+import { isAllowedMultilineText, isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import { validateCodeExtras } from "./validate-code-v5.ts";
 import {
   BOX_KINDS,
@@ -29,6 +29,9 @@ import {
   MAX_FOOTNOTE_CONTENT_NODES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   MAX_FORMULA_TEX_CODE_POINTS,
+  MAX_MUSIC_CAPTION_CODE_POINTS,
+  MAX_MUSIC_SOURCE_CODE_POINTS,
+  MUSIC_NOTATIONS,
   MAX_INLINE_FORMULA_TEX_CODE_POINTS,
   isHeadingLevel,
   isListLevelOf,
@@ -46,6 +49,8 @@ import {
   type CanonicalDocumentV5,
   type CodeLanguage,
   type DocumentNodeV5,
+  type MusicNode,
+  type MusicNotation,
   type FootnoteContentNode,
   type CrossReferenceNodeV5,
   type FootnoteNodeV4,
@@ -129,6 +134,7 @@ const BLOCK_FIELDS: ReadonlyMap<
     DOCUMENT_SCHEMA_VERSION_V5,
     new Map([
       ...BLOCK_FIELDS_V4,
+      ["music", new Set(["type", "id", "notation", "source", "caption"])],
       [
         "paragraph",
         new Set([
@@ -284,6 +290,7 @@ function validateBlock(
     );
     return id === null || tex === undefined ? null : { type, id, tex };
   }
+  if (type === "music") return validateMusic(raw, path, id, errors);
   if (type === "table") return validateTable(raw, path, version, id, errors);
   if (type === "image") return validateImage(raw, path, version, id, errors);
   if (type === "box") {
@@ -465,6 +472,39 @@ function validateId(
   }
   seenIds.add(raw.id.toLowerCase());
   return raw.id;
+}
+
+/** v5 §2.28: the notation is closed, the source is kept as written and the caption is optional. */
+function validateMusic(
+  raw: Raw,
+  path: string,
+  id: NodeId | null,
+  errors: ValidationError[],
+): MusicNode | null {
+  const before = errors.length;
+  const { notation, source } = raw;
+  if (!(MUSIC_NOTATIONS as readonly unknown[]).includes(notation)) {
+    errors.push({ path: `${path}.notation`, code: "MUSIC_NOTATION_INVALID" });
+  }
+  if (!isAllowedMultilineText(source, MAX_MUSIC_SOURCE_CODE_POINTS)) {
+    errors.push({ path: `${path}.source`, code: "MUSIC_SOURCE_INVALID" });
+  }
+  const caption = optionalText(
+    raw,
+    "caption",
+    path,
+    MAX_MUSIC_CAPTION_CODE_POINTS,
+    "MUSIC_CAPTION_INVALID",
+    errors,
+  );
+  if (id === null || errors.length > before) return null;
+  return {
+    type: "music",
+    id,
+    notation: notation as MusicNotation,
+    source: source as string,
+    ...(caption === undefined ? {} : { caption }),
+  };
 }
 
 /**

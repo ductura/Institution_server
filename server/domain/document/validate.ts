@@ -198,6 +198,9 @@ export const VALIDATION_ERROR_CODES = [
   "CODE_ROLE_INVALID",
   "IMAGE_USAGE_RIGHT_INVALID",
   "IMAGE_LICENSE_INVALID",
+  "MUSIC_NOTATION_INVALID",
+  "MUSIC_SOURCE_INVALID",
+  "MUSIC_CAPTION_INVALID",
   // `form` of a cross reference (v5 §2.32), appended likewise.
   "CROSS_REFERENCE_FORM_INVALID",
 ] as const;

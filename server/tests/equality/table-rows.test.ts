@@ -26,6 +26,7 @@ const LABELS: ExportLabels = {
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
   license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: {
     citedAfter: "cit. prema",
     missingSource: "(izvor nije u popisu)",
