@@ -1,0 +1,160 @@
+{
+  "route": "teacher.course-origin-threshold-kinds.get",
+  "vectors": [
+    {
+      "name": "not-narrowed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+          "kinds": null
+        }
+      }
+    },
+    {
+      "name": "narrowed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+          "kinds": ["assistant_inserted", "pasted_unknown"]
+        }
+      }
+    },
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+          "kinds": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000122a0001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4dff"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000122a0002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000122a0003"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000122a0004",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
+    }
+  ]
+}

@@ -276,11 +276,21 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT submitted::text FROM app.assignment_sub
 SELECT is(pg_temp.history('vesna', 'app.teacher_submission_history({z1}, {ana})'),
   'submission:1:1:true withdrawal:1:1:false', 'Vesna sees the submission and the withdrawal');
 
--- While its receipt is not bound, no new attempt starts: the retry of the
--- withdrawal must still reach and sign it (Codex review on #561).
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'withdrawal_unsigned',
-  'a new request waits for the withdrawal''s receipt');
-SELECT is((SELECT count(*)::integer FROM evidence.submission_request), 1, 'and writes nothing');
+-- R-203: a withdrawal whose receipt is not bound yet does not keep her from
+-- submitting again: the new attempt is requested and recorded, and the
+-- withdrawal stays what it was. Undone here, so that the retry of the
+-- withdrawal below still finds it and signs it (Codex review on #561).
+SAVEPOINT unsigned_withdrawal;
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
+  'a new request does not wait for the withdrawal''s receipt');
+SELECT is((SELECT string_agg(attempt::text, ' ' ORDER BY attempt) FROM evidence.submission_request), '1 2',
+  'it is attempt 2');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.record_requested_submission(
+  (SELECT id FROM evidence.submission_request WHERE attempt = 2)) $$), 'recorded', 'and is recorded');
+SELECT is((SELECT concat_ws(' ', count(*), bool_and(w.submission_id = pg_temp.id('s1')))
+             FROM evidence.submission_withdrawal w), '1 t', 'the withdrawal still names the first submission');
+ROLLBACK TO SAVEPOINT unsigned_withdrawal;
+SELECT is((SELECT count(*)::integer FROM evidence.submission_request), 1, 'fixture: back to one attempt');
 SELECT is(pg_temp.ask('ana', $$ SELECT concat_ws(' ', outcome, withdrawal_id = {w1}, signature IS NULL)
   FROM app.withdraw_submission({z1}::uuid, 'key-a', '1') $$), 'existing t t',
   'the retry of the withdrawal still finds the unsigned one');

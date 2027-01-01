@@ -69,6 +69,7 @@ function student(
               requestedMinute: "2026-12-20T21:14:00.000Z",
               citationStyle: "fpzg",
               printVersion: 1,
+              fields: { title: "Demo", mentor: null },
             },
           },
   };
@@ -287,6 +288,7 @@ describe("buildMerlinRoster", () => {
           requestedMinute: "2026-12-20T21:20:00.000Z",
           citationStyle: "ieee",
           printVersion: 1,
+          fields: { title: "Demo", mentor: null },
         }),
         ...STUDENTS.slice(1),
       ],
@@ -351,6 +353,37 @@ describe("merlinRosterCsv", () => {
 });
 
 describe("a roster whose names are withheld", () => {
+  it("prints no date or title of a submission in the files, and prints them while the names are shown", async () => {
+    const dated = JSON.stringify({
+      nodes: [
+        {
+          children: ["date", "title"].map((field) => ({ field, type: "field" })),
+          id: "00000000-0000-4000-8000-000000000001",
+          type: "paragraph",
+        },
+      ],
+      schemaVersion: 5,
+      sources: [],
+    });
+    const source = student(1, "Ime", "Prezime", 1);
+    const fields = { title: "Ogledni naslov polja", mentor: null };
+    const submission = { ...source.work!.submission!, fields };
+    const students = [{ ...source, work: { ...source.work!, body: dated, submission } }];
+    const docx = async (withheld: boolean) => {
+      const { files } = await buildMerlinRoster(
+        [submitted(1, 1)],
+        students,
+        MERLIN_EXPORT_LABELS,
+        withheld,
+      );
+      return Buffer.from(files.find((f) => f.name.endsWith(".docx"))!.bytes).toString("utf8");
+    };
+    expect(await docx(false)).toContain("20. 12. 2026.");
+    expect(await docx(false)).toContain(fields.title);
+    expect(await docx(true)).not.toContain("20. 12. 2026.");
+    expect(await docx(true)).not.toContain(fields.title);
+  });
+
   // The labels run against the order of the real ids.
   const label = (n: number) => `f${9 - n}000000-0000-4000-8000-000000000000`;
   const hidden = [1, 2, 3].map((n) => ({ ...student(n, null, null, n), shownId: label(n) }));

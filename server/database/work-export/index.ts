@@ -6,13 +6,26 @@ export {
   type WorkExportSource,
 } from "./work-export.ts";
 export {
+  createWorkCommentsReader,
+  type WorkComments,
+  type WorkCommentsReader,
+} from "./comments.ts";
+export {
   createWorkExportFormatReader,
   printedStyleOf,
   readFollowed,
+  readWorkFields,
   requireKnownPrintVersion,
+  workFieldsOf,
   type WorkExportFormat,
   type WorkExportFormatReader,
 } from "./format.ts";
+export {
+  createWorkCitationStyleWriter,
+  createWorkFacultyStyleReader,
+  type WorkCitationStyleWriter,
+  type WorkFacultyStyleReader,
+} from "./citation-style.ts";
 export {
   createWorkExportRulesStateReader,
   type WorkExportRulesState,

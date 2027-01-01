@@ -17,7 +17,7 @@ import {
   SOURCE_PROOF_PAGE_MAX,
   type SourceProof,
 } from "../source-proofs/index.ts";
-import { heldV5Of, isWorkSourceDoi, isWorkSourceIsbn } from "../work-sources/index.ts";
+import { heldEntryOf, heldV5Of, isWorkSourceDoi, isWorkSourceIsbn } from "../work-sources/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
@@ -105,11 +105,13 @@ function checkedOf(input: SourceGuidanceInput): Checked | undefined {
   return { record: JSON.stringify(input.record), doi, isbn, undated };
 }
 
+type HeldRow = Parameters<typeof heldEntryOf>[0];
+
 /** A source of the guidance as v5 holds it; the RPC leaves out the requirement of the student's own. */
-function guidanceRecordOf(source: unknown) {
+function guidanceSourceOf<Held>(source: unknown, held: (row: HeldRow) => Held) {
   if (!isRecord(source)) throw new Error("invalid guidance source");
   const { id, record, doi, isbn, undated, requirement = null, ...rest } = source;
-  return { ...heldV5Of({ id, record, doi, isbn, undated }), requirement, ...rest };
+  return { ...held({ id, record, doi, isbn, undated }), requirement, ...rest };
 }
 
 type ProofRow = { id: unknown; page: unknown; note: unknown };
@@ -179,6 +181,17 @@ export function createTeacherSources(withActor: WithActor) {
     return { assignmentId: row.assignmentId, studentId: row.studentId };
   }
 
+  /** The guidance over the sources `sql` answers with, each read by `held`. */
+  const guidanceWith =
+    <Held>(sql: string, held: (row: HeldRow) => Held) =>
+    (token: string, documentId: string) =>
+      readWork(token, documentId, async (tx, workId) => {
+        const { rows } = await tx.query<Record<string, unknown>>(sql, [workId]);
+        const answer = jsonOf(rows, "answer");
+        if (!Array.isArray(answer.sources)) throw new Error("unexpected answer of answer");
+        return { ...answer, sources: answer.sources.map((s) => guidanceSourceOf(s, held)) };
+      });
+
   return {
     /** The sources, the proof requests and the mark of a work, for a reader of it. */
     guidance: (token: string, documentId: string) =>
@@ -193,17 +206,16 @@ export function createTeacherSources(withActor: WithActor) {
           "answer",
         ),
       ),
-    /** ED-POB-26-SRV: the same with every source of the work as document v5 holds it. */
-    guidanceRecords: (token: string, documentId: string) =>
-      readWork(token, documentId, async (tx, workId) => {
-        const { rows } = await tx.query<Record<string, unknown>>(
-          "SELECT app.teacher_source_guidance_records($1::text) AS answer",
-          [workId],
-        );
-        const answer = jsonOf(rows, "answer");
-        if (!Array.isArray(answer.sources)) throw new Error("unexpected answer of answer");
-        return { ...answer, sources: answer.sources.map(guidanceRecordOf) };
-      }),
+    /** ED-POB-26-SRV: the same with every source of the first four types as document v5 holds it. */
+    guidanceRecords: guidanceWith(
+      "SELECT app.teacher_source_guidance_records($1::text) AS answer",
+      (row) => heldV5Of(row),
+    ),
+    /** ED-FAK-04-SRV: the same with every source of the work, whatever its type. */
+    guidanceEntries: guidanceWith(
+      "SELECT app.teacher_source_guidance_entries($1::text) AS answer",
+      heldEntryOf,
+    ),
     /** The writer recommends or requires a source on the work (s2Rec). */
     recommend(token: string, documentId: string, input: RecommendationInput) {
       const checked = checkedOf(input);

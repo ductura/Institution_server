@@ -10,10 +10,17 @@ import { Value } from "@sinclair/typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../../contracts/index.ts";
-import { createRepositoryPackageReader, type WithActor } from "../../database/index.ts";
+import {
+  createRepositoryPackageReader,
+  createRepositoryPackageSecondReader,
+  type WithActor,
+} from "../../database/index.ts";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { createRepositoryPackageRoute } from "./repository-package.ts";
+import {
+  createRepositoryPackageRoute,
+  createRepositoryPackageSecondRoute,
+} from "./repository-package.ts";
 
 const TOKEN = "R".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -100,11 +107,16 @@ async function serve(
         convert ?? undefined,
         verify,
       ),
+      createRepositoryPackageSecondRoute(
+        createRepositoryPackageSecondReader(withRefs(withActor)),
+        convert ?? undefined,
+        verify,
+      ),
     ],
   });
   const url = (id = DOCUMENT) =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${id}/repository-package`;
-  return { url, spy };
+  return { url, second: () => `${url()}/v2`, spy };
 }
 
 const get = (url: string, cookie: string | null = COOKIE) =>
@@ -115,7 +127,7 @@ const problem = async (response: Response) => [
 ];
 const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
 const SUBMISSION = "00000000-0000-4000-8000-0000000000d1";
-/** The submission of the text, the version it is printed under, then its style as the student who submitted it reads it. */
+/** The submission of the text, the version it is printed under, then its style as the student who submitted it reads it, then its title and mentor. */
 const styled = (style: string | null, printVersion = 1): Answer[] => [
   [
     {
@@ -130,6 +142,7 @@ const styled = (style: string | null, printVersion = 1): Answer[] => [
   [],
   [{ assignmentId: "00000000-0000-4000-8000-0000000000a1" }],
   [{ submissionId: SUBMISSION, style, printVersion }],
+  [{ title: "Izmišljena tema", mentor: "Marko Izmišljenić" }],
 ];
 const STYLE = styled("fpzg");
 const full = [DEFENDED, OWNER, TOPIC, COMMITTEE, EXPORT, ...STYLE];
@@ -182,9 +195,13 @@ it("answers the package of a defended thesis and it matches the contract", async
   // The style is asked for the submission of the very revision that is printed.
   expect(spy.mock.calls[5]![0]).toContain("app.work_export_rules");
   expect(spy.mock.calls[5]![1]).toEqual([DOCUMENT, 3]);
+  // The title and the mentor are those of that submission, read once and last.
+  const reads = spy.mock.calls.filter(([sql]) => sql.includes("app.work_export_print_fields"));
+  expect(reads.map(([, values]) => values)).toEqual([[DOCUMENT, SUBMISSION]]);
+  expect(spy).toHaveBeenCalledTimes(full.length);
 });
 
-it.each([0, 3])(
+it.each([0, 4])(
   "makes no package of a work submitted under version %i of the printing (DAN-1684)",
   async (version) => {
     const convert = vi.fn<Convert>(async () => PDF);
@@ -345,6 +362,13 @@ it("is 503 for half a mentor name", async () => {
   quiet.mockRestore();
 });
 
+it("is 503 when the title of the submission is not known", async () => {
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const { url } = await serve([...full.slice(0, -1), [{ title: null, mentor: null }]]);
+  expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
+  quiet.mockRestore();
+});
+
 it("is 503 for a PDF over the bound of the contract", async () => {
   const { url } = await serve(full, async () => Buffer.alloc(32 * 1024 * 1024 + 1, 0x41));
   expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
@@ -397,4 +421,160 @@ it("reports PDF/A and its report hash, and no gap pdfa, only when a verifier con
   expect(body.pdf.reportHash).toBe(sha(report));
   expect(body.pdf.outputSha256).toBe(sha(Buffer.from(body.pdf.pdfBase64, "base64")));
   expect(body.gaps).toEqual(["keywords", "language", "licence"]);
+});
+
+// ED-NOV-02-SRV: the second version, with the record of the student and the files handed in.
+const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
+const KEPT = {
+  language: "hr",
+  titles: [
+    { language: "en", text: "An invented title" },
+    { language: "hr", text: "Izmišljeni naslov" },
+  ],
+  abstracts: [{ language: "hr", text: "Prvi odlomak sažetka.\nDrugi odlomak." }],
+  keywords: [{ language: "hr", words: ["izmišljeno", "ogledno"] }],
+  funding: null,
+  statement: null,
+  access: { kind: "embargo", until: "2028-02-29", licence: null },
+};
+const EMPTY = {
+  language: null,
+  titles: [],
+  abstracts: [],
+  keywords: [],
+  funding: null,
+  statement: null,
+  access: null,
+};
+const FILE = {
+  id: "00000000-0000-4000-8000-0000000000f1",
+  kind: "dataset",
+  fileName: "odgovori.csv",
+  mediaType: "text/csv",
+  byteSize: 2048,
+  sha256: "c".repeat(64),
+  version: 2,
+  title: "Izmišljeni odgovori",
+  authors: ["Ivana Izmišljenović"],
+  year: 2026,
+  versionLabel: null,
+  description: "Izmišljeni opis.",
+  license: "CC BY 4.0",
+};
+const record = (details: object | null): Answer => [
+  { assignmentId: ASSIGNMENT, details, version: details === null ? "0" : "3" },
+];
+const handedIn = (attachments: object[]): Answer => [
+  { state: "potvrdeno", requestedAt: SAVED, attachments },
+];
+type Second = {
+  metadata: { title: string; language: unknown; subject: string[]; description: string };
+  details: unknown;
+  attachments: object[];
+  gaps: string[];
+};
+async function secondOf(details: object | null, files: object[] = [], topic: Answer = TOPIC) {
+  const answers = [DEFENDED, OWNER, topic, COMMITTEE, EXPORT, ...STYLE];
+  const { second, spy } = await serve([...answers, record(details), handedIn(files)]);
+  const response = await get(second());
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const body = (await response.json()) as Second;
+  const contract = ROUTES.find((route) => route.id === "work.repository-package-second.get")!;
+  expect(Value.Check(contract.responses[0]!.body!, body)).toBe(true);
+  return { body, spy };
+}
+
+it("v2 describes the thesis in the words the student kept and lists the files handed in", async () => {
+  const { body, spy } = await secondOf(KEPT, [FILE]);
+  expect(body.metadata).toMatchObject({
+    title: "Izmišljeni naslov",
+    creator: "Ivana Izmišljenović",
+    language: "hr",
+    subject: ["izmišljeno", "ogledno"],
+    description: "Prvi odlomak sažetka.\nDrugi odlomak.",
+  });
+  expect(body.details).toEqual(KEPT);
+  expect(body.attachments).toEqual([
+    {
+      attachmentId: FILE.id,
+      kind: "dataset",
+      fileName: "odgovori.csv",
+      mediaType: "text/csv",
+      byteSize: 2048,
+      sha256: FILE.sha256,
+      title: "Izmišljeni odgovori",
+      authors: ["Ivana Izmišljenović"],
+      license: "CC BY 4.0",
+    },
+  ]);
+  // An embargo whose licence waits is a choice, not a gap; only PDF/A is missing.
+  expect(body.gaps).toEqual(["pdfa"]);
+  // The record and the files are asked for last, and only for the work of the caller.
+  const calls = spy.mock.calls.slice(-2);
+  expect(calls[0]![0]).toContain("app.read_repository_details");
+  expect(calls[0]![1]).toEqual([DOCUMENT]);
+  expect(calls[1]![0]).toContain("institution.research_attachment_package");
+  expect(calls[1]![1]).toEqual([ASSIGNMENT, null]);
+});
+
+it("v2 falls back to the topic and names every gap while the student kept nothing", async () => {
+  const { body } = await secondOf(null);
+  expect(body.metadata).toMatchObject({
+    title: "Izmišljena tema",
+    language: null,
+    subject: [],
+    description: "Izmišljeni sažetak.",
+  });
+  expect(body.details).toEqual(EMPTY);
+  expect(body.attachments).toEqual([]);
+  expect(body.gaps).toEqual(["abstract", "keywords", "language", "licence", "pdfa"]);
+});
+
+it.each([
+  // Filled in, but not in the language of the work: the description would lack them.
+  [{ ...KEPT, language: "en" }, ["abstract", "keywords", "pdfa"], "An invented title"],
+  // No language chosen yet: the language is missing, not the entries.
+  [{ ...KEPT, language: null }, ["language", "pdfa"], "Izmišljena tema"],
+  [{ ...KEPT, access: null }, ["licence", "pdfa"], "Izmišljeni naslov"],
+  [{ ...KEPT, access: { kind: "open", licence: "cc-by" } }, ["pdfa"], "Izmišljeni naslov"],
+])("v2 names only what is missing (%#)", async (details, gaps, title) => {
+  const { body } = await secondOf(details);
+  expect(body.gaps).toEqual(gaps);
+  expect(body.metadata.title).toBe(title);
+});
+
+it("v2 takes an abstract of 5000 code points outside the BMP", async () => {
+  const text = "𝑥".repeat(5000);
+  const { body } = await secondOf({ ...KEPT, abstracts: [{ language: "hr", text }] });
+  expect(body.metadata.description).toBe(text);
+});
+
+it("v2 refuses as v1, and is 404 when the record is not the caller's any more", async () => {
+  const before = await serve([[{ stage: "none", defenseAt: null, changedAt: null }], OWNER]);
+  expect(await problem(await get(before.second(), null))).toEqual([401, "unauthorized"]);
+  expect(await problem(await get(before.second()))).toEqual([409, "conflict"]);
+  for (const answers of [
+    [DEFENDED, []],
+    [...full, sqlError("ZD404")],
+    [...full, record(KEPT), sqlError("ZD403")],
+  ]) {
+    const refused = await serve(answers);
+    expect(await problem(await get(refused.second()))).toEqual([404, "not_found"]);
+  }
+});
+
+it("v2 is 503 for a row it cannot vouch for, and v1 never asks for the record", async () => {
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  for (const answers of [
+    [...full, []],
+    [...full, record(KEPT), handedIn([{ ...FILE, byteSize: 0 }])],
+  ]) {
+    const broken = await serve(answers);
+    expect(await problem(await get(broken.second()))).toEqual([503, "unavailable"]);
+  }
+  quiet.mockRestore();
+  const first = await serve(full);
+  expect((await get(first.url())).status).toBe(200);
+  expect(first.spy).toHaveBeenCalledTimes(full.length);
 });

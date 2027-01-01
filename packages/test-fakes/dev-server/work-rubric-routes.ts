@@ -85,6 +85,9 @@ function badFeedback(feedback: string | null): boolean {
 // grade (ISVU). The real rules are 20261222040000_work_grade.sql.
 type GradeEntry = Operations["teacher.work-grade.get"]["success"]["body"]["history"][number];
 const grades = new WeakMap<object, Map<string, GradeEntry[]>>();
+/** The published grades of a work, oldest first (OC-83: the grade record reads them too). */
+export const publishedGradesOf = (state: State, documentId: string): readonly GradeEntry[] =>
+  (grades.get(state.assignments)?.get(documentId) ?? []).filter(({ published }) => published);
 
 // OCJ-BODOVI-SRV: points next to the grade, as 20261222250000_work_grade_points.sql bounds them.
 type Points = { value: number; max: number } | null;
@@ -154,7 +157,16 @@ const teacherPublication = ({
   feedback,
   replaces,
   publishedAt,
-}: Assessment) => ({ id, rubricVersion, selectedLevels, feedback, replaces, publishedAt });
+  criterionExplanations,
+}: Assessment) => ({
+  id,
+  rubricVersion,
+  selectedLevels,
+  feedback,
+  replaces,
+  publishedAt,
+  ...(criterionExplanations === undefined ? {} : { criterionExplanations }),
+});
 
 /** One work of a graded, submitted assignment that the account teaches; appends a correction. */
 function publishAssessment(
@@ -165,6 +177,9 @@ function publishAssessment(
   levels: readonly { criterionId: string; level: 0 | 1 | 2 }[],
   feedback: string | null,
   expectedPublicationId?: string | null,
+  // OC-8: the texts for single criteria, and whether a criterion without a level is refused.
+  explanations: NonNullable<Assessment["criterionExplanations"]> = [],
+  allAssessed = false,
 ): AssessmentOutcome {
   const work = state.works.find((w) => w.documentId === documentId);
   const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
@@ -178,15 +193,27 @@ function publishAssessment(
   }
   const { version, ids } = latestRubricIds(state, assignment.id);
   const byId = new Map(levels.map(({ criterionId, level }) => [criterionId, level]));
+  const texts = new Map(explanations.map((entry) => [entry.criterionId, entry]));
   if (
     byId.size !== levels.length ||
     [...byId.keys()].some((id) => !ids.includes(id)) ||
-    (byId.size === 0 && feedback === null) ||
+    texts.size !== explanations.length ||
+    explanations.some(
+      ({ criterionId, explanation, notApplicable }) =>
+        !ids.includes(criterionId) ||
+        badFeedback(explanation) ||
+        (notApplicable && byId.has(criterionId)),
+    ) ||
+    (byId.size === 0 && feedback === null && texts.size === 0) ||
     badFeedback(feedback)
   ) {
     return { error: "invalid_input" };
   }
   if (work.state !== "submitted" || rubricVersion !== version) return { error: "conflict" };
+  if (allAssessed && ids.some((id) => !byId.has(id) && texts.get(id)?.notApplicable !== true)) {
+    return { error: "invalid_input" };
+  }
+  const criterionExplanations = ids.flatMap((id) => texts.get(id) ?? []);
   const selectedLevels = ids.flatMap((criterionId) => {
     const level = byId.get(criterionId);
     return level === undefined ? [] : [{ criterionId, level }];
@@ -198,7 +225,8 @@ function publishAssessment(
     latest !== undefined &&
     latest.rubricVersion === version &&
     latest.feedback === feedback &&
-    JSON.stringify(latest.selectedLevels) === JSON.stringify(selectedLevels)
+    JSON.stringify(latest.selectedLevels) === JSON.stringify(selectedLevels) &&
+    JSON.stringify(latest.criterionExplanations ?? []) === JSON.stringify(criterionExplanations)
   ) {
     return { publication: teacherPublication(latest), created: false };
   }
@@ -213,6 +241,7 @@ function publishAssessment(
     feedback,
     replaces: latest?.id ?? null,
     publishedAt: new Date().toISOString(),
+    ...(criterionExplanations.length === 0 ? {} : { criterionExplanations }),
   };
   rows.set(documentId, [
     ...chain,
@@ -323,6 +352,16 @@ function saveExamples(
   else all.set(key, aid);
   aids.set(state.assignments, all);
   return { status: 200 as const, body: { criterionId: params.criterionId, ...aid } };
+}
+
+/** The latest published grade of a work, as the student's list of works names it. */
+export function publishedGradeOf(state: State, documentId: string) {
+  const shown = (grades.get(state.assignments)?.get(documentId) ?? []).findLast(
+    ({ published }) => published,
+  );
+  if (shown === undefined) return null;
+  const { grade, points, recordedAt } = shown;
+  return { official: false as const, grade, points: points ?? null, publishedAt: recordedAt };
 }
 
 export const WORK_RUBRIC_HANDLERS: Handlers = {
@@ -524,6 +563,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
         body.rubricVersion,
         body.selectedLevels,
         body.feedback,
+        body.criterionExplanations ?? [],
       ],
     );
     if (key.use === "other") return { error: "conflict" };
@@ -532,11 +572,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
         ({ id }) => id === key.outcomeId,
       );
       if (first === undefined) return { error: "unavailable" };
-      const { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt } = first;
-      return {
-        status: 200,
-        body: { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt },
-      };
+      return { status: 200, body: teacherPublication(first) };
     }
     if (submissionChanged(state, params.documentId, body.expectedSubmissionId))
       return { error: "conflict" };
@@ -548,6 +584,8 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       body.selectedLevels,
       body.feedback,
       body.expectedPublicationId,
+      body.criterionExplanations,
+      body.unassessedConfirmed === false,
     );
     if ("error" in outcome) return { error: outcome.error };
     key.remember(outcome.publication.id);
@@ -802,9 +840,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       course?.studentIds.includes(account.id) !== true
     )
       return { error: "not_found" };
-    const published = (grades.get(state.assignments)?.get(params.documentId) ?? []).filter(
-      ({ published }) => published,
-    );
+    const published = publishedGradesOf(state, params.documentId);
     const history = published.map(
       (
         {

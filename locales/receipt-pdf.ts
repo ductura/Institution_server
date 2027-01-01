@@ -12,4 +12,15 @@ export const receiptPdfHr = {
   artifactSha256: "Otisak predanog rada (SHA-256)",
   verification: "Javna provjera potvrde",
   scan: "Skenirajte QR kod za provjeru.",
+  contents: "Što je predano uz tekst",
+  contentsSha256: "Otisak popisa (SHA-256)",
+  elementVersion: "Verzija",
+  elementSha256: "SHA-256",
+  elementKinds: {
+    picture: "Slika u tekstu",
+    drawing: "Crtež",
+    dataset: "Podaci",
+    questionnaire: "Upitnik",
+    code: "Programski kod",
+  },
 } as const;

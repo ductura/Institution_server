@@ -63,6 +63,9 @@ const send = (method: string, path: string, body?: unknown, headers: Record<stri
 const DRAFTS = "/works/izmisljeni-rad/comment-drafts";
 const rows = (...r: Record<string, unknown>[]) => ({ rows: r, rowCount: r.length });
 
+// OC-22: the rubric criterion linked to the thread.
+const CRITERION = { rubricVersion: 0, criterionId: "sources", title: "workingCriteria.sources" };
+
 it("lists the caller's drafts, the same rows with the window as an ISO instant", async () => {
   query.mockResolvedValueOnce(
     rows({
@@ -74,15 +77,17 @@ it("lists the caller's drafts, the same rows with the window as an ISO instant",
       state: "open",
       createdWindow: AT,
       kind: "q",
+      criterion: CRITERION,
     }),
   );
   const response = await fetch(`${base()}${DRAFTS}`, { headers: cookie });
   expect(response.status).toBe(200);
   const { drafts } = (await response.json()) as {
-    drafts: { createdWindow: string; kind: string | null }[];
+    drafts: { createdWindow: string; kind: string | null; criterion: unknown }[];
   };
   expect(drafts).toHaveLength(1);
   expect(drafts[0]!.kind).toBe("q");
+  expect(drafts[0]!.criterion).toEqual(CRITERION);
   expect(drafts[0]!.createdWindow).toBe("2026-11-21T09:00:00.000Z");
 });
 
@@ -206,6 +211,7 @@ describe("publish-selected", () => {
     state: "open",
     createdWindow: AT,
     kind: null,
+    criterion: null,
   });
 
   // The first query takes the lock of the drafts (one void row), then the list, then the publish.

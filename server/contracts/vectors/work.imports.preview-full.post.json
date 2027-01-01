@@ -116,7 +116,9 @@
             }
           ],
           "rawByteLength": 1753,
-          "fileName": "Seminar.docx"
+          "fileName": "Seminar.docx",
+          "comments": [],
+          "commentsUnread": []
         }
       }
     },

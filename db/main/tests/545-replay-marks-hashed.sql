@@ -18,7 +18,8 @@ SELECT no_plan();
   \set seed 0.2718
 \endif
 
--- 0. The previous texts, in a schema of this transaction.
+-- 0. The previous texts, in a schema of this transaction; the statement of steps
+-- not received also names its cause since R-143.
 CREATE SCHEMA replay_before;
 GRANT USAGE ON SCHEMA replay_before TO ductus_evidence;
 CREATE FUNCTION replay_before.resolutions_before(p_document_id text, p_segment_hashes text[])
@@ -55,10 +56,10 @@ AS $$
    ORDER BY s.sequence_from
 $$;
 CREATE FUNCTION replay_before.steps_before(p_document_id text, p_segment_hashes text[])
-RETURNS TABLE (segment_hash text, stated_by text)
+RETURNS TABLE (segment_hash text, stated_by text, interruption_cause text)
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  SELECT s.segment_hash, x.stated_by
+  SELECT s.segment_hash, x.stated_by, x.interruption_cause
     FROM app.current_actor() a
     JOIN evidence.package p ON p.institution_id = a.institution_id
     JOIN evidence.segment s ON s.evidence_package_id = p.id AND s.institution_id = p.institution_id
@@ -129,7 +130,8 @@ SELECT DISTINCT ON (d.n) d.receipt, CASE WHEN random() < 0.1 THEN 'pkg-b' ELSE d
   FROM draw d WHERE d.stated BETWEEN 0.2 AND 0.6 ORDER BY d.n, d.copy;
 INSERT INTO evidence.steps_not_received
 SELECT d.receipt, CASE WHEN random() < 0.1 THEN 'pkg-b' ELSE d.package END, pg_temp.id('fak_a'), pg_temp.id('ana'),
-       CASE WHEN random() < 0.1 THEN 'doc-b' ELSE 'doc-a' END, d.n * 2 + d.copy, 'client', now()
+       CASE WHEN random() < 0.1 THEN 'doc-b' ELSE 'doc-a' END, d.n * 2 + d.copy, 'client', now(),
+       CASE d.n % 3 WHEN 0 THEN 'offline' WHEN 1 THEN 'unclean_close' END
   FROM draw d WHERE d.stated < 0.35;
 -- The record of another institution holds segments of the same ids and hashes.
 INSERT INTO evidence.segment

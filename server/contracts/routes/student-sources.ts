@@ -55,12 +55,17 @@ const Organization = closed({
 });
 const Authors = Type.Array(Type.Union([Person, Organization]), { minItems: 1, maxItems: 50 });
 const Year = Type.Integer({ minimum: 1000, maximum: 9999 });
-const Url = Type.String({ pattern: `^https?://[\\x21-\\x7e]*${END}`, maxLength: 2048 });
+export const Url = Type.String({ pattern: `^https?://[\\x21-\\x7e]*${END}`, maxLength: 2048 });
+/** The validator's isArchiveUrl (v5 section 2.12); the server never opens the address. */
+export const ArchiveUrl = Type.String({
+  pattern: `^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])(?:/[\\x21-\\x7e]*)?${END}`,
+  maxLength: 2048,
+});
 // A real calendar date (the validator's isAccessedDate): 30 and 31 day months,
 // February to the 28th, and the 29th only in a leap year.
 const MULTIPLE_OF_FOUR = "(?:0[48]|[2468][048]|[13579][26])";
 const LEAP_YEAR = `(?:\\d{2}${MULTIPLE_OF_FOUR}|${MULTIPLE_OF_FOUR}00)`;
-const AccessedDate = Type.String({
+export const AccessedDate = Type.String({
   pattern:
     "^(?:\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|02-(?:0[1-9]|1\\d|2[0-8]))" +
     `|${LEAP_YEAR}-02-29)${END}`,
@@ -103,8 +108,8 @@ export const Doi = Type.String({
 });
 export const Isbn = Type.String({ pattern: `^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})${END}` });
 
-const People = (maxItems: number) => Type.Array(Person, { minItems: 1, maxItems });
-const recordV5 = {
+export const People = (maxItems: number) => Type.Array(Person, { minItems: 1, maxItems });
+export const recordV5 = {
   id: SourceId,
   title: Text(1000),
   authors: Type.Optional(Authors),
@@ -144,7 +149,12 @@ export const WorkSourceRecordV5 = Type.Union([
     place: Type.Optional(Text(200)),
     publisher: Type.Optional(Text(300)),
   }),
-  closed({ ...recordV5, type: Type.Literal("web"), url: Type.Optional(Url) }),
+  closed({
+    ...recordV5,
+    type: Type.Literal("web"),
+    url: Type.Optional(Url),
+    archiveUrl: Type.Optional(ArchiveUrl),
+  }),
 ]);
 
 /** What the student sends for one source: the record and what the record has no room for. */
@@ -198,11 +208,11 @@ export const WorkSourceV5 = closed({
   updatedAt: Instant,
 });
 
-const sourceParams = closed({
+export const sourceParams = closed({
   assignmentId: Type.String({ minLength: 1 }),
   sourceId: Type.String({ minLength: 1 }),
 });
-const READ_ERRORS = [
+export const READ_ERRORS = [
   error(401, "unauthorized"),
   error(404, "not_found"),
   error(503, "unavailable"),
@@ -373,6 +383,8 @@ export const ReferenceSearchOutcome = closed({
   matchedTitle: Type.Optional(Type.String({ minLength: 1, maxLength: 1000 })),
 });
 
+// Legislation, case law, archival material and interviews answer unchecked too: the catalogue does
+// not hold them, and their titles are never sent to it (ED-FAK-04-SRV).
 export const studentWorkSourceExistencePost = defineRoute({
   id: "student.work-sources.existence.post",
   method: "POST",
@@ -410,9 +422,9 @@ export const BIBLIOGRAPHY_REJECTIONS = [
  * longer than this in every format, and is refused.
  */
 export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
-const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
+export const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
 
-const importAnswer = <Source extends TSchema>(source: Source) =>
+export const importAnswer = <Source extends TSchema>(source: Source) =>
   closed({
     imported: Type.Array(source, { maxItems: 500 }),
     duplicates: Type.Array(
@@ -500,6 +512,7 @@ export const studentWorkSourceRecordsImportPost = defineRoute({
   ],
 });
 
+// Writes every type student.work-source-entries.get lists (ED-FAK-04-SRV).
 export const studentWorkSourcesExportGet = defineRoute({
   id: "student.work-sources.export.get",
   method: "GET",

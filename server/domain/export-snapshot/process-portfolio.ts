@@ -13,9 +13,16 @@
 // SHA-256 (D-173); it is the student's own selection and is not signed by the
 // institution, which never sees it. `verifyProcessPortfolio` checks the
 // manifest against the files without network or database.
-import { createHash } from "node:crypto";
-
 import { canonicalizeJcs } from "../forensics/index.ts";
+
+import {
+  checkListedFiles,
+  fillTemplate as fill,
+  listFiles,
+  parseFileManifest,
+  type FileListProblem,
+  type ManifestFile,
+} from "./package-files.ts";
 
 export const PROCESS_PORTFOLIO_FORMAT = "ductura.process-portfolio.v1" as const;
 export const PROCESS_PORTFOLIO_EUROPASS_FORMAT = "ductura.process-portfolio.europass.v1" as const;
@@ -71,7 +78,6 @@ export type PortfolioLabels = {
 
 export type PortfolioFile = { readonly name: string; readonly data: Uint8Array };
 
-type ManifestFile = { name: string; size: number; sha256: string };
 type ManifestWork = {
   record: string;
   submissionId: string;
@@ -93,14 +99,6 @@ export type ProcessPortfolioManifest = {
 };
 
 const encoder = new TextEncoder();
-const sha256Hex = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-
-/** `{name}` placeholders replaced by `values`; an unknown name stays as it is. */
-function fill(template: string, values: Readonly<Record<string, string>>): string {
-  return template.replace(/\{([a-z0-9]+)\}/giu, (whole, name: string) =>
-    Object.hasOwn(values, name) ? values[name]! : whole,
-  );
-}
 
 const dayOf = (instant: string) => instant.slice(0, 10);
 
@@ -176,11 +174,7 @@ export function buildProcessPortfolioFiles(
   const manifest: ProcessPortfolioManifest = {
     format: PROCESS_PORTFOLIO_FORMAT,
     works,
-    files: others.map(({ name, data }) => ({
-      name,
-      size: data.byteLength,
-      sha256: sha256Hex(data),
-    })),
+    files: listFiles(others),
   };
   return [
     { name: PROCESS_PORTFOLIO_FILES.manifest, data: encoder.encode(canonicalizeJcs(manifest)) },
@@ -197,48 +191,18 @@ export type ProcessPortfolioCheck =
   | {
       readonly ok: false;
       readonly reason:
-        | "manifest_missing"
-        | "manifest_malformed"
-        | "file_missing"
-        | "file_mismatch"
-        | "file_unlisted"
-        | "record_unlisted";
+        "manifest_missing" | "manifest_malformed" | FileListProblem | "record_unlisted";
     };
 
-const SHA256 = /^[0-9a-f]{64}$/u;
-
 function manifestOf(bytes: Uint8Array): ProcessPortfolioManifest | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(Buffer.from(bytes).toString("utf8"));
-    // Its own JCS byte for byte, as it was written: a reordered or reformatted
-    // manifest, or bytes that are not UTF-8, are not this one.
-    if (!Buffer.from(canonicalizeJcs(value), "utf8").equals(Buffer.from(bytes))) return null;
-  } catch {
-    return null;
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const { format, works, files } = value as Record<string, unknown>;
-  if (format !== PROCESS_PORTFOLIO_FORMAT || !Array.isArray(works) || !Array.isArray(files)) {
-    return null;
-  }
-  const fileOk = (file: unknown) => {
-    if (typeof file !== "object" || file === null) return false;
-    const { name, size, sha256 } = file as Record<string, unknown>;
-    return (
-      typeof name === "string" &&
-      Number.isSafeInteger(size) &&
-      (size as number) >= 0 &&
-      typeof sha256 === "string" &&
-      SHA256.test(sha256)
-    );
-  };
+  const value = parseFileManifest(bytes, PROCESS_PORTFOLIO_FORMAT);
+  if (value === null || !Array.isArray(value.works)) return null;
   const workOk = (work: unknown) =>
     typeof work === "object" &&
     work !== null &&
     typeof (work as Record<string, unknown>).record === "string";
-  if (works.length === 0 || !works.every(workOk) || !files.every(fileOk)) return null;
-  return value as ProcessPortfolioManifest;
+  if (value.works.length === 0 || !value.works.every(workOk)) return null;
+  return value as unknown as ProcessPortfolioManifest;
 }
 
 /**
@@ -253,18 +217,9 @@ export function verifyProcessPortfolio(
   if (bytes === undefined) return { ok: false, reason: "manifest_missing" };
   const manifest = manifestOf(bytes);
   if (manifest === null) return { ok: false, reason: "manifest_malformed" };
-  const listed = new Set<string>([PROCESS_PORTFOLIO_FILES.manifest]);
-  for (const { name, size, sha256 } of manifest.files) {
-    const data = files.get(name);
-    if (data === undefined) return { ok: false, reason: "file_missing" };
-    if (data.byteLength !== size || sha256Hex(data) !== sha256) {
-      return { ok: false, reason: "file_mismatch" };
-    }
-    listed.add(name);
-  }
-  for (const name of files.keys()) {
-    if (!listed.has(name)) return { ok: false, reason: "file_unlisted" };
-  }
+  const problem = checkListedFiles(PROCESS_PORTFOLIO_FILES.manifest, manifest.files, files);
+  if (problem !== null) return { ok: false, reason: problem };
+  const listed = new Set(manifest.files.map(({ name }) => name));
   const records = manifest.works.map((work) => work.record);
   if (
     records.some((record) => !listed.has(record) || record === PROCESS_PORTFOLIO_FILES.manifest)

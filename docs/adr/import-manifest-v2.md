@@ -7,7 +7,7 @@ F4-PM2-R18 (M8.10), `Risk: critical`.
 ## Kontekst
 
 - M8.10 traži da uvoz PDF-a i ODT-a izvuče tragove, kao što ih DOCX već daje.
-- U manifestu v1 trag je samo brojač po vrsti, `{traceKind, count}`. Vrste su `comment`, `deletion` i `insertion`. Bez autora, datuma i povijesti pisanja (D-198 t. 5; [`import-contract.md`](import-contract.md) §2, M1, M15, K8).
+- U manifestu v1 trag je samo brojač po vrsti, `{traceKind, count}`. Vrste su `comment`, `deletion` i `insertion`. Bez autora, datuma i povijesti pisanja (D-198 t. 5; [`import-contract.md`](import-contract.md) §2, M1, M15, K8). Tekst i mjesto komentara iz DOCX-a od 31. 12. 2026. dobiva samo student u odgovoru uvoza (ED-POB-36-SRV); u manifestu ih nema.
 - Manifest v1 zabranjuje `traces` uz `pdf`, pa ni prazan niz nije dopušten (M9). `fileFormat` je samo `docx` ili `pdf`. Tablica `collaboration.import_event` ima `CHECK (file_format IN ('docx','pdf'))`.
 - Oblik manifesta zadaje Ductusov ugovor odsječka v4, a golden vektori su bajt po bajt isti u oba repoa. Tragovi uz PDF u v1 bili bi prijelomna promjena: stari čitači odbili bi takav manifest s `MANIFEST_INVALID`.
 
@@ -55,7 +55,7 @@ Odgovori na komentare u PDF-u (anotacija s ključem `/IRT`) ne broje se zasebno:
 - **ODT**: tekst je tijelo `office:text` iz `content.xml`. U tekst ne ulaze sadržaj `office:annotation`, `text:tracked-changes` (dakle ni obrisani tekst) ni zaglavlja i podnožja. Umetnuti tekst ulazi kao dio dokumenta. `contentSha256` se računa nad tim tekstom istom normalizacijom kao za DOCX.
 - Točnu normalizaciju (razmaci, prijelomi odlomaka, Unicode) za oba formata ugovaraju Ductus i SRV u koraku 1, zajedno s golden vektorima. Bez njih ugovor odsječka v4 nije potpun i korak 1 se ne spaja.
 
-Ne čita se ništa od ovoga: autor (`dc:creator`, `/T`), datum (`dc:date`, `/M`, `/CreationDate`), sadržaj komentara (`/Contents`, tekst unutar `office:annotation`) ni naziv datoteke. Pravila M1, M15 i K8 vrijede i za nove formate. Iznimka (PROC-META-SRV, 10. 12. 2026.): za verziju etape poslužitelj, samo uz uključen prekidač ustanove, čita u zaseban zapis vrijeme stvaranja i zadnje izmjene i ostale tehničke činjenice iz [`import-file-facts-v1.md`](../contracts/import-file-facts-v1.md); manifest i njegovi hashevi ostaju bez njih, a autor se ne čita nikad.
+Ne čita se ništa od ovoga: autor (`dc:creator`, `/T`), datum (`dc:date`, `/M`, `/CreationDate`), sadržaj komentara (`/Contents`, tekst unutar `office:annotation`) ni naziv datoteke. Pravila M1, M15 i K8 vrijede i za nove formate. Iznimka (PROC-META-SRV, 10. 12. 2026.): za verziju etape poslužitelj, samo uz uključen prekidač ustanove, čita u zaseban zapis vrijeme stvaranja i zadnje izmjene i ostale tehničke činjenice iz [`import-file-facts-v1.md`](../contracts/import-file-facts-v1.md); manifest i njegovi hashevi ostaju bez njih, a autor se ne čita nikad. Druga iznimka (ED-POB-36-SRV, odluka vlasnika 31. 12. 2026.): iz DOCX-a se čitaju tekst i mjesto komentara, samo za odgovor studentu koji je poslao datoteku ([`import-preview-v4.md`](../contracts/import-preview-v4.md), „Komentari iz Worda”). Ne spremaju se, a manifest i hashevi ostaju isti. Za PDF i ODT sadržaj komentara se i dalje ne čita.
 
 ### 3. B3 i kodovi odbijanja
 

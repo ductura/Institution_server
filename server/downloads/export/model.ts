@@ -1,14 +1,25 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
+import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
+import { appendixNumberer, captionCounter, type CaptionNumber } from "./appendix.ts";
+import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
+import { refersTo, type ReferenceWords } from "./reference-forms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
+  continuesImageGroup,
   hasCitations,
   LIST_LEVELS,
   listedUncited,
   LEVEL_LIST_STYLES,
   MAX_LIST_START,
   printedReferences,
+  citationPackageOf,
+  DEFAULT_TIME_ZONE,
+  textBlocksOf,
+  wallDate,
+  type FieldKind,
+  type CanonicalDocumentV5,
 } from "../../domain/index.ts";
 import type {
   BoxKind,
@@ -16,17 +27,22 @@ import type {
   CitationWords,
   ExportCitations,
   RichDocument,
+  CodeBlockNodeV5,
   CodeLanguage,
+  CodeRole,
   ParagraphNodeV5,
   HeadingLevel,
   ImageCrop,
   FootnoteNodeV4,
+  FormulaMacro,
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
+  MusicNotation,
   OrderedListStyle,
   ParagraphStyle,
   BlockLayout,
+  DocumentSection,
   DocumentColor,
   UnderlineStyleMark,
   PageSetup,
@@ -39,6 +55,21 @@ import type {
 /** Words printed by the export; the caller takes them from the message catalogue. */
 export type ExportLabels = {
   readonly listing: string;
+  /** Printed for the `role` of a code block, and before the lines of its `origin`. */
+  readonly codeRoles: Readonly<Record<CodeRole, string>>;
+  readonly codeLines: string;
+  /** ED-POB-129-SRV: the titles of the lists of captions. */
+  readonly lists?: Readonly<
+    Record<"tables" | "figures" | "listings" | "formulas" | "appendices", string>
+  >;
+  /** ED-POB-51-SRV: the title of the list of abbreviations. */
+  readonly abbreviations?: string;
+  /** "Prilog", before the letter of an appendix. */
+  readonly appendix?: string;
+  /** ED-POB-40-SRV: the words of the forms of a cross reference. */
+  readonly references?: ReferenceWords;
+  /** The title and words of the index of terms. */
+  readonly index?: IndexWords;
   readonly boxes: Readonly<Record<BoxKind, string>>;
   readonly table: string;
   readonly image: string;
@@ -46,6 +77,10 @@ export type ExportLabels = {
   readonly source: string;
   /** Printed in place of an image whose attachment is missing or does not match its hash. */
   readonly imageUnavailable: string;
+  /** Printed before the licence of an image, after its source. */
+  readonly license: string;
+  /** What stands above the source of a music block (v5 §2.28), by its notation. */
+  readonly music: Readonly<Record<MusicNotation, string>>;
   /** DAN-1678: the words around a citation, and the title of the list of literature. */
   readonly citations: CitationWords;
   readonly literature: {
@@ -56,6 +91,8 @@ export type ExportLabels = {
 };
 
 export type ExportRun = {
+  /** The entry of the index this text is marked with (v5 §3.4). */
+  readonly index?: IndexEntry;
   readonly text: string;
   readonly bold: boolean;
   readonly italic: boolean;
@@ -77,7 +114,12 @@ export type ExportRun = {
    * derived by order of appearance in the work (§8); `runs` is the note, from
    * `content` when the footnote has it, otherwise its plain `text`.
    */
-  readonly footnote?: { readonly number: number; readonly runs: readonly ExportRun[] };
+  readonly footnote?: {
+    readonly number: number;
+    readonly runs: readonly ExportRun[];
+    /** The bookmark over the reference in the text, when a cross reference points to the note. */
+    readonly anchor?: string;
+  };
   /**
    * An inline formula: `text` is its LaTeX (what a writer without equations prints), and
    * `formula` the same LaTeX for a writer that prints a real equation (DOCX, OMML).
@@ -85,16 +127,58 @@ export type ExportRun = {
   readonly formula?: string;
   /** v5: the bookmark of the target of a cross reference; `text` is its printed number. */
   readonly ref?: string;
+  /** Of `ref` only: print this word and the page of the target in place of `text`. */
+  readonly page?: string;
+  /** Of `ref` only: the number of the footnote it points to. */
+  readonly noteRef?: number;
   /** v5 §2.23: a line break the student put in; `text` is "\n" and nothing else. */
   readonly lineBreak?: true;
+  /** ED-POB-58: where these comments of the file begin or end; the run has no text. */
+  readonly comments?: { readonly at: "start" | "end"; readonly ids: readonly number[] };
+  /**
+   * v5 §2.32: a number only the finished file knows; `text` is what is printed until the
+   * program that opens it counts again. Every other field is plain text.
+   */
+  readonly field?: "pageCount" | "wordCount";
 };
+
+/** What the fields of a work (v5 §2.32) print, as far as the writer knows it. */
+export type PrintedFacts = {
+  /** When the printed version was saved; a date field is empty without it. */
+  readonly savedAt?: string;
+  /** Known only to a writer that has already laid the pages out. */
+  readonly pageCount?: number;
+  /** Of the work (WorkFields); a value that is not known prints nothing. */
+  readonly title?: string;
+  readonly mentor?: string | null;
+};
+
+function printedDate(savedAt: string | undefined): string {
+  const date = savedAt === undefined ? null : wallDate(Date.parse(savedAt), DEFAULT_TIME_ZONE);
+  return date === null ? "" : `${date.day}. ${date.month}. ${date.year}.`;
+}
+
+function fieldRun(field: FieldKind, notes: Notes): ExportRun {
+  if (field === "date") return runOf(notes.fields.date, []);
+  if (field === "chapter") return runOf(notes.fields.chapter, []);
+  if (field === "title") return runOf(notes.fields.title, []);
+  if (field === "mentor") return runOf(notes.fields.mentor, []);
+  const count = field === "wordCount" ? notes.fields.wordCount() : notes.fields.pageCount;
+  return { ...runOf(count === undefined ? "" : String(count), []), field };
+}
 
 /** The runs as text on one line, a line break as a space: a title, a heading to compare. */
 export const lineOf = (runs: readonly ExportRun[]): string =>
   runs.map((run) => (run.lineBreak ? " " : run.text)).join("");
 
 /** v5: the bookmark a cross reference points to, and the counted number of a caption. */
-type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
+type Anchored = {
+  readonly anchor?: string;
+  readonly seq?: Sequence;
+  /** Of a heading: the bookmark of the letter of an appendix, and that of the whole heading. */
+  readonly numberAnchor?: string;
+  readonly headingAnchor?: string;
+};
 
 /** v5 §2.18: the `layout` of a text block, as the document has it. */
 type Formatted = { readonly format?: BlockLayout };
@@ -130,7 +214,11 @@ export const justifiedBlocks = (
         b.kind === "paragraph" && b.align === undefined ? { ...b, align: "justify" } : b,
       );
 
-export type ExportBlock = BlockShape & Anchored;
+export type ExportBlock = BlockShape &
+  Anchored & {
+    /** ED-POB-58: the comments of the file on the whole block. */
+    readonly comments?: readonly number[];
+  };
 
 type BlockShape =
   | ({
@@ -139,9 +227,18 @@ type BlockShape =
       /** Empty for the title of the list of literature, which has no number in any numbering. */
       readonly number: string;
       readonly unnumbered?: true;
+      /** The number of an appendix or of a heading in one; no numbering replaces it. */
+      readonly appendix?: true;
+      /** v5 §2.22: the section of the work that begins here. */
+      readonly section?: DocumentSection;
       readonly runs: readonly ExportRun[];
     } & Formatted)
-  | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
+  | ({
+      readonly kind: "paragraph" | "quote";
+      readonly runs: readonly ExportRun[];
+      /** A line of the printed index, and where in it (v5 §3.4). */
+      readonly indexLine?: "first" | "middle" | "last" | "only";
+    } & Layout)
   | ({
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
@@ -172,6 +269,14 @@ type BlockShape =
       readonly lines: readonly string[];
       readonly language?: CodeLanguage;
       readonly caption: string;
+      /** Numbers of the highlighted lines, from 1 (v5 §2.31). */
+      readonly highlighted?: ReadonlySet<number>;
+    }
+  | {
+      /** A music block: its source as text under a line that says so; not numbered. */
+      readonly kind: "music";
+      readonly label: string;
+      readonly lines: readonly string[];
     }
   | {
       readonly kind: "box";
@@ -179,7 +284,13 @@ type BlockShape =
       readonly paragraphs: readonly (readonly ExportRun[])[];
       readonly layouts?: readonly Layout[];
     }
-  | { readonly kind: "formula"; readonly tex: string; readonly number: number }
+  | {
+      readonly kind: "formula";
+      readonly tex: string;
+      readonly number: number;
+      /** The letter of the appendix the formula is counted in. */
+      readonly letter?: string;
+    }
   | {
       readonly kind: "table";
       readonly caption: string;
@@ -196,9 +307,15 @@ type BlockShape =
       readonly align?: "center" | "right";
       readonly rowHeights?: readonly number[];
       readonly columnAligns?: readonly ("left" | "center" | "right")[];
+      /** Columns on the decimal separator; where there is no tab, their body cells stand right. */
+      readonly decimalColumns?: readonly number[];
       /** v5 §2.14, §2.15: read through table-align.ts. */
       readonly verticalAlign?: "center" | "bottom";
       readonly cellAligns?: readonly TableCellAlign[];
+      /** v5 §2.25: the lines drawn, where not all of them. */
+      readonly lineStyle?: "noVertical" | "none" | "outer" | "three";
+      /** v5 §2.26: the text under the table, before its source. */
+      readonly note?: string;
       readonly source?: string;
     }
   | {
@@ -217,30 +334,96 @@ type BlockShape =
       readonly unavailable: string;
       readonly source?: string;
     }
+  | {
+      /** v5 §2.28: images that are one figure, in a grid. */
+      readonly kind: "imageGroup";
+      readonly columns: 2 | 3;
+      readonly caption: string;
+      readonly items: ExportImageBlock[];
+      readonly landscape: boolean;
+    }
   | { readonly kind: "pageBreak" };
 
+export type ExportImageBlock = Extract<ExportBlock, { kind: "image" }>;
+
+/** Where a node of the document stands in the model; `item` is its place in a group of images. */
+export type NodePlace = { readonly block: ExportBlock; readonly item?: number };
+
 export type ExportModel = {
+  /**
+   * The place of every node, by its id in lower case. A block may hold several nodes, and the
+   * literature may stand between blocks of the document, so a place is never
+   * counted. Only a model made by hand has none.
+   */
+  readonly places?: ReadonlyMap<string, NodePlace>;
   readonly nativeLists?: boolean;
   /** Text of the first level 1 heading, or "". */
   readonly title: string;
   readonly blocks: readonly ExportBlock[];
   /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
   readonly styles?: readonly ExportStyle[];
+  /** ED-POB-58: only in a file asked for with its comments (placeComments). */
+  readonly comments?: PlacedComments;
+  /** v5 §2.27: the macros of the work, for a writer that prints real equations (DOCX, OMML). */
+  readonly macros?: readonly FormulaMacro[] | undefined;
+  /** The words of the index, when the work has marked terms. */
+  readonly index?: IndexWords;
 };
 
 function hasType(mark: MarkV5, type: string): boolean {
   return typeof mark === "string" ? mark === type : mark.type === type;
 }
 
-function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
+function indexEntryOf(text: string, marks: readonly MarkV5[]): IndexEntry | undefined {
+  for (const mark of marks) {
+    if (typeof mark === "string" || mark.type !== "indexTerm") continue;
+    const { term = text.trim(), sub, see, seeAlso } = mark;
+    // A mark on nothing but space names no term.
+    if (term === "") return undefined;
+    return {
+      term,
+      ...(sub === undefined ? {} : { sub }),
+      ...(see === undefined ? {} : { see }),
+      ...(seeAlso === undefined ? {} : { seeAlso }),
+    };
+  }
+  return undefined;
+}
+
+/**
+ * An occurrence without a term of its own is the whole marked stretch, however formatting splits
+ * it: the text each such child belongs to.
+ */
+function markedStretches(children: readonly InlineNodeV5[]): Map<InlineNodeV5, string> {
+  const stretches: { mark: string; parts: InlineNodeV5[]; text: string }[] = [];
+  let open: (typeof stretches)[number] | undefined;
+  for (const child of children) {
+    const mark =
+      child.type === "text" &&
+      child.marks.find((m) => typeof m !== "string" && m.type === "indexTerm");
+    if (child.type !== "text" || !mark) {
+      open = undefined;
+      continue;
+    }
+    const key = JSON.stringify(mark);
+    if (open?.mark !== key) stretches.push((open = { mark: key, parts: [], text: "" }));
+    open.parts.push(child);
+    open.text += child.text;
+  }
+  return new Map(stretches.flatMap(({ parts, text }) => parts.map((part) => [part, text])));
+}
+
+function runOf(text: string, marks: readonly MarkV5[], stretch = text): ExportRun {
   const styled = marks.find((m) => typeof m !== "string" && m.type === "underlineStyle");
   const color = marks.find((m) => typeof m !== "string" && m.type === "textColor");
   const spacing = marks.find((m) => typeof m !== "string" && m.type === "letterSpacing");
   const highlight = marks.find((m) => typeof m !== "string" && m.type === "highlight");
   const lang = marks.find((m) => typeof m !== "string" && m.type === "lang");
   const link = marks.find((m) => typeof m !== "string" && m.type === "link");
+  const index = indexEntryOf(stretch, marks);
   return {
     text,
+    ...(index ? { index } : {}),
     bold: marks.some((m) => hasType(m, "bold")),
     italic: marks.some((m) => hasType(m, "italic")),
     ...(marks.includes("underline") || styled ? { underline: true } : {}),
@@ -263,8 +446,19 @@ function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
 
 /** Footnotes of the work so far, numbered from 1 in order of appearance (§8). */
 type Notes = {
+  /** What a field prints where the walk stands (v5 §2.32). */
+  readonly fields: {
+    readonly date: string;
+    chapter: string;
+    readonly title: string;
+    readonly mentor: string;
+    readonly pageCount: number | undefined;
+    readonly wordCount: () => number;
+  };
   count: number;
   references: References | undefined;
+  /** The number of every footnote with an id, by the id in lower case. */
+  readonly numbers: Map<string, number>;
   /** The citations of the whole work in its order, each taken once; none in a legacy export. */
   readonly printed: Iterator<PrintedCitation, undefined> | undefined;
 };
@@ -321,9 +515,12 @@ function noteRuns(footnote: FootnoteNodeV4, { references, printed }: Notes): Exp
 /** Only v5 resolves cross references. A legacy export up to v4 leaves its citations out. */
 function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
+  const stretches = markedStretches(children);
   for (const child of children) {
-    if (child.type === "text") runs.push(runOf(child.text, child.marks));
+    if (child.type === "text")
+      runs.push(runOf(child.text, child.marks, stretches.get(child) ?? child.text));
     else if (child.type === "hardBreak") runs.push({ ...runOf("\n", []), lineBreak: true });
+    else if (child.type === "field") runs.push(fieldRun(child.field, notes));
     else if (child.type === "citation" && notes.printed) {
       const { text, footnote } = nextCitation(notes.printed);
       if (footnote) {
@@ -336,16 +533,28 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
     } else if (child.type === "citation" && notes.references)
       runs.push(runOf(notes.references.citation(child), []));
     else if (child.type === "crossReference" && notes.references) {
-      const run = runOf(notes.references.target(child.targetId), []);
-      const ref = notes.references.anchor(child.targetId);
-      runs.push(ref ? { ...run, ref } : run);
+      const { before, text, ref, page, note } = notes.references.reference(child);
+      if (before !== undefined) runs.push(runOf(before, []));
+      runs.push({
+        ...runOf(text, []),
+        ...(ref === undefined ? {} : { ref }),
+        ...(page === undefined ? {} : { page }),
+        ...(note === undefined ? {} : { noteRef: note }),
+      });
     } else if (child.type === "inlineFormula")
       runs.push({ ...runOf(child.tex, []), formula: child.tex });
     else if (child.type === "footnote") {
       notes.count += 1;
+      const id = "id" in child ? child.id : undefined;
+      if (id !== undefined) notes.numbers.set(id.toLowerCase(), notes.count);
+      const anchor = notes.references?.noteAnchor(id, notes.count);
       runs.push({
         ...runOf("", []),
-        footnote: { number: notes.count, runs: noteRuns(child, notes) },
+        footnote: {
+          number: notes.count,
+          runs: noteRuns(child, notes),
+          ...(anchor === undefined ? {} : { anchor }),
+        },
       });
     }
   }
@@ -442,14 +651,56 @@ export function orderedMarker(
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
-const captionOf = (label: string, n: number, title: string | undefined): string =>
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
+/** "(a) title": the letter of an image in its group, by its place in it. */
+const subCaption = (index: number, title: string | undefined): string => {
+  const letter = LETTERS.charAt(index % LETTERS.length).repeat(
+    Math.floor(index / LETTERS.length) + 1,
+  );
+  return `(${letter})${title ? ` ${title}` : ""}`;
+};
+
+const captionOf = (label: string, n: string, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
+
+/** The source line of an image, with its licence after it (§2.7.2). */
+function imageSource(
+  labels: ExportLabels,
+  image: { readonly source?: string; readonly license?: string },
+): { source?: string } {
+  const lines = [
+    ...(image.source ? [sourceOf(labels.source, image.source)] : []),
+    ...(image.license ? [`${labels.license} ${image.license}`] : []),
+  ];
+  return lines.length > 0 ? { source: lines.join("; ") } : {};
+}
 
 /** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
 function sourceOf(label: string, source: string): string {
   const word = label.replace(/\s*:$/u, "").toLocaleLowerCase("hr");
   const start = /^\s*(\p{L}+)\s*:/u.exec(source)?.[1]?.toLocaleLowerCase("hr");
   return start === word ? source.trimStart() : `${label} ${source}`;
+}
+
+/** " (Prije; program.py, redci 3–10)", or nothing for a block without `role` and `origin`. */
+function codeAbout({ role, origin }: CodeBlockNodeV5, labels: ExportLabels): string {
+  const parts: string[] = [];
+  if (role) parts.push(labels.codeRoles[role]);
+  if (origin) {
+    const lines = `${labels.codeLines} ${origin.fromLine}–${origin.toLine}`;
+    parts.push(origin.fileName === undefined ? lines : `${origin.fileName}, ${lines}`);
+  }
+  return parts.length === 0 ? "" : ` (${parts.join("; ")})`;
+}
+
+function highlightedOf({ highlightLines }: CodeBlockNodeV5) {
+  if (!highlightLines) return {};
+  const highlighted = new Set<number>();
+  for (const { from, to } of highlightLines) {
+    for (let line = from; line <= to; line += 1) highlighted.add(line);
+  }
+  return { highlighted };
 }
 
 type Styles = ReadonlyMap<string, ExportStyle>;
@@ -544,65 +795,163 @@ function literatureBlocks(
   ];
 }
 
+/** The index at the end of a work with marked terms; nothing for a work without. */
+function indexBlocks(blocks: readonly ExportBlock[], words: IndexWords | undefined): ExportBlock[] {
+  if (!words) return [];
+  const entries = blocks
+    .flatMap((block) =>
+      block.kind === "box" ? block.paragraphs.flat() : "runs" in block ? block.runs : [],
+    )
+    .flatMap((run) => (run.index ? [run.index] : []));
+  const lines = indexLines(entries, words);
+  if (lines.length === 0) return [];
+  const last = lines.length - 1;
+  return [
+    { kind: "heading", level: 1, number: "", unnumbered: true, runs: [runOf(words.title, [])] },
+    ...lines.map((line, i): ExportBlock => ({
+      kind: "paragraph",
+      runs: [runOf(line.text, [])],
+      ...(line.below ? { indent: 1 } : {}),
+      indexLine: last === 0 ? "only" : i === 0 ? "first" : i === last ? "last" : "middle",
+    })),
+  ];
+}
+
+const sequenceOf = (label: string, counted: number | CaptionNumber): Sequence =>
+  typeof counted === "number"
+    ? { label, number: counted }
+    : {
+        label,
+        number: counted.number,
+        ...(counted.letter ? { letter: counted.letter } : {}),
+        ...(counted.restart ? { restart: true as const } : {}),
+      };
+
 export function buildExportModel(
   doc: RichDocument,
   labels: ExportLabels,
   citations: ExportCitations,
   layout?: PageSetup["layout"],
+  facts: PrintedFacts = {},
+): ExportModel {
+  const numbers = new Map<string, number>();
+  const model = modelOf(doc, labels, citations, layout, facts, numbers);
+  // A reference may come before its footnote, and a citation may print one more footnote between
+  // them, so the numbers are known only after the whole work was walked once.
+  return doc.schemaVersion === 5 && refersTo(doc, numbers)
+    ? modelOf(doc, labels, citations, layout, facts, numbers)
+    : model;
+}
+
+function modelOf(
+  doc: RichDocument,
+  labels: ExportLabels,
+  citations: ExportCitations,
+  layout: PageSetup["layout"] | undefined,
+  facts: PrintedFacts,
+  noteNumbers: Map<string, number>,
 ): ExportModel {
   const v5 = doc.schemaVersion === 5;
   const styles = stylesOf(("paragraphStyles" in doc ? doc.paragraphStyles : undefined) ?? []);
   const uncited = listedUncited(doc, citations);
   const literature =
     citations.kind === "styled" && (hasCitations(doc) || uncited.length > 0)
-      ? printedReferences(doc, citations.style, labels.citations, uncited)
+      ? printedReferences(
+          doc,
+          citations.style,
+          labels.citations,
+          uncited,
+          citationPackageOf(citations.spec ?? null),
+        )
       : undefined;
   const counters = [0, 0, 0];
+  const appendixOf = appendixNumberer(labels.appendix ?? "");
   const boxCounts = new Map<BoxKind, number>();
-  let formulas = 0;
-  let listings = 0;
-  let tables = 0;
-  let images = 0;
+  const captions = captionCounter();
+  // The number of the figure at hand: the images of a group share it.
+  let image: CaptionNumber | undefined;
   // Positions in the current run of consecutive numbered-list items, one per
   // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
   const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
+  let words: number | undefined;
+  const fields = {
+    date: printedDate(facts.savedAt),
+    chapter: "",
+    title: facts.title ?? "",
+    mentor: facts.mentor ?? "",
+    pageCount: facts.pageCount,
+    // Counted only for a work that asks for it, over the text as textBlocksOf reads it.
+    wordCount: () =>
+      (words ??= textBlocksOf(doc as CanonicalDocumentV5).reduce(
+        (sum, block) => sum + block.text.split(/\s+/u).filter(Boolean).length,
+        0,
+      )),
+  };
   const notes: Notes = {
+    fields,
     count: 0,
-    references: v5 ? referencesOf(doc, labels, layout) : undefined,
+    references: v5 ? referencesOf(doc, labels, layout, noteNumbers) : undefined,
+    numbers: noteNumbers,
     printed: literature?.citations.values(),
   };
   // Only v5 has bookmarks and counted captions; older exports keep their bytes.
-  const anchored = (id: string, label?: string, number?: number): Anchored => {
+  const anchored = (id: string, label?: string, counted?: number | CaptionNumber): Anchored => {
     if (!notes.references) return {};
     const anchor = notes.references.anchor(id);
+    const ofNumber = notes.references.numberAnchor(id);
+    const own = ofNumber ? { anchor: ofNumber } : {};
     return {
       ...(anchor ? { anchor } : {}),
-      ...(label !== undefined && number !== undefined ? { seq: { label, number } } : {}),
+      ...(label !== undefined && counted !== undefined
+        ? { seq: { ...sequenceOf(label, counted), ...own } }
+        : {}),
+    };
+  };
+  const headingAnchors = (id: string): Anchored => {
+    const number = notes.references?.numberAnchor(id);
+    const whole = notes.references?.headingAnchor(id);
+    return {
+      ...(number ? { numberAnchor: number } : {}),
+      ...(whole ? { headingAnchor: whole } : {}),
     };
   };
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
-  for (const node of doc.nodes) {
+  const places = new Map<string, NodePlace>();
+  for (const [index, node] of doc.nodes.entries()) {
+    const previous = doc.nodes[index - 1];
     // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
     if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
     else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
-        counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
-        for (let i = node.level; i < 3; i += 1) counters[i] = 0;
+        const appendix = appendixOf(node.level, "appendix" in node && node.appendix === true);
+        captions.heading(node.level, appendix);
+        if (appendix === undefined) {
+          counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
+          for (let i = node.level; i < 3; i += 1) counters[i] = 0;
+        }
         const runs = runsOf(node.children, notes);
-        if (node.level === 1 && !titleSeen) {
-          titleSeen = true;
-          title = lineOf(runs);
+        if (node.level === 1) {
+          // A heading's own fields are not part of its name, and "chapter" reads the one above.
+          const name = lineOf(runs.filter((_, i) => node.children[i]?.type !== "field"));
+          fields.chapter = name;
+          if (!titleSeen) {
+            titleSeen = true;
+            title = name;
+          }
         }
         blocks.push({
           kind: "heading",
           level: node.level,
-          number: counters.slice(0, node.level).join("."),
+          number: appendix ?? counters.slice(0, node.level).join("."),
+          ...(appendix === undefined ? {} : { appendix: true as const }),
+          ...("section" in node && node.section ? { section: node.section } : {}),
           runs,
           ...formatOf(node),
           ...anchored(node.id),
+          ...headingAnchors(node.id),
         });
         break;
       }
@@ -656,8 +1005,9 @@ export function buildExportModel(
         blocks.push({ kind: "quote", runs: runsOf(node.children, notes), ...formatOf(node) });
         break;
       case "codeBlock": {
-        listings += 1;
-        const caption = `${labels.listing} ${listings}.${node.caption ? ` ${node.caption}` : ""}`;
+        const listing = captions.next("listing");
+        const about = codeAbout(node, labels);
+        const caption = `${labels.listing} ${listing.text}.${node.caption ? ` ${node.caption}` : ""}${about}`;
         const lines = node.children
           .map((c) => c.text)
           .join("")
@@ -666,8 +1016,9 @@ export function buildExportModel(
           kind: "code",
           lines,
           ...(node.language ? { language: node.language } : {}),
+          ...highlightedOf(node),
           caption,
-          ...anchored(node.id, labels.listing, listings),
+          ...anchored(node.id, labels.listing, listing),
         });
         break;
       }
@@ -685,20 +1036,22 @@ export function buildExportModel(
         });
         break;
       }
-      case "formula":
-        formulas += 1;
+      case "formula": {
+        const formula = captions.next("formula");
         blocks.push({
           kind: "formula",
           tex: node.tex,
-          number: formulas,
-          ...anchored(node.id, "Jednadzba", formulas),
+          number: formula.number,
+          ...(formula.letter ? { letter: formula.letter } : {}),
+          ...anchored(node.id, "Jednadzba", formula),
         });
         break;
+      }
       case "table": {
-        tables += 1;
+        const table = captions.next("table");
         blocks.push({
           kind: "table",
-          caption: captionOf(labels.table, tables, node.title),
+          caption: captionOf(labels.table, table.text, node.title),
           rows: node.rows,
           header: node.header,
           stripes: node.stripes,
@@ -719,22 +1072,32 @@ export function buildExportModel(
           ...("columnAligns" in node && node.columnAligns !== undefined
             ? { columnAligns: node.columnAligns }
             : {}),
+          ...("decimalColumns" in node && node.decimalColumns !== undefined
+            ? { decimalColumns: node.decimalColumns }
+            : {}),
           ...("verticalAlign" in node && node.verticalAlign !== undefined
             ? { verticalAlign: node.verticalAlign }
             : {}),
           ...("cellAligns" in node && node.cellAligns !== undefined
             ? { cellAligns: node.cellAligns }
             : {}),
-          ...anchored(node.id, labels.table, tables),
+          ...("lineStyle" in node && node.lineStyle ? { lineStyle: node.lineStyle } : {}),
+          ...("note" in node && node.note ? { note: node.note } : {}),
+          ...anchored(node.id, labels.table, table),
           ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
         });
         break;
       }
       case "image": {
-        images += 1;
-        blocks.push({
+        const group = v5 && "group" in node ? node.group : undefined;
+        const last = blocks.at(-1);
+        const joins = continuesImageGroup(previous, node) && last?.kind === "imageGroup";
+        if (!joins || !image) image = captions.next("image");
+        const item: ExportImageBlock = {
           kind: "image",
-          caption: captionOf(labels.image, images, node.title),
+          caption: group
+            ? subCaption(joins ? last.items.length : 0, node.title)
+            : captionOf(labels.image, image.text, node.title),
           ...(node.attachmentId ? { attachmentId: node.attachmentId } : {}),
           ...(node.attachmentSha256 ? { attachmentSha256: node.attachmentSha256 } : {}),
           ...(node.crop ? { crop: node.crop } : {}),
@@ -747,26 +1110,61 @@ export function buildExportModel(
             : {}),
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
-          ...anchored(node.id, labels.image, images),
-          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
-        });
+          // A group is numbered once, by its own caption.
+          ...(group ? {} : anchored(node.id, labels.image, image)),
+          ...imageSource(labels, node),
+        };
+        if (!group) blocks.push(item);
+        else if (joins) last.items.push(item);
+        else
+          blocks.push({
+            kind: "imageGroup",
+            columns: group.columns,
+            caption: captionOf(labels.image, image.text, group.title),
+            items: [item],
+            landscape: node.landscape,
+            ...anchored(node.id, labels.image, image),
+          });
         break;
       }
+      case "music":
+        blocks.push({
+          kind: "music",
+          label: `${labels.music[node.notation]}${node.caption === undefined ? "" : `: ${node.caption}`}`,
+          lines: node.source.split(/\r\n|\r|\n/u),
+        });
+        break;
       case "pageBreak":
         blocks.push({ kind: "pageBreak" });
         break;
     }
+    const block = blocks.at(-1)!;
+    places.set(node.id.toLowerCase(), {
+      block,
+      ...(block.kind === "imageGroup" ? { item: block.items.length - 1 } : {}),
+    });
   }
+  // The literature ends the work, before the appendices.
+  const first = blocks.findIndex((block) => block.kind === "heading" && block.appendix);
+  const end = first < 0 ? blocks.length : first;
   if (literature) {
-    blocks.push(...literatureBlocks(literature.entries, blocks, labels.literature));
+    const list = literatureBlocks(literature.entries, blocks.slice(0, end), labels.literature);
+    blocks.splice(end, 0, ...list);
   } else if (notes.references) {
-    for (const entry of notes.references.entries())
-      blocks.push({ kind: "paragraph", runs: [runOf(entry, [])] });
+    const list = notes.references
+      .entries()
+      .map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] }));
+    blocks.splice(end, 0, ...list);
   }
+  const index = indexBlocks(blocks, labels.index);
+  blocks.push(...index);
   return {
     title,
     blocks,
+    places,
     ...(v5 ? { nativeLists: true } : {}),
+    ...("formulaMacros" in doc && doc.formulaMacros ? { macros: doc.formulaMacros } : {}),
     ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),
+    ...(index.length > 0 ? { index: labels.index! } : {}),
   };
 }

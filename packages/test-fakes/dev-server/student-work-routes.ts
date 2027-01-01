@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import type { Handlers } from "./server.ts";
 import { emptyDocumentOf } from "./state.ts";
 import { studentAssignments } from "./student-routes.ts";
+import { publishedGradeOf } from "./work-rubric-routes.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
@@ -77,6 +78,7 @@ export const STUDENT_WORK_HANDLERS: Handlers = {
           submittedAt: work.submittedAt,
           language: assignment.studentLanguage.get(account.id) ?? assignment.language,
           facultyExamTerm: nearestFacultyExamTerm(state, now),
+          publishedGrade: publishedGradeOf(state, work.documentId),
           noticeChangedSinceSeen: seen !== undefined && seen < assignment.version,
           ...(work.submittedAt === null ? {} : { afterDeadline: work.submittedAt > dueAt }),
         },

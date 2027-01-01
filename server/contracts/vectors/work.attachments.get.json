@@ -30,6 +30,35 @@
       }
     },
     {
+      "name": "read-blurred-copy",
+      "kind": "success",
+      "request": {
+        "params": {
+          "attachmentId": "00000000-0000-4000-8000-000000000010"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "attachmentId": "00000000-0000-4000-8000-000000000010",
+          "attachmentSha256": "42b601bc0d93dfca6e350b46d113bf8e7ff9e40a87a0c57ab9b3c9c219062423",
+          "mediaType": "image/png",
+          "byteSize": 120,
+          "pixelWidth": 1,
+          "pixelHeight": 1,
+          "imageBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2BgYGAAAAAFAAGKM+MAAAAAAElFTkSuQmCC",
+          "blurred": true
+        }
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",

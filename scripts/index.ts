@@ -20,4 +20,5 @@ export {
   type ReleaseAssets,
   type ReleaseManifest,
 } from "./lekta-izdanje.ts";
+export { CITATION_SPECS, CITATION_SPECS_DIR, citationSpecsOf } from "./lekta-katalog.ts";
 export { pastRelease, rulesFingerprint } from "./lekta-povijest.ts";

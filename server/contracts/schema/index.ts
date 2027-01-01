@@ -448,31 +448,56 @@ export function secondFactorReasonKey(reason: SecondFactorReason): SecondFactorR
   return SECOND_FACTOR_REASONS.find(([code]) => code === reason)![1];
 }
 
+/** A 403 forbidden with the optional second-factor reason; the description says when it is set. */
+function secondFactorForbidden(description: string): ErrorSpec {
+  return {
+    status: 403,
+    code: "forbidden",
+    key: messageKeyOf("forbidden"),
+    body: Type.Object(
+      {
+        error: Type.Literal("forbidden"),
+        ...problemFields("forbidden", 403),
+        reason: Type.Optional(
+          Type.Union(
+            SECOND_FACTOR_REASONS.map(([reason]) => Type.Literal(reason)),
+            { description },
+          ),
+        ),
+        reasonKey: Type.Optional(
+          Type.Union(
+            SECOND_FACTOR_REASONS.map(([, key]) => Type.Literal(key)),
+            { description: "The key of the reason's text in the server's catalogue (locales)." },
+          ),
+        ),
+      },
+      { additionalProperties: false },
+    ),
+  };
+}
+
 /** The 403 forbidden of an administrator's or a teacher's route, with the optional second-factor reason. */
-export const ADMIN_FORBIDDEN: ErrorSpec = {
-  status: 403,
-  code: "forbidden",
-  key: messageKeyOf("forbidden"),
-  body: Type.Object(
-    {
-      error: Type.Literal("forbidden"),
-      ...problemFields("forbidden", 403),
-      reason: Type.Optional(
-        Type.Union(
-          SECOND_FACTOR_REASONS.map(([reason]) => Type.Literal(reason)),
-          {
-            description:
-              "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
-          },
-        ),
-      ),
-      reasonKey: Type.Optional(
-        Type.Union(
-          SECOND_FACTOR_REASONS.map(([, key]) => Type.Literal(key)),
-          { description: "The key of the reason's text in the server's catalogue (locales)." },
-        ),
-      ),
-    },
-    { additionalProperties: false },
-  ),
-};
+export const ADMIN_FORBIDDEN: ErrorSpec = secondFactorForbidden(
+  "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+);
+
+/**
+ * OC-85: the 403 forbidden of a route outside the second-factor gate that asks
+ * for a fresh confirmation (FRESH_SECOND_FACTOR_ROUTE_IDS).
+ */
+export const FRESH_FORBIDDEN: ErrorSpec = secondFactorForbidden(
+  "Only for a person with an active second factor whose last confirmation in this session is older than 15 minutes: second_factor_required. second_factor_enrolment_required for a teacher whose institution asks teachers for two-step sign-in and who has none enrolled yet.",
+);
+
+/**
+ * OC-85: the sensitive actions that ask a person with an active second factor
+ * for a confirmation at most 15 minutes old, before the handler runs
+ * (server/http/fresh-second-factor.ts). A change of a grade already published
+ * (teacher.work-grade.put) asks for it too, in the database, which alone knows
+ * whether the grade is published.
+ */
+export const FRESH_SECOND_FACTOR_ROUTE_IDS: ReadonlySet<string> = new Set([
+  "student.evidence-export.get",
+  "teacher.work-conclusion-export.get",
+  "institution.deletion-request-approve.post",
+]);

@@ -23,7 +23,9 @@ export {
   type ExerciseRubricPublicationInput,
 } from "./publication.ts";
 export {
+  AssessmentMalformed,
   createAssessmentPublication,
+  readStudentAssessmentIn,
   type AssessmentDraftItem,
   type AssessmentPublicationInput,
   type AssessmentPublicationRecord,
@@ -32,10 +34,16 @@ export {
 export { createCourseWorkGrades } from "./course-grades.ts";
 export {
   createWorkGrade,
+  readStudentGradeIn,
+  WorkGradeMalformed,
+  isGrade,
+  pointsOf,
   type StudentWorkGrade,
   type TeacherWorkGrade,
   type WorkGradeInput,
   type WorkGradeRefusal,
+  type WorkGradeValue,
+  type WorkPointsValue,
 } from "./grade.ts";
 
 export type WorkRubricLevel = 0 | 1 | 2;

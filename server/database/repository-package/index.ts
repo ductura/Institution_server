@@ -7,40 +7,52 @@
 // A refusal of the thesis RPCs (ZD404: not a thesis or not the caller's) and of
 // the owner test is one `not_found`, so another's work reads like a missing one
 // (C-23); ZD401 is `unauthenticated`. The rows are checked before they leave.
-import type { PrintedStyleId } from "../../domain/index.ts";
+import type { PrintedStyleId, WorkFields } from "../../domain/index.ts";
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
+import {
+  readSubmittedAttachments,
+  type ResearchPackageItem,
+} from "../research-attachments/index.ts";
+import { REPOSITORY_DETAILS_EMPTY, REPOSITORY_DETAILS_READ } from "../repository-details/index.ts";
 import { readExportCitationStyle } from "../settings/index.ts";
-import { printedStyleOf, readFollowed, requireKnownPrintVersion } from "../work-export/index.ts";
+import {
+  printedStyleOf,
+  readFollowed,
+  readWorkFields,
+  requireKnownPrintVersion,
+} from "../work-export/index.ts";
 import { resolveWork } from "../work-ref/index.ts";
 
-export type RepositoryPackageSource =
-  | {
-      readonly status: "found";
-      readonly student: string;
-      readonly institution: string;
-      /** The title of the assignment version the work belongs to. */
-      readonly workTitle: string;
-      /** The mentor's name as the institution holds it; null while it holds none. */
-      readonly advisor: string | null;
-      /** The kind of thesis of the mentorship; null when it is not one the contract lists. */
-      readonly workType: ThesisWorkType | null;
-      /** The title the mentor approved, else null. */
-      readonly topicTitle: string | null;
-      /** The summary of the topic application ("" when there is none). */
-      readonly abstract: string;
-      readonly date: string;
-      readonly committee: readonly {
-        readonly name: { readonly givenName: string; readonly familyName: string } | null;
-        readonly role: "chair" | "member";
-      }[];
-      readonly revision: number;
-      readonly kind: "submitted";
-      /** The exact stored bytes of the text of the revision. */
-      readonly body: string;
-      readonly savedAt: string;
-      /** The style of the submission of that revision, also after the institution chose another. */
-      readonly citationStyle: PrintedStyleId;
-    }
+type Found = {
+  readonly status: "found";
+  readonly student: string;
+  readonly institution: string;
+  /** The title of the assignment version the work belongs to. */
+  readonly workTitle: string;
+  /** The mentor's name as the institution holds it; null while it holds none. */
+  readonly advisor: string | null;
+  /** The kind of thesis of the mentorship; null when it is not one the contract lists. */
+  readonly workType: ThesisWorkType | null;
+  /** The title the mentor approved, else null. */
+  readonly topicTitle: string | null;
+  /** The summary of the topic application ("" when there is none). */
+  readonly abstract: string;
+  readonly date: string;
+  readonly committee: readonly {
+    readonly name: { readonly givenName: string; readonly familyName: string } | null;
+    readonly role: "chair" | "member";
+  }[];
+  readonly revision: number;
+  readonly kind: "submitted";
+  /** The exact stored bytes of the text of the revision. */
+  readonly body: string;
+  readonly savedAt: string;
+  /** The style of the submission of that revision, also after the institution chose another. */
+  readonly citationStyle: PrintedStyleId;
+  /** What the fields of the text print, of the same submission as its style. */
+  readonly fields: WorkFields;
+};
+type Refused =
   | { readonly status: "not_found" }
   | { readonly status: "unauthenticated" }
   | { readonly status: "not_defended" }
@@ -48,10 +60,30 @@ export type RepositoryPackageSource =
   | { readonly status: "not_submitted" }
   | { readonly status: "unavailable"; readonly reason: "rows_malformed" };
 
-export type RepositoryPackageReader = (
+export type RepositoryPackageSource<More = object> = (Found & More) | Refused;
+
+/** The reader of a package; `More` is what a later version of it holds beside the first. */
+export type RepositoryPackageReader<More = object> = (
   token: string,
   documentId: string,
-) => Promise<RepositoryPackageSource>;
+) => Promise<RepositoryPackageSource<More>>;
+
+type ByLanguage<T> = readonly ({ readonly language: string } & T)[];
+/** What the student keeps with the thesis, as the contract writes it; the database checked it. */
+export type RepositoryPackageDetails = {
+  readonly language: string | null;
+  readonly titles: ByLanguage<{ readonly text: string }>;
+  readonly abstracts: ByLanguage<{ readonly text: string }>;
+  readonly keywords: ByLanguage<{ readonly words: readonly string[] }>;
+  readonly funding: string | null;
+  readonly statement: string | null;
+  readonly access: object | null;
+};
+/** ED-NOV-02-SRV: what the second version of the package adds. */
+export type RepositoryPackageRecord = {
+  readonly details: RepositoryPackageDetails;
+  readonly attachments: readonly ResearchPackageItem[];
+};
 
 type Row = Record<string, unknown>;
 const WORK_TYPES = [
@@ -109,10 +141,32 @@ function codeOf(thrown: unknown): unknown {
   }
 }
 
-export function createRepositoryPackageReader(withActor: WithActor): RepositoryPackageReader {
+/** The record the student keeps and the files handed in with the work, for the student owner alone. */
+async function readRecord(tx: Tx, documentId: string): Promise<RepositoryPackageRecord> {
+  const { rows } = await tx.query<Row>(REPOSITORY_DETAILS_READ, [documentId]);
+  const [row] = rows;
+  if (rows.length !== 1 || row === undefined || typeof row.assignmentId !== "string") {
+    throw new Error("repository package: expected one record");
+  }
+  return {
+    details: (row.details ?? REPOSITORY_DETAILS_EMPTY) as RepositoryPackageDetails,
+    attachments: (await readSubmittedAttachments(tx, row.assignmentId)).attachments,
+  };
+}
+
+export const createRepositoryPackageReader = (withActor: WithActor): RepositoryPackageReader =>
+  readerWith(withActor, async () => ({}));
+export const createRepositoryPackageSecondReader = (
+  withActor: WithActor,
+): RepositoryPackageReader<RepositoryPackageRecord> => readerWith(withActor, readRecord);
+
+function readerWith<More extends object>(
+  withActor: WithActor,
+  more: (tx: Tx, documentId: string) => Promise<More>,
+): RepositoryPackageReader<More> {
   return async (token, documentId) => {
     try {
-      return await withActor(token, async (tx): Promise<RepositoryPackageSource> => {
+      return await withActor(token, async (tx): Promise<RepositoryPackageSource<More>> => {
         // The stage first: it raises ZD401 for a closed session and ZD404 for a work that is
         // not a thesis or not the caller's, before anything else is read.
         const stages = await one(tx, STAGE, documentId);
@@ -154,8 +208,7 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         if (committees.length !== 1 || !Array.isArray(members) || members.length > 5) {
           return MALFORMED;
         }
-        const committee: (RepositoryPackageSource & { status: "found" })["committee"][number][] =
-          [];
+        const committee: Found["committee"][number][] = [];
         for (const member of members as Row[]) {
           const name = member.name as Row | null;
           if (member.role !== "chair" && member.role !== "member") return MALFORMED;
@@ -193,7 +246,9 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         if (followed === null) throw new Error("repository package: no submission");
         await requireKnownPrintVersion(tx, id, followed);
         const style = await readExportCitationStyle(tx, id, followed.submissionId);
+        const fields = await readWorkFields(tx, id, followed);
         return {
+          ...(await more(tx, documentId)),
           status: "found",
           student: me.student,
           institution: me.institution,
@@ -209,6 +264,7 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
           body: saved.body,
           savedAt: saved.savedAt.toISOString(),
           citationStyle: printedStyleOf(style),
+          fields,
         };
       });
     } catch (error) {

@@ -8,7 +8,11 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import type { WithActor } from "../index.ts";
-import { createRepositoryPackageReader } from "../repository-package/index.ts";
+import {
+  createRepositoryPackageReader,
+  createRepositoryPackageSecondReader,
+} from "../repository-package/index.ts";
+import { createRepositoryDetailsStore } from "../repository-details/index.ts";
 import { readSubmittedRevisionStyles } from "../settings/index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
@@ -76,7 +80,12 @@ it("gives the style of the submission of the printed revision, and none once ano
   await change("apa", "ieee", "1 hour");
   const first = await stylesFor("vesna");
   expect(first).toEqual([
-    { requestedMinute: expect.any(String), citationStyle: "apa", printVersion: 1 },
+    {
+      requestedMinute: expect.any(String),
+      citationStyle: "apa",
+      printVersion: 1,
+      fields: { title: "Z1", mentor: null },
+    },
   ]);
   expect(first[0]!.requestedMinute).toMatch(/:00\.000Z$/u);
   // Neither another teacher nor the student reads the list of the class.
@@ -115,9 +124,30 @@ it("prints the package of a defended thesis in the style it was submitted in", a
     status: "found",
     revision: 1,
     citationStyle: "vancouver",
+    // Marko mentors the thesis; the fixture gives him no name.
+    fields: { title: "ZM1", mentor: null },
   });
+  // ED-NOV-02-SRV: the second version reads the record of the same student in the same transaction.
+  const second = createRepositoryPackageSecondReader(withActor);
+  const details = {
+    language: "hr",
+    titles: [{ language: "hr", text: "Ogledni naslov" }],
+    abstracts: [],
+    keywords: [],
+    funding: null,
+    statement: null,
+    access: null,
+  };
+  await createRepositoryDetailsStore(withActor).save(await tokenOf("ana"), work, 0, details);
+  expect(await second(await tokenOf("ana"), work)).toMatchObject({
+    status: "found",
+    details,
+    attachments: [],
+  });
+  for (const name of ["marko", "iva", "dora"])
+    expect(await second(await tokenOf(name), work)).toEqual({ status: "not_found" });
   // DAN-1684: a version this code cannot print is refused, never printed as another one.
-  for (const version of [0, 3]) {
+  for (const version of [0, 4]) {
     await printedUnder(version);
     await expect(read(await tokenOf("ana"), work)).rejects.toThrow("print version: not known");
   }

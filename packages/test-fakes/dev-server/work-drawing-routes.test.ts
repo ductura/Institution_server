@@ -1,5 +1,7 @@
 // PRILOG-CRTEZ-VERZIJE-SRV on the dev fake server: a DWG needs its image, a PDF is
 // its own image, a new version names the newest one. Every file is invented.
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { createState } from "./index.ts";
@@ -74,5 +76,49 @@ describe("work drawings on the dev fake server", () => {
     expect(versions.map((v) => v.version)).toEqual([2, 1]);
     expect(versions[0]!.preview.sameAsFile).toBe(true);
     expect(versions[1]!.preview.sameAsFile).toBe(false);
+  });
+
+  it("R-11: lists the versions of all drawings as added, each after the last segment then received", () => {
+    const state = createState();
+    const work = state.works[0]!;
+    work.segments.length = 0;
+    const own = { assignmentId: work.assignmentId };
+    const pdf = { fileName: "crtez.pdf", contentBase64: PDF, previewBase64: null };
+    const read = (accountId: string, documentId = work.documentId) =>
+      call(state, "work.replay-drawing-versions.get", accountId, { documentId });
+    expect(read(work.studentId).body).toEqual({ drawingVersions: [] });
+
+    const add = (title: string, contentBase64 = PDF) =>
+      (
+        call(state, "student.work-drawings.post", work.studentId, own, {
+          title,
+          summary: null,
+          ...pdf,
+          contentBase64,
+        }).body as { drawing: { drawingId: string } }
+      ).drawing.drawingId;
+    const plan = add("Tlocrt");
+    work.segments.push("izmisljeni segment 1");
+    const section = add("Presjek", b64("%PDF-1.7\npresjek\n"));
+    work.segments.push("izmisljeni segment 2");
+    call(
+      state,
+      "student.work-drawing-versions.post",
+      work.studentId,
+      { drawingId: plan },
+      { expectedVersion: 1, summary: "Izmjena.", ...pdf, contentBase64: b64("%PDF-1.7\n2\n") },
+    );
+
+    const hash = (text: string) => createHash("sha256").update(text).digest("hex");
+    const listed = read(work.studentId).body as { drawingVersions: Record<string, unknown>[] };
+    expect(
+      listed.drawingVersions.map((v) => [v.afterSegmentHash, v.drawingId, v.version, v.summary]),
+    ).toEqual([
+      [null, plan, 1, null],
+      [hash("izmisljeni segment 1"), section, 1, null],
+      [hash("izmisljeni segment 2"), plan, 2, "Izmjena."],
+    ]);
+    expect(read("00000000-0000-4000-8000-00000000ffff").error).toBe("not_found");
+    expect(read(work.studentId, "nepoznat-rad").error).toBe("not_found");
   });
 });

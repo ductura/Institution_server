@@ -2,8 +2,10 @@
 // the LaTeX into MathML, and the converter below turns that MathML into `m:oMath`, so Word
 // opens the formula as an editable equation, not as text. The same input gives the same bytes.
 import temml from "temml";
+import type { FormulaMacro } from "../../domain/index.ts";
 import { normalizeUnits } from "./si-units.ts";
 import { limited, type TexLimits } from "./tex-limit.ts";
+import { calledBodies, namesUnit, workMacros } from "./work-macros.ts";
 import { xmlEscape } from "./xml.ts";
 
 /** Namespace of the OMML elements; the writer declares it only when a work has a formula. */
@@ -267,6 +269,34 @@ const isTagCell = (cell: MathNode | undefined): boolean =>
     (cell.kids[0].tag === "mtext" && textOf(cell.kids[0]) === ""));
 
 /**
+ * LibreOffice reads an align mark of an equation array as `∧` and prints `¿`, so the DOCX it
+ * turns into a PDF holds a matrix instead (ED-POB-145). Set only while texToOmml runs.
+ */
+let alignsAsMatrix = false;
+/** An empty text before a cell: LibreOffice prints `¿` for a cell that starts with a relation. */
+const NO_OPERAND = '<m:r><m:rPr><m:nor/></m:rPr><m:t xml:space="preserve"> </m:t></m:r>';
+
+/** The aligned rows as a matrix whose columns align right and left in turn. */
+function alignedMatrix(rows: readonly string[][]): string {
+  const count = Math.max(...rows.map((row) => row.length));
+  const columns = Array.from(
+    { length: count },
+    (_, c) =>
+      `<m:mc><m:mcPr><m:count m:val="1"/><m:mcJc m:val="${c % 2 === 0 ? "right" : "left"}"/></m:mcPr></m:mc>`,
+  ).join("");
+  const lines = rows.map((row) =>
+    wrap(
+      "mr",
+      Array.from({ length: count }, (_, c) => {
+        const cell = row[c] ?? "";
+        return wrap("e", cell === "" || c % 2 === 1 ? NO_OPERAND + cell : cell);
+      }).join(""),
+    ),
+  );
+  return wrap("m", `<m:mPr><m:mcs>${columns}</m:mcs></m:mPr>${lines.join("")}`);
+}
+
+/**
  * The rows of `align`, `gather`, `equation` and the like as Word's equation array, or
  * `undefined` for another table. As in LaTeX, `&` stands between the columns: every odd one is
  * where the rows align, every even one parts two pairs of columns. The `\tag` closes its row.
@@ -288,6 +318,7 @@ function equationRows(node: MathNode): string | undefined {
   if (rows.length === 1) return rows[0]!.join("") + (tags[0] ? gap + tags[0] : "");
   const mark = mathRun("&", "default");
   const columns = Math.max(...rows.map((row) => row.length));
+  const paired: string[][] = [];
   const lines = rows.map((row, r) => {
     const tag = tags[r]!;
     if (columns === 1) return row.join("") + (tag ? gap + tag : "");
@@ -297,8 +328,10 @@ function equationRows(node: MathNode): string | undefined {
       while (all.length < columns + (columns % 2)) all.push("");
       all.push("", tag);
     }
+    paired.push(all);
     return all.map((cell, c) => (c === 0 ? "" : c % 2 === 0 ? gap + mark : mark) + cell).join("");
   });
+  if (alignsAsMatrix && columns > 1) return alignedMatrix(paired);
   return wrap("eqArr", lines.map((line) => wrap("e", line)).join(""));
 }
 
@@ -419,27 +452,39 @@ function wrapNode(tag: string, ...kids: (MathNode | undefined)[]): MathNode {
  * command, past the bound): the caller then prints the LaTeX itself, so the formula is never lost.
  * `block` is a display formula (`m:oMathPara`); otherwise an inline `m:oMath`.
  * `limits` bound what the commands of the formula and of its work may write (tex-limit.ts).
+ * `macros` are those of the work (v5 §2.27); what they write counts towards the same bound.
  */
-export function texToOmml(tex: string, block: boolean, limits?: TexLimits): string | null {
+export function texToOmml(
+  tex: string,
+  block: boolean,
+  limits?: TexLimits,
+  aligns?: "matrix",
+  macros: readonly FormulaMacro[] = [],
+): string | null {
   if (tex.trim() === "" || tex.length > MAX_TEX_LENGTH) return null;
   try {
-    const source = normalizeUnits(tex);
+    const source = namesUnit(macros) ? tex : normalizeUnits(tex);
+    const written = [source, ...calledBodies(source, macros)];
     const within = limited(source, limits);
     const mathMl = temml.renderToString(within.source, {
       xml: true,
       throwOnError: true,
-      displayMode: block || DISPLAY_ONLY.test(source),
+      displayMode: block || written.some((text) => DISPLAY_ONLY.test(text)),
       trust: false,
       strict: false,
       maxExpand: 500,
-      macros: within.macros,
+      macros: { ...workMacros(macros), ...within.macros },
     });
-    const body = convert(parseMathMl(mathMl));
+    const tree = parseMathMl(mathMl);
+    alignsAsMatrix = aligns === "matrix";
+    const body = convert(tree);
     if (body === "") return null;
     return block
       ? `<m:oMathPara><m:oMath>${body}</m:oMath></m:oMathPara>`
       : `<m:oMath>${body}</m:oMath>`;
   } catch {
     return null;
+  } finally {
+    alignsAsMatrix = false;
   }
 }

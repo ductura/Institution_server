@@ -9,10 +9,14 @@ import { createSnapshotPdf, freezePdfSource } from "./index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Listing",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Table",
   image: "Figure",
   source: "Source:",
   imageUnavailable: "Image unavailable.",
+  license: "License:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {

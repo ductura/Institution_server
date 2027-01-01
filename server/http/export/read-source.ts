@@ -57,6 +57,8 @@ export type PdfSource =
       title: string;
       institution: string;
       student: string;
+      /** When this text was stored; absent where no stored version is known to hold it. */
+      savedAt?: string;
     } & WorkExportFormat)
   | { status: "unauthorized" | "not_found" | "unavailable" };
 
@@ -88,8 +90,8 @@ async function readForTeacher(
   if (source.status === "not_found") return { status: "not_found" };
   if (source.status !== "found" || (typeof row.title !== "string" && row.title !== null))
     return { status: "unavailable" };
-  const { kind, body } = source;
-  return { status: "found", kind, body, title: row.title ?? "", institution, student: "" };
+  const { kind, body, savedAt } = source;
+  return { status: "found", kind, body, savedAt, title: row.title ?? "", institution, student: "" };
 }
 
 export function readPdfSource(
@@ -117,8 +119,13 @@ export function readPdfSource(
           typeof row.body !== "string"
         )
           return { status: "unavailable" as const };
+        // The live state has no time of its own. A submitted work prints the time of the stored
+        // version with the same text, so the file is the same on every day it is made.
+        const stored = row.outcome === "submitted" ? await readWorkExport(tx, id, null) : undefined;
         return {
           status: "found" as const,
+          ...(stored?.status === "found" &&
+            stored.body === row.body && { savedAt: stored.savedAt }),
           kind: row.outcome === "submitted" ? ("submitted" as const) : ("saved" as const),
           hash: row.hash,
           body: row.body,

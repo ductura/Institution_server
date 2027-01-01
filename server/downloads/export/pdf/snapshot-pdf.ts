@@ -9,6 +9,7 @@ import {
   type ExportCitations,
   type ExportCover,
   type ExportSnapshot,
+  type WorkFields,
 } from "../../../domain/index.ts";
 
 import {
@@ -16,6 +17,7 @@ import {
   pageSetupOf,
   renderSnapshotDocx,
   type ExportLabels,
+  type PrintedFacts,
   type WorkImageLoader,
 } from "../index.ts";
 
@@ -42,6 +44,8 @@ export async function freezePdfSource(source: {
   readonly citations: ExportCitations;
   /** ED-POB-115: "none" leaves out the colors of the marker. */
   readonly highlights?: "none";
+  /** What the fields "title" and "mentor" print, from the reader of the export's format. */
+  readonly fields?: WorkFields;
 }): Promise<ExportSnapshot | null> {
   let document: RichDocument;
   let versionId: string;
@@ -77,6 +81,7 @@ export async function freezePdfSource(source: {
     expiresAt: source.expiresAt,
     citations: source.citations,
     ...(source.highlights === undefined ? {} : { highlights: source.highlights }),
+    ...(source.fields === undefined ? {} : { fields: source.fields }),
   });
 }
 
@@ -112,12 +117,23 @@ export async function createSnapshotPdf(
   convert: ConvertDocx,
   verify?: VerifyPdfA,
   load?: WorkImageLoader,
+  facts?: PrintedFacts,
 ) {
-  const { bytes } = await renderSnapshotDocx(snapshot, labels, load);
+  const { bytes, converterBytes } = await renderSnapshotDocx(
+    snapshot,
+    labels,
+    load,
+    undefined,
+    "matrix",
+    undefined,
+    undefined,
+    facts,
+  );
   const docx = Buffer.from(bytes);
+  const input = converterBytes && !docx.equals(converterBytes) ? Buffer.from(converterBytes) : docx;
   if (verify !== undefined) {
     try {
-      const pdf = candidate2u(await convert(docx, "archive"));
+      const pdf = candidate2u(await convert(input, "archive"));
       const outputSha256 = sha256(pdf);
       const report = await verify(Buffer.from(pdf));
       if (report.outputSha256 === outputSha256 && reportPasses(report.xml)) {
@@ -133,6 +149,6 @@ export async function createSnapshotPdf(
       // The unverified candidate is discarded, including its XMP identification.
     }
   }
-  const pdf = await convert(docx, "plain");
+  const pdf = await convert(input, "plain");
   return { pdf, docx, format: "pdf", outputSha256: sha256(pdf), reportHash: null } as const;
 }

@@ -26,6 +26,7 @@
 // text, so the length is unknown_length, as on the server without the text.
 import { randomUUID } from "node:crypto";
 
+import { analyticsShown } from "./course-analytics-routes.ts";
 import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
@@ -159,6 +160,8 @@ export const ORIGIN_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) === null) {
       return { error: "not_found" };
     }
+    // EF-217: switched off for the course, it is answered to nobody.
+    if (!analyticsShown(state, work, "origin_composition")) return { error: "not_found" };
     const parts = fakeOriginShares(state, work.documentId, true);
     return { status: 200, body: { parts, basis: basisOf(parts) } };
   },
@@ -168,6 +171,8 @@ export const ORIGIN_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) === null) {
       return { error: "not_found" };
     }
+    // EF-217: switched off for the course, it is answered to nobody.
+    if (!analyticsShown(state, work, "origin_composition")) return { error: "not_found" };
     const parts = fakeOriginShares(state, work.documentId, false);
     return { status: 200, body: { parts, basis: basisOf(parts) } };
   },
@@ -243,6 +248,8 @@ export const ORIGIN_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) === null) {
       return { error: "not_found" };
     }
+    // EF-217: switched off for the course, it is answered to nobody.
+    if (!analyticsShown(state, work, "origin_composition")) return { error: "not_found" };
     const asked = query.revision === undefined ? null : Number(query.revision);
     if (asked !== null && !Number.isSafeInteger(asked)) return { error: "invalid_input" };
     const recorded = (RECORDED.get(state) ?? [])

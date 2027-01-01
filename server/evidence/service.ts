@@ -16,6 +16,7 @@ import type {
 } from "../database/index.ts";
 import {
   canonicalizeJcs,
+  type ClientInterruption,
   digestCanonicalDocumentV2,
   EVIDENCE_SEGMENT_SCHEMA_V4,
   type EvidenceStepReplayerV2,
@@ -25,7 +26,9 @@ import {
   type EvidenceSegmentDescriptorV2,
   evidenceTransactionFormatOfWork,
   exceedsEvidenceSegmentLimit,
+  hasUnwrittenSourceField,
   holdsOnlyWrittenSources,
+  isClientInterruption,
   isEvidenceSegmentDescriptorV2,
   isPlainObject,
   isReceiptClientTransactionId,
@@ -50,7 +53,7 @@ import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
 import { studioLinksOf } from "./studio-links.ts";
 
-/** Whether a `sourceSet` step sets a source of a type not written yet; the steps are not parsed here. */
+/** Whether a `sourceSet` step sets a source of a type or with a field not written yet; the steps are not parsed here. */
 function setsUnwrittenSource(events: EvidenceSegment["events"]): boolean {
   return events.some(
     ({ steps }) =>
@@ -58,7 +61,11 @@ function setsUnwrittenSource(events: EvidenceSegment["events"]): boolean {
       steps.some((step) => {
         if (!isPlainObject(step) || step.stepType !== "sourceSet") return false;
         const { source } = step;
-        return isPlainObject(source) && SOURCE_TYPES_NOT_WRITTEN.some((t) => t === source.type);
+        return (
+          isPlainObject(source) &&
+          (SOURCE_TYPES_NOT_WRITTEN.some((t) => t === source.type) ||
+            hasUnwrittenSourceField(source))
+        );
       }),
   );
 }
@@ -82,6 +89,8 @@ export type EvidenceCommitRequest = {
    * absent when it states nothing.
    */
   stepsNotReceived?: true;
+  /** R-143: what the client says interrupted it; only with stepsNotReceived, absent is unknown. */
+  interruption?: ClientInterruption;
 };
 
 export type EvidenceCommitRequestOutcome =
@@ -298,6 +307,7 @@ async function prepareAndCommit(
   // t. 3.1: the form and the size limits, before any state is read.
   const { documentId, clientTransactionId, baseRevision, segment, document } = request;
   const resolution = request.resolution ?? null;
+  const interruptionCause = request.interruption?.cause;
   if (
     typeof documentId !== "string" ||
     !isReceiptClientTransactionId(clientTransactionId) ||
@@ -307,7 +317,9 @@ async function prepareAndCommit(
     !(segment instanceof Uint8Array) ||
     !(document instanceof Uint8Array) ||
     !isRevisionResolution(resolution, baseRevision) ||
-    (request.stepsNotReceived !== undefined && request.stepsNotReceived !== true)
+    (request.stepsNotReceived !== undefined && request.stepsNotReceived !== true) ||
+    (request.interruption !== undefined &&
+      !(request.stepsNotReceived === true && isClientInterruption(request.interruption)))
   ) {
     return { status: "invalid" };
   }
@@ -569,6 +581,7 @@ async function prepareAndCommit(
           ? null
           : { kind: resolution.kind, conflictBaseRevision: resolution.conflictBaseRevision },
       stepsNotReceived,
+      ...(interruptionCause === undefined ? {} : { interruptionCause }),
     },
     signing,
   );

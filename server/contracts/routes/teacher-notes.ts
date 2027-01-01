@@ -25,19 +25,37 @@ import { MUTATION_GUARD } from "./shared.ts";
 // summaries stay as they were, since contracts:breaking counts a changed
 // summary as breaking. A threadId of no thread, of another work or of another
 // teacher's draft is one answer, 422, as is more than one place.
+//
+// R-3: a note also stands on one step of the replay (step.eventId, over
+// create_teacher_step_note and list_teacher_notes_v3, 20261231235000). It is a
+// fourth place, so at most one of the four is set (422). A note carries step
+// only when it stands on one, so every other note keeps the shape it had. The
+// form of the id is checked, not whether the work has the step.
 
 /** The paragraph of a note, by its node id; null or absent for none. */
 const ParagraphPlace = Type.Optional(Type.Union([NodeId, Type.Null()]));
 /** The comment thread of a note; null or absent for none. */
 const ThreadPlace = Type.Optional(Type.Union([Id, Type.Null()]));
 
-/** A stored note; anchor, paragraphId and threadId all null for a note on the work as a whole. */
+/** The step of a note, as the replay names it: hash of the segment, sequence of the event, step. */
+const StepPlace = Type.Optional(
+  closed({
+    eventId: Type.String({
+      minLength: 78,
+      maxLength: 94,
+      pattern: "^step-note/[0-9a-f]{64}/(0|[1-9][0-9]{0,8})/(0|[1-9][0-9]{0,8})$",
+    }),
+  }),
+);
+
+/** A stored note; anchor, paragraphId and threadId null and no step for a note on the work as a whole. */
 const TeacherNote = closed({
   id: Id,
   text: CommentText,
   anchor: Type.Union([TextAnchor, Type.Null()]),
   paragraphId: ParagraphPlace,
   threadId: ThreadPlace,
+  step: StepPlace,
   createdAt: Instant,
 });
 
@@ -78,6 +96,7 @@ export const workTeacherNotesPost = defineRoute({
       anchor: Type.Union([TextAnchor, Type.Null()]),
       paragraphId: ParagraphPlace,
       threadId: ThreadPlace,
+      step: StepPlace,
     }),
   },
   responses: [

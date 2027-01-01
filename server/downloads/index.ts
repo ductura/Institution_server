@@ -21,18 +21,28 @@ export {
   renderWorkDocx,
   hasListedSources,
   highlightsOf,
+  placeComments,
   styledCitations,
   uncitedOf,
+  printOptionsOf,
+  PRINT_PAGES_PATTERN,
+  type PdfPrintQuery,
   type UncitedSources,
   renderWorkDocxWithImages,
   type WorkImageLoader,
   renderWorkOdt,
+  abbreviationList,
+  type Abbreviation,
+  captionLists,
+  captionListsOf,
+  type CaptionListKind,
   renderWorkText,
   ODT_TYPE,
   pageSetupOf,
   pageShapeOf,
   texToOmml,
   type ExportLabels,
+  type PrintedFacts,
   type SheetCsv,
 } from "./export/index.ts";
 // SRV-1902: the ZIP of all submissions of an assignment uses the same deterministic writer.
@@ -46,8 +56,15 @@ export {
   type PortfolioEntry,
   type PortfolioLabels,
 } from "../domain/index.ts";
+// OC-83: the files of the record of a published grade, for the route that zips them.
+export {
+  buildGradeRecordFiles,
+  GRADE_RECORD_FILENAME,
+  verifyGradeRecord,
+  type GradeRecordLabels,
+} from "../domain/index.ts";
 // SRV-V13-RUTA-IZVOZ: the dev fake server writes the .pptx without the converter.
-export { renderSlidesPptx } from "./export/index.ts";
+export { renderSlidesPptx, type ExportImageFile } from "./export/index.ts";
 export {
   createSnapshotPdf,
   freezePdfSource,

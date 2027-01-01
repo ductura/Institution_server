@@ -44,6 +44,7 @@ import {
   requestIds,
   seededUuid,
   type ImageAttachment,
+  type ImportComments,
 } from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { type ImportImageStore, withoutMetadata } from "../attachments/index.ts";
@@ -79,6 +80,8 @@ const PREVIEW_LISTS_CONTRACT = find("work.imports.preview-lists.post");
 const REVIEW_CONTRACT = find("work.imports.review.post");
 const REVIEW_FULL_CONTRACT = find("work.imports.review-full.post");
 const PREVIEW_FULL_CONTRACT = find("work.imports.preview-full.post");
+const REVIEW_CITED_CONTRACT = find("work.imports.review-cited.post");
+const PREVIEW_CITED_CONTRACT = find("work.imports.preview-cited.post");
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -164,6 +167,12 @@ async function refusedBySize(
   return true;
 }
 
+/** ED-POB-36-SRV: the comments of the DOCX as the answers publish them. */
+const commentFields = ({ comments, unread }: ImportComments) => ({
+  comments,
+  commentsUnread: unread,
+});
+
 export function createImportPostRoute(
   imports: Imports,
   sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
@@ -200,6 +209,7 @@ export function createImportPostRoute(
             })
           : prepareDocxImport({
               ...input,
+              withComments: true,
               ...importId,
               ...(ids === undefined ? {} : { uuid: seededUuid(ids.idSeed) }),
             });
@@ -238,6 +248,9 @@ export function createImportPostRoute(
           fileFormat: preview.manifest.fileFormat,
           content: preview.content,
           traces: preview.manifest.fileFormat === "docx" ? preview.manifest.traces : [],
+          // ED-POB-36-SRV: for the student who sent the file, in this answer alone. The stored
+          // manifest has none; a PDF has none to read.
+          ...("comments" in preview ? commentFields(preview.comments) : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
           baseRevision: stored.baseRevision,
@@ -322,6 +335,26 @@ export function createImportPreviewFullRoute(
   return previewRoute(PREVIEW_FULL_CONTRACT, imports, sizes, images, true, true);
 }
 
+/**
+ * POST .../imports/review-cited (work.imports.review-cited.post, ED-POB-34-SRV): the whole form
+ * with the Zotero and Mendeley citations of the DOCX as citations and their sources.
+ */
+export function createImportReviewCitedRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(REVIEW_CITED_CONTRACT, imports, sizes, undefined, true, true, true);
+}
+
+/** POST .../imports/preview-cited (work.imports.preview-cited.post): the same, pictures stored. */
+export function createImportPreviewCitedRoute(
+  imports: Imports,
+  images?: ImportImageStore,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(PREVIEW_CITED_CONTRACT, imports, sizes, images, true, true, true);
+}
+
 function previewRoute(
   contract: typeof PREVIEW_CONTRACT | typeof REVIEW_CONTRACT,
   imports: Imports,
@@ -329,6 +362,7 @@ function previewRoute(
   images?: ImportImageStore,
   withLists = false,
   full = false,
+  cited = false,
 ): Route {
   return {
     contract,
@@ -359,6 +393,7 @@ function previewRoute(
           withImages: images !== undefined,
           withLists,
           full,
+          cited,
         };
         let prepared = prepareDocxImportV4(input4);
         if (!prepared.ok) return fail(prepared.code);
@@ -390,6 +425,8 @@ function previewRoute(
           ...(full || contract === REVIEW_CONTRACT
             ? { formattingOmitted: preview.formattingOmitted }
             : {}),
+          // Only the student who sent the file gets them, in this answer alone: nothing stores them.
+          ...(withLists ? commentFields(preview.comments) : {}),
           rawByteLength: preview.rawByteLength,
           fileName: preview.fileName,
         });
@@ -581,6 +618,8 @@ export function createImportRoutesFor(
     createImportReviewRoute(imports, sizes),
     createImportReviewFullRoute(imports, sizes),
     createImportPreviewFullRoute(imports, images, sizes),
+    createImportReviewCitedRoute(imports, sizes),
+    createImportPreviewCitedRoute(imports, images, sizes),
     ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }

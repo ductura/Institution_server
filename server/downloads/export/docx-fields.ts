@@ -4,7 +4,19 @@
 import { xmlEscape } from "./xml.ts";
 
 /** The number of a caption or a box label, counted per label. */
-export type Sequence = { readonly label: string; readonly number: number };
+export type Sequence = {
+  readonly label: string;
+  readonly number: number;
+  /** The bookmark of the number alone, when a cross reference shows only that. */
+  readonly anchor?: string;
+  /** The letter of the appendix the number is counted in, printed before the field. */
+  readonly letter?: string;
+  /** The field is set to `number` here instead of counting on. */
+  readonly restart?: true;
+};
+
+/** "3", or "A3" in an appendix. */
+export const sequenceText = ({ letter, number }: Sequence): string => `${letter ?? ""}${number}`;
 
 const textRun = (text: string, bold = false): string =>
   text === ""
@@ -12,9 +24,18 @@ const textRun = (text: string, bold = false): string =>
     : `<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r>`;
 
 /** A SEQ identifier is one word: letters, digits and underscores. */
-export function seqField({ label, number }: Sequence, bold = false): string {
-  const name = label.replace(/[^\p{L}\p{N}]+/gu, "_");
-  return `<w:fldSimple w:instr="SEQ ${name} \\* ARABIC">${textRun(String(number), bold)}</w:fldSimple>`;
+export const seqName = (label: string): string => label.replace(/[^\p{L}\p{N}]+/gu, "_");
+
+export function seqField(
+  { label, number, anchor, letter, restart }: Sequence,
+  bold = false,
+): string {
+  const reset = restart ? ` \\r ${number}` : "";
+  return bookmark(
+    anchor,
+    (letter ? textRun(letter, bold) : "") +
+      `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC${reset}">${textRun(String(number), bold)}</w:fldSimple>`,
+  );
 }
 
 /** `anchor` is "_Ref<n>" (hidden in Word). Ids start high so they never meet those of the contents. */
@@ -40,7 +61,7 @@ export function numberedText(
   anchor: string | undefined,
   bold = false,
 ): string {
-  const head = `${seq.label} ${seq.number}`;
+  const head = `${seq.label} ${sequenceText(seq)}`;
   return (
     bookmark(anchor, textRun(`${seq.label} `, bold) + seqField(seq, bold)) +
     textRun(text.slice(head.length), bold)
@@ -49,6 +70,16 @@ export function numberedText(
 
 export function refField(anchor: string, run: string): string {
   return `<w:fldSimple w:instr="REF ${anchor} \\h">${run}</w:fldSimple>`;
+}
+
+/** The number of a footnote, by the bookmark over its reference in the text. */
+export function noteField(anchor: string, run: string): string {
+  return `<w:fldSimple w:instr="NOTEREF ${anchor} \\h">${run}</w:fldSimple>`;
+}
+
+/** The page of a target. Only a layout knows it, so the field asks to be renewed on opening. */
+export function pageField(anchor: string, run: string): string {
+  return `<w:fldSimple w:instr="PAGEREF ${anchor} \\h" w:dirty="true">${run}</w:fldSimple>`;
 }
 
 /**

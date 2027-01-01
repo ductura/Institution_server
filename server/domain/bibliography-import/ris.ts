@@ -1,4 +1,6 @@
 // RIS (Zotero "RIS", Mendeley "RIS"): reading and writing. Pure: no I/O.
+import { noteLines, readAdded } from "./added-read.ts";
+import { addedFormOf, ownFields } from "./added-types.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
 import { authorResult, cleanText, isoDateOf, pagesOf, yearOf } from "./text.ts";
 import {
@@ -102,6 +104,16 @@ function neutralOf(record: RisRecord): Neutral {
   const end = first("EP");
   const range = pages === undefined ? undefined : end === undefined ? pages : `${pages}-${end}`;
   const serial = first("SN");
+  const notes = noteLines(all("N1"));
+  const added = readAdded("ris", {
+    type,
+    named: notes.get("type"),
+    text: ({ ris, bibtex }) =>
+      (ris === null ? cleanText(notes.get(bibtex) ?? "") : first(ris)) || undefined,
+    // The interviewers stand where the editors do and were read, and judged, with them.
+    people: () => ({ persons: editors, lost: false }),
+    year: () => yearOf(first("PY", "Y1")),
+  });
   return {
     kind,
     lost,
@@ -126,6 +138,7 @@ function neutralOf(record: RisRecord): Neutral {
     edition: first("ET"),
     translators,
     translatorLost,
+    added,
   };
 }
 
@@ -154,15 +167,17 @@ export function toRis(sources: readonly ExportableSource[]): string {
   for (const source of sources) {
     const r = source.record;
     const lines: [string, string][] = [];
+    const form = addedFormOf(r.type);
     lines.push([
       "TY",
-      r.type === "article"
-        ? "JOUR"
-        : r.type === "web"
-          ? "ELEC"
-          : r.type === "book"
-            ? "BOOK"
-            : "CHAP",
+      form?.ris ??
+        (r.type === "article"
+          ? "JOUR"
+          : r.type === "web"
+            ? "ELEC"
+            : r.type === "book"
+              ? "BOOK"
+              : "CHAP"),
     ]);
     for (const a of r.authors ?? []) {
       lines.push(["AU", a.kind === "person" ? `${a.family}, ${a.given}` : a.name]);
@@ -177,6 +192,13 @@ export function toRis(sources: readonly ExportableSource[]): string {
       for (const e of r.editors ?? []) lines.push(["A2", `${e.family}, ${e.given}`]);
       if (r.bookTitle !== undefined) lines.push(["T2", r.bookTitle]);
     }
+    if (form?.named.includes("ris")) lines.push(["N1", `type: ${r.type}`]);
+    for (const { slot, value } of ownFields(r)) {
+      if (typeof value !== "string")
+        for (const p of value) lines.push([slot.ris ?? "N1", `${p.family}, ${p.given}`]);
+      else if (slot.ris === null) lines.push(["N1", `${slot.bibtex}: ${value}`]);
+      else lines.push([slot.ris, slot.ris === "DA" ? value.replace(/-/gu, "/") : value]);
+    }
     if (r.pages !== undefined) {
       const [start, ...rest] = r.pages.split("-");
       lines.push(["SP", start ?? r.pages]);
@@ -187,7 +209,7 @@ export function toRis(sources: readonly ExportableSource[]): string {
       if (r.publisher !== undefined && r.publisher !== NO_PUBLISHER)
         lines.push(["PB", r.publisher]);
     }
-    if (r.type === "web" && r.url !== undefined) lines.push(["UR", r.url]);
+    if ((r.type === "web" || form !== undefined) && r.url !== undefined) lines.push(["UR", r.url]);
     if (r.edition !== undefined) lines.push(["ET", r.edition]);
     if (r.series !== undefined) lines.push(["T3", r.series]);
     for (const t of r.translator ?? []) lines.push(["A4", `${t.family}, ${t.given}`]);

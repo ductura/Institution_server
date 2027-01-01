@@ -190,6 +190,25 @@ it("keeps a note its author's alone, over HTTP on PostgreSQL", async () => {
         ["Uz komentar.", null, null, published],
       ]);
       expect(await (await list(OTHER_TEACHER)).json()).toEqual({ notes: [] });
+
+      // R-3: a note on one step of the replay, which only its author reads.
+      const step = { eventId: `step-note/${"0a1b2c3d".repeat(8)}/42/3` };
+      const onStep = { text: "Uz korak.", anchor: null, step };
+      expect((await write(TEACHER, onStep)).status).toBe(201);
+      expect((await write(TEACHER, { ...onStep, paragraphId })).status).toBe(422);
+      expect((await write(STUDENT, onStep)).status).toBe(404);
+      expect((await write(OTHER_TENANT, onStep)).status).toBe(404);
+      const withStep = (await (await list(TEACHER)).json()) as {
+        notes: { text: string; step?: unknown }[];
+      };
+      expect(withStep.notes.map((n) => [n.text, "step" in n ? n.step : "none"])).toEqual([
+        ["Izmišljeno, cijeli rad.", "none"],
+        ["Uz odlomak.", "none"],
+        ["Uz komentar.", "none"],
+        ["Uz korak.", step],
+      ]);
+      expect(await (await list(OTHER_TEACHER)).json()).toEqual({ notes: [] });
+      expect((await list(STUDENT)).status).toBe(404);
     } finally {
       await server.close();
     }

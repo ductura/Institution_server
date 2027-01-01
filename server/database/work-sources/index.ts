@@ -4,6 +4,7 @@ export {
   bibliographyRecordWithId,
   isBibliographyFormat,
   parseBibliographyFile,
+  parseBibliographyFileEntries,
   parseBibliographyFileRecords,
   planBibliographyImport,
   serializeBibliography,
@@ -19,10 +20,15 @@ export {
 } from "./existence.ts";
 export {
   createWorkSources,
+  heldEntryOf,
   heldV5Of,
   isWorkSourceDoi,
   isWorkSourceIsbn,
   type WorkSource,
+  type WorkSourceEntry,
+  type WorkSourceEntryImport,
+  type WorkSourceEntryList,
+  type WorkSourceEntrySave,
   type WorkSourceImport,
   type WorkSourceRecordImport,
   type WorkSourceInput,

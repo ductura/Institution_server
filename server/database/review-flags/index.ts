@@ -19,7 +19,7 @@
 // The class is one function of the database (ARH-S9a): withActor sends only
 // queries, so a DO block and a SAVEPOINT are refused. The function asks the readers
 // about each work and leaves out the one they refuse (ZD403/ZD404).
-import type { WithActor } from "../index.ts";
+import { workAnalyticsShown, type WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
 export type ReviewFlagFacts = {
@@ -111,6 +111,8 @@ export function createReviewFlagsReader(withActor: WithActor): ReviewFlagsReader
             throw new Malformed();
           // The flags are the teacher's (the Lab's contract, c.7817683731).
           if (isOwner) return { status: "not_found" };
+          // EF-217: switched off for the course, they are answered to nobody.
+          if (!(await workAnalyticsShown(tx, id, "review_flags"))) return { status: "not_found" };
           const own = (await tx.query<Record<string, unknown>>(OWN_SQL, [id])).rows;
           if (own.length !== 1) throw new Malformed();
           const classRows = await tx.query<Record<string, unknown>>(CLASS_SQL, [id]);

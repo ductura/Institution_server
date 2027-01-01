@@ -102,8 +102,8 @@ describe("work interview preparation", () => {
     expect(query).toHaveBeenNthCalledWith(
       1,
       TEACHER,
-      expect.stringContaining("institution.add_work_interview_question($1, $2, $3)"),
-      ["doc-izmisljeni", "odlomak-1", dbQuestion.questionText],
+      expect.stringContaining("institution.add_work_interview_question($1, $2, $3, $4::bigint)"),
+      ["doc-izmisljeni", "odlomak-1", dbQuestion.questionText, null],
     );
 
     const removed = await call("DELETE", `${PATH}/questions/${ID}`, TEACHER);
@@ -115,6 +115,28 @@ describe("work interview preparation", () => {
       expect.stringContaining("institution.remove_work_interview_question($1, $2::uuid)"),
       ["doc-izmisljeni", ID],
     );
+  });
+
+  it("asks at a moment of the record and answers it back", async () => {
+    query.mockReturnValueOnce([{ result: { ...dbQuestion, atRevision: 7 } }]);
+    const body = (atRevision: unknown) =>
+      JSON.stringify({ questionText: dbQuestion.questionText, atRevision });
+    const created = await call("POST", `${PATH}/questions`, TEACHER, body(7));
+    expect(created.status).toBe(201);
+    expect(await created.json()).toEqual({ ...apiQuestion, atRevision: 7 });
+    expect(query).toHaveBeenLastCalledWith(TEACHER, expect.any(String), [
+      "doc-izmisljeni",
+      null,
+      dbQuestion.questionText,
+      7,
+    ]);
+    for (const refused of [0, -1, 1.5, "7", Number.MAX_SAFE_INTEGER + 1]) {
+      expect((await call("POST", `${PATH}/questions`, TEACHER, body(refused))).status).toBe(422);
+    }
+    expect(query).toHaveBeenCalledTimes(1);
+
+    query.mockReturnValueOnce([{ result: dbQuestion }]);
+    expect((await call("POST", `${PATH}/questions`, TEACHER, body(null))).status).toBe(201);
   });
 
   it("closes a question with the answer to the check and a reason", async () => {
@@ -201,6 +223,7 @@ describe("work interview preparation", () => {
       "doc-izmisljeni",
       null,
       "Što bi promijenio/la?",
+      null,
     ]);
   });
 

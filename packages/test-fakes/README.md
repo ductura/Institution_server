@@ -39,7 +39,7 @@ Od oznake `test-fakes-v8.1.0` OpenAPI je prešao s 1.453.0 na 1.515.0. Za testov
 
 Glavno izdanje nakon `test-fakes-v7.0.0`, iz istog commita kao `contracts-v7.0.0`: lažni poslužitelj odgovara po ugovoru 1.452.0. Izvozi paketa su isti.
 
-- **Pragovi podrijetla** (`institution.origin-threshold.put`, `institution.origin-threshold-second.put`): `typed` i `unknown_input` odbijaju se s 422. Uklonjen je vektor `set-unknown-input` rute `institution.origin-threshold-second.put`. Odgovori `institution.origin-thresholds-second.get` (`written`) i `work.origin-thresholds-second.get` (`compared`) više nemaju `unknown_input`. R-155: predani rad uspoređuje se s pragovima svoje predaje; polje `rules` kaže koji su to.
+- **Pragovi podrijetla** (`institution.origin-threshold.put`, `institution.origin-threshold-second.put`): `typed` i `unknown_input` odbijaju se s 422. Uklonjen je vektor `set-unknown-input` rute `institution.origin-threshold-second.put`. Odgovori `institution.origin-thresholds-second.get` (`written`) i `work.origin-thresholds-second.get` (`compared`) više nemaju `unknown_input`. R-155: predani rad uspoređuje se s pragovima svoje predaje; polje `rules` kaže koji su to. R-122: kolegij sužava uspoređene vrste, a predani rad zadržava popis svoje predaje.
 - **Ritam:** `work.input-rhythm.delete` razvojnog poslužitelja uvijek odgovara 404. Dok je fakultet isključio ritam, prekidači vraćaju `enabled: false` i `offByFaculty: true`, bez `source`.
 - **Nove rute** su iste kao u `contracts` 7.0.0.
 

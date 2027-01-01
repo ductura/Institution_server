@@ -5,6 +5,10 @@
 // is not an exact part of the answer 422. The record carries the SHA-256 of
 // the text and never the text; the real rule is assistant.create_ai_transfer.
 // Provider, model, purpose and phase are invented and fixed here.
+// R-9 (work.ai-transfers.get): the student and the teacher of the work read the
+// transfers that its record names, each with the course's level of AI help at
+// the transfer (app.read_work_ai_transfers). The fake does not cut the list at
+// a submitted revision.
 import { createHash, randomUUID } from "node:crypto";
 
 import {
@@ -13,16 +17,29 @@ import {
 } from "../../../server/contracts/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 
+import { namedLevel } from "./ai-level-routes.ts";
 import { ANSWER_TEXT, CONVERSATION, MESSAGE } from "./assistant-match-routes.ts";
 import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
-import { readerOf, type State } from "./state.ts";
+import { courseOfWork, readerOf, type State, type Work } from "./state.ts";
 
 const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
 
 type Created = Operations["work.ai-transfer.post"]["success"]["body"];
 /** ARH-S9b: the answers of requests with a key, by the id of the transfer. */
 const KEPT = new WeakMap<State, Map<string, Created>>();
+/** The level of AI help at the transfer, by the id of the transfer. */
+const LEVELS = new WeakMap<Created, ReturnType<typeof namedLevel>>();
+
+/** The ids of the transfers that the events of the saved record name. */
+const namedTransfers = (work: Work): Set<unknown> =>
+  new Set(
+    work.segments.flatMap((segment) =>
+      (JSON.parse(segment) as { events: { aiTransferId?: unknown }[] }).events.flatMap(
+        ({ aiTransferId }) => aiTransferId ?? [],
+      ),
+    ),
+  );
 
 export const AI_TRANSFER_HANDLERS: Handlers = {
   "work.ai-transfer.post": ({ state, account, params, body, now }) => {
@@ -66,7 +83,31 @@ export const AI_TRANSFER_HANDLERS: Handlers = {
       record: parsed.record,
     };
     kept.set(created.aiTransferId, created);
+    const course = courseOfWork(state, work);
+    LEVELS.set(
+      created,
+      course === undefined ? null : namedLevel(state, course.aiLevelKey ?? course.aiPolicy),
+    );
     key.remember(created.aiTransferId);
     return { status: 201, body: created };
+  },
+  "work.ai-transfers.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null) {
+      return { error: "not_found" };
+    }
+    const named = namedTransfers(work);
+    const transfers = [...(KEPT.get(state)?.values() ?? [])]
+      .filter((t) => t.record.documentId === work.documentId && named.has(t.aiTransferId))
+      .map((t) => ({
+        aiTransferId: t.aiTransferId,
+        transferredAt: t.record.transferredAt,
+        aiLevel: LEVELS.get(t) ?? null,
+      }))
+      .sort((a, b) =>
+        `${a.transferredAt}${a.aiTransferId}` < `${b.transferredAt}${b.aiTransferId}` ? -1 : 1,
+      );
+    return { status: 200, body: { transfers } };
   },
 };

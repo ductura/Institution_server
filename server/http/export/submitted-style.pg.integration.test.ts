@@ -136,6 +136,27 @@ it("reads the style of a mentored work, which has no course, for the student and
   expect(await styleFor("vesna")).toMatch(/^failed/u);
 });
 
+// ED-POB-132: the title and the mentor a field prints go by the same submission as the style.
+it("gives the fields the title and the holder of the submission, for the student and the teacher", async () => {
+  const fieldsFor = async (name: string, revision: number | null = null) => {
+    const token = await one("SELECT token AS value FROM tok WHERE name = $1", [name]);
+    const work = await one("SELECT val AS value FROM ref WHERE name = 'doc_ana'", []);
+    return (await (await reader(token, work, revision))("saved")).fields;
+  };
+  await db.exec(`INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+    VALUES (pg_temp.id('vesna'), pg_temp.id('fak_a'), 'Vesna', 'Ogledna'),
+           (pg_temp.id('marko'), pg_temp.id('fak_a'), 'Marko', 'Ogledni');
+    INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by, valid_from, valid_to)
+    VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('iva'), now() - interval '9 hours', now() - interval '1 hour'),
+           (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('iva'), now() - interval '1 hour', NULL)`);
+  await submit("ana", 1, "2 hours");
+  await db.exec("SELECT pg_temp.withdraw('ana')");
+  for (const name of ["ana", "vesna"]) {
+    expect(await fieldsFor(name, 1)).toEqual({ title: "Z1", mentor: "Vesna Ogledna" });
+    expect(await fieldsFor(name)).toEqual({ title: "Z1", mentor: "Marko Ogledni" });
+  }
+});
+
 it("tells nobody else the style, one answer for all of them", async () => {
   await change(null, "apa", "3 hours");
   await submit("ana", 1, "2 hours");

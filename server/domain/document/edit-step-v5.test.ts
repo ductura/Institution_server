@@ -214,6 +214,7 @@ const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
+  ["group", image({ group: { id: "22222222-2222-4222-8222-000000000001", columns: 2 } })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
@@ -222,6 +223,9 @@ const FIELDS: [string, object][] = [
   ["columnAligns", table({ columnAligns: ["left", "right"] })],
   ["verticalAlign", table({ verticalAlign: "center" })],
   ["cellAligns", table({ cellAligns: [{ row: 0, column: 1, horizontal: "center" }] })],
+  ["lineStyle", table({ lineStyle: "noVertical" })],
+  ["note", table({ note: "Podaci su izmišljeni." })],
+  ["decimalColumns", table({ decimalColumns: [1] })],
 ];
 /** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
 const change = (atom: object) => ({
@@ -282,8 +286,13 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["rowHeights", table({ rowHeights: [0] })],
       ["columnAligns", table({ columnAligns: ["right"] })],
       ["verticalAlign", table({ verticalAlign: "top" })],
+      ["lineStyle", table({ lineStyle: "all" })],
+      ["lineStyle", table({ lineStyle: null })],
+      ["note", table({ note: "" })],
       ["cellAligns[0]", table({ cellAligns: [{ row: 9, column: 0, vertical: "top" }] })],
       ["cellAligns", table({ cellAligns: null })],
+      ["decimalColumns", table({ decimalColumns: [] })],
+      ["decimalColumns", table({ decimalColumns: [9] })],
     ];
     for (const [field, atom] of wrong) {
       expect(v5(insert([atom]))).toEqual({
@@ -495,6 +504,7 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
   const FIELDS: [string, object, string, unknown[], unknown[]][] = [
     ["paragraph", {}, "definition", ["term", "description"], ["", "Term", 1, true]],
     ["heading", { level: 1 }, "section", [SECTION, { headers: {} }], [{}, [], "a", { gutter: -1 }]],
+    ["heading", { level: 1 }, "appendix", [true], [false, 1, "da"]],
     ["bulletItem", {}, "marker", ["–", "✓"], ["", "ab", " ", 1]],
     ["bulletItem", {}, "checked", [true, false], ["true", 0]],
   ];
@@ -517,6 +527,7 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
   it("knows each on its own block only, and no stray key in a section", () => {
     for (const [type, field] of [
       ["heading", "definition"],
+      ["paragraph", "appendix"],
       ["paragraph", "section"],
       ["orderedItem", "marker"],
       ["orderedItem", "checked"],
@@ -553,6 +564,27 @@ describe("the line break in a step (§9 t. 9)", () => {
     const code = { type: "codeBlock", attrs: { nodeId: null }, content: [BREAK] };
     expect(refused(v5(insert([code])))).toBe("invalid_node");
     const footnote = { type: "footnote", text: "Izmišljeno.", content: [BREAK] };
+    expect(refused(v5(insert([footnote])))).toBe("invalid_node");
+  });
+});
+
+describe("a field in a step (§2.32)", () => {
+  const DATE = { field: "date", type: "field" };
+
+  it("is read between text and in a heading, and only in v5", () => {
+    const step = insert([text([]), DATE, text([])]);
+    expect(v5(step)).toEqual({ ok: true, steps: [step] });
+    const heading = { type: "heading", attrs: { nodeId: null, level: 1 }, content: [DATE] };
+    expect(v5(insert([heading]), assignId).ok).toBe(true);
+    expect(refused(v4(step))).toBe("invalid_node");
+  });
+
+  it("is refused with another value or key, in code and in a footnote", () => {
+    expect(refused(v5(insert([{ ...DATE, field: "author" }])))).toBe("invalid_value");
+    expect(refused(v5(insert([{ ...DATE, marks: [] }])))).toBe("unknown_field");
+    const code = { type: "codeBlock", attrs: { nodeId: null }, content: [DATE] };
+    expect(refused(v5(insert([code])))).toBe("invalid_node");
+    const footnote = { type: "footnote", text: "Izmišljeno.", content: [DATE] };
     expect(refused(v5(insert([footnote])))).toBe("invalid_node");
   });
 });
@@ -608,5 +640,97 @@ describe("paragraphStylesSet and the style of a paragraph (§9, point 10)", () =
       code: "unknown_step_type",
       path: "$[0].stepType",
     });
+  });
+});
+
+describe("formulaMacrosSet (§9, point 11)", () => {
+  const HASH = "a".repeat(64);
+  const set = (formulaMacros: unknown, extra: object = {}) => ({
+    stepType: "formulaMacrosSet",
+    formulaMacros,
+    ...extra,
+  });
+  const macros = [{ name: "\\R", body: "\\mathbb{R}", args: 0 }];
+
+  it("reads the whole list with sorted keys, with or without the hash of the old one", () => {
+    const result = v5(set(macros, { removedSha256: HASH }));
+    expect(result.ok && JSON.stringify(result.steps)).toBe(
+      `[{"formulaMacros":[{"args":0,"body":"\\\\mathbb{R}","name":"\\\\R"}],"removedSha256":"${HASH}","stepType":"formulaMacrosSet"}]`,
+    );
+    expect(v5(set(macros)).ok).toBe(true);
+    expect(v5({ stepType: "formulaMacrosSet", removedSha256: HASH }).ok).toBe(true);
+  });
+
+  it("refuses a bad list with the path of the value, a bad hash and a stray key", () => {
+    expect(v5(set([{ ...macros[0], body: "\\R" }]))).toEqual({
+      ok: false,
+      code: "invalid_value",
+      path: "$[0].formulaMacros[0].body",
+    });
+    for (const bad of [[], null, {}]) {
+      expect(v5(set(bad))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: "$[0].formulaMacros",
+      });
+    }
+    expect(refused(v5(set(macros, { removedSha256: "x" })))).toBe("invalid_removed_hash");
+    expect(refused(v5(set(macros, { cover: {} })))).toBe("unknown_field");
+  });
+
+  it("is no step of v4", () => {
+    expect(v4(set(macros))).toEqual({
+      ok: false,
+      code: "unknown_step_type",
+      path: "$[0].stepType",
+    });
+  });
+});
+
+describe("form of a cross reference and id of a footnote (§2.34)", () => {
+  const atom = (type: string, attrs: object) =>
+    insert([{ type: "paragraph", attrs: { nodeId: null }, content: [{ type, ...attrs }] }]);
+  const path = "$[0].slice.content[0].content[0]";
+
+  it("reads each with sorted keys, and leaves out what is not there", () => {
+    const read = (type: string, attrs: object) => {
+      const result = v5(atom(type, attrs));
+      return result.ok ? JSON.stringify(result.steps) : result.code;
+    };
+    for (const form of ["short", "number", "page"]) {
+      expect(read("crossReference", { targetId: P1, form })).toContain(
+        `[{"form":"${form}","targetId":"${P1}","type":"crossReference"}]`,
+      );
+    }
+    expect(read("crossReference", { targetId: P1 })).toContain(
+      `[{"targetId":"${P1}","type":"crossReference"}]`,
+    );
+    expect(read("footnote", { text: "Bilješka.", id: P1 })).toContain(
+      `[{"id":"${P1}","text":"Bilješka.","type":"footnote"}]`,
+    );
+  });
+
+  it("refuses null and every other value with the path of the field", () => {
+    for (const form of ["full", null, ""]) {
+      expect(v5(atom("crossReference", { targetId: P1, form }))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: `${path}.form`,
+      });
+    }
+    for (const id of ["", null, P1.toUpperCase()]) {
+      expect(v5(atom("footnote", { text: "Bilješka.", id }))).toEqual({
+        ok: false,
+        code: "invalid_node_id",
+        path: `${path}.id`,
+      });
+    }
+  });
+
+  it("is unknown to the steps of v4", () => {
+    expect(refused(v4(atom("crossReference", { targetId: P1, form: "page" })))).toBe(
+      "unknown_field",
+    );
+    expect(refused(v4(atom("footnote", { text: "Bilješka.", id: P1 })))).toBe("unknown_field");
   });
 });

@@ -111,6 +111,26 @@ describe("table merges and fills (class 57)", () => {
     accepts(table({ rows: grid, merges: [merge(0, 1, 1, 2), merge(1, 0, 1, 2)] }));
   });
 
+  it("stops at the first overlapping merge, and reports every merge over text before it", () => {
+    const empty = Array.from({ length: 3 }, () => ["", "", ""]);
+    const overlapping = [merge(0, 0, 2, 2), merge(0, 1, 2, 2), merge(1, 1, 2, 2)];
+    expect(errorsOf(table({ rows: empty, merges: overlapping }))).toEqual(
+      at(".merges[1]", "TABLE_MERGE_INVALID"),
+    );
+    // A merge over text takes its cells, so one over them is still an overlap.
+    const text = [
+      ["", "a", ""],
+      ["", "b", ""],
+      ["", "", ""],
+    ];
+    const over = [merge(0, 0, 1, 2), merge(1, 0, 1, 2), merge(1, 1, 2, 1), merge(2, 1, 1, 2)];
+    expect(errorsOf(table({ rows: text, merges: over }))).toEqual([
+      ...at(".merges[0]", "TABLE_MERGE_INVALID"),
+      ...at(".merges[1]", "TABLE_MERGE_INVALID"),
+      ...at(".merges[2]", "TABLE_MERGE_INVALID"),
+    ]);
+  });
+
   it("refuses an overlap, a merge outside the table, 1×1, wrong order and text under a merge", () => {
     const bad = [
       [merge(0, 0, 2, 2), merge(1, 1, 1, 1)],

@@ -4,15 +4,26 @@ import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
-import { A4_PAGE, buildExportModel, renderDocx, type ExportLabels } from "../../downloads/index.ts";
+import {
+  A4_PAGE,
+  buildExportModel,
+  renderDocx,
+  renderWorkDocx,
+  styledCitations,
+  type ExportLabels,
+} from "../../downloads/index.ts";
 import { readDocxV4 } from "../../import/index.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
+  codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+  codeLines: "redci",
   table: "Tablica",
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  license: "Licencija:",
+  music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {
@@ -71,6 +82,7 @@ function imported(nodes: unknown[], lists = true) {
     ),
   };
 }
+type WorkComment = NonNullable<Parameters<typeof renderWorkDocx>[0]["comments"]>["list"][number];
 const last = (result: ReturnType<typeof imported>, count: number) => result.nodes.slice(-count);
 
 describe("export, then import: a body paragraph of document v5", () => {
@@ -139,5 +151,70 @@ describe("export, then import: a numbered heading of document v5", () => {
     const first = last(imported(nodes), nodes.length);
     const again = first.map((node, i) => ({ ...node, id: id(i + 1) }));
     expect(last(imported(again), nodes.length)).toEqual(expected);
+  });
+});
+
+describe("export with comments, then import (ED-POB-58-SRV, ED-POB-36-SRV)", () => {
+  it("gives each open comment back at its place, without its replies and the resolved ones", () => {
+    const text = "Prva tvrdnja i druga tvrdnja.";
+    const at = text.indexOf("druga tvrdnja");
+    const one = (n: number, more: Partial<WorkComment>): WorkComment => ({
+      threadId: id(n),
+      commentId: id(n + 1),
+      position: 1,
+      authorRole: "teacher",
+      body: "Navedi izvor.",
+      resolved: false,
+      createdWindow: "2026-12-01T10:00:00.000Z",
+      anchors: [
+        {
+          nodeId: id(2) as never,
+          quote: "druga tvrdnja",
+          prefix: text.slice(0, at),
+          suffix: ".",
+          startHint: at,
+          endHint: at + "druga tvrdnja".length,
+        },
+      ],
+      node: null,
+      suggestion: null,
+      ...more,
+    });
+    const docx = renderWorkDocx({
+      body: JSON.stringify({
+        schemaVersion: 5,
+        sources: [],
+        nodes: [paragraph(1, [t("Uvod.")]), paragraph(2, [t(text)])],
+      }),
+      revision: 1,
+      savedAt: "2026-12-01T10:00:00.000Z",
+      labels: merlinHr.exportLabels,
+      citations: styledCitations("fpzg", undefined),
+      comments: {
+        list: [
+          one(10, {}),
+          one(10, { commentId: id(12), position: 2, authorRole: "student", body: "Dodat ću." }),
+          one(20, { body: "Riješeno.", resolved: true }),
+        ],
+        labels: merlinHr.exportComments,
+      },
+    });
+    if (docx.status !== "rendered") throw new Error(docx.reason);
+    const read = readDocxV4(docx.bytes, IMPORT_READ_LIMITS, undefined, undefined, false, true);
+    if (!read.ok) throw new Error(read.code);
+    expect(read.comments).toEqual({
+      comments: [
+        {
+          nodeId: read.content.nodes.at(-1)!.id,
+          quote: "druga tvrdnja",
+          text: "Navedi izvor.",
+          shortened: false,
+        },
+      ],
+      unread: [
+        { reason: "reply", count: 1 },
+        { reason: "resolved", count: 1 },
+      ],
+    });
   });
 });

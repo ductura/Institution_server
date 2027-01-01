@@ -336,6 +336,47 @@ it("publishes a graded work's levels and justification only to its student, afte
       expect((await drafts(TEACHER, { ...keyed, requestKey: "nije-uuid" })).status).toBe(422);
     }
 
+    // OC-8, OC-133: a text for one criterion, "not applicable" with its reason, a gap confirmed.
+    {
+      const criterionExplanations = [
+        { criterionId: "topic", explanation: "Izmišljeni tekst kriterija.", notApplicable: false },
+        { criterionId: "sources", explanation: "Izmišljeni razlog.", notApplicable: true },
+      ];
+      const explained = {
+        rubricVersion: 0,
+        selectedLevels: [{ criterionId: "topic", level: 2 }],
+        feedback: null,
+        criterionExplanations,
+      };
+      const [topic, sources] = criterionExplanations;
+      for (const refused of [
+        { ...explained, unassessedConfirmed: false },
+        { ...explained, criterionExplanations: [{ ...topic, notApplicable: true }] },
+        { ...explained, criterionExplanations: [{ ...sources, explanation: " " }] },
+        { ...explained, criterionExplanations: [sources, sources] },
+        { ...explained, criterionExplanations: [{ ...sources, criterionId: "nepoznat" }] },
+      ]) {
+        expect((await publish(TEACHER, refused)).status).toBe(422);
+      }
+      for (const token of [OWNER, OTHER_STUDENT, CO_MENTOR, ADMIN, OTHER_INSTITUTION]) {
+        expect((await publish(token, explained)).status).toBe(403);
+      }
+      const done = await publish(TEACHER, { ...explained, unassessedConfirmed: true });
+      expect(done.status).toBe(200);
+      const body = (await done.json()) as Publication;
+      expect(body).toMatchObject(explained);
+      expect(await (await read(OWNER)).json()).toEqual({
+        publication: { ...body, criteria: null },
+      });
+      // Two of the longest texts, in letters of two bytes, fit into the request.
+      const long = "č".repeat(2000);
+      const largest = await publish(TEACHER, {
+        ...explained,
+        criterionExplanations: criterionExplanations.map((e) => ({ ...e, explanation: long })),
+      });
+      expect(largest.status).toBe(200);
+    }
+
     // Publishing changed no submission.
     expect(await submissions()).toBe(submissionsBefore);
   } finally {

@@ -1,4 +1,6 @@
 // BibTeX (Zotero "BibTeX", Mendeley "BibTeX"): reading and writing. Pure: no I/O.
+import { readAdded, type AddedEntry } from "./added-read.ts";
+import { addedFormOf, ownFields } from "./added-types.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
 import {
   authorResult,
@@ -249,6 +251,36 @@ const KIND: ReadonlyMap<string, Neutral["kind"]> = new Map([
   ["misc", "web"],
 ]);
 
+/** Names other programs give the fields the export writes. */
+const FIELD_ALSO: ReadonlyMap<string, readonly string[]> = new Map([
+  ["address", ["location"]],
+  ["institution", ["school", "organization"]],
+  ["journal", ["journaltitle"]],
+  ["publisher", ["organization"]],
+]);
+
+function addedOf(entry: RawEntry): AddedEntry | undefined {
+  const raw = (name: string) => entry.fields.get(name);
+  const plain = (value: string | undefined) =>
+    value === undefined ? undefined : cleanText(unLatex(value)) || undefined;
+  return readAdded("bibtex", {
+    type: entry.type,
+    named: plain(raw("entrysubtype")),
+    // An identifier in the form of an address is written raw, as the url is.
+    text: ({ field, bibtex }) =>
+      field === "eli"
+        ? unescapeRaw(raw(bibtex) ?? "").replace(/\s+/gu, "") || undefined
+        : [bibtex, ...(FIELD_ALSO.get(bibtex) ?? [])]
+            .map((name) => plain(raw(name)))
+            .find((value) => value !== undefined),
+    people: ({ bibtex }) => {
+      const { people, persons, lost } = names(raw(bibtex));
+      return { persons, lost: lost || people.length !== persons.length };
+    },
+    year: () => yearOf(plain(raw("year"))),
+  });
+}
+
 function neutralOf(entry: RawEntry): Neutral {
   const f = (name: string): string | undefined => {
     const value = entry.fields.get(name);
@@ -290,6 +322,7 @@ function neutralOf(entry: RawEntry): Neutral {
     translators: translators.persons,
     // An organization is no translator (contract v5 §2.12), so it could not be kept.
     translatorLost: translators.lost || translators.people.length !== translators.persons.length,
+    added: addedOf(entry),
   };
 }
 
@@ -364,14 +397,16 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
     const pages = () => {
       if (r.pages !== undefined) fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
     };
+    const form = addedFormOf(r.type);
     const type =
-      r.type === "article"
+      form?.bibtex ??
+      (r.type === "article"
         ? "article"
         : r.type === "web"
           ? "online"
           : r.type === "book"
             ? "book"
-            : "incollection";
+            : "incollection");
     if (r.authors !== undefined) fields.push(["author", escapeAuthors(r.authors)]);
     fields.push(["title", `{${escapeBibtex(r.title)}}`]);
     if (!source.undated && r.year !== undefined) fields.push(["year", String(r.year)]);
@@ -392,6 +427,16 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
       if (r.publisher !== undefined && r.publisher !== NO_PUBLISHER)
         fields.push(["publisher", escapeBibtex(r.publisher)]);
     } else {
+      if (form?.named.includes("bibtex")) fields.push(["entrysubtype", r.type]);
+      for (const { slot, value } of ownFields(r)) {
+        const written =
+          typeof value !== "string"
+            ? value.map(personName).join(" and ")
+            : slot.field === "eli"
+              ? escapeRaw(value)
+              : escapeBibtex(value);
+        fields.push([slot.bibtex, written]);
+      }
       if (r.url !== undefined) fields.push(["url", escapeRaw(r.url)]);
       pages();
     }

@@ -173,12 +173,13 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     $$ app.recorded_submission_for_receipt $$),
   ('the caller''s own work, requests, notes or notices', $$
     app.my_assistant_available app.my_assistant_requests app.my_lekta_profile app.my_practice_feedback_available app.my_session_actor
-    app.my_submission_reconstruction app.my_team_submission_confirmations app.my_work_deletion_requests app.work_submitted
+    app.student_assignment_analytics
+    app.my_submission_reconstruction app.my_team_submission_confirmations app.my_team_submission_members app.my_work_deletion_requests app.work_submitted
     app.work_document_in_assignment app.read_my_access_log app.open_student_work app.student_workspace app.student_effective_due_at
     app.student_late_exception_until app.student_withdrawal_terms app.request_work_deletion app.read_assignment_rubric_student
     app.read_assignment_title_page app.trash_draft app.trashed_drafts app.restore_draft
-    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*4 app.read_own_reconstruction_checkpoint
-    app.request_submission*2 app.record_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
+    app.evidence_visible_keys app.evidence_commit_context app.commit_evidence_segment*5 app.read_own_reconstruction_checkpoint
+    app.request_submission*2 app.record_submission app.record_requested_submission app.withdraw_submission app.prepare_submission_receipt app.attach_receipt_signature
     app.attach_submission_receipt app.attach_withdrawal_receipt app.read_submission_receipt app.read_submission_record
     app.read_submission_word_source app.read_own_reuse_sources app.addin_link_create app.addin_link_current app.addin_link_revoke app.addin_records app.addin_record_read
     app.qual_codes app.qual_export_segments app.qual_material app.qual_materials app.qual_segments app.move_qual_code app.update_qual_code
@@ -214,7 +215,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.public_receipt_verification app.public_receipt_verification_by_code $$),
   ('settings, form or rubric of an assignment or course, no student named', $$
     app.assignment_institution_config app.assignment_rubric_stats app.assignment_team_document_mode app.assignment_team_setting
-    app.assignment_similarity_settings app.set_assignment_similarity_settings
+    app.assignment_similarity_settings app.set_assignment_similarity_settings app.course_analytics_switch
     app.set_assignment_team_setting*2 app.get_assignment_code_tests app.set_assignment_code_tests app.list_assignment_rubric_changes
     app.read_assignment_rubric_teacher app.publish_assignment_rubric app.publish_scaled_assignment_rubric
     app.read_assignment_rubric_scale app.read_assignment_milestones app.replace_assignment_milestones

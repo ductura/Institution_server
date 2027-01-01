@@ -121,6 +121,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-restores/index.ts"],
   },
   {
+    // 3-R19: each segment of the record recorded as the restore of one paragraph.
+    fn: "app.read_replay_paragraph_restores",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/589-paragraph-restore.sql",
+    callers: [],
+  },
+  {
     // VR-2b: the same marks for the process summary details; no replay was opened.
     fn: "app.read_process_summary_restores",
     returns: "summary",
@@ -268,10 +276,40 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
+    fn: "app.record_requested_submission",
+    why: "write",
+    note: "compares the hash of the kept text with the one of the request and records the submission; answers the outcome and the id, never the text (590)",
+    callers: ["server/evidence/submission.ts"],
+  },
+  {
+    fn: "collaboration.list_change_criteria",
+    why: "no_content",
+    note: "OC-60: the caller's own links between a block and a rubric criterion; the segments only say whether a revision is on the versions list, and no text, hash or time of them leaves the function",
+    callers: ["server/database/change-criteria/index.ts"],
+  },
+  {
+    fn: "collaboration.save_change_criterion",
+    why: "no_content",
+    note: "OC-60: writes or removes one such link after the same check of the two revisions; returns only the rubric version",
+    callers: ["server/database/change-criteria/index.ts"],
+  },
+  {
+    fn: "app.record_paragraph_restore",
+    why: "write",
+    note: "compares one paragraph of three revisions of the owner's own work before it records the restore; answers the outcome, never the text (589)",
+    callers: [],
+  },
+  {
     fn: "app.replay_author_notice",
     why: "no_content",
     note: "D-342: checks replay access and notice coverage over the selected segment hashes. Returns only the template number 4 or NULL, never content, hashes, people or a summary. Opening the names through app.read_replay_authors still logs the replay.",
     callers: [],
+  },
+  {
+    fn: "app.read_replay_drawing_versions",
+    why: "no_content",
+    note: "R-11: reads the segment hashes of the record only to place the versions of the drawings. Returns the last hash before each version and its title, summary and image description, never the text of the work; the reads of drawings are not logged (work-drawings-v1, Granice).",
+    callers: ["server/database/replay-drawing-versions/index.ts"],
   },
   {
     fn: "app.open_student_work",
@@ -307,7 +345,10 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "declaration.read_statement",
     why: "owner_only",
     note: "the student's own declaration on their assignment",
-    callers: ["server/database/statement/index.ts"],
+    callers: [
+      "server/database/portable-record/grade-record.ts",
+      "server/database/statement/index.ts",
+    ],
   },
   {
     fn: "declaration.submission_gate",
@@ -509,6 +550,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "PRAVO-IZVOZ-USTANOVA: the constant list of the source tables of an institution's exit with their data class, never a row",
     callers: ["server/database/institution-exit/index.ts"],
   },
+  {
+    fn: "app.read_work_ai_transfers",
+    why: "no_content",
+    note: "R-9: reads the record only to find which transfers of the assistant it names; returns the id, the time and the assignment's AI level of each, never the text or the answer",
+    callers: ["server/database/ai-transfer/index.ts"],
+  },
   // LEKTA-IZVOZ-VERZIJE: whether the rules of an exported version are known (DAN-1677).
   {
     fn: "app.work_export_rules_state",
@@ -521,5 +568,23 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "operator_exit",
     note: "PRAVO-IZVOZ-USTANOVA (M10.6-P02, owner decision Ductus#2071 c.7641121757): the platform operator's reader of every row of one institution, only while its exit runs, only behind step 8; the rows go into the package handed to the institution itself, never to a teacher, a mentor or another student. No access-log row: whether the exit counts as an opening of each work (PRODUCT §5 rule 17) is open for the owner",
     callers: ["server/database/institution-exit/index.ts"],
+  },
+  {
+    fn: "institution.my_attachment_blurs",
+    why: "no_content",
+    note: "asks only whether a submitted version names the picture; answers a boolean, never the text (583)",
+    callers: ["server/database/work-attachments/work-attachments.ts"],
+  },
+  {
+    fn: "institution.read_work_attachment",
+    why: "no_content",
+    note: "asks only whether a submitted version names the picture, to choose the original or its copy; answers the picture's row, never the text (583)",
+    callers: ["server/database/work-attachments/work-attachments.ts"],
+  },
+  {
+    fn: "institution.work_attachments",
+    why: "no_content",
+    note: "the same choice for each picture of the list; answers their rows, never the text (583)",
+    callers: ["server/database/work-attachments/work-attachments.ts"],
   },
 ];

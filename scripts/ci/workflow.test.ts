@@ -27,8 +27,8 @@ const ALL_JOBS = ["scope", ...jobsFor("full")];
 const SHARD_ENV = "\n          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}\n";
 const MATRIX = (legs: string) =>
   `\n      fail-fast: false\n      matrix:\n        shard: [${legs}]\n`;
-// database runs three legs; checks runs the static leg and four test legs.
-const LEGS: Readonly<Record<string, string>> = { database: "1, 2, 3" };
+// database runs five legs; checks runs the static leg and four test legs.
+const LEGS: Readonly<Record<string, string>> = { database: "1, 2, 3, 4, 5" };
 const LEG_NAME = /^ {4}name: .+ \(\$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\}\)$/;
 // SRV-CI-UBRZANJE: the legs of checks, each test leg its own vitest shard i/n.
 const STATIC_LEG = "provjere";

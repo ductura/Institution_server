@@ -17,10 +17,36 @@ export const merlinHr = {
   no: "ne",
   exportLabels: {
     listing: "Ispis",
+    codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+    codeLines: "redci",
+    lists: {
+      tables: "Popis tablica",
+      figures: "Popis slika",
+      listings: "Popis ispisa",
+      formulas: "Popis jednadžbi",
+      appendices: "Popis priloga",
+    },
+    abbreviations: "Popis kratica",
+    appendix: "Prilog",
+    // The forms of a cross reference (document v5 §2.34): "sl. 3", "bilješka 4", "na str. 12".
+    references: {
+      footnote: "bilješka",
+      page: "na str.",
+      short: {
+        heading: "pogl.",
+        image: "sl.",
+        table: "tab.",
+        listing: "isp.",
+        footnote: "bilj.",
+      },
+    },
+    index: { title: "Kazalo pojmova", see: "vidi", seeAlso: "vidi također" },
     table: "Tablica",
     image: "Slika",
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
+    license: "Licencija:",
+    music: { abc: "Notni zapis (ABC)", musicxml: "Notni zapis (MusicXML)" },
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",
@@ -55,12 +81,24 @@ export const merlinHr = {
     // The files of a work submitted under a version of the printing the server does not know (DAN-1684).
     notPrinted:
       "Rad je predan i sačuvan, ali ga trenutačno nije moguće ispisati, pa ova datoteka ne sadrži tekst rada. Zatražite datoteke ponovno kasnije.",
+    // The PDF of a work with more pages than the server prints; the Word file next to it has it whole.
+    tooLong:
+      "Rad ima previše stranica za ispis u PDF, pa ova datoteka ne sadrži tekst rada. Cijeli rad je u Word datoteci istog naziva.",
     // The list of literature at the end of an export. A work whose last heading is one of
     // `ownHeadings` already has the title, so the list goes under it.
     literature: {
       heading: "Literatura",
       ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
     },
+  },
+  // ED-POB-58: the comments of a work in its Word file.
+  exportComments: {
+    student: "Student",
+    teacher: "Nastavnik",
+    deleted: "Komentar je obrisan.",
+    about: "O tekstu:",
+    suggestion: "Prijedlog:",
+    suggestedDeletion: "Prijedlog: obrisati označeni tekst.",
   },
   // In the readme of a person's package of all their works, by a work with a text under a version of the
   // printing the server does not know (DAN-1684).

@@ -19,6 +19,7 @@ import { shownState } from "../shown-state/index.ts";
 import { ACTS, execute, type Action } from "./store.ts";
 
 export { createCommentConfirmationRouteFor } from "./confirmation.ts";
+export { createCommentCriterionRouteFor } from "./criterion.ts";
 export { createCommentPlaceRouteFor } from "./place.ts";
 export { createPlacedCommentRouteFor } from "./placed.ts";
 

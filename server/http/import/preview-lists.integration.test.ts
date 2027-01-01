@@ -336,6 +336,10 @@ const EVERY_FORM = [
   text("Eksponent", '<w:vertAlign w:val="superscript"/>'),
   text("Indeks", '<w:vertAlign w:val="subscript"/>'),
   text("Crta", '<w:u w:val="single"/>'),
+  text("Kapitalke", "<w:smallCaps/>"),
+  text("Boja", '<w:color w:val="1849DC"/>'),
+  text("Razmak", '<w:spacing w:val="20"/>'),
+  text("Marker", '<w:highlight w:val="yellow"/>'),
 ].join("");
 const EVERY_LAYOUT = [
   formed('<w:jc w:val="center"/>', EVERY_FORM),
@@ -361,7 +365,9 @@ it.each([
     };
     expect(Value.Check(of.responses[0]!.body!, body)).toBe(true);
     const content = JSON.stringify(body.content);
-    expect(content).not.toMatch(/"(strike|sup|sub)"|"indent"/u);
+    expect(content).not.toMatch(
+      /"(strike|sup|sub|smallCaps|textColor|letterSpacing|highlight)"|"indent"/u,
+    );
     // A picture has an `align` of its own in the contract.
     expect(
       body.content.nodes.filter((node) => node["type"] !== "image" && "align" in node),
@@ -371,6 +377,9 @@ it.each([
       expect(body.formattingOmitted!.map(({ kind }) => kind)).toEqual(
         expect.arrayContaining([
           "alignment",
+          "caps",
+          "color",
+          "highlight",
           "indent",
           "strikethrough",
           "subscript",
@@ -381,7 +390,103 @@ it.each([
   },
 );
 
-it.each(["review-full", "preview-full"])(
+// ED-POB-36-SRV: the comments go to the student who sent the file, in the answers to the file alone.
+describe("the comments of the DOCX", () => {
+  const AUTHOR = "Izmišljena Osoba";
+  const COMMENTED = docx(
+    `<w:p><w:commentRangeStart w:id="1"/>${text("Rečenica")}<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r></w:p>`,
+    {
+      "word/_rels/document.xml.rels": strToU8(
+        `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId5" Type="${REL}/comments" Target="comments.xml"/><Relationship Id="rId7" Type="${REL}/image" Target="media/a.png"/><Relationship Id="rId8" Type="${REL}/numbering" Target="numbering.xml"/></Relationships>`,
+      ),
+      "word/comments.xml": strToU8(
+        `${HEAD}<w:comments ${W}><w:comment w:id="1" w:author="${AUTHOR}" w:initials="IOX" w:date="2026-03-04T05:06:07Z"><w:p>${text("Pojasni ovo.")}</w:p></w:comment></w:comments>`,
+      ),
+    },
+  );
+  const COMMENTING = [
+    "review",
+    "preview-lists",
+    "review-full",
+    "preview-full",
+    "review-cited",
+    "preview-cited",
+  ];
+  type Commented = Preview & { comments?: { nodeId: string }[]; commentsUnread?: unknown };
+
+  it("come with the id of their block in the same answer and are not stored", async () => {
+    store.mockResolvedValue(STORED);
+    for (const [route, contract] of [
+      ["review", REVIEW],
+      ["preview-lists", CONTRACT],
+      ["review-full", ROUTES.find(({ id }) => id === "work.imports.review-full.post")!],
+      ["preview-full", ROUTES.find(({ id }) => id === "work.imports.preview-full.post")!],
+      ["review-cited", ROUTES.find(({ id }) => id === "work.imports.review-cited.post")!],
+      ["preview-cited", ROUTES.find(({ id }) => id === "work.imports.preview-cited.post")!],
+    ] as const) {
+      query.mockClear();
+      const body = (await (await send(route, COMMENTED)).json()) as Commented;
+      expect(Value.Check(contract.responses[0]!.body!, body)).toBe(true);
+      const block = body.content.nodes.find((node) => JSON.stringify(node).includes("Rečenica"))!;
+      expect(body.comments).toEqual([
+        { nodeId: block.id, quote: "Rečenica", text: "Pojasni ovo.", shortened: false },
+      ]);
+      expect(body.commentsUnread).toEqual([]);
+      // Nothing of a comment reaches the database or the store.
+      const sent = JSON.stringify([query.mock.calls, store.mock.calls]);
+      expect(sent).not.toContain("Pojasni");
+      expect(sent).not.toContain(AUTHOR);
+    }
+  });
+
+  it("carry no author, initials or date, and no other preview has them", async () => {
+    store.mockResolvedValue(STORED);
+    const logged = [
+      vi.spyOn(console, "error").mockImplementation(() => {}),
+      vi.spyOn(console, "log").mockImplementation(() => {}),
+    ];
+    const carrying = [...COMMENTING];
+    for (const route of [...carrying, "preview", "preview-images"]) {
+      const response = await send(route, COMMENTED);
+      expect(response.status).toBe(200);
+      const answer = await response.text();
+      for (const personal of [AUTHOR, "IOX", "2026-03-04"]) expect(answer).not.toContain(personal);
+      expect(answer.includes("Pojasni ovo.")).toBe(carrying.includes(route));
+    }
+    store.mockRejectedValue(new Error("izmišljena greška pohrane"));
+    expect((await send("preview-lists", COMMENTED)).status).toBe(503);
+    const lines = JSON.stringify(logged.map((spy) => spy.mock.calls));
+    expect(lines).not.toContain(AUTHOR);
+    expect(lines).not.toContain("Pojasni");
+    logged.forEach((spy) => spy.mockRestore());
+  });
+
+  it("reach nobody the gate refuses, as a teacher or a mentor of the work", async () => {
+    for (const route of [...COMMENTING]) {
+      query.mockReset().mockResolvedValue({ rows: [{ outcome: "not_allowed" }], rowCount: 1 });
+      const response = await send(route, COMMENTED);
+      expect(response.status).toBe(403);
+      expect(await response.text()).not.toContain("Pojasni");
+    }
+    // These answers for the student who owns the work are the only ones with the field.
+    const carrying = ROUTES.filter((route) =>
+      route.responses.some((answer) =>
+        JSON.stringify(answer.body ?? {}).includes("commentsUnread"),
+      ),
+    );
+    expect(carrying.map(({ id, access }) => [id, access])).toEqual([
+      ["work.imports.post", "student_owner"],
+      ["work.imports.preview-lists.post", "student_owner"],
+      ["work.imports.review.post", "student_owner"],
+      ["work.imports.review-full.post", "student_owner"],
+      ["work.imports.preview-full.post", "student_owner"],
+      ["work.imports.review-cited.post", "student_owner"],
+      ["work.imports.preview-cited.post", "student_owner"],
+    ]);
+  });
+});
+
+it.each(["review-full", "preview-full", "review-cited", "preview-cited"])(
   "keeps the form of the text on %s, in the published shape",
   async (route) => {
     const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
@@ -395,12 +500,25 @@ it.each(["review-full", "preview-full"])(
     const shape = contract.responses[0]!.body!;
     expect([...Value.Errors(shape, body)].map(({ path }) => path)).toEqual([]);
     const text = JSON.stringify(body.content);
-    for (const form of ['"align":"justify"', '"indent":2', '"strike"', '"sup"', '"sub"'])
+    for (const form of [
+      '"align":"justify"',
+      '"indent":2',
+      '"strike"',
+      '"sup"',
+      '"sub"',
+      '"smallCaps"',
+      '"color":"blue"',
+      '"twips":20',
+      '"highlight"',
+    ])
       expect(text).toContain(form);
     // Still left out: double strikethrough (v5 has one line), a table cell (plain text) and
     // the alignment or indent of a heading and a quote. Single strikethrough is kept.
     expect(body.formattingOmitted).toEqual([
       { kind: "alignment", count: 2 },
+      { kind: "caps", count: 1 },
+      { kind: "color", count: 1 },
+      { kind: "highlight", count: 1 },
       { kind: "indent", count: 1 },
       { kind: "strikethrough", count: 5 },
       { kind: "subscript", count: 1 },
@@ -409,3 +527,85 @@ it.each(["review-full", "preview-full"])(
     ]);
   },
 );
+
+describe("the citations of Zotero and Mendeley (ED-POB-34-SRV)", () => {
+  const SHOWN = "(Šumić, 2019)";
+  const record = {
+    type: "book",
+    title: "Izmišljena knjiga o šumama",
+    author: [{ family: "Šumić", given: "Iva" }],
+    issued: { "date-parts": [["2019"]] },
+    ...Object.fromEntries([["URL", "https://ne-otvaraj.example.invalid/"]]),
+  };
+  const run = (content: string) => `<w:r>${content}</w:r>`;
+  const field = (json: string) =>
+    `<w:p>${run('<w:fldChar w:fldCharType="begin"/>')}${run(`<w:instrText>ADDIN ZOTERO_ITEM CSL_CITATION ${json.replaceAll("<", "&lt;")}</w:instrText>`)}${run('<w:fldChar w:fldCharType="separate"/>')}${run(`<w:t>${SHOWN}</w:t>`)}${run('<w:fldChar w:fldCharType="end"/>')}</w:p>`;
+  const CITED = docx(
+    field(
+      JSON.stringify({
+        properties: { plainCitation: SHOWN },
+        citationItems: [
+          { id: 1, uris: ["https://ne-otvaraj.example.invalid/1"], itemData: record },
+        ],
+      }),
+    ) + field('{"citationItems":[{'),
+  );
+  type Cited = {
+    content: {
+      nodes: { children?: { type: string; sourceId?: string }[] }[];
+      sources: { id: string; title: string }[];
+    };
+    omitted: { omittedKind: string; count: number }[];
+  };
+  const citations = (body: Cited) =>
+    body.content.nodes
+      .flatMap(({ children }) => children ?? [])
+      .filter(({ type }) => type === "citation");
+
+  it.each(["review-cited", "preview-cited"])(
+    "come on %s with their sources, under the same ids each time, and no address is opened",
+    async (route) => {
+      store.mockResolvedValue(STORED);
+      const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+      const save = ROUTES.find(({ id }) => id === "student.work-source-records.put")!;
+      const open = globalThis.fetch;
+      const fetched = vi.spyOn(globalThis, "fetch").mockImplementation((url, init) => {
+        // The requests of this test go to the local server; any other one is a failure.
+        if (!String(url).startsWith(`http://127.0.0.1:${server.port}/`)) throw new Error("opened");
+        return open(url, init);
+      });
+      try {
+        const answers: Cited[] = [];
+        while (answers.length < 2) {
+          const response = await send(route, CITED);
+          expect(response.status).toBe(200);
+          answers.push((await response.json()) as Cited);
+        }
+        expect(fetched).toHaveBeenCalledTimes(2);
+        const [first, again] = answers as [Cited, Cited];
+        expect([...Value.Errors(contract.responses[0]!.body!, first)]).toEqual([]);
+        expect(first.content.sources).toMatchObject([{ title: record.title }]);
+        const [source] = first.content.sources;
+        expect(citations(first)).toEqual([{ type: "citation", sourceId: source!.id }]);
+        expect(again.content.sources).toEqual(first.content.sources);
+        // The record goes on as it is to the route that saves a source under its own id.
+        expect(Value.Check(save.request.body!, { record: source })).toBe(true);
+        // The broken field stays text and is in the report of the import.
+        expect(JSON.stringify(first.content.nodes)).toContain(SHOWN);
+        expect(first.omitted).toContainEqual({ omittedKind: "field", count: 1 });
+      } finally {
+        fetched.mockRestore();
+      }
+    },
+  );
+
+  it("stay text on the routes published before, whose answer has no sources", async () => {
+    store.mockResolvedValue(STORED);
+    for (const route of ["review", "preview-lists", "review-full", "preview-full"]) {
+      const body = (await (await send(route, CITED)).json()) as Cited;
+      expect(citations(body)).toEqual([]);
+      expect(body.content.sources).toEqual([]);
+      expect(body.omitted).toContainEqual({ omittedKind: "field", count: 2 });
+    }
+  });
+});

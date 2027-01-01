@@ -13,6 +13,7 @@ import { getDocumentProxy } from "unpdf";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ELEMENTS,
   LABELS,
   PAYLOAD,
   sourceOf,
@@ -155,6 +156,7 @@ async function fakePorts(
         requestedMinute: "2026-11-20T10:58:00.000Z",
         citationStyle: "fpzg",
         printVersion: 1,
+        fields: { title: "Demo", mentor: null },
       } as const;
       const students = [
         {
@@ -212,7 +214,14 @@ async function fakePorts(
       token !== undefined && teaches(token, assignmentId)
         ? { ok: true, value: studentId === STUDENT_A.id ? CODE : null }
         : { ok: false, error: { code: "MY_SUBMISSION_STATE_NOT_FOUND" } as never },
-    renderReceipt: (receipt, code) => renderReceiptPdf(receipt, ORIGIN, LABELS, code),
+    // TEH-54: only A's submission has a stored list, read by its id.
+    elements: async (_token, _assignmentId, submissionId, studentId) =>
+      studentId === STUDENT_A.id &&
+      submissionId === JSON.parse(receiptA.receiptPayload).submissionId
+        ? ELEMENTS
+        : null,
+    renderReceipt: (receipt, code, elements) =>
+      renderReceiptPdf(receipt, ORIGIN, LABELS, code, elements),
   };
   return { deps, log, receiptA };
 }
@@ -297,7 +306,8 @@ describe("teacher.submissions-bulk-link.post and teacher.submissions-bulk.get", 
         .join(""),
     );
     // The receipt is the same PDF teacher.receipt-pdf.get renders for this
-    // student: the QR of /provjera#k={code} with the bound code printed under it.
+    // student: the QR of /provjera#k={code} with the bound code printed under it
+    // and the list of what the submission was made of (TEH-54).
     const receipt = files.get(`${a}-potvrda.pdf`)!;
     const signed = {
       payload: JSON.parse(receiptA.receiptPayload) as BulkReceipt["payload"],
@@ -306,10 +316,10 @@ describe("teacher.submissions-bulk-link.post and teacher.submissions-bulk.get", 
     };
     expect(signed.payload.principalId).toBe(STUDENT_A.id);
     expect(Buffer.from(receipt)).toEqual(
-      Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS, CODE)),
+      Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS, CODE, ELEMENTS)),
     );
     expect(Buffer.from(receipt)).not.toEqual(
-      Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS)),
+      Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS, CODE)),
     );
     expect(await shownText(receipt)).toContain(CODE);
   });
