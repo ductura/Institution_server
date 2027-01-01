@@ -5860,6 +5860,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "notifications.grades.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/grades",
+    body: () => undefined,
+    live: 200,
+  },
   // NF-A-OBAVIJEST-SRV: the account is no administrator, so the post is 403; its own notices of
   // an announcement are an empty page.
   "notifications.institution-announcements.list.get": {
