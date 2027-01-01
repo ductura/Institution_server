@@ -48,7 +48,12 @@ const HASH = sha(SEGMENT);
 const RESTORE_SEGMENT = SEGMENT.replace('"source":"paste"', '"source":"unattributed"');
 const RESTORE_HASH = sha(RESTORE_SEGMENT);
 const STATED_DOC = "dokument-izmisljeni-zv-6";
+// R-143: the same record with the interruption the client stated.
+const INTERRUPTED_DOC = "dokument-izmisljeni-zv-7";
 const STATED_HASH = sha(STATED_SEGMENT);
+const INTERRUPTED = vectors.find((v) => v.name === "first-page-interruption")!;
+const INTERRUPTED_SEGMENT = (INTERRUPTED.response.body as { segments: string[] }).segments[0]!;
+const INTERRUPTED_HASH = sha(INTERRUPTED_SEGMENT);
 
 type Row = Record<string, unknown>;
 // The source row per document: what app.read_replay_source answers for this session.
@@ -100,10 +105,11 @@ const suggestionRow = (hash: string, revision: unknown, before: unknown): Row =>
 });
 // OPORAVAK-SLANJA: what app.read_replay_steps_not_received answers for this session, per document.
 let stated: Record<string, Row[] | Error> = {};
-const statedRow = (hash: string, by: unknown): Row =>
+const statedRow = (hash: string, by: unknown, cause: unknown = null): Row =>
   Object.fromEntries([
     ["segment_hash", hash],
     ["stated_by", by],
+    ["interruption_cause", cause],
   ]);
 const queries: { text: string; values: readonly unknown[] | undefined; token: unknown }[] = [];
 // A row of app.read_replay_source; its column names are the database's, which
@@ -168,12 +174,17 @@ function reset() {
   sessions = [
     sessionRow(HASH, "sesija-izmisljena-zv-1", MINUTE),
     sessionRow(STATED_HASH, "sesija-izmisljena-zv-1", MINUTE),
+    sessionRow(INTERRUPTED_HASH, "sesija-izmisljena-zv-1", MINUTE),
   ];
   suggestions = [];
-  stated = { [STATED_DOC]: [statedRow(STATED_HASH, "client")] };
+  stated = {
+    [STATED_DOC]: [statedRow(STATED_HASH, "client")],
+    [INTERRUPTED_DOC]: [statedRow(INTERRUPTED_HASH, "client", "offline")],
+  };
   sources = {
     [DOC]: found([HASH]),
     [STATED_DOC]: found([STATED_HASH]),
+    [INTERRUPTED_DOC]: found([INTERRUPTED_HASH]),
     "dokument-izmisljeni-zv-2": found([]),
     "dokument-izmisljeni-zv-4": { outcome: "unavailable" },
     // Listed, but its object is not in the institution's storage.
@@ -236,6 +247,12 @@ beforeAll(async () => {
     evidencePackageId: PACKAGE,
     segmentHash: STATED_HASH,
     canonicalPayload: STATED_SEGMENT,
+  });
+  await store.putImmutable({
+    institutionId: INSTITUTION,
+    evidencePackageId: PACKAGE,
+    segmentHash: INTERRUPTED_HASH,
+    canonicalPayload: INTERRUPTED_SEGMENT,
   });
   server = await startServer({
     host: "127.0.0.1",
@@ -541,6 +558,17 @@ describe("OPORAVAK-SLANJA: the client's statement of a segment on the page", () 
     expect(body.segments).toEqual([SEGMENT]);
     expect(answer.body).toBe(JSON.stringify(body));
     expect(answer.body).not.toContain("e".repeat(64));
+  });
+
+  it("has the interruption the client stated; an unknown cause is 503 context (R-143)", async () => {
+    stated[DOC] = [statedRow(HASH, "client", "unclean_close")];
+    const answer = await ask();
+    expect(answer.status).toBe(200);
+    expect((JSON.parse(answer.body) as Record<string, unknown>).stepsNotReceived).toEqual({
+      [HASH]: { statedBy: "client", interruption: { cause: "unclean_close", statedBy: "client" } },
+    });
+    stated[DOC] = [statedRow(HASH, "client", "crash")];
+    expect((await ask()).status).toBe(503);
   });
 
   it("a page without the statement has no key", async () => {
