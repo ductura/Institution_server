@@ -274,6 +274,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: [],
   },
   {
+    fn: "app.read_replay_drawing_versions",
+    why: "no_content",
+    note: "R-11: reads the segment hashes of the record only to place the versions of the drawings. Returns the last hash before each version and its title, summary and image description, never the text of the work; the reads of drawings are not logged (work-drawings-v1, Granice).",
+    callers: [],
+  },
+  {
     fn: "app.open_student_work",
     why: "owner_only",
     note: "the owner opens their own work to write (principal_id = actor); with a shared document (NF-S-TIM-DOK-SRV-2) a current member opens the team's one work, which belongs to the team and which each member writes as its student (actor_role 'student', as audit.reader_role never logs the owner), so it is no read of another person's work; a former member opens nothing of it",
