@@ -1,5 +1,5 @@
 import type { SigningKeyProvider } from "../external/keys/signing-key-provider.ts";
-import { isSignatureEnvelope } from "../domain/forensics/signature.ts";
+import { isSignatureEnvelope, type SignatureEnvelope } from "../domain/forensics/signature.ts";
 import {
   digestSubmissionReceiptPayloadV2,
   isSignedSubmissionReceiptV2,
@@ -40,7 +40,7 @@ const PREPARE_SQL = `SELECT outcome, issuance_id::text AS issuance_id, receipt_p
 const ATTACH_SQL = `SELECT outcome, receipt_payload, payload_digest_sha256, signature
   FROM app.attach_submission_receipt($1::uuid, $2, $3::jsonb)`;
 
-type ReceiptRow = Record<
+export type ReceiptRow = Record<
   "outcome" | "receipt_payload" | "payload_digest_sha256" | "signature",
   unknown
 >;
@@ -53,10 +53,10 @@ const fail = (code: string): SubmissionReceiptIssue => ({ status: "unavailable",
 const single = <T>(rows: T[]): T | undefined => (rows.length === 1 ? rows[0] : undefined);
 
 /** The database text must be v2, byte for byte its own JCS, hash to the stored digest and name this submission. */
-async function checkedPayload(
+export async function checkedPayload(
   text: unknown,
   digest: unknown,
-  expected: SubmissionReceiptExpectation,
+  expected: Partial<SubmissionReceiptExpectation>,
 ) {
   if (typeof text !== "string" || typeof digest !== "string") return null;
   try {
@@ -73,7 +73,10 @@ async function checkedPayload(
 }
 
 /** A stored row as the receipt on the wire, or null when any part is not what this submission needs. */
-async function storedReceipt(row: ReceiptRow, expected: SubmissionReceiptExpectation) {
+export async function storedReceipt(
+  row: Pick<ReceiptRow, "receipt_payload" | "payload_digest_sha256" | "signature">,
+  expected: Partial<SubmissionReceiptExpectation>,
+) {
   const checked = await checkedPayload(row.receipt_payload, row.payload_digest_sha256, expected);
   if (!checked) return null;
   const receipt = {
@@ -82,6 +85,31 @@ async function storedReceipt(row: ReceiptRow, expected: SubmissionReceiptExpecta
     signature: row.signature,
   };
   return isSignedSubmissionReceiptV2(receipt) ? receipt : null;
+}
+
+/** The signature of exactly this key over the frozen text, verified; null for anything else. */
+export async function signedWith(
+  signer: SigningKeyProvider,
+  key: { keyId: string; keyVersion: string },
+  signingInput: Uint8Array,
+): Promise<SignatureEnvelope | null> {
+  try {
+    const signed = await signer.sign(signingInput);
+    if (!signed.ok) return null;
+    const signature: unknown = signed.value;
+    if (
+      !isSignatureEnvelope(signature) ||
+      signature.algorithm !== "Ed25519" ||
+      signature.keyId !== key.keyId ||
+      signature.keyVersion !== key.keyVersion
+    ) {
+      return null;
+    }
+    const verified = await signer.verify(signingInput, signature);
+    return verified.ok && verified.value === true ? signature : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function issueSubmissionReceiptV2(
@@ -127,24 +155,8 @@ export async function issueSubmissionReceiptV2(
   );
   if (!checked) return fail("receipt_payload_mismatch");
 
-  let signature: unknown;
-  try {
-    const signed = await deps.signer.sign(checked.signingInput);
-    if (!signed.ok) return fail("signing");
-    signature = signed.value;
-    if (
-      !isSignatureEnvelope(signature) ||
-      signature.algorithm !== "Ed25519" ||
-      signature.keyId !== keyId ||
-      signature.keyVersion !== keyVersion
-    ) {
-      return fail("signing");
-    }
-    const verified = await deps.signer.verify(checked.signingInput, signature);
-    if (!verified.ok || verified.value !== true) return fail("signing");
-  } catch {
-    return fail("signing");
-  }
+  const signature = await signedWith(deps.signer, { keyId, keyVersion }, checked.signingInput);
+  if (signature === null) return fail("signing");
 
   try {
     const { rows } = await deps.withActor(token, (tx) =>

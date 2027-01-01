@@ -46,7 +46,11 @@ import {
   type Running,
   startServer,
 } from "../../server/http/index.ts";
-import { submitWork } from "../../server/evidence/index.ts";
+import {
+  runSubmissionReceiptPass,
+  runSubmissionVerdictPass,
+  submitWork,
+} from "../../server/evidence/index.ts";
 
 // SRV-18 (Ductus#2028): POST /api/v1/submission through a real server over
 // real PostgreSQL with RLS, a ductus_app login, the development signer
@@ -64,7 +68,7 @@ const ROOT = join(import.meta.dirname, "../..");
 const PATH = "/api/v1/submission";
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
-const STUDENTS = ["ana", "bruno", "cvita", "dora", "ema", "fran", "gita"] as const;
+const STUDENTS = ["ana", "bruno", "cvita", "dora", "ema", "fran", "gita", "hana"] as const;
 type Student = (typeof STUDENTS)[number];
 const id = {
   a: randomUUID(),
@@ -648,6 +652,48 @@ describe("GET the student's submission state and word range (SRV-22)", () => {
     const receipt = bound.body.receipt as { payload: { requestedAt: string } };
     expect(receipt.payload.requestedAt).toBe(waiting.body.requestedAt);
     expect((await get(`${id.z1}/submission`, "ema")).text).toBe(bound.text);
+  });
+
+  it("R-203: a submission left waiting gets its receipt from the worker, without another request", async () => {
+    const hana = await write("hana", [
+      [{ source: "editor", text: "Izmišljena bilješka o moru. " }],
+    ]);
+    outage = true;
+    try {
+      expect((await post(PATH, hana, "hana")).status).toBe(503);
+    } finally {
+      outage = false;
+    }
+    const waiting = await get(`${id.z1}/submission`, "hana");
+    expect(waiting.body.state).toBe("ceka");
+
+    const query = (text: string, values: readonly unknown[]) => worker.query(text, [...values]);
+    const evidenceDomainId = id.domainA;
+    const receipts = () => runSubmissionReceiptPass({ query, evidenceDomainId, signer });
+    // Nothing is signed before the worker has confirmed the record itself.
+    await receipts();
+    expect((await get(`${id.z1}/submission`, "hana")).body.state).toBe("ceka");
+    await runSubmissionVerdictPass({
+      query,
+      evidenceDomainId,
+      payloads,
+      readKeys: async (domain) => {
+        const read = await readReceiptKeys(worker, domain);
+        return read.status === "ok" ? { ...read, keys: [...read.keys] } : read;
+      },
+    });
+    expect((await receipts()).pass).toMatchObject({ signed: 1, unavailable: 0 });
+
+    const bound = await get(`${id.z1}/submission`, "hana");
+    expect(bound.body.state).toBe("potvrdeno");
+    await expectVerifiable(bound.body.receipt);
+    const { payload } = bound.body.receipt as { payload: { requestedAt: string } };
+    expect(payload.requestedAt).toBe(waiting.body.requestedAt);
+    // One receipt: the next pass has nothing to do and the student's own repeat gets these bytes.
+    expect((await receipts()).pass.listed).toBe(0);
+    const repeated = await post(PATH, hana, "hana");
+    expect(repeated.status, repeated.text).toBe(200);
+    expect(repeated.body.receipt).toEqual(bound.body.receipt);
   });
 
   it("an assignment of another course, an unknown and a malformed id are the same 404", async () => {
