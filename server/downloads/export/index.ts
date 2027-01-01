@@ -3,6 +3,7 @@ export { texToOmml } from "./omml.ts";
 export { A4_PAGE, renderDocx, type ExportCover, type PageSetup } from "./docx.ts";
 export {
   buildExportModel,
+  type PrintedFacts,
   CHECKBOX_MARKERS,
   type ExportBlock,
   type ExportLabels,

@@ -16,6 +16,7 @@ import {
   pageSetupOf,
   renderSnapshotDocx,
   type ExportLabels,
+  type PrintedFacts,
   type WorkImageLoader,
 } from "../index.ts";
 
@@ -112,6 +113,7 @@ export async function createSnapshotPdf(
   convert: ConvertDocx,
   verify?: VerifyPdfA,
   load?: WorkImageLoader,
+  facts?: PrintedFacts,
 ) {
   const { bytes, converterBytes } = await renderSnapshotDocx(
     snapshot,
@@ -119,6 +121,9 @@ export async function createSnapshotPdf(
     load,
     undefined,
     "matrix",
+    undefined,
+    undefined,
+    facts,
   );
   const docx = Buffer.from(bytes);
   const input = converterBytes && !docx.equals(converterBytes) ? Buffer.from(converterBytes) : docx;

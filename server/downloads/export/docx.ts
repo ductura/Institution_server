@@ -144,6 +144,11 @@ function runs(items: readonly ExportRun[], links: Links, notes: Notes, inNote = 
         if (r.formula !== undefined) {
           return equation(r.formula, notes) ?? run(r);
         }
+        // Word counts again; the cached value is what it shows until then.
+        if (r.field !== undefined) {
+          const instr = r.field === "pageCount" ? "NUMPAGES" : "NUMWORDS";
+          return `<w:fldSimple w:instr=" ${instr} ">${run({ ...r, text: r.text || "1" })}</w:fldSimple>`;
+        }
         if (r.ref !== undefined) return refField(r.ref, run(r));
         if (r.href === undefined) return run(r);
         links.push(r.href);

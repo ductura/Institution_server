@@ -63,6 +63,8 @@ import {
   type ParagraphStyle,
   type DocumentSource,
   type DocumentSourceV5,
+  FIELD_KINDS,
+  type FieldNode,
   type HardBreakNode,
   type HeadingLevel,
   type Mark,
@@ -1268,7 +1270,7 @@ export type EditStepV4 = EditStepRichOf<EditStepSliceV4, EditStepMarkV4>;
 export type EditStepMarkV5 = { attrs?: Record<string, string | number>; type: MarkV5Type };
 export type EditStepTextV5 = { marks?: EditStepMarkV5[]; text: string; type: "text" };
 export type EditStepInlineV5 =
-  Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5 | HardBreakNode;
+  Exclude<EditStepInlineV4, EditStepTextV4> | EditStepTextV5 | HardBreakNode | FieldNode;
 export type EditStepBlockV5 = {
   attrs: { nodeId: NodeId | null; [field: string]: unknown };
   content?: (EditStepBlockV5 | EditStepInlineV5)[];
@@ -1477,6 +1479,13 @@ function inlineV4(value: unknown, path: string, budget: Budget): InlineV4 {
     fields(value, path, ["type"]);
     spend(budget, MIN_OBJECT_BYTES, path);
     return { type: "hardBreak" };
+  }
+  if (type === "field" && budget.version === 5) {
+    const own = fields(value, path, ["type", "field"]);
+    const field = FIELD_KINDS.find((kind) => kind === own.field);
+    if (field === undefined) return reject("invalid_value", `${path}.field`);
+    spend(budget, MIN_OBJECT_BYTES, path);
+    return { field, type: "field" };
   }
   if (type === "footnote" && isPlainObject(value) && Object.hasOwn(value, "content")) {
     return footnoteV4(value, path, budget);

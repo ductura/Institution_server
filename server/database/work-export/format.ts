@@ -30,7 +30,7 @@ import {
   rulesInForce,
   type SubmittedRules,
 } from "../settings/index.ts";
-import { withWork, type ResolvedWorkId } from "../work-ref/index.ts";
+import { withWork, workNamesWithheld, type ResolvedWorkId } from "../work-ref/index.ts";
 import { readChosenStyle } from "./chosen-style.ts";
 
 /**
@@ -46,6 +46,8 @@ export type WorkExportFormat = {
   /** The faculty's spec whose templates write the literature; absent: the entries of the family. */
   readonly citationSpec?: string;
   readonly printVersion: number;
+  /** Set when the caller may not be told who wrote the work: no time of it is printed. */
+  readonly dateHidden?: true;
 };
 
 /**
@@ -167,7 +169,7 @@ export function createWorkExportFormatReader(
       throw error;
     }
     return async (text) => {
-      const { after, now, citationStyle, chosen, printVersion } = await withWork(
+      const { after, now, citationStyle, chosen, printVersion, withheld } = await withWork(
         withActor,
         token,
         documentId,
@@ -183,6 +185,8 @@ export function createWorkExportFormatReader(
             now: await readProfileNow(tx, id),
             citationStyle: await readStyle(tx, id, followed),
             chosen: await readChosenStyle(tx, id, followed?.submissionId ?? null),
+            // Asked last, so the answer holds for what was read.
+            withheld: await workNamesWithheld(tx, id),
           };
         },
       );
@@ -207,6 +211,7 @@ export function createWorkExportFormatReader(
         workCitationStyle,
         printVersion,
         ...(applies && workCitationStyle.id !== null && { citationSpec: workCitationStyle.id }),
+        ...(withheld && { dateHidden: true as const }),
       };
     };
   };

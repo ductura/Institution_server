@@ -250,7 +250,9 @@ function exportRoute(
         if (!hasListedSources(source.body, asked.uncited))
           return sendProblem(response, 422, "invalid_input");
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const { faculty, citationStyle, citationSpec, printVersion } = await formatOf(source.kind);
+        const { faculty, citationStyle, citationSpec, printVersion, dateHidden } = await formatOf(
+          source.kind,
+        );
         const pageSetup = pageSetupOf(faculty, "word", printVersion);
         const comments = await commentsOf?.(token, documentId);
         if (comments && comments.status !== "found") {
@@ -273,6 +275,7 @@ function exportRoute(
             body: source.body,
             revision: source.revision,
             savedAt: source.savedAt,
+            dateHidden,
             ...(asked.lists && { lists: asked.lists }),
             ...(abbreviations.length > 0 && { abbreviations }),
             labels: merlinHr.exportLabels,

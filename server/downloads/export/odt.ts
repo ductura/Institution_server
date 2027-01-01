@@ -169,7 +169,8 @@ function numbered(ctx: Context, b: Numbered, text: string, bold = false): string
 
 function span(ctx: Context, r: ExportRun): string {
   const style = runStyle(ctx, r);
-  const text = textParts(r.text);
+  const count = r.field === "pageCount" ? "text:page-count" : "text:word-count";
+  const text = r.field === undefined ? textParts(r.text) : `<${count}>${r.text || "1"}</${count}>`;
   const body =
     r.ref !== undefined && ctx.anchors.has(r.ref)
       ? `<text:bookmark-ref text:reference-format="text" text:ref-name="${r.ref}">${text}</text:bookmark-ref>`
