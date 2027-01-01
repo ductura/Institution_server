@@ -182,6 +182,7 @@ SELECT bag_eq(
             ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_expecting(text,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_with_key(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
+            ('collaboration.publish_assessment_explained(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text,jsonb,boolean)'),
             ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
             ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
             ('collaboration.hold_shown_submission(text,uuid)'),

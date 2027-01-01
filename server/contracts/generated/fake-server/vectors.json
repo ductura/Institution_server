@@ -118744,7 +118744,7 @@
       "contentType": "application/json",
       "body": {
         "status": "ok",
-        "version": "1.2.0"
+        "version": "1.595.0"
       }
     }
   },
@@ -118758,7 +118758,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.592.0",
+        "apiVersion": "1.595.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -118774,7 +118774,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.592.0",
+        "apiVersion": "1.595.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -139378,6 +139378,53 @@
           "replaces": "00000000-0000-4000-8000-000000336a01",
           "publishedAt": "2026-12-02T10:00:00.000Z",
           "criteria": null
+        }
+      }
+    }
+  },
+  {
+    "route": "student.assessment-publication.get",
+    "name": "criterion-explanations",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "publication": {
+          "id": "00000000-0000-4000-8000-000000336a02",
+          "rubricVersion": 0,
+          "selectedLevels": [
+            {
+              "criterionId": "topic",
+              "level": 2
+            }
+          ],
+          "feedback": null,
+          "replaces": "00000000-0000-4000-8000-000000336a01",
+          "publishedAt": "2026-12-02T10:00:00.000Z",
+          "criteria": null,
+          "criterionExplanations": [
+            {
+              "criterionId": "topic",
+              "explanation": "Obrazloženje kriterija.",
+              "notApplicable": false
+            },
+            {
+              "criterionId": "sources",
+              "explanation": "Zadatak ne traži izvore.",
+              "notApplicable": true
+            }
+          ]
         }
       }
     }
@@ -197692,6 +197739,76 @@
   },
   {
     "route": "teacher.assessment-publication.post",
+    "name": "criterion-explanations",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "rubricVersion": 0,
+        "selectedLevels": [
+          {
+            "criterionId": "topic",
+            "level": 2
+          }
+        ],
+        "feedback": null,
+        "criterionExplanations": [
+          {
+            "criterionId": "topic",
+            "explanation": "Obrazloženje kriterija.",
+            "notApplicable": false
+          },
+          {
+            "criterionId": "sources",
+            "explanation": "Zadatak ne traži izvore.",
+            "notApplicable": true
+          }
+        ],
+        "unassessedConfirmed": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "id": "00000000-0000-4000-8000-000000336a01",
+        "rubricVersion": 0,
+        "selectedLevels": [
+          {
+            "criterionId": "topic",
+            "level": 2
+          }
+        ],
+        "feedback": null,
+        "replaces": null,
+        "publishedAt": "2026-12-01T10:00:00.000Z",
+        "criterionExplanations": [
+          {
+            "criterionId": "topic",
+            "explanation": "Obrazloženje kriterija.",
+            "notApplicable": false
+          },
+          {
+            "criterionId": "sources",
+            "explanation": "Zadatak ne traži izvore.",
+            "notApplicable": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assessment-publication.post",
     "name": "origin-missing",
     "request": {
       "params": {
@@ -198257,6 +198374,91 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-000003360010"
+      }
+    }
+  },
+  {
+    "route": "teacher.assessment-publication.post",
+    "name": "explanation-blank",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "rubricVersion": 0,
+        "selectedLevels": [
+          {
+            "criterionId": "sources",
+            "level": 1
+          }
+        ],
+        "feedback": null,
+        "criterionExplanations": [
+          {
+            "criterionId": "topic",
+            "explanation": "  ",
+            "notApplicable": false
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000003360012"
+      }
+    }
+  },
+  {
+    "route": "teacher.assessment-publication.post",
+    "name": "explanation-missing",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "rubricVersion": 0,
+        "selectedLevels": [
+          {
+            "criterionId": "sources",
+            "level": 1
+          }
+        ],
+        "feedback": null,
+        "criterionExplanations": [
+          {
+            "criterionId": "sources",
+            "notApplicable": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000003360013"
       }
     }
   },

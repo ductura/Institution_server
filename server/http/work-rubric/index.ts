@@ -353,8 +353,14 @@ export function createWorkRubricRoutesFor(
           expectedSubmissionId?: string | null;
           expectedPublicationId?: string | null;
           requestKey?: string;
+          unassessedConfirmed?: boolean;
         };
-        if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
+        if (
+          !validNoteText(input.feedback) ||
+          input.criterionExplanations?.some(({ explanation }) => !validNoteText(explanation))
+        ) {
+          return sendProblem(response, 422, "invalid_input");
+        }
         const result = await assessment.publish(
           token,
           documentId,
