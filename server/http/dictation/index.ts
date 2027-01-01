@@ -20,11 +20,8 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import {
-  createDictationLimits,
   createSpeechRecognizer,
-  DICTATION_BUSY_RETRY_SECONDS,
   dictationOrigin,
-  type DictationLimits,
   isDictationWav,
   type SpeechRecognizer,
 } from "../../dictation/index.ts";
@@ -45,6 +42,12 @@ import {
 } from "../index.ts";
 
 export { dictationProblems } from "../../dictation/index.ts";
+
+import {
+  createDictationLimits,
+  DICTATION_BUSY_RETRY_SECONDS,
+  type DictationLimits,
+} from "./limits.ts";
 
 const BODY_TIMEOUT_MS = 15_000;
 const { body: BODY, maxBodyBytes: MAX_BODY_BYTES } = workDictationPost.request;

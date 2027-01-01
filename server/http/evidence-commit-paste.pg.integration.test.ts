@@ -175,9 +175,9 @@ it("accepts the source of a paste only on /commit/paste, through the route facto
     };
 
     const opener = createWorkOpener(withActor);
-    const anaWork = await opener.openWork(ana, ASSIGNMENT, true);
+    const anaWork = await opener.openWork(ana, ASSIGNMENT, true, 4);
     if (!anaWork.ok) throw new Error(anaWork.error.code);
-    const doraWork = await opener.openWork(dora, ASSIGNMENT, true);
+    const doraWork = await opener.openWork(dora, ASSIGNMENT, true, 4);
     if (!doraWork.ok) throw new Error(doraWork.error.code);
     const { documentId, documentHash, evidenceProfileId } = anaWork.value;
 

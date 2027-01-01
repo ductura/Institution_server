@@ -11,6 +11,7 @@ import { AssignmentRubricInput, assignmentRubricRoutes } from "../../contracts/i
 import {
   createAssignmentRubric,
   type RubricCriterion,
+  type RubricScaleEntry,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
@@ -57,6 +58,10 @@ export function createAssignmentRubricRoutesFor(
             body = await store.forTeacher(token, assignmentId);
           } else if (contract.id === "student.assignment-rubric.get") {
             body = await store.forStudent(token, assignmentId);
+          } else if (contract.id === "teacher.assignment-rubric-scale.get") {
+            body = await store.scale(token, assignmentId, "teacher");
+          } else if (contract.id === "student.assignment-rubric-scale.get") {
+            body = await store.scale(token, assignmentId, "student");
           } else if (contract.id === "teacher.assignment-rubric-stats.get") {
             body = await store.stats(token, assignmentId);
           } else if (contract.id === "teacher.assignment-rubric-changes.get") {
@@ -73,8 +78,21 @@ export function createAssignmentRubricRoutesFor(
             if (!Value.Check(AssignmentRubricInput, json) || hasNul(json)) {
               return sendProblem(response, 422, "invalid_input");
             }
-            const sent = json as { expectedVersion: number; criteria: RubricCriterion[] };
-            body = await store.publish(token, assignmentId, sent.expectedVersion, sent.criteria);
+            const sent = json as {
+              expectedVersion: number;
+              criteria: RubricCriterion[];
+              scale?: RubricScaleEntry[];
+            };
+            if (sent.scale !== undefined && !isScale(sent.scale, sent.criteria)) {
+              return sendProblem(response, 422, "invalid_input");
+            }
+            body = await store.publish(
+              token,
+              assignmentId,
+              sent.expectedVersion,
+              sent.criteria,
+              sent.scale,
+            );
           }
           if (success.body !== undefined && !Value.Check(success.body, body)) {
             reportServerError(
@@ -104,6 +122,20 @@ export function createAssignmentRubricRoutesFor(
       },
     };
   });
+}
+
+/** OC-4: the bounds the contract states in words; the database checks the same (is_rubric_scale). */
+function isScale(scale: readonly RubricScaleEntry[], criteria: readonly RubricCriterion[]) {
+  const ids = new Set(criteria.map((criterion) => criterion.id));
+  // delete answers false for an id that is no criterion or was already used.
+  return scale.every(
+    ({ id, weight, points }) =>
+      ids.delete(id) &&
+      (weight !== null || points !== null) &&
+      (weight === null || (weight >= 1 && weight <= 100)) &&
+      (points === null ||
+        points.every((n) => n >= 0 && n <= 1000 && Math.round(n * 10) / 10 === n)),
+  );
 }
 
 /** PostgreSQL's jsonb refuses U+0000 before the database could judge the text: it is input outside the contract. */

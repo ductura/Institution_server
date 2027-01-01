@@ -1181,6 +1181,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055",
   },
+  // ED-NOV-05-SRV: the places where a work repeats the student's own earlier work, for the student alone.
+  "app/api/student/works/[documentId]/own-reuse/[earlierDocumentId]/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
+  },
+  // ED-NOV-16-SRV: the types of sources an assignment allows, only for a warning.
+  "app/api/teacher/assignments/[assignmentId]/source-rule/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
+  },
+  "app/api/student/assignments/[assignmentId]/source-rule/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/reprodukcija-i-editor/EDITOR.md",
+  },
   // 5-M21-SRV: the rule about a late submission, with the teacher's text and since when it stands.
   "app/api/teacher/assignments/[assignmentId]/late-rule/route.ts": {
     methods: ["GET", "PUT"],
@@ -2335,6 +2349,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // ED-POB-120-SRV: the previews with the whole form of the text in document v5; Ductus has no such routes.
+  "app/api/works/[documentId]/imports/review-full/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/works/[documentId]/imports/preview-full/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // PROC-KT-SRV kontrolne-tocke-uvoz-verzije (Daniel 8. 12. 2026., Ductus#2064 c.7529235211): versions of a work written outside Ductura against its milestones; Ductus has no such route.
   "app/api/works/[documentId]/milestones/[milestoneId]/versions/route.ts": {
     methods: ["POST"],
@@ -2496,6 +2519,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146991992",
   },
+  // OC-4: the points and weights a teacher may put beside the levels; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/rubric/scale/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/assignment-rubric.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/rubric/scale/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/assignment-rubric.ts",
+  },
   // RUBRIKA-STATISTIKA-SRV (Ductus#2074): counts per criterion and the record of rubric changes; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts": {
     methods: ["GET"],
@@ -2512,6 +2544,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/notifications/rubric-changes/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  // OC-28 and OC-16 (Ductus#2094): a published and a changed grade; Ductus has no such route.
+  "app/api/notifications/grades/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2094 (OC-28, OC-16)",
   },
   // SRV-TEMPO-PISANJA-RUTA (Ductus#2071): the caller's writing pace on an assignment; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/writing-pace/route.ts": {

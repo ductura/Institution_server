@@ -6,8 +6,9 @@ import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-V17-RUBRIC-DEF (Ductus#2055, val 17): the rubric of an assignment, defined by its teacher
 // and read by its students before they submit. A list of 1 to 12 criteria, each with a title and
-// three levels written in words from the lowest to the highest; there is no number, weight, sum,
-// grade or rank in it, and none is ever computed from it. It is versioned by adding only, so a
+// three levels written in words from the lowest to the highest. Its teacher may add a scale (OC-4):
+// a weight of a criterion and points of its levels, stored and shown as written; no sum, share,
+// grade or rank is ever computed from them. It is versioned by adding only, so a
 // later mark that names a version keeps its meaning (SRV-V17-RUBRIC-LEVEL). It is separate from
 // the six private working criteria of a mentor (teacher.working-criteria.*, SRV-1107), which no
 // student reads. Identity and institution are never in the request: the session decides.
@@ -48,10 +49,43 @@ export const AssignmentRubricStudent = closed({
 });
 export type AssignmentRubricStudent = Static<typeof AssignmentRubricStudent>;
 
+// OC-4: the weight and points of one criterion, as the teacher writes them. The bounds are checked
+// by the route (422), as WorkPoints: the generated validator does not bound a nested number.
+export const RubricScaleEntry = closed({
+  /** The id of a criterion of the same version. */
+  id: Type.String({ pattern: "^[a-z0-9][a-z0-9_-]{0,31}$" }),
+  weight: Type.Union([Type.Integer(), Type.Null()], {
+    description: "1 to 100, as written; the weights need not make any total. null when none",
+  }),
+  points: Type.Union(
+    [Type.Array(Type.Number(), { minItems: RUBRIC_LEVELS, maxItems: RUBRIC_LEVELS }), Type.Null()],
+    {
+      description:
+        "One number per level in the order of the levels, each 0 to 1000 with at most one decimal; null when none",
+    },
+  ),
+});
+export type RubricScaleEntry = Static<typeof RubricScaleEntry>;
+
+/** The scale of the latest version; version 0 while no rubric is set, no entries for a rubric of words. */
+export const AssignmentRubricScale = closed({
+  version: Type.Integer({ minimum: 0, maximum: 2_147_483_647 }),
+  scale: Type.Array(RubricScaleEntry, { maxItems: RUBRIC_MAX_CRITERIA }),
+});
+export type AssignmentRubricScale = Static<typeof AssignmentRubricScale>;
+
 export const AssignmentRubricInput = closed({
   /** The latest version the teacher saw; 0 when there was none. */
   expectedVersion: Type.Integer({ minimum: 0, maximum: 2_147_483_646 }),
   criteria: Type.Array(RubricCriterion, { minItems: 1, maxItems: RUBRIC_MAX_CRITERIA }),
+  /** OC-4: left out, the criteria that stay keep theirs; an empty list makes a rubric of words. */
+  scale: Type.Optional(
+    Type.Array(RubricScaleEntry, {
+      maxItems: RUBRIC_MAX_CRITERIA,
+      description:
+        "Weights and points beside the criteria, at most one entry per criterion of this body and never both null in one; left out, the criteria that stay keep theirs, and an empty list removes them. Stored as written, nothing is computed. Read with teacher.assignment-rubric-scale.get",
+    }),
+  ),
 });
 export type AssignmentRubricInput = Static<typeof AssignmentRubricInput>;
 
@@ -128,6 +162,41 @@ export const studentAssignmentRubricGet = defineRoute({
       headers: ["cache-control"],
     },
   ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+const scaleResponse = [
+  {
+    status: 200,
+    description: "the scale of the latest version",
+    body: AssignmentRubricScale,
+    headers: ["cache-control"],
+  },
+];
+
+export const teacherAssignmentRubricScaleGet = defineRoute({
+  id: "teacher.assignment-rubric-scale.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/rubric/scale",
+  inventory: "app/api/teacher/assignments/[assignmentId]/rubric/scale/route.ts",
+  access: "course_teacher",
+  summary:
+    "The weights and points of the latest rubric of an assignment for a teacher of it (OC-4): {version, scale}, an entry being {id, weight, points}, id the criterion, weight an integer or null, points three numbers in the order of the levels or null. A criterion without an entry has neither. version 0 and no entries while no rubric is set, no entries for a rubric of words. The numbers are what the teacher wrote: no sum, share, average or grade is in the answer or computed anywhere. Only a teacher of the assignment reads it: a student, a teacher of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
+  request: { params },
+  responses: scaleResponse,
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const studentAssignmentRubricScaleGet = defineRoute({
+  id: "student.assignment-rubric-scale.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/rubric/scale",
+  inventory: "app/api/student/assignments/[assignmentId]/rubric/scale/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The weights and points of the latest rubric of an assignment the caller is enrolled in (OC-4), as teacher.assignment-rubric-scale.get answers them: what the teacher wrote beside each criterion, before submitting. No points won, no level chosen, no sum, share or grade of any work. version 0 and no entries while the teacher set no rubric. A teacher, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
+  request: { params },
+  responses: scaleResponse,
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
@@ -242,6 +311,8 @@ export const assignmentRubricRoutes = [
   teacherAssignmentRubricGet,
   teacherAssignmentRubricPut,
   studentAssignmentRubricGet,
+  teacherAssignmentRubricScaleGet,
+  studentAssignmentRubricScaleGet,
   teacherAssignmentRubricStatsGet,
   teacherAssignmentRubricChangesGet,
   studentAssignmentRubricChangesGet,

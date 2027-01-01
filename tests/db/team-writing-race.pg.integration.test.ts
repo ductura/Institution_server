@@ -311,7 +311,7 @@ async function createTeam(size = 3, inAssignment = assignment, open = true) {
   return team;
 }
 const openWork = (who: Person, inAssignment: string) =>
-  post(who, "/evidence/open", { assignmentId: inAssignment, start: true });
+  post(who, "/evidence/open", { assignmentId: inAssignment, start: true, maxWorkSchemaVersion: 4 });
 
 const editOf = (team: Team, text: string): Edit =>
   segmentOf({
