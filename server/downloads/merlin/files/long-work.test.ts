@@ -41,20 +41,23 @@ const broken = (pages: number) => [
 ];
 
 const sentences = Array.from({ length: 400 }, (_, n) => `Izmišljena rečenica ${n}.`);
-/** One block each, with much text in it. */
-const blocks: [string, object][] = [
-  ["a paragraph", paragraph(1, sentences.join(" "))],
+/** Much text, in many blocks and in one. */
+const works: [string, object[]][] = [
+  ["many paragraphs", long],
+  ["one paragraph", [paragraph(1, sentences.join(" "))]],
   [
-    "a table",
-    {
-      type: "table",
-      id: uuid(1),
-      rows: sentences.map((text) => [text]),
-      caption: "Izmišljena tablica",
-      header: true,
-      stripes: false,
-      landscape: false,
-    },
+    "one table",
+    [
+      {
+        type: "table",
+        id: uuid(1),
+        rows: sentences.map((text) => [text]),
+        caption: "Izmišljena tablica",
+        header: true,
+        stripes: false,
+        landscape: false,
+      },
+    ],
   ],
 ];
 afterEach(() => {
@@ -70,30 +73,17 @@ describe("the PDF of a long work", () => {
     expect(numbers).toEqual(long.map((_, n) => n));
   });
 
-  it("lets other requests go on while it is written", async () => {
-    let done = false;
-    let turns = 0;
-    const other = () => {
-      turns += 1;
-      if (!done) setImmediate(other);
-    };
-    setImmediate(other);
-    await filesOf(Array.from({ length: 6 }, () => long).flat());
-    done = true;
-    expect(turns).toBeGreaterThan(5);
-  });
-
-  it.each(blocks)("lets other requests go on within one block: %s", async (_name, block) => {
+  it.each(works)("lets other requests go on while it is written: %s", async (_name, nodes) => {
     // Every look at the clock finds that the turn is over, so the speed of the machine is no part
     // of the test.
     let now = 0;
     vi.spyOn(performance, "now").mockImplementation(() => (now += 1000));
     const turns = vi.spyOn(globalThis, "setImmediate");
-    const { pdf } = await filesOf([block]);
+    const { pdf } = await filesOf(nodes);
     // At least one for every sentence; saving the file waits in its own way.
     expect(turns.mock.calls.length).toBeGreaterThan(sentences.length);
     vi.restoreAllMocks();
-    const alone = await filesOf([block]);
+    const alone = await filesOf(nodes);
     expect(sha256Hex(pdf)).toBe(sha256Hex(alone.pdf));
   });
 
