@@ -1105,7 +1105,8 @@ describe("an event applied in parts", () => {
     const { state } = play(zero(), (tr) => tr.insert(1, schema.text("abc")));
     const removal = [{ stepType: "replace", from: 1, to: 3, removedSha256: "0".repeat(64) }];
     const range = canonicalizeJcs(state.doc.slice(1, 3).toJSON() as JcsJsonValue);
-    // Two readings of the event, each with its step and the forms of its range.
+    // Two readings of the event with today's shapes only (the range and two
+    // forms each), then the same two with every form.
     const forms = [range, ...olderRemovedRangeForms(5, range)].length;
     let boundaries = 0;
     let hashes = 0;
@@ -1115,8 +1116,8 @@ describe("an event applied in parts", () => {
         else if (part >= claimWork(range)) hashes += 1;
       }
     }).toThrow(/removed_range_hash/);
-    expect(boundaries).toBe(2);
-    expect(hashes).toBeGreaterThanOrEqual(2 * forms);
+    expect(boundaries).toBe(4);
+    expect(hashes).toBeGreaterThanOrEqual(2 * 3 + 2 * forms);
   });
 });
 
