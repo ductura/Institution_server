@@ -74,6 +74,28 @@ ALTER TABLE audit.course_analytics_switch_event FORCE ROW LEVEL SECURITY;
 CREATE POLICY course_analytics_switch_event_owner ON audit.course_analytics_switch_event
   TO ductus_identity USING (true) WITH CHECK (true);
 
+-- Both tables leave with the institution, next to the other settings of a course.
+DO $$
+DECLARE
+  v_line text;
+  v_def text := pg_catalog.pg_get_functiondef('app.institution_exit_sources()'::regprocedure);
+BEGIN
+  FOREACH v_line IN ARRAY ARRAY['    (''audit.course_member_event'', 26, ''{}''::text[]),' || E'\n',
+    '    (''institution.course_assistant_setting'', 10, ''{}''::text[]),' || E'\n'] LOOP
+    IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_line, '')) <> pg_catalog.length(v_line) THEN
+      RAISE EXCEPTION 'EF-217: institution_exit_sources does not contain the expected line once: %', v_line;
+    END IF;
+  END LOOP;
+  EXECUTE pg_catalog.replace(pg_catalog.replace(v_def,
+    '    (''audit.course_member_event'', 26, ''{}''::text[]),' || E'\n',
+    '    (''audit.course_member_event'', 26, ''{}''::text[]),' || E'\n'
+      || '    (''audit.course_analytics_switch_event'', 26, ''{}''::text[]),' || E'\n'),
+    '    (''institution.course_assistant_setting'', 10, ''{}''::text[]),' || E'\n',
+    '    (''institution.course_assistant_setting'', 10, ''{}''::text[]),' || E'\n'
+      || '    (''institution.course_analytics_setting'', 10, ''{}''::text[]),' || E'\n');
+END
+$$;
+
 -- The three kinds of a course in their fixed order; shown is what holds. No
 -- course (a mentorship) has no setting, so everything is on.
 CREATE FUNCTION institution.course_analytics_view(p_course_id uuid)
@@ -261,6 +283,13 @@ BEGIN
     EXECUTE pg_catalog.replace(pg_catalog.pg_get_functiondef(v_name::regprocedure),
       E'  PERFORM institution.require_analytics_shown(v_access.assignment_id, ''origin_composition'');\n', '');
   END LOOP;
+END
+$$;
+DO $$
+BEGIN
+  EXECUTE pg_catalog.replace(pg_catalog.replace(pg_catalog.pg_get_functiondef('app.institution_exit_sources()'::regprocedure),
+    '    (''audit.course_analytics_switch_event'', 26, ''{}''::text[]),' || E'\n', ''),
+    '    (''institution.course_analytics_setting'', 10, ''{}''::text[]),' || E'\n', '');
 END
 $$;
 DROP FUNCTION app.work_analytics_shown(text, text);
