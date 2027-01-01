@@ -1,6 +1,6 @@
 # submission-reflections
 
-Port za osvrt uz predaju (EF-14): što je student preradio i zašto, s nitima komentara na koje odgovara (migracija `20261231170000`).
+Port za osvrt uz predaju (EF-14): što je student preradio i zašto, s nitima komentara na koje odgovara (migracija `20270101002000`).
 
 - `add` upisuje student zadatka (`app.add_submission_reflection`), za predaju tima jedan od trenutačnih članova. Jedna predaja ima jedan osvrt; drugi je `conflict`. Nit koja nije iz tog rada, ili je student ne vidi, je `invalid_input`.
 - `read` čita student zadatka (`app.my_submission_reflections`), i uz svoje povučene predaje.

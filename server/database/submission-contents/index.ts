@@ -1,4 +1,4 @@
-// TEH-54: migration 20261231160000. What each submission of a work was made of,
+// TEH-54: migration 20270101001000. What each submission of a work was made of,
 // fixed at the student's click: app.my_submission_contents for a student of the
 // assignment, app.teacher_submission_contents for a reader of the work. A
 // submission without a stored list has contents null: they are not known, and

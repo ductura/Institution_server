@@ -53,7 +53,7 @@ ED-NOV-02-SRV. Student uz mentorirani završni, diplomski ili doktorski rad spre
 
 ## Paket za repozitorij, druga inačica
 
-`GET /api/v1/works/{documentId}/repository-package/v2` (`work.repository-package-second.get`, API 1.594.0) vraća paket obranjenog rada kao `work.repository-package.get`, uz ove razlike; prva inačica ostaje ista.
+`GET /api/v1/works/{documentId}/repository-package/v2` (`work.repository-package-second.get`, API 1.601.0) vraća paket obranjenog rada kao `work.repository-package.get`, uz ove razlike; prva inačica ostaje ista.
 
 - `metadata.language` je odabrani jezik rada. `title`, `subject` i `description` su naslov, ključne riječi i sažetak na tom jeziku. Dok ih nema, naslov i opis dolaze iz odobrene teme (ili naslova rada), a `subject` je prazan. `description` ima do 5000 znakova.
 - `details` je cijeli zapis studenta, sa svim jezicima, financiranjem, izjavom i otvorenošću. Zamjenjuje polje `licence`.
@@ -64,7 +64,7 @@ ED-NOV-02-SRV. Student uz mentorirani završni, diplomski ili doktorski rad spre
 ## Pristup i podaci
 
 - Pristup iz odnosa (C-23): samo student mentoriranog rada dok mentorstvo traje, kao za temu rada (`institution.thesis_work_context`). Upis odnos provjerava još jednom nakon čekanja. Tablica ima forsirani RLS po sesiji.
-- Baza: `institution.repository_details`, `app.read_repository_details(text)` i `app.save_repository_details(text, bigint, jsonb)` (migracija `20261231180000_repository_details.sql`); pgTAP `db/main/tests/569-repository-details.sql`.
+- Baza: `institution.repository_details`, `app.read_repository_details(text)` i `app.save_repository_details(text, bigint, jsonb)` (migracija `20270101003000_repository_details.sql`); pgTAP `db/main/tests/569-repository-details.sql`.
 - Domena: `repositoryRequiredOf` u `server/domain/lekta/repository-required.ts`.
 - Zapis nije dio rada, evidencije, predaje ni ocjene.
 

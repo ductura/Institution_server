@@ -1,5 +1,5 @@
 // ED-NOV-02-SRV: what a student adds to a thesis for the repository, only through the app.* RPCs of
-// 20261231180000_repository_details.sql. The RPCs decide who may read and write and raise ZD401,
+// 20270101003000_repository_details.sql. The RPCs decide who may read and write and raise ZD401,
 // ZD404, ZD409 or ZD422; this file maps rows to the contract shape and adds what the rules of the
 // faculty ask for.
 import type { WithActor } from "../index.ts";

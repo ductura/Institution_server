@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.600.0",
+    "version": "1.601.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -142151,7 +142151,7 @@
     "/api/v1/student/assignments/{assignmentId}/submission-contents": {
       "get": {
         "operationId": "student.submission-contents.get",
-        "summary": "What each of the caller's own submissions of the assignment was made of, by attempt, withdrawn ones too; a team's for its current members. The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it. An inaccessible, unknown or malformed assignment id returns 404.",
+        "summary": "What each of the caller's own submissions of the assignment was made of, by attempt, withdrawn ones too; a team's for its current members. The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed, so there an empty list says only that its text had no pictures. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it. An inaccessible, unknown or malformed assignment id returns 404.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/submission-contents/route.ts",
         "parameters": [
@@ -214756,7 +214756,7 @@
     "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/submission-contents": {
       "get": {
         "operationId": "teacher.submission-contents.get",
-        "summary": "What each submission of one student was made of, by attempt, for a reader of the work; a withdrawn submission is not given. The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it. While the names of the assignment are hidden every name is null, since a file name may name its student. An inaccessible, unknown or malformed id returns 404.",
+        "summary": "What each submission of one student was made of, by attempt, for a reader of the work; a withdrawn submission is not given. The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed, so there an empty list says only that its text had no pictures. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it. While the names of the assignment are hidden every name is null, since a file name may name its student. An inaccessible, unknown or malformed id returns 404.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-contents/route.ts",
         "parameters": [

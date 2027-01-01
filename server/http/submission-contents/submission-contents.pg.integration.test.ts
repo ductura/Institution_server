@@ -1,5 +1,5 @@
 // TEH-54: both submission-contents routes on a real server over the real
-// database (migration 20261231160000): a submission with two attachments names
+// database (migration 20270101001000): a submission with two attachments names
 // both, each with its version and hash, to its student and to the teacher;
 // everyone else reads 404 (C-23). Only the invented people and assignments of
 // db/main/tests are used; every file and hash is invented.

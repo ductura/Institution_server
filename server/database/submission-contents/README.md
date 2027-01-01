@@ -1,6 +1,6 @@
 # submission-contents
 
-Port za elemente predaje (TEH-54): slike iz teksta, crteži i istraživački prilozi s verzijom i otiskom, kako ih je baza zamrznula u trenutku predaje (migracija `20261231160000`).
+Port za elemente predaje (TEH-54): slike iz teksta, crteži i istraživački prilozi s verzijom i otiskom, kako ih je baza zamrznula u trenutku predaje (migracija `20270101001000`).
 
 - `read` čita student zadatka (`app.my_submission_contents`), i svoje povučene predaje. Za rad tima čitaju ga trenutačni članovi.
 - `readAsTeacher` čita onaj tko smije čitati rad (`app.teacher_submission_contents`), bez povučenih predaja. Dok su imena skrivena, nazivi datoteka su `null`; otisci i verzije ostaju.

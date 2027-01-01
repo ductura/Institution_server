@@ -1,5 +1,5 @@
 // EF-14: the three submission-reflection routes on a real server over the real
-// database (migration 20261231170000): a student reflects once on a submission,
+// database (migration 20270101002000): a student reflects once on a submission,
 // with a comment thread of that work, and the teacher reads the same; everyone
 // else reads 404 (C-23). Only the invented people and assignments of
 // db/main/tests are used.

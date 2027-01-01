@@ -1,4 +1,4 @@
-// EF-14: migration 20261231170000. A student's reflection on one submission, with the comment threads it
+// EF-14: migration 20270101002000. A student's reflection on one submission, with the comment threads it
 // answers: app.my_submission_reflections and app.add_submission_reflection for a student of the assignment,
 // app.teacher_submission_reflections for a reader of the work. Who asks comes only from the session token. A
 // refusal (ZD403) is not_found, the same as for an assignment or a submission that does not exist; ZD409 is

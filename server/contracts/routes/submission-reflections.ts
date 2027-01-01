@@ -10,7 +10,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 // with the comment threads it answers. Optional: no submission waits for it.
 // student.submission-notes.* stays as it is. Database:
 // app.my_submission_reflections, app.teacher_submission_reflections and
-// app.add_submission_reflection (20261231170000).
+// app.add_submission_reflection (20270101002000).
 
 const LowerUuid = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",

@@ -6,7 +6,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // picture of the text, each drawing and each research attachment, with its
 // version and its hash. Routes of their own: the signed receipt and the answers
 // that carry it stay as they are. Database: app.my_submission_contents,
-// app.teacher_submission_contents (20261231160000).
+// app.teacher_submission_contents (20270101001000).
 
 const Sha256 = Type.String({ pattern: "^[0-9a-f]{64}$" });
 const Element = closed({
@@ -35,7 +35,7 @@ const answer = {
       closed({
         attempt: Type.Integer({ minimum: 1 }),
         revision: Type.Integer({ minimum: 1 }),
-        /** null: not known; an empty list says there was none. */
+        /** null: not known; an empty list says there was none (for a team's work, no pictures in its text). */
         contents: Type.Union([Contents, Type.Null()]),
       }),
       { maxItems: 1000 },
@@ -45,7 +45,7 @@ const answer = {
 } as const;
 
 const LIST =
-  "The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it.";
+  "The pictures of the submitted text in reading order, each once, then the drawings in the version submitted, then the research attachments included in the submission, each with its version and the SHA-256 of its bytes. The list is fixed at the student's click and never changes. contents is null when what a submission was made of is not known; an empty list says it had none of these. For a team's work only the pictures of its text are listed, so there an empty list says only that its text had no pictures. listSha256 is the SHA-256 of the UTF-8 lines kind TAB version TAB sha256 LF, one per element in the order given; names are not part of it.";
 
 export const studentSubmissionContentsGet = defineRoute({
   id: "student.submission-contents.get",

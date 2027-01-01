@@ -1,4 +1,4 @@
--- TEH-54 (20261231160000): the student's click fixes what the submission is made of: the pictures of the
+-- TEH-54 (20270101001000): the student's click fixes what the submission is made of: the pictures of the
 -- submitted text, the drawings in their newest version and the included research attachments, each with its
 -- version and SHA-256. The student and a reader of the work read the same list; a withdrawn submission is
 -- not shown to the reader. Every person, file and hash is invented.

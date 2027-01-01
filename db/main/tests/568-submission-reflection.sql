@@ -1,4 +1,4 @@
--- EF-14 (20261231170000): a student's reflection on one submission, with the comment threads it answers. One of
+-- EF-14 (20270101002000): a student's reflection on one submission, with the comment threads it answers. One of
 -- a submission, never changed, and the submission itself does not depend on it. The student and a reader of the
 -- work read it; that of a withdrawn submission is not shown to the reader. Every person and text is invented.
 BEGIN;

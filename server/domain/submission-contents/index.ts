@@ -1,7 +1,7 @@
 // TEH-54: what a submission was made of, besides its text: each picture of the
 // text, each drawing and each research attachment, with its version and the
 // SHA-256 of its bytes, as the database fixed them at the student's click
-// (evidence.submission_request_contents, migration 20261231160000).
+// (evidence.submission_request_contents, migration 20270101001000).
 import { createHash } from "node:crypto";
 
 export const SUBMISSION_ELEMENT_KINDS = [

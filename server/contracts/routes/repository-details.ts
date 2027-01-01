@@ -2,7 +2,7 @@
 // titles, abstracts and keywords by language, the funding, a statement and how open the work is.
 // Nothing here is part of the work, of its submission or of a grade. `required` says what the rules
 // of the faculty ask for; it informs, and no write is refused because of it. Access is decided by
-// the database (app.* RPCs in 20261231180000_repository_details.sql): the student owner alone.
+// the database (app.* RPCs in 20270101003000_repository_details.sql): the student owner alone.
 import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
