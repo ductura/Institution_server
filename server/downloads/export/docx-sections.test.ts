@@ -76,15 +76,16 @@ describe("a work without sections", () => {
     [
       "the page of the faculty",
       LAYOUT,
-      "6a29ee2bdd01fd5e6563ab4a54bf67476e360e8b365896694cc9d66a7683f36d",
+      "d4cdce4ddbd9029480dc479a863755198a3b8d60a8833b811e030df60f0e2767",
     ],
     [
       "the page without the faculty",
       A4_PAGE,
-      "1fa9da39fc816c6859a9a6924d0f71253793a670fe2ff81af78872ffa8ef78b8",
+      "dd03594b7884975ead0952078858da790c792aaa513712e89d4615c826fddc09",
     ],
   ])("is written with the bytes of the code before them, on %s", (_name, page, sha) => {
-    // Computed by the export at 36316476d.
+    // Computed by the export at 36316476d; recomputed when the title of the work went into
+    // docProps/core.xml, the one part that differs from it.
     const files = filesOf(
       page,
       heading(1, "Sažetak"),

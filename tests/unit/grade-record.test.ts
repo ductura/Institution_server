@@ -4,14 +4,14 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { messagesHr } from "../../../locales/index.ts";
+import { messagesHr } from "../../locales/index.ts";
 
 import {
   buildGradeRecordFiles,
   GRADE_RECORD_FILES,
   verifyGradeRecord,
   type GradeRecordInput,
-} from "./grade-record.ts";
+} from "../../server/domain/export-snapshot/index.ts";
 
 const LABELS = messagesHr.evidenceExport.gradeRecord;
 const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex");

@@ -263,7 +263,7 @@ describe("column widths and image description (contract v5)", () => {
   it("states the title of the work in the properties of the file, escaped", () => {
     const heading = (text: string) => ({
       type: "heading",
-      nodeId: id(1),
+      id: id(1),
       level: 1,
       numbering: "none",
       children: text === "" ? [] : [{ type: "text", text, marks: [] }],
