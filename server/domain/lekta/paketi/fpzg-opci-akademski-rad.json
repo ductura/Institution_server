@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.96",
-  "lektaCommit": "3baea761eca2",
+  "packageVersion": "2.2.103",
+  "lektaCommit": "237f5e1e8633",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-opci-akademski-rad",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
-      "sha256": "50d1ab0bffb80081ee423ad1b6b375ad1adfac1b145c89421d240aa7a98a7c01"
+      "sha256": "9fa513e6901c32d3a5ba308c0e78312aec3bf4234ae9c280a81aba92b9e440a8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
+      "sha256": "adfbe7a77ff4f696b3e41c1fcd5ae32f61e815ad478705792a453547da3d0a84"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.txt",

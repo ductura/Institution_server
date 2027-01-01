@@ -8767,5 +8767,12 @@
     "next": "3baea761eca2",
     "sha256": "de9d3aff8f806955628aaf985bb106bd7a069e968176a1aa2a2cdad11d3fd7de",
     "profiles": {}
+  },
+  {
+    "commit": "3baea761eca2",
+    "packageVersion": "2.2.96",
+    "next": "237f5e1e8633",
+    "sha256": "de9d3aff8f806955628aaf985bb106bd7a069e968176a1aa2a2cdad11d3fd7de",
+    "profiles": {}
   }
 ]
