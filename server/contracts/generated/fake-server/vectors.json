@@ -118582,7 +118582,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.591.0",
+        "apiVersion": "1.594.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -118598,7 +118598,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.591.0",
+        "apiVersion": "1.594.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -298676,7 +298676,9 @@
         "rawByteLength": 967,
         "fileName": "Seminar.docx",
         "baseRevision": 3,
-        "expiresAt": "2026-11-21T10:00:00.000Z"
+        "expiresAt": "2026-11-21T10:00:00.000Z",
+        "comments": [],
+        "commentsUnread": []
       }
     }
   },
@@ -298740,7 +298742,9 @@
         "rawByteLength": 967,
         "fileName": null,
         "baseRevision": 3,
-        "expiresAt": "2026-11-21T10:00:00.000Z"
+        "expiresAt": "2026-11-21T10:00:00.000Z",
+        "comments": [],
+        "commentsUnread": []
       }
     }
   },
@@ -299419,7 +299423,9 @@
           }
         ],
         "rawByteLength": 1753,
-        "fileName": "Seminar.docx"
+        "fileName": "Seminar.docx",
+        "comments": [],
+        "commentsUnread": []
       }
     }
   },
@@ -300514,7 +300520,9 @@
         "traces": [],
         "omitted": [],
         "rawByteLength": 1683,
-        "fileName": "Seminar.docx"
+        "fileName": "Seminar.docx",
+        "comments": [],
+        "commentsUnread": []
       }
     }
   },
@@ -301684,7 +301692,9 @@
           }
         ],
         "rawByteLength": 1753,
-        "fileName": "Seminar.docx"
+        "fileName": "Seminar.docx",
+        "comments": [],
+        "commentsUnread": []
       }
     }
   },
@@ -302281,7 +302291,106 @@
           }
         ],
         "rawByteLength": 1753,
+        "fileName": "Seminar.docx",
+        "comments": [],
+        "commentsUnread": []
+      }
+    }
+  },
+  {
+    "route": "work.imports.review.post",
+    "name": "review-comments",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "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",
         "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6d",
+        "manifestSha256": "a69dd75816d41de594935022021b770fa53260e1ea1d15b26cac2e59d47d2fde",
+        "source": "import",
+        "evidenceKind": "imported",
+        "fileFormat": "docx",
+        "content": {
+          "schemaVersion": 5,
+          "nodes": [
+            {
+              "type": "paragraph",
+              "id": "00000000-0000-4000-8000-000000000001",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Uvodni odlomak.",
+                  "marks": [
+                    "imported"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "id": "00000000-0000-4000-8000-000000000002",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Druga tvrdnja rada.",
+                  "marks": [
+                    "imported"
+                  ]
+                }
+              ]
+            }
+          ],
+          "sources": []
+        },
+        "traces": [
+          {
+            "traceKind": "comment",
+            "count": 3
+          }
+        ],
+        "omitted": [
+          {
+            "omittedKind": "comment",
+            "count": 3
+          }
+        ],
+        "formattingOmitted": [],
+        "rawByteLength": 1572,
+        "fileName": "Seminar.docx",
+        "comments": [
+          {
+            "nodeId": "00000000-0000-4000-8000-000000000002",
+            "quote": "tvrdnja",
+            "text": "Navedi izvor za ovu tvrdnju.",
+            "shortened": false
+          },
+          {
+            "nodeId": null,
+            "quote": null,
+            "text": "Dodaj sažetak.",
+            "shortened": false
+          }
+        ],
+        "commentsUnread": [
+          {
+            "reason": "empty",
+            "count": 1
+          }
+        ]
       }
     }
   },
