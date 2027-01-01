@@ -9,6 +9,7 @@ import {
   frontArgs,
   healthTargets,
   loginLink,
+  stackEnv,
   stogOptions,
 } from "./stog-config.ts";
 
@@ -104,5 +105,20 @@ describe("healthTargets", () => {
   it("skips the Docker database when external", () => {
     const names = healthTargets(stogOptions("/", { STOG_BAZA: "vanjska" })).map((t) => t.name);
     expect(names).not.toContain("postgres");
+  });
+});
+
+describe("stackEnv", () => {
+  it("keeps the local PDF renderer for the server and drops what steers a deployment", () => {
+    const env = {
+      PATH: "/bin",
+      DUCTURA_DEPLOYMENT: "x",
+      DUCTURA_PDF_RENDERER_ORIGIN: "http://127.0.0.1:3900",
+    };
+    expect(stackEnv(env, COMPOSE_DATABASE_URL)).toEqual({
+      PATH: "/bin",
+      DUCTURA_PDF_RENDERER_ORIGIN: "http://127.0.0.1:3900",
+      DATABASE_URL: COMPOSE_DATABASE_URL,
+    });
   });
 });
