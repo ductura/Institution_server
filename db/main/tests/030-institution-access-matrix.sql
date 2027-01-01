@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12270);
+SELECT plan(12293);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -6225,6 +6225,25 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 8c1. 572-student-resolves-comment.sql: the same thread, opened again. Only
+-- the student owner takes the student's way; the teacher gets no row and no
+-- resolution there, anybody else is refused; the details are in 572.
+SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.reopen_thread({potvrda}::uuid)::text $$), NULL,
+  'F4S-PRISTUP: Vesna reopens the thread');
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT document_id FROM collaboration.own_thread_to_resolve({potvrda}::uuid) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN '-'
+    WHEN 'ana' THEN 'doc-ana-z1' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.own_thread_to_resolve, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor, $$ SELECT collaboration.resolve_own_thread({potvrda}::uuid, true)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'ana' THEN '' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.resolve_own_thread, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8d. 313-comment-places.sql (SRV-ED-KOM-VISE-MJESTA, 20261221520000): the
 -- further places of a thread. Forced RLS with the owner's policy alone and no
 -- runtime grant on the table; only the teacher of the work adds a place
@@ -6976,7 +6995,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),
   ('collaboration.read_live_state(text,text)'),
-  ('collaboration.reopen_revision_request(uuid,bigint,text,bigint)'), ('collaboration.reopen_thread(uuid)'),
+  ('collaboration.reopen_revision_request(uuid,bigint,text,bigint)'),
   ('collaboration.reply_comment(uuid,text)'), ('collaboration.reply_comment_draft(text,uuid,text)'),
   ('collaboration.rereview_revision_request(uuid,bigint)'),
   ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
