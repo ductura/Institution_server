@@ -145,7 +145,9 @@ SELECT is((SELECT text_sha256 FROM assistant.ai_transfer WHERE transfer_id::text
 SELECT is((SELECT count(*)::int FROM pg_attribute a WHERE a.attrelid = 'assistant.ai_transfer'::regclass
              AND a.attnum > 0 AND NOT a.attisdropped AND format_type(a.atttypid, a.atttypmod) = 'text'
              AND a.attname NOT IN ('document_id', 'provider_id', 'model_id', 'purpose_id', 'phase_id', 'text_sha256',
-                                   'record_text', 'record_sha256')), 0,
+                                   'record_text', 'record_sha256',
+                                   -- R-9: the level's key and name, from the faculty's list (570).
+                                   'level_key', 'level_name_hr')), 0,
   'no column holds the transferred text');
 SELECT is((SELECT count(*)::int FROM assistant.ai_transfer
             WHERE record_text LIKE '%Lorem%' OR record_text LIKE '%vijeću%'), 0,

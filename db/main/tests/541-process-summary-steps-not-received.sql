@@ -28,15 +28,15 @@ CREATE FUNCTION pg_temp.openings() RETURNS text[] LANGUAGE sql STABLE AS $$
 $$;
 -- Ana commits revision p_revision from text p_from to text p_to (letters), with or without the statement.
 CREATE FUNCTION pg_temp.commit(p_revision bigint, p_from text, p_to text, p_segment_hash text,
-                               p_predecessor text, p_mark boolean) RETURNS text
+                               p_predecessor text, p_mark boolean, p_cause text DEFAULT NULL) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask('ana', format(
-    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb, %L::boolean)',
+    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb, %L::boolean, %L::text)',
     'pkg-a', 'request-' || p_revision, p_revision - 1, pg_temp.sha(repeat(p_from, 64)), pg_temp.sha(repeat(p_to, 64)),
     pg_temp.descriptor(p_segment => 'segment-a-' || p_revision, p_sequence_from => p_revision,
                        p_sequence_to => p_revision, p_hash => repeat(p_segment_hash, 64),
                        p_predecessor => CASE WHEN p_predecessor IS NOT NULL THEN repeat(p_predecessor, 64) END)::text,
-    repeat(p_segment_hash, 64), 'synthetic://pkg-a/request-' || p_revision, repeat(p_to, 64), p_mark))
+    repeat(p_segment_hash, 64), 'synthetic://pkg-a/request-' || p_revision, repeat(p_to, 64), p_mark, p_cause))
 $$;
 
 -- 0. Catalogue.
@@ -44,7 +44,8 @@ SELECT is((SELECT format('%s|%s|%s|%s', proowner::regrole, prosecdef, provolatil
     FROM pg_proc WHERE oid = 'app.read_process_summary_steps_not_received(text,text)'::regprocedure),
   'ductus_identity|t|v|t', 'the read: identity owner, SECURITY DEFINER, VOLATILE, empty search_path');
 SELECT is(pg_get_function_result('app.read_process_summary_steps_not_received(text,text)'::regprocedure),
-  'TABLE(segment_hash text, stated_by text)', 'the read answers the segment and who stated it, nothing more');
+  'TABLE(segment_hash text, stated_by text, interruption_cause text)',
+  'the read answers the segment, who stated it and the cause they stated, nothing more');
 SELECT set_eq(
   $$ SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
                                 'ductus_identity', 'ductus_evidence', 'ductus_test_stranger', 'public']) AS r
@@ -73,7 +74,8 @@ SELECT is(pg_temp.commit(3, 'e', 'f', '7', 'c', false), 'reserved', 'fixture: re
 -- The submission of revision 3 is asked for before revision 4; it is recorded in 5.
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'requested',
   'fixture: the submission of revision 3 is requested');
-SELECT is(pg_temp.commit(4, 'f', 'e', '8', '7', true), 'reserved', 'fixture: revision 4 with the statement');
+SELECT is(pg_temp.commit(4, 'f', 'e', '8', '7', true, 'offline'), 'reserved',
+  'fixture: revision 4 with the statement and its cause (R-143)');
 -- From here on the log holds only what the reads below write.
 CREATE TEMP TABLE logged_before AS SELECT pg_temp.openings() AS rows;
 SELECT is((SELECT rows FROM logged_before), ARRAY['doc-a|ana|vesna|teacher|process_summary'],
@@ -96,6 +98,9 @@ SELECT is(pg_temp.openings(), ARRAY['doc-a|ana|vesna|teacher|process_summary'],
 SELECT is(pg_temp.stated('vesna', 'doc-a', 'fast_path'), 'c:client,8:client', 'the teacher reads the same rows for the fast path');
 SELECT is(pg_temp.openings(), ARRAY['doc-a|ana|vesna|teacher|fast_path', 'doc-a|ana|vesna|teacher|process_summary'],
   'the read of the fast path is logged as fast_path');
+SELECT is(pg_temp.ask(a.name, $$ SELECT string_agg(left(segment_hash, 1) || ':' || coalesce(interruption_cause, '-'), ',')
+    FROM app.read_process_summary_steps_not_received('doc-a', 'process_summary') $$), 'c:-,8:offline', a.name || ' reads the cause where the client stated one, NULL elsewhere (R-143)')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
 SELECT is(pg_temp.stated('tomo', 'doc-b'), '-', 'Tomo''s own work without segments has no statement');
 SELECT is(pg_temp.stated('vesna', d.id), '-', 'Vesna reads nothing for ' || d.label)
 FROM (VALUES ('doc-nema', 'a missing document'), ('', 'an empty id'), (' doc-a', 'an id with a blank at its edge'),

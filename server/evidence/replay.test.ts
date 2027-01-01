@@ -1947,6 +1947,30 @@ describe("readReplayPage with the client's statement of a segment (OPORAVAK-SLAN
     expect(await read(record, store, statedOf(record.hashes[1]))).toStrictEqual(result);
   });
 
+  it("has the interruption the client stated beside its statement, and only there (R-143)", async () => {
+    const record = await buildRecord([{}, { source: "unattributed" }, { source: "unattributed" }]);
+    const interruption = { cause: "offline", statedBy: "client" } as const;
+    const [, first, second] = record.hashes as [string, string, string];
+    const result = await read(
+      record,
+      await storeOf(record),
+      stepsNotReceivedOf({
+        status: "found",
+        marks: [
+          { segmentHash: first, statedBy: "client", interruption },
+          { segmentHash: second, statedBy: "client" },
+        ],
+      }),
+    );
+    expect(result.status === "ok" && result.page.stepsNotReceived).toStrictEqual({
+      [first]: { statedBy: "client", interruption },
+      [second]: { statedBy: "client" },
+    });
+    expect(result.status === "ok" && result.body).toContain(
+      '{"interruption":{"cause":"offline","statedBy":"client"},"statedBy":"client"}',
+    );
+  });
+
   it("has no key at all, and the same bytes as before, when no segment has the statement", async () => {
     const record = await buildRecord([{}, {}]);
     const store = await storeOf(record);
