@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12471);
+SELECT plan(12475);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3060,7 +3060,8 @@ FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data
              ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
              ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works'),
              ('worker_own_student_data_export_citation_styles'), ('worker_own_student_data_export_pictures'),
-             ('worker_own_student_data_export_drawings'), ('worker_own_student_data_export_research_attachments')) AS f (fn)
+             ('worker_own_student_data_export_drawings'), ('worker_own_student_data_export_research_attachments'),
+             ('worker_own_student_data_export_print_fields')) AS f (fn)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
@@ -6800,6 +6801,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- LEKTA-INACICA-ISPISA: every actor and case is in 506-submission-print-version.sql.
   ('app.my_submission_print_versions(uuid)'), ('app.work_submission_print_versions(text)'),
   ('app.work_export_print_version(text,uuid)'),
+  -- ED-POB-132: every actor and case is in 578-work-print-fields.sql.
+  ('app.work_export_print_fields(text,uuid)'),
   -- R-189: every actor and case is in 516-submission-build.sql.
   ('app.my_submission_builds(uuid)'), ('app.work_submission_builds(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.

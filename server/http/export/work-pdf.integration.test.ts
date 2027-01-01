@@ -82,6 +82,10 @@ function sourceReader(
         expect(args).toEqual(["demo-work", "s1"]);
         return [{ printVersion: 1 }];
       }
+      if (sql.includes("app.work_export_print_fields(")) {
+        expect(args).toEqual(["demo-work", outcome === "submitted" ? "s1" : null]);
+        return [{ title: "Demo", mentor: null }];
+      }
       // A submitted work prints the time of its stored version.
       if (sql.includes("app.read_work_export(")) return [stored()];
       if (sql.includes("app.work_chosen_citation_style("))
@@ -127,6 +131,7 @@ it("uses the owner's assignment profile for saved and submitted work", async () 
     faculty: { profileId: "agr-diplomski" },
     citationStyle: "apa",
     workCitationStyle: { id: null, family: "ieee", confirmed: true },
+    fields: { title: "Demo", mentor: null },
   });
 });
 
@@ -194,6 +199,7 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       citationStyle: "fpzg",
       workCitationStyle: { id: null, family: null, confirmed: false },
       printVersion: 1,
+      fields: { title: "Demo", mentor: null },
     };
   });
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -246,6 +252,9 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
   }
 });
 
+/** What the fields "title" and "mentor" of the text print for the work of teacherReader. */
+const FIELDS = { title: "Ogledni naslov polja", mentor: "Demo Mentor" };
+
 /** The teacher of the assignment, whom only app.read_work_export knows; `stored` is its row. */
 function teacherReader(
   stored: Record<string, unknown>,
@@ -285,6 +294,7 @@ function teacherReader(
         },
       ];
     if (sql.includes("app.work_export_print_version(")) return [{ printVersion: 1 }];
+    if (sql.includes("app.work_export_print_fields(")) return [FIELDS];
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: after, style, printVersion: 1 }];
     if (sql.includes("app.work_citation_style(")) return [{ style }];
@@ -317,6 +327,7 @@ it("gives the teacher the stored version, without a name", async () => {
     citationStyle: "apa",
     workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
+    fields: FIELDS,
     savedAt: "2026-12-01T10:00:00.000Z",
   });
 });
@@ -348,7 +359,7 @@ it("prints the stored time of a submitted work on every day, and none while name
   const dated = JSON.stringify({
     nodes: [
       {
-        children: [{ field: "date", type: "field" }],
+        children: ["date", "title", "mentor"].map((field) => ({ field, type: "field" })),
         id: "00000000-0000-4000-8000-000000000001",
         type: "paragraph",
       },
@@ -376,13 +387,17 @@ it("prints the stored time of a submitted work on every day, and none while name
   };
   vi.useFakeTimers({ toFake: ["Date"] });
   try {
-    for (const day of ["2027-03-01T08:00:00.000Z", "2027-04-15T08:00:00.000Z"])
-      expect(await printed(day)).toContain("1. 12. 2026.");
+    for (const day of ["2027-03-01T08:00:00.000Z", "2027-04-15T08:00:00.000Z"]) {
+      const shown = await printed(day);
+      for (const value of ["1. 12. 2026.", FIELDS.title, FIELDS.mentor])
+        expect(shown).toContain(value);
+    }
     // A label stands for the work exactly while the names are withheld.
     const labels = { "0c8a5a52-6f0e-4c57-9d0e-3c1f5f6f7a81": "demo-work" };
     current = teacherReader(stored(dated), { labels }).read;
     const hidden = await printed("2027-03-01T08:00:00.000Z");
-    expect(hidden).not.toContain("1. 12. 2026.");
+    for (const value of ["1. 12. 2026.", FIELDS.title, FIELDS.mentor])
+      expect(hidden).not.toContain(value);
     expect(hidden).not.toContain("1. 3. 2027.");
   } finally {
     vi.useRealTimers();
@@ -415,6 +430,7 @@ function ownerReader(storedBody: string) {
     citationStyle: "fpzg" as const,
     workCitationStyle: { id: null, family: null, confirmed: false },
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
   });
   return readPdfSource(withRefs(withActor), format);
 }
@@ -518,6 +534,7 @@ it("lists the uncited sources the student picked, on a route of its own (ED-POB-
           citationStyle: "apa",
           workCitationStyle: { id: null, family: null, confirmed: false },
           printVersion: 1,
+          fields: { title: "Demo", mentor: null },
         },
   );
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -579,6 +596,7 @@ it("keeps or leaves out the marker colors of the PDF on the choice route (ED-POB
     faculty: null,
     citationStyle: "apa",
     printVersion: 1,
+    fields: { title: "Demo", mentor: null },
     workCitationStyle: { id: null, family: null, confirmed: false },
   }));
   const convert = vi.fn(async (_docx: Buffer) => PDF);
@@ -625,6 +643,7 @@ it("keeps the hash of a PDF issued from the submitted text, and only of that (R-
     faculty: null,
     citationStyle: "fpzg",
     workCitationStyle: { id: null, family: null, confirmed: false },
+    fields: { title: "Demo", mentor: null },
     printVersion: 1,
   } as const;
   const read = vi.fn(async (token: string): Promise<PdfSource> => {

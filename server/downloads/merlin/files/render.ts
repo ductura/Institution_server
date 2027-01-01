@@ -30,6 +30,7 @@ import {
 import {
   nfcInParts,
   type PrintedStyleId,
+  type WorkFields,
   type RichDocument,
   type VersionedDocument,
 } from "../../../domain/index.ts";
@@ -71,6 +72,8 @@ export type WorkFilesInput = {
   readonly citationStyle: PrintedStyleId;
   /** When the work was handed in, an ISO instant: what a date field prints (v5 §2.32). */
   readonly submittedAt?: string;
+  /** What the fields "title" and "mentor" print, of the same submission. */
+  readonly fields?: WorkFields;
 };
 
 const FONT_BYTES = Buffer.from(DOCUMENT_FONT_BASE64, "base64");
@@ -647,7 +650,10 @@ const noticeOf = (text: string): ExportBlock[] => [
 ];
 
 async function renderFiles(input: WorkFilesInput): Promise<WorkFiles> {
-  const facts: PrintedFacts = input.submittedAt === undefined ? {} : { savedAt: input.submittedAt };
+  const facts: PrintedFacts = {
+    ...(input.submittedAt === undefined ? {} : { savedAt: input.submittedAt }),
+    ...input.fields,
+  };
   const modelOf = (labels: ExportLabels, pageCount?: number) =>
     exportModelOf(input.document, labels, input.citationStyle, {
       ...facts,

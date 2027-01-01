@@ -10,6 +10,7 @@ import {
   type ExportCitations,
   type ExportSnapshot,
   type RichDocument,
+  type WorkFields,
 } from "../../domain/index.ts";
 import { abbreviationList, type Abbreviation } from "./abbreviation-list.ts";
 import { captionLists, type CaptionListKind } from "./caption-lists.ts";
@@ -36,6 +37,8 @@ export type WorkDocxInput = {
   readonly citations: ExportCitations;
   /** ED-POB-115: "none" leaves out the colors of the marker. */
   readonly highlights?: "none";
+  /** What the fields "title" and "mentor" print, from the reader of the export's format. */
+  readonly fields?: WorkFields;
   /**
    * ED-POB-58: the comments to print in Word at their places. They are not in the snapshot, which
    * names the text: with them the same snapshotSha256 may come with other bytes.
@@ -95,6 +98,7 @@ export function freezeWorkSnapshot(
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
     citations: input.citations,
     ...(input.highlights === undefined ? {} : { highlights: input.highlights }),
+    ...(input.fields === undefined ? {} : { fields: input.fields }),
   });
   return { status: "frozen", snapshot };
 }
@@ -219,7 +223,10 @@ function renderFrozen(
     citationsOf(snapshot),
     snapshot.pageSetup.layout,
     // The stored time of the version, back from the end of the snapshot's life.
-    facts ?? { savedAt: new Date(Date.parse(snapshot.expiresAt) - SNAPSHOT_TTL_MS).toISOString() },
+    facts ?? {
+      savedAt: new Date(Date.parse(snapshot.expiresAt) - SNAPSHOT_TTL_MS).toISOString(),
+      ...snapshot.fields,
+    },
   );
   const model = comments ? placeComments(plain, document, comments) : plain;
   return {

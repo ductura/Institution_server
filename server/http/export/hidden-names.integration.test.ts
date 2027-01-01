@@ -1,6 +1,6 @@
 // What every export of a work prints for a teacher, over one fake database: while the names are
-// shown the field "date" gives the day the work was handed in, and while they are withheld no
-// export gives that day, the name of the student or the id of the work. One list of exports, so
+// shown the fields give the day the work was handed in, its title and its mentor, and while they are
+// withheld no export gives any of them, the name of the student or the id of the work. One list of exports, so
 // a new one is added here and held to the same. Every value is invented.
 import { expect, it } from "vitest";
 
@@ -35,6 +35,9 @@ const LABEL = "0c8a5a52-6f0e-4c57-9d0e-3c1f5f6f7a81";
 const STUDENT = "00000000-0000-4000-8000-0000000000e1";
 const SAVED = "2026-12-01T10:00:00.000Z";
 const DAY = "1. 12. 2026.";
+const FIELDS = { title: "Ogledni naslov polja", mentor: "Ogledni Mentor" };
+/** What the fields of the text print while the names are shown. */
+const PRINTED = [DAY, FIELDS.title, FIELDS.mentor];
 const TEXT = "Ogledni odlomak rada.";
 /** In the canonical order of the keys, which the package checks. */
 const BODY = JSON.stringify({
@@ -43,6 +46,8 @@ const BODY = JSON.stringify({
       children: [
         { marks: [], text: TEXT, type: "text" },
         { field: "date", type: "field" },
+        { field: "title", type: "field" },
+        { field: "mentor", type: "field" },
       ],
       id: "00000000-0000-4000-8000-000000000001",
       type: "paragraph",
@@ -52,7 +57,7 @@ const BODY = JSON.stringify({
   sources: [],
 });
 /** What may say whose work it is. */
-const IDENTIFYING = [DAY, "2026-12-01", "Ogledna", "Studentica", WORK, STUDENT];
+const IDENTIFYING = [...PRINTED, "2026-12-01", "Ogledna", "Studentica", WORK, STUDENT];
 
 /** The submitted work of one student, as the database gives it to the teacher of the assignment. */
 function database(withheld: boolean): WithActor {
@@ -82,6 +87,7 @@ function database(withheld: boolean): WithActor {
         },
       ];
     if (sql.includes("app.work_export_print_version(")) return [{ printVersion: 1 }];
+    if (sql.includes("app.work_export_print_fields(")) return [FIELDS];
     if (sql.includes("app.work_submission_citation_styles("))
       return [{ assignmentId: ASSIGNMENT, submissionId: "s1", style: "apa", printVersion: 1 }];
     if (sql.includes("app.work_chosen_citation_style("))
@@ -112,7 +118,7 @@ async function packageOf(withheld: boolean): Promise<string> {
       submitted: true,
       revision: 3,
       body: BODY,
-      submission: { requestedMinute: SAVED, citationStyle: "apa", printVersion: 1 },
+      submission: { requestedMinute: SAVED, citationStyle: "apa", printVersion: 1, fields: FIELDS },
     },
   };
   const submission = {
@@ -212,11 +218,14 @@ async function exportsOf(withheld: boolean): Promise<Map<string, string>> {
   }
 }
 
-it("gives the day in every export while the names are shown", async () => {
+it("gives the day, the title and the mentor in every export while the names are shown", async () => {
   for (const [name, text] of await exportsOf(false)) {
     expect(text.includes(TEXT), name).toBe(true);
-    // The plain text knows no day at all.
-    expect(text.includes(DAY), name).toBe(name !== "text");
+    // The plain text knows none of them.
+    expect(
+      PRINTED.filter((value) => text.includes(value)),
+      name,
+    ).toEqual(name === "text" ? [] : PRINTED);
   }
 });
 

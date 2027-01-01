@@ -240,7 +240,7 @@ describe("document/format-v5.json", () => {
       layoutBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
       hardBreakBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
       fieldBlocks: ["paragraph", "heading", "bulletItem", "orderedItem", "quote"],
-      fieldKinds: ["date", "chapter", "pageCount", "wordCount"],
+      fieldKinds: ["date", "chapter", "pageCount", "wordCount", "title", "mentor"],
       layoutNumbers: {
         lineSpacing: { min: 50, max: 500 },
         spaceBefore: { min: 0, max: 2880 },

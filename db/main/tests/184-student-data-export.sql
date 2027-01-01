@@ -82,6 +82,7 @@ SELECT is(
   || 'app.worker_own_student_data_export_evidence(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_keys(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_pictures(uuid) ductus_identity true true, '
+  || 'app.worker_own_student_data_export_print_fields(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_research_attachments(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_submission_documents(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_team_works(uuid) ductus_evidence true true, '
@@ -152,7 +153,9 @@ SELECT bag_eq(
         'ductus_worker app.worker_own_student_data_export_drawings(uuid)',
         'ductus_worker app.worker_own_student_data_export_research_attachments(uuid)',
         'ductus_worker app.worker_own_student_data_export_versions(uuid,bigint)',
-        'ductus_evidence app.worker_own_student_data_export_versions(uuid,bigint)'],
+        'ductus_evidence app.worker_own_student_data_export_versions(uuid,bigint)',
+        -- 578-work-print-fields.sql: the title and the mentor in the same texts.
+        'ductus_worker app.worker_own_student_data_export_print_fields(uuid)'],
   'the web role runs the four RPCs, the worker its three steps, nobody else anything');
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),

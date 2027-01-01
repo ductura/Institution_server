@@ -9,6 +9,7 @@ export {
   type ExportSnapshotInput,
   type PageSetup,
   type UncitedSources,
+  type WorkFields,
 } from "./export-snapshot.ts";
 // NF-PORTFELJ: the files of the student's process portfolio and their offline check.
 export {

@@ -212,7 +212,7 @@ export function validateRichDocument(
     version,
   );
   const cover = Object.hasOwn(doc, "cover") ? validateCover(doc.cover, errors) : null;
-  // v5 §2.24: in v4 the field is UNKNOWN_FIELD above.
+  // v5 §2.32: in v4 the field is UNKNOWN_FIELD above.
   const paragraphStyles =
     fields.has("paragraphStyles") && Object.hasOwn(doc, "paragraphStyles")
       ? validateParagraphStyles(doc.paragraphStyles, errors)

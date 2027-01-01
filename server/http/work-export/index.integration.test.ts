@@ -73,6 +73,7 @@ async function serve(answer: object[] | Error, plan: Plan = { status: "not_found
       citationStyle: "fpzg" as const,
       workCitationStyle: { id: null, family: null, confirmed: false },
       printVersion: 1,
+      fields: { title: "Demo", mentor: null },
     }),
   ] as const;
   running = await startServer({

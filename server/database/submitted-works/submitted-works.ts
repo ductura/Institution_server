@@ -8,7 +8,7 @@
 // the same transaction. Nothing else is written. A row this reader cannot
 // vouch for throws, so the caller answers 503 and never a partial roster.
 // Rows become camelCase only here (docs/CODE_STYLE.md §9).
-import type { PrintedStyleId } from "../../domain/index.ts";
+import type { PrintedStyleId, WorkFields } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 import {
   readSubmittedRevisionStyles,
@@ -41,6 +41,8 @@ export type SubmittedWorkSource = {
       readonly citationStyle: PrintedStyleId;
       /** The version of our printing it was made under (DAN-1684); null when none is known. */
       readonly printVersion: PrintVersion;
+      /** What the fields "title" and "mentor" of the text print. */
+      readonly fields: WorkFields;
     } | null;
   } | null;
 };

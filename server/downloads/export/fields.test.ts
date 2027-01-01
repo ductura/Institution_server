@@ -2,10 +2,12 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
-import { freezeExportSnapshot } from "../../domain/index.ts";
+import { canonicalizeJcs, freezeExportSnapshot, type WorkFields } from "../../domain/index.ts";
 import { renderWorkFiles } from "../merlin/files/index.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
 import { renderOdt } from "./odt.ts";
+import { renderWorkDocx } from "./work-docx.ts";
+import { renderWorkOdt } from "./work-odt.ts";
 
 const LABELS: ExportLabels = {
   listing: "Ispis",
@@ -70,13 +72,18 @@ const DOCUMENT = {
     block(2, "heading", [text("Uvod "), field("date")], { level: 1 }),
     block(3, "paragraph", [text("Dan "), field("date"), text(" u "), field("chapter")]),
     block(4, "paragraph", [field("wordCount"), text(" od "), field("pageCount")]),
+    block(5, "paragraph", [field("title"), text(" "), field("mentor")]),
   ],
 } as unknown as Parameters<typeof buildExportModel>[0];
 
+const FIELDS = { title: "Ogledna tema <1>", mentor: "Demo Mentor" };
 // 23:30 UTC on the last day of the year is already the new year in Zagreb.
 const SAVED_AT = "2026-12-31T23:30:00.000Z";
 const model = () =>
-  buildExportModel(DOCUMENT, LABELS, { kind: "legacy" }, undefined, { savedAt: SAVED_AT });
+  buildExportModel(DOCUMENT, LABELS, { kind: "legacy" }, undefined, {
+    savedAt: SAVED_AT,
+    ...FIELDS,
+  });
 const runsOfBlock = (index: number) => {
   const shown = model().blocks[index]!;
   return "runs" in shown ? shown.runs.map((run) => run.text) : [];
@@ -109,6 +116,7 @@ describe("fields in an export (§2.32)", () => {
       labels: merlinHr.exportLabels,
       citationStyle: "fpzg" as const,
       submittedAt: SAVED_AT,
+      fields: FIELDS,
     };
     const { pdf, docx } = await renderWorkFiles(input);
     const file = await getDocumentProxy(Uint8Array.from(pdf));
@@ -116,6 +124,62 @@ describe("fields in an export (§2.32)", () => {
     // "5 od N", where N is the number of pages of the file itself.
     expect(text.replace(/\s+/gu, " ")).toContain(`5 od ${file.numPages}`);
     expect(entries(docx).get("word/document.xml")).toContain("1. 1. 2027.");
+    expect(entries(docx).get("word/document.xml")).toContain("Ogledna tema &lt;1&gt;");
+  });
+
+  it("prints the title and the mentor, and nothing for a value that is not known", () => {
+    expect(runsOfBlock(4)).toEqual(["Ogledna tema <1>", " ", "Demo Mentor"]);
+    const without = buildExportModel(DOCUMENT, LABELS, { kind: "legacy" }).blocks[4]!;
+    expect("runs" in without && without.runs.map((run) => run.text)).toEqual(["", " ", ""]);
+  });
+
+  // The whole way of an export of the work, from the reader's values to the file.
+  it.each([
+    ["Word", renderWorkDocx, "word/document.xml"],
+    ["ODT", renderWorkOdt, "content.xml"],
+  ] as const)("reaches the %s file of a work", (_, render, part) => {
+    const printed = (fields?: WorkFields, dateHidden?: true) => {
+      const file = render({
+        body: canonicalizeJcs(DOCUMENT as never),
+        revision: 1,
+        savedAt: SAVED_AT,
+        labels: merlinHr.exportLabels,
+        citations: { kind: "styled", style: "apa" },
+        ...(fields && { fields }),
+        ...(dateHidden && { dateHidden }),
+      });
+      if (file.status !== "rendered") throw new Error(file.status);
+      return entries(file.bytes).get(part)!;
+    };
+    for (const value of ["Ogledna tema &lt;1&gt;", "Demo Mentor"]) {
+      expect(printed(FIELDS)).toContain(value);
+      expect(printed()).not.toContain(value);
+      // While the names are withheld a field prints nothing of the work.
+      expect(printed(FIELDS, true)).not.toContain(value);
+    }
+    expect(printed({ ...FIELDS, mentor: null })).toContain("Ogledna tema");
+  });
+
+  it("is in the snapshot only with the values the text asks for", () => {
+    const frozen = (nodes: object[], fields?: WorkFields) =>
+      freezeExportSnapshot({
+        document: { ...(DOCUMENT as object), nodes } as never,
+        versionId: "demo-v1",
+        kind: "saved",
+        cover: COVER,
+        pageSetup: { widthTwips: 11906, heightTwips: 16838, marginTwips: 1418 },
+        expiresAt: SAVED_AT,
+        citations: { kind: "legacy" },
+        ...(fields && { fields }),
+      });
+    const plain = [block(1, "paragraph", [field("date")])];
+    expect(frozen(plain, FIELDS)).toEqual(frozen(plain));
+    expect(frozen([block(1, "paragraph", [field("mentor")])], FIELDS)).toMatchObject({
+      fields: { mentor: "Demo Mentor" },
+    });
+    expect(frozen([block(1, "paragraph", [field("title")])], FIELDS)).toHaveProperty("fields", {
+      title: FIELDS.title,
+    });
   });
 
   it("is named by the snapshot only for a work that has one", () => {

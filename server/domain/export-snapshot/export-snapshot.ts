@@ -74,6 +74,12 @@ export type ExportCitations =
 /** Every uncited source of the document, or the ones with these ids. */
 export type UncitedSources = "all" | readonly string[];
 
+/**
+ * What the fields "title" and "mentor" of a work print (v5 §2.32), as the database gives them for
+ * the submission the print follows, or for now; mentor null: no name is known.
+ */
+export type WorkFields = { readonly title: string; readonly mentor: string | null };
+
 type SnapshotFacts = {
   document: RichDocument;
   versionId: string;
@@ -87,6 +93,8 @@ export type ExportSnapshotInput = SnapshotFacts & {
   citations: ExportCitations;
   /** ED-POB-115: "none" prints the text without the colors of the marker; as written when absent. */
   highlights?: "none";
+  /** What the fields of the work print; without it a "title" and a "mentor" are empty. */
+  fields?: WorkFields;
 };
 
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
@@ -108,6 +116,8 @@ type SnapshotPayload = SnapshotFacts & {
   uncitedSources?: string[];
   /** Stands only when the student asked for no marker colors and the text has one. */
   highlights?: "none";
+  /** Only the values the text asks for, so every other export keeps its bytes. */
+  fields?: Partial<WorkFields>;
 };
 
 export type ExportSnapshot = DeepReadonly<SnapshotPayload> & {
@@ -247,6 +257,21 @@ function hasHighlight(value: unknown): boolean {
   );
 }
 
+/** Of the known values the ones a field of the document prints; undefined without any. */
+function usedFields(document: RichDocument, known: WorkFields | undefined) {
+  if (known === undefined) return undefined;
+  const asks = (value: unknown, name: string): boolean =>
+    value !== null &&
+    typeof value === "object" &&
+    (("type" in value && value.type === "field" && "field" in value && value.field === name) ||
+      Object.values(value).some((child) => asks(child, name)));
+  const used = {
+    ...(asks(document.nodes, "title") ? { title: known.title } : {}),
+    ...(asks(document.nodes, "mentor") ? { mentor: known.mentor } : {}),
+  };
+  return Object.keys(used).length === 0 ? undefined : used;
+}
+
 /** Capture an already selected revision and the export parameters as plain JSON. */
 export function freezeExportSnapshot({
   document,
@@ -257,6 +282,7 @@ export function freezeExportSnapshot({
   expiresAt,
   citations,
   highlights,
+  fields,
 }: ExportSnapshotInput): ExportSnapshot {
   const uncitedSources = listedUncited(document, citations);
   // Without citations and literature the style changes nothing, so the fingerprint does not depend on it.
@@ -264,6 +290,7 @@ export function freezeExportSnapshot({
     citations.kind === "styled" && (hasCitations(document) || uncitedSources.length > 0)
       ? citations.style
       : undefined;
+  const printedFields = usedFields(document, fields);
   const canonicalJson = canonicalizeJcs({
     document,
     versionId,
@@ -280,6 +307,7 @@ export function freezeExportSnapshot({
     ...(uncitedSources.length === 0 ? {} : { uncitedSources }),
     // Likewise: nothing changes for a text without marker colors.
     ...(highlights === "none" && hasHighlight(document) ? { highlights } : {}),
+    ...(printedFields === undefined ? {} : { fields: printedFields }),
   } satisfies SnapshotPayload);
   // Decode our own JSON to detach the snapshot from every caller-owned object.
   const payload = JSON.parse(canonicalJson) as SnapshotPayload;

@@ -9,6 +9,7 @@ import {
   type ExportCitations,
   type ExportCover,
   type ExportSnapshot,
+  type WorkFields,
 } from "../../../domain/index.ts";
 
 import {
@@ -43,6 +44,8 @@ export async function freezePdfSource(source: {
   readonly citations: ExportCitations;
   /** ED-POB-115: "none" leaves out the colors of the marker. */
   readonly highlights?: "none";
+  /** What the fields "title" and "mentor" print, from the reader of the export's format. */
+  readonly fields?: WorkFields;
 }): Promise<ExportSnapshot | null> {
   let document: RichDocument;
   let versionId: string;
@@ -78,6 +81,7 @@ export async function freezePdfSource(source: {
     expiresAt: source.expiresAt,
     citations: source.citations,
     ...(source.highlights === undefined ? {} : { highlights: source.highlights }),
+    ...(source.fields === undefined ? {} : { fields: source.fields }),
   });
 }
 

@@ -80,7 +80,12 @@ it("gives the style of the submission of the printed revision, and none once ano
   await change("apa", "ieee", "1 hour");
   const first = await stylesFor("vesna");
   expect(first).toEqual([
-    { requestedMinute: expect.any(String), citationStyle: "apa", printVersion: 1 },
+    {
+      requestedMinute: expect.any(String),
+      citationStyle: "apa",
+      printVersion: 1,
+      fields: { title: "Z1", mentor: null },
+    },
   ]);
   expect(first[0]!.requestedMinute).toMatch(/:00\.000Z$/u);
   // Neither another teacher nor the student reads the list of the class.
@@ -119,6 +124,8 @@ it("prints the package of a defended thesis in the style it was submitted in", a
     status: "found",
     revision: 1,
     citationStyle: "vancouver",
+    // Marko mentors the thesis; the fixture gives him no name.
+    fields: { title: "ZM1", mentor: null },
   });
   // ED-NOV-02-SRV: the second version reads the record of the same student in the same transaction.
   const second = createRepositoryPackageSecondReader(withActor);

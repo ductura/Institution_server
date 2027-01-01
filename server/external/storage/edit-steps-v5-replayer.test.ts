@@ -1174,7 +1174,7 @@ describe("a field (§2.32)", () => {
   const children = (state: EditStepsV4Document) =>
     (canonicalOf(state).nodes[0] as { children: unknown[] }).children;
 
-  it.each(["date", "chapter", "pageCount", "wordCount"])(
+  it.each(["date", "chapter", "pageCount", "wordCount", "title", "mentor"])(
     "%s goes in, loads again and is a removed range with its own hash",
     (field) => {
       const atom = { type: "field", field };

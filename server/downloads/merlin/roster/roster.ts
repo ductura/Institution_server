@@ -115,8 +115,8 @@ async function filesOf(
     student: cover,
     labels,
     citationStyle: work.submission.citationStyle,
-    // The time of a submission may say whose work it is: not printed while names are withheld.
-    ...(!withheld && { submittedAt: requestedMinute }),
+    // The time and the topic of a submission may say whose work it is: not printed while names are withheld.
+    ...(!withheld && { submittedAt: requestedMinute, fields: work.submission.fields }),
   });
 }
 

@@ -76,15 +76,16 @@ export const createWorkPdfChoiceRoute = (...deps: PdfDeps): Route =>
     ...deps,
   );
 
-/** The time a PDF prints; undefined: the snapshot's own, the moment a draft was asked for. */
-function printedTime({
+/** What the fields of a PDF print; undefined: the snapshot's own, with the time a draft was asked for. */
+function printedFacts({
   kind,
   savedAt,
   dateHidden,
+  fields,
 }: Extract<PdfSource, { status: "found" }>): PrintedFacts | undefined {
   if (dateHidden) return {};
-  if (savedAt !== undefined) return { savedAt };
-  return kind === "submitted" ? {} : undefined;
+  if (savedAt !== undefined) return { savedAt, ...fields };
+  return kind === "submitted" ? { ...fields } : undefined;
 }
 
 type PdfChoice = {
@@ -144,7 +145,7 @@ function pdfRoute(
           convert,
           undefined,
           images?.(token, document),
-          printedTime(source),
+          printedFacts(source),
         );
         if (source.kind === "submitted" && issued !== undefined) {
           const content = source.hash ?? createHash("sha256").update(source.body).digest("hex");
