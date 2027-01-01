@@ -154,7 +154,16 @@ const teacherPublication = ({
   feedback,
   replaces,
   publishedAt,
-}: Assessment) => ({ id, rubricVersion, selectedLevels, feedback, replaces, publishedAt });
+  criterionExplanations,
+}: Assessment) => ({
+  id,
+  rubricVersion,
+  selectedLevels,
+  feedback,
+  replaces,
+  publishedAt,
+  ...(criterionExplanations === undefined ? {} : { criterionExplanations }),
+});
 
 /** One work of a graded, submitted assignment that the account teaches; appends a correction. */
 function publishAssessment(
@@ -165,6 +174,9 @@ function publishAssessment(
   levels: readonly { criterionId: string; level: 0 | 1 | 2 }[],
   feedback: string | null,
   expectedPublicationId?: string | null,
+  // OC-8: the texts for single criteria, and whether a criterion without a level is refused.
+  explanations: NonNullable<Assessment["criterionExplanations"]> = [],
+  allAssessed = false,
 ): AssessmentOutcome {
   const work = state.works.find((w) => w.documentId === documentId);
   const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
@@ -178,15 +190,27 @@ function publishAssessment(
   }
   const { version, ids } = latestRubricIds(state, assignment.id);
   const byId = new Map(levels.map(({ criterionId, level }) => [criterionId, level]));
+  const texts = new Map(explanations.map((entry) => [entry.criterionId, entry]));
   if (
     byId.size !== levels.length ||
     [...byId.keys()].some((id) => !ids.includes(id)) ||
-    (byId.size === 0 && feedback === null) ||
+    texts.size !== explanations.length ||
+    explanations.some(
+      ({ criterionId, explanation, notApplicable }) =>
+        !ids.includes(criterionId) ||
+        badFeedback(explanation) ||
+        (notApplicable && byId.has(criterionId)),
+    ) ||
+    (byId.size === 0 && feedback === null && texts.size === 0) ||
     badFeedback(feedback)
   ) {
     return { error: "invalid_input" };
   }
   if (work.state !== "submitted" || rubricVersion !== version) return { error: "conflict" };
+  if (allAssessed && ids.some((id) => !byId.has(id) && texts.get(id)?.notApplicable !== true)) {
+    return { error: "invalid_input" };
+  }
+  const criterionExplanations = ids.flatMap((id) => texts.get(id) ?? []);
   const selectedLevels = ids.flatMap((criterionId) => {
     const level = byId.get(criterionId);
     return level === undefined ? [] : [{ criterionId, level }];
@@ -198,7 +222,8 @@ function publishAssessment(
     latest !== undefined &&
     latest.rubricVersion === version &&
     latest.feedback === feedback &&
-    JSON.stringify(latest.selectedLevels) === JSON.stringify(selectedLevels)
+    JSON.stringify(latest.selectedLevels) === JSON.stringify(selectedLevels) &&
+    JSON.stringify(latest.criterionExplanations ?? []) === JSON.stringify(criterionExplanations)
   ) {
     return { publication: teacherPublication(latest), created: false };
   }
@@ -213,6 +238,7 @@ function publishAssessment(
     feedback,
     replaces: latest?.id ?? null,
     publishedAt: new Date().toISOString(),
+    ...(criterionExplanations.length === 0 ? {} : { criterionExplanations }),
   };
   rows.set(documentId, [
     ...chain,
@@ -524,6 +550,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
         body.rubricVersion,
         body.selectedLevels,
         body.feedback,
+        body.criterionExplanations ?? [],
       ],
     );
     if (key.use === "other") return { error: "conflict" };
@@ -532,11 +559,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
         ({ id }) => id === key.outcomeId,
       );
       if (first === undefined) return { error: "unavailable" };
-      const { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt } = first;
-      return {
-        status: 200,
-        body: { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt },
-      };
+      return { status: 200, body: teacherPublication(first) };
     }
     if (submissionChanged(state, params.documentId, body.expectedSubmissionId))
       return { error: "conflict" };
@@ -548,6 +571,8 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       body.selectedLevels,
       body.feedback,
       body.expectedPublicationId,
+      body.criterionExplanations,
+      body.unassessedConfirmed === false,
     );
     if ("error" in outcome) return { error: outcome.error };
     key.remember(outcome.publication.id);
