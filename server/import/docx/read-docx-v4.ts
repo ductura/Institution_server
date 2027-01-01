@@ -96,9 +96,17 @@ export function readDocxV4(
     sourceId,
     lines,
   );
+  return finishRead(converted, withLists ? 5 : 4, found);
+}
+
+/** The document of what the converter gave, checked and bounded; the ODT reader ends with it too. */
+export function finishRead(
+  converted: ReturnType<typeof convertDocumentV4>,
+  schemaVersion: 4 | 5,
+  images: readonly ExtractedImage[],
+): DocxReadV4 {
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
-  const schemaVersion = withLists ? 5 : 4;
   const checked = validateRichDocument(
     {
       schemaVersion,
@@ -126,6 +134,6 @@ export function readDocxV4(
     omitted: converted.omitted,
     formattingOmitted: converted.formattingOmitted,
     comments: converted.comments,
-    images: found,
+    images,
   };
 }

@@ -30,8 +30,8 @@ Razlike prema v1:
 | `traces` uz `odt`      | —                             | obvezan, može biti `[]`                                            |
 | `importKind` uz `odt`  | —                             | samo `file-upload`                                                 |
 | `savedAt`              | samo `cloud-version` + `docx` | isto                                                               |
-| `contentSchemaVersion` | —                             | `4` ili `5` uz `docx`, `2` uz `pdf` i `odt` (§5)                   |
-| `omitted`              | —                             | uz `docx` obvezan, može biti `[]`; uz `pdf` i `odt` zabranjen (§5) |
+| `contentSchemaVersion` | —                             | `4` ili `5` uz `docx`, `2` uz `pdf`, `2` ili `5` uz `odt` (§5)     |
+| `omitted`              | —                             | uz `docx` i `odt` v5 obvezan, može biti `[]`; inače zabranjen (§5) |
 
 Element traga je isti kao u v1: `{traceKind, count}`, `count ≥ 1`, najviše tri elementa, svaka vrsta jednom, kanonskim redom. Kanonski oblik, red ključeva i tri hasha računaju se kao u v1.
 
@@ -76,9 +76,9 @@ Zadatak UVOZ-DOCX-FUSNOTE-SRV. Vlasnik je odobrio: (a) novu aditivnu rutu uvoza 
 
 ### 5.1 Manifest
 
-- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` ili `5` za DOCX, `2` za PDF i ODT. `5` daju samo pregledi s popisima `work.imports.preview-lists.post` (ED-POB-120-SRV) i `work.imports.review.post` (UVOZ-PREGLED-BEZ-SLIKA-SRV); oni se ne spremaju, a dodavanje u rad (`append-v4.ts`) i dalje prima samo `4`. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
+- `contentSchemaVersion` imenuje verziju dokumenta čiji JCS hashira `contentSha256`: `4` ili `5` za DOCX, `2` za PDF, `2` ili `5` za ODT. `5` daju samo pregledi s popisima `work.imports.preview-lists.post` (ED-POB-120-SRV) i `work.imports.review.post` (UVOZ-PREGLED-BEZ-SLIKA-SRV) te njihovi nasljednici; ODT kao `5` čita samo `work.imports.review-odt.post` (ED-POB-114-SRV, 116, 117). Ti pregledi se ne spremaju, a dodavanje u rad (`append-v4.ts`) i dalje prima samo `4`. Isti DOCX u v1 i v2 ima različit `contentSha256`, jer je sadržaj drugi dokument.
 - `omitted` je popis `{omittedKind, count}`, `count ≥ 1`, svaka vrsta najviše jednom, kanonskim redom (redoslijed kodnih jedinica, kao JCS): `comment`, `endnote`, `equation`, `field`, `footnote`, `headerFooter`, `image`, `table`, `textBox`. Samo vrsta i broj: nikad tekst, autor, datum ni naziv datoteke (M1, M15, K8, D-292).
-- Uz `pdf` i `odt` ključa `omitted` nema, jer njihovi čitači ništa ne broje. Prazan popis značio bi „ništa nije izostavljeno”, a to nitko nije provjerio.
+- Uz `pdf` i `odt` sa sadržajem v2 ključa `omitted` nema, jer ti čitači ništa ne broje; uz `odt` sa sadržajem v5 obvezan je kao uz `docx`. Prazan popis značio bi „ništa nije izostavljeno”, a to nitko nije provjerio.
 - B3: poslužitelj popis računa sam; razlika daje novi kod `OMITTED_MISMATCH` (popis `IMPORT_MANIFEST_V2_REJECT_CODES`). Kodovi v1 se ne mijenjaju.
 - Golden vektori SRV strane su u `server/contracts/import/golden-vectors/import-manifest-v2.json` (računati Pythonom, izvan koda pod testom). Ductusova strana je zaseban zadatak.
 
