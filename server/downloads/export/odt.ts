@@ -8,6 +8,7 @@ import type { TableLines } from "../../domain/index.ts";
 import { odtList, ownHeading, type CaptionList } from "./caption-lists.ts";
 import { seqName, type Sequence } from "./docx-fields.ts";
 import { cellPlacesOf, type CellPlace } from "./table-align.ts";
+import { sectionPlan } from "./docx-sections.ts";
 import { drawnLinesOf, gridOf, textsUnder, type DrawnLines } from "./docx-table.ts";
 import {
   justifiedBlocks,
@@ -25,6 +26,7 @@ import {
   runFormatProps,
   underlineProps,
 } from "./odt-format.ts";
+import { sectionPages, type SectionPages } from "./odt-sections.ts";
 import { tableFitOf } from "./table-fit.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
@@ -208,6 +210,8 @@ type ParagraphOptions = {
   /** The page style this paragraph starts, so a change of orientation starts a page. */
   readonly master?: string;
   readonly breakBefore?: boolean;
+  /** The number of the page this paragraph starts (v5 §2.22). */
+  readonly pageNumber?: number;
   /** The paragraph turns off the page break of its style, unless it starts a page anyway. */
   readonly noBreak?: boolean;
   readonly props?: string;
@@ -217,7 +221,9 @@ type ParagraphOptions = {
 function paragraphStyle(ctx: Context, o: ParagraphOptions): string | undefined {
   const { master, breakBefore, noBreak, parent } = o;
   const auto = noBreak && !breakBefore && master === undefined ? ' fo:break-before="auto"' : "";
-  const props = auto === "" ? o.props : auto + (o.props ?? "");
+  const number = o.pageNumber === undefined ? "" : ` style:page-number="${o.pageNumber}"`;
+  const own = auto + number;
+  const props = own === "" ? o.props : own + (o.props ?? "");
   if (master === undefined && !breakBefore && props === undefined) return parent;
   const key = JSON.stringify([parent ?? "", master ?? "", breakBefore ?? false, props ?? ""]);
   return ctx.paragraphs.get(
@@ -275,7 +281,7 @@ const plainRun = (text: string, bold = false): ExportRun => ({
 });
 
 /** The first paragraph of a block carries the page style or the page break it needs. */
-type Lead = { master?: string; breakBefore?: boolean };
+type Lead = { master?: string; breakBefore?: boolean; pageNumber?: number };
 
 function tableCell(
   ctx: Context,
@@ -686,7 +692,7 @@ function textDefaults(page: PageSetup): { face: string; style: string } {
   return { face, style };
 }
 
-function stylesXml(page: PageSetup, named: string): string {
+function stylesXml(page: PageSetup, named: string, sections?: SectionPages): string {
   const defaults = textDefaults(page);
   const heading = (n: number) =>
     `<style:style style:name="Heading_20_${n}" style:display-name="Heading ${n}" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:keep-with-next="always"/><style:text-properties fo:font-size="${(36 - n * 4) / 2}pt" fo:font-weight="bold"/></style:style>`;
@@ -703,8 +709,8 @@ function stylesXml(page: PageSetup, named: string): string {
     '<style:style style:name="Preformatted_20_Text" style:display-name="Preformatted Text" style:family="paragraph" style:parent-style-name="Standard" style:class="html"><style:paragraph-properties fo:background-color="#f2f2f2"/><style:text-properties style:font-name="Courier New" fo:font-family="&apos;Courier New&apos;"/></style:style>' +
     named +
     "</office:styles>" +
-    `<office:automatic-styles>${pageLayout("pmPortrait", page, false)}${pageLayout("pmLandscape", page, true)}</office:automatic-styles>` +
-    '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmPortrait"/><style:master-page style:name="Landscape" style:page-layout-name="pmLandscape"/></office:master-styles>' +
+    `<office:automatic-styles>${pageLayout("pmPortrait", page, false)}${pageLayout("pmLandscape", page, true)}${sections?.styles() ?? ""}</office:automatic-styles>` +
+    `<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmPortrait"/><style:master-page style:name="Landscape" style:page-layout-name="pmLandscape"/>${sections?.masters() ?? ""}</office:master-styles>` +
     "</office:document-styles>"
   );
 }
@@ -758,20 +764,26 @@ export function renderOdt(
       );
   }
   body.push(together);
+  const plan = sectionPlan(model.blocks);
+  const sections = plan ? sectionPages(plan, page, textParts) : undefined;
   let landscape = false;
   let first = true;
   for (const b of justifiedBlocks(model.blocks, page.justified)) {
     // A change of orientation starts a page in the page style of the new orientation;
     // otherwise the first block after the cover starts on its own page.
+    const turned = isLandscape(b);
+    const place = sections?.place(b, turned);
+    const side = place?.landscape ?? turned;
+    const { master = side ? "Landscape" : "Standard", pageNumber } = place ?? {};
     const lead: Lead =
-      isLandscape(b) !== landscape
-        ? { master: isLandscape(b) ? "Landscape" : "Standard" }
+      side !== landscape || place?.opens
+        ? { master, ...(pageNumber === undefined ? {} : { pageNumber }) }
         : first
           ? { breakBefore: true }
           : {};
-    landscape = isLandscape(b);
+    landscape = side;
     first = false;
-    const width = textWidthOf(page, landscape);
+    const width = place?.width ?? textWidthOf(page, landscape);
     const line = b.kind === "paragraph" ? b.indexLine : undefined;
     if (line === "first" || line === "only") {
       body.push(
@@ -821,7 +833,9 @@ export function renderOdt(
     ["meta.xml", enc.encode(meta)],
     [
       "styles.xml",
-      enc.encode(stylesXml(page, definitionStylesXml(model.blocks) + ownStylesXml(model.styles))),
+      enc.encode(
+        stylesXml(page, definitionStylesXml(model.blocks) + ownStylesXml(model.styles), sections),
+      ),
     ],
     ["content.xml", enc.encode(content)],
     ...media.map((m): [string, Uint8Array] => [`Pictures/${m.name}`, m.bytes]),
