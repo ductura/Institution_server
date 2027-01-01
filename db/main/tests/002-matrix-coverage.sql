@@ -107,6 +107,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'faculty_rule_event', '105-faculty-rule-version.sql'),
     ('audit', 'infrastructure_permission_event', '334-infrastructure-permission.sql'),
     ('audit', 'input_rhythm_course_switch_event', '030-institution-access-matrix.sql'),
+    ('audit', 'course_analytics_switch_event', '587-course-analytics-switch.sql'),
     ('audit', 'input_rhythm_switch_event', '226-input-rhythm-switch.sql'),
     ('audit', 'input_rhythm_unit_event', '498-faculty-rhythm-switch.sql'),
     ('audit', 'retention_rule_event', '499-faculty-retention-rule.sql'),
@@ -343,6 +344,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'course_assessment', '030-institution-access-matrix.sql'),
     ('institution', 'course_assessment_element', '030-institution-access-matrix.sql'),
     ('institution', 'course_assistant_setting', '030-institution-access-matrix.sql'),
+    ('institution', 'course_analytics_setting', '587-course-analytics-switch.sql'),
     ('institution', 'course_copy_request', '030-institution-access-matrix.sql'),
     ('institution', 'course_editor', '030-institution-access-matrix.sql'),
     ('institution', 'course_enrollment_code', '030-institution-access-matrix.sql'),
@@ -518,7 +520,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 422, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 424, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
