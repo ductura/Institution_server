@@ -140,7 +140,7 @@ it("prints the package of a defended thesis in the style it was submitted in", a
   for (const name of ["marko", "iva", "dora"])
     expect(await second(await tokenOf(name), work)).toEqual({ status: "not_found" });
   // DAN-1684: a version this code cannot print is refused, never printed as another one.
-  for (const version of [0, 3]) {
+  for (const version of [0, 4]) {
     await printedUnder(version);
     await expect(read(await tokenOf("ana"), work)).rejects.toThrow("print version: not known");
   }

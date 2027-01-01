@@ -196,7 +196,7 @@ it("answers the package of a defended thesis and it matches the contract", async
   expect(spy.mock.calls[5]![1]).toEqual([DOCUMENT, 3]);
 });
 
-it.each([0, 3])(
+it.each([0, 4])(
   "makes no package of a work submitted under version %i of the printing (DAN-1684)",
   async (version) => {
     const convert = vi.fn<Convert>(async () => PDF);
