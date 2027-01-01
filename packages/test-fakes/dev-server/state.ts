@@ -160,8 +160,8 @@ export type Work = {
   live: { readonly json: string; readonly token: string } | null;
 };
 
-/** ED-POB-26-SRV: a source of a student's work that only document v5 can hold. */
-export type ExtendedSource = Operations["student.work-source-records.put"]["success"]["body"] & {
+/** ED-POB-26-SRV, ED-FAK-04-SRV: a source of a student's work that only document v5 can hold. */
+export type ExtendedSource = Operations["student.work-source-entries.put"]["success"]["body"] & {
   readonly assignmentId: string;
   readonly studentId: string;
 };

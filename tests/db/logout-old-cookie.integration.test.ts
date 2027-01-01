@@ -3167,6 +3167,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.source-guidance-entries.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/source-guidance-entries",
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.source-recommendation.put": {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/source-recommendations/00000000-0000-4000-8000-00000000c5a1",
@@ -4705,9 +4711,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.work-source-entries.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/source-entries`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.work-source-records.put": {
     method: "PUT",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/source-records/${WORK_SOURCE.id}`,
+    body: () => ({ record: WORK_SOURCE }),
+    live: 404,
+  },
+  "student.work-source-entries.put": {
+    method: "PUT",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/source-entries/${WORK_SOURCE.id}`,
     body: () => ({ record: WORK_SOURCE }),
     live: 404,
   },
@@ -4738,6 +4756,12 @@ const SESSION_ROUTES = {
   "student.work-source-records.import.post": {
     method: "POST",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/bibliography-records`,
+    body: () => ({ format: "ris", text: "TY  - BOOK\nER  - " }),
+    live: 404,
+  },
+  "student.work-source-entries.import.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/bibliography-entries`,
     body: () => ({ format: "ris", text: "TY  - BOOK\nER  - " }),
     live: 404,
   },
