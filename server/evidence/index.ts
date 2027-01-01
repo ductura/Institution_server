@@ -164,6 +164,12 @@ export {
   type VerdictKeysRead,
   type VerdictQuery,
 } from "./submission-verdict.ts";
+// R-203: the worker signs the receipt of a submission once its record is confirmed.
+export {
+  runSubmissionReceiptPass,
+  type SubmissionReceiptPass,
+  type SubmissionReceiptPassDeps,
+} from "./submission-receipt-pass.ts";
 // KR-V4-SRV: the reconstruction and submission of a v1 work, for its database test.
 export { decideSubmission } from "./submission-decision.ts";
 export { reconstructSubmissionRecord } from "./submission-record.ts";

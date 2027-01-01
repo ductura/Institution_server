@@ -144,7 +144,7 @@ function blockText(block: ExportBlock): BlockText {
     case "heading":
       return {
         size: HEADING_SIZE[block.level - 1] ?? BODY_SIZE,
-        lines: [[{ text: `${block.number} ` }, ...piecesOf(block.runs)]],
+        lines: [[...(block.number ? [{ text: `${block.number} ` }] : []), ...piecesOf(block.runs)]],
         indent: 0,
       };
     case "paragraph":

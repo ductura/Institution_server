@@ -31,14 +31,17 @@ export const STYLE_NS = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
 export const FO_NS = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
 
 /** Fields whose shown value names a person: never text (M1, K8). */
-const PERSON_FIELDS: ReadonlySet<string> = new Set([
+export const PERSON_FIELDS: ReadonlySet<string> = new Set([
   "author-name",
   "author-initials",
   "initial-creator",
   "creator",
+  "printed-by",
 ]);
 /** Text elements whose content is never document text. */
-const SKIPPED_TEXT: ReadonlySet<string> = new Set([
+export const SKIPPED_TEXT: ReadonlySet<string> = new Set([
+  // The number of a heading or an item as it was last shown (ODF 1.3, 6.1.10).
+  "number",
   "note",
   "tracked-changes",
   "change",
@@ -56,7 +59,7 @@ const SKIPPED_TEXT: ReadonlySet<string> = new Set([
   "user-field-decls",
 ]);
 /** A text:s with a larger count is read as this many spaces (L2 guard). */
-const MAX_SPACES = 1024;
+export const MAX_SPACES = 1024;
 
 type Run = { text: string; marks: Mark[] };
 type Styles = { readonly marks: Map<string, Mark[]>; readonly quote: Set<string> };

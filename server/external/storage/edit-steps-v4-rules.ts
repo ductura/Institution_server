@@ -183,10 +183,15 @@ const CITATION_SOURCES: FieldGroup = [
 ];
 const LAYOUT: FieldGroup = [LAYOUT_BLOCKS, ["layout"]];
 const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].map(
-  ([block, fields]) => [[block], fields.filter((field) => field !== "appendix")],
+  ([block, fields]) => [
+    [block],
+    fields.filter((field) => field !== "appendix" && field !== "unnumbered"),
+  ],
 );
 /** `appendix` of a heading (§2.29) came after all the others. */
 const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
+/** `unnumbered` of a heading (§2.37): no older schema has it, today's editor writes it only with a value. */
+const UNNUMBERED: FieldGroup = [["heading"], ["unnumbered"]];
 /**
  * `form` of a cross reference and `id` of a footnote (§2.34): every client signs
  * each, apart from the other, only in a range that has a value of it. So they
@@ -227,7 +232,7 @@ const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "ro
  * `withoutUnusedKeptAttrs`), with its schema otherwise whole but for `content` of a footnote.
  */
 const ADDED_WHILE_UNUSED = [IMAGE_USAGE, IMAGE_LICENSE, TABLE_FORMULA, CODE_EXTRAS, TABLE_DECIMAL];
-const OMITTED_WHILE_UNUSED = [APPENDIX, IMAGE_GROUP, ...ADDED_WHILE_UNUSED];
+const OMITTED_WHILE_UNUSED = [APPENDIX, UNNUMBERED, IMAGE_GROUP, ...ADDED_WHILE_UNUSED];
 /**
  * What a schema may lack of `ADDED_WHILE_UNUSED`, in the order the passes over the older
  * schemas are tried: all of them or none, then a schema from between, which has `usageRight`,
@@ -634,7 +639,7 @@ export function* olderRemovedRangeForms(
     .filter((lacked) => !lacked.some((group) => valued.has(group)))
     .map(bitsOf);
   for (const added of version === 5 ? ADDED_LACKED : [[]]) {
-    const bits = bitsOf([...added, ...withValue]);
+    const bits = bitsOf([...added, ...withValue, ...(version === 5 ? [UNNUMBERED] : [])]);
     for (const form of older) forms.add(form | bits);
   }
   forms.delete(0);

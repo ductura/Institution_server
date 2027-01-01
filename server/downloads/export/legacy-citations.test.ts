@@ -116,7 +116,7 @@ describe("a work without a citation", () => {
         },
         {
           "docx": "d5bfb547de930d1d b49bada3c533b8a7",
-          "odt": "d5bfb547de930d1d 76dfb7555ac6a5fb",
+          "odt": "d5bfb547de930d1d 220dc81b25e42252",
         },
       ]
     `);

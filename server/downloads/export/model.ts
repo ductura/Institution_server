@@ -7,6 +7,7 @@ import {
   appendixNumberer,
   captionCounter,
   topChapterLevel,
+  unnumberedChapters,
   type CaptionNumber,
 } from "./appendix.ts";
 import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
@@ -894,6 +895,7 @@ function modelOf(
       : undefined;
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
+  const unnumberedOf = unnumberedChapters();
   const top = topChapterLevel(doc.nodes);
   const boxNumber = boxCounter(labels.boxes);
   const captions = captionCounter();
@@ -970,7 +972,8 @@ function modelOf(
       case "heading": {
         const appendix = appendixOf(node.level, "appendix" in node && node.appendix === true);
         captions.heading(node.level, appendix);
-        if (appendix === undefined) {
+        const unnumbered = unnumberedOf(node.level, "unnumbered" in node && !!node.unnumbered);
+        if (appendix === undefined && !unnumbered) {
           counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
           for (let i = node.level; i < 3; i += 1) counters[i] = 0;
         }
@@ -981,8 +984,9 @@ function modelOf(
           fields.chapter = name;
           // A heading with a field of its own has no name a bookmark could mark alone.
           chapterAt = node.children.some((c) => c.type === "field") ? undefined : blocks.length;
-          // An appendix is level 1 in a work whose chapters are not: its name is not the title.
-          if (!titleSeen && appendix === undefined) {
+          // An appendix or a chapter without a number may be the only level 1 heading of a work
+          // whose chapters are level 2: its name is not the title.
+          if (!titleSeen && appendix === undefined && !unnumbered) {
             titleSeen = true;
             title = name;
           }
@@ -990,8 +994,9 @@ function modelOf(
         blocks.push({
           kind: "heading",
           level: node.level,
-          number: appendix ?? counters.slice(top - 1, node.level).join("."),
+          number: unnumbered ? "" : (appendix ?? counters.slice(top - 1, node.level).join(".")),
           ...(appendix === undefined ? {} : { appendix: true as const }),
+          ...(unnumbered ? { unnumbered: true as const } : {}),
           ...("section" in node && node.section ? { section: node.section } : {}),
           runs,
           ...formatOf(node),

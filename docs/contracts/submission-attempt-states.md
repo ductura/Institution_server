@@ -76,6 +76,8 @@ Uspješna provjera veza sama po sebi ne jamči neprekinut zapis. Obnova s poduda
 | `pending`                    | Otisak obnovljenog sadržaja odgovara otisku predaje.                                                | `verified` potvrđuje podudaranje sadržaja u opsegu provjere. Iz njega se ne može utvrditi autorstvo. |
 | `pending`                    | Otisci se razlikuju ili provjera utvrdi nevaljan zapis iz kojega ne može potvrditi traženi sadržaj. | `mismatch` označuje nesklad. Predaja, potpisana potvrda i vrijeme predaje ostaju nepromijenjeni.     |
 
+**Potvrda nakon provjere (R-203).** Ako predaja u trenutku zahtjeva nema potpisanu potvrdu, a radnik zatim potvrdi zapis nastanka, radnik sam potpisuje istu potvrdu v2 i prilaže je predaji; student ne mora ponoviti zahtjev. Do tada stanje ostaje `ceka`. Vrijeme predaje je vrijeme zahtjeva, a `signedAt` vrijeme potpisa. Zapis koji nije potpun ili nije čitljiv na taj način ne dobiva potvrdu.
+
 **Stanje zapisa (R-203).** Uz ishod sadržaja poslužitelj u zasebnom retku čuva stanje zapisa nastanka. Predaja se zbog njega ne mijenja.
 
 | Stanje        | Što znači                                                                                                                                                    |

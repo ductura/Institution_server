@@ -7,10 +7,10 @@
  *
  * Against v1: `fileFormat` may also be `odt`; `traces` is required for every
  * format (empty allowed); `contentSchemaVersion` names the document version
- * whose JCS `contentSha256` hashes (4 or 5 for DOCX, 2 for PDF and ODT); and a
- * DOCX manifest carries `omitted`, what the reader left out of the content,
+ * whose JCS `contentSha256` hashes (4 or 5 for DOCX, 2 for PDF, 2 or 5 for ODT);
+ * and a DOCX or an ODT v5 manifest carries `omitted`, what the reader left out,
  * as `{omittedKind, count}` (kind and number only, never text, author, date
- * or file name; D-198 t. 5, D-292). PDF and ODT readers count nothing
+ * or file name; D-198 t. 5, D-292). The v2 readers of PDF and ODT count nothing
  * omitted, so their manifest has no `omitted` key at all.
  */
 import { Type, type Static } from "@sinclair/typebox";
@@ -46,11 +46,11 @@ export const IMPORT_OMITTED_KINDS_V2 = Object.freeze([
   "table",
   "textBox",
 ] as const);
-/** The document versions whose JCS `contentSha256` may hash, per format; a DOCX read with its lists is v5. */
+/** The document versions whose JCS `contentSha256` may hash, per format; a file read with its lists is v5. */
 export const IMPORT_CONTENT_SCHEMA_VERSIONS_V2 = Object.freeze({
   docx: Object.freeze([4, 5] as const),
   pdf: Object.freeze([2] as const),
-  odt: Object.freeze([2] as const),
+  odt: Object.freeze([2, 5] as const),
 });
 
 export type ImportFileFormatV2 = (typeof IMPORT_FILE_FORMATS_V2)[number];
@@ -88,7 +88,7 @@ const docx = {
 
 /**
  * The closed manifest v2: a DOCX upload, a DOCX cloud version (the only one
- * with `savedAt`), a PDF upload and an ODT upload. Rules a schema cannot say
+ * with `savedAt`), a PDF upload and an ODT upload (v2 or v5). Rules a schema cannot say
  * (list order, a real minute, no lone surrogate) are in {@link parseImportManifestV2}.
  */
 export const ImportManifestV2 = Type.Union([
@@ -101,6 +101,16 @@ export const ImportManifestV2 = Type.Union([
       ...docx,
       importKind: Type.Literal("cloud-version"),
       savedAt: Type.Optional(Type.String({ pattern: WHOLE_MINUTE_PATTERN })),
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object(
+    {
+      ...common,
+      importKind: Type.Literal("file-upload"),
+      fileFormat: Type.Literal("odt"),
+      contentSchemaVersion: Type.Literal(5),
+      omitted,
     },
     { additionalProperties: false },
   ),
@@ -222,9 +232,9 @@ function isManifest(v: Record<string, unknown>): boolean {
   // cloud-version is docx only.
   if (v.importKind === "cloud-version" && !docx) return false;
   if (!isCountList(v.traces, "traceKind", IMPORT_TRACE_KINDS_V1)) return false;
-  // docx: omitted required, even when empty; pdf and odt: no omitted key at all.
+  // docx and odt v5: omitted required, even when empty; a v2 content: no omitted key at all.
   if (
-    docx
+    v.contentSchemaVersion !== 2
       ? !isCountList(v.omitted, "omittedKind", IMPORT_OMITTED_KINDS_V2)
       : Object.hasOwn(v, "omitted")
   )
@@ -292,7 +302,7 @@ export function parseImportManifestV2Text(text: string): ImportManifestV2Result 
 }
 
 /**
- * B3: both hashes, the length, the traces and (DOCX) the omitted list are
+ * B3: both hashes, the length, the traces and the omitted list where there is one are
  * recomputed from the received bytes; the first difference, in this fixed
  * order, names the code.
  */
