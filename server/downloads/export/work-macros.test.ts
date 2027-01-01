@@ -90,6 +90,7 @@ describe("macros of a work in a Word equation (document v5 §2.27)", () => {
 });
 
 const LABELS: ExportLabels = {
+  ...merlinHr.exportLabels,
   listing: "Ispis",
   table: "Tablica",
   image: "Slika",

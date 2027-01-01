@@ -418,6 +418,7 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       uncited,
       undefined,
       lists,
+      false,
       terms.filter((t) => t.kind === "abbreviation"),
     );
     if (!("status" in file)) return file;

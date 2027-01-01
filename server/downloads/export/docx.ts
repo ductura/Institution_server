@@ -443,8 +443,8 @@ export function renderDocx(
         : b.kind === "image"
           ? picture(b, width, captionAbove)
           : block(b, links, notes, width, numbering);
-  const render = (b: ExportBlock, width: number): string =>
-    commentedBlock(plain(b, width), b.kind, b.comments);
+  const render = (b: ExportBlock, width: number, sheet?: Sheet): string =>
+    commentedBlock(plain(b, width, sheet), b.kind, b.comments);
   const plan = sectionPlan(blocks);
   const sections = plan ? { plan, parts: sectionParts(plan) } : undefined;
   const under = new Map<ExportBlock, string>();
