@@ -447,7 +447,6 @@ export function orderedMarker(
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
-/** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
 /** The source line of an image, with its licence after it (§2.7.2). */
 function imageSource(
   labels: ExportLabels,
@@ -460,6 +459,7 @@ function imageSource(
   return lines.length > 0 ? { source: lines.join("; ") } : {};
 }
 
+/** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
 function sourceOf(label: string, source: string): string {
   const word = label.replace(/\s*:$/u, "").toLocaleLowerCase("hr");
   const start = /^\s*(\p{L}+)\s*:/u.exec(source)?.[1]?.toLocaleLowerCase("hr");

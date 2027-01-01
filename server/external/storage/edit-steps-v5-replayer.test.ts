@@ -761,6 +761,71 @@ describe("removed images and tables signed by an older schema (ED-POB-64-SRV-2)"
     );
   });
 
+  it("an image with the usage right and a paragraph lacking later fields go together", () => {
+    const after = {
+      type: "paragraph",
+      id: A2,
+      children: [{ type: "text", text: "Kraj.", marks: [] }],
+    };
+    const state = replayer.load(documentOf(image, after));
+    // The browser may bring `usageRight` before `style`, `layout` and the rest.
+    const known = CLIENTS["the schema with the usage right of an image"]!;
+    const removed = sha256(
+      canonicalizeJcs({
+        content: [
+          {
+            type: "image",
+            attrs: {
+              ...imageAttrs(image),
+              align: image.align,
+              widthPercent: image.widthPercent,
+              ...Object.fromEntries(known.image.map((name) => [name, null])),
+            },
+          },
+          {
+            type: "paragraph",
+            attrs: { align: null, indent: null, nodeId: A2, variantGroup: null },
+            content: [{ type: "text", text: "Kraj." }],
+          },
+        ],
+      } as unknown as JcsJsonValue),
+    );
+    const next = replayer.apply(state, event([remove(1 + 7, removed)]));
+    expect(replayer.toCanonical(next)).toEqual(documentOf());
+  });
+
+  it("so do an image with its licence and that paragraph", () => {
+    const after = {
+      type: "paragraph",
+      id: A2,
+      children: [{ type: "text", text: "Kraj.", marks: [] }],
+    };
+    const state = replayer.load(documentOf(image, after));
+    const known = CLIENTS["the schema with the licence of an image"]!;
+    const removed = sha256(
+      canonicalizeJcs({
+        content: [
+          {
+            type: "image",
+            attrs: {
+              ...imageAttrs(image),
+              align: image.align,
+              widthPercent: image.widthPercent,
+              ...Object.fromEntries(known.image.map((name) => [name, null])),
+            },
+          },
+          {
+            type: "paragraph",
+            attrs: { align: null, indent: null, nodeId: A2, variantGroup: null },
+            content: [{ type: "text", text: "Kraj." }],
+          },
+        ],
+      } as unknown as JcsJsonValue),
+    );
+    const next = replayer.apply(state, event([remove(1 + 7, removed)]));
+    expect(replayer.toCanonical(next)).toEqual(documentOf());
+  });
+
   it("another atom's hash and a missing hash are refused", () => {
     const state = replayer.load(documentOf(image));
     for (const known of Object.values(CLIENTS)) {

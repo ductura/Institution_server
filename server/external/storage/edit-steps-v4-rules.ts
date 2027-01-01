@@ -176,7 +176,9 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
  * `content` of a footnote. `purpose` of a citation comes after its other fields
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
- * `purpose`. A field added to v5 gets its own entries here, not a choice with every other one.
+ * `purpose`. `usageRight` and `license` of an image may come in any order with all of these
+ * and each other, so every schema above is listed with and without each. Another field added to v5 gets its own entries
+ * here, as its editor can bring it.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
@@ -197,12 +199,10 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
     .concat([[LAYOUT, ...LISTS_AND_SECTIONS], [...LISTS_AND_SECTIONS], []])
     .map((lacked) => [...lacked, PARAGRAPH_STYLE])
     .concat([[CITATION_PURPOSE], []])
-    // `usageRight` of an image came after all of these; a schema that has it lacks none of them.
-    .map((lacked) => [...lacked, IMAGE_USAGE])
-    .concat([[]])
-    // `license` of an image came after `usageRight`, in the same way.
-    .map((lacked) => [...lacked, IMAGE_LICENSE])
-    .concat([[]])
+    // `usageRight` of an image reaches the editor on its own, before or after any of the others.
+    .flatMap((lacked) => [[...lacked, IMAGE_USAGE], lacked])
+    // And so does its `license`.
+    .flatMap((lacked) => [[...lacked, IMAGE_LICENSE], lacked])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked]),
 };
 
