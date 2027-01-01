@@ -35,6 +35,8 @@ const row = (overrides: Record<string, unknown> = {}) =>
     examTermName: null,
     examTermStartsOn: null,
     examTermSource: null,
+    gradeTold: true,
+    publishedGrade: null,
     ...overrides,
   });
 
@@ -155,6 +157,33 @@ describe("the student's works", () => {
       startsOn: "2027-01-25",
       sourceUrl: "https://fakultet.example.invalid/studij/ispitni-rokovi",
     });
+  });
+
+  it("passes the published grade, null while none is, and nothing where it is not told", () => {
+    const publishedAt = "2027-01-25T09:30:00.000Z";
+    const stored = { grade: "4", points: "17.5", maxPoints: "20.0", publishedAt };
+    const [graded] = worksOf([row({ publishedGrade: { ...stored, reason: "Izmišljeno" } })]);
+    expect(graded!.publishedGrade).toEqual({
+      official: false,
+      grade: "4",
+      points: { value: 17.5, max: 20 },
+      publishedAt,
+    });
+    const [bare] = worksOf([row({ publishedGrade: { ...stored, points: null, maxPoints: null } })]);
+    expect(bare!.publishedGrade).toMatchObject({ grade: "4", points: null });
+    expect(worksOf([row()])[0]!.publishedGrade).toBeNull();
+    expect(worksOf([row({ gradeTold: false })])[0]).not.toHaveProperty("publishedGrade");
+    for (const wrong of [
+      { gradeTold: null },
+      { gradeTold: false, publishedGrade: stored },
+      { publishedGrade: undefined },
+      { publishedGrade: "4" },
+      { publishedGrade: { ...stored, grade: "6" } },
+      { publishedGrade: { ...stored, publishedAt: null } },
+    ]) {
+      expect(() => worksOf([row(wrong)])).toThrow(StudentWorkRowError);
+    }
+    expect(() => worksOf([row({ publishedGrade: { ...stored, maxPoints: null } })])).toThrow();
   });
 
   it("copies only the named columns", () => {
