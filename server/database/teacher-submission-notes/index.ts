@@ -10,10 +10,18 @@ import { withStudent } from "../work-ref/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ACTOR_SQL = "SELECT user_id FROM app.current_actor()";
-const SQL = `SELECT id, text, created_at AS "createdAt"
-    FROM app.submission_notes($1::uuid, $2::uuid) ORDER BY created_at, id`;
+// R-146: app.source_self_reports checks the same relationship and marks the self-reports.
+const SQL = `SELECT id, text, created_at AS "createdAt", r.revision
+    FROM app.submission_notes($1::uuid, $2::uuid)
+    LEFT JOIN app.source_self_reports($1::uuid, $2::uuid) r ON r.note_id = id
+    ORDER BY created_at, id`;
 
-export type TeacherSubmissionNote = { id: string; text: string; createdAt: string };
+export type TeacherSubmissionNote = {
+  id: string;
+  text: string;
+  createdAt: string;
+  selfReport?: { revision: number };
+};
 
 export type TeacherSubmissionNotesReader = (
   token: string,
@@ -57,13 +65,15 @@ export function createTeacherSubmissionNotesReader(
     if (rows === null) return { status: "not_found" };
     const notes: TeacherSubmissionNote[] = [];
     for (const row of rows) {
-      const { id, text, createdAt } = row;
+      const { id, text, createdAt, revision } = row;
       if (typeof id !== "string" || typeof text !== "string" || !(createdAt instanceof Date)) {
         return { status: "unavailable" };
       }
       if (!Number.isFinite(createdAt.getTime())) return { status: "unavailable" };
       // The shapes are checked against the contract at the HTTP edge.
-      notes.push({ id, text, createdAt: createdAt.toISOString() });
+      const note = { id, text, createdAt: createdAt.toISOString() };
+      const marked = revision !== null && revision !== undefined;
+      notes.push(marked ? { ...note, selfReport: { revision: Number(revision) } } : note);
     }
     return { status: "ok", body: { notes } };
   };

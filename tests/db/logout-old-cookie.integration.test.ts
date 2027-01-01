@@ -2516,6 +2516,11 @@ const SESSION_ROUTES = {
     body: () => ({ assignmentId: ASSIGNMENT, text: "Izmišljena napomena o radu." }),
     live: 404,
   },
+  "student.source-self-reports.post": {
+    path: "/api/v1/student/source-self-reports",
+    body: () => ({ assignmentId: ASSIGNMENT, text: "Izmišljen izostavljeni izvor." }),
+    live: 404,
+  },
   // Faza 3: the student's assignment list, own access log of a work that is not
   // theirs (404), enrolment by code (503: this institution is inserted without
   // provisioning, so it has no institution_settings row and the RPC raises ZD503)
