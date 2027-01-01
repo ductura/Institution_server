@@ -188,6 +188,7 @@ import {
   workExportTextRoutes,
   workExportRulesRoutes,
   workPageShapeRoutes,
+  workCitationStyleRoutes,
   workExportSheetCsvRoutes,
   workExportSheetXlsxRoutes,
   workExportSlidesRoutes,
@@ -1062,6 +1063,7 @@ export {
   QuestionnaireInput,
   QUESTIONNAIRE_MAX_BYTES,
 } from "./routes/index.ts";
+export { WorkCitationStyle, WorkCitationStyleInput, workCitationStylePut } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
 export { workRubricAidRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
@@ -1465,6 +1467,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workExportTextRoutes,
   ...workExportRulesRoutes,
   ...workPageShapeRoutes,
+  ...workCitationStyleRoutes,
   ...workExportSheetCsvRoutes,
   ...workExportSheetXlsxRoutes,
   ...workExportSlidesRoutes,

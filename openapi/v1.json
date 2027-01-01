@@ -237909,6 +237909,564 @@
         ]
       }
     },
+    "/api/v1/works/{documentId}/citation-style": {
+      "get": {
+        "operationId": "work.citation-style.get",
+        "summary": "The citation style of a work, for its readers, the same for the student and the teacher. It comes by itself, in this order: the template of the assignment, the setting of the institution, and the style known for the faculty whose rules the work follows. id is the exact style of the faculty (hr: and its name), or null when only the family is known; family is the nearest of the styles the exports print; confirmed is true when the template, the setting or a verified source of the faculty names the style. id and family may be present with confirmed false: the style may then be applied, and is shown as not confirmed. When all is null no style is known for the faculty, and the client must not assume one. A submitted work keeps the style of the moment it was submitted. Where nothing confirmed names a style, family is the one the student of the work chose with work.citation-style.put, with id null and confirmed false; the answer does not say whose it is. It gives no text and writes no access log. Another's, an unknown or a malformed work returns 404.",
+        "x-access": "owner_or_course_teacher",
+        "x-inventory": "app/api/works/[documentId]/citation-style/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the citation style of the work",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["id", "family", "confirmed"],
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        { "pattern": "^hr:[a-z0-9]+(?:-[a-z0-9]+)*$", "type": "string" },
+                        { "type": "null" }
+                      ]
+                    },
+                    "family": {
+                      "anyOf": [
+                        { "const": "fpzg", "type": "string" },
+                        { "const": "apa", "type": "string" },
+                        { "const": "chicago", "type": "string" },
+                        { "const": "ieee", "type": "string" },
+                        { "const": "vancouver", "type": "string" },
+                        { "const": "fusnote", "type": "string" },
+                        { "type": "null" }
+                      ]
+                    },
+                    "confirmed": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "forbidden", "type": "string" },
+                    "code": { "const": "forbidden", "type": "string" },
+                    "messageKey": { "const": "errors.forbidden", "type": "string" },
+                    "status": { "const": 403, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        { "const": "second_factor_required", "type": "string" },
+                        { "const": "second_factor_enrolment_required", "type": "string" }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        { "const": "adminSettings.secondFactorRequired", "type": "string" },
+                        { "const": "adminSettings.secondFactorEnrolmentRequired", "type": "string" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" },
+          { "status": 403, "code": "forbidden", "key": "errors.forbidden" }
+        ]
+      },
+      "put": {
+        "operationId": "work.citation-style.put",
+        "summary": "Stores the citation style the student chooses for the own work, or takes the choice back with null, and answers the style the work has then, as work.citation-style.get does for the student and the teacher and as the exports take it. A choice is possible only while the style of the work is not confirmed; when the template of the assignment, the setting of the institution or a verified source of the faculty names a style, and while the work is submitted, it is 409 and nothing is stored. A style that is confirmed later comes before the choice, and a submitted work keeps the choice of the moment it was submitted. Anybody but the student who holds the work, an unknown and a malformed work are the same 404 (C-23).",
+        "x-access": "student_owner",
+        "x-inventory": "app/api/works/[documentId]/citation-style/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": ["style"],
+                "properties": {
+                  "style": {
+                    "anyOf": [
+                      { "const": "fpzg", "type": "string" },
+                      { "const": "apa", "type": "string" },
+                      { "const": "chicago", "type": "string" },
+                      { "const": "ieee", "type": "string" },
+                      { "const": "vancouver", "type": "string" },
+                      { "const": "fusnote", "type": "string" },
+                      { "type": "null" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "the citation style the work has now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["id", "family", "confirmed"],
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        { "pattern": "^hr:[a-z0-9]+(?:-[a-z0-9]+)*$", "type": "string" },
+                        { "type": "null" }
+                      ]
+                    },
+                    "family": {
+                      "anyOf": [
+                        { "const": "fpzg", "type": "string" },
+                        { "const": "apa", "type": "string" },
+                        { "const": "chicago", "type": "string" },
+                        { "const": "ieee", "type": "string" },
+                        { "const": "vancouver", "type": "string" },
+                        { "const": "fusnote", "type": "string" },
+                        { "type": "null" }
+                      ]
+                    },
+                    "confirmed": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "content_length_invalid, content_length_mismatch, body_stream_error, invalid_json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_invalid", "type": "string" },
+                        "code": { "const": "content_length_invalid", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthInvalid", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "content_length_mismatch", "type": "string" },
+                        "code": { "const": "content_length_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.contentLengthMismatch", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "body_stream_error", "type": "string" },
+                        "code": { "const": "body_stream_error", "type": "string" },
+                        "messageKey": { "const": "errors.bodyStreamError", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "invalid_json", "type": "string" },
+                        "code": { "const": "invalid_json", "type": "string" },
+                        "messageKey": { "const": "errors.invalidJson", "type": "string" },
+                        "status": { "const": 400, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unauthorized", "type": "string" },
+                    "code": { "const": "unauthorized", "type": "string" },
+                    "messageKey": { "const": "errors.unauthorized", "type": "string" },
+                    "status": { "const": 401, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin_missing, origin_mismatch, cross_site",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_missing", "type": "string" },
+                        "code": { "const": "origin_missing", "type": "string" },
+                        "messageKey": { "const": "errors.originMissing", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "origin_mismatch", "type": "string" },
+                        "code": { "const": "origin_mismatch", "type": "string" },
+                        "messageKey": { "const": "errors.originMismatch", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": { "const": "cross_site", "type": "string" },
+                        "code": { "const": "cross_site", "type": "string" },
+                        "messageKey": { "const": "errors.crossSite", "type": "string" },
+                        "status": { "const": 403, "type": "number" },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "not_found", "type": "string" },
+                    "code": { "const": "not_found", "type": "string" },
+                    "messageKey": { "const": "errors.notFound", "type": "string" },
+                    "status": { "const": 404, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "body_timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_timeout", "type": "string" },
+                    "code": { "const": "body_timeout", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTimeout", "type": "string" },
+                    "status": { "const": 408, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "conflict", "type": "string" },
+                    "code": { "const": "conflict", "type": "string" },
+                    "messageKey": { "const": "errors.conflict", "type": "string" },
+                    "status": { "const": 409, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "body_too_large", "type": "string" },
+                    "code": { "const": "body_too_large", "type": "string" },
+                    "messageKey": { "const": "errors.bodyTooLarge", "type": "string" },
+                    "status": { "const": 413, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unsupported_media_type", "type": "string" },
+                    "code": { "const": "unsupported_media_type", "type": "string" },
+                    "messageKey": { "const": "errors.unsupportedMediaType", "type": "string" },
+                    "status": { "const": 415, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "invalid_input", "type": "string" },
+                    "code": { "const": "invalid_input", "type": "string" },
+                    "messageKey": { "const": "errors.invalidInput", "type": "string" },
+                    "status": { "const": 422, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": { "const": "unavailable", "type": "string" },
+                    "code": { "const": "unavailable", "type": "string" },
+                    "messageKey": { "const": "errors.unavailable", "type": "string" },
+                    "status": { "const": 503, "type": "number" },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          { "status": 403, "code": "origin_missing", "key": "errors.origin_missing" },
+          { "status": 403, "code": "origin_mismatch", "key": "errors.origin_mismatch" },
+          { "status": 403, "code": "cross_site", "key": "errors.cross_site" },
+          { "status": 413, "code": "body_too_large", "key": "errors.body_too_large" },
+          { "status": 408, "code": "body_timeout", "key": "errors.body_timeout" },
+          { "status": 400, "code": "content_length_invalid", "key": "errors.content_length_invalid" },
+          { "status": 400, "code": "content_length_mismatch", "key": "errors.content_length_mismatch" },
+          { "status": 400, "code": "body_stream_error", "key": "errors.body_stream_error" },
+          { "status": 401, "code": "unauthorized", "key": "errors.unauthorized" },
+          { "status": 404, "code": "not_found", "key": "errors.not_found" },
+          { "status": 409, "code": "conflict", "key": "errors.conflict" },
+          { "status": 415, "code": "unsupported_media_type", "key": "errors.unsupported_media_type" },
+          { "status": 400, "code": "invalid_json", "key": "errors.invalid_json" },
+          { "status": 422, "code": "invalid_input", "key": "errors.invalid_input" },
+          { "status": 503, "code": "unavailable", "key": "errors.unavailable" }
+        ]
+      }
+    },
     "/api/v1/works/{documentId}/cloud-imports/{provider}/connect": {
       "post": {
         "operationId": "work.cloud-imports.connect.post",

@@ -649,7 +649,7 @@ Odjeljci 2.18 do 2.26 i 3 samo dodaju neobavezna polja, oznake i prijelom retka,
 
 1. ugovor, validator, čitač koraka i replay: prvo 2.18 i 3, zatim 2.19 do 2.22;
 2. izvoz u Word i PDF: prvo sve osim `section`, zatim dva nova oblika numeriranog popisa, `(i)` i `1.1` (ugovor API-ja 1.523.0), pa `section`;
-3. uvoz iz Worda. Dok ne uđe, `(i)` se iz Worda čita kao i., a 1.1 kao 1.; odgovor pregleda uvoza ta dva oblika zato ne objavljuje.
+3. uvoz iz Worda. Oblike `(i)` i 1.1 čitaju `imports/review-full` i `imports/preview-full`; stariji pregledi uvoza ta dva oblika ne objavljuju, pa `(i)` i dalje daju kao i., a 1.1 kao 1. Ostalo iz 2.18 do 2.22 uvoz tek treba čitati.
 
 Prijelom retka (2.23) ulazi u ugovor, korake i izvoz odjednom, od ugovora API-ja 1.528.0. Tako i stilovi odlomka (2.24), od 1.529.0; uvoz iz Worda je zaseban korak.
 
