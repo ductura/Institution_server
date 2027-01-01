@@ -64,6 +64,8 @@ export function readDocxV4(
   basic = false,
   /** Only what the preview-lists and review routes publish; see convert-v4.ts. */
   narrow = false,
+  /** ED-POB-34-SRV: read the Zotero and Mendeley citations; see convert-v4.ts. */
+  sourceId?: (record: string) => string,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -89,6 +91,7 @@ export function readDocxV4(
     withLists,
     basic,
     narrow,
+    sourceId,
   );
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
@@ -100,7 +103,7 @@ export function readDocxV4(
       ...(converted.paragraphStyles.length === 0
         ? {}
         : { paragraphStyles: converted.paragraphStyles }),
-      sources: [],
+      sources: converted.sources,
     },
     schemaVersion,
   );

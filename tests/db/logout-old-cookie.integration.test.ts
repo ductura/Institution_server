@@ -1282,6 +1282,16 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  "work.imports.review-cited.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/review-cited`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
+  "work.imports.preview-cited.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview-cited`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.studio.post": {
     path: `/api/v1/works/${randomUUID()}/imports/studio`,
     body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),

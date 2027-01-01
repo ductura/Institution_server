@@ -220,7 +220,8 @@ const PRIVATE_USE = /\p{Co}/gu;
  * paragraphs of a cell with their kind and marks, and has no footnotes.
  */
 export type Place = "body" | "cell" | "footnote";
-const hasText = (run: Run) => ("text" in run ? run.text.trim() !== "" : "formula" in run);
+const hasText = (run: Run) =>
+  "text" in run ? run.text.trim() !== "" : "formula" in run || "citation" in run;
 export type Formatting = ReturnType<typeof createFormatting>;
 
 export function createFormatting(root: XmlElement | null) {

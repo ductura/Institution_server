@@ -171,6 +171,8 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "work.imports.review.post",
       "work.imports.preview-full.post",
       "work.imports.review-full.post",
+      "work.imports.preview-cited.post",
+      "work.imports.review-cited.post",
     ],
   ],
   [

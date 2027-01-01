@@ -1,13 +1,17 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { IMPORT_READ_LIMITS } from "../../server/contracts/index.ts";
 import { createWithActor } from "../../server/database/index.ts";
+import { prepareDocxImportV4 } from "../../server/import/index.ts";
 import {
   createDatabases,
   createLayers,
   createWorkSourceBibliographyRoutesFor,
+  createWorkSourceRoutesFor,
   startServer,
   type Running,
 } from "../../server/http/index.ts";
@@ -175,7 +179,10 @@ beforeAll(async () => {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkSourceBibliographyRoutesFor({ withActor: createWithActor(app) }),
+    routes: [
+      ...createWorkSourceBibliographyRoutesFor({ withActor: createWithActor(app) }),
+      ...createWorkSourceRoutesFor({ withActor: createWithActor(app) }),
+    ],
   });
 });
 
@@ -221,6 +228,54 @@ afterAll(async () => {
     await app.end();
     await admin.end();
   }
+});
+
+describe("the sources of an imported DOCX (ED-POB-34-SRV)", () => {
+  it("are saved once, also when the file is read and its sources are sent again", async () => {
+    const { vectors } = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../server/contracts/vectors/work.imports.review-cited.post.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ) as { vectors: { request: { body: { fileBase64: string } } }[] };
+    const { request } = vectors[0]!;
+    const readAndSave = async () => {
+      const read = prepareDocxImportV4({
+        bytes: new Uint8Array(Buffer.from(request.body.fileBase64, "base64")),
+        documentId: assignment,
+        fileName: null,
+        limits: IMPORT_READ_LIMITS,
+        withLists: true,
+        full: true,
+        cited: true,
+      });
+      if (!read.ok) throw new Error(read.code);
+      const { sources } = read.preview.content;
+      for (const record of sources) {
+        const answer = await fetch(
+          `http://127.0.0.1:${running!.port}/api/v1/student/assignments/${assignment}/source-records/${record.id}`,
+          {
+            method: "PUT",
+            headers: {
+              cookie: `__Host-ductus_session=${tokens[0]}`,
+              origin: ORIGIN,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({ record }),
+          },
+        );
+        expect(answer.status).toBe(200);
+      }
+      return sources.map(({ id }) => id);
+    };
+    const ids = await readAndSave();
+    expect(ids).toHaveLength(2);
+    expect(await readAndSave()).toEqual(ids);
+    expect((await listed()).map(({ id }) => id).sort()).toEqual([...ids].sort());
+  });
 });
 
 describe("atomic bibliography import over real transactions", () => {

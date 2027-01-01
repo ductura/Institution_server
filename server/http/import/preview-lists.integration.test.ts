@@ -395,6 +395,14 @@ describe("the comments of the DOCX", () => {
       ),
     },
   );
+  const COMMENTING = [
+    "review",
+    "preview-lists",
+    "review-full",
+    "preview-full",
+    "review-cited",
+    "preview-cited",
+  ];
   type Commented = Preview & { comments?: { nodeId: string }[]; commentsUnread?: unknown };
 
   it("come with the id of their block in the same answer and are not stored", async () => {
@@ -404,6 +412,8 @@ describe("the comments of the DOCX", () => {
       ["preview-lists", CONTRACT],
       ["review-full", ROUTES.find(({ id }) => id === "work.imports.review-full.post")!],
       ["preview-full", ROUTES.find(({ id }) => id === "work.imports.preview-full.post")!],
+      ["review-cited", ROUTES.find(({ id }) => id === "work.imports.review-cited.post")!],
+      ["preview-cited", ROUTES.find(({ id }) => id === "work.imports.preview-cited.post")!],
     ] as const) {
       query.mockClear();
       const body = (await (await send(route, COMMENTED)).json()) as Commented;
@@ -426,7 +436,7 @@ describe("the comments of the DOCX", () => {
       vi.spyOn(console, "error").mockImplementation(() => {}),
       vi.spyOn(console, "log").mockImplementation(() => {}),
     ];
-    const carrying = ["review", "preview-lists", "review-full", "preview-full"];
+    const carrying = [...COMMENTING];
     for (const route of [...carrying, "preview", "preview-images"]) {
       const response = await send(route, COMMENTED);
       expect(response.status).toBe(200);
@@ -443,7 +453,7 @@ describe("the comments of the DOCX", () => {
   });
 
   it("reach nobody the gate refuses, as a teacher or a mentor of the work", async () => {
-    for (const route of ["review", "preview-lists", "review-full", "preview-full"]) {
+    for (const route of [...COMMENTING]) {
       query.mockReset().mockResolvedValue({ rows: [{ outcome: "not_allowed" }], rowCount: 1 });
       const response = await send(route, COMMENTED);
       expect(response.status).toBe(403);
@@ -461,11 +471,13 @@ describe("the comments of the DOCX", () => {
       ["work.imports.review.post", "student_owner"],
       ["work.imports.review-full.post", "student_owner"],
       ["work.imports.preview-full.post", "student_owner"],
+      ["work.imports.review-cited.post", "student_owner"],
+      ["work.imports.preview-cited.post", "student_owner"],
     ]);
   });
 });
 
-it.each(["review-full", "preview-full"])(
+it.each(["review-full", "preview-full", "review-cited", "preview-cited"])(
   "keeps the form of the text on %s, in the published shape",
   async (route) => {
     const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
@@ -493,3 +505,85 @@ it.each(["review-full", "preview-full"])(
     ]);
   },
 );
+
+describe("the citations of Zotero and Mendeley (ED-POB-34-SRV)", () => {
+  const SHOWN = "(Šumić, 2019)";
+  const record = {
+    type: "book",
+    title: "Izmišljena knjiga o šumama",
+    author: [{ family: "Šumić", given: "Iva" }],
+    issued: { "date-parts": [["2019"]] },
+    ...Object.fromEntries([["URL", "https://ne-otvaraj.example.invalid/"]]),
+  };
+  const run = (content: string) => `<w:r>${content}</w:r>`;
+  const field = (json: string) =>
+    `<w:p>${run('<w:fldChar w:fldCharType="begin"/>')}${run(`<w:instrText>ADDIN ZOTERO_ITEM CSL_CITATION ${json.replaceAll("<", "&lt;")}</w:instrText>`)}${run('<w:fldChar w:fldCharType="separate"/>')}${run(`<w:t>${SHOWN}</w:t>`)}${run('<w:fldChar w:fldCharType="end"/>')}</w:p>`;
+  const CITED = docx(
+    field(
+      JSON.stringify({
+        properties: { plainCitation: SHOWN },
+        citationItems: [
+          { id: 1, uris: ["https://ne-otvaraj.example.invalid/1"], itemData: record },
+        ],
+      }),
+    ) + field('{"citationItems":[{'),
+  );
+  type Cited = {
+    content: {
+      nodes: { children?: { type: string; sourceId?: string }[] }[];
+      sources: { id: string; title: string }[];
+    };
+    omitted: { omittedKind: string; count: number }[];
+  };
+  const citations = (body: Cited) =>
+    body.content.nodes
+      .flatMap(({ children }) => children ?? [])
+      .filter(({ type }) => type === "citation");
+
+  it.each(["review-cited", "preview-cited"])(
+    "come on %s with their sources, under the same ids each time, and no address is opened",
+    async (route) => {
+      store.mockResolvedValue(STORED);
+      const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+      const save = ROUTES.find(({ id }) => id === "student.work-source-records.put")!;
+      const open = globalThis.fetch;
+      const fetched = vi.spyOn(globalThis, "fetch").mockImplementation((url, init) => {
+        // The requests of this test go to the local server; any other one is a failure.
+        if (!String(url).startsWith(`http://127.0.0.1:${server.port}/`)) throw new Error("opened");
+        return open(url, init);
+      });
+      try {
+        const answers: Cited[] = [];
+        while (answers.length < 2) {
+          const response = await send(route, CITED);
+          expect(response.status).toBe(200);
+          answers.push((await response.json()) as Cited);
+        }
+        expect(fetched).toHaveBeenCalledTimes(2);
+        const [first, again] = answers as [Cited, Cited];
+        expect([...Value.Errors(contract.responses[0]!.body!, first)]).toEqual([]);
+        expect(first.content.sources).toMatchObject([{ title: record.title }]);
+        const [source] = first.content.sources;
+        expect(citations(first)).toEqual([{ type: "citation", sourceId: source!.id }]);
+        expect(again.content.sources).toEqual(first.content.sources);
+        // The record goes on as it is to the route that saves a source under its own id.
+        expect(Value.Check(save.request.body!, { record: source })).toBe(true);
+        // The broken field stays text and is in the report of the import.
+        expect(JSON.stringify(first.content.nodes)).toContain(SHOWN);
+        expect(first.omitted).toContainEqual({ omittedKind: "field", count: 1 });
+      } finally {
+        fetched.mockRestore();
+      }
+    },
+  );
+
+  it("stay text on the routes published before, whose answer has no sources", async () => {
+    store.mockResolvedValue(STORED);
+    for (const route of ["review", "preview-lists", "review-full", "preview-full"]) {
+      const body = (await (await send(route, CITED)).json()) as Cited;
+      expect(citations(body)).toEqual([]);
+      expect(body.content.sources).toEqual([]);
+      expect(body.omitted).toContainEqual({ omittedKind: "field", count: 2 });
+    }
+  });
+});
