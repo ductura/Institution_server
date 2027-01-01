@@ -16,6 +16,7 @@ export const WORK_IDENTITY = {
     "evidence.open.post",
     "evidence.team-changes.post",
     "live.document.put",
+    "notifications.grades.list.get",
     "notifications.retention-warnings.list.get",
     "notifications.returned-for-revision.list.get",
     "profile.my-data-export.get",
