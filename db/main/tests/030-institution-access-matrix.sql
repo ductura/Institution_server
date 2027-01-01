@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(12188);
+SELECT plan(12196);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1098,6 +1098,7 @@ SELECT bag_eq(
     'add_work_drawing_version(p_drawing_id uuid, p_expected_version integer, p_summary text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_preview_media_type text, p_preview_byte_size integer, p_preview_sha256 text, p_preview_storage_ref text) definer app',
     'work_drawings(p_assignment_id uuid, p_student_id uuid) definer app',
     'read_work_drawing_version(p_version_id uuid) definer app',
+    'public_work_drawing_match(p_version_id uuid, p_sha256 text) definer app',
     'source_proof_text_valid(p_text text, p_max integer, p_lines boolean)',
     'add_source_proof(p_assignment_id uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app',
     'source_proofs(p_assignment_id uuid, p_source_id uuid, p_student_id uuid) definer app',
@@ -3855,6 +3856,14 @@ FROM (VALUES
   ('petra', '{dv_ana}', 'ZD403'), ('tomo', '{dv_ana}', 'ZD403'), ('petra', '{dv_tomo}', 'ddddd'),
   ('vesna', '{dv_tomo}', 'ZD403'), ('anon', '{dv_ana}', 'ZD401')
 ) AS c (actor, ver, result);
+-- TEH-135: the public check of a printed drawing answers everybody the same (582).
+SELECT is(pg_temp.ask(c.actor, format('SELECT institution.public_work_drawing_match({dv_ana}, %L)::text', c.sha)), c.result,
+  format('TEH-135: %s checks a printed drawing: %s', c.actor, c.result))
+FROM (VALUES
+  ('anon', repeat('a', 64), 'true'), ('ana', repeat('a', 64), 'true'), ('vesna', repeat('a', 64), 'true'),
+  ('dora', repeat('a', 64), 'true'), ('petra', repeat('a', 64), 'true'), ('anon', repeat('d', 64), 'false'),
+  ('ana', repeat('d', 64), 'false'), ('petra', repeat('d', 64), 'false')
+) AS c (actor, sha, result);
 SELECT is(
   substr(pg_temp.ask(c.actor, format(
     'SELECT max(version)::text FROM institution.add_work_drawing_version(%s, 1, ''Izmjena.'', ''tlocrt.dwg'', ''image/vnd.dwg'', 64, %L, %L, ''application/pdf'', 32, %L, %L)',
