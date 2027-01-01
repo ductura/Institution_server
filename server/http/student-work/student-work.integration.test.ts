@@ -63,8 +63,6 @@ const workRow = (overrides: Record<string, unknown> = {}) =>
     examTermName: null,
     examTermStartsOn: null,
     examTermSource: null,
-    gradeTold: true,
-    publishedGrade: null,
     ...overrides,
   });
 
@@ -163,12 +161,6 @@ describe("the student's works", () => {
         language: "en",
         noticeChanged: true,
         afterDeadline: false,
-        publishedGrade: {
-          grade: "pass",
-          points: null,
-          maxPoints: null,
-          publishedAt: "2027-01-25T09:30:00.000Z",
-        },
       }),
       workRow({
         examTermName: "Zimski ispitni rok",
@@ -186,14 +178,7 @@ describe("the student's works", () => {
       submittedAt: "2027-01-19T10:15:00.000Z",
       noticeChangedSinceSeen: true,
       afterDeadline: false,
-      publishedGrade: {
-        official: false,
-        grade: "pass",
-        points: null,
-        publishedAt: "2027-01-25T09:30:00.000Z",
-      },
     });
-    expect(body.works[0]!.publishedGrade).toBeNull();
     expect(body.works[0]).toMatchObject({
       noticeChangedSinceSeen: false,
       // SRV-ED-ROK-FAKULTETA: the faculty's nearest exam term with its source.
@@ -218,7 +203,6 @@ describe("the student's works", () => {
           "assignmentTitle",
           "courseId",
           "facultyExamTerm",
-          "publishedGrade",
           "courseName",
           "dueAt",
           "language",

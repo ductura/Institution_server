@@ -297,8 +297,6 @@ ALTER TABLE audit.access_log DISABLE TRIGGER access_log_no_truncate;
 ALTER TABLE institution.notice_read DISABLE TRIGGER notice_read_no_truncate;
 -- A student's note (SRV-21) references the assignment and is append-only.
 ALTER TABLE evidence.submission_note DISABLE TRIGGER submission_note_no_truncate;
--- The marks of the notes (R-146) reference them and the submission.
-ALTER TABLE evidence.source_self_report DISABLE TRIGGER source_self_report_no_truncate;
 ALTER TABLE evidence.submission_reconstruction DISABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.submission_record_check DISABLE TRIGGER submission_record_check_no_truncate;
 -- A student's amendment or dispute of an event (SRV-1314) references the assignment and is append-only.
@@ -323,8 +321,6 @@ ALTER TABLE evidence.similarity_exclusion DISABLE TRIGGER similarity_exclusion_n
 ALTER TABLE evidence.similarity_exclusion_restore DISABLE TRIGGER similarity_exclusion_restore_no_truncate;
 -- A work's attachment (SRV-10B) references the assignment and is append-only.
 ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
--- A blurred copy of it (ED-POB-142-SRV) references the attachment and is append-only.
-ALTER TABLE institution.work_attachment_blur DISABLE TRIGGER work_attachment_blur_no_truncate;
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
 ALTER TABLE institution.research_attachment DISABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version DISABLE TRIGGER research_attachment_version_no_truncate;
@@ -529,7 +525,6 @@ ALTER TABLE evidence.submission_request_origin_rules ENABLE TRIGGER submission_r
 ALTER TABLE evidence.submission_request_contents ENABLE TRIGGER submission_request_contents_no_truncate;
 ALTER TABLE evidence.submission_reflection ENABLE TRIGGER submission_reflection_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
-ALTER TABLE evidence.source_self_report ENABLE TRIGGER source_self_report_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.submission_record_check ENABLE TRIGGER submission_record_check_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
@@ -546,7 +541,6 @@ ALTER TABLE evidence.report_exclusion_restore ENABLE TRIGGER report_exclusion_re
 ALTER TABLE evidence.similarity_exclusion ENABLE TRIGGER similarity_exclusion_no_truncate;
 ALTER TABLE evidence.similarity_exclusion_restore ENABLE TRIGGER similarity_exclusion_restore_no_truncate;
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
-ALTER TABLE institution.work_attachment_blur ENABLE TRIGGER work_attachment_blur_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
 ALTER TABLE institution.work_drawing ENABLE TRIGGER work_drawing_no_truncate;

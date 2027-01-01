@@ -11,7 +11,6 @@
 // outcomes, never thrown: ZD401 unauthorized, ZD403 not_found (one answer for
 // every refusal, C-23), ZD422 invalid_input. Anything else is thrown.
 import {
-  hasUnwrittenSourceField,
   isPlainObject,
   isSourceDoi as isWorkSourceDoi,
   isSourceIsbn as isWorkSourceIsbn,
@@ -164,8 +163,7 @@ function entryOf(value: unknown): DocumentSourceV5 | undefined {
  */
 function recordV5Of(value: unknown): DocumentSourceV5 | undefined {
   const source = entryOf(value);
-  // Nor is a source with a field today's client does not read (SOURCE_FIELDS_NOT_WRITTEN).
-  return isSourceType(source?.type) && !hasUnwrittenSourceField(source) ? source : undefined;
+  return isSourceType(source?.type) ? source : undefined;
 }
 
 type Checked = {

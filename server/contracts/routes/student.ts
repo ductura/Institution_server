@@ -4,7 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { ProfileTools } from "./assignments.ts";
 import { SignedSubmissionReceipt } from "./evidence.ts";
-import { RequestKeyWithConflict, RequestKeyWithoutConflict } from "./request-key.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { ConfirmationCode, DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name, StudentSubmissionState } from "./teacher.ts";
 
@@ -653,11 +653,7 @@ export const studentAssignmentSubmissionsGet = defineRoute({
 const NoteText = Type.String({
   pattern: `^(?=[\\s\\S]*\\S)(?:${CODE_POINT}|[^\\u0000\\uD800-\\uDFFF]){1,600}${END}`,
 });
-const noteFields = { id: LowerUuid, text: NoteText, createdAt: Instant };
-// R-146: what marks a note as a self-report of an omitted source: the submitted revision it is about.
-const SelfReport = closed({ revision: Type.Integer({ minimum: 1 }) });
-// selfReport is present only on a note added with student.source-self-reports.post.
-const SubmissionNote = closed({ ...noteFields, selfReport: Type.Optional(SelfReport) });
+const SubmissionNote = closed({ id: LowerUuid, text: NoteText, createdAt: Instant });
 
 export const studentSubmissionNotesGet = defineRoute({
   id: "student.submission-notes.get",
@@ -695,44 +691,13 @@ export const studentSubmissionNotesPost = defineRoute({
       requestKey: RequestKeyWithoutConflict,
     }),
   },
-  responses: [{ status: 201, description: "added note", body: closed(noteFields) }],
+  responses: [{ status: 201, description: "added note", body: SubmissionNote }],
   errors: [
     ...MUTATION_GUARD,
     ...assignmentReadErrors,
     error(415, "unsupported_media_type"),
     error(400, "invalid_json"),
     error(422, "invalid_input"),
-  ],
-});
-
-export const studentSourceSelfReportsPost = defineRoute({
-  id: "student.source-self-reports.post",
-  method: "POST",
-  path: "/api/v1/student/source-self-reports",
-  inventory: "app/api/student/source-self-reports/route.ts",
-  access: "student_enrolled",
-  summary:
-    "Records, with the time, that the caller left a source out of the work they submitted. It is a note of student.submission-notes.get and teacher.submission-notes.get with selfReport, the submitted revision it is about; the submission, its receipt, the declaration and the sources stay as submitted. The text follows the rules of student.submission-notes.post. Only after a submission: before it, or after the submission was withdrawn or returned, the answer is 409 work_not_submitted and nothing is recorded, as sources and the declaration are corrected in the draft itself. Self-reports are append-only.",
-  request: {
-    contentType: "application/json",
-    maxBodyBytes: 8192,
-    body: closed({
-      assignmentId: LowerUuid,
-      text: NoteText,
-      requestKey: RequestKeyWithConflict,
-    }),
-  },
-  responses: [
-    {
-      status: 201,
-      description: "recorded self-report",
-      body: closed({ ...noteFields, selfReport: SelfReport }),
-    },
-  ],
-  errors: [
-    ...studentSubmissionNotesPost.errors,
-    error(409, "work_not_submitted"),
-    error(409, "conflict"),
   ],
 });
 
@@ -812,6 +777,5 @@ export const studentRoutes = [
   studentSubmissionConfirmationCodeGet,
   studentSubmissionNotesGet,
   studentSubmissionNotesPost,
-  studentSourceSelfReportsPost,
   studentArchiveGet,
 ] as const;

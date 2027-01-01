@@ -652,11 +652,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "createStudentNotesRoutesFor(databases.main)",
-    ids: [
-      "student.submission-notes.get",
-      "student.submission-notes.post",
-      "student.source-self-reports.post",
-    ],
+    ids: ["student.submission-notes.get", "student.submission-notes.post"],
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1556,8 +1552,6 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.attachments-svg.post",
       "work.attachments-svg.get",
       "work.attachments-usage.get",
-      "work.attachments-blurs.post",
-      "work.attachments-blurs.get",
     ],
     routes: () =>
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
@@ -2147,7 +2141,6 @@ describe("routes the entry point mounts itself", () => {
       "student.materials.list.get",
       "student.submission-notes.get",
       "student.submission-notes.post",
-      "student.source-self-reports.post",
       "settings.values.put",
       "settings.catalogue.get",
       "settings.values.get",
@@ -2442,8 +2435,6 @@ describe("routes the entry point mounts itself", () => {
       "work.attachments-svg.post",
       "work.attachments-svg.get",
       "work.attachments-usage.get",
-      "work.attachments-blurs.post",
-      "work.attachments-blurs.get",
       "student.research-attachments.post",
       "student.research-attachments.get",
       "student.research-attachment.put",

@@ -23,7 +23,6 @@ import {
   MAX_SOURCE_URL_LENGTH,
   SOURCE_TEXT_FIELD_MAX_V5,
   SOURCE_TYPES,
-  SOURCE_FIELDS_NOT_WRITTEN,
   SOURCE_TYPES_NOT_WRITTEN,
   SOURCE_TYPES_V5,
   THESIS_KINDS,
@@ -112,15 +111,14 @@ export const SOURCE_COMMON_OPTIONAL_V5 = [
 const SOURCE_FIELDS_V5: ReadonlyMap<SourceTypeV5, ReadonlySet<string>> = new Map(
   SOURCE_TYPES_V5.map((type) => {
     const own = isSourceType(type)
-      ? [...SOURCE_FIELDS.get(type)!]
+      ? SOURCE_FIELDS.get(type)!
       : [
           ...COMMON_REQUIRED,
           ...ADDED_TYPE_FIELDS[type].complete,
           ...ADDED_TYPE_FIELDS[type].optional,
           "url",
         ];
-    const added = own.includes("url") ? ["archiveUrl"] : [];
-    return [type, new Set([...own, ...added, ...SOURCE_COMMON_OPTIONAL_V5])];
+    return [type, new Set([...own, ...SOURCE_COMMON_OPTIONAL_V5])];
   }),
 );
 
@@ -149,19 +147,12 @@ export function isWrittenSourceType(type: SourceTypeV5): boolean {
   return !SOURCE_TYPES_NOT_WRITTEN.includes(type);
 }
 
-/** Whether a source, checked or not, has a field no new state may hold (`SOURCE_FIELDS_NOT_WRITTEN`). */
-export function hasUnwrittenSourceField(source: object): boolean {
-  return SOURCE_FIELDS_NOT_WRITTEN.some((field) => Object.hasOwn(source, field));
-}
-
 /** Whether every source of a valid document may be in a new state of a work. */
 export function holdsOnlyWrittenSources(document: {
   readonly schemaVersion: number;
   readonly sources?: readonly { readonly type: SourceTypeV5 }[];
 }): boolean {
-  return (document.sources ?? []).every(
-    (source) => isWrittenSourceType(source.type) && !hasUnwrittenSourceField(source),
-  );
+  return (document.sources ?? []).every(({ type }) => isWrittenSourceType(type));
 }
 
 const COMMON_FIELDS: ReadonlySet<string> = new Set(COMMON_REQUIRED);
@@ -199,12 +190,6 @@ const ORGANIZATION_FIELDS = new Set(["kind", "name", "acronym"]);
 
 /** 1 to 2048 printable ASCII characters, `http://` or `https://` first (§2.1). */
 const URL_PATTERN = /^https?:\/\/[\x21-\x7e]*$/;
-/**
- * `https://`, a lowercase host name with a dot and no user, port or IP address, then nothing or a
- * path (v5 §2.12). Only the spelling is checked: the server never opens the address.
- */
-const ARCHIVE_URL_PATTERN =
-  /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])(?:\/[\x21-\x7e]*)?$/;
 const ACCESSED_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** One of the four types every version has. */
@@ -234,10 +219,6 @@ function isSourceUrl(value: unknown): value is string {
   return (
     typeof value === "string" && value.length <= MAX_SOURCE_URL_LENGTH && URL_PATTERN.test(value)
   );
-}
-
-function isArchiveUrl(value: unknown): value is string {
-  return isSourceUrl(value) && ARCHIVE_URL_PATTERN.test(value);
 }
 
 /**
@@ -383,9 +364,6 @@ function validateSource(
   }
   if (fields.has("url") && has("url") && !isSourceUrl(raw.url)) {
     errors.push({ path: `${path}.url`, code: "SOURCE_URL_INVALID" });
-  }
-  if (fields.has("archiveUrl") && has("archiveUrl") && !isArchiveUrl(raw.archiveUrl)) {
-    errors.push({ path: `${path}.archiveUrl`, code: "SOURCE_ARCHIVE_URL_INVALID" });
   }
   if (fields.has("accessed") && has("accessed") && !isAccessedDate(raw.accessed)) {
     errors.push({ path: `${path}.accessed`, code: "SOURCE_ACCESSED_INVALID" });

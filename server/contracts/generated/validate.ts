@@ -6167,22 +6167,6 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
-  "student.source-self-reports.post:body": (() => {
-  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
-  const local1 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF]){1,600}(?![\s\S])/;
-  const local2 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
-  return function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (typeof value['assignmentId'] === 'string') &&
-      local0.test(value['assignmentId']) &&
-      (typeof value['text'] === 'string') &&
-      local1.test(value['text']) &&
-      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local2.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['assignmentId', 'text', 'requestKey'].includes(key))
-    )
-  }
-  })(),
   "student.studio.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -10755,41 +10739,6 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['text'] === 'string') &&
       value['text'].length <= 40000 &&
       value['text'].length >= 1 &&
-      Object.getOwnPropertyNames(value).length === 2
-    )
-  }
-  })(),
-  "work.attachments-blurs.get:params": (() => {
-  const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-  return function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (typeof value['assignmentId'] === 'string') &&
-      local0.test(value['assignmentId']) &&
-      Object.getOwnPropertyNames(value).length === 1
-    )
-  }
-  })(),
-  "work.attachments-blurs.post:params": (() => {
-  const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-  return function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (typeof value['assignmentId'] === 'string') &&
-      local0.test(value['assignmentId']) &&
-      Object.getOwnPropertyNames(value).length === 1
-    )
-  }
-  })(),
-  "work.attachments-blurs.post:body": (() => {
-  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-  return function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (typeof value['copyAttachmentId'] === 'string') &&
-      local0.test(value['copyAttachmentId']) &&
-      (((typeof value['originalAttachmentId'] === 'string') && local1.test(value['originalAttachmentId'])) || ((value['originalAttachmentId'] === null))) &&
       Object.getOwnPropertyNames(value).length === 2
     )
   }
