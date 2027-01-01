@@ -11,6 +11,8 @@ import {
   beginText,
   endText,
   PageSizes,
+  PDFArray,
+  PDFContentStream,
   PDFDocument,
   PDFOperator,
   PDFOperatorNames,
@@ -54,6 +56,8 @@ export type WorkFileLabels = ExportLabels & {
   readonly notes: string;
   /** The text of the files of a work this server cannot print (DAN-1684). */
   readonly notPrinted: string;
+  /** The text of the PDF of a work longer than `MAX_PAGES`; its DOCX carries the whole work. */
+  readonly tooLong: string;
 };
 
 export type WorkFilesInput = {
@@ -71,6 +75,15 @@ const INK = rgb(0.12, 0.12, 0.12);
 const BODY_SIZE = 11;
 const LINE = 15;
 const HEADING_SIZE = [18, 15, 13] as const;
+/** More pages than any work has; past it the PDF says where the whole work is. */
+export const MAX_PAGES = 2000;
+/** How long the drawing may hold the process before other requests get their turn, in ms. */
+const TURN_MS = 20;
+
+/** Lets the requests that wait go on. */
+const nextTurn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+class TooManyPages extends Error {}
 
 /**
  * The export model of any accepted document version. A v1 to v3 document has
@@ -372,6 +385,21 @@ function placed(
   return { start: 0, gap: Math.max(0, free) / spaces };
 }
 
+/**
+ * Closes a page nothing more is drawn on: its content is packed now, as saving would pack it, and
+ * the drawing operators, many times larger, are let go.
+ */
+function closePage(page: PDFPage): void {
+  const contents = page.node.Contents();
+  if (!(contents instanceof PDFArray)) return;
+  for (const ref of contents.asArray()) {
+    const stream = page.doc.context.lookup(ref);
+    if (!(stream instanceof PDFContentStream)) continue;
+    stream.getContents();
+    stream["operators"].length = 0;
+  }
+}
+
 /** The PDF of the work: a cover line with the student and title, the blocks, then the notes. */
 export async function renderWorkPdf(
   model: ExportModel,
@@ -386,9 +414,25 @@ export async function renderWorkPdf(
   let [width, height] = PageSizes.A4;
   let page: PDFPage = pdf.addPage([width, height]);
   let y = height - MARGIN;
+  let pages = 1;
+  const drawn: PDFPage[] = [];
   const newPage = () => {
+    if (pages === MAX_PAGES) throw new TooManyPages();
+    pages += 1;
+    drawn.push(page);
     page = pdf.addPage([width, height]);
     y = height - MARGIN;
+  };
+  let since = performance.now();
+  /** Closes the pages behind the one being written, and lets other requests go on meanwhile. */
+  const settle = async () => {
+    do {
+      const done = drawn.shift();
+      if (done !== undefined) closePage(done);
+      if (performance.now() - since < TURN_MS) continue;
+      await nextTurn();
+      since = performance.now();
+    } while (drawn.length > 0);
   };
   /** The next block stands on a page of this orientation; a page still empty is turned. */
   const turn = (landscape: boolean) => {
@@ -481,6 +525,7 @@ export async function renderWorkPdf(
   if (model.title !== "") write(plain(model.title), HEADING_SIZE[0], 0);
   y -= LINE;
   for (const block of model.blocks) {
+    await settle();
     if (block.kind === "pageBreak") {
       newPage();
       continue;
@@ -501,17 +546,26 @@ export async function renderWorkPdf(
     y -= LINE / 2;
   }
   for (const { number, runs } of notes) {
+    await settle();
     write(
       [{ text: String(number), raised: true }, { text: " " }, ...piecesOf(runs)],
       BODY_SIZE - 1,
       0,
     );
   }
+  await settle();
   return pdf.save();
 }
 
-/** Both files of one submitted work. */
-export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles> {
+/** One paragraph that stands in place of the work. */
+const noticeOf = (text: string): ExportBlock[] => [
+  {
+    kind: "paragraph",
+    runs: [{ text, bold: false, italic: false, superscript: false, subscript: false }],
+  },
+];
+
+async function renderFiles(input: WorkFilesInput): Promise<WorkFiles> {
   const model = exportModelOf(input.document, input.labels, input.citationStyle);
   const docx = renderDocx(model, {
     institution: "",
@@ -522,5 +576,21 @@ export async function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles>
   });
   // The index of terms is Word's: the PDF is laid out without it.
   const printed = exportModelOf(input.document, withoutIndex(input.labels), input.citationStyle);
-  return { pdf: await renderWorkPdf(printed, input.student, input.labels.notes), docx };
+  const pdfOf = (of: ExportModel) => renderWorkPdf(of, input.student, input.labels.notes);
+  try {
+    return { pdf: await pdfOf(printed), docx };
+  } catch (error) {
+    if (!(error instanceof TooManyPages)) throw error;
+    return { pdf: await pdfOf({ ...printed, blocks: noticeOf(input.labels.tooLong) }), docx };
+  }
+}
+
+/** The work being written; the next one starts when it is done, also when it failed. */
+let writing: Promise<unknown> = Promise.resolve();
+
+/** Both files of one submitted work. One work is written at a time in a process. */
+export function renderWorkFiles(input: WorkFilesInput): Promise<WorkFiles> {
+  const files = writing.then(() => renderFiles(input));
+  writing = files.catch(() => undefined);
+  return files;
 }
