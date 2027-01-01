@@ -9,6 +9,8 @@ export type Env = Readonly<Record<string, string | undefined>>;
 
 /** The port of the Next.js front; `STOG_FRONT_PORT` overrides it. */
 export const FRONT_PORT = 3000;
+/** The front's Next.js basePath; `STOG_FRONT_BASE_PATH` overrides it (empty for a front at the root). */
+export const FRONT_BASE_PATH = "/aplikacija";
 /** The compose database of `pnpm db:up` (compose.yaml, postgres-main). */
 export const COMPOSE_DATABASE_URL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 export const COMPOSE_DATABASE_PORT = 54329;
@@ -20,6 +22,8 @@ export const PID_FILE = "stog.pid";
 export type StogOptions = {
   readonly frontDir: string;
   readonly frontPort: number;
+  /** Where the front serves its pages: "" or "/name", never with a trailing slash. */
+  readonly frontBasePath: string;
   /** The browser's one origin: the front, whose /api/v1 proxy reaches the server. */
   readonly origin: string;
   /** Start PostgreSQL in Docker (default), or use `DATABASE_URL` (`STOG_BAZA=vanjska`). */
@@ -36,10 +40,14 @@ export function stogOptions(root: string, env: Env): StogOptions {
   const baza = env.STOG_BAZA ?? "docker";
   if (baza !== "docker" && baza !== "vanjska")
     throw new Error("STOG_BAZA must be docker or vanjska");
+  const basePath = env.STOG_FRONT_BASE_PATH ?? FRONT_BASE_PATH;
+  if (basePath !== "" && !/^(\/[A-Za-z0-9_-]+)+$/.test(basePath))
+    throw new Error("STOG_FRONT_BASE_PATH must be empty or like /aplikacija");
   const dir = env.STOG_FRONT_DIR?.trim();
   return {
     frontDir: resolve(root, dir === undefined || dir === "" ? DEFAULT_FRONT_DIR : dir),
     frontPort: port,
+    frontBasePath: basePath,
     origin: `http://localhost:${port}`,
     composeDatabase: baza === "docker",
   };
@@ -52,6 +60,14 @@ export function stogOptions(root: string, env: Env): StogOptions {
 export function frontScript(packageJson: unknown): string | undefined {
   const scripts = (packageJson as { scripts?: Record<string, unknown> } | null)?.scripts ?? {};
   return ["next:dev", "dev"].find((name) => typeof scripts[name] === "string");
+}
+
+/**
+ * The port goes as an argument too: a script with its own `-p` ignores PORT, and
+ * the last port flag wins (Next.js and Vite).
+ */
+export function frontArgs(script: string, options: StogOptions): string[] {
+  return [script, "--port", String(options.frontPort)];
 }
 
 /**
@@ -98,7 +114,11 @@ export function healthTargets(options: StogOptions): HealthTarget[] {
     { name: "server", url: `http://127.0.0.1:${PORTS.server}/api/v1/health`, status: 200 },
     // The local S3 answers only signed requests, so it counts as up when it listens (INT-08).
     { name: "s3", port: PORTS.s3 },
-    { name: "front", url: `http://127.0.0.1:${options.frontPort}/`, status: 200 },
+    {
+      name: "front",
+      url: `http://127.0.0.1:${options.frontPort}${options.frontBasePath || "/"}`,
+      status: 200,
+    },
     {
       name: "front→server",
       url: `http://127.0.0.1:${options.frontPort}/api/v1/health`,
@@ -109,7 +129,7 @@ export function healthTargets(options: StogOptions): HealthTarget[] {
 
 /** The login URL a person opens first; the server returns to the front. */
 export function loginLink(options: StogOptions): string {
-  return `${options.origin}/api/v1/auth/login?returnTo=/`;
+  return `${options.origin}/api/v1/auth/login?returnTo=${options.frontBasePath}/`;
 }
 
 /** The public local client of the simulator, for the docs table only. */

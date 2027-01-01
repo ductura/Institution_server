@@ -113,7 +113,13 @@ export async function createSnapshotPdf(
   verify?: VerifyPdfA,
   load?: WorkImageLoader,
 ) {
-  const { bytes, converterBytes } = await renderSnapshotDocx(snapshot, labels, load, "matrix");
+  const { bytes, converterBytes } = await renderSnapshotDocx(
+    snapshot,
+    labels,
+    load,
+    undefined,
+    "matrix",
+  );
   const docx = Buffer.from(bytes);
   const input = converterBytes && !docx.equals(converterBytes) ? Buffer.from(converterBytes) : docx;
   if (verify !== undefined) {

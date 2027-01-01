@@ -188,6 +188,9 @@ export const VALIDATION_ERROR_CODES = [
   "FORMULA_MACRO_NAME_INVALID",
   "FORMULA_MACRO_ARGS_INVALID",
   "FORMULA_MACRO_BODY_INVALID",
+  "IMAGE_GROUP_INVALID",
+  // A chapter that is an appendix (§2.29), appended likewise.
+  "HEADING_APPENDIX_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
