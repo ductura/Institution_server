@@ -11,6 +11,7 @@ import {
   LAYOUT_FLAGS,
   MARK_V5_ORDER,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_DECIMAL_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
 } from "./schema.ts";
@@ -118,6 +119,7 @@ describe("golden vectors of document v5", () => {
       ...TABLE_LOOK_FIELDS,
       ...TABLE_CELL_ALIGN_FIELDS,
       ...TABLE_NOTE_FIELDS,
+      ...TABLE_DECIMAL_FIELDS,
     ]) {
       expect(text).toContain(`"${field}":`);
     }

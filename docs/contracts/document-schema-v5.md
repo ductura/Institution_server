@@ -600,6 +600,14 @@ Blok s notama zapisanima kao tekst, jedini blok koji v4 nema:
 - `pageCount` i `wordCount` ne čuvaju vrijednost: Word dobiva polja `NUMPAGES` i `NUMWORDS`, ODT `text:page-count` i `text:word-count`, a PDF broj koji izračuna poslužitelj.
 - `title` je naslov rada: tema koju je mentor odobrio, inače naslov zadatka. `mentor` je mentor rada, a kad ga rad nema, nositelj kolegija, kao na naslovnoj stranici. Predani rad ispisuje temu, inačicu zadatka i nositelja iz trenutka predaje, a nepredani rad današnje; ime je uvijek današnje. Nepoznata vrijednost i tekstualni izvoz (`rad.txt`) ostavljaju prazno, a tako i svaki izvoz nastavniku dok su imena skrivena, jer odobrena tema može otkriti čiji je rad.
 
+### 2.33 Decimalni stupci tablice (`decimalColumns`)
+
+Neobavezno polje na `table`, od ugovora API-ja 1.528.0: stupci u kojima brojevi stoje poravnati na decimalnom znaku.
+
+- Niz indeksa stupaca od 0, strogo rastući, barem jedan; svaki manji od broja stupaca.
+- Neispravna vrijednost daje `TABLE_DECIMAL_COLUMNS_INVALID` na `decimalColumns`.
+- Zaglavlje zadržava poravnanje stupca (`columnAligns`). DOCX stavlja decimalni tabulator na ćelije tijela; ODT i PDF poravnavaju te ćelije udesno.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                                                                                               |

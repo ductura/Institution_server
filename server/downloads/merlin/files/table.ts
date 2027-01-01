@@ -4,7 +4,13 @@
 // file, also of one merged over several rows, so a program that reads the file gets it whole.
 import { rgb, type PDFFont, type PDFPage, type RGB } from "@cantoo/pdf-lib";
 
-import { cellPlacesOf, gridOf, STRIPE_FILL, type ExportBlock } from "../../export/index.ts";
+import {
+  cellPlacesOf,
+  gridOf,
+  STRIPE_FILL,
+  type CellPlace,
+  type ExportBlock,
+} from "../../export/index.ts";
 
 import type { Steps } from "./steps.ts";
 
@@ -124,7 +130,10 @@ export function* layoutTable(block: TableBlock, width: number, writer: Writer): 
         (striped ? STRIPE_FILL : undefined);
       const wide = edges[c + columnSpan]! - edges[c]!;
       const room = Math.max(1, wide - 2 * padOf(wide));
-      const place = placeOf(r, c);
+      const placed = placeOf(r, c);
+      // A number on the decimal separator stands at the right here.
+      const place: CellPlace =
+        !heading && block.decimalColumns?.includes(c) ? { ...placed, horizontal: "right" } : placed;
       const shown = writer.printable(text);
       cells.push({ r, rowSpan, x: edges[c]!, wide, room, fill, place, text: shown });
     }

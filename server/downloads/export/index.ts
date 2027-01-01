@@ -39,7 +39,7 @@ export {
   type PdfPrintQuery,
 } from "./print.ts";
 // The columns and the stripes of a table, for the PDF of the Merlin package.
-export { cellPlacesOf } from "./table-align.ts";
+export { cellPlacesOf, type CellPlace } from "./table-align.ts";
 export { gridOf, STRIPE_FILL, textsUnder } from "./docx-table.ts";
 // ED-PAPIR-WORD-SRV: the page of the faculty's rules for the DOCX and ODT of a work.
 export { pageSetupOf, pageShapeOf } from "./faculty-page.ts";

@@ -2587,6 +2587,30 @@
       },
       "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a2261203d20315c6e62203d20325c6e7072696e742861202b206229222c2274797065223a2274657874227d5d2c22686967686c696768744c696e6573223a5b7b2266726f6d223a312c22746f223a317d2c7b2266726f6d223a332c22746f223a337d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e6775616765223a22707974686f6e222c226f726967696e223a7b2266696c654e616d65223a227a62726f6a2e7079222c2266726f6d4c696e65223a31302c22746f4c696e65223a31327d2c22726f6c65223a226166746572222c2274797065223a22636f6465426c6f636b227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
       "sha256": "918c7675d3f136aba57a3fa6acffbef0d51c5bac45cf0a67d42627046292f33c"
+    },
+    {
+      "name": "v5-table-decimal-column",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12,5"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "right"],
+            "decimalColumns": [1]
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22636f6c756d6e416c69676e73223a5b226c656674222c227269676874225d2c22646563696d616c436f6c756d6e73223a5b315d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2247726164222c225564696f225d2c5b224f73696a656b222c2231322c35225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "b1ea49501623fd471c4fa2ae060bcdde92afd3ebbc3955f49e9082276f0c7e70"
     }
   ],
   "rejectedDocumentsV5": [
@@ -4752,6 +4776,29 @@
         ]
       },
       "errors": [["$.nodes[0].group", "IMAGE_GROUP_INVALID"]]
+    },
+    {
+      "name": "v5-table-decimal-columns-out-of-order",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Grad", "Udio"],
+              ["Osijek", "12,5"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnAligns": ["left", "right"],
+            "decimalColumns": [1, 0]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].decimalColumns", "TABLE_DECIMAL_COLUMNS_INVALID"]]
     }
   ],
   "rejectedAsV4": [

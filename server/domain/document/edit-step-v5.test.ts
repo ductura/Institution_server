@@ -225,6 +225,7 @@ const FIELDS: [string, object][] = [
   ["cellAligns", table({ cellAligns: [{ row: 0, column: 1, horizontal: "center" }] })],
   ["lineStyle", table({ lineStyle: "noVertical" })],
   ["note", table({ note: "Podaci su izmišljeni." })],
+  ["decimalColumns", table({ decimalColumns: [1] })],
 ];
 /** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
 const change = (atom: object) => ({
@@ -290,6 +291,8 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["note", table({ note: "" })],
       ["cellAligns[0]", table({ cellAligns: [{ row: 9, column: 0, vertical: "top" }] })],
       ["cellAligns", table({ cellAligns: null })],
+      ["decimalColumns", table({ decimalColumns: [] })],
+      ["decimalColumns", table({ decimalColumns: [9] })],
     ];
     for (const [field, atom] of wrong) {
       expect(v5(insert([atom]))).toEqual({
