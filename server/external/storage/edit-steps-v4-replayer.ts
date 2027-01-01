@@ -116,7 +116,10 @@ function* applyV5(state: EditStepsV4Document, event: EvidenceEventV5): Parts<Edi
  * whose schema has fewer optional fields wrote it. A missing or another
  * hash never holds.
  */
-function* claimHolds(version: 4 | 5, { canonical, recorded }: RemovedRangeClaim): Parts<boolean> {
+export function* claimHolds(
+  version: 4 | 5,
+  { canonical, recorded }: RemovedRangeClaim,
+): Parts<boolean> {
   yield claimWork(canonical);
   if (sha256Hex(canonical) === recorded) return true;
   for (const form of olderRemovedRangeForms(version, canonical)) {

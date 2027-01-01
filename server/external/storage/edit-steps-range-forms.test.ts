@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -9,7 +11,8 @@ import {
   TABLE_NOTE_FIELDS,
 } from "../../domain/index.ts";
 
-import { MAX_RANGE_FORM_CHARACTERS, olderRemovedRangeForms } from "./edit-steps-v4-rules.ts";
+import { claimHolds } from "./edit-steps-v4-replayer.ts";
+import { olderRemovedRangeForms } from "./edit-steps-v4-rules.ts";
 
 const nulls = (...names: string[]) => Object.fromEntries(names.map((name) => [name, null]));
 
@@ -46,26 +49,37 @@ const rangeOf = (length: number) =>
     ],
   });
 
-const count = (range: string) => {
-  let forms = 0;
-  let characters = 0;
-  for (const form of olderRemovedRangeForms(5, range)) {
-    forms += 1;
-    characters += form.length;
+const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
+
+/** The claim as the replayer runs it; `parts` is where other requests get a turn. */
+const check = (canonical: string, recorded: string) => {
+  const run = claimHolds(5, { canonical, recorded });
+  let parts = 0;
+  let next = run.next();
+  while (!next.done) {
+    parts += 1;
+    next = run.next();
   }
-  return { forms, characters };
+  return { holds: next.value, parts };
 };
 
 describe("the forms of a removed range", () => {
   it("does not grow past its ceiling without a decision", () => {
     // Another independent group doubles this: list it with the newest fields instead.
-    expect(count(rangeOf(1)).forms).toBeLessThanOrEqual(831);
+    expect([...olderRemovedRangeForms(5, rangeOf(1))].length).toBeLessThanOrEqual(831);
   });
 
-  it("hashes a bounded number of characters for a large range", () => {
-    const small = count(rangeOf(1));
-    const large = count(rangeOf(1_900_000));
-    expect(large.forms).toBeLessThan(small.forms);
-    expect(large.characters).toBeLessThan(MAX_RANGE_FORM_CHARACTERS * 1.1);
-  });
+  it("accepts a correct record of a very large deletion and bounds a wrong one", () => {
+    const range = rangeOf(1_500_000);
+    let last = "";
+    for (const form of olderRemovedRangeForms(5, range)) last = form;
+
+    expect(check(range, sha256(range))).toEqual({ holds: true, parts: 1 });
+    // The form tried last is accepted too, whatever the size of the range.
+    expect(check(range, sha256(last)).holds).toBe(true);
+    const wrong = check(range, "f".repeat(64));
+    expect(wrong.holds).toBe(false);
+    // One part for each form and one for the range as it is.
+    expect(wrong.parts).toBeLessThanOrEqual(832);
+  }, 120_000);
 });

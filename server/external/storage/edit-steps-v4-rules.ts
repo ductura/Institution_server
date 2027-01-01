@@ -210,12 +210,6 @@ const WITHOUT_PURPOSE: readonly FieldGroup[][] = [
  * instead (edit-steps-range-forms.test.ts holds the count).
  */
 const ON_THEIR_OWN = [TABLE_FORMULA, CODE_EXTRAS, IMAGE_USAGE, IMAGE_LICENSE];
-/**
- * What a claim may hash past the forms that split no group of `ON_THEIR_OWN`,
- * in characters: every form of a range up to some 400 000, the first few
- * hundred of the largest one.
- */
-export const MAX_RANGE_FORM_CHARACTERS = 400_000_000;
 const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly FieldGroup[])[]>> = {
   4: [[FOOTNOTE_CONTENT, ITEM_LEVEL], [FOOTNOTE_CONTENT], [ITEM_LEVEL]],
   5: [
@@ -571,13 +565,10 @@ export function* olderRemovedRangeForms(
   forms.delete(0);
   if (forms.size === 0) return;
   const parts = rangeParts(range, absent);
-  // The likeliest first; the order within a tier is that of the list.
-  let characters = 0;
-  for (const [bits, tier] of [...forms].sort(([, a], [, b]) => a - b)) {
-    const form = parts.map((part) => (typeof part === "string" ? part : part(bits))).join("");
-    characters += form.length;
-    if (tier > 0 && characters > MAX_RANGE_FORM_CHARACTERS) return;
-    yield form;
+  // The likeliest first; the order within a tier is that of the list. None is
+  // left out, however large the range: a correct record is never refused.
+  for (const [bits] of [...forms].sort(([, a], [, b]) => a - b)) {
+    yield parts.map((part) => (typeof part === "string" ? part : part(bits))).join("");
   }
 }
 
