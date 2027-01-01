@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.96",
-  "lektaCommit": "3baea761eca2",
+  "packageVersion": "2.2.103",
+  "lektaCommit": "237f5e1e8633",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-arheologija-seminarski",
@@ -14,7 +14,7 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "5ac5d88a3fb6870c1399e85324d3798f003e6bccbac2baa555852b05888b2637"
+      "sha256": "adfbe7a77ff4f696b3e41c1fcd5ae32f61e815ad478705792a453547da3d0a84"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.txt",
