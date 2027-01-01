@@ -112,6 +112,10 @@ export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createReplayMomentsRoutes, createReplayMomentsRoutesFor } from "./replay-moments/index.ts";
+export {
+  createWorkRulesAtStartRoutes,
+  createWorkRulesAtStartRoutesFor,
+} from "./work-rules-at-start/index.ts";
 export { createVersionNotesRoutes, createVersionNotesRoutesFor } from "./version-notes/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
@@ -831,6 +835,7 @@ export {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportWithListsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

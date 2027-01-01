@@ -161,6 +161,7 @@
     "highlight",
     "lang",
     "link",
+    "indexTerm",
     "paste",
     "imported"
   ]

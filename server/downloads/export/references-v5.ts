@@ -1,3 +1,5 @@
+import { continuesImageGroup } from "../../domain/index.ts";
+import { appendixNumberer } from "./appendix.ts";
 import type {
   CanonicalDocumentV5,
   CitationNodeV5,
@@ -59,13 +61,21 @@ export function referencesOf(
   const boxCounts = new Map<string, number>();
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
+  const appendixOf = appendixNumberer(labels.appendix ?? "");
   let tables = 0,
     images = 0,
     formulas = 0,
     listings = 0;
-  for (const n of doc.nodes) {
+  // A cross reference to any image of a group goes to the caption of the figure.
+  const figureOf = new Map<string, string>();
+  let figure = "";
+  for (const [index, n] of doc.nodes.entries()) {
+    const previous = doc.nodes[index - 1];
     if (n.type === "heading") {
-      if (printed) {
+      const appendix = appendixOf(n.level, n.appendix === true);
+      if (appendix !== undefined) {
+        targets.set(n.id, appendix);
+      } else if (printed) {
         const text = n.children
           .map((r) => (r.type === "text" ? r.text : " "))
           .join("")
@@ -81,8 +91,14 @@ export function referencesOf(
       boxCounts.set(n.kind, count);
       targets.set(n.id, `${labels.boxes[n.kind]} ${count}`);
     } else if (n.type === "table") targets.set(n.id, `${labels.table} ${++tables}`);
-    else if (n.type === "image") targets.set(n.id, `${labels.image} ${++images}`);
-    else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
+    else if (n.type === "image") {
+      if (continuesImageGroup(previous, n)) figureOf.set(n.id, figure);
+      else {
+        images += 1;
+        figure = n.id;
+      }
+      targets.set(n.id, `${labels.image} ${images}`);
+    } else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
     else if (n.type === "codeBlock") targets.set(n.id, `${labels.listing} ${++listings}`);
   }
   const anchors = new Map([...targets.keys()].map((id, i) => [id, `_Ref${i + 1}`]));
@@ -92,7 +108,7 @@ export function referencesOf(
   return {
     target: (id: string) => targets.get(id) ?? "[?]",
     /** The bookmark of a target in the DOCX; none for a missing target. */
-    anchor: (id: string) => anchors.get(id),
+    anchor: (id: string) => anchors.get(figureOf.get(id) ?? id),
     entries: () => entries,
     citation(c: CitationNodeV5): string {
       return `[${citedSourcesOf(c).map(one).join("; ")}]`;

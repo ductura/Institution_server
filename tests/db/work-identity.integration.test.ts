@@ -116,6 +116,7 @@ const fillers = (days: number, digit: string) => {
     "2026/2027",
     "a".repeat(64),
     `1.${"a".repeat(43)}`,
+    "tables",
   ];
 };
 /** A range starts before it ends, so `from` has its own values. */
@@ -308,6 +309,7 @@ const ANSWER_THE_LABEL = [
   "teacher.work.get",
   "teacher.working-criteria.get",
   "work.agreements.get",
+  "work.ai-transfers.get",
   "work.assistant-match.get",
   "work.autotyper-flag.get",
   "work.changes-since-review-structured.get",
@@ -349,6 +351,7 @@ const ANSWER_THE_LABEL = [
   "work.revision-due.get",
   "work.revision-plan-marks.get",
   "work.revision-plans.get",
+  "work.rules-at-start.get",
   "work.seen-by-student.get",
   "work.similarity.get",
   "work.studio-assessments.get",

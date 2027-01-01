@@ -1,14 +1,18 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
 import type { Sequence } from "./docx-fields.ts";
+import { appendixNumberer } from "./appendix.ts";
+import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
+  continuesImageGroup,
   hasCitations,
   LIST_LEVELS,
   listedUncited,
   LEVEL_LIST_STYLES,
   MAX_LIST_START,
   printedReferences,
+  citationPackageOf,
 } from "../../domain/index.ts";
 import type {
   BoxKind,
@@ -44,6 +48,12 @@ export type ExportLabels = {
   /** Printed for the `role` of a code block, and before the lines of its `origin`. */
   readonly codeRoles: Readonly<Record<CodeRole, string>>;
   readonly codeLines: string;
+  /** ED-POB-129-SRV: the titles of the lists of captions. */
+  readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
+  /** "Prilog", before the letter of an appendix. */
+  readonly appendix?: string;
+  /** The title and words of the index of terms. */
+  readonly index?: IndexWords;
   readonly boxes: Readonly<Record<BoxKind, string>>;
   readonly table: string;
   readonly image: string;
@@ -63,6 +73,8 @@ export type ExportLabels = {
 };
 
 export type ExportRun = {
+  /** The entry of the index this text is marked with (v5 §3.4). */
+  readonly index?: IndexEntry;
   readonly text: string;
   readonly bold: boolean;
   readonly italic: boolean;
@@ -146,9 +158,16 @@ type BlockShape =
       /** Empty for the title of the list of literature, which has no number in any numbering. */
       readonly number: string;
       readonly unnumbered?: true;
+      /** The number of an appendix or of a heading in one; no numbering replaces it. */
+      readonly appendix?: true;
       readonly runs: readonly ExportRun[];
     } & Formatted)
-  | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
+  | ({
+      readonly kind: "paragraph" | "quote";
+      readonly runs: readonly ExportRun[];
+      /** A line of the printed index, and where in it (v5 §3.4). */
+      readonly indexLine?: "first" | "middle" | "last" | "only";
+    } & Layout)
   | ({
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
@@ -179,7 +198,7 @@ type BlockShape =
       readonly lines: readonly string[];
       readonly language?: CodeLanguage;
       readonly caption: string;
-      /** Numbers of the highlighted lines, from 1 (v5 §2.29). */
+      /** Numbers of the highlighted lines, from 1 (v5 §2.31). */
       readonly highlighted?: ReadonlySet<number>;
     }
   | {
@@ -210,7 +229,7 @@ type BlockShape =
       readonly cellAligns?: readonly TableCellAlign[];
       /** v5 §2.25: no lines between the columns and at the sides. */
       readonly lineStyle?: "noVertical";
-      /** v5 §2.29: the text under the table, before its source. */
+      /** v5 §2.26: the text under the table, before its source. */
       readonly note?: string;
       readonly source?: string;
     }
@@ -230,7 +249,17 @@ type BlockShape =
       readonly unavailable: string;
       readonly source?: string;
     }
+  | {
+      /** v5 §2.28: images that are one figure, in a grid. */
+      readonly kind: "imageGroup";
+      readonly columns: 2 | 3;
+      readonly caption: string;
+      readonly items: ExportImageBlock[];
+      readonly landscape: boolean;
+    }
   | { readonly kind: "pageBreak" };
+
+export type ExportImageBlock = Extract<ExportBlock, { kind: "image" }>;
 
 export type ExportModel = {
   readonly nativeLists?: boolean;
@@ -239,21 +268,64 @@ export type ExportModel = {
   readonly blocks: readonly ExportBlock[];
   /** v5 §2.24: every style of the document in its order, also one no paragraph uses. */
   readonly styles?: readonly ExportStyle[];
+  /** The words of the index, when the work has marked terms. */
+  readonly index?: IndexWords;
 };
 
 function hasType(mark: MarkV5, type: string): boolean {
   return typeof mark === "string" ? mark === type : mark.type === type;
 }
 
-function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
+function indexEntryOf(text: string, marks: readonly MarkV5[]): IndexEntry | undefined {
+  for (const mark of marks) {
+    if (typeof mark === "string" || mark.type !== "indexTerm") continue;
+    const { term = text.trim(), sub, see, seeAlso } = mark;
+    // A mark on nothing but space names no term.
+    if (term === "") return undefined;
+    return {
+      term,
+      ...(sub === undefined ? {} : { sub }),
+      ...(see === undefined ? {} : { see }),
+      ...(seeAlso === undefined ? {} : { seeAlso }),
+    };
+  }
+  return undefined;
+}
+
+/**
+ * An occurrence without a term of its own is the whole marked stretch, however formatting splits
+ * it: the text each such child belongs to.
+ */
+function markedStretches(children: readonly InlineNodeV5[]): Map<InlineNodeV5, string> {
+  const stretches: { mark: string; parts: InlineNodeV5[]; text: string }[] = [];
+  let open: (typeof stretches)[number] | undefined;
+  for (const child of children) {
+    const mark =
+      child.type === "text" &&
+      child.marks.find((m) => typeof m !== "string" && m.type === "indexTerm");
+    if (child.type !== "text" || !mark) {
+      open = undefined;
+      continue;
+    }
+    const key = JSON.stringify(mark);
+    if (open?.mark !== key) stretches.push((open = { mark: key, parts: [], text: "" }));
+    open.parts.push(child);
+    open.text += child.text;
+  }
+  return new Map(stretches.flatMap(({ parts, text }) => parts.map((part) => [part, text])));
+}
+
+function runOf(text: string, marks: readonly MarkV5[], stretch = text): ExportRun {
   const styled = marks.find((m) => typeof m !== "string" && m.type === "underlineStyle");
   const color = marks.find((m) => typeof m !== "string" && m.type === "textColor");
   const spacing = marks.find((m) => typeof m !== "string" && m.type === "letterSpacing");
   const highlight = marks.find((m) => typeof m !== "string" && m.type === "highlight");
   const lang = marks.find((m) => typeof m !== "string" && m.type === "lang");
   const link = marks.find((m) => typeof m !== "string" && m.type === "link");
+  const index = indexEntryOf(stretch, marks);
   return {
     text,
+    ...(index ? { index } : {}),
     bold: marks.some((m) => hasType(m, "bold")),
     italic: marks.some((m) => hasType(m, "italic")),
     ...(marks.includes("underline") || styled ? { underline: true } : {}),
@@ -334,8 +406,10 @@ function noteRuns(footnote: FootnoteNodeV4, { references, printed }: Notes): Exp
 /** Only v5 resolves cross references. A legacy export up to v4 leaves its citations out. */
 function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
+  const stretches = markedStretches(children);
   for (const child of children) {
-    if (child.type === "text") runs.push(runOf(child.text, child.marks));
+    if (child.type === "text")
+      runs.push(runOf(child.text, child.marks, stretches.get(child) ?? child.text));
     else if (child.type === "hardBreak") runs.push({ ...runOf("\n", []), lineBreak: true });
     else if (child.type === "citation" && notes.printed) {
       const { text, footnote } = nextCitation(notes.printed);
@@ -455,6 +529,16 @@ export function orderedMarker(
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
+/** "(a) title": the letter of an image in its group, by its place in it. */
+const subCaption = (index: number, title: string | undefined): string => {
+  const letter = LETTERS.charAt(index % LETTERS.length).repeat(
+    Math.floor(index / LETTERS.length) + 1,
+  );
+  return `(${letter})${title ? ` ${title}` : ""}`;
+};
+
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
@@ -589,6 +673,28 @@ function literatureBlocks(
   ];
 }
 
+/** The index at the end of a work with marked terms; nothing for a work without. */
+function indexBlocks(blocks: readonly ExportBlock[], words: IndexWords | undefined): ExportBlock[] {
+  if (!words) return [];
+  const entries = blocks
+    .flatMap((block) =>
+      block.kind === "box" ? block.paragraphs.flat() : "runs" in block ? block.runs : [],
+    )
+    .flatMap((run) => (run.index ? [run.index] : []));
+  const lines = indexLines(entries, words);
+  if (lines.length === 0) return [];
+  const last = lines.length - 1;
+  return [
+    { kind: "heading", level: 1, number: "", unnumbered: true, runs: [runOf(words.title, [])] },
+    ...lines.map((line, i): ExportBlock => ({
+      kind: "paragraph",
+      runs: [runOf(line.text, [])],
+      ...(line.below ? { indent: 1 } : {}),
+      indexLine: last === 0 ? "only" : i === 0 ? "first" : i === last ? "last" : "middle",
+    })),
+  ];
+}
+
 export function buildExportModel(
   doc: RichDocument,
   labels: ExportLabels,
@@ -600,9 +706,16 @@ export function buildExportModel(
   const uncited = listedUncited(doc, citations);
   const literature =
     citations.kind === "styled" && (hasCitations(doc) || uncited.length > 0)
-      ? printedReferences(doc, citations.style, labels.citations, uncited)
+      ? printedReferences(
+          doc,
+          citations.style,
+          labels.citations,
+          uncited,
+          citationPackageOf(citations.spec ?? null),
+        )
       : undefined;
   const counters = [0, 0, 0];
+  const appendixOf = appendixNumberer(labels.appendix ?? "");
   const boxCounts = new Map<BoxKind, number>();
   let formulas = 0;
   let listings = 0;
@@ -628,14 +741,18 @@ export function buildExportModel(
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
-  for (const node of doc.nodes) {
+  for (const [index, node] of doc.nodes.entries()) {
+    const previous = doc.nodes[index - 1];
     // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
     if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
     else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
-        counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
-        for (let i = node.level; i < 3; i += 1) counters[i] = 0;
+        const appendix = appendixOf(node.level, "appendix" in node && node.appendix === true);
+        if (appendix === undefined) {
+          counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
+          for (let i = node.level; i < 3; i += 1) counters[i] = 0;
+        }
         const runs = runsOf(node.children, notes);
         if (node.level === 1 && !titleSeen) {
           titleSeen = true;
@@ -644,7 +761,8 @@ export function buildExportModel(
         blocks.push({
           kind: "heading",
           level: node.level,
-          number: counters.slice(0, node.level).join("."),
+          number: appendix ?? counters.slice(0, node.level).join("."),
+          ...(appendix === undefined ? {} : { appendix: true as const }),
           runs,
           ...formatOf(node),
           ...anchored(node.id),
@@ -780,10 +898,15 @@ export function buildExportModel(
         break;
       }
       case "image": {
-        images += 1;
-        blocks.push({
+        const group = v5 && "group" in node ? node.group : undefined;
+        const last = blocks.at(-1);
+        const joins = continuesImageGroup(previous, node) && last?.kind === "imageGroup";
+        if (!joins) images += 1;
+        const item: ExportImageBlock = {
           kind: "image",
-          caption: captionOf(labels.image, images, node.title),
+          caption: group
+            ? subCaption(joins ? last.items.length : 0, node.title)
+            : captionOf(labels.image, images, node.title),
           ...(node.attachmentId ? { attachmentId: node.attachmentId } : {}),
           ...(node.attachmentSha256 ? { attachmentSha256: node.attachmentSha256 } : {}),
           ...(node.crop ? { crop: node.crop } : {}),
@@ -796,9 +919,21 @@ export function buildExportModel(
             : {}),
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
-          ...anchored(node.id, labels.image, images),
+          // A group is numbered once, by its own caption.
+          ...(group ? {} : anchored(node.id, labels.image, images)),
           ...imageSource(labels, node),
-        });
+        };
+        if (!group) blocks.push(item);
+        else if (joins) last.items.push(item);
+        else
+          blocks.push({
+            kind: "imageGroup",
+            columns: group.columns,
+            caption: captionOf(labels.image, images, group.title),
+            items: [item],
+            landscape: node.landscape,
+            ...anchored(node.id, labels.image, images),
+          });
         break;
       }
       case "pageBreak":
@@ -806,16 +941,25 @@ export function buildExportModel(
         break;
     }
   }
+  // The literature ends the work, before the appendices.
+  const first = blocks.findIndex((block) => block.kind === "heading" && block.appendix);
+  const end = first < 0 ? blocks.length : first;
   if (literature) {
-    blocks.push(...literatureBlocks(literature.entries, blocks, labels.literature));
+    const list = literatureBlocks(literature.entries, blocks.slice(0, end), labels.literature);
+    blocks.splice(end, 0, ...list);
   } else if (notes.references) {
-    for (const entry of notes.references.entries())
-      blocks.push({ kind: "paragraph", runs: [runOf(entry, [])] });
+    const list = notes.references
+      .entries()
+      .map((entry): ExportBlock => ({ kind: "paragraph", runs: [runOf(entry, [])] }));
+    blocks.splice(end, 0, ...list);
   }
+  const index = indexBlocks(blocks, labels.index);
+  blocks.push(...index);
   return {
     title,
     blocks,
     ...(v5 ? { nativeLists: true } : {}),
     ...(styles.size > 0 ? { styles: [...styles.values()] } : {}),
+    ...(index.length > 0 ? { index: labels.index! } : {}),
   };
 }

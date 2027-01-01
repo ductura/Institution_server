@@ -4388,6 +4388,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { responseId: "000000a1-0000-4000-8000-000000000002", text: "tramvajskoj stanici" },
     },
   },
+  "work.ai-transfers.get": {
+    request: { path: `/api/v1/works/${IDS.document}/ai-transfers`, as: "nastavnik", method: "GET" },
+  },
   "work.assistant-match-explanation.post": {
     before: [ASSISTANT_MATCH_POST],
     request: {
@@ -4676,6 +4679,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { enabled: false },
     },
   },
+  "teacher.course-origin-threshold-kinds.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.course-origin-threshold-kinds.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/origin-threshold-kinds`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { kinds: ["pasted_unknown"] },
+    },
+  },
   "institution.origin-thresholds.get": {
     request: { path: "/api/v1/institution/origin-thresholds", as: "administrator" },
   },
@@ -4863,6 +4881,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.replay-moments.get": {
     request: { path: `/api/v1/works/${IDS.document}/replay-moments`, as: "nastavnik" },
   },
+  "work.rules-at-start.get": {
+    request: { path: `/api/v1/works/${IDS.document}/rules-at-start`, as: "nastavnik" },
+  },
   "work.version-notes.get": {
     request: { path: `/api/v1/works/${IDS.document}/version-notes`, as: "student" },
   },
@@ -4897,6 +4918,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   // ED-POB-106: the same invented work with every source listed.
+  "work.export-with-lists.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/export/with-lists?format=docx&lists=tables`,
+      as: "nastavnik",
+    },
+  },
   "work.export-with-uncited.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: {

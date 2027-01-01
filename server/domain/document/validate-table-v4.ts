@@ -283,7 +283,7 @@ function validateMerges(
   const width = rows[0]!.length;
   const taken = new Set<string>();
   const merges: TableMerge[] = [];
-  items.forEach((item, i) => {
+  for (const [i, item] of items.entries()) {
     const { row, column, rowSpan, columnSpan } = item;
     const merge =
       isInteger(row, 0, height - 1) &&
@@ -293,35 +293,39 @@ function validateMerges(
       rowSpan * columnSpan > 1
         ? { column, columnSpan, row, rowSpan }
         : null;
-    if (!merge || !claim(merge, rows, taken, covered)) {
-      errors.push({ path: `${path}[${i}]`, code: "TABLE_MERGE_INVALID" });
-      return;
+    const claimed = merge && claim(merge, rows, taken, covered);
+    if (merge && claimed === "free") {
+      merges.push(merge);
+      continue;
     }
-    merges.push(merge);
-  });
+    errors.push({ path: `${path}[${i}]`, code: "TABLE_MERGE_INVALID" });
+    // Two merges on one cell already refuse the table; the merges after them are not read.
+    if (claimed === "overlap") break;
+  }
   return merges.length === items.length ? merges : undefined;
 }
 
 /**
  * Marks the cells of `merge` as taken and, but for its top left cell, as
- * covered. False when a cell is already taken or a covered cell has text.
+ * covered. Stops at the first cell that is already taken.
  */
 function claim(
   merge: TableMerge,
   rows: string[][],
   taken: Set<string>,
   covered: Set<string>,
-): boolean {
-  let ok = true;
+): "free" | "text" | "overlap" {
+  let found: "free" | "text" = "free";
   for (let r = merge.row; r < merge.row + merge.rowSpan; r += 1) {
     for (let c = merge.column; c < merge.column + merge.columnSpan; c += 1) {
       const anchor = r === merge.row && c === merge.column;
-      if (taken.has(`${r},${c}`) || (!anchor && rows[r]![c] !== "")) ok = false;
+      if (taken.has(`${r},${c}`)) return "overlap";
+      if (!anchor && rows[r]![c] !== "") found = "text";
       taken.add(`${r},${c}`);
       if (!anchor) covered.add(`${r},${c}`);
     }
   }
-  return ok;
+  return found;
 }
 
 function validateCellFills(

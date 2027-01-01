@@ -21,6 +21,9 @@ import {
 import {
   A4_PAGE,
   buildExportModel,
+  captionLists,
+  captionListsOf,
+  type CaptionListKind,
   hasListedSources,
   highlightsOf,
   PPTX_TYPE,
@@ -69,6 +72,7 @@ function docxOf(
   versionId: string | undefined,
   uncited: UncitedSources | undefined | "invalid",
   highlights?: "none",
+  lists: readonly CaptionListKind[] = [],
 ) {
   if (account === null) return { error: "unauthorized" as const };
   const work = state.works.find((w) => w.documentId === params.documentId);
@@ -106,7 +110,71 @@ function docxOf(
       "cache-control": "private, no-store",
       "x-export-snapshot-sha256": snapshot.sha256,
     },
-    body: new Blob([renderDocx(model, snapshot.cover, snapshot.pageSetup)], { type: DOCX_TYPE }),
+    body: new Blob(
+      [
+        renderDocx(
+          model,
+          snapshot.cover,
+          snapshot.pageSetup,
+          undefined,
+          undefined,
+          captionLists(model.blocks, lists, merlinHr.exportLabels.lists),
+        ),
+      ],
+      { type: DOCX_TYPE },
+    ),
+  };
+}
+
+function odtOf(
+  { state, account, params }: Pick<Asked, "state" | "account" | "params">,
+  versionId: string | undefined,
+  lists: readonly CaptionListKind[] = [],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const work = state.works.find((w) => w.documentId === params.documentId);
+  if (work === undefined || readerOf(state, work, account) === null)
+    return { error: "not_found" as const };
+  const asked = versionId === undefined ? work.revision : Number(versionId);
+  if (work.revision < 1 || asked !== work.revision || work.lastChangeAt === null)
+    return { error: "not_found" as const };
+  const checked = validateVersionedDocument(
+    JSON.parse(Buffer.from(work.document, "base64").toString("utf8")),
+  );
+  if (!checked.ok) return { error: "not_found" as const };
+  const snapshot = freezeExportSnapshot({
+    document: checked.doc as CanonicalDocumentV4,
+    versionId: String(work.revision),
+    kind: work.submittedAt === null ? "saved" : "submitted",
+    pageSetup: A4_PAGE,
+    cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
+    expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
+    citations: CITATIONS,
+  });
+  const model = buildExportModel(
+    snapshot.document as CanonicalDocumentV4,
+    merlinHr.exportLabels,
+    CITATIONS,
+  );
+  return {
+    status: 200 as const,
+    headers: {
+      "cache-control": "private, no-store",
+      "content-disposition": 'attachment; filename="rad.odt"',
+      "x-export-snapshot-sha256": snapshot.sha256,
+    },
+    body: new Blob(
+      [
+        renderOdt(
+          model,
+          snapshot.cover,
+          snapshot.pageSetup,
+          undefined,
+          captionLists(model.blocks, lists, merlinHr.exportLabels.lists),
+        ),
+      ],
+      { type: ODT_TYPE },
+    ),
   };
 }
 
@@ -263,41 +331,23 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
     };
   },
   // IZVOZ-ODT-SRV: the ODT of the same version, from the same snapshot as the DOCX.
-  "work.export-odt.get": ({ state, account, params, query }) => {
-    if (account === null) return { error: "unauthorized" };
-    const work = state.works.find((w) => w.documentId === params.documentId);
-    if (work === undefined || readerOf(state, work, account) === null)
-      return { error: "not_found" };
-    if (Object.keys(query).some((key) => key !== "versionId")) return { error: "invalid_input" };
-    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
-    if (work.revision < 1 || asked !== work.revision || work.lastChangeAt === null)
-      return { error: "not_found" };
-    const checked = validateVersionedDocument(
-      JSON.parse(Buffer.from(work.document, "base64").toString("utf8")),
-    );
-    if (!checked.ok) return { error: "not_found" };
-    const snapshot = freezeExportSnapshot({
-      document: checked.doc as CanonicalDocumentV4,
-      versionId: String(work.revision),
-      kind: work.submittedAt === null ? "saved" : "submitted",
-      pageSetup: A4_PAGE,
-      cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
-      expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
-      citations: CITATIONS,
-    });
-    const model = buildExportModel(
-      snapshot.document as CanonicalDocumentV4,
-      merlinHr.exportLabels,
-      CITATIONS,
-    );
+  "work.export-odt.get": (asked) =>
+    Object.keys(asked.query).some((key) => key !== "versionId")
+      ? { error: "invalid_input" }
+      : odtOf(asked, asked.query.versionId),
+  // ED-POB-129-SRV: the DOCX or ODT of the same work with the lists of captions.
+  "work.export-with-lists.get": (asked) => {
+    const query = new URLSearchParams(asked.query);
+    const lists = captionListsOf(query);
+    const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+    if (lists === "invalid" || (uncited !== undefined && asked.query.format === "odt"))
+      return { error: "invalid_input" };
+    if (asked.query.format !== "docx") return odtOf(asked, asked.query.versionId, lists);
+    const file = docxOf(asked, asked.query.versionId, uncited, undefined, lists);
+    if (!("status" in file)) return file;
     return {
-      status: 200,
-      headers: {
-        "cache-control": "private, no-store",
-        "content-disposition": 'attachment; filename="rad.odt"',
-        "x-export-snapshot-sha256": snapshot.sha256,
-      },
-      body: new Blob([renderOdt(model, snapshot.cover, snapshot.pageSetup)], { type: ODT_TYPE }),
+      ...file,
+      headers: { ...file.headers, "content-disposition": 'attachment; filename="rad.docx"' },
     };
   },
   // SRV-V13-RUTA-IZVOZ: the .pptx of a slides work. A work that is not a slides work, another's

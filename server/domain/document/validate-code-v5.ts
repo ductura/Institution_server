@@ -1,4 +1,4 @@
-/** Document v5 §2.29: highlighted lines, origin and role of a code block. */
+/** Document v5 §2.31: highlighted lines, origin and role of a code block. */
 import { isAllowedTrimmedText } from "./forbidden.ts";
 import {
   CODE_ROLES,

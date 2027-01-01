@@ -102,7 +102,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-52)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-54)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -149,6 +149,8 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "FORMULA_MACRO_NAME_INVALID",
       "FORMULA_MACRO_ARGS_INVALID",
       "FORMULA_MACRO_BODY_INVALID",
+      "IMAGE_GROUP_INVALID",
+      "HEADING_APPENDIX_INVALID",
       "TABLE_CELL_FORMULAS_INVALID",
       "CODE_HIGHLIGHT_INVALID",
       "CODE_ORIGIN_INVALID",
@@ -2089,5 +2091,29 @@ describe("the macros of the work (§2.27)", () => {
     expect(errorsOf({ ...value, schemaVersion: 4 }, validateDocumentV4)).toEqual([
       [PATH, "UNKNOWN_FIELD"],
     ]);
+  });
+});
+
+describe("index entry text", () => {
+  const marked = (attrs: Record<string, string>) =>
+    doc(
+      paragraph(undefined, {
+        type: "text",
+        text: "šuma",
+        marks: [{ type: "indexTerm", ...attrs }],
+      }),
+    );
+
+  it.each([0xd800, 0x0009, 0x202e, 0x2028, 0x2029, 0xfffe, 0xffff])(
+    "refuses the code point %d in every field",
+    (code) => {
+      for (const field of ["term", "sub", "see", "seeAlso"]) {
+        expect(errorsOf(marked({ [field]: `a${String.fromCharCode(code)}b` }))).not.toEqual([]);
+      }
+    },
+  );
+
+  it("accepts an ordinary entry", () => {
+    expect(validateDocumentV5(marked({ term: "Šume", sub: "bukove 🌳" })).ok).toBe(true);
   });
 });

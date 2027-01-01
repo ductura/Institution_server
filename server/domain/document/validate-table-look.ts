@@ -108,7 +108,7 @@ function cellAligns(
   return aligns.length === items.length ? aligns : undefined;
 }
 
-/** §2.28: a cell of the table that no merge covers, with a formula of the sheet language. */
+/** §2.30: a cell of the table that no merge covers, with a formula of the sheet language. */
 function cellFormulas(
   value: unknown,
   path: string,
