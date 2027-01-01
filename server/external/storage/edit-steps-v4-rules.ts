@@ -194,14 +194,31 @@ const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "ro
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
  * `purpose`. The lines and the note of a table come after the fields of lists, and before or
- * after any of `layout`, the fields of lists and sections, `style` and `purpose`. The fields
- * named after `// On their own` below reach the editor in any order with all of these and with
- * each other (also `usageRight` and `license` of an image), so every schema is listed with and
- * without each of them.
+ * after any of `layout`, the fields of lists and sections, `style` and `purpose`.
  * A field `group` of an image and `appendix` of a heading came later, each on its own, so
- * each entry also stands with and without them. A field added to v5 gets its own entries
- * here, not a choice with every other one.
+ * each entry also stands with and without them. A field added to v5 after these goes to
+ * `OMITTED_WHILE_UNUSED` and `ADDED_LACKED`, not into this list: a choice with every entry
+ * would double the forms, and each one tried counts as work.
  */
+/**
+ * Fields of v5 that today's editor writes only where the range holds a value of one (web
+ * `withoutUnusedKeptAttrs`), with its schema otherwise whole but for `content` of a footnote.
+ */
+const ADDED_WHILE_UNUSED = [IMAGE_USAGE, IMAGE_LICENSE, TABLE_FORMULA, CODE_EXTRAS];
+const OMITTED_WHILE_UNUSED = [APPENDIX, IMAGE_GROUP, ...ADDED_WHILE_UNUSED];
+/**
+ * What a schema may lack of `ADDED_WHILE_UNUSED`, in the order the passes over the older
+ * schemas are tried: all of them or none, then a schema from between, which has `usageRight`,
+ * then `license` too, then also the further fields of a code block.
+ */
+const ADDED_LACKED: readonly (readonly FieldGroup[])[] = [
+  ADDED_WHILE_UNUSED,
+  [],
+  ADDED_WHILE_UNUSED.slice(1),
+  ADDED_WHILE_UNUSED.slice(2),
+  [TABLE_FORMULA],
+];
+
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
 /** What a schema that has every earlier field may still lack beside `purpose`. */
@@ -234,14 +251,6 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
         lacked,
       ]),
     )
-    // On their own: the formulas of a table.
-    .flatMap((lacked) => [[...lacked, TABLE_FORMULA], lacked])
-    // And the further fields of a code block (§2.31).
-    .flatMap((lacked) => [[...lacked, CODE_EXTRAS], lacked])
-    // `usageRight` of an image reaches the editor on its own, before or after any of the others.
-    .flatMap((lacked) => [[...lacked, IMAGE_USAGE], lacked])
-    // And so does its `license`.
-    .flatMap((lacked) => [[...lacked, IMAGE_LICENSE], lacked])
     .flatMap((lacked) => [[...lacked, IMAGE_GROUP], lacked])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked])
     .flatMap((lacked) => [[...lacked, APPENDIX], lacked]),
@@ -559,21 +568,28 @@ export function* olderRemovedRangeForms(
   collect(range.content);
   const absent: FieldGroup[] = [];
   const valued = new Set<FieldGroup>();
-  for (const group of new Set(LACKED_BY_CLIENTS[version].flat())) {
+  const omitted = version === 5 ? OMITTED_WHILE_UNUSED : [];
+  for (const group of new Set([...LACKED_BY_CLIENTS[version].flat(), ...omitted])) {
     const attrs = nodes.flatMap((node) => attrsWith(group, node));
     if (attrs.length === 0) continue;
     if (attrs.every((own) => group[1].every((field) => own[field] === null))) absent.push(group);
     else valued.add(group);
   }
-  // Bit i set: group i of `absent` is left out. A schema without a field the
-  // range has a value of did not sign it.
-  const forms = new Set(
-    LACKED_BY_CLIENTS[version]
-      .filter((lacked) => !lacked.some((group) => valued.has(group)))
-      .map((lacked) =>
-        absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0),
-      ),
-  );
+  // Bit i set: group i of `absent` is left out.
+  const bitsOf = (lacked: readonly FieldGroup[]) =>
+    absent.reduce((bits, group, i) => (lacked.includes(group) ? bits | (1 << i) : bits), 0);
+  const forms = new Set<number>();
+  // Today's editor is tried first.
+  const unused = bitsOf(omitted);
+  if (unused !== 0) forms.add(unused | bitsOf([FOOTNOTE_CONTENT])).add(unused);
+  // Then each older schema. A schema without a field the range has a value of did not sign it.
+  const older = LACKED_BY_CLIENTS[version]
+    .filter((lacked) => !lacked.some((group) => valued.has(group)))
+    .map(bitsOf);
+  for (const added of version === 5 ? ADDED_LACKED : [[]]) {
+    const bits = bitsOf(added);
+    for (const form of older) forms.add(form | bits);
+  }
   forms.delete(0);
   if (forms.size === 0) return;
   const parts = rangeParts(range, absent);
