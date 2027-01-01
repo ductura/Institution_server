@@ -177,6 +177,7 @@ function blockText(block: ExportBlock): BlockText {
         indent: 24,
       };
     case "pageBreak":
+    case "horizontalRule":
       return { size: BODY_SIZE, lines: [], indent: 0 };
     case "imageGroup":
       return {
@@ -611,6 +612,18 @@ export async function renderWorkPdf(
         continue;
       }
       turn(block.kind === "table" && block.landscape);
+      if (block.kind === "horizontalRule") {
+        if (y - LINE < MARGIN) newPage();
+        y -= LINE / 2;
+        page.drawLine({
+          start: { x: MARGIN, y },
+          end: { x: width - MARGIN, y },
+          thickness: 0.75,
+          color: INK,
+        });
+        y -= LINE;
+        continue;
+      }
       if (block.kind === "table") yield* writeTable(block);
       else {
         const { size, lines, indent, layouts } = blockText(block);

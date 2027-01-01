@@ -12,6 +12,10 @@ import {
   BORDER_WIDTH_BOUNDS,
   LAYOUT_BOUNDS,
   LAYOUT_FLAGS,
+  MAX_TAB_STOPS,
+  TAB_STOP_ALIGNMENTS,
+  TAB_STOP_LEADERS,
+  TAB_STOP_POSITION_BOUNDS,
   isDocumentColor,
   isIntegerWithin,
   type BlockLayout,
@@ -26,8 +30,10 @@ const LAYOUT_FIELDS: ReadonlySet<string> = new Set([
   ...LAYOUT_FLAGS,
   "border",
   "shading",
+  "tabStops",
 ]);
 const BORDER_FIELDS: ReadonlySet<string> = new Set(["color", "sides", "style", "width"]);
+const TAB_STOP_FIELDS: ReadonlySet<string> = new Set(["align", "leader", "position"]);
 
 /** `undefined` when invalid; every error is reported at its own key. */
 export function validateLayout(
@@ -46,6 +52,8 @@ export function validateLayout(
     if (!Object.hasOwn(raw, key)) continue;
     if (key === "border") {
       layout.border = validateBorder(raw.border, `${path}.border`, errors);
+    } else if (key === "tabStops") {
+      layout.tabStops = validateTabStops(raw.tabStops, `${path}.tabStops`, errors);
     } else if (isLayoutValue(key, raw[key])) {
       layout[key] = raw[key];
     } else {
@@ -78,6 +86,37 @@ function validateBorder(raw: unknown, path: string, errors: ValidationError[]): 
   const hasColor = Object.hasOwn(raw, "color");
   if (hasColor && !isDocumentColor(raw.color)) refuse("color");
   return { ...(hasColor ? { color: raw.color } : {}), sides, style: raw.style, width: raw.width };
+}
+
+/** At least one stop and at most `MAX_TAB_STOPS`, each further right than the one before. */
+function validateTabStops(
+  raw: unknown,
+  path: string,
+  errors: ValidationError[],
+): Raw[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_TAB_STOPS) {
+    errors.push({ path, code: "LAYOUT_TAB_STOPS_INVALID" });
+    return undefined;
+  }
+  let last = 0;
+  return Array.from(raw as unknown[]).map((stop, index) => {
+    const stopPath = `${path}[${index}]`;
+    if (!isPlainObject(stop)) {
+      errors.push({ path: stopPath, code: "LAYOUT_TAB_STOPS_INVALID" });
+      return {};
+    }
+    checkUnknownFields(stop, TAB_STOP_FIELDS, stopPath, errors);
+    const { align, leader, position } = stop;
+    const refuse = (key: string) =>
+      errors.push({ path: `${stopPath}.${key}`, code: "LAYOUT_TAB_STOPS_INVALID" });
+    if (!(TAB_STOP_ALIGNMENTS as readonly unknown[]).includes(align)) refuse("align");
+    const hasLeader = Object.hasOwn(stop, "leader");
+    if (hasLeader && !(TAB_STOP_LEADERS as readonly unknown[]).includes(leader)) refuse("leader");
+    if (isIntegerWithin(position, TAB_STOP_POSITION_BOUNDS) && (position as number) > last) {
+      last = position as number;
+    } else refuse("position");
+    return { align, ...(hasLeader ? { leader } : {}), position };
+  });
 }
 
 /** The sides as a fresh array: at least one, each once, in the order of `BORDER_SIDES`. */

@@ -360,7 +360,9 @@ type BlockShape =
       readonly items: ExportImageBlock[];
       readonly landscape: boolean;
     }
-  | { readonly kind: "pageBreak" };
+  | { readonly kind: "pageBreak" }
+  /** v5 §2.36: a line across the text. */
+  | { readonly kind: "horizontalRule" };
 
 export type ExportImageBlock = Extract<ExportBlock, { kind: "image" }>;
 
@@ -1176,7 +1178,8 @@ function modelOf(
         });
         break;
       case "pageBreak":
-        blocks.push({ kind: "pageBreak" });
+      case "horizontalRule":
+        blocks.push({ kind: node.type });
         break;
     }
     const block = blocks.at(-1)!;

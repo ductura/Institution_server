@@ -411,6 +411,8 @@ describe("the comments of the DOCX", () => {
     "preview-full",
     "review-cited",
     "preview-cited",
+    "review-file",
+    "preview-file",
   ];
   type Commented = Preview & { comments?: { nodeId: string }[]; commentsUnread?: unknown };
 
@@ -423,6 +425,8 @@ describe("the comments of the DOCX", () => {
       ["preview-full", ROUTES.find(({ id }) => id === "work.imports.preview-full.post")!],
       ["review-cited", ROUTES.find(({ id }) => id === "work.imports.review-cited.post")!],
       ["preview-cited", ROUTES.find(({ id }) => id === "work.imports.preview-cited.post")!],
+      ["review-file", ROUTES.find(({ id }) => id === "work.imports.review-file.post")!],
+      ["preview-file", ROUTES.find(({ id }) => id === "work.imports.preview-file.post")!],
     ] as const) {
       query.mockClear();
       const body = (await (await send(route, COMMENTED)).json()) as Commented;
@@ -482,51 +486,107 @@ describe("the comments of the DOCX", () => {
       ["work.imports.preview-full.post", "student_owner"],
       ["work.imports.review-cited.post", "student_owner"],
       ["work.imports.preview-cited.post", "student_owner"],
+      ["work.imports.review-file.post", "student_owner"],
+      ["work.imports.preview-file.post", "student_owner"],
     ]);
   });
 });
 
-it.each(["review-full", "preview-full", "review-cited", "preview-cited"])(
-  "keeps the form of the text on %s, in the published shape",
-  async (route) => {
-    const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+it.each([
+  "review-full",
+  "preview-full",
+  "review-cited",
+  "preview-cited",
+  "review-file",
+  "preview-file",
+])("keeps the form of the text on %s, in the published shape", async (route) => {
+  const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+  store.mockResolvedValue(STORED);
+  const response = await send(route, docx(EVERY_LAYOUT, NOTES));
+  const body = (await response.json()) as {
+    content: unknown;
+    formattingOmitted: { kind: string; count: number }[];
+  };
+  expect(response.status).toBe(200);
+  const shape = contract.responses[0]!.body!;
+  expect([...Value.Errors(shape, body)].map(({ path }) => path)).toEqual([]);
+  const text = JSON.stringify(body.content);
+  for (const form of [
+    '"align":"justify"',
+    '"indent":2',
+    '"strike"',
+    '"sup"',
+    '"sub"',
+    '"smallCaps"',
+    '"color":"blue"',
+    '"twips":20',
+    '"highlight"',
+  ])
+    expect(text).toContain(form);
+  // Still left out: double strikethrough (v5 has one line), a table cell (plain text) and
+  // the alignment or indent of a heading and a quote. Single strikethrough is kept.
+  expect(body.formattingOmitted).toEqual([
+    { kind: "alignment", count: 2 },
+    { kind: "caps", count: 1 },
+    { kind: "color", count: 1 },
+    { kind: "highlight", count: 1 },
+    { kind: "indent", count: 1 },
+    { kind: "strikethrough", count: 5 },
+    { kind: "subscript", count: 1 },
+    { kind: "superscript", count: 1 },
+    { kind: "underline", count: 1 },
+  ]);
+});
+
+describe("line breaks, tabs and horizontal rules (ED-POB-101-SRV, ED-POB-121-SRV)", () => {
+  const LINES = docx(
+    `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9072"/></w:tabs></w:pPr><w:r><w:t>Prvi</w:t><w:br/><w:t>drugi</w:t><w:tab/><w:t>3</w:t></w:r></w:p><w:p><w:pPr><w:pStyle w:val="HorizontalLine"/></w:pPr></w:p><w:p><w:r><w:t>Kraj</w:t></w:r></w:p>`,
+  );
+  type Answer = {
+    content: { nodes: { type: string }[] };
+    formattingOmitted: { kind: string; count: number }[];
+  };
+  const read = async (route: string) => {
     store.mockResolvedValue(STORED);
-    const response = await send(route, docx(EVERY_LAYOUT, NOTES));
-    const body = (await response.json()) as {
-      content: unknown;
-      formattingOmitted: { kind: string; count: number }[];
-    };
+    const response = await send(route, LINES);
     expect(response.status).toBe(200);
-    const shape = contract.responses[0]!.body!;
-    expect([...Value.Errors(shape, body)].map(({ path }) => path)).toEqual([]);
-    const text = JSON.stringify(body.content);
-    for (const form of [
-      '"align":"justify"',
-      '"indent":2',
-      '"strike"',
-      '"sup"',
-      '"sub"',
-      '"smallCaps"',
-      '"color":"blue"',
-      '"twips":20',
-      '"highlight"',
-    ])
-      expect(text).toContain(form);
-    // Still left out: double strikethrough (v5 has one line), a table cell (plain text) and
-    // the alignment or indent of a heading and a quote. Single strikethrough is kept.
-    expect(body.formattingOmitted).toEqual([
-      { kind: "alignment", count: 2 },
-      { kind: "caps", count: 1 },
-      { kind: "color", count: 1 },
-      { kind: "highlight", count: 1 },
-      { kind: "indent", count: 1 },
-      { kind: "strikethrough", count: 5 },
-      { kind: "subscript", count: 1 },
-      { kind: "superscript", count: 1 },
-      { kind: "underline", count: 1 },
+    const body = (await response.json()) as Answer;
+    const contract = ROUTES.find(({ id }) => id === `work.imports.${route}.post`)!;
+    expect([...Value.Errors(contract.responses[0]!.body!, body)]).toEqual([]);
+    return body;
+  };
+  const kinds = ({ formattingOmitted }: Answer) => formattingOmitted.map(({ kind }) => kind);
+
+  it.each(["review-file", "preview-file"])("come as they are on %s", async (route) => {
+    const body = await read(route);
+    expect(body.content.nodes.slice(-3)).toMatchObject([
+      {
+        type: "paragraph",
+        layout: { tabStops: [{ align: "right", leader: "dots", position: 9072 }] },
+        children: [
+          { type: "text", text: "Prvi" },
+          { type: "hardBreak" },
+          { type: "text", text: "drugi\t3" },
+        ],
+      },
+      { type: "horizontalRule" },
+      { type: "paragraph" },
     ]);
-  },
-);
+    expect(kinds(body)).not.toContain("lineBreak");
+    expect(kinds(body)).not.toContain("tab");
+  });
+
+  it.each(["review-cited", "preview-cited"])(
+    "are spaces and counted on %s, as before",
+    async (route) => {
+      const body = await read(route);
+      const text = JSON.stringify(body.content);
+      expect(text).toContain("Prvi drugi 3");
+      expect(text).not.toMatch(/hardBreak|horizontalRule|tabStops/u);
+      expect(kinds(body)).toEqual(expect.arrayContaining(["lineBreak", "tab"]));
+    },
+  );
+});
 
 describe("the citations of Zotero and Mendeley (ED-POB-34-SRV)", () => {
   const SHOWN = "(Šumić, 2019)";
@@ -562,7 +622,7 @@ describe("the citations of Zotero and Mendeley (ED-POB-34-SRV)", () => {
       .flatMap(({ children }) => children ?? [])
       .filter(({ type }) => type === "citation");
 
-  it.each(["review-cited", "preview-cited"])(
+  it.each(["review-cited", "preview-cited", "review-file", "preview-file"])(
     "come on %s with their sources, under the same ids each time, and no address is opened",
     async (route) => {
       store.mockResolvedValue(STORED);
