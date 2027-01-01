@@ -96,7 +96,7 @@ describe("a group of images (ED-POB-141-SRV)", () => {
     expect(sent.match(/<w:gridCol /g)).toHaveLength(2);
     expect(sent.match(/<w:tr>/g)).toHaveLength(2);
     // A caption may stand in several runs; the reader sees the joined text.
-    const text = sent.replace(/<w:instrText[^>]*>[^<]*<\/w:instrText>|<[^>]+>/g, "");
+    const text = [...sent.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join("");
     const captions = [
       "(a) Sprijeda",
       "(b) Straga",
