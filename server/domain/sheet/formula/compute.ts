@@ -7,7 +7,8 @@
  * depends on which cell is computed first.
  */
 
-import { parseCellRef, type Sheet, type SheetDocument } from "../index.ts";
+import type { Sheet, SheetDocument } from "../model/index.ts";
+import { parseCellRef } from "../ref/index.ts";
 import { evaluateFormula, type ComputedCell, type FormulaValue } from "./evaluate.ts";
 import { parseFormula, type FormulaNode } from "./parse.ts";
 

@@ -278,6 +278,8 @@ const plainRun = (text: string, bold = false): ExportRun => ({
   subscript: false,
 });
 
+const HIGHLIGHTED_LINE = ' fo:border-left="3pt solid #000000" fo:background-color="#d9d9d9"';
+
 /** The first paragraph of a block carries the page style or the page break it needs. */
 type Lead = { master?: string; breakBefore?: boolean };
 
@@ -589,6 +591,7 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
           .map((line, i) =>
             para(ctx, textParts(line), {
               ...(i === 0 ? lead : {}),
+              ...(b.highlighted?.has(i + 1) ? { props: HIGHLIGHTED_LINE } : {}),
               parent: "Preformatted_20_Text",
             }),
           )
