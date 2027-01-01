@@ -268,6 +268,18 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
+    fn: "collaboration.list_change_criteria",
+    why: "no_content",
+    note: "OC-60: the caller's own links between a block and a rubric criterion; the segments only say whether a revision is on the versions list, and no text, hash or time of them leaves the function",
+    callers: ["server/database/change-criteria/index.ts"],
+  },
+  {
+    fn: "collaboration.save_change_criterion",
+    why: "no_content",
+    note: "OC-60: writes or removes one such link after the same check of the two revisions; returns only the rubric version",
+    callers: ["server/database/change-criteria/index.ts"],
+  },
+  {
     fn: "app.replay_author_notice",
     why: "no_content",
     note: "D-342: checks replay access and notice coverage over the selected segment hashes. Returns only the template number 4 or NULL, never content, hashes, people or a summary. Opening the names through app.read_replay_authors still logs the replay.",

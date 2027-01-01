@@ -203,7 +203,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'work_item_seen', '237-mentorship-self-note-overview.sql'),
     ('collaboration', 'work_message', '164-work-message-access.sql'),
     ('collaboration', 'voice_comment', '419-voice-comment.sql'),
-    ('collaboration', 'work_change_criterion', '578-change-criteria.sql'),
+    ('collaboration', 'work_change_criterion', '581-change-criteria.sql'),
     ('collaboration', 'work_conclusion_draft', '356-work-conclusion.sql'),
     ('collaboration', 'work_conclusion_publication', '356-work-conclusion.sql'),
     ('collaboration', 'work_review', '201-comment-delay-bank.sql'),
