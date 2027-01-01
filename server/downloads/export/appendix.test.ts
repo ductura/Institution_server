@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { merlinHr } from "../../../locales/index.ts";
+import { validateRichDocument } from "../../domain/index.ts";
+import { appendixNumberer } from "./appendix.ts";
+import { buildExportModel } from "./model.ts";
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const heading = (n: number, level: number, text: string, extra: object = {}) => ({
+  type: "heading",
+  id: id(n),
+  level,
+  children: [{ type: "text", text, marks: [] }],
+  ...extra,
+});
+const document = (nodes: object[]) => ({ schemaVersion: 5, nodes, sources: [] });
+
+describe("appendix chapters", () => {
+  it("letters the appendices and numbers the headings below them", () => {
+    const number = appendixNumberer("Prilog");
+    expect(number(1, false)).toBeUndefined();
+    expect(number(2, false)).toBeUndefined();
+    expect(number(1, true)).toBe("Prilog A");
+    expect(number(2, false)).toBe("A.1");
+    expect(number(3, false)).toBe("A.1.1");
+    expect(number(2, false)).toBe("A.2");
+    expect(number(1, true)).toBe("Prilog B");
+    expect(number(2, false)).toBe("B.1");
+    expect(number(1, false)).toBeUndefined();
+    for (let i = 3; i < 27; i += 1) number(1, true);
+    expect(number(1, true)).toBe("Prilog AA");
+  });
+
+  it("writes Prilog A and does not count it among the chapters", () => {
+    const outcome = validateRichDocument(
+      document([
+        heading(1, 1, "Uvod"),
+        heading(2, 1, "Upitnik", { appendix: true }),
+        heading(3, 2, "Pitanja"),
+        heading(4, 1, "Zaključak"),
+      ]),
+      5,
+    );
+    expect(outcome).toMatchObject({ ok: true });
+    if (!outcome.ok || outcome.doc.schemaVersion !== 5) return;
+    const model = buildExportModel(outcome.doc, merlinHr.exportLabels, { kind: "legacy" });
+    expect(model.blocks.map((b) => (b.kind === "heading" ? b.number : ""))).toEqual([
+      "1",
+      "Prilog A",
+      "A.1",
+      "2",
+    ]);
+  });
+
+  it.each([
+    [2, true],
+    [1, false],
+    [1, "da"],
+    [1, null],
+  ])("refuses appendix on level %i with %s", (level, appendix) => {
+    const outcome = validateRichDocument(document([heading(1, level, "Prilog", { appendix })]), 5);
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.errors.map((e) => e.code)).toContain("HEADING_APPENDIX_INVALID");
+    }
+  });
+});
+
+describe("appendix chapters in the written files", () => {
+  const work = () => {
+    const outcome = validateRichDocument(
+      {
+        schemaVersion: 5,
+        sources: [{ id: id(9), type: "book", title: "Knjiga", year: 2020 }],
+        nodes: [
+          heading(1, 1, "Uvod"),
+          {
+            type: "paragraph",
+            id: id(2),
+            children: [{ type: "citation", sourceId: id(9) }],
+          },
+          heading(3, 1, "Upitnik", { appendix: true }),
+        ],
+      },
+      5,
+    );
+    if (!outcome.ok || outcome.doc.schemaVersion !== 5) throw new Error(JSON.stringify(outcome));
+    return outcome.doc;
+  };
+
+  it("puts the literature before the first appendix", () => {
+    const model = buildExportModel(work(), merlinHr.exportLabels, { kind: "legacy" });
+    const texts = model.blocks.map((b) => ("runs" in b ? b.runs.map((r) => r.text).join("") : ""));
+    expect(texts.indexOf("Upitnik")).toBe(texts.length - 1);
+    expect(texts.findIndex((t) => t.includes("Knjiga"))).toBeGreaterThan(0);
+  });
+});

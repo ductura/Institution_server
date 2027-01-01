@@ -833,6 +833,7 @@ export {
   createWorkExportRouteFor,
   createWorkExportWithUncitedRouteFor,
   createWorkExportChoiceRouteFor,
+  createWorkExportWithListsRouteFor,
   createWorkExportRulesRoute,
   createWorkExportRulesRouteFor,
   createWorkExportTextRoute,

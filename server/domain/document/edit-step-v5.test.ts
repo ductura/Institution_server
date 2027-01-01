@@ -214,6 +214,7 @@ const FIELDS: [string, object][] = [
   ["alt", image({ alt: "Graf prihoda" })],
   ["wrap", image({ wrap: true })],
   ["chartSource", image({ chartSource: CHART })],
+  ["group", image({ group: { id: "22222222-2222-4222-8222-000000000001", columns: 2 } })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "scatter" } })],
   ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
   ["columnWidths", table({ columnWidths: [60, 140] })],
@@ -500,6 +501,7 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
   const FIELDS: [string, object, string, unknown[], unknown[]][] = [
     ["paragraph", {}, "definition", ["term", "description"], ["", "Term", 1, true]],
     ["heading", { level: 1 }, "section", [SECTION, { headers: {} }], [{}, [], "a", { gutter: -1 }]],
+    ["heading", { level: 1 }, "appendix", [true], [false, 1, "da"]],
     ["bulletItem", {}, "marker", ["–", "✓"], ["", "ab", " ", 1]],
     ["bulletItem", {}, "checked", [true, false], ["true", 0]],
   ];
@@ -522,6 +524,7 @@ describe("the fields of lists and of a section in a step (§2.19 to §2.22)", ()
   it("knows each on its own block only, and no stray key in a section", () => {
     for (const [type, field] of [
       ["heading", "definition"],
+      ["paragraph", "appendix"],
       ["paragraph", "section"],
       ["orderedItem", "marker"],
       ["orderedItem", "checked"],
