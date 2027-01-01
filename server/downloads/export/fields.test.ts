@@ -109,6 +109,63 @@ describe("fields in an export (§2.32)", () => {
     expect(odt).toContain("<text:page-count>1</text:page-count>");
   });
 
+  it("writes the date, the chapter, the title and the mentor as Word fields with their value", () => {
+    const files = entries(renderDocx(model(), COVER));
+    const xml = files.get("word/document.xml")!;
+    const simple = [...xml.matchAll(/<w:fldSimple w:instr=" ([^"]*) ">(.*?)<\/w:fldSimple>/gu)].map(
+      ([, instruction, inner]) => [
+        instruction,
+        [...inner!.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/gu)].map((m) => m[1]).join(""),
+      ],
+    );
+    expect(simple).toEqual(
+      expect.arrayContaining([
+        ["CREATEDATE \\@ &quot;d. M. yyyy.&quot;", "1. 1. 2027."],
+        ["DOCPROPERTY &quot;Naslov rada&quot;", "Ogledna tema &lt;1&gt;"],
+        ["DOCPROPERTY &quot;Mentor&quot;", "Demo Mentor"],
+      ]),
+    );
+    // Word reads the properties when it updates the fields, and shows the date in local time.
+    expect(files.get("docProps/core.xml")).toContain(
+      '<dcterms:created xsi:type="dcterms:W3CDTF">2026-12-31T23:30:00Z<',
+    );
+    const custom = files.get("docProps/custom.xml");
+    expect(custom).toContain('name="Naslov rada"><vt:lpwstr>Ogledna tema &lt;1&gt;</vt:lpwstr>');
+    expect(custom).toContain('name="Mentor"><vt:lpwstr>Demo Mentor</vt:lpwstr>');
+    expect(files.get("_rels/.rels")).toContain('Target="docProps/custom.xml"');
+    expect(files.get("[Content_Types].xml")).toContain('PartName="/docProps/custom.xml"');
+  });
+
+  it("points the chapter field at the name of its heading, without the typed number", () => {
+    const document = {
+      ...(DOCUMENT as object),
+      nodes: [
+        block(1, "heading", [text("Metoda")], { level: 1 }),
+        block(2, "paragraph", [field("chapter"), text(" i "), field("chapter")]),
+      ],
+    } as unknown as typeof DOCUMENT;
+    const xml = entries(
+      renderDocx(buildExportModel(document, LABELS, { kind: "legacy" }), COVER),
+    ).get("word/document.xml")!;
+    expect(xml.match(/<w:fldSimple w:instr=" REF _Chapter1 \\h ">/gu)).toHaveLength(2);
+    const named =
+      /<w:bookmarkStart w:id="(\d+)" w:name="_Chapter1"\/>(.*?)<w:bookmarkEnd w:id="\1"\/>/u
+        .exec(xml)?.[2]
+        ?.replace(/<[^>]+>/gu, "");
+    expect(named).toBe("Metoda");
+    // The heading of DOCUMENT holds a date field, so its name cannot be marked alone.
+    expect(entries(renderDocx(model(), COVER)).get("word/document.xml")).not.toContain("REF ");
+  });
+
+  it("writes no field and no property for a value that is not known", () => {
+    const files = entries(
+      renderDocx(buildExportModel(DOCUMENT, LABELS, { kind: "legacy" }), COVER),
+    );
+    const xml = files.get("word/document.xml")!;
+    expect(xml).not.toMatch(/CREATEDATE|DOCPROPERTY/u);
+    expect(files.has("docProps/custom.xml")).toBe(false);
+  });
+
   it("lays a submitted PDF out again to print the page count", async () => {
     const input = {
       document: DOCUMENT as never,
