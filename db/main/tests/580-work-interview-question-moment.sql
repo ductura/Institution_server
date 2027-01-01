@@ -1,5 +1,5 @@
 -- EF-172, R-30: a question of the interview preparation may name the moment of
--- the work's record it is about (20261231222000): a saved revision the teacher
+-- the work's record it is about (20270101050000): a saved revision the teacher
 -- may see, checked as for a comment (231). The student reads the same moments
 -- from the invitation on; nobody without a relation learns anything. Every
 -- person, document, text and hash below is invented.
