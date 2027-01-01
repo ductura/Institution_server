@@ -336,11 +336,29 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       ? { error: "invalid_input" }
       : odtOf(asked, asked.query.versionId),
   // ED-POB-129-SRV: the DOCX or ODT of the same work with the lists of captions.
-  "work.export-with-lists.get": (asked) => {
+  "work.export-with-all-lists.get": (asked) => {
     const query = new URLSearchParams(asked.query);
     const lists = captionListsOf(query);
     const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
     if (lists === "invalid" || (uncited !== undefined && asked.query.format === "odt"))
+      return { error: "invalid_input" };
+    if (asked.query.format !== "docx") return odtOf(asked, asked.query.versionId, lists);
+    const file = docxOf(asked, asked.query.versionId, uncited, undefined, lists);
+    if (!("status" in file)) return file;
+    return {
+      ...file,
+      headers: { ...file.headers, "content-disposition": 'attachment; filename="rad.docx"' },
+    };
+  },
+  "work.export-with-lists.get": (asked) => {
+    const query = new URLSearchParams(asked.query);
+    const lists = captionListsOf(query);
+    const uncited = query.has("uncited") ? uncitedOf(query) : undefined;
+    if (
+      lists === "invalid" ||
+      lists.includes("appendices") ||
+      (uncited !== undefined && asked.query.format === "odt")
+    )
       return { error: "invalid_input" };
     if (asked.query.format !== "docx") return odtOf(asked, asked.query.versionId, lists);
     const file = docxOf(asked, asked.query.versionId, uncited, undefined, lists);

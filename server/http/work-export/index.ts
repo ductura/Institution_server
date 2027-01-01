@@ -50,7 +50,8 @@ function contractOf(
     | "work.export.get"
     | "work.export-with-uncited.get"
     | "work.export-choice.get"
-    | "work.export-with-lists.get",
+    | "work.export-with-lists.get"
+    | "work.export-with-all-lists.get",
 ): Route["contract"] {
   const found = ROUTES.find((route) => route.id === id);
   if (found === undefined) throw new Error(`no contract ${id}`);
@@ -120,7 +121,7 @@ function choiceOf(url: string | undefined): Asked {
 }
 
 /** ED-POB-129-SRV: format and lists are required; uncited is for the DOCX alone. */
-function withListsOf(url: string | undefined): Asked {
+function withAllListsOf(url: string | undefined): Asked {
   const query = queryOf(url);
   const known = ["format", "lists", "uncited", "versionId"];
   if ([...query.keys()].some((key) => !known.includes(key))) return "invalid";
@@ -133,6 +134,12 @@ function withListsOf(url: string | undefined): Asked {
   if (uncited === "invalid" || (uncited !== undefined && format === "odt")) return "invalid";
   const asked = revisionOf(query);
   return asked === "invalid" ? "invalid" : { ...asked, lists, ...(uncited && { uncited }) };
+}
+
+/** The published lists route knows no appendices (ED-POB-130: that is the route below). */
+function withListsOf(url: string | undefined): Asked {
+  const asked = withAllListsOf(url);
+  return asked !== "invalid" && asked.lists?.includes("appendices") ? "invalid" : asked;
 }
 
 function revisionOf(query: URLSearchParams): Asked {
@@ -162,10 +169,20 @@ export const createWorkExportChoiceRoute = (...deps: ExportDeps): Route =>
   exportRoute(contractOf("work.export-choice.get"), choiceOf, ...deps);
 
 /** ED-POB-129-SRV: the DOCX or the ODT, by format, with the lists of captions. */
-export function createWorkExportWithListsRoute(...deps: ExportDeps): Route {
-  const contract = contractOf("work.export-with-lists.get");
-  const docx = exportRoute(contract, withListsOf, ...deps);
-  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, withListsOf);
+export const createWorkExportWithListsRoute = (...deps: ExportDeps): Route =>
+  listsRoute(contractOf("work.export-with-lists.get"), withListsOf, ...deps);
+
+/** ED-POB-130: the same, which may also list the appendices. */
+export const createWorkExportWithAllListsRoute = (...deps: ExportDeps): Route =>
+  listsRoute(contractOf("work.export-with-all-lists.get"), withAllListsOf, ...deps);
+
+function listsRoute(
+  contract: Route["contract"],
+  askedOf: (url: string | undefined) => Asked,
+  ...deps: ExportDeps
+): Route {
+  const docx = exportRoute(contract, askedOf, ...deps);
+  const odt = createWorkExportOdtRoute(deps[0], deps[1], contract, askedOf);
   return {
     contract,
     handle: (request, response, params) =>
@@ -271,6 +288,13 @@ export function createWorkExportWithListsRouteFor(
   storage?: ImageStorage,
 ): Route {
   return createWorkExportWithListsRoute(...exportDepsFor(main, storage));
+}
+
+export function createWorkExportWithAllListsRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: ImageStorage,
+): Route {
+  return createWorkExportWithAllListsRoute(...exportDepsFor(main, storage));
 }
 
 /** The route over main's application withActor. */

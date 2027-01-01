@@ -6,11 +6,11 @@ import type { ExportBlock, ExportLabels } from "./model.ts";
 import { xmlEscape } from "./xml.ts";
 
 /** The order the lists are printed in, whatever the order they were asked in. */
-export const CAPTION_LISTS = ["tables", "figures", "listings", "formulas"] as const;
+export const CAPTION_LISTS = ["tables", "figures", "listings", "formulas", "appendices"] as const;
 export type CaptionListKind = (typeof CAPTION_LISTS)[number];
 
 // A group of pictures is one figure: its own caption is the entry.
-const KINDS: Record<CaptionListKind, readonly ExportBlock["kind"][]> = {
+const KINDS: Record<Exclude<CaptionListKind, "appendices">, readonly ExportBlock["kind"][]> = {
   tables: ["table"],
   figures: ["image", "imageGroup"],
   listings: ["code"],
@@ -32,7 +32,11 @@ export function captionLists(
   titles: ExportLabels["lists"],
 ): CaptionList[] {
   if (!titles) return [];
-  return CAPTION_LISTS.filter((kind) => asked.includes(kind)).flatMap((kind) => {
+  return CAPTION_LISTS.filter((kind) => asked.includes(kind)).flatMap<CaptionList>((kind) => {
+    if (kind === "appendices") {
+      const entries = appendixEntries(blocks);
+      return entries.length ? [{ kind, title: titles[kind], sequence: titles[kind], entries }] : [];
+    }
     let sequence = "";
     const entries = blocks.flatMap((b) => {
       if (!KINDS[kind].includes(b.kind) || !b.seq || b.anchor === undefined) return [];
@@ -43,6 +47,24 @@ export function captionLists(
     return entries.length ? [{ kind, title: titles[kind], sequence, entries }] : [];
   });
 }
+
+/** The headings that open an appendix, as they are printed: "Prilog A Upitnik". */
+const appendixEntries = (blocks: readonly ExportBlock[]) =>
+  blocks.flatMap((b) =>
+    b.kind === "heading" && b.appendix && b.level === 1 && b.anchor !== undefined
+      ? [{ text: `${b.number} ${b.runs.map((r) => r.text).join("")}`.trim(), anchor: b.anchor }]
+      : [],
+  );
+
+/** The mark a list of appendices collects: a hidden TC field of Word. */
+export function wordEntryMark(text: string): string {
+  const quoted = text.replace(/[\\"]/gu, "\\$&");
+  return `${field("begin")}<w:r><w:instrText xml:space="preserve"> TC "${xmlEscape(quoted)}" \\f p \\l 1 </w:instrText></w:r>${field("end")}`;
+}
+
+/** The same mark in ODT: a mark of the user index of that name. */
+export const odtEntryMark = (text: string, index: string): string =>
+  `<text:user-index-mark text:string-value="${xmlEscape(text)}" text:index-name="${xmlEscape(index)}" text:outline-level="1"/>`;
 
 const fold = (text: string) =>
   text
@@ -72,7 +94,7 @@ export function wordList(list: CaptionList, width: number, titled: boolean): str
   const title = titled
     ? `<w:p><w:pPr><w:keepNext/><w:spacing w:before="240"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>${xmlEscape(list.title)}</w:t></w:r></w:p>`
     : "";
-  const begin = `${field("begin")}<w:r><w:instrText xml:space="preserve"> TOC \\h \\z \\c "${list.sequence}" </w:instrText></w:r>${field("separate")}`;
+  const begin = `${field("begin")}<w:r><w:instrText xml:space="preserve"> TOC \\h \\z ${list.kind === "appendices" ? "\\f p" : `\\c "${list.sequence}"`} </w:instrText></w:r>${field("separate")}`;
   const last = list.entries.length - 1;
   return (
     title +
@@ -94,15 +116,28 @@ export function odtList(list: CaptionList, titled: string | boolean): string {
   const template = titled
     ? `<text:index-title-template>${xmlEscape(list.title)}</text:index-title-template>`
     : "<text:index-title-template/>";
+  const body =
+    `<text:index-body>${titled ? `<text:index-title text:name="${list.sequence}_Head">${title}</text:index-title>` : ""}` +
+    list.entries.map(({ text }) => `<text:p>${xmlEscape(text)}</text:p>`).join("") +
+    "</text:index-body>";
+  const entry = (name: string, level: string) =>
+    `<text:${name}-entry-template${level}><text:index-entry-text/><text:index-entry-tab-stop style:type="right" style:leader-char="."/><text:index-entry-page-number/></text:${name}-entry-template>`;
+  if (list.kind === "appendices") {
+    const name = xmlEscape(list.sequence);
+    return (
+      `<text:user-index text:name="${name}" text:protected="true">` +
+      `<text:user-index-source text:index-scope="document" text:use-index-marks="true" text:index-name="${name}">` +
+      template +
+      entry("user-index", ' text:outline-level="1"') +
+      `</text:user-index-source>${body}</text:user-index>`
+    );
+  }
   return (
     `<text:${tag} text:name="${list.sequence}" text:protected="true">` +
     `<text:${tag}-source text:index-scope="document" text:use-caption="true" text:caption-sequence-name="${list.sequence}" text:caption-sequence-format="text">` +
     template +
-    `<text:${tag}-entry-template><text:index-entry-text/><text:index-entry-tab-stop style:type="right" style:leader-char="."/><text:index-entry-page-number/></text:${tag}-entry-template>` +
-    `</text:${tag}-source>` +
-    `<text:index-body>${titled ? `<text:index-title text:name="${list.sequence}_Head">${title}</text:index-title>` : ""}` +
-    list.entries.map(({ text }) => `<text:p>${xmlEscape(text)}</text:p>`).join("") +
-    `</text:index-body></text:${tag}>`
+    entry(tag, "") +
+    `</text:${tag}-source>${body}</text:${tag}>`
   );
 }
 

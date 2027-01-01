@@ -150,9 +150,33 @@ export const workExportWithListsGet = defineRoute({
   errors: workExportGet.errors,
 });
 
+/**
+ * ED-POB-130: work.export-with-lists.get with the list of appendices. A route of its own, as the
+ * published lists query is closed; this one leaves the names to the server, so that a later list
+ * needs no further route.
+ */
+export const workExportWithAllListsGet = defineRoute({
+  ...workExportWithListsGet,
+  id: "work.export-with-all-lists.get",
+  path: "/api/v1/works/{documentId}/export/with-all-lists",
+  inventory: "app/api/works/[documentId]/export/with-all-lists/route.ts",
+  summary:
+    "work.export-with-lists.get, whose lists may also name appendices: the list of the headings that open an appendix. A name the server does not know is refused with 422.",
+  request: {
+    params: workExportGet.request.params,
+    query: closed({
+      format: Type.Union([Type.Literal("docx"), Type.Literal("odt")]),
+      lists: Type.String({ pattern: "^[a-z]+(?:,[a-z]+){0,11}$", maxLength: 160 }),
+      uncited: Type.Optional(UncitedInLiterature),
+      versionId: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+});
+
 export const workExportDocxRoutes = [
   workExportGet,
   workExportWithUncitedGet,
   workExportChoiceGet,
   workExportWithListsGet,
+  workExportWithAllListsGet,
 ] as const;

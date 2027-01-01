@@ -1,7 +1,7 @@
 // DOCX writer for an export model: cover page, then the blocks of the work.
 import type { ExportImageBlock } from "./model.ts";
 import type { PageSetup } from "../../domain/index.ts";
-import { ownHeading, wordList, type CaptionList } from "./caption-lists.ts";
+import { ownHeading, wordEntryMark, wordList, type CaptionList } from "./caption-lists.ts";
 import { footerXml, pagedBody } from "./docx-pages.ts";
 import { indexField, xeField, type IndexWords } from "./index-terms.ts";
 import { createNumbering } from "./numbering-v5.ts";
@@ -68,6 +68,8 @@ type Notes = {
   /** For the DOCX a converter turns into a PDF (texToOmml). */
   aligns?: "matrix";
   headingNumbers?: number;
+  /** The text of each appendix a list collects, by the bookmark of its heading. */
+  appendixMarks?: ReadonlyMap<string, string>;
   index?: IndexWords;
 };
 
@@ -172,7 +174,9 @@ function block(
         typed === "" || notes.headingNumbers === undefined
           ? typed
           : headingNumber(++notes.headingNumbers, typed);
-      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${number}${runs(b.runs, links, notes)}</w:p>`;
+      const marked = b.anchor === undefined ? undefined : notes.appendixMarks?.get(b.anchor);
+      const mark = marked === undefined ? "" : wordEntryMark(marked);
+      return `<w:p>${paragraphProperties(formatOnly(b), { style: `Heading${b.level}` })}${mark}${number}${runs(b.runs, links, notes)}</w:p>`;
     }
     case "paragraph": {
       const xml = `<w:p>${paragraphProperties(b)}${runs(b.runs, links, notes)}</w:p>`;
@@ -358,6 +362,11 @@ export function renderDocx(
     formulas,
     ...(aligns && { aligns }),
     ...(model.nativeLists ? { headingNumbers: 0 } : {}),
+    appendixMarks: new Map(
+      lists
+        .filter((list) => list.kind === "appendices")
+        .flatMap((list) => list.entries.map(({ anchor, text }) => [anchor, text] as const)),
+    ),
     ...(model.index ? { index: model.index } : {}),
   };
   const parts: ImagePart[] = [];

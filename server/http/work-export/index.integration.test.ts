@@ -11,6 +11,7 @@ import { createDatabases, createLayers, startServer, type Running } from "../ind
 import {
   createWorkExportChoiceRoute,
   createWorkExportRoute,
+  createWorkExportWithAllListsRoute,
   createWorkExportWithListsRoute,
   createWorkExportWithUncitedRoute,
 } from "./index.ts";
@@ -69,6 +70,7 @@ async function serve(answer: object[] | Error) {
       createWorkExportWithUncitedRoute,
       createWorkExportChoiceRoute,
       createWorkExportWithListsRoute,
+      createWorkExportWithAllListsRoute,
     ].map((create) =>
       create(createWorkExportReader(withRefs(withActor)), async () => async () => ({
         faculty: null,
@@ -299,5 +301,23 @@ it("ED-POB-129-SRV: serves DOCX and ODT with lists under the snapshot of the pla
   expect(await problem(await get(at("?format=docx&lists=tables"), null))).toEqual([
     401,
     "unauthorized",
+  ]);
+});
+
+it("ED-POB-130: only the route with all lists takes the list of appendices", async () => {
+  const { url } = await serve([FOUND]);
+  const at = (route: string, search: string) =>
+    url(DOCUMENT, "").replace(/export$/u, `export/${route}${search}`);
+  for (const format of ["docx", "odt"]) {
+    const search = `?format=${format}&lists=tables,appendices`;
+    expect((await get(at("with-all-lists", search))).status, format).toBe(200);
+    expect(await problem(await get(at("with-lists", search))), format).toEqual([
+      422,
+      "invalid_input",
+    ]);
+  }
+  expect(await problem(await get(at("with-all-lists", "?format=docx&lists=all")))).toEqual([
+    422,
+    "invalid_input",
   ]);
 });
