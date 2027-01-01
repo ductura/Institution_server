@@ -3,7 +3,12 @@
 import { boxCounter } from "./box-numbers.ts";
 import type { PlacedComments } from "./comments.ts";
 import type { Sequence } from "./docx-fields.ts";
-import { appendixNumberer, captionCounter, type CaptionNumber } from "./appendix.ts";
+import {
+  appendixNumberer,
+  captionCounter,
+  topChapterLevel,
+  type CaptionNumber,
+} from "./appendix.ts";
 import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
 import { refersTo, type ReferenceWords } from "./reference-forms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
@@ -887,6 +892,7 @@ function modelOf(
       : undefined;
   const counters = [0, 0, 0];
   const appendixOf = appendixNumberer(labels.appendix ?? "");
+  const top = topChapterLevel(doc.nodes);
   const boxNumber = boxCounter(labels.boxes);
   const captions = captionCounter();
   // The number of the figure at hand: the images of a group share it.
@@ -981,7 +987,7 @@ function modelOf(
         blocks.push({
           kind: "heading",
           level: node.level,
-          number: appendix ?? counters.slice(0, node.level).join("."),
+          number: appendix ?? counters.slice(top - 1, node.level).join("."),
           ...(appendix === undefined ? {} : { appendix: true as const }),
           ...("section" in node && node.section ? { section: node.section } : {}),
           runs,
@@ -1197,7 +1203,8 @@ function modelOf(
     .filter((field) => used.has(field))
     .map((field) => [FIELD_PROPERTIES[field], fields[field]] as const);
   return {
-    title,
+    // Without a level 1 heading the cover has the title of the work, never an empty first page.
+    title: title || fields.title,
     blocks,
     places,
     ...(properties.length > 0 ? { properties } : {}),
