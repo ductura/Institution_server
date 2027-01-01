@@ -231,7 +231,7 @@ type BlockShape =
       readonly cellAligns?: readonly TableCellAlign[];
       /** v5 §2.25: no lines between the columns and at the sides. */
       readonly lineStyle?: "noVertical";
-      /** v5 §2.31: the text under the table, before its source. */
+      /** v5 §2.26: the text under the table, before its source. */
       readonly note?: string;
       readonly source?: string;
     }
