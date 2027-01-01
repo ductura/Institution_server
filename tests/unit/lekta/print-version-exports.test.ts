@@ -2,8 +2,9 @@
 // below names the releases of the rules it covers, so a new release never moves it. Until the first
 // real user (owner's decision of 2026-12-31, no old works, ductura/.github#383) an intended change
 // of the version 1 files updates the hash, with the reason in the PR; from then on it needs a new
-// version. Changed so far by #2214 (heading numbers of a v5 work are marked in the DOCX) and by the
-// rulebook margins printing where the margins rule is not verified.
+// version. Changed so far by #2214 (heading numbers of a v5 work are marked in the DOCX), by the
+// rulebook margins printing where the margins rule is not verified and by ED-NOV-02 (a v5 DOCX
+// states the title of the work in its properties; nothing on the page moves).
 import { createHash } from "node:crypto";
 
 import { expect, it } from "vitest";
@@ -75,12 +76,12 @@ it.each([
   {
     packages: "1.0.0 and 2.2.95",
     releases: [LEKTA_FIRST_RELEASE, "dc6ed2be5f5e"],
-    hash: "78b5c8003f3725d8aee4faaf8a9dc687efb54e387d1129510b64b921a1013994",
+    hash: "4aa1095448288570a1fecea0b830717cb45cef094d702387dae929521e614d12",
   },
   {
     packages: "2.2.96",
     releases: ["3baea761eca2"],
-    hash: "2864024bb39606eee3092813b91ff55a848775ac7facb86dd1d65f76ad4599e2",
+    hash: "a7bf700125baa5ffe6fc25266fc4df0c07a620f43c55c7ccc0e6e3d1cea3cfe5",
   },
 ])("keeps the page and the file of every profile of $packages under version 1", (pinned) => {
   const formats = formatsOf(pinned.releases);
