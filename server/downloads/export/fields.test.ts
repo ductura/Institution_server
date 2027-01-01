@@ -148,11 +148,11 @@ describe("fields in an export (§2.32)", () => {
       renderDocx(buildExportModel(document, LABELS, { kind: "legacy" }), COVER),
     ).get("word/document.xml")!;
     expect(xml.match(/<w:fldSimple w:instr=" REF _Chapter1 \\h ">/gu)).toHaveLength(2);
-    const named =
-      /<w:bookmarkStart w:id="(\d+)" w:name="_Chapter1"\/>(.*?)<w:bookmarkEnd w:id="\1"\/>/u
-        .exec(xml)?.[2]
-        ?.replace(/<[^>]+>/gu, "");
-    expect(named).toBe("Metoda");
+    const marked =
+      /<w:bookmarkStart w:id="(\d+)" w:name="_Chapter1"\/>(.*?)<w:bookmarkEnd w:id="\1"\/>/u.exec(
+        xml,
+      )![2]!;
+    expect([...marked.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/gu)].map((m) => m[1])).toEqual(["Metoda"]);
     // The heading of DOCUMENT holds a date field, so its name cannot be marked alone.
     expect(entries(renderDocx(model(), COVER)).get("word/document.xml")).not.toContain("REF ");
   });
