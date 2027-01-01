@@ -7,7 +7,7 @@ import { readRepositoryRequired } from "../settings/index.ts";
 
 type Row = { assignmentId: string; details: unknown; version: string };
 
-const EMPTY = {
+export const REPOSITORY_DETAILS_EMPTY = {
   language: null,
   titles: [],
   abstracts: [],
@@ -16,6 +16,9 @@ const EMPTY = {
   statement: null,
   access: null,
 };
+
+export const REPOSITORY_DETAILS_READ = `SELECT assignment_id AS "assignmentId", details, version::text AS version
+  FROM app.read_repository_details($1)`;
 
 /** The database keeps normalised text only, and a device may send the same letters otherwise. */
 const normalised = (details: unknown): string =>
@@ -28,15 +31,15 @@ export function createRepositoryDetailsStore(withActor: WithActor) {
     if (row === undefined) throw new Error("Expected one repository details row");
     return {
       version: Number(row.version),
-      details: row.details ?? EMPTY,
+      details: row.details ?? REPOSITORY_DETAILS_EMPTY,
       required: await readRepositoryRequired(withActor, token, row.assignmentId),
     };
   }
-  const READ = `SELECT assignment_id AS "assignmentId", details, version::text AS version
-    FROM app.read_repository_details($1)`;
   return {
     read: async (token: string, documentId: string) => {
-      const { rows } = await withActor(token, (tx) => tx.query<Row>(READ, [documentId]));
+      const { rows } = await withActor(token, (tx) =>
+        tx.query<Row>(REPOSITORY_DETAILS_READ, [documentId]),
+      );
       return answer(token, rows[0]);
     },
     /** What was written is read in the same transaction. */
@@ -47,7 +50,7 @@ export function createRepositoryDetailsStore(withActor: WithActor) {
           expectedVersion,
           normalised(details),
         ]);
-        return tx.query<Row>(READ, [documentId]);
+        return tx.query<Row>(REPOSITORY_DETAILS_READ, [documentId]);
       });
       return answer(token, rows[0]);
     },

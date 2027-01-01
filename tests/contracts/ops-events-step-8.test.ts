@@ -332,6 +332,7 @@ import {
   createWorkPdfWithUncitedRouteFor,
   createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRouteFor,
   createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
@@ -951,6 +952,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createWorkPdfChoiceRouteFor", () => [createWorkPdfChoiceRouteFor(STAND_IN, undefined)]],
   ["createRepositoryPackageRouteFor", () => [createRepositoryPackageRouteFor(STAND_IN, undefined)]],
+  [
+    "createRepositoryPackageSecondRouteFor",
+    () => [createRepositoryPackageSecondRouteFor(STAND_IN, undefined)],
+  ],
   ["createWorkVersionRouteFor", () => [createWorkVersionRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkCompareRouteFor", () => [createWorkCompareRouteFor(STAND_IN, STAND_IN)]],
   ["createConsultationSlotRoutesFor", () => createConsultationSlotRoutesFor(STAND_IN)],

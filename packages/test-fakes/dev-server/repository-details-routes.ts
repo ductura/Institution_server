@@ -34,7 +34,7 @@ const owns = (state: State, account: Account, documentId: string): boolean => {
   const work = state.works.find((entry) => entry.documentId === documentId);
   return work !== undefined && readerOf(state, work, account) === "owner";
 };
-const keptOf = (state: State, documentId: string): Kept =>
+export const keptOf = (state: State, documentId: string): Kept =>
   KEPT.get(state)?.get(documentId) ?? { version: 0, details: EMPTY };
 const twice = (entries: readonly { language: string }[]): boolean =>
   new Set(entries.map((entry) => entry.language)).size !== entries.length;

@@ -2291,6 +2291,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ED-NOV-02-SRV: the second version of the package, as the first.
+  "work.repository-package-second.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/repository-package/v2",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V16-POPIS-FAKULTET: a live session of an account that is no administrator reads 403.
   "institution.thesis-overview.get": {
     method: "GET",

@@ -117,7 +117,9 @@ export {
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
+  createRepositoryPackageSecondReader,
   type RepositoryPackageReader,
+  type RepositoryPackageRecord,
   type RepositoryPackageSource,
 } from "./repository-package/index.ts";
 export {

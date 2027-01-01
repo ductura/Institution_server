@@ -51,6 +51,16 @@ ED-NOV-02-SRV. Student uz mentorirani završni, diplomski ili doktorski rad spre
 - `recommended`: fakultet preporučuje, ne traži. `text` je pravilo riječima Lekte, `source` njegov izvor.
 - Popis samo obavještava: spremanje se zbog njega nikad ne odbija.
 
+## Paket za repozitorij, druga inačica
+
+`GET /api/v1/works/{documentId}/repository-package/v2` (`work.repository-package-second.get`, API 1.594.0) vraća paket obranjenog rada kao `work.repository-package.get`, uz ove razlike; prva inačica ostaje ista.
+
+- `metadata.language` je odabrani jezik rada. `title`, `subject` i `description` su naslov, ključne riječi i sažetak na tom jeziku. Dok ih nema, naslov i opis dolaze iz odobrene teme (ili naslova rada), a `subject` je prazan. `description` ima do 5000 znakova.
+- `details` je cijeli zapis studenta, sa svim jezicima, financiranjem, izjavom i otvorenošću. Zamjenjuje polje `licence`.
+- `attachments` je popis priloga predanih uz rad: `attachmentId`, `kind`, `fileName`, `mediaType`, `byteSize`, `sha256`, `title`, `authors`, `license`; najviše 50, bez sadržaja. Sadržaj se čita rutom `work.research-attachment.get`.
+- `gaps` navodi samo ono što nedostaje: `abstract`, `keywords` (nema ih na jeziku rada), `language`, `licence` (`access` nije odabran; embargo bez licence nije manjak) i `pdfa`. Dok jezik rada nije odabran, sažetak i ključne riječi na bilo kojem jeziku nisu manjak.
+- Odgovori: 200, 401, 404, 409 (prije obrane ili kad zadnji tekst nije predani) i 503. Nakon završetka mentorstva je 404. Prva se inačica tada ponaša kao i dosad.
+
 ## Pristup i podaci
 
 - Pristup iz odnosa (C-23): samo student mentoriranog rada dok mentorstvo traje, kao za temu rada (`institution.thesis_work_context`). Upis odnos provjerava još jednom nakon čekanja. Tablica ima forsirani RLS po sesiji.
@@ -60,5 +70,4 @@ ED-NOV-02-SRV. Student uz mentorirani završni, diplomski ili doktorski rad spre
 
 ## Pretpostavke
 
-- Paket za repozitorij ove podatke dobiva kroz novu inačicu rute u zasebnom PR-u; postojeća se ne mijenja.
 - Nakon završetka mentorstva zapis ostaje u bazi, a obje rute vraćaju 404.

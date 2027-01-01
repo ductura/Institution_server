@@ -130,6 +130,7 @@ export const WORK_IDENTITY = {
     "work.reading-place.put",
     "work.repository-details.get",
     "work.repository-details.put",
+    "work.repository-package-second.get",
     "work.repository-package.get",
     "work.restore.post",
     "work.revision-plan-review.post",

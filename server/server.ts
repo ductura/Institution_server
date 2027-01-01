@@ -30,6 +30,7 @@ import {
   createWorkPdfWithUncitedRouteFor,
   createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRouteFor,
   createDatabases,
   createErrorReporter,
   createUncaughtCapture,
@@ -985,6 +986,10 @@ async function main(): Promise<void> {
       ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
       createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN),
+      createRepositoryPackageSecondRouteFor(
+        databases.main,
+        process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+      ),
       createWorkVersionRouteFor(databases.main, evidenceDeps),
       // SRV-2004: the comparison of two revisions of a work, rebuilt from the record.
       createWorkCompareRouteFor(databases.main, evidenceDeps),

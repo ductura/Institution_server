@@ -843,6 +843,8 @@ export {
 export {
   createRepositoryPackageRoute,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRoute,
+  createRepositoryPackageSecondRouteFor,
 } from "./work-export/index.ts";
 export {
   createWorkExportSlidesRoute,

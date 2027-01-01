@@ -874,6 +874,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7605992785",
   },
+  // ED-NOV-02-SRV: the second version of that package, with the record of the student, read only.
+  "app/api/works/[documentId]/repository-package/v2/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github@main:docs/plan/PLAN.md",
+  },
   // SRV-V16-POPIS-FAKULTET (val16-razlika): the theses of the faculty for the registrar's office, read only.
   "app/api/institution/thesis-overview/route.ts": {
     methods: ["GET"],

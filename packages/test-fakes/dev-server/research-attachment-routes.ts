@@ -113,6 +113,22 @@ function listOf(state: State, work: Work) {
   };
 }
 
+/** The files handed in with a work, as the package for the repository lists them. */
+export const handedInOf = (state: State, documentId: string) =>
+  rowsOf(state)
+    .filter((row) => row.documentId === documentId && row.description.includeInSubmission)
+    .map((row) => ({
+      attachmentId: row.id,
+      kind: row.kind,
+      fileName: row.fileName,
+      mediaType: row.mediaType as never,
+      byteSize: row.bytes.length,
+      sha256: row.sha256,
+      title: row.description.title,
+      authors: row.description.authors,
+      license: row.description.license,
+    }));
+
 function descriptionOf(body: Description): Description {
   return {
     title: body.title,

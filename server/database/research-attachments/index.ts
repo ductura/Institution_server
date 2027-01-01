@@ -1,5 +1,6 @@
 export {
   createResearchAttachments,
+  readSubmittedAttachments,
   type ResearchAttachment,
   type ResearchAttachmentAdd,
   type ResearchAttachmentDescribe,

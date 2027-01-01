@@ -25,6 +25,7 @@ import {
   createWorkPdfWithUncitedRouteFor,
   createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createPublicVerificationRoutesFor,
@@ -591,6 +592,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
     ids: ["work.repository-package.get"],
     routes: () => [createRepositoryPackageRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // ED-NOV-02-SRV: the second version of the package, with the record of the student.
+    call: [
+      "createRepositoryPackageSecondRouteFor(",
+      "        databases.main,",
+      "        process.env.DUCTURA_PDF_RENDERER_ORIGIN,",
+      "      )",
+    ].join("\n"),
+    ids: ["work.repository-package-second.get"],
+    routes: () => [createRepositoryPackageSecondRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     call: "createStudentAssignmentWorkRouteFor(databases.main)",
@@ -2088,6 +2100,7 @@ describe("routes the entry point mounts itself", () => {
       "work.export-pdf-with-uncited.get",
       "work.export-pdf-choice.get",
       "work.repository-package.get",
+      "work.repository-package-second.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
