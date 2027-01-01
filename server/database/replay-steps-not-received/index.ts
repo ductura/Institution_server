@@ -5,12 +5,19 @@
 // app.read_replay_source (C-23); a refused or missing record has no rows, so
 // refusal looks like absence. Rows become camelCase only here, and every row
 // is checked before it leaves this folder.
-import { isSha256Hex } from "../../domain/index.ts";
+import { isInterruptionCause, isSha256Hex, type ClientInterruption } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
-/** One segment with the statement; only the client states it. */
-export type ReplayStepsNotReceivedMark = { segmentHash: string; statedBy: "client" };
+/**
+ * One segment with the statement; only the client states it. `interruption`
+ * (R-143) is there only when the client also stated what interrupted it.
+ */
+export type ReplayStepsNotReceivedMark = {
+  segmentHash: string;
+  statedBy: "client";
+  interruption?: ClientInterruption;
+};
 
 export type ReplayStepsNotReceivedResult =
   | { status: "found"; marks: readonly ReplayStepsNotReceivedMark[] }
@@ -25,10 +32,11 @@ export type ReplayStepsNotReceivedReader = {
 
 type Row = Record<string, unknown>;
 
-const SQL = "SELECT segment_hash, stated_by FROM app.read_replay_steps_not_received($1)";
+const SQL =
+  "SELECT segment_hash, stated_by, interruption_cause FROM app.read_replay_steps_not_received($1)";
 // OS-2: the same rows for the process summary, logged as the surface named and never as a replay.
 const SUMMARY_SQL =
-  "SELECT segment_hash, stated_by FROM app.read_process_summary_steps_not_received($1, $2)";
+  "SELECT segment_hash, stated_by, interruption_cause FROM app.read_process_summary_steps_not_received($1, $2)";
 
 /** Where the summary is read: its own routes, or the teacher's fast path. */
 export type SummarySurface = "process_summary" | "fast_path";
@@ -40,7 +48,7 @@ function isUnauthenticated(error: unknown): boolean {
 
 /**
  * The rows of either read, checked: a SHA-256 hash
- * once, stated by the client. Any other row makes the whole answer
+ * once, stated by the client, with a known cause or NULL. Any other row makes the whole answer
  * unavailable, never a shorter one.
  */
 export function stepsNotReceivedResult(rows: readonly Row[]): ReplayStepsNotReceivedResult {
@@ -48,11 +56,21 @@ export function stepsNotReceivedResult(rows: readonly Row[]): ReplayStepsNotRece
   const seen = new Set<string>();
   for (const row of rows) {
     const hash = row.segment_hash;
-    if (!isSha256Hex(hash) || seen.has(hash) || row.stated_by !== "client") {
+    const cause = row.interruption_cause;
+    if (
+      !isSha256Hex(hash) ||
+      seen.has(hash) ||
+      row.stated_by !== "client" ||
+      (cause !== null && !isInterruptionCause(cause))
+    ) {
       return { status: "unavailable", reason: "steps_not_received_malformed" };
     }
     seen.add(hash);
-    marks.push({ segmentHash: hash, statedBy: "client" });
+    marks.push({
+      segmentHash: hash,
+      statedBy: "client",
+      ...(cause === null ? {} : { interruption: { cause, statedBy: "client" } }),
+    });
   }
   return { status: "found", marks };
 }

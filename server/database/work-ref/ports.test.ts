@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { withRefs } from "../../../test-support/work-ref/index.ts";
+import { createAiTransfers } from "../ai-transfer/index.ts";
 import { createAssistantMatch } from "../assistant-match/index.ts";
 import { createConsultationSlotStore } from "../consultation-slots/index.ts";
 import { createDirectEdits } from "../direct-edit/index.ts";
@@ -87,6 +88,7 @@ function port<Store>(
 }
 
 const ACTS: readonly Act[] = [
+  ...port("ai transfers", createAiTransfers, { recorded: (s) => s.recorded("t", LABEL) }),
   ...port("assistant match", createAssistantMatch, {
     check: (s) => s.check("t", LABEL, ID, "Izmišljeni tekst."),
     list: (s) => s.list("t", LABEL),

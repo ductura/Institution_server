@@ -509,6 +509,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "PRAVO-IZVOZ-USTANOVA: the constant list of the source tables of an institution's exit with their data class, never a row",
     callers: ["server/database/institution-exit/index.ts"],
   },
+  {
+    fn: "app.read_work_ai_transfers",
+    why: "no_content",
+    note: "R-9: reads the record only to find which transfers of the assistant it names; returns the id, the time and the assignment's AI level of each, never the text or the answer",
+    callers: ["server/database/ai-transfer/index.ts"],
+  },
   // LEKTA-IZVOZ-VERZIJE: whether the rules of an exported version are known (DAN-1677).
   {
     fn: "app.work_export_rules_state",
