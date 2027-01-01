@@ -415,6 +415,7 @@ async function cleanUp() {
       "collaboration.revision_request",
       "audit.access_log",
       "evidence.revision_restore",
+      "evidence.paragraph_restore",
       "evidence.submission",
       "evidence.submission_request",
       "evidence.receipt",
