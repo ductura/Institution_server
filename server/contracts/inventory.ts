@@ -2545,6 +2545,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
   },
+  // OC-28 and OC-16 (Ductus#2094): a published and a changed grade; Ductus has no such route.
+  "app/api/notifications/grades/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2094 (OC-28, OC-16)",
+  },
   // SRV-TEMPO-PISANJA-RUTA (Ductus#2071): the caller's writing pace on an assignment; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/writing-pace/route.ts": {
     methods: ["GET"],
