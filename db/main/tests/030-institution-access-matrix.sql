@@ -2854,7 +2854,7 @@ FROM (VALUES
 ) AS c (actor, result);
 -- R-94: the hashes of the PDFs issued from a submission. The table has forced RLS and only its
 -- owner reaches it; the web role runs two RPCs that open with the relation to the work. The rest
--- is in 574-issued-work-file.sql.
+-- is in 579-issued-work-file.sql.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
     AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),
   'R-94: issued_work_file has forced RLS and no privilege outside its owner')
@@ -6904,7 +6904,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.create_mentor_note_with_key(uuid,uuid,text)'),
   ('institution.add_work_interview_explanation_with_key(text,uuid,uuid,text)'),
   ('institution.record_institution_announcement_emails(uuid,integer)'),
-  -- R-94: which file is the submitted work; 574-issued-work-file.sql.
+  -- R-94: which file is the submitted work; 579-issued-work-file.sql.
   ('app.record_issued_work_file(text,text,text)'), ('app.submitted_file_revision(text,text)'),
   -- ARH-S9b: actor-level cases are in 451-request-key-records.sql.
   ('app.place_legal_hold_with_key(uuid,text,text,text)'),

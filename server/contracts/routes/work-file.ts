@@ -8,7 +8,7 @@ import { WorkId } from "./versions.ts";
 // may open only beside the file it belongs to. The client computes the SHA-256
 // of the file in front of the reader and asks here; the file itself is never
 // sent. The answer is the revision of the submission the file shows
-// (app.submitted_file_revision, migration 20261231221000): a PDF the server
+// (app.submitted_file_revision, migration 20270101040000): a PDF the server
 // issued from the live submission, or its canonical file. Any other file is
 // 404. Only for a caller who may read the work it says so, with reason
 // other_file; everyone else gets the 404 without a reason (C-23), as on
