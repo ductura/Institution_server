@@ -28,7 +28,7 @@ import { claimWork, eventWork, respellWork } from "./edit-steps-work.ts";
  * Server replayer of `ductus-edit-steps-v4` (KR-V4-SRV, contract
  * document-schema-v4 §9 and §11). The rules are in `edit-steps-v4-rules.ts`;
  * this driver checks each claim (a removed range, an old source record,
- * the old cover or the old paragraph styles) synchronously with `node:crypto`, at the point the rules ask
+ * the old cover the old paragraph styles or the old macros) synchronously with `node:crypto`, at the point the rules ask
  * for it, as the v1 to v3 drivers do.
  */
 
@@ -39,8 +39,13 @@ const digestOf = (toCanonical: typeof editStepsV4Canonical) =>
     toCanonical,
     documentOf: (state) => state.doc,
     withDocument: (state, doc) => ({ ...state, doc }),
-    bare: (doc) => ({ doc, sources: [], cover: null, paragraphStyles: null }),
-    besideDocument: (state) => [state.sources, state.cover, state.paragraphStyles],
+    bare: (doc) => ({ doc, sources: [], cover: null, paragraphStyles: null, formulaMacros: null }),
+    besideDocument: (state) => [
+      state.sources,
+      state.cover,
+      state.paragraphStyles,
+      state.formulaMacros,
+    ],
   });
 const digestV4 = digestOf(editStepsV4Canonical);
 const digestV5 = digestOf(editStepsV5Canonical);

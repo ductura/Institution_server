@@ -74,6 +74,7 @@ function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: Sa
         return [
           block.caption,
           ...block.rows.map((row) => row.join("\t")),
+          ...(block.note === undefined ? [] : [block.note]),
           ...(block.source === undefined ? [] : [block.source]),
         ].join("\n");
       case "image":

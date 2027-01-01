@@ -318,3 +318,58 @@ it("refuses a body whose import is not the path's, and a malformed import id, be
   expect((await confirm({ importId: IMPORT_ID })).status).toBe(422);
   expect(query).not.toHaveBeenCalled();
 });
+
+// ED-POB-36-SRV: the comments of the file are in the answer of the import alone.
+it("gives the comments of a DOCX with the ids of its content and prepares nothing of them", async () => {
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const file = docx("Uvod", {
+    "word/document.xml": strToU8(
+      `${HEAD}<w:document ${W}><w:body><w:p><w:r><w:t>Uvod</w:t></w:r></w:p><w:p><w:commentRangeStart w:id="1"/><w:r><w:t>Tvrdnja</w:t></w:r><w:commentRangeEnd w:id="1"/></w:p></w:body></w:document>`,
+    ),
+    "word/_rels/document.xml.rels": strToU8(
+      `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/></Relationships>`,
+    ),
+    "word/comments.xml": strToU8(
+      `${HEAD}<w:comments ${W}><w:comment w:id="1" w:author="Izmišljena Osoba" w:initials="IOX" w:date="2026-03-04T05:06:07Z"><w:p><w:r><w:t>Navedi izvor.</w:t></w:r></w:p></w:comment></w:comments>`,
+    ),
+  });
+  query.mockImplementation(async (sql) =>
+    String(sql).includes("import_gate")
+      ? rows([{ outcome: "allowed" }])
+      : rows([{ outcome: "prepared", baseRevision: "4", preparedAt: AT }]),
+  );
+  const requestKey = "5d0f4c1e-8a37-4b62-9c15-7e2a6b3d4f80";
+  const send = () => post(base(), JSON.stringify({ fileBase64: file, fileName: null, requestKey }));
+  const first = await send();
+  expect(first.status).toBe(201);
+  const text = await first.text();
+  const body = JSON.parse(text) as { content: { nodes: { id: string }[] }; comments: unknown };
+  expect(body).toMatchObject({
+    comments: [
+      {
+        nodeId: body.content.nodes[1]!.id,
+        quote: "Tvrdnja",
+        text: "Navedi izvor.",
+        shortened: false,
+      },
+    ],
+    commentsUnread: [],
+    traces: [{ traceKind: "comment", count: 1 }],
+  });
+  for (const personal of ["Izmišljena Osoba", "IOX", "2026-03-04"])
+    expect(text).not.toContain(personal);
+  const stored = JSON.stringify(query.mock.calls);
+  expect(stored).not.toContain("Navedi izvor");
+  expect(stored).not.toContain("Izmišljena Osoba");
+  // The same key reads the same file again: the same points on the same blocks.
+  expect(((await (await send()).json()) as typeof body).comments).toEqual(body.comments);
+});
+
+it("answers a PDF without the fields of the comments", async () => {
+  query
+    .mockResolvedValueOnce(rows([{ outcome: "allowed" }]))
+    .mockResolvedValueOnce(rows([{ outcome: "prepared", baseRevision: "4", preparedAt: AT }]));
+  const body = await (await upload(await pdf("text"), "Izmisljeni rad.pdf")).json();
+  expect(body).not.toHaveProperty("comments");
+  expect(body).not.toHaveProperty("commentsUnread");
+}, 20_000);

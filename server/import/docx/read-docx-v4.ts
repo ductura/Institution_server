@@ -17,6 +17,7 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
+import type { ImportComments } from "./comments.ts";
 import { convertDocumentV4, type ExtractedImage, type ImageAttachment } from "./convert-v4.ts";
 import type { FormattingOmitted } from "./formatting.ts";
 import { readPackage } from "./package.ts";
@@ -33,6 +34,8 @@ export type DocxReadV4 =
       readonly omitted: ImportOmittedV2[];
       /** The formatting the content does not carry; only counted with the lists, else empty. */
       readonly formattingOmitted: FormattingOmitted[];
+      /** The comments as points for the student; only read with the lists, else empty. */
+      readonly comments: ImportComments;
       /** The distinct PNG and JPEG pictures of the main part within the import bounds. */
       readonly images: readonly ExtractedImage[];
     }
@@ -69,7 +72,11 @@ export function readDocxV4(
   }
   const zip = openZip(bytes, limits);
   if (!zip.ok) return zip;
-  const pkg = readPackage(zip.archive, limits, { footnotes: true, numbering: withLists });
+  const pkg = readPackage(zip.archive, limits, {
+    footnotes: true,
+    numbering: withLists,
+    commentsExtended: withLists,
+  });
   if (!pkg.ok) return pkg;
   const found: ExtractedImage[] = [];
   const converted = convertDocumentV4(
@@ -105,6 +112,7 @@ export function readDocxV4(
     traces: converted.traces,
     omitted: converted.omitted,
     formattingOmitted: converted.formattingOmitted,
+    comments: converted.comments,
     images: found,
   };
 }

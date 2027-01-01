@@ -14,6 +14,7 @@ import {
   FootnoteV4,
   FormattingOmitted,
   ImageV4,
+  importComments,
   ImportId,
   InlineFormulaV5,
   literalsOf,
@@ -210,6 +211,7 @@ const answer = closed({
   traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
   omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
   formattingOmitted: Type.Array(FormattingOmitted, { maxItems: MAX_FORMATTING_OMITTED }),
+  ...importComments,
   rawByteLength: integer(1, MAX_IMPORT_RAW_BYTES),
   fileName: ImportFileNameV1,
 });
