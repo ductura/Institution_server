@@ -108867,7 +108867,7 @@
                             ]
                           },
                           "publishedGrade": {
-                            "description": "The latest published grade of the caller's own work, the one student.work-grade.get answers as grade; null while none is published. A draft is never told, nor that there is one: the value stays as before the draft. Absent for the shared document of a team that another member holds, whose grade that route does not answer the caller either, and from an older server.",
+                            "description": "The latest published working grade of the caller's own work, the one student.work-grade.get answers as grade; null while none is published. A draft is never told, nor that there is one: the value stays as before the draft. Absent for the shared document of a team that another member holds, whose grade that route does not answer the caller either, and from an older server.",
                             "anyOf": [
                               {
                                 "additionalProperties": false,
