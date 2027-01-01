@@ -325,6 +325,8 @@ SELECT bag_eq(
         'deadline_request',
         -- SRV-STU-PLAN: a student's own plan of steps; cells in 359-student-task-plan.sql.
         'student_task_plan',
+        -- ED-NOV-02-SRV: what a student adds to a thesis for the repository; cells in 569-repository-details.sql.
+        'repository_details',
         -- ARH-C1: the shared request key of a write; every cell in 436-request-key.sql.
         'request_key'],
   'the institution schema holds exactly the tables of this matrix'
@@ -594,6 +596,7 @@ SELECT bag_eq(
     'deadline_request: deadline_request_owner ALL to ductus_identity',
     -- SRV-STU-PLAN: owner only, no policy for ductus_app (359-student-task-plan.sql).
     'student_task_plan: student_task_plan_session_owner ALL to ductus_identity',
+    'repository_details: repository_details_session_owner ALL to ductus_identity',
     -- ARH-C1: owner only, no policy for ductus_app (436-request-key.sql).
     'request_key: request_key_owner ALL to ductus_identity'
   ],
@@ -1299,6 +1302,7 @@ SELECT bag_eq(
     'assignment_code_tests_role(p_assignment_id uuid)',
     'thesis_setting_now()',
     'thesis_topic_now(p_document_id text)',
+    'is_repository_details(p_value jsonb)',
     'thesis_committee_now(p_document_id text)',
     'thesis_work_context(p_document_id text, OUT o_institution_id uuid, OUT o_user_id uuid, OUT o_part text, OUT o_work_type text)',
     'reject_milestone_template_change()',
@@ -6711,6 +6715,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.decide_mentor_substitution(uuid,boolean)'), ('app.end_mentor_substitution(uuid)'),
   ('app.mentor_substitutions()'),
   ('app.read_work_thesis_committee(text)'), ('app.read_work_thesis_forms(text)'),
+  ('app.read_repository_details(text)'), ('app.save_repository_details(text,bigint,jsonb)'),
   ('app.read_work_thesis_stage(text)'), ('app.read_work_thesis_topic(text)'),
   ('app.read_work_thesis_topic_history(text)'), ('app.record_submission(uuid,text)'),
   ('app.release_legal_hold(uuid,text)'), ('app.request_student_data_export(uuid,boolean,text)'),

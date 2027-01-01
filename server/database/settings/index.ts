@@ -42,6 +42,7 @@ export {
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
 export {
   readFacultyFormat,
+  readRepositoryRequired,
   readSubmittedFacultyFormat,
   type FacultyFormat,
 } from "./faculty-format.ts";

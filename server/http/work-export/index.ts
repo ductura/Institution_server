@@ -301,6 +301,8 @@ export function createWorkExportChoiceRouteFor(
 export {
   createRepositoryPackageRoute,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRoute,
+  createRepositoryPackageSecondRouteFor,
 } from "./repository-package.ts";
 
 /** NF-S-IZVOZ-SVE-SRV: the words of the DOCX, for the worker's package of all of a person's works. */

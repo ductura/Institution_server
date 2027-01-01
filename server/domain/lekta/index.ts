@@ -62,3 +62,9 @@ export {
   type LektaCitationSpec,
   type WorkCitationStyle,
 } from "./citation-style.ts";
+export {
+  REPOSITORY_REQUIRED_MAX,
+  REPOSITORY_REQUIRED_TEXT_MAX,
+  repositoryRequiredOf,
+  type RepositoryRequired,
+} from "./repository-required.ts";

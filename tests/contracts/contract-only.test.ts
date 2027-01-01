@@ -25,6 +25,7 @@ import {
   createWorkPdfWithUncitedRouteFor,
   createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createPublicVerificationRoutesFor,
@@ -129,6 +130,7 @@ import {
   createQualitativeSegmentsRoutesFor,
   createThesisRoutesFor,
   createThesisTopicRoutesFor,
+  createRepositoryDetailsRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createLiveRoutesFor,
@@ -486,6 +488,7 @@ const SRV_V16_TEMA = [
   "work.thesis-topic.put",
   "work.thesis-topic-decision.post",
 ];
+const ED_NOV_02 = ["work.repository-details.get", "work.repository-details.put"];
 const SRV_V16_POVJERENSTVO = ["work.thesis-committee.get", "work.thesis-committee.put"];
 const SRV_V16_POPIS = [
   // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
@@ -589,6 +592,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
     ids: ["work.repository-package.get"],
     routes: () => [createRepositoryPackageRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // ED-NOV-02-SRV: the second version of the package, with the record of the student.
+    call: [
+      "createRepositoryPackageSecondRouteFor(",
+      "        databases.main,",
+      "        process.env.DUCTURA_PDF_RENDERER_ORIGIN,",
+      "      )",
+    ].join("\n"),
+    ids: ["work.repository-package-second.get"],
+    routes: () => [createRepositoryPackageSecondRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     call: "createStudentAssignmentWorkRouteFor(databases.main)",
@@ -1424,6 +1438,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createThesisTopicRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createRepositoryDetailsRoutesFor(databases.main)",
+    ids: ED_NOV_02,
+    routes: () => createRepositoryDetailsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createThesisCommitteeRoutesFor(databases.main)",
     ids: SRV_V16_POVJERENSTVO,
     routes: () => createThesisCommitteeRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -2082,6 +2101,7 @@ describe("routes the entry point mounts itself", () => {
       "work.export-pdf-with-uncited.get",
       "work.export-pdf-choice.get",
       "work.repository-package.get",
+      "work.repository-package-second.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
@@ -2343,6 +2363,7 @@ describe("routes the entry point mounts itself", () => {
       ...SRV_F4_PLAN,
       ...SRV_MENTOR_2,
       ...SRV_V16_TEMA,
+      ...ED_NOV_02,
       ...SRV_V16_POVJERENSTVO,
       ...SRV_V16_POPIS,
       "live.document.get",

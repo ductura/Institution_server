@@ -324,6 +324,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'ai_level', '421-faculty-ai-level.sql'),
     ('institution', 'addin_link', '326-addin-link.sql'),
     ('institution', 'student_task_plan', '359-student-task-plan.sql'),
+    ('institution', 'repository_details', '569-repository-details.sql'),
     ('institution', 'addin_record', '326-addin-link.sql'),
     ('institution', 'deadline_request', '328-deadline-request.sql'),
     ('institution', 'assignment_group', '030-institution-access-matrix.sql'),

@@ -168,7 +168,8 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.approve_mentorship_request_with_work app.consume_my_data_export app.decide_work_thesis_topic
     app.input_rhythm_course_switch app.input_rhythm_record app.input_rhythm_record_with_key
     app.input_rhythm_switch app.input_rhythm_switch_clear app.my_journal_key
-    app.open_mentorship app.request_student_data_export app.set_work_mentor_consent app.set_work_thesis_topic
+    app.open_mentorship app.request_student_data_export app.save_repository_details app.set_work_mentor_consent
+    app.set_work_thesis_topic
     identity.submit_course_problem_report identity.submit_problem_report institution.create_course
     institution.post_course_announcement institution.post_course_announcement_with_key
     institution.replace_teaching_group_members institution.save_work_profile institution.start_conversation

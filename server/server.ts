@@ -30,6 +30,7 @@ import {
   createWorkPdfWithUncitedRouteFor,
   createWorkPdfChoiceRouteFor,
   createRepositoryPackageRouteFor,
+  createRepositoryPackageSecondRouteFor,
   createDatabases,
   createErrorReporter,
   createUncaughtCapture,
@@ -160,6 +161,7 @@ import {
   createQualitativeCodesRoutesFor,
   createThesisRoutesFor,
   createThesisTopicRoutesFor,
+  createRepositoryDetailsRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
   createSourceLookupRoutesFor,
@@ -993,6 +995,10 @@ async function main(): Promise<void> {
       ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
       createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN),
+      createRepositoryPackageSecondRouteFor(
+        databases.main,
+        process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+      ),
       createWorkVersionRouteFor(databases.main, evidenceDeps),
       // SRV-2004: the comparison of two revisions of a work, rebuilt from the record.
       createWorkCompareRouteFor(databases.main, evidenceDeps),
@@ -1022,6 +1028,7 @@ async function main(): Promise<void> {
       ...createThesisRoutesFor(databases.main),
       // SRV-V16-TEMA-PRIJEDLOG: the student proposes the topic of a thesis, the mentor decides.
       ...createThesisTopicRoutesFor(databases.main),
+      ...createRepositoryDetailsRoutesFor(databases.main),
       // SRV-V16-POVJERENSTVO-ZAPIS: the committee of a thesis as a list, named by the administrator.
       ...createThesisCommitteeRoutesFor(databases.main),
       // SRV-V16-POPIS-FAKULTET: the theses of the faculty for the registrar, read only.
