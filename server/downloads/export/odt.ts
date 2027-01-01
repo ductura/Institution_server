@@ -133,15 +133,21 @@ const bookmark = (anchor: string | undefined, inner: string): string =>
 function formulaNumber(ctx: Context, b: Numbered & { readonly number: number }): string {
   const name = b.seq && seqName(b.seq.label);
   return name && ctx.sequences.has(name)
-    ? `(${sequenceField(name, b.number)})`
-    : textParts(`(${b.number})`);
+    ? `(${bookmark(b.seq?.anchor, sequenceField(name, b.number))})`
+    : b.seq?.anchor === undefined
+      ? textParts(`(${b.number})`)
+      : `(${bookmark(b.seq.anchor, String(b.number))})`;
 }
 
 /** The number as a text:sequence when a list collects it; plain text otherwise. */
 function counted(ctx: Context, seq: Sequence, head: string, bold: boolean): string {
   const name = seqName(seq.label);
-  if (!ctx.sequences.has(name)) return span(ctx, plainRun(head, bold));
-  return span(ctx, plainRun(`${seq.label} `, bold)) + sequenceField(name, seq.number);
+  const collected = ctx.sequences.has(name);
+  if (!collected && seq.anchor === undefined) return span(ctx, plainRun(head, bold));
+  const number = collected
+    ? sequenceField(name, seq.number)
+    : span(ctx, plainRun(String(seq.number), bold));
+  return span(ctx, plainRun(`${seq.label} `, bold)) + bookmark(seq.anchor, number);
 }
 
 const sequenceField = (name: string, number: number): string =>
@@ -151,6 +157,13 @@ const sequenceDecls = (names: ReadonlySet<string>): string =>
   names.size === 0
     ? ""
     : `<text:sequence-decls>${[...names].map((name) => `<text:sequence-decl text:display-outline-level="0" text:name="${name}"/>`).join("")}</text:sequence-decls>`;
+
+/** "Prilog A": the letter has a bookmark of its own when a reference shows only that. */
+function headingNumber(ctx: Context, text: string, anchor: string | undefined): string {
+  if (anchor === undefined) return span(ctx, plainRun(text));
+  const at = text.lastIndexOf(" ") + 1;
+  return textParts(text.slice(0, at)) + bookmark(anchor, textParts(text.slice(at)));
+}
 
 /** "Tablica 1" under its bookmark, then the rest of the caption or of the label. */
 function numbered(ctx: Context, b: Numbered, text: string, bold = false): string {
@@ -163,13 +176,22 @@ function numbered(ctx: Context, b: Numbered, text: string, bold = false): string
   );
 }
 
+/** A cross reference: the page, the number of a footnote, or the name or number of a block. */
+function reference(ctx: Context, r: ExportRun, anchor: string, text: string): string {
+  if (r.noteRef === undefined && !ctx.anchors.has(anchor)) return text;
+  const format = r.page === undefined ? "text" : "page";
+  const shown = r.page === undefined ? text : "?";
+  const field =
+    r.noteRef === undefined
+      ? `<text:bookmark-ref text:reference-format="${format}" text:ref-name="${anchor}">${shown}</text:bookmark-ref>`
+      : `<text:note-ref text:note-class="footnote" text:reference-format="${format}" text:ref-name="ftn${r.noteRef}">${shown}</text:note-ref>`;
+  return r.page === undefined ? field : textParts(`${r.page} `) + field;
+}
+
 function span(ctx: Context, r: ExportRun): string {
   const style = runStyle(ctx, r);
   const text = textParts(r.text);
-  const body =
-    r.ref !== undefined && ctx.anchors.has(r.ref)
-      ? `<text:bookmark-ref text:reference-format="text" text:ref-name="${r.ref}">${text}</text:bookmark-ref>`
-      : text;
+  const body = r.ref === undefined ? text : reference(ctx, r, r.ref, text);
   return style === undefined ? body : `<text:span text:style-name="${style}">${body}</text:span>`;
 }
 
@@ -561,7 +583,8 @@ function block(ctx: Context, b: ExportBlock, lead: Lead): string {
           ? ""
           : b.anchor === undefined
             ? span(ctx, plainRun(`${b.number} `))
-            : `${bookmark(b.anchor, span(ctx, plainRun(b.number)))} `) + runs(ctx, b.runs),
+            : `${bookmark(b.anchor, headingNumber(ctx, b.number, b.numberAnchor))} `) +
+          bookmark(b.headingAnchor, runs(ctx, b.runs)),
         b.level,
         { ...lead, ...layoutProps(formatOnly(b)) },
       );
@@ -715,11 +738,11 @@ function stylesXml(page: PageSetup, named: string): string {
 /** The bookmarks the blocks print: one over the number of a heading or of a caption. */
 const printedAnchors = (blocks: readonly ExportBlock[]): ReadonlySet<string> =>
   new Set(
-    blocks.flatMap((b) =>
-      b.anchor !== undefined && (b.kind === "heading" ? !b.unnumbered : b.seq !== undefined)
-        ? [b.anchor]
-        : [],
-    ),
+    blocks.flatMap((b) => {
+      const numbered = b.kind === "heading" ? !b.unnumbered : b.seq !== undefined;
+      const names = numbered ? [b.anchor, b.seq?.anchor, b.numberAnchor] : [];
+      return [...names, b.headingAnchor].filter((name) => name !== undefined);
+    }),
   );
 
 /**

@@ -4,7 +4,12 @@
 import { xmlEscape } from "./xml.ts";
 
 /** The number of a caption or a box label, counted per label. */
-export type Sequence = { readonly label: string; readonly number: number };
+export type Sequence = {
+  readonly label: string;
+  readonly number: number;
+  /** The bookmark of the number alone, when a cross reference shows only that. */
+  readonly anchor?: string;
+};
 
 const textRun = (text: string, bold = false): string =>
   text === ""
@@ -14,8 +19,11 @@ const textRun = (text: string, bold = false): string =>
 /** A SEQ identifier is one word: letters, digits and underscores. */
 export const seqName = (label: string): string => label.replace(/[^\p{L}\p{N}]+/gu, "_");
 
-export function seqField({ label, number }: Sequence, bold = false): string {
-  return `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC">${textRun(String(number), bold)}</w:fldSimple>`;
+export function seqField({ label, number, anchor }: Sequence, bold = false): string {
+  return bookmark(
+    anchor,
+    `<w:fldSimple w:instr="SEQ ${seqName(label)} \\* ARABIC">${textRun(String(number), bold)}</w:fldSimple>`,
+  );
 }
 
 /** `anchor` is "_Ref<n>" (hidden in Word). Ids start high so they never meet those of the contents. */
@@ -50,6 +58,16 @@ export function numberedText(
 
 export function refField(anchor: string, run: string): string {
   return `<w:fldSimple w:instr="REF ${anchor} \\h">${run}</w:fldSimple>`;
+}
+
+/** The number of a footnote, by the bookmark over its reference in the text. */
+export function noteField(anchor: string, run: string): string {
+  return `<w:fldSimple w:instr="NOTEREF ${anchor} \\h">${run}</w:fldSimple>`;
+}
+
+/** The page of a target. Only a layout knows it, so the field asks to be renewed on opening. */
+export function pageField(anchor: string, run: string): string {
+  return `<w:fldSimple w:instr="PAGEREF ${anchor} \\h" w:dirty="true">${run}</w:fldSimple>`;
 }
 
 /**

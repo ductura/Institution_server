@@ -577,6 +577,20 @@ Tri izborna polja na `codeBlock`. Bez njih zapis i otisci ostaju isti; u v4 i na
 - `id` fusnote je jedinstven među ID-jevima svih blokova i fusnota rada, bez obzira na velika i mala slova. `null`, prazan i neispravan daju `NODE_ID_INVALID`, a ponovljen `NODE_ID_DUPLICATE`, na `.id`.
 - Upućivanje na fusnotu ima njezin `id` u `targetId`. Postoji li cilj, ni ovdje se ne provjerava.
 - Polja su neovisna: svaki oblik smije pokazivati na svaki cilj. U v4 su oba `UNKNOWN_FIELD`.
+- Ispis u Wordu, ODT-u i PDF-u:
+
+| Cilj                | Puni oblik         | `short`   | `number` | `page`     |
+| ------------------- | ------------------ | --------- | -------- | ---------- |
+| poglavlje           | 2.1                | pogl. 2.1 | 2.1      | na str. 12 |
+| slika               | Slika 3            | sl. 3     | 3        | na str. 12 |
+| tablica             | Tablica 3          | tab. 3    | 3        | na str. 12 |
+| ispis koda          | Ispis 3            | isp. 3    | 3        | na str. 12 |
+| formula             | (3)                | (3)       | 3        | na str. 12 |
+| okvir, prilog       | Teorem 3, Prilog A | kao puni  | 3, A     | na str. 12 |
+| fusnota             | bilješka 4         | bilj. 4   | 4        | na str. 12 |
+| poglavlje bez broja | naslov             | kao puni  | kao puni | na str. 12 |
+
+Cilj kojeg nema u svakom je obliku „[?]”.
 
 ## 3. Oznake teksta koje dodaje v5
 
@@ -849,7 +863,7 @@ Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument
 - Oblik i početni broj popisa čitaju samo pregledi `work.imports.preview-lists.post` i `work.imports.review.post` (DOCX); ostali putovi daju blokove v2 ili v4 (odjeljak 8), i u radu v5.
 - Formula koja poziva makro iz `formulaMacros` u izvozu u Word, ODT i PDF još se ispisuje kao LaTeX, kao svaka formula s nepoznatom naredbom. `rad.txt` ne ispisuje popis makroa.
 
-- Izvoz u Word, ODT i PDF `form` još ne čita, pa upućivanje ispisuje u punom obliku, a upućivanje na fusnotu kao cilj kojeg nema. To je zaseban korak, prije nego što sučelje počne upisivati ta polja.
+- `rad.txt` i PDF paketa za Merlin nemaju broj stranice cilja, pa `page` ispisuju u punom obliku. U Wordu se broj stranice upisuje pri otvaranju ili osvježavanju polja; dotad na njegovu mjestu stoji „?”.
 
 ## Otvorena pitanja
 

@@ -4,6 +4,7 @@ import type {
   CanonicalDocumentV5,
   CitationNodeV5,
   CitedSourceV5,
+  CrossReferenceNodeV5,
   DocumentSourceV5,
   PageSetup,
   SourceAuthor,
@@ -17,6 +18,14 @@ import {
 } from "../../domain/index.ts";
 import { printHeadingNumberer } from "./docx-pages.ts";
 import type { ExportLabels } from "./model.ts";
+import {
+  headingAnchor,
+  noteAnchor,
+  numberAnchor,
+  printReference,
+  referenceUse,
+  type ReferenceTarget,
+} from "./reference-forms.ts";
 
 function author(a: SourceAuthor): string {
   return a.kind === "person"
@@ -56,8 +65,13 @@ export function referencesOf(
   doc: CanonicalDocumentV5,
   labels: ExportLabels,
   layout?: PageSetup["layout"],
+  /** The numbers of the footnotes with an id, by the id in lower case. */
+  noteNumbers: ReadonlyMap<string, number> = new Map(),
 ) {
-  const targets = new Map<string, string>();
+  const use = referenceUse(doc);
+  const targets = new Map<string, ReferenceTarget>();
+  const named = (kind: "box" | "table" | "image" | "listing", label: string, n: number) =>
+    ({ kind, full: `${label} ${n}`, number: String(n), apart: true }) as const;
   const boxCounts = new Map<string, number>();
   const counters = [0, 0, 0];
   const printed = layout && printHeadingNumberer(layout.numberStart);
@@ -74,41 +88,90 @@ export function referencesOf(
     if (n.type === "heading") {
       const appendix = appendixOf(n.level, n.appendix === true);
       if (appendix !== undefined) {
-        targets.set(n.id, appendix);
+        const letter = appendix.slice(appendix.lastIndexOf(" ") + 1);
+        targets.set(n.id, {
+          // "Prilog A" has its own word, so only a chapter inside an appendix is shortened.
+          kind: letter === appendix ? "heading" : "appendix",
+          full: appendix,
+          ...(letter === appendix ? { number: letter } : { number: letter, apart: true }),
+        });
       } else if (printed) {
         const text = n.children
           .map((r) => (r.type === "text" ? r.text : " "))
           .join("")
           .trim();
-        targets.set(n.id, printed(n.level, text).reference);
+        const { reference } = printed(n.level, text);
+        // A heading without a number is named by its title in every form.
+        targets.set(n.id, {
+          kind: "heading",
+          full: reference,
+          ...(reference === (text || "[?]") ? {} : { number: reference }),
+        });
       } else {
         counters[n.level - 1] = (counters[n.level - 1] ?? 0) + 1;
         counters.fill(0, n.level);
-        targets.set(n.id, counters.slice(0, n.level).join("."));
+        const number = counters.slice(0, n.level).join(".");
+        targets.set(n.id, { kind: "heading", full: number, number });
       }
     } else if (n.type === "box" && n.kind !== "proof") {
       const count = (boxCounts.get(n.kind) ?? 0) + 1;
       boxCounts.set(n.kind, count);
-      targets.set(n.id, `${labels.boxes[n.kind]} ${count}`);
-    } else if (n.type === "table") targets.set(n.id, `${labels.table} ${++tables}`);
+      targets.set(n.id, named("box", labels.boxes[n.kind], count));
+    } else if (n.type === "table") targets.set(n.id, named("table", labels.table, ++tables));
     else if (n.type === "image") {
       if (continuesImageGroup(previous, n)) figureOf.set(n.id, figure);
       else {
         images += 1;
         figure = n.id;
       }
-      targets.set(n.id, `${labels.image} ${images}`);
-    } else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
-    else if (n.type === "codeBlock") targets.set(n.id, `${labels.listing} ${++listings}`);
+      targets.set(n.id, named("image", labels.image, images));
+    } else if (n.type === "formula") {
+      formulas += 1;
+      targets.set(n.id, {
+        kind: "formula",
+        full: `(${formulas})`,
+        number: String(formulas),
+        apart: true,
+      });
+    } else if (n.type === "codeBlock")
+      targets.set(n.id, named("listing", labels.listing, ++listings));
   }
   const anchors = new Map([...targets.keys()].map((id, i) => [id, `_Ref${i + 1}`]));
+  /** The bookmark of a target in the DOCX; none for a missing target. */
+  const anchor = (id: string) => anchors.get(figureOf.get(id) ?? id);
+  const used = (ids: ReadonlySet<string>) => new Set([...ids].map((id) => figureOf.get(id) ?? id));
+  const byNumber = used(use.numbers);
+  const referred = new Set([...use.all].map((id) => id.toLowerCase()));
   const sources = new Map(doc.sources.map((s) => [s.id, s]));
   const cited = new Map<string, number>();
   const entries: string[] = [];
   return {
-    target: (id: string) => targets.get(id) ?? "[?]",
-    /** The bookmark of a target in the DOCX; none for a missing target. */
-    anchor: (id: string) => anchors.get(figureOf.get(id) ?? id),
+    reference({ targetId, form }: CrossReferenceNodeV5) {
+      const note = noteNumbers.get(targetId.toLowerCase());
+      const target: ReferenceTarget | undefined =
+        targets.get(targetId) ??
+        (note === undefined
+          ? undefined
+          : {
+              kind: "footnote",
+              full: `${labels.references?.footnote ?? ""} ${note}`.trim(),
+              number: String(note),
+            });
+      return printReference(form, target, anchor(targetId), labels.references);
+    },
+    anchor,
+    /** The bookmark of the number alone, when the work refers to this target by it. */
+    numberAnchor(id: string) {
+      const whole = anchor(id);
+      return whole && targets.get(id)?.apart && byNumber.has(id) ? numberAnchor(whole) : undefined;
+    },
+    /** The bookmark of a whole heading, which has a page even without a number. */
+    headingAnchor(id: string) {
+      const whole = anchor(id);
+      return whole && use.pages.has(id) ? headingAnchor(whole) : undefined;
+    },
+    noteAnchor: (id: string | undefined, number: number) =>
+      id !== undefined && referred.has(id.toLowerCase()) ? noteAnchor(number) : undefined,
     entries: () => entries,
     citation(c: CitationNodeV5): string {
       return `[${citedSourcesOf(c).map(one).join("; ")}]`;

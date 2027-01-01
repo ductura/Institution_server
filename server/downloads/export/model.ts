@@ -3,6 +3,7 @@
 import type { Sequence } from "./docx-fields.ts";
 import { appendixNumberer } from "./appendix.ts";
 import { indexLines, type IndexEntry, type IndexWords } from "./index-terms.ts";
+import { refersTo, type ReferenceWords } from "./reference-forms.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import {
   continuesImageGroup,
@@ -52,6 +53,8 @@ export type ExportLabels = {
   readonly lists?: Readonly<Record<"tables" | "figures" | "listings" | "formulas", string>>;
   /** "Prilog", before the letter of an appendix. */
   readonly appendix?: string;
+  /** ED-POB-40-SRV: the words of the forms of a cross reference. */
+  readonly references?: ReferenceWords;
   /** The title and words of the index of terms. */
   readonly index?: IndexWords;
   readonly boxes: Readonly<Record<BoxKind, string>>;
@@ -96,7 +99,12 @@ export type ExportRun = {
    * derived by order of appearance in the work (§8); `runs` is the note, from
    * `content` when the footnote has it, otherwise its plain `text`.
    */
-  readonly footnote?: { readonly number: number; readonly runs: readonly ExportRun[] };
+  readonly footnote?: {
+    readonly number: number;
+    readonly runs: readonly ExportRun[];
+    /** The bookmark over the reference in the text, when a cross reference points to the note. */
+    readonly anchor?: string;
+  };
   /**
    * An inline formula: `text` is its LaTeX (what a writer without equations prints), and
    * `formula` the same LaTeX for a writer that prints a real equation (DOCX, OMML).
@@ -104,6 +112,10 @@ export type ExportRun = {
   readonly formula?: string;
   /** v5: the bookmark of the target of a cross reference; `text` is its printed number. */
   readonly ref?: string;
+  /** Of `ref` only: print this word and the page of the target in place of `text`. */
+  readonly page?: string;
+  /** Of `ref` only: the number of the footnote it points to. */
+  readonly noteRef?: number;
   /** v5 §2.23: a line break the student put in; `text` is "\n" and nothing else. */
   readonly lineBreak?: true;
 };
@@ -113,7 +125,13 @@ export const lineOf = (runs: readonly ExportRun[]): string =>
   runs.map((run) => (run.lineBreak ? " " : run.text)).join("");
 
 /** v5: the bookmark a cross reference points to, and the counted number of a caption. */
-type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
+type Anchored = {
+  readonly anchor?: string;
+  readonly seq?: Sequence;
+  /** Of a heading: the bookmark of the letter of an appendix, and that of the whole heading. */
+  readonly numberAnchor?: string;
+  readonly headingAnchor?: string;
+};
 
 /** v5 §2.18: the `layout` of a text block, as the document has it. */
 type Formatted = { readonly format?: BlockLayout };
@@ -350,6 +368,8 @@ function runOf(text: string, marks: readonly MarkV5[], stretch = text): ExportRu
 type Notes = {
   count: number;
   references: References | undefined;
+  /** The number of every footnote with an id, by the id in lower case. */
+  readonly numbers: Map<string, number>;
   /** The citations of the whole work in its order, each taken once; none in a legacy export. */
   readonly printed: Iterator<PrintedCitation, undefined> | undefined;
 };
@@ -423,16 +443,28 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
     } else if (child.type === "citation" && notes.references)
       runs.push(runOf(notes.references.citation(child), []));
     else if (child.type === "crossReference" && notes.references) {
-      const run = runOf(notes.references.target(child.targetId), []);
-      const ref = notes.references.anchor(child.targetId);
-      runs.push(ref ? { ...run, ref } : run);
+      const { before, text, ref, page, note } = notes.references.reference(child);
+      if (before !== undefined) runs.push(runOf(before, []));
+      runs.push({
+        ...runOf(text, []),
+        ...(ref === undefined ? {} : { ref }),
+        ...(page === undefined ? {} : { page }),
+        ...(note === undefined ? {} : { noteRef: note }),
+      });
     } else if (child.type === "inlineFormula")
       runs.push({ ...runOf(child.tex, []), formula: child.tex });
     else if (child.type === "footnote") {
       notes.count += 1;
+      const id = "id" in child ? child.id : undefined;
+      if (id !== undefined) notes.numbers.set(id.toLowerCase(), notes.count);
+      const anchor = notes.references?.noteAnchor(id, notes.count);
       runs.push({
         ...runOf("", []),
-        footnote: { number: notes.count, runs: noteRuns(child, notes) },
+        footnote: {
+          number: notes.count,
+          runs: noteRuns(child, notes),
+          ...(anchor === undefined ? {} : { anchor }),
+        },
       });
     }
   }
@@ -701,6 +733,22 @@ export function buildExportModel(
   citations: ExportCitations,
   layout?: PageSetup["layout"],
 ): ExportModel {
+  const numbers = new Map<string, number>();
+  const model = modelOf(doc, labels, citations, layout, numbers);
+  // A reference may come before its footnote, and a citation may print one more footnote between
+  // them, so the numbers are known only after the whole work was walked once.
+  return doc.schemaVersion === 5 && refersTo(doc, numbers)
+    ? modelOf(doc, labels, citations, layout, numbers)
+    : model;
+}
+
+function modelOf(
+  doc: RichDocument,
+  labels: ExportLabels,
+  citations: ExportCitations,
+  layout: PageSetup["layout"] | undefined,
+  noteNumbers: Map<string, number>,
+): ExportModel {
   const v5 = doc.schemaVersion === 5;
   const styles = stylesOf(("paragraphStyles" in doc ? doc.paragraphStyles : undefined) ?? []);
   const uncited = listedUncited(doc, citations);
@@ -726,16 +774,29 @@ export function buildExportModel(
   const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
   const notes: Notes = {
     count: 0,
-    references: v5 ? referencesOf(doc, labels, layout) : undefined,
+    references: v5 ? referencesOf(doc, labels, layout, noteNumbers) : undefined,
+    numbers: noteNumbers,
     printed: literature?.citations.values(),
   };
   // Only v5 has bookmarks and counted captions; older exports keep their bytes.
   const anchored = (id: string, label?: string, number?: number): Anchored => {
     if (!notes.references) return {};
     const anchor = notes.references.anchor(id);
+    const ofNumber = notes.references.numberAnchor(id);
+    const counted = ofNumber ? { anchor: ofNumber } : {};
     return {
       ...(anchor ? { anchor } : {}),
-      ...(label !== undefined && number !== undefined ? { seq: { label, number } } : {}),
+      ...(label !== undefined && number !== undefined
+        ? { seq: { label, number, ...counted } }
+        : {}),
+    };
+  };
+  const headingAnchors = (id: string): Anchored => {
+    const number = notes.references?.numberAnchor(id);
+    const whole = notes.references?.headingAnchor(id);
+    return {
+      ...(number ? { numberAnchor: number } : {}),
+      ...(whole ? { headingAnchor: whole } : {}),
     };
   };
   let title = "";
@@ -766,6 +827,7 @@ export function buildExportModel(
           runs,
           ...formatOf(node),
           ...anchored(node.id),
+          ...headingAnchors(node.id),
         });
         break;
       }
