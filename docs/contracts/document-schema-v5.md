@@ -32,7 +32,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 - `schemaVersion` je JSON broj `5`; ključevi, `cover` i granica od 2 MiB kao u v4, a `sources` kao u v4 osim odjeljka 2.12. Uz njih smije stajati `formulaMacros` (odjeljak 2.27).
 - `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` s istim skupom blokova kao `4`. Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
-- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`, a za `purpose` iz 2.13 `CITATION_PURPOSE_INVALID`, a za 2.12.1 `SOURCE_DATE_INVALID`, `SOURCE_INTERVIEWER_INVALID`, a za 2.24 `PARAGRAPH_STYLES_INVALID`, `PARAGRAPH_STYLE_ID_INVALID`, `PARAGRAPH_STYLE_NAME_INVALID`, `PARAGRAPH_STYLE_MARKS_INVALID`, `PARAGRAPH_STYLE_INVALID`, a za 2.25 i 2.26 `TABLE_LINE_STYLE_INVALID`, `TABLE_NOTE_INVALID`, a za 2.27 `FORMULA_MACROS_INVALID`, `FORMULA_MACRO_NAME_INVALID`, `FORMULA_MACRO_ARGS_INVALID`, `FORMULA_MACRO_BODY_INVALID`, a za 2.28 `IMAGE_GROUP_INVALID`, a za 2.29 `HEADING_APPENDIX_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
+- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 `SOURCE_DOI_INVALID`, `SOURCE_ISBN_INVALID`, `SOURCE_TRANSLATOR_INVALID`, a za 2.13 `CITATION_LOCATOR_KIND_INVALID`, `CITATION_PREFIX_INVALID`, `CITATION_SUFFIX_INVALID`, `CITATION_SUPPRESS_AUTHOR_INVALID`, `CITATION_ALSO_INVALID`, a za 2.14 i 2.15 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`, a za 2.16 i 2.17 `LIST_STYLE_INVALID`, `LIST_START_INVALID`, a za 2.18 `LAYOUT_INVALID`, `LAYOUT_VALUE_INVALID`, `LAYOUT_BORDER_INVALID`, a za 2.19 do 2.22 `LIST_MARKER_INVALID`, `LIST_CHECKED_INVALID`, `PARAGRAPH_DEFINITION_INVALID`, `SECTION_INVALID`, `SECTION_VALUE_INVALID`, `SECTION_RUNNING_INVALID`, a za `purpose` iz 2.13 `CITATION_PURPOSE_INVALID`, a za 2.12.1 `SOURCE_DATE_INVALID`, `SOURCE_INTERVIEWER_INVALID`, a za 2.24 `PARAGRAPH_STYLES_INVALID`, `PARAGRAPH_STYLE_ID_INVALID`, `PARAGRAPH_STYLE_NAME_INVALID`, `PARAGRAPH_STYLE_MARKS_INVALID`, `PARAGRAPH_STYLE_INVALID`, a za 2.25 i 2.26 `TABLE_LINE_STYLE_INVALID`, `TABLE_NOTE_INVALID`, a za 2.27 `FORMULA_MACROS_INVALID`, `FORMULA_MACRO_NAME_INVALID`, `FORMULA_MACRO_ARGS_INVALID`, `FORMULA_MACRO_BODY_INVALID`, a za 2.28 `IMAGE_GROUP_INVALID`, a za 2.29 `HEADING_APPENDIX_INVALID`, a za 2.30 `TABLE_CELL_FORMULAS_INVALID`, a za 2.31 `CODE_HIGHLIGHT_INVALID`, `CODE_ORIGIN_INVALID`, `CODE_ROLE_INVALID`, a za 2.7.1 `IMAGE_USAGE_RIGHT_INVALID`, a za 2.7.2 `IMAGE_LICENSE_INVALID`. Nove oznake (odjeljak 3) koriste postojeće šifre oznaka.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
 
 ## 2. Nova polja
@@ -132,24 +132,36 @@ Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `
 }
 ```
 
-- Neobavezno polje na `image` nacrtanoj iz tablice istog rada. Zatvoren objekt s točno tri polja:
+- Neobavezno polje na `image` nacrtanoj iz tablice istog rada. Zatvoren objekt s tri obavezna i dva neobavezna polja:
 
-| Polje         | Pravilo                                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| `kind`        | `"bar"`, `"line"`, `"scatter"` ili `"pie"` (`CHART_KINDS`)                                               |
-| `tableId`     | `id` tablice, UUID v4 malim slovima, u obliku `targetId` unakrsne poveznice (ugovor v3, odjeljak 3.4)    |
-| `tableSha256` | 64 mala heksadekadska znaka: SHA-256 JCS-a objekta `{"header": …, "rows": …}` tablice u trenutku crtanja |
+| Polje          | Pravilo                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `kind`         | `"bar"`, `"line"`, `"scatter"` ili `"pie"` (`CHART_KINDS`)                                                    |
+| `tableId`      | `id` tablice, UUID v4 malim slovima, u obliku `targetId` unakrsne poveznice (ugovor v3, odjeljak 3.4)         |
+| `tableSha256`  | 64 mala heksadekadska znaka: SHA-256 JCS-a objekta `{"header": …, "rows": …}` tablice u trenutku crtanja      |
+| `errorColumns` | neobavezno: indeksi stupaca tablice (od `0`, različiti, barem jedan) s pogreškama, redom po nizu; ne uz `pie` |
+| `regression`   | neobavezno, samo uz `scatter`: `"linear"`                                                                     |
 
 - Polje koje nedostaje ili nije valjano daje `IMAGE_CHART_SOURCE_INVALID` na `chartSource`, a višak ključa `UNKNOWN_FIELD`.
 - **Kad se tablica promijeni.** Klijent iz sadašnje tablice s tim `id` računa isti hash; različit hash znači da su se podaci promijenili i da smije ponuditi osvježavanje. Naslov, boje, pruge, spajanja i širine nisu u hashu, jer ne mijenjaju grafikon.
 - Poslužitelj **ne** provjerava postoji li tablica ni slaže li se hash: promijenjena ili obrisana tablica je stanje koje polje treba pokazati, a ne pogreška dokumenta. `chartSource` nije dokaz podrijetla slike i ne ulazi ni u kakvu tvrdnju o radu.
 - Izvor se ne prikazuje u tekstu; vidljivi „Izvor: …” ostaje `source`.
-- **Vrste.** `bar` su stupci, `line` linija, `scatter` točke (raspršeni grafikon), a `pie` krug. Prve dvije vrste vrijede od početka polja, `scatter` i `pie` od ugovora API-ja 1.527.0. Vrste s pogreškama i pravcem regresije još nema.
+- **Vrste.** `bar` su stupci, `line` linija, `scatter` točke (raspršeni grafikon), a `pie` krug. Prve dvije vrste vrijede od početka polja, `scatter` i `pie` od ugovora API-ja 1.527.0. Stupce pogrešaka i pravac regresije nose `errorColumns` i `regression` od ugovora 1.597.0; crta ih klijent, a tekstualni opis ulazi u `alt`. Poslužitelj ne provjerava postoje li ti stupci u tablici.
 - **Podaci koji ne pristaju vrsti.** Grafikon crta klijent, pa prije crtanja on provjerava podatke, i kad ne pristaju, sliku ne crta nego kaže zašto i u kojem retku:
   - `scatter`: prvi stupac i barem još jedan su brojevi (x i y), s barem dvije potpune točke. Redak bez broja nije točka na nuli; ne crta se, a klijent kaže koliko je redaka izostavio.
   - `pie`: točno jedan stupac brojeva, bez praznih i negativnih vrijednosti, sa zbrojem većim od nule.
 - Tablica koja se poslije promijeni tako da vrsti više ne pristaje ne čini dokument nevaljanim; vrijedi točka o promijenjenoj tablici.
 - Izvoz piše sliku iz privitka bez obzira na vrstu, pa su za sve četiri vrste bajtovi isti kao za sliku bez `chartSource`.
+
+#### 2.7.1 Pravo uporabe slike (`usageRight`)
+
+- Neobavezno polje na `image`: `own`, `licence`, `permission` ili `publicDomain`; slobodnog teksta nema (OC-343). Sve drugo, i `null`, daje `IMAGE_USAGE_RIGHT_INVALID`.
+- To je studentova izjava; poslužitelj je ne provjerava, ne ulazi ni u kakvu tvrdnju o radu i izvoz je ne piše.
+
+#### 2.7.2 Licencija slike (`license`)
+
+- Neobavezno polje na `image`: tekst od 1 do 100 znakova (`MAX_IMAGE_LICENSE_CODE_POINTS`) po istom pravilu kao `source` (bez nedopuštenih znakova i bez bjeline na krajevima); bez licencije polje se ne zapisuje. Sve drugo, i `null`, daje `IMAGE_LICENSE_INVALID`.
+- To je studentov tekst; poslužitelj ga ne provjerava. Izvoz ga piše u potpisu slike, iza izvora (`Izvor: …; Licencija: …`), ili sam kad izvora nema.
 
 ### 2.8 Širina tablice (`widthPercent`)
 
@@ -532,6 +544,28 @@ Neobavezno polje na `image`, od ugovora API-ja 1.529.0. Uzastopne slike s istim 
 - Prilog traje do sljedećeg naslova razine 1. Njegov broj je „Prilog A”, „Prilog B”, …, a naslovi unutar njega „A.1”, „A.1.1”. Prilozi ne ulaze u brojenje ostalih poglavlja, ni uz numeriranje iz profila fakulteta.
 - Popis literature koji izvoz dopisuje stoji ispred prvog priloga. Tablice, slike, jednadžbe i ispisi u prilogu zasad se broje s ostatkom rada.
 
+### 2.30 Formule u ćelijama tablice (`cellFormulas`)
+
+- Neobavezno polje na `table`: neprazan niz `{ "column": n, "formula": "=SUM(A1:A3)", "row": n }`, poredan po (redak, stupac), svaka ćelija najviše jednom i nikad ćelija prekrivena spajanjem.
+- `formula` je jezik formula proračunske tablice (`server/domain/sheet/formula/README.md`); tablica je list u kojem je `A1` prvi stupac prvog retka, i kad je to redak zaglavlja. Formula ne prima znak koji ne prima ni tekst ćelije (NUL, novi redak, znakovi smjera, usamljeni surogat).
+- Tekst ćelije je vrijednost koju je klijent izračunao, pa izvoz u Word, ODT i PDF nosi broj. Poslužitelj provjerava sintaksu formule, a vrijednost ne računa ponovno.
+- Nevaljan niz ili stavka daje `TABLE_CELL_FORMULAS_INVALID`; `null` i prazan niz odbijaju se.
+
+### 2.31 Blok koda: istaknuti retci, podrijetlo i uloga (`highlightLines`, `origin`, `role`)
+
+Tri izborna polja na `codeBlock`. Bez njih zapis i otisci ostaju isti; u v4 i na drugom bloku daju `UNKNOWN_FIELD`.
+
+| Polje            | Oblik                                                                                                                                                  | Šifra                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| `highlightLines` | 1 do 50 raspona `{ from, to }`; retci od 1, oba kraja uključena, `from` ≤ `to`, uzlazno bez preklapanja, unutar broja redaka bloka                     | `CODE_HIGHLIGHT_INVALID` |
+| `origin`         | `{ fileName?, fromLine, toLine }`; 1 ≤ `fromLine` ≤ `toLine` ≤ 1 000 000; `fileName` je uredan tekst do 255 znakova bez `/` i `\` (ime, nikad putanja) | `CODE_ORIGIN_INVALID`    |
+| `role`           | `"output"`, `"before"` ili `"after"`; izostavljeno znači običan kod                                                                                    | `CODE_ROLE_INVALID`      |
+
+- Raspon `origin` ne mora odgovarati broju redaka bloka.
+- Usporedba su susjedni blokovi `before` pa `after`. Dodani i uklonjeni retci računaju se iz teksta i ne spremaju se.
+- U izvozu natpis dobiva npr. „ (Poslije; zbroj.py, redci 10–12)”. Istaknuti redak u DOCX-u i ODT-u ima crtu slijeva i sivu podlogu, a u PDF-u oznaku `> ` na početku, pa se vidi i u crno-bijelom ispisu.
+- Isječak koraka nosi samo dio teksta bloka ili ništa od njega, pa gornju granicu `highlightLines` provjerava nastali dokument. Zlatni primjer brisanja bloka s ovim poljima: `server/external/storage/edit-steps-removed-range-golden.json`.
+
 ## 3. Oznake teksta koje dodaje v5
 
 | Oznaka                 | Zapis                                                         | Pravilo atributa                                                                                                                                               |
@@ -648,7 +682,7 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 5. **TABLICA-POLJA-V5:** izgled tablice (2.8 do 2.11): validator, čitač koraka, replay, usporedba verzija, konstante, zlatni vektori i ovaj tekst. U shemu klijenta sva četiri polja ulaze odjednom: replay prima uklonjeni raspon potpisan bez njih samo ako nedostaju sva četiri.
 6. **Fusnota.** Shema klijenta nema `content` fusnote, pa replay prima i raspon potpisan bez njega, po pravilu iz ugovora v4, odjeljak 9, točka 4. `level` stavke popisa klijent v5 zna, pa raspon bez njega u v5 nije valjan.
 7. **TABLICA-PORAVNANJE-V5:** poravnanje ćelija (2.14 i 2.15), isti dijelovi. U shemu klijenta oba polja ulaze odjednom. Prvo ih mora primati poslužitelj, zatim ih klijent smije slati. Klijent koji u dokumentu v5 naiđe na polje koje ne poznaje ne otvara rad za uređivanje i ne ispušta to polje; isto vrijedi za svako buduće polje v5. Radnje nad tablicom (retci, stupci, spajanje, zalijepljeno) ulaze u klijenta zajedno s poljima, ne poslije.
-8. **Raspon starijeg klijenta.** Replay prima uklonjeni raspon samo u oblicima koje je neka shema klijenta v5 stvarno pisala, a ne u svakoj kombinaciji polja. Polja su u klijenta ulazila ovim redom: `alt`; `wrap`, `chartSource` i `columnWidths`; izgled tablice (2.8 do 2.11). Polja navoda (2.13) i poravnanje ćelija (2.14 i 2.15) smiju ući bilo kojim redom. Oblik i početak popisa (2.16 i 2.17) ulaze zajedno, prije, između ili poslije tih dviju skupina. Uz svaku shemu `content` fusnote smije nedostajati. Raspon koji nosi vrijednost polja prima se samo od sheme koja to polje ima. `layout` (2.18) ulazi poslije svih njih: shema koja ga zna ima i sva ranija polja, a smiju joj nedostajati samo `content` fusnote i polja iz 2.19 do 2.22. Ta polja (`definition`, `section`, `checked`, `marker`) ulaze sva odjednom, zajedno s `layout` ili poslije njega. `purpose` navoda ulazi poslije ostalih polja navoda, poravnanja ćelija i polja 2.16 i 2.17, a prije, između ili poslije `layout` i polja iz 2.19 do 2.22. `style` odlomka (2.24) ulazi poslije svih njih: raspon bez njega prima se od svake ranije sheme, a shema koja ga zna ima i sva ranija polja, a smije joj nedostajati samo `purpose` navoda i `content` fusnote. `lineStyle` i `note` (2.25 i 2.26) ulaze zajedno, poslije polja 2.4 do 2.17 osim `purpose`; `layout`, polja iz 2.19 do 2.22, `style` i `purpose` smiju ući prije ili poslije njih. `group` slike (2.28) ušlo je neovisno o `style` i o poljima tablice, pa svaka shema s popisa vrijedi s njim i bez njega. `appendix` naslova (2.29) ulazi poslije svih njih, pa svaka shema s popisa vrijedi s njim i bez njega. Buduće polje dobiva vlastite sheme na tom popisu.
+8. **Raspon starijeg klijenta.** Replay prima uklonjeni raspon samo u oblicima koje je neka shema klijenta v5 stvarno pisala, a ne u svakoj kombinaciji polja. Polja su u klijenta ulazila ovim redom: `alt`; `wrap`, `chartSource` i `columnWidths`; izgled tablice (2.8 do 2.11). Polja navoda (2.13) i poravnanje ćelija (2.14 i 2.15) smiju ući bilo kojim redom. Oblik i početak popisa (2.16 i 2.17) ulaze zajedno, prije, između ili poslije tih dviju skupina. Uz svaku shemu `content` fusnote smije nedostajati. Raspon koji nosi vrijednost polja prima se samo od sheme koja to polje ima. `layout` (2.18) ulazi poslije svih njih: shema koja ga zna ima i sva ranija polja, a smiju joj nedostajati samo `content` fusnote i polja iz 2.19 do 2.22. Ta polja (`definition`, `section`, `checked`, `marker`) ulaze sva odjednom, zajedno s `layout` ili poslije njega. `purpose` navoda ulazi poslije ostalih polja navoda, poravnanja ćelija i polja 2.16 i 2.17, a prije, između ili poslije `layout` i polja iz 2.19 do 2.22. `style` odlomka (2.24) ulazi poslije svih njih: raspon bez njega prima se od svake ranije sheme, a shema koja ga zna ima i sva ranija polja, a smije joj nedostajati samo `purpose` navoda i `content` fusnote. `lineStyle` i `note` (2.25 i 2.26) ulaze zajedno, poslije polja 2.4 do 2.17 osim `purpose`; `layout`, polja iz 2.19 do 2.22, `style` i `purpose` smiju ući prije ili poslije njih. `group` slike (2.28) ušlo je neovisno o `style` i o poljima tablice, pa svaka shema s popisa vrijedi s njim i bez njega. `appendix` naslova (2.29) ulazi poslije svih njih, pa svaka shema s popisa vrijedi s njim i bez njega. `usageRight` (2.7.1) smije ući bilo kojim redom s ostalim poljima, pa svaka shema s popisa postoji s njim i bez njega. `license` (2.7.2) također smije ući bilo kojim redom. Buduće polje dobiva vlastite sheme na tom popisu.
 9. **ED-POB-120-SRV:** oblik i početak popisa (2.16 i 2.17). Redoslijed: web koji prima `formatting` u odgovoru usporedbe, poslužitelj, zatim web koji polja čita i čuva, pa tek onda web koji ih piše i koji zove novu rutu uvoza. Točka 7 (nepoznato polje) vrijedi i ovdje.
 
 ### 11.2 Nepotpun izvor: v5, bez v6

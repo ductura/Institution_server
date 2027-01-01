@@ -152,6 +152,15 @@ function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): 
 const plain = (text: string, style?: string, jc?: string): string =>
   `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${run({ text, bold: false, italic: false, superscript: false, subscript: false })}</w:p>`;
 
+/** A highlighted line has a bar and a darker ground, so it shows in black-and-white print too. */
+function codeLineProperties(styled: unknown, highlighted: boolean | undefined): string {
+  const style = styled ? '<w:pStyle w:val="Code"/>' : "";
+  if (highlighted) {
+    return `${style}<w:pBdr><w:left w:val="single" w:sz="24" w:space="4" w:color="000000"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="d9d9d9"/>`;
+  }
+  return styled ? style : '<w:shd w:val="clear" w:color="auto" w:fill="f2f2f2"/>';
+}
+
 function block(
   b: ExportBlock,
   links: Links,
@@ -193,8 +202,8 @@ function block(
       return (
         b.lines
           .map(
-            (line) =>
-              `<w:p><w:pPr>${notes.styled ? '<w:pStyle w:val="Code"/>' : '<w:shd w:val="clear" w:color="auto" w:fill="f2f2f2"/>'}</w:pPr><w:r>${notes.styled ? "" : '<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/></w:rPr>'}<w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r></w:p>`,
+            (line, i) =>
+              `<w:p><w:pPr>${codeLineProperties(notes.styled, b.highlighted?.has(i + 1))}</w:pPr><w:r>${notes.styled ? "" : '<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/></w:rPr>'}<w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r></w:p>`,
           )
           .join("") +
         (b.seq

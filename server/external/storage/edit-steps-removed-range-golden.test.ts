@@ -51,9 +51,22 @@ function example() {
   return { document, steps: [step], removedRange: removedRangeCanonical(state.doc, from, to) };
 }
 
+/** The fields of an image that came after `group`: this example is what a client without them signs. */
+const LATER_IMAGE_FIELDS = ["license", "usageRight"];
+
+function asSignedWithoutLaterFields(made: ReturnType<typeof example>) {
+  const removedRange = canonicalizeJcs(
+    JSON.parse(made.removedRange, (key, value: unknown) =>
+      LATER_IMAGE_FIELDS.includes(key) && value === null ? undefined : value,
+    ) as JcsJsonValue,
+  );
+  const removedSha256 = createHash("sha256").update(removedRange, "utf8").digest("hex");
+  return { ...made, removedRange, steps: [{ ...made.steps[0], removedSha256 }] };
+}
+
 describe("the removed-range example for a figure and its paragraph", () => {
   it("is what the server signs and replays", () => {
-    const made = example();
+    const made = asSignedWithoutLaterFields(example());
     if (process.env.UPDATE_GOLDEN) {
       writeFileSync(FILE, `${JSON.stringify(made, null, 2)}\n`);
     }

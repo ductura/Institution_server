@@ -41,6 +41,7 @@ import {
   type MarkV5,
   type RichSchemaVersion,
   TABLE_CELL_ALIGN_FIELDS,
+  TABLE_FORMULA_FIELDS,
   TABLE_LOOK_FIELDS,
   TABLE_NOTE_FIELDS,
 } from "../../domain/index.ts";
@@ -138,8 +139,14 @@ const attrsOf = (req: readonly string[], opt: readonly string[]) =>
 /** The optional atom fields v5 has beyond v4 (v5 §2.4 to §2.15), by node type. */
 const ADDED_ATOM_FIELDS_V5: Readonly<Record<"citation" | "image" | "table", readonly string[]>> = {
   citation: CITATION_ADDED_FIELDS_V5,
-  image: ["alt", "chartSource", "group", "wrap"],
-  table: ["columnWidths", ...TABLE_LOOK_FIELDS, ...TABLE_CELL_ALIGN_FIELDS, ...TABLE_NOTE_FIELDS],
+  image: ["alt", "chartSource", "group", "license", "usageRight", "wrap"],
+  table: [
+    "columnWidths",
+    ...TABLE_LOOK_FIELDS,
+    ...TABLE_CELL_ALIGN_FIELDS,
+    ...TABLE_NOTE_FIELDS,
+    ...TABLE_FORMULA_FIELDS,
+  ],
 };
 
 /** Fields that came into a client's schema together, all or none. */
@@ -148,11 +155,14 @@ const FOOTNOTE_CONTENT: FieldGroup = [["footnote"], ["content"]];
 const ITEM_LEVEL: FieldGroup = [["bulletItem", "orderedItem"], ["level"]];
 const IMAGE_ALT: FieldGroup = [["image"], ["alt"]];
 const IMAGE_SIDE: FieldGroup = [["image"], ["chartSource", "wrap"]];
+const IMAGE_USAGE: FieldGroup = [["image"], ["usageRight"]];
+const IMAGE_LICENSE: FieldGroup = [["image"], ["license"]];
 const IMAGE_GROUP: FieldGroup = [["image"], ["group"]];
 const TABLE_WIDTHS: FieldGroup = [["table"], ["columnWidths"]];
 const TABLE_LOOK: FieldGroup = [["table"], TABLE_LOOK_FIELDS];
 const TABLE_CELL_ALIGN: FieldGroup = [["table"], TABLE_CELL_ALIGN_FIELDS];
 const TABLE_NOTE: FieldGroup = [["table"], TABLE_NOTE_FIELDS];
+const TABLE_FORMULA: FieldGroup = [["table"], TABLE_FORMULA_FIELDS];
 const BULLET_LOOK: FieldGroup = [["bulletItem"], ["listStyle"]];
 const ORDERED_LOOK: FieldGroup = [["orderedItem"], ["listStyle", "start"]];
 const CITATION_PURPOSE: FieldGroup = [["citation"], ["purpose"]];
@@ -169,6 +179,8 @@ const LISTS_AND_SECTIONS: readonly FieldGroup[] = [...LIST_AND_SECTION_FIELDS].m
 /** `appendix` of a heading (§2.29) came after all the others. */
 const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
 
+const CODE_EXTRAS: FieldGroup = [["codeBlock"], ["highlightLines", "origin", "role"]];
+
 /**
  * What each schema a client has signed with lacks, today's first (v4 §9 t. 4,
  * v5 §11.1 t. 8). The browser's editor has neither `content` of a footnote
@@ -182,10 +194,13 @@ const APPENDIX: FieldGroup = [["heading"], ["appendix"]];
  * and those of cells and lists, and before, between or after `layout` and the
  * fields of lists and sections. The `style` of a paragraph comes after all of these but
  * `purpose`. The lines and the note of a table come after the fields of lists, and before or
- * after any of `layout`, the fields of lists and sections, `style` and `purpose`. A field
- * `group` of an image came independently of `style` and of the table fields, and `appendix`
- * of a heading after all of them, so each entry stands with it and without it. A field
- * added to v5 gets its own entries here, not a choice with every other one.
+ * after any of `layout`, the fields of lists and sections, `style` and `purpose`. The fields
+ * named after `// On their own` below reach the editor in any order with all of these and with
+ * each other (also `usageRight` and `license` of an image), so every schema is listed with and
+ * without each of them.
+ * A field `group` of an image and `appendix` of a heading came later, each on its own, so
+ * each entry also stands with and without them. A field added to v5 gets its own entries
+ * here, not a choice with every other one.
  */
 const LIST_LOOK = [BULLET_LOOK, ORDERED_LOOK];
 const NEWEST_V5 = [CITATION_SOURCES, TABLE_CELL_ALIGN];
@@ -219,6 +234,14 @@ const LACKED_BY_CLIENTS: Readonly<Record<RichSchemaVersion, readonly (readonly F
         lacked,
       ]),
     )
+    // On their own: the formulas of a table.
+    .flatMap((lacked) => [[...lacked, TABLE_FORMULA], lacked])
+    // And the further fields of a code block (§2.31).
+    .flatMap((lacked) => [[...lacked, CODE_EXTRAS], lacked])
+    // `usageRight` of an image reaches the editor on its own, before or after any of the others.
+    .flatMap((lacked) => [[...lacked, IMAGE_USAGE], lacked])
+    // And so does its `license`.
+    .flatMap((lacked) => [[...lacked, IMAGE_LICENSE], lacked])
     .flatMap((lacked) => [[...lacked, IMAGE_GROUP], lacked])
     .flatMap((lacked) => [[FOOTNOTE_CONTENT, ...lacked], lacked])
     .flatMap((lacked) => [[...lacked, APPENDIX], lacked]),
@@ -333,7 +356,11 @@ function richSchema(version: RichSchemaVersion): Schema {
       ),
       quote: textBlock("inline*", layout),
       codeBlock: {
-        ...textBlock("text*", ["caption", "language"]),
+        ...textBlock("text*", [
+          "caption",
+          "language",
+          ...(v5 ? ["highlightLines", "origin", "role"] : []),
+        ]),
         code: true,
         marks: "paste imported",
       },

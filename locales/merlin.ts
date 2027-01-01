@@ -17,6 +17,8 @@ export const merlinHr = {
   no: "ne",
   exportLabels: {
     listing: "Ispis",
+    codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
+    codeLines: "redci",
     lists: {
       tables: "Popis tablica",
       figures: "Popis slika",
@@ -30,6 +32,7 @@ export const merlinHr = {
     image: "Slika",
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
+    license: "Licencija:",
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",
@@ -64,6 +67,9 @@ export const merlinHr = {
     // The files of a work submitted under a version of the printing the server does not know (DAN-1684).
     notPrinted:
       "Rad je predan i sačuvan, ali ga trenutačno nije moguće ispisati, pa ova datoteka ne sadrži tekst rada. Zatražite datoteke ponovno kasnije.",
+    // The PDF of a work with more pages than the server prints; the Word file next to it has it whole.
+    tooLong:
+      "Rad ima previše stranica za ispis u PDF, pa ova datoteka ne sadrži tekst rada. Cijeli rad je u Word datoteci istog naziva.",
     // The list of literature at the end of an export. A work whose last heading is one of
     // `ownHeadings` already has the title, so the list goes under it.
     literature: {
