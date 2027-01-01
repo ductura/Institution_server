@@ -41,7 +41,9 @@ import { languageOf, StudentWorkRowError } from "./start.ts";
 // one refusal would take the whole list away. So it is asked only where it
 // answers: grade_told is false for the shared document another member of the team
 // holds, and a practice work is never graded. CASE keeps the call from running
-// before its condition.
+// before its condition. OFFSET 0 keeps the planner from reading the assignments first:
+// with none visible it would never call app.student_workspace(), whose refusal (ZD401)
+// ends a signed-out session, and the answer would be an empty list instead of 401.
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
 const iso = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', ${ISO})`;
 const WORKS_SQL = `SELECT w.document_id, w.assignment_id::text AS assignment_id, w.title,
@@ -70,6 +72,7 @@ const WORKS_SQL = `SELECT w.document_id, w.assignment_id::text AS assignment_id,
                    WHERE d.id = w.document_id AND d.principal_id = app.current_user_id())
           AND institution.actor_assignment_role(a.id) IS NOT DISTINCT FROM 'student' AS told
      FROM institution.assignment a WHERE a.id = w.assignment_id
+   OFFSET 0
  ) h
  WHERE w.document_id IS NOT NULL`;
 
