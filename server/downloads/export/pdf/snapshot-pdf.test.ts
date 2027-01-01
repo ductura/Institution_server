@@ -15,6 +15,7 @@ const LABELS: ExportLabels = {
   image: "Figure",
   source: "Source:",
   imageUnavailable: "Image unavailable.",
+  license: "License:",
   citations: merlinHr.exportLabels.citations,
   literature: merlinHr.exportLabels.literature,
   boxes: {

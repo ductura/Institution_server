@@ -117,6 +117,7 @@ describe("the printed PDF of a work", () => {
     literature: merlinHr.exportLabels.literature,
     codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
     codeLines: "redci",
+    license: "License:",
     boxes: {
       definition: "",
       theorem: "",

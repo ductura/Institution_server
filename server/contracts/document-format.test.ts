@@ -32,6 +32,7 @@ describe("document/format-v5.json", () => {
       bulletListStyles: ["disc", "circle", "square", "dash"],
       maxListStart: 32767,
       maxImageAltCodePoints: 500,
+      maxImageLicenseCodePoints: 100,
       columnWidthUnit: 100,
       minColumnWidth: 10,
       minTableWidthPercent: 20,
@@ -93,6 +94,7 @@ describe("document/format-v5.json", () => {
         "htmlStyle",
       ],
       chartKinds: ["bar", "line", "scatter", "pie"],
+      imageUsageRights: ["own", "licence", "permission", "publicDomain"],
       sourceRequired: ["id", "type", "title"],
       sourceOptional: ["accessed", "doi", "edition", "isbn", "pages", "series", "translator"],
       sourceTypeFields: {

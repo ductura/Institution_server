@@ -51,6 +51,8 @@ export type ExportLabels = {
   readonly source: string;
   /** Printed in place of an image whose attachment is missing or does not match its hash. */
   readonly imageUnavailable: string;
+  /** Printed before the licence of an image, after its source. */
+  readonly license: string;
   /** DAN-1678: the words around a citation, and the title of the list of literature. */
   readonly citations: CitationWords;
   readonly literature: {
@@ -456,6 +458,18 @@ export function orderedMarker(
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
+/** The source line of an image, with its licence after it (§2.7.2). */
+function imageSource(
+  labels: ExportLabels,
+  image: { readonly source?: string; readonly license?: string },
+): { source?: string } {
+  const lines = [
+    ...(image.source ? [sourceOf(labels.source, image.source)] : []),
+    ...(image.license ? [`${labels.license} ${image.license}`] : []),
+  ];
+  return lines.length > 0 ? { source: lines.join("; ") } : {};
+}
+
 /** "Izvor: DZS", also when the student wrote the word already; the saved text does not change. */
 function sourceOf(label: string, source: string): string {
   const word = label.replace(/\s*:$/u, "").toLocaleLowerCase("hr");
@@ -783,7 +797,7 @@ export function buildExportModel(
           ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
           ...anchored(node.id, labels.image, images),
-          ...(node.source ? { source: sourceOf(labels.source, node.source) } : {}),
+          ...imageSource(labels, node),
         });
         break;
       }

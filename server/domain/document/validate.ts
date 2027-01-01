@@ -193,6 +193,8 @@ export const VALIDATION_ERROR_CODES = [
   "CODE_HIGHLIGHT_INVALID",
   "CODE_ORIGIN_INVALID",
   "CODE_ROLE_INVALID",
+  "IMAGE_USAGE_RIGHT_INVALID",
+  "IMAGE_LICENSE_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

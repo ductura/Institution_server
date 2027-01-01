@@ -41,6 +41,7 @@ const LABELS: ExportLabels = {
   },
   codeRoles: { output: "Izlaz", before: "Prije", after: "Poslije" },
   codeLines: "redci",
+  license: "License:",
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",

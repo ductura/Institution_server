@@ -23,6 +23,7 @@ export const merlinHr = {
     image: "Slika",
     source: "Izvor:",
     imageUnavailable: "Slika nije dostupna.",
+    license: "Licencija:",
     boxes: {
       definition: "Definicija",
       theorem: "Teorem",

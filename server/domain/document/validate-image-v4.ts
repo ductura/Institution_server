@@ -12,6 +12,8 @@ import {
   COVER_FIELD_MAX,
   DOCUMENT_SCHEMA_VERSION_V5,
   IMAGE_ALIGNS,
+  IMAGE_USAGE_RIGHTS,
+  MAX_IMAGE_LICENSE_CODE_POINTS,
   MAX_IMAGE_ALT_CODE_POINTS,
   isCrossReferenceTarget,
   isSourceId,
@@ -40,7 +42,14 @@ export const IMAGE_FIELDS = new Set([
   "title",
   "source",
 ]);
-export const IMAGE_FIELDS_V5 = new Set([...IMAGE_FIELDS, "alt", "wrap", "chartSource"]);
+export const IMAGE_FIELDS_V5 = new Set([
+  ...IMAGE_FIELDS,
+  "alt",
+  "wrap",
+  "chartSource",
+  "usageRight",
+  "license",
+]);
 const CHART_SOURCE_FIELDS = new Set(["kind", "tableId", "tableSha256"]);
 const COVER_FIELDS = new Set(Object.keys(COVER_FIELD_MAX));
 const CROP_SIDES = ["bottom", "left", "right", "top"] as const;
@@ -101,7 +110,7 @@ function imageFieldsV5(
   raw: Raw,
   path: string,
   errors: ValidationError[],
-): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource"> {
+): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource" | "usageRight" | "license"> {
   const alt = tidy(raw, "alt", path, MAX_IMAGE_ALT_CODE_POINTS, "IMAGE_ALT_INVALID", errors);
   // Text runs beside the image, on the side `align` leaves free: a centred
   // image leaves none, and one on a landscape page stands alone.
@@ -112,8 +121,14 @@ function imageFieldsV5(
   const chartSource = Object.hasOwn(raw, "chartSource")
     ? validateChartSource(raw.chartSource, `${path}.chartSource`, errors)
     : null;
+  const usageRight = IMAGE_USAGE_RIGHTS.find((right) => right === raw.usageRight);
+  if (Object.hasOwn(raw, "usageRight") && !usageRight) {
+    errors.push({ path: `${path}.usageRight`, code: "IMAGE_USAGE_RIGHT_INVALID" });
+  }
   return {
+    ...(usageRight ? { usageRight } : {}),
     ...alt,
+    ...tidy(raw, "license", path, MAX_IMAGE_LICENSE_CODE_POINTS, "IMAGE_LICENSE_INVALID", errors),
     ...(hasWrap ? { wrap: true } : {}),
     ...(chartSource ? { chartSource } : {}),
   };

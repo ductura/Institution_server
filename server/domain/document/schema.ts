@@ -1157,6 +1157,12 @@ export const REFUSED_MACRO_COMMANDS = [
   ...["href", "url", "includegraphics", "htmlClass", "htmlData", "htmlId", "htmlStyle"],
 ] as const;
 export type FormulaMacro = { name: string; args: number; body: string };
+/** §2.7.1: on what right the picture is used, as the student says it. */
+export const IMAGE_USAGE_RIGHTS = ["own", "licence", "permission", "publicDomain"] as const;
+export type ImageUsageRight = (typeof IMAGE_USAGE_RIGHTS)[number];
+
+/** §2.7.2: the licence of the picture as the student writes it, printed with its source. */
+export const MAX_IMAGE_LICENSE_CODE_POINTS = 100;
 
 /** The chart kinds of an image made from a table (v5 §2.7): columns, a line, points and a circle. */
 export const CHART_KINDS = ["bar", "line", "scatter", "pie"] as const;
@@ -1172,7 +1178,13 @@ export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: strin
 /** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11, §2.14, §2.15). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
 /** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
-export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
+export type ImageNodeV5 = ImageNode & {
+  alt?: string;
+  wrap?: true;
+  chartSource?: ChartSource;
+  usageRight?: ImageUsageRight;
+  license?: string;
+};
 
 /** The lines of `underlineStyle` (v5 §3); a plain single line without a colour is `underline`. */
 export const UNDERLINE_STYLES = ["single", "double", "dotted", "dashed", "wavy"] as const;

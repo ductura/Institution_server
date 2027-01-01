@@ -24,6 +24,7 @@ export type DocumentFormatV5 = {
   readonly maxListStart: number;
   /** Longest `alt` of an image, in code points. */
   readonly maxImageAltCodePoints: number;
+  readonly maxImageLicenseCodePoints: number;
   /** One column of equal width in `columnWidths`; the widths add up to this times the columns. */
   readonly columnWidthUnit: number;
   readonly minColumnWidth: number;
@@ -49,6 +50,7 @@ export type DocumentFormatV5 = {
   readonly refusedMacroCommands: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
+  readonly imageUsageRights: readonly string[];
   /** The fields every source must have; all others may be absent (ED-POB-26-SRV). */
   readonly sourceRequired: readonly string[];
   /** The optional fields of every source, whatever its type. */
@@ -129,6 +131,7 @@ const KEYS = [
   "format",
   "gutterTwips",
   "hardBreakBlocks",
+  "imageUsageRights",
   "layoutBlocks",
   "layoutFlags",
   "layoutNumbers",
@@ -142,6 +145,7 @@ const KEYS = [
   "maxFormulaMacroNameLetters",
   "maxFormulaMacros",
   "maxImageAltCodePoints",
+  "maxImageLicenseCodePoints",
   "maxListStart",
   "maxParagraphIndent",
   "maxParagraphStyleNameCodePoints",
@@ -268,6 +272,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     bulletListStyles: words("bulletListStyles"),
     maxListStart: count("maxListStart", 1),
     maxImageAltCodePoints: count("maxImageAltCodePoints", 1),
+    maxImageLicenseCodePoints: count("maxImageLicenseCodePoints", 1),
     columnWidthUnit: count("columnWidthUnit", 1),
     minColumnWidth: count("minColumnWidth", 1),
     minTableWidthPercent: count("minTableWidthPercent", 1),
@@ -284,6 +289,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     maxFormulaMacroBodyCodePoints: count("maxFormulaMacroBodyCodePoints", 1),
     refusedMacroCommands: names(value.refusedMacroCommands, "refusedMacroCommands", /^[A-Za-z]+$/u),
     chartKinds: words("chartKinds"),
+    imageUsageRights: names(value.imageUsageRights, "imageUsageRights"),
     sourceRequired: names(value.sourceRequired, "sourceRequired"),
     sourceOptional: names(value.sourceOptional, "sourceOptional"),
     sourceTypeFields: typeFields("sourceTypeFields"),

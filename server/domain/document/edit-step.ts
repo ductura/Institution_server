@@ -1344,7 +1344,7 @@ const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
   ["quote", withOptional("quote", ["layout"])],
   ["codeBlock", withOptional("codeBlock", ["highlightLines", "origin", "role"])],
   ["table", withOptional("table", TABLE_ADDED_FIELDS_V5)],
-  ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
+  ["image", withOptional("image", ["alt", "chartSource", "license", "usageRight", "wrap"])],
 ]);
 
 /** The rule of a v4 block with further optional fields. */
