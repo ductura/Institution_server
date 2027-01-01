@@ -53,6 +53,10 @@ const Rules = Type.Union([
 const RULES_TEXT =
   " Since API 1.514.0 (R-155) rules says which thresholds the comparison follows, the same for the student and the readers. current: the work is not submitted, or was withdrawn, and the thresholds in force now apply. submission: the thresholds that were in force when the student submitted, whatever the faculty changed later; changedSince says whether those in force now are others. A work returned for revision keeps them until it is submitted again; the new submission takes those of its own moment. unknown: the thresholds at the submission are not known; the comparison is then empty and says nothing about conformity. An empty comparison under current or submission means that the faculty had no threshold. No time is given, as the time of a submission is withheld while the names of an assignment are hidden.";
 
+// R-122: a course may narrow which kinds are compared (the last two routes of this file).
+const NARROWED_TEXT =
+  " Since R-122 a teacher of the course may narrow the kinds that are compared (teacher.course-origin-threshold-kinds.put). A kind outside the list of the course is left out here, for the student and the readers alike, so an empty comparison may also mean that the course compares none of the kinds that have a threshold. A submitted work keeps the list of its submission, as it keeps the thresholds; changedSince counts a change of either that would change what is compared.";
+
 const Kind = Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind)));
 const Strictness = Type.Union([Type.Literal("hard"), Type.Literal("soft")]);
 
@@ -163,7 +167,8 @@ export const workOriginThresholdsGet = defineRoute({
   // contracts:breaking); the description supersedes its "no share and no number".
   description:
     "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds. Since D-345 (24 December 2026) typed is never compared, also when the institution set a threshold for it before; its share stays in work.origin-composition.get. Since D-343 (24 December 2026) the measuredPercent of pasted_unknown is its share without unknown_input, as in work.origin-thresholds-second.get, so it may be lower than the share of pasted_unknown in work.origin-composition.get, which still counts unknown_input there: no rule on pasting counts text that was not pasted." +
-    RULES_TEXT,
+    RULES_TEXT +
+    NARROWED_TEXT,
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -310,7 +315,8 @@ export const workOriginThresholdsSecondGet = defineRoute({
     "The comparison of a work with the thresholds of its faculty, second version: one entry per kind of the seven that HAS a threshold, in the order of the list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold), with measuredPercent (X), the share of the kind as work.origin-composition-second.get answers it, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. An empty list while the faculty has no thresholds. It is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. Nothing is summed across kinds. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
   description:
     "Since D-343 and D-345 (24 December 2026) unknown_input and typed are never compared, also when the institution set a threshold for them before; their shares stay in work.origin-composition-second.get. The closed list of the answer keeps the seven kinds only so that existing clients stay valid." +
-    RULES_TEXT,
+    RULES_TEXT +
+    NARROWED_TEXT,
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -335,6 +341,79 @@ export const workOriginThresholdsSecondGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// R-122: a faculty holds the thresholds, a course only narrows which of them its
+// works are compared with. It sets no threshold and loosens none by itself: a
+// kind without a threshold of the faculty is not compared whatever the list says.
+// typed and unknown_input hold no threshold (D-343, D-345), so they are not here.
+// null is "not narrowed", [] is "none". Database: 20261231200000
+// (app.course_origin_kinds_read, app.course_origin_kinds_put).
+export const COURSE_THRESHOLD_KINDS = [
+  "assistant_inserted",
+  "assistant_match",
+  "imported_file",
+  "pasted_known",
+  "pasted_unknown",
+] as const;
+const CourseId = Type.String({
+  pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+});
+const CourseParams = closed({ courseId: CourseId });
+const CourseKind = Type.Union(COURSE_THRESHOLD_KINDS.map((kind) => Type.Literal(kind)));
+const CourseKinds = Type.Union([
+  Type.Array(CourseKind, { maxItems: COURSE_THRESHOLD_KINDS.length, uniqueItems: true }),
+  Type.Null(),
+]);
+// A repeated kind is the server's 422: uniqueItems is not in the generated validator.
+const CourseKindsInput = Type.Union([
+  Type.Array(CourseKind, { maxItems: COURSE_THRESHOLD_KINDS.length }),
+  Type.Null(),
+]);
+const CourseKindsState = closed({ courseId: CourseId, kinds: CourseKinds });
+const COURSE_KINDS_INVENTORY = "app/api/teacher/courses/[courseId]/origin-threshold-kinds/route.ts";
+
+export const teacherCourseOriginThresholdKindsGet = defineRoute({
+  id: "teacher.course-origin-threshold-kinds.get",
+  method: "GET",
+  path: "/api/v1/teacher/courses/{courseId}/origin-threshold-kinds",
+  inventory: COURSE_KINDS_INVENTORY,
+  access: "course_teacher",
+  summary:
+    "A teacher of the course reads which kinds of origin its works are compared for with the thresholds of the faculty. kinds is null while the course has not narrowed them: every kind that has a threshold is then compared. Otherwise it holds the kinds that are compared, in the order of the closed list; an empty list means that none is. It says nothing about the thresholds themselves. A student, a teacher of another course, an unknown or a malformed course returns 404.",
+  request: { params: CourseParams },
+  responses: [
+    { status: 200, description: "the kinds the course compares", body: CourseKindsState },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherCourseOriginThresholdKindsPut = defineRoute({
+  id: "teacher.course-origin-threshold-kinds.put",
+  method: "PUT",
+  path: "/api/v1/teacher/courses/{courseId}/origin-threshold-kinds",
+  inventory: COURSE_KINDS_INVENTORY,
+  access: "course_teacher",
+  summary:
+    "Only a teacher of the course sets which kinds of origin its works are compared for, exactly {kinds}: a list of different kinds of the closed list, an empty list for none, or null for every kind that has a threshold of the faculty. It sets and changes no threshold, and a kind without one is not compared even when it is listed. It holds at once for the works of the course that are not submitted; a submitted work keeps the list of its submission. Answers 200 with the new state, the kinds in the order of the closed list. A change is recorded in the audit trail in the same transaction; the same state again records nothing. typed and unknown_input hold no threshold and are 422, as is a kind named twice or a body that is not exactly this. A student, a teacher of another course, an unknown or a malformed course returns 404.",
+  request: {
+    params: CourseParams,
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ kinds: CourseKindsInput }),
+  },
+  responses: [
+    { status: 200, description: "the kinds the course compares now", body: CourseKindsState },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+  ],
+});
+
 export const originThresholdsRoutes = [
   originThresholdsGet,
   originThresholdPut,
@@ -344,4 +423,6 @@ export const originThresholdsRoutes = [
   originThresholdSecondPut,
   originThresholdSecondDelete,
   workOriginThresholdsSecondGet,
+  teacherCourseOriginThresholdKindsGet,
+  teacherCourseOriginThresholdKindsPut,
 ] as const;
