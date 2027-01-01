@@ -405,7 +405,7 @@ const submit = (
 /** What is submitted, and the receipts prepared for it. */
 async function submitted() {
   const { rows } = await admin.query(
-    `SELECT s.artifact_hash, q.revision::text AS revision,
+    `SELECT s.artifact_hash AS "artifactHash", q.revision::text AS revision,
             (SELECT count(*) FROM evidence.submission_receipt_issuance i WHERE i.submission_id = s.id)::text AS receipts
        FROM evidence.submission s JOIN evidence.submission_request q ON q.id = s.submission_request_id
       WHERE s.institution_id = $1`,
@@ -449,7 +449,7 @@ describe("POST /api/submission (B-12 step 4b2)", () => {
     expect(responses.map((response) => response.status)).toEqual([503, 503]);
     // One submission, of the text she saved: the changed bytes did not get into it.
     expect(await submitted()).toEqual([
-      { artifact_hash: contentHashes[2], revision: "2", receipts: "0" },
+      { artifactHash: contentHashes[2], revision: "2", receipts: "0" },
     ]);
   });
 
@@ -471,7 +471,7 @@ describe("POST /api/submission (B-12 step 4b2)", () => {
     expect(closed).toBe(true);
     expect([response.status, await response.json()]).toEqual([401, { status: "unauthenticated" }]);
     expect(await submitted()).toEqual([
-      { artifact_hash: contentHashes[2], revision: "2", receipts: "0" },
+      { artifactHash: contentHashes[2], revision: "2", receipts: "0" },
     ]);
   });
 
