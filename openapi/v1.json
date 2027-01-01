@@ -237036,6 +237036,8 @@
                                   }
                                 }
                               },
+                              "lineStyle": { "const": "noVertical", "type": "string" },
+                              "note": { "type": "string" },
                               "cellFills": {
                                 "type": "array",
                                 "items": {

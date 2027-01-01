@@ -222,6 +222,8 @@ const FIELDS: [string, object][] = [
   ["columnAligns", table({ columnAligns: ["left", "right"] })],
   ["verticalAlign", table({ verticalAlign: "center" })],
   ["cellAligns", table({ cellAligns: [{ row: 0, column: 1, horizontal: "center" }] })],
+  ["lineStyle", table({ lineStyle: "noVertical" })],
+  ["note", table({ note: "Podaci su izmišljeni." })],
 ];
 /** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
 const change = (atom: object) => ({
@@ -282,6 +284,9 @@ describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
       ["rowHeights", table({ rowHeights: [0] })],
       ["columnAligns", table({ columnAligns: ["right"] })],
       ["verticalAlign", table({ verticalAlign: "top" })],
+      ["lineStyle", table({ lineStyle: "all" })],
+      ["lineStyle", table({ lineStyle: null })],
+      ["note", table({ note: "" })],
       ["cellAligns[0]", table({ cellAligns: [{ row: 9, column: 0, vertical: "top" }] })],
       ["cellAligns", table({ cellAligns: null })],
     ];

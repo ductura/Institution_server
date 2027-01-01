@@ -12,6 +12,7 @@ import {
   MARK_V5_ORDER,
   TABLE_CELL_ALIGN_FIELDS,
   TABLE_LOOK_FIELDS,
+  TABLE_NOTE_FIELDS,
 } from "./schema.ts";
 import { validateVersionedDocument, type ValidationError } from "./validate.ts";
 import { validateDocumentV4, validateDocumentV5 } from "./validate-v4.ts";
@@ -88,7 +89,7 @@ describe("golden vectors of document v5", () => {
     expect(image.chartSource.tableSha256).toBe(createHash("sha256").update(data).digest("hex"));
   });
 
-  it("holds the same table data under a chart whatever the alignment of its cells (§2.7)", () => {
+  it("holds the same table data under a chart whatever its look and its note (§2.7)", () => {
     const dataOf = (name: string) => {
       const [table] = (
         VECTORS.documentsV5.find((vector) => vector.name === name)!.value as {
@@ -98,6 +99,7 @@ describe("golden vectors of document v5", () => {
       return Buffer.from(jcsUtf8Bytes({ header: table.header, rows: table.rows })).toString("hex");
     };
     expect(dataOf("v5-table-cell-aligns")).toBe(dataOf("v5-table-look-narrowest-column"));
+    expect(dataOf("v5-table-lines-and-note")).toBe(dataOf("v5-table-cell-aligns"));
   });
 
   it("covers align, indent, every list level, strike and the table and image fields", () => {
@@ -115,6 +117,7 @@ describe("golden vectors of document v5", () => {
       "chartSource",
       ...TABLE_LOOK_FIELDS,
       ...TABLE_CELL_ALIGN_FIELDS,
+      ...TABLE_NOTE_FIELDS,
     ]) {
       expect(text).toContain(`"${field}":`);
     }
